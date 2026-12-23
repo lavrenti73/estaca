@@ -22,6 +22,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 1. Back from Implementation | No "Turn card" button: the message says that a tap on the card turns it | Keep the button too | Student | "Not needed" |
 | Implementation, step 1 | "Sign off" | Change something | Student | (none given) |
 | Validation, step 1 | "Accept" | Change something | Student | (none given) |
+| Requirements, step 4 | "The scores turn too", together with the banner | Only the banner turns | Student, as Claude proposed | (none given yet) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
