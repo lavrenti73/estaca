@@ -52,19 +52,13 @@
              text-align: center; font-size: 16px; line-height: 1.3; }
   #message:focus { outline: none; }
   aside svg { display: block; width: 92px; margin: auto; overflow: visible; }
-  #hand { text-align: center; }
-  #hand svg { cursor: pointer; touch-action: manipulation; }
-  #hand:has(#turn[hidden]) svg { cursor: default; }
   #hand span, #pile span { display: block; margin-top: 6px; white-space: nowrap; }
-  #hand span { height: 44px; }  /* as high as the button that takes its place */
   #more { display: flex; flex-direction: column; gap: 8px; }
   button { min-height: 44px; padding: 6px 14px; border: 2px solid #fff; border-radius: 8px; background: none; color: #fff;
            font: 600 16px Commissioner, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
   button:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
-  #pile { border: 0; padding: 0; }
-  #pile:disabled { opacity: .6; cursor: default; }
-  #turn { margin-top: 6px; white-space: nowrap; }
-  #turn[hidden], #hand span[hidden] { display: none; }
+  #pile, #hand { border: 0; padding: 0; }
+  #pile:disabled, #hand:disabled { opacity: .6; cursor: default; }
   #more button { font-size: 14px; padding: 4px 10px; }
 
   dialog { border: 0; border-radius: 14px; padding: 24px; max-width: min(420px, 92vw); background: var(--ground); color: var(--ink); }
@@ -112,7 +106,7 @@
 <aside>
   <p id="message" aria-live="polite" tabindex="-1"></p>
   <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
-  <div id="hand"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span><button id="turn">Turn card</button></div>
+  <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span></button>
   <div id="more"><button id="help">What scores?</button><button id="new">New game</button></div>
 </aside>
 <dialog id="rulebook">
@@ -548,8 +542,7 @@ class Page {
     byId("pile").firstElementChild.innerHTML = pile.left > 0 ? backs.join("") + CARD_BACK : EMPTY_PLACE;
     byId("pile").lastElementChild.textContent = hand || over ? `${pile.left} left` : `Reveal, ${pile.left} left`;
     byId("hand").firstElementChild.innerHTML = hand ? cardPicture(hand.edges) : EMPTY_PLACE;
-    byId("hand").children[1].hidden = hand !== null;
-    byId("turn").hidden = hand === null;
+    byId("hand").disabled = hand === null;
   }
 
   // One short text that says what happened and what to do next.
@@ -559,9 +552,9 @@ class Page {
     if (game.over) return `${this.whatHappened()} The pile is empty. ${this.result()}`.trim();
     if (!game.hand) return `${this.whatHappened()} ${name}, reveal a card.`.trim();
     if (game.chosen) return `${this.finishedText(game.wouldFinish)} Choose the square again to place the card.`.trim();
-    if (game.places.length === 0) return `${name}, the card fits nowhere this way. Turn it.`;
+    if (game.places.length === 0) return `${name}, the card fits nowhere this way. Tap your card to turn it.`;
     const hint = game.places.some((place) => this.isOutside(place)) ? " More squares fit outside the screen: press All." : "";
-    return `${name}, choose a marked square, or turn the card.${hint}`;
+    return `${name}, choose a marked square, or tap your card to turn it.${hint}`;
   }
   whatHappened() {
     if (this.game.putAside) return "That card fits nowhere, so it is put aside.";
@@ -591,8 +584,7 @@ class Controls {
 
   readButtons() {
     byId("pile").onclick = () => this.reveal();
-    byId("turn").onclick = () => this.turn();
-    byId("hand").firstElementChild.onclick = () => this.turn();
+    byId("hand").onclick = () => this.turn();
     byId("new").onclick = () => this.newGame();
     byId("new").onblur = () => this.forgetNewGame();
     byId("help").onclick = () => byId("rulebook").showModal();
@@ -604,7 +596,7 @@ class Controls {
   reveal() {
     this.page.game.reveal();
     this.page.draw();
-    if (this.page.game.hand) byId("turn").focus();
+    if (this.page.game.hand) byId("hand").focus();
   }
   turn() {
     this.page.game.turn();
