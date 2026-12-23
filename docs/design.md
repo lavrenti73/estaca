@@ -46,6 +46,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D36 | Board | A new game starts with only the starting card on the map. | R20 | Test |
 | D37 | Game | While the card is only shown on a square, the game tells what it would finish there and for how many points. Nothing counts yet. | R19 | Test |
 | D38 | Controls | During a game, "New game" asks "Stop this game?" and starts only at the second press. | R8 | By eye |
+| D39 | Page | When a marked square is outside the screen, the message says "More squares fit outside the screen: press All." | R4, R5 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

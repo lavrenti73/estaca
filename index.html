@@ -467,6 +467,14 @@ class Page {
     const scale = 100 / this.cardSize;
     byId("map").setAttribute("viewBox",
       [this.middle.x - width * scale / 2, this.middle.y - height * scale / 2, width * scale, height * scale].join(" "));
+    this.writeMessage();
+  }
+  // Is the middle of this square outside the part of the map that the players see?
+  isOutside({ row, column }) {
+    const { width, height } = byId("map").getBoundingClientRect();
+    const right = Math.abs(column * 100 + 50 - this.middle.x) * this.cardSize / 100;
+    const down = Math.abs(row * 100 + 50 - this.middle.y) * this.cardSize / 100;
+    return right > width / 2 || down > height / 2;
   }
   move(right, down) {
     this.middle.x -= right * 100 / this.cardSize;
@@ -482,7 +490,12 @@ class Page {
     this.drawPlayers();
     this.drawMap();
     this.drawTray();
-    byId("message").textContent = this.message();
+    this.writeMessage();
+  }
+  // Screen readers read the text aloud when it changes, so it is written only when it is new.
+  writeMessage() {
+    const text = this.message();
+    if (byId("message").textContent !== text) byId("message").textContent = text;
   }
   drawPlayers() {
     for (const player of [1, 2]) {
@@ -532,7 +545,8 @@ class Page {
     if (!game.hand) return `${this.whatHappened()} ${name}, reveal a card.`.trim();
     if (game.chosen) return `${this.finishedText(game.wouldFinish)} Choose the square again to place the card.`.trim();
     if (game.places.length === 0) return `${name}, the card fits nowhere this way. Turn it.`;
-    return `${name}, choose a marked square, or turn the card.`;
+    const hint = game.places.some((place) => this.isOutside(place)) ? " More squares fit outside the screen: press All." : "";
+    return `${name}, choose a marked square, or turn the card.${hint}`;
   }
   whatHappened() {
     if (this.game.putAside) return "That card fits nowhere, so it is put aside.";
