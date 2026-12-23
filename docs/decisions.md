@@ -21,6 +21,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 1. Back from Implementation | Mountains give 1 point a card, with the same rules as the other landscapes | 0 or 2 points, or only from 5 cards | Student: "the mountains should score too". 1 point as Claude proposed | (none given) |
 | Design, step 1. Back from Implementation | No "Turn card" button: the message says that a tap on the card turns it | Keep the button too | Student | "Not needed" |
 | Implementation, step 1 | "Sign off" | Change something | Student | (none given) |
+| Validation, step 1 | "Accept" | Change something | Student | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

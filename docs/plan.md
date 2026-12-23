@@ -1,12 +1,12 @@
 # Plan
 
-**Now:** Step 1, phase 5, Validation: the student plays the game and judges it
+**Now:** Step 1 is accepted. Next is step 2, which starts at Requirements
 
 ## Steps
 
 | Step | What you can do with the app after it | State |
 |---|---|---|
-| 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes and olive groves for points, and one wins | in validation |
+| 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes, olive groves and mountain ranges for points, and one wins | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 

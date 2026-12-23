@@ -22,3 +22,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 
 | Step | Requirement or need | Did you see its "Fails if" or "Not met if"? | Your verdict |
 |---|---|---|---|
+| 1 | All needs (N1 to N3) and all requirements of step 1 | Not reported | "Accept" |
