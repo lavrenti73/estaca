@@ -59,3 +59,7 @@ The map of the game is called Board here, because "Map" already means something 
 | Turn | Whose turn it is, and whether the card is revealed | Game |
 
 ## Structure chosen
+
+**Look again after every card.** After each card, the game starts at that card and follows each land from card to card until it finds an open edge, or none. Nothing is remembered between turns, so nothing remembered can be wrong. The cost is repeated work, which is small on a map of this size.
+
+Not chosen: remember every landscape and join two when a card connects them.
