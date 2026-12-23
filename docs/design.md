@@ -53,8 +53,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D43 | Page | On a narrow or upright screen, face to face, the message is beside the cards and the buttons are in one row, so that the banner is lower and the map gets more room. | R23 | By eye |
 | D44 | Page | The map is never turned. In the banner of player 2 the picture of the card is turned back, so it lies as it will lie on the map. | R24 | By eye |
 | D45 | Page | A pale panel waits on the side of the other player. When the turn changes, the two sides change colour slowly and nothing travels or spins. The panel tells the waiting player what happened, and at the end the result. | R25 | By eye |
-| D46 | Page | Face to face, the map keeps to the middle, which the banner never covers. It moves only when a card gets too close to the edge, only as far as needed, and slowly. | R25 | By eye |
+| D46 | Page | Face to face, the map keeps to the middle, which the banner never covers. It moves only when a card gets too close to the edge, only as far as needed, and slowly. | R25 | Test |
 | D47 | Page | If the device asks for less motion, nothing fades or glides. | R25 | By eye |
+| D48 | Page | The banner is on the side of the player whose turn it is, and on the side of player 1 at the end. | R23 | Test |
+| D49 | Page | Face to face, the message says first what to do and then what happened, because the lower banner on a phone shows fewer lines. | R23 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

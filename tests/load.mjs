@@ -21,3 +21,12 @@ export function loadRules() {
   for (const name of classNames(rules.code)) context[name] = vm.runInContext(name, context);
   return context;
 }
+
+// Runs the last script without its final lines, which start the app, and returns the class Page.
+// Only the parts of Page that do not touch the page can be tested this way.
+export function loadPageClass() {
+  const code = scripts.at(-1).code.split(/^const page = new Page/m)[0];
+  const context = vm.createContext({});
+  vm.runInContext(code, context, { filename: "page" });
+  return vm.runInContext("Page", context);
+}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves and mountains, and score their own cards in every landscape that is finished. Bright white and blue look with a drawn map. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves and mountains, and score their own cards in every landscape that is finished. An option turns the controls towards the player whose turn it is, for two people who sit face to face. Bright white and blue look with a drawn map. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -22,10 +22,10 @@
   :root[data-theme=dark] { color-scheme: dark; }
   * { box-sizing: border-box; min-width: 0; }
   html, body { height: 100%; }
-  body { margin: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow-x: clip;
+  body { margin: 0; display: grid; grid-template: "head" auto "other" auto "map" minmax(0, 1fr) "tray" auto / minmax(0, 1fr); overflow-x: clip;
          background: var(--ground); color: var(--ink); font: 16px/1.4 Commissioner, system-ui, sans-serif; }
 
-  header { display: flex; gap: 8px 16px; align-items: center; padding: 10px 16px; }
+  header { grid-area: head; display: flex; gap: 8px 16px; align-items: center; padding: 10px 16px; }
   h1, h2 { font: 32px/1.05 "GFS Didot", Didot, Georgia, serif; margin: 0; }
   h1 { margin-right: auto; }
   .player { display: flex; gap: 10px; align-items: center; padding: 6px 14px; border: 2px solid var(--own); border-radius: 99px;
@@ -35,7 +35,7 @@
   #player1 { --own: var(--player1); }
   #player2 { --own: var(--player2); }
 
-  main { position: relative; min-height: 120px; overflow: hidden; }
+  main { grid-area: map; position: relative; min-height: 120px; overflow: hidden; }
   #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
   .square { cursor: pointer; }
   .square > rect { fill: var(--square); stroke: var(--mark); stroke-width: 2.5; stroke-dasharray: 7 5; }
@@ -45,7 +45,7 @@
   #zoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
   #zoom button { background: var(--tray); min-width: 44px; padding: 4px 10px; }
 
-  aside { display: grid; grid-template-columns: auto auto auto; justify-content: space-evenly; justify-items: center; align-items: start;
+  aside { grid-area: tray; display: grid; grid-template-columns: auto auto auto; justify-content: space-evenly; justify-items: center; align-items: start;
           gap: 6px 12px; padding: 10px 12px; background: var(--tray); color: #fff; }
   /* The height is fixed: if it grew with the text, the map would move between two taps. */
   #message { grid-column: 1 / -1; margin: 0; height: 5.2em; max-width: 46ch; overflow-y: auto; display: grid; align-content: safe center;
@@ -53,13 +53,14 @@
   #message:focus { outline: none; }
   aside svg { display: block; width: 92px; margin: auto; overflow: visible; }
   #hand span, #pile span { display: block; margin-top: 6px; white-space: nowrap; }
-  #more { display: flex; flex-direction: column; gap: 8px; }
+  #more { display: flex; flex-flow: column; justify-content: center; gap: 6px 8px; }
   button { min-height: 44px; padding: 6px 14px; border: 2px solid #fff; border-radius: 8px; background: none; color: #fff;
            font: 600 16px Commissioner, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
   button:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
   #pile, #hand { border: 0; padding: 0; }
   #pile:disabled, #hand:disabled { opacity: .6; cursor: default; }
   #more button { font-size: 14px; padding: 4px 10px; }
+  #face[aria-pressed=true] { background: #fff; color: #1c4f9e; }
 
   dialog { border: 0; border-radius: 14px; padding: 24px; max-width: min(420px, 92vw); background: var(--ground); color: var(--ink); }
   dialog::backdrop { background: #0009; }
@@ -71,22 +72,39 @@
     header { gap: 8px; padding: 8px 12px; }
     .player { gap: 6px; padding: 4px 10px; }
   }
-  @media (min-width: 760px) {
-    body { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px; }
-    header { grid-column: 1 / -1; }
-    aside { grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: safe center; gap: 14px; overflow-y: auto; }
-    aside svg { width: min(130px, 17vh); }
-    #more { flex-direction: row; }
-  }
+  /* The class "beside" means: the banner is beside the map, not below it. Page sets it, because face to face changes the rule. */
+  .beside { grid-template: "head head" auto "map tray" minmax(0, 1fr) / minmax(0, 1fr) var(--tray-width); --tray-width: 270px; }
+  .beside aside { grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: safe center; gap: 14px; overflow-y: auto; }
+  .beside aside svg { width: min(130px, 17vh); }
+  .beside #more { flex-flow: row wrap; }
   /* A phone held sideways: the pile and the card go beside the map, smaller. */
   @media (orientation: landscape) and (max-height: 500px) {
-    body { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 250px; }
-    header { grid-column: 1 / -1; padding: 4px 12px; }
-    aside { grid-template-columns: 1fr 1fr; align-content: safe center; gap: 6px; padding: 8px; overflow-y: auto; }
+    .beside { --tray-width: 250px; }
+    .beside.face { --tray-width: 210px; }
+    header { padding: 4px 12px; }
+    .beside aside { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
     #message { font-size: 14px; }
-    aside svg { width: 60px; }
-    #more { grid-column: 1 / -1; flex-direction: row; }
+    .beside aside svg { width: 60px; }
+    #more { grid-column: 1 / -1; }
   }
+
+  /* Face to face: the banner is on one side and a quiet panel waits on the other. The map between them never changes size. */
+  #other { grid-area: other; display: none; place-items: safe center; overflow-y: auto; padding: 8px 12px; text-align: center;
+           background: var(--quiet); --quiet: color-mix(in srgb, var(--tray) 22%, var(--ground)); }
+  .face #other { display: grid; }
+  .face:not(.turned) #other { rotate: 180deg; }
+  .face.beside { grid-template: "head head head" auto "other map tray" minmax(0, 1fr) / var(--tray-width) minmax(0, 1fr) var(--tray-width); }
+  /* The turn of player 2: everything is turned upside down, except the map and the card as it will lie on the map. */
+  .turned { grid-template: "tray" auto "map" minmax(0, 1fr) "other" auto "head" auto / minmax(0, 1fr); }
+  .turned.beside { grid-template: "tray map other" minmax(0, 1fr) "head head head" auto / var(--tray-width) minmax(0, 1fr) var(--tray-width); }
+  .turned :is(header, aside, #zoom, #rulebook), .turned #hand svg { rotate: 180deg; }
+  .turned #zoom { inset: 8px auto auto 8px; }
+  /* Below the map the banner is lower face to face, so that the map gets more room. */
+  .face:not(.beside) aside { grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 8px 14px; }
+  .face:not(.beside) aside svg { width: 76px; }
+  .face:not(.beside) #message { grid-area: 1 / 3; height: 108px; font-size: 15px; line-height: 1.2; }
+  .face:not(.beside) #more { grid-column: 1 / -1; flex-flow: row; gap: 6px; }
+  .face:not(.beside) #more button { font-size: 13px; padding: 4px 8px; }
 </style>
 </head>
 <body>
@@ -95,6 +113,7 @@
   <div class="player" id="player1">Player 1 <b></b></div>
   <div class="player" id="player2">Player 2 <b></b></div>
 </header>
+<div id="other" aria-hidden="true"></div>
 <main>
   <svg id="map" role="group" aria-label="The map"></svg>
   <div id="zoom">
@@ -107,7 +126,7 @@
   <p id="message" aria-live="polite" tabindex="-1"></p>
   <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
   <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span></button>
-  <div id="more"><button id="help">What scores?</button><button id="new">New game</button></div>
+  <div id="more"><button id="face" aria-pressed="false">Face to face</button><button id="help">What scores?</button><button id="new">New game</button></div>
 </aside>
 <dialog id="rulebook">
   <h2>What scores?</h2>
@@ -374,6 +393,11 @@ const ZOOM_LIMITS = [30, 220];
 const ZOOM_STEP = 1.25;
 const DRAG_STARTS_AT = 8;   // pixels: less than this is still a tap
 const ARROW_KEY_MOVES = 60; // pixels
+const BIGGEST_CARD_FACE_TO_FACE = 110;  // pixels: smaller than BIGGEST_CARD, so that the map needs to move less often
+const SPARE_SQUARES = 2;    // face to face, the first view leaves this many more squares free, for the same reason
+const FADE_OUT = 350;       // milliseconds: the texts of the banner disappear
+const FADE_IN = 900;        // milliseconds: the two sides change colour, and the texts appear
+const GLIDE = 1200;         // milliseconds: the map moves to make room
 
 const LAND_COLOR = { C: "#e9c9a0", L: "#2fa3bd", O: "#a9bd5b", M: "#b7a99b" };
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e"];
@@ -437,30 +461,160 @@ const CARD_BACK = `<rect x="9" y="9" width="82" height="82" fill="none" stroke="
 // Draws the game on the screen.
 class Page {
   constructor(game) {
+    this.faceToFace = false;
     this.start(game);
   }
   start(game) {
     this.game = game;
-    this.showWholeMap(SMALLEST_CARD);
+    this.settle();
+  }
+  setFaceToFace(on) {
+    this.faceToFace = on;
+    this.settle();
+  }
+  // Puts everything in its place at once, without fading.
+  settle() {
+    this.changing = false;
+    this.side = Page.bannerSide(this.game, this.faceToFace);
+    this.layOut();
     this.draw();
+    this.layOut();  // again, because the panel of the waiting player is as high as the banner is now
+    this.showWholeMap(SMALLEST_CARD);
+  }
+
+  // Face to face: the player who sees the banner the right way up.
+  static bannerSide({ player, over }, faceToFace) {
+    return faceToFace && !over ? player : 1;
+  }
+  layOut() {
+    const upright = innerHeight > innerWidth;
+    const lowScreen = !upright && innerHeight <= 500;
+    const beside = lowScreen || (innerWidth >= 760 && !(this.faceToFace && upright));
+    const { classList } = document.body;
+    classList.toggle("beside", beside);
+    classList.toggle("face", this.faceToFace);
+    classList.toggle("turned", this.side === 2);
+    byId("face").setAttribute("aria-pressed", this.faceToFace);
+    // The banner on one side is as high as the scores and the quiet panel on the other. So the map stays where it is.
+    const [banner, scores] = this.bannerParts().map((part) => part.offsetHeight);
+    byId("other").style.height = this.faceToFace && !beside ? `${banner - scores}px` : "";
+  }
+  bannerParts() {
+    return [document.querySelector("aside"), document.querySelector("header")];
+  }
+  // The turn changed: the texts fade out, and the banner and the quiet panel change places by changing colour.
+  async changeSides() {
+    const { game } = this;
+    const [banner, scores] = this.bannerParts();
+    const other = byId("other");
+    const texts = [...banner.children, ...scores.children];
+    this.changing = true;
+    byId("pile").disabled = byId("hand").disabled = true;
+    await this.animate(texts, [{ opacity: 1 }, { opacity: 0 }], FADE_OUT);
+    if (!this.changing || game !== this.game) return;  // a new game, or face to face was switched off
+    this.changing = false;
+    this.side = Page.bannerSide(game, this.faceToFace);
+    this.layOut();
+    this.look();
+    this.drawBanner();
+    const strong = getComputedStyle(banner).backgroundColor, quiet = getComputedStyle(other).backgroundColor;
+    this.animate([banner], [{ backgroundColor: quiet }, { backgroundColor: strong }], FADE_IN);
+    this.animate([other], [{ backgroundColor: strong }, { backgroundColor: quiet }], FADE_IN);
+    this.animate(texts, [{ opacity: 0 }, { opacity: 1 }], FADE_IN);
+  }
+  animate(elements, steps, time) {
+    const options = { duration: this.lessMotion() ? 0 : time, easing: "ease-in-out" };
+    return Promise.all(elements.map((element) => element.animate(steps, options).finished));
+  }
+  lessMotion() {
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
   // The view: which point of the map is in the middle, and how many pixels wide a card is.
   showWholeMap(smallest) {
-    const { width, height } = byId("map").getBoundingClientRect();
+    this.stopGlide();
+    const { newest, board } = this.game;
+    const { x, y, columns, rows } = this.wholeMap();
+    const { width, height } = this.room(this.faceToFace ? 2 * BUTTONS_BELOW : BUTTONS_BELOW);
+    const spare = this.faceToFace && smallest > 0 ? SPARE_SQUARES : 0;
+    const biggest = this.faceToFace ? BIGGEST_CARD_FACE_TO_FACE : BIGGEST_CARD;
+    const size = Math.min(biggest, width / (columns + spare), height / (rows + spare));
+    this.middle = { x, y };
+    this.cardSize = Math.max(size, smallest);
+    if (size < smallest && board.cards.length > 1) this.middle = { x: newest.column * 100 + 50, y: newest.row * 100 + 50 };
+    // Face to face the zoom buttons can be at both ends, so the middle stays the middle.
+    if (!this.faceToFace) this.middle.y += BUTTONS_BELOW / 2 * 100 / this.cardSize;
+    this.look();
+  }
+  // The middle of all cards, and their size in squares. One empty square on each side, because the next card may go there.
+  wholeMap() {
     const rows = this.game.board.cards.map((placed) => placed.row);
     const columns = this.game.board.cards.map((placed) => placed.column);
     const top = Math.min(...rows), bottom = Math.max(...rows), left = Math.min(...columns), right = Math.max(...columns);
-    // One empty square on each side, because the next card may go there.
-    const size = Math.min(BIGGEST_CARD, width / (right - left + 3), (height - BUTTONS_BELOW) / (bottom - top + 3));
-    this.middle = { x: (left + right + 1) * 50, y: (top + bottom + 1) * 50 };
-    this.cardSize = Math.max(size, smallest);
-    if (size < smallest) this.middle = { x: this.game.newest.column * 100 + 50, y: this.game.newest.row * 100 + 50 };
-    this.middle.y += BUTTONS_BELOW / 2 * 100 / this.cardSize;
-    this.look();
+    return { x: (left + right + 1) * 50, y: (top + bottom + 1) * 50, columns: right - left + 3, rows: bottom - top + 3 };
+  }
+  // The part of the screen for the map that nothing covers, on the turn of either player.
+  room(forButtons) {
+    const { width, height } = byId("map").getBoundingClientRect();
+    return { width, height: height - 2 * Math.abs(this.offCentre()) - forButtons };
+  }
+  // Face to face, the scores change ends. The map is held to the middle of the screen, so it does not move with them.
+  offCentre() {
+    if (!this.faceToFace) return 0;
+    const { top, height } = byId("map").getBoundingClientRect();
+    return top + height / 2 - innerHeight / 2;
+  }
+
+  afterCard() {
+    if (this.faceToFace) this.makeRoom();
+    else this.showWholeMap(SMALLEST_CARD);
+  }
+  // Every card must be visible with the squares around it. On a small screen, at least the newest card.
+  makeRoom() {
+    this.stopGlide();
+    const { row, column } = this.game.newest;
+    const whole = this.wholeMap();
+    const fits = ({ width, height }) => whole.columns * SMALLEST_CARD <= width && whole.rows * SMALLEST_CARD <= height;
+    const clear = this.room(2 * BUTTONS_BELOW), all = this.room(0);
+    const need = fits(all) ? whole : { x: column * 100 + 50, y: row * 100 + 50, columns: 3, rows: 3 };
+    this.glideTo(Page.calmView({ middle: this.middle, cardSize: this.cardSize }, need, fits(clear) ? clear : all));
+  }
+  // The view that shows what is needed and is nearest to the view now.
+  static calmView({ middle, cardSize }, need, room) {
+    const largest = Math.min(room.width / need.columns, room.height / need.rows);
+    const size = Math.max(SMALLEST_CARD, Math.min(cardSize, largest));
+    const nearest = (now, wanted, squares, pixels) => {
+      const free = Math.max(0, pixels * 50 / size - squares * 50);
+      const away = wanted - now;
+      if (Math.abs(away) <= free) return now;
+      return wanted - Math.sign(away) * Math.max(0, free - 50);  // half a card further, so that the next card needs no move
+    };
+    return {
+      middle: { x: nearest(middle.x, need.x, need.columns, room.width), y: nearest(middle.y, need.y, need.rows, room.height) },
+      cardSize: size,
+    };
+  }
+  glideTo({ middle, cardSize }) {
+    const from = { ...this.middle, cardSize: this.cardSize };
+    if (from.x === middle.x && from.y === middle.y && from.cardSize === cardSize) return;
+    const start = performance.now();
+    const step = () => {
+      const time = this.lessMotion() ? 1 : Math.min(1, (performance.now() - start) / GLIDE);
+      const part = time * time * (3 - 2 * time);  // starts and ends slowly
+      const between = (a, b) => a + (b - a) * part;
+      this.middle = { x: between(from.x, middle.x), y: between(from.y, middle.y) };
+      this.cardSize = between(from.cardSize, cardSize);
+      this.look();
+      if (time < 1) this.glide = requestAnimationFrame(step);
+    };
+    step();
+  }
+  stopGlide() {
+    cancelAnimationFrame(this.glide);
   }
   // A new window size keeps the view that the players chose.
   resized() {
+    this.layOut();
     if (this.game.board.cards.length === 1) this.showWholeMap(SMALLEST_CARD);
     else this.look();
   }
@@ -468,41 +622,53 @@ class Page {
     const { width, height } = byId("map").getBoundingClientRect();
     const scale = 100 / this.cardSize;
     byId("map").setAttribute("viewBox",
-      [this.middle.x - width * scale / 2, this.middle.y - height * scale / 2, width * scale, height * scale].join(" "));
+      [this.middle.x - width * scale / 2, this.middle.y + (this.offCentre() - height / 2) * scale, width * scale, height * scale].join(" "));
     this.writeMessage();
   }
   // Is the middle of this square outside the part of the map that the players see?
   isOutside({ row, column }) {
     const { width, height } = byId("map").getBoundingClientRect();
     const right = Math.abs(column * 100 + 50 - this.middle.x) * this.cardSize / 100;
-    const down = Math.abs(row * 100 + 50 - this.middle.y) * this.cardSize / 100;
+    const down = Math.abs((row * 100 + 50 - this.middle.y) * this.cardSize / 100 - this.offCentre());
     return right > width / 2 || down > height / 2;
   }
   bringIntoView(square) {
     if (!this.isOutside(square)) return;
+    this.stopGlide();
     this.middle = { x: square.column * 100 + 50, y: square.row * 100 + 50 };
     this.look();
   }
   move(right, down) {
+    this.stopGlide();
     this.middle.x -= right * 100 / this.cardSize;
     this.middle.y -= down * 100 / this.cardSize;
     this.look();
   }
   zoom(factor) {
+    this.stopGlide();
     // "All" may already draw smaller cards than the limit. Then "smaller" must not make them bigger.
     const smallest = Math.min(ZOOM_LIMITS[0], this.cardSize);
     this.cardSize = Math.min(ZOOM_LIMITS[1], Math.max(smallest, this.cardSize * factor));
     this.look();
   }
 
-  draw() {
-    this.drawPlayers();
+  // The map shows a new card at once. When the turn changed, the banner follows calmly, and the caller can wait for it.
+  async draw() {
     this.drawMap();
+    if (this.side !== Page.bannerSide(this.game, this.faceToFace)) await this.changeSides();
+    else this.drawBanner();
+  }
+  drawBanner() {
+    this.drawPlayers();
     this.drawTray();
     this.writeMessage();
+    const { game } = this;
+    const next = game.over ? "The pile is empty. " + this.result() : `Player ${3 - game.player}, your turn is next.`;
+    byId("other").textContent = `${this.whatHappened()} ${next}`.trim();
   }
   // Screen readers read the text aloud when it changes, so it is written only when it is new.
   writeMessage() {
+    if (this.changing) return;
     const text = this.message();
     if (byId("message").textContent !== text) byId("message").textContent = text;
   }
@@ -550,11 +716,15 @@ class Page {
     const { game } = this;
     const name = `Player ${game.player}`;
     if (game.over) return `${this.whatHappened()} The pile is empty. ${this.result()}`.trim();
-    if (!game.hand) return `${this.whatHappened()} ${name}, reveal a card.`.trim();
-    if (game.chosen) return `${this.finishedText(game.wouldFinish)} Choose the square again to place the card.`.trim();
+    if (!game.hand) return this.inOrder(this.whatHappened(), `${name}, reveal a card.`);
+    if (game.chosen) return this.inOrder(this.finishedText(game.wouldFinish), "Choose the square again to place the card.");
     if (game.places.length === 0) return `${name}, the card fits nowhere this way. Tap your card to turn it.`;
     const hint = game.places.some((place) => this.isOutside(place)) ? " More squares fit outside the screen: press All." : "";
     return `${name}, choose a marked square, or tap your card to turn it.${hint}`;
+  }
+  // Face to face the banner can be low, so the thing to do comes first and is always visible.
+  inOrder(happened, toDo) {
+    return (this.faceToFace ? `${toDo} ${happened}` : `${happened} ${toDo}`).trim();
   }
   whatHappened() {
     if (this.game.putAside) return "That card fits nowhere, so it is put aside.";
@@ -587,6 +757,7 @@ class Controls {
     byId("hand").onclick = () => this.turn();
     byId("new").onclick = () => this.newGame();
     byId("new").onblur = () => this.forgetNewGame();
+    byId("face").onclick = () => this.page.setFaceToFace(!this.page.faceToFace);
     byId("help").onclick = () => byId("rulebook").showModal();
     byId("close").onclick = () => byId("rulebook").close();
     byId("bigger").onclick = () => this.page.zoom(ZOOM_STEP);
@@ -594,6 +765,7 @@ class Controls {
     byId("all").onclick = () => this.page.showWholeMap(0);
   }
   reveal() {
+    if (this.page.changing) return;
     this.page.game.reveal();
     this.page.draw();
     if (this.page.game.hand) byId("hand").focus();
@@ -602,11 +774,12 @@ class Controls {
     this.page.game.turn();
     this.page.draw();
   }
-  choose(row, column) {
+  async choose(row, column) {
     const { game } = this.page;
     game.choose(row, column);
-    if (!game.hand) this.page.showWholeMap(SMALLEST_CARD);
-    this.page.draw();
+    if (!game.hand) this.page.afterCard();
+    await this.page.draw();
+    if (game !== this.page.game) return;  // a new game was started while the banner changed sides
     const next = game.over ? byId("message") : game.hand ? document.querySelector(".chosen") : byId("pile");
     next.focus({ preventScroll: true });
   }
@@ -690,7 +863,9 @@ class Controls {
 
 const page = new Page(new Game());
 new Controls(page);
-new ResizeObserver(() => page.resized()).observe(byId("map"));
+const watcher = new ResizeObserver(() => page.resized());
+watcher.observe(byId("map"));
+watcher.observe(document.body);
 </script>
 </body>
 </html>

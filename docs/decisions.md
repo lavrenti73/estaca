@@ -25,6 +25,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 4 | "The scores turn too", together with the banner | Only the banner turns | Student, as Claude proposed | (none given yet) |
 | Requirements, step 4 | "Signed off" | Change something | Student | (none given) |
 | Requirements, step 4. Back from Design | The cards stay where they are when the banner changes sides (R25) | The first mock-up, where the map jumped | Claude, waiting for the student at the next gate | "Could be calmer", and "failed if someone gets motion sickness" |
+| Architecture and Design, step 4 | "Sign off with A: both sides". This also accepts R25 | B, a slow fade. C, the players pass the banner themselves | Student, as Claude proposed | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

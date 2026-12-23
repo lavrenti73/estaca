@@ -1,0 +1,51 @@
+// Tests for "Face to face": which side the banner is on, and when the map may move.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadPageClass } from "./load.mjs";
+
+const Page = loadPageClass();
+const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
+
+// A view of the map: the point in the middle, and the size of a card in pixels.
+const view = { middle: { x: 50, y: 50 }, cardSize: 100 };
+const room = { width: 500, height: 500 };
+// The part that must stay visible: its middle, and its size in cards.
+const need = (x, y, columns, rows) => ({ x, y, columns, rows });
+
+test("D48: the banner is on the side of the player whose turn it is", () => {
+  assert.equal(Page.bannerSide({ player: 1, over: false }, true), 1);
+  assert.equal(Page.bannerSide({ player: 2, over: false }, true), 2);
+});
+
+test("D48: the banner is on the side of player 1 when the game is over, or when face to face is off", () => {
+  assert.equal(Page.bannerSide({ player: 2, over: true }, true), 1);
+  assert.equal(Page.bannerSide({ player: 2, over: false }, false), 1);
+});
+
+test("D46: the map does not move while there is room around the cards", () => {
+  same(Page.calmView(view, need(50, 50, 3, 3), room), view);
+  same(Page.calmView(view, need(100, 50, 4, 3), room), view);
+});
+
+test("D46: the map moves only in the direction that needs room, and the cards keep their size", () => {
+  const next = Page.calmView(view, need(250, 50, 3, 3), room);
+  assert.equal(next.cardSize, 100);
+  assert.equal(next.middle.y, 50);
+  assert.ok(next.middle.x > 50 && next.middle.x < 250, `x is ${next.middle.x}`);
+  // The needed part, 100 to 400, is on the screen.
+  assert.ok(next.middle.x + 250 >= 400);
+});
+
+test("D46: the cards become smaller only when the needed part is larger than the room", () => {
+  const next = Page.calmView(view, need(50, 50, 8, 3), room);
+  assert.equal(next.cardSize, 500 / 8);
+  same(next.middle, view.middle);
+});
+
+test("D46: the cards never become smaller than a finger needs", () => {
+  assert.equal(Page.calmView(view, need(50, 50, 20, 20), room).cardSize, 56);
+});
+
+test("D46: after \"All\" made the cards tiny, the next card brings them back to a size for a finger", () => {
+  assert.equal(Page.calmView({ middle: { x: 50, y: 50 }, cardSize: 18 }, need(50, 50, 3, 3), room).cardSize, 56);
+});
