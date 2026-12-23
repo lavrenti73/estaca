@@ -22,4 +22,5 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 
 | Step | Requirement or need | Did you see its "Fails if" or "Not met if"? | Your verdict |
 |---|---|---|---|
-| 1 | All needs (N1 to N3) and all requirements of step 1 | Not reported | "Accept" |
+| 1 | N1: taking risks is rewarded | No. Asked "did a risk ever pay off when you played?", the student said "yes :)" | "Accept" |
+| 1 | N2, N3 and all requirements of step 1 | Not reported | "Accept" |

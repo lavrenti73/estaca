@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 1 is accepted. Next is step 2, which starts at Requirements
+**Now:** Step 1 is accepted. The student closed the experiment here. Steps 2 and 3 are not started
 
 ## Steps
 
