@@ -47,6 +47,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D37 | Game | While the card is only shown on a square, the game tells what it would finish there and for how many points. Nothing counts yet. | R19 | Test |
 | D38 | Controls | During a game, "New game" asks "Stop this game?" and starts only at the second press. | R8 | By eye |
 | D39 | Page | When a marked square is outside the screen, the message says "More squares fit outside the screen: press All." | R4, R5 | By eye |
+| D40 | Controls | The button "Face to face" in the banner switches it on and off at any time, and the game goes on. | R22 | By eye |
+| D41 | Page | Face to face is off when the app opens. The button shows whether it is on. | R22 | By eye |
+| D42 | Page | When it is on, the banner, the scores, the zoom buttons and "What scores?" turn upside down on the turn of player 2, and the banner is on the side of that player: at the top or bottom of an upright screen, at the left or right of a wide one. | R23 | By eye |
+| D43 | Page | On a narrow or upright screen, face to face, the message is beside the cards and the buttons are in one row, so that the banner is lower and the map gets more room. | R23 | By eye |
+| D44 | Page | The map is never turned. In the banner of player 2 the picture of the card is turned back, so it lies as it will lie on the map. | R24 | By eye |
+| D45 | Page | A pale panel waits on the side of the other player. When the turn changes, the two sides change colour slowly and nothing travels or spins. The panel tells the waiting player what happened, and at the end the result. | R25 | By eye |
+| D46 | Page | Face to face, the map keeps to the middle, which the banner never covers. It moves only when a card gets too close to the edge, only as far as needed, and slowly. | R25 | By eye |
+| D47 | Page | If the device asks for less motion, nothing fades or glides. | R25 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -64,6 +72,8 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Last card | 2 extra points | all points (the old rule) | A reason to finish, but not to steal everything |
 | Smallest card | 56 pixels | 41 pixels, where the whole map fits on a phone | Large enough for a finger. On a phone the players move the map late in the game |
 | A drag starts at | 8 pixels | | A finger that shakes still counts as a tap |
+| Banner changes colour | 0.35 s out, 0.9 s in | an instant jump | Calm, but the next player can go on after about a third of a second |
+| Map glides | 1.2 s | an instant jump | Slow enough to follow with the eyes |
 
 ## The 36 cards
 

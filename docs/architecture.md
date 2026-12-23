@@ -36,8 +36,8 @@ flowchart LR
 
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
-| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19 |
-| Page | Draws the map, the marked squares, who placed each card, the pile, the scores and the messages | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19 |
+| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22 |
+| Page | Draws the map, the marked squares, who placed each card, the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25 |
 | Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19 |
 | Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R8 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3 |
@@ -56,6 +56,7 @@ The map of the game is called Board here, because "Map" already means something 
 | Map | Which card lies on which square, and who placed it | Board |
 | Landscape | Its land, its cards, and its open edges | Landscape |
 | Points | The points of each player | Score |
+| Face to face | Whether it is on, and which side the banner is on | Page |
 | Turn | Whose turn it is, and whether the card is revealed | Game |
 
 ## Structure chosen
