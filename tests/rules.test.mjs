@@ -39,7 +39,12 @@ test("D1: a new game has 36 cards in a random order", () => {
   const one = drawAll(), two = drawAll();
   assert.equal(new Pile().left, 36);
   assert.notDeepEqual(one, two);
-  same([...one].sort(), JSON.parse(JSON.stringify([...two].sort())));
+  const count = {};
+  for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
+  assert.deepEqual(count, { // the table "The 36 cards" in docs/design.md
+    COMM: 3, CCMM: 3, CMCM: 2, CCCM: 2, CMMM: 2, LLMM: 3, LMMM: 2, LMLM: 1,
+    LOMM: 2, MMOO: 6, MMMO: 5, COOM: 2, LOOM: 1, CLLM: 1, CCLM: 1,
+  });
 });
 
 test("D2: the pile gives one card at a time and knows how many are left", () => {
@@ -109,6 +114,7 @@ test("D8: the board knows whether a card fits anywhere, in any turn", () => {
   assert.equal(board.fitsSomewhere(card), true);
   assert.equal(card.edges, "CMMM", "asking does not turn the card");
   assert.equal(board.fitsSomewhere(new Card("LLLL")), false);
+  assert.equal(mapOf("CMMM").fitsSomewhere(new Card("LLLC")), true, "it fits only after three turns");
 });
 
 test("D9: the board remembers who placed each card, and nobody owns the starting card", () => {

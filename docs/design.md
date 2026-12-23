@@ -35,13 +35,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D25 | Page | After each card it shows the whole map, but never draws a card smaller than 56 pixels by itself. When the map is larger than that, it shows the newest card in the middle. The map never moves by itself between revealing and placing. | R5 | By eye |
 | D26 | Page | The name of the player whose turn it is has a filled background, and the message names the player. | R6 | By eye |
 | D27 | Page | At the end it names the winner or a draw, and offers "New game". | R8 | By eye |
-| D28 | Page | From a width of 760 pixels the pile and the card are beside the map, and below it on a narrower screen. The page never scrolls sideways. | R9 | By eye |
+| D28 | Page | From a width of 760 pixels the pile and the card are beside the map, and below it on a narrower screen. On a phone held sideways they are beside the map too. The page never scrolls sideways. | R9 | By eye |
 | D29 | Page | Both scores are always visible. When something is finished, a message says what, with how many cards, and the points of each player. | R13 | By eye |
 | D30 | Page | Each card has a small flag in the corner: a red triangle for player 1, a blue square for player 2, none on the starting card. | R18 | By eye |
 | D31 | Page | The chosen square shows the card slightly pale until it is placed. | R19 | By eye |
 | D32 | Controls | A click or tap on the card in the hand turns it. So do the button "Turn card" and the key R. | R2 | By eye |
 | D33 | Controls | Dragging or the arrow keys move the map. The wheel, two fingers or the buttons + and − change its size. "All" shows the whole map again. | R5 | By eye |
-| D34 | Controls | Every action works with a mouse, with touch, and with the keyboard: Tab, Enter, R and the arrow keys. | R9 | By eye |
+| D34 | Controls | Every action works with a mouse, with touch, and with the keyboard: Tab, Enter, R and the arrow keys. If Tab reaches a square outside the screen, the map moves to show it. A key that is held down counts once. | R9 | By eye |
 | D35 | Controls | A drag never chooses a square. | R19 | By eye |
 | D36 | Board | A new game starts with only the starting card on the map. | R20 | Test |
 | D37 | Game | While the card is only shown on a square, the game tells what it would finish there and for how many points. Nothing counts yet. | R19 | Test |

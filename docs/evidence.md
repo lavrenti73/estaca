@@ -12,6 +12,8 @@ One row at the end of each phase. The result is compared with the phase just bef
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all 39 tests pass again.
 
+**Code review:** a separate Claude read the code and found five problems: a held Enter key placed the card and could wipe out the result; the map covered the buttons on a phone held sideways; "smaller" could make the map bigger; the keyboard could place a card outside the screen; the tests of D1 and D8 were too weak. All five are repaired and checked again.
+
 **Not checked:** a real phone, Safari and Firefox, a screen reader, and a game between two people.
 
 ## Validation: did we build the right product?
