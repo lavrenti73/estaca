@@ -6,7 +6,7 @@ Phase 1. What must the app do, and for whom?
 
 **For:** people who take turns on one shared screen, on a desktop or a phone.
 
-**It will not:**
+**It will not:** run on several devices at once, ask for an account, or use pieces to claim a landscape.
 
 ## Needs
 
@@ -14,7 +14,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 
 | ID | Need | Not met if |
 |---|---|---|
-| N1 | "You can take risks to build larger structures. That is always fun." | (for the student to write) |
+| N1 | "You can take risks to build larger structures. That is always fun." |  |
+| N2 | "We will play on desktop and phone. Shared screen, yes." | We have to stop because the map or a button is too small to use on the phone. |
+| N3 | About the mock-up: "It is not clear that one cannot place at the bottom." | A player asks "why can't I put it there?" and the screen gives no answer. |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -24,5 +26,19 @@ What the app must do so that the needs are met. The architecture is verified aga
 
 | ID | Step | Requirement | Need | Fails if |
 |---|---|---|---|---|
+| R1 | 1 | A click or tap on the pile reveals one card. The order of the cards is random in every game. | N1 | No card or more than one card appears, or two new games always start with the same cards. |
+| R2 | 1 | The player can turn the revealed card, a quarter turn at a time. | N1 | The picture turns but the edges do not, or the card cannot be turned before it is placed. |
+| R3 | 1 | A card goes on an empty square beside a card on the map, and every two edges that touch show the same land: city, lake, olive grove or mountain. | N1 | A card lands beside a different land, on another card, or away from the map. |
+| R4 | 1 | The game marks every square where the card fits as it is turned now. | N3 | A square that fits is not marked, or a marked square refuses the card. |
+| R5 | 1 | The map has no border. It can grow in every direction, and the player can always reach all of it. | N1, N3 | A square is refused because it is too far out, or a marked square cannot be brought onto the screen. |
+| R6 | 1 | Two players take turns, and the screen shows whose turn it is. | N2 | The same player gets two turns, or the screen names the wrong player. |
+| R7 | 1 | A card that fits nowhere, however it is turned, is put aside, and the same player reveals another. | N3 | The game is stuck, or a card that fits is put aside. |
+| R8 | 1 | The game ends when the pile is empty and the last card is placed. It says so and offers a new game. | N1 | The pile is empty and nothing tells the players that the game is over. |
+| R9 | 1 | Everything works with a mouse, a keyboard and touch, at a computer width and at a phone width. | N2 | One action is impossible with one of them, or the page scrolls sideways. |
+| R10 | 2 | The player who finishes a city or a lake gets 2 points for each card in it. | N1 | A closed city or lake gives no points, or the wrong number. |
+| R11 | 2 | The player who finishes an olive grove gets 3 points for each card in it. Mountains give no points. | N1 | A closed grove gives no points, or a mountain gives some. |
+| R12 | 2 | At the end the player with the most points wins. | N1 | The game names the wrong winner, or none. |
+| R13 | 3 | Cities have Greek names, such as Sparta, Athens and Pylos. An open one shows its size and what it is worth. | N1, N3 | Players cannot see how much is at risk. |
+| R14 | 4 | One person can play against the computer. | N1 | The computer breaks a rule or does not move. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
