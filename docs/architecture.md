@@ -28,6 +28,7 @@ flowchart LR
   Game -- place it here --> Board
   Board -- the card just placed --> Landscape
   Landscape -- finished, with its cards --> Score
+  Game -- who placed it --> Score
   Score -- points and winner --> Game
   Game -- what to show --> Page
   Page -- picture and messages --> Players
