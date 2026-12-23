@@ -17,11 +17,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D7 | Board | Squares have no limit in any of the four directions. | R5 | Test |
 | D8 | Board | It knows whether a card fits anywhere, in any of its four turns. | R7 | Test |
 | D9 | Board | It remembers who placed each card. The starting card belongs to nobody. | R18 | Test |
-| D10 | Landscape | It starts at the new card and follows the same land through every edge that touches. The same land on one card is always one landscape. | R10, R11 | Test |
-| D11 | Landscape | It is finished when none of its edges is beside an empty square. | R10, R11 | Test |
+| D10 | Landscape | It starts at the new card and follows the same land through every edge that touches. The same land on one card is always one landscape. | R10, R11, R21 | Test |
+| D11 | Landscape | It is finished when none of its edges is beside an empty square. | R10, R11, R21 | Test |
 | D12 | Landscape | One card can belong to several landscapes, and it counts once in each. | R12 | Test |
-| D13 | Score | In a finished landscape each player gets 2 points for each own card of a city or lake, and 3 for an olive grove. Mountains give nothing. | R10, R11 | Test |
-| D14 | Score | The player of the last card gets 2 points extra for each landscape it finishes. | R10, R11 | Test |
+| D13 | Score | In a finished landscape each player gets 2 points for each own card of a city or lake, 3 for an olive grove, and 1 for a mountain range. | R10, R11, R21 | Test |
+| D14 | Score | The player of the last card gets 2 points extra for each landscape it finishes. | R10, R11, R21 | Test |
 | D15 | Score | From five cards, the points of every card are doubled. The 2 extra points are not. | R17 | Test |
 | D16 | Score | If one card finishes several landscapes, the points of all of them are added. | R12 | Test |
 | D17 | Score | Both players start with 0 points. It keeps both totals, and what was finished last and for how many points. | R13 | Test |
@@ -60,7 +60,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 |---|---|---|---|
 | Cards in the pile | 36, and one starting card | 24, 48, 60 | In a simulation about 9 landscapes are finished in a game (6 with 24 cards, 12 with 48), and the map grows to about 9 by 9 squares |
 | Big landscape | 5 cards | 4 cards | From this size the points are doubled |
-| Points per card | city 2, lake 2, olive grove 3, mountain 0 | | |
+| Points per card | city 2, lake 2, olive grove 3, mountain 1 | mountain 0, 2 and 3 | In a simulation mountains give about 8% of all points. Risk pays a little less than with 0 (42% of the games instead of 49%) |
 | Last card | 2 extra points | all points (the old rule) | A reason to finish, but not to steal everything |
 | Smallest card | 56 pixels | 41 pixels, where the whole map fits on a phone | Large enough for a finger. On a phone the players move the map late in the game |
 | A drag starts at | 8 pixels | | A finger that shakes still counts as a tap |

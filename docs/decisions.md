@@ -18,6 +18,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 1. Back from Implementation | A click on the card in the hand turns it, and the button stays | Only the button and the key R | Student | "When clicking on the card it should turn it" |
 | Design, step 1. Back from Implementation | A hint when marked squares are outside the screen | No hint | Student, as Claude proposed | (none given) |
 | Implementation, step 1 | "Repair all five" findings of the code review | Only the two worst, or none | Student, as Claude proposed | (none given) |
+| Requirements, step 1. Back from Implementation | Mountains give 1 point a card, with the same rules as the other landscapes | 0 or 2 points, or only from 5 cards | Student: "the mountains should score too". 1 point as Claude proposed | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

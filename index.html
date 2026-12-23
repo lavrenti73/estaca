@@ -122,7 +122,7 @@
     <li>City: 2 points a card</li>
     <li>Lake: 2 points a card</li>
     <li>Olive grove: 3 points a card</li>
-    <li>Mountains: no points</li>
+    <li>Mountain range: 1 point a card</li>
     <li>Five cards or more: double points a card</li>
     <li>The player of the last card gets 2 extra</li>
   </ul>
@@ -135,7 +135,7 @@
 // Each component of docs/architecture.md is one class with the same name.
 
 // Values worth tuning. Why they were chosen is in docs/design.md, under "Numbers".
-const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 0 };  // city, lake, olive grove, mountain
+const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1 };  // city, lake, olive grove, mountain
 const BIG_LANDSCAPE = 5;                             // from this many cards, every card counts double
 const LAST_CARD_EXTRA = 2;
 const STARTING_CARD = "OCMO";
@@ -242,7 +242,7 @@ class Board {
   }
 }
 
-// One connected city, lake or olive grove. It looks at the map again each time and remembers nothing.
+// One connected city, lake, olive grove or mountain range. It looks at the map again each time and remembers nothing.
 class Landscape {
   constructor(board, row, column, land) {
     this.land = land;
@@ -275,10 +275,9 @@ class Landscape {
   get owners() {
     return [...this.cards].map((placed) => placed.player);
   }
-  // The landscapes that the card on this square finishes. Mountains are never finished: they give nothing.
+  // The landscapes that the card on this square finishes.
   static finishedAt(board, row, column) {
     const lands = new Set(board.at(row, column).card.edges);
-    lands.delete("M");
     return [...lands].map((land) => new Landscape(board, row, column, land)).filter((landscape) => landscape.finished);
   }
 }
@@ -291,7 +290,6 @@ class Score {
   }
   pointsFor({ land, owners, size }, lastPlayer) {
     const points = [0, 0];
-    if (POINTS_PER_CARD[land] === 0) return points;
     const perCard = POINTS_PER_CARD[land] * (size >= BIG_LANDSCAPE ? 2 : 1);
     for (const owner of owners) if (owner !== 0) points[owner - 1] += perCard;
     points[lastPlayer - 1] += LAST_CARD_EXTRA;
@@ -385,7 +383,7 @@ const ARROW_KEY_MOVES = 60; // pixels
 
 const LAND_COLOR = { C: "#e9c9a0", L: "#2fa3bd", O: "#a9bd5b", M: "#b7a99b" };
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e"];
-const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove" };
+const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range" };
 const INK = "#14233f", GOLD = "#ffc93c";
 const byId = (id) => document.getElementById(id);
 

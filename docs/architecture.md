@@ -42,8 +42,8 @@ flowchart LR
 | Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R8 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3 |
 | Board | Knows which card lies on which square, who placed it, and where a card fits | Does not know points or whose turn it is | R3, R4, R5, R7, R18, R20 |
-| Landscape | One connected city, lake or olive grove: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12 |
-| Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17 |
+| Landscape | One connected city, lake, olive grove or mountain range: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12, R21 |
+| Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21 |
 
 The map of the game is called Board here, because "Map" already means something else in JavaScript.
 

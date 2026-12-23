@@ -144,6 +144,11 @@ test("D11: a landscape is finished when none of its edges is open", () => {
   same(finishedAt(closed, 0, 1).map((l) => l.land), ["C"]);
 });
 
+test("D11: a mountain range is finished when it is closed, like every other landscape", () => {
+  const board = mapOf("OMOO", [0, 1, "OOOM", 1]);
+  same(finishedAt(board, 0, 1).map((l) => [l.land, l.size]), [["M", 2]]);
+});
+
 test("D11: a lake around a corner is finished only when the ring is closed", () => {
   const three = [[0, 1, "MMLL", 1], [1, 0, "LLMM", 2]];
   const board = mapOf("MLLM", ...three);
@@ -164,14 +169,14 @@ test("D12: one card can finish two landscapes and counts once in each", () => {
   same(finishedAt(both, 0, 1).filter((l) => l.land !== "M").map((l) => [l.land, l.size]).sort(), [["C", 2], ["L", 2]]);
 });
 
-test("D13: each player gets points for their own cards: city 2, lake 2, olive grove 3, mountain 0", () => {
+test("D13: each player gets points for their own cards: city 2, lake 2, olive grove 3, mountain 1", () => {
   const score = new Score();
   const land = (land, ...owners) => ({ land, owners, size: owners.length });
   // Player 1 has two cards, player 2 one. Player 2 placed the last card and gets 2 extra.
   same(score.pointsFor(land("C", 1, 1, 2), 2), [4, 4]);
   same(score.pointsFor(land("L", 1, 1, 2), 2), [4, 4]);
   same(score.pointsFor(land("O", 1, 1, 2), 2), [6, 5]);
-  same(score.pointsFor(land("M", 1, 1, 2), 2), [0, 0]);
+  same(score.pointsFor(land("M", 1, 1, 2), 2), [2, 3]);
   same(score.pointsFor(land("C", 0, 1), 1), [4, 0], "nobody owns the starting card");
 });
 
