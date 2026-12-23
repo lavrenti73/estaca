@@ -39,7 +39,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D29 | Page | Both scores are always visible. When something is finished, a message says what, with how many cards, and the points of each player. | R13 | By eye |
 | D30 | Page | Each card has a small flag in the corner: a red triangle for player 1, a blue square for player 2, none on the starting card. | R18 | By eye |
 | D31 | Page | The chosen square shows the card slightly pale until it is placed. | R19 | By eye |
-| D32 | Controls | The button "Turn card" and the key R turn the card. | R2 | By eye |
+| D32 | Controls | A click or tap on the card in the hand turns it. So do the button "Turn card" and the key R. | R2 | By eye |
 | D33 | Controls | Dragging or the arrow keys move the map. The wheel, two fingers or the buttons + and − change its size. "All" shows the whole map again. | R5 | By eye |
 | D34 | Controls | Every action works with a mouse, with touch, and with the keyboard: Tab, Enter, R and the arrow keys. | R9 | By eye |
 | D35 | Controls | A drag never chooses a square. | R19 | By eye |

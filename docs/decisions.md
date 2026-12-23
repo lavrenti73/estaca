@@ -15,6 +15,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 1 | "36 cards" in the pile | 24 cards | Student, as Claude proposed | (none given) |
 | Requirements, step 1. Back from Design | Both players start with 0 points, on a map with one card | Leaving it open | Student | The student asked why the mock-up started at 14 to 17 |
 | Design, step 1 | "Signed off" | Change something | Student | (none given) |
+| Design, step 1. Back from Implementation | A click on the card in the hand turns it, and the button stays | Only the button and the key R | Student | "When clicking on the card it should turn it" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
