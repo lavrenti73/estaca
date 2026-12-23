@@ -7,6 +7,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 1 | "Placing and points together" in step 1 | Placing only, with points in step 2 (Claude's proposal) | Student | (none given yet) |
 | Requirements, step 1 | "No border": the map grows in every direction | A frontier around the map | Student | (none given yet) |
 | Requirements, step 1 | Points "per card" in a finished landscape: city 2, lake 2, olive grove 3 | Fixed points for each landscape | Student | "You can take risks to build larger structures. That is always fun." |
+| Requirements, step 1 | "Sign off" | Change something | Student | (none given) |
+| Requirements, step 1. Back from Architecture | Double points for a finished landscape from 5 cards | The same points per card at every size | Student, as Claude proposed | The need says that risk must be rewarded, and the points per card were the same in a small and a big landscape |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

@@ -40,6 +40,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R12 | 1 | One card can finish several landscapes, and each of them counts. A card counts once in each landscape. | N1 | A second finished landscape is forgotten, or one card is counted twice in the same landscape. |
 | R13 | 1 | The screen always shows both scores, and shows what was finished and for how many points. | N1, N3 | A score changes and the players cannot see why. |
 | R14 | 1 | At the end the player with the most points wins. Equal points are a draw. Open landscapes give nothing. | N1 | The game names the wrong winner, or none. |
+| R17 | 1 | A finished landscape of five cards or more gives double points. | N1 | A finished landscape of five cards gives the same points per card as one of four. |
 | R15 | 2 | Cities have Greek names, such as Sparta, Athens and Pylos. An open one shows its size and what it is worth. | N1, N3 | Players cannot see how much is at risk. |
 | R16 | 3 | One person can play against the computer. | N1 | The computer breaks a rule or does not move. |
 

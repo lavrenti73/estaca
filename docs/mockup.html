@@ -43,7 +43,7 @@ dialog button{background:#1c4f9e;border-color:#1c4f9e}
 <div id="hand"></div>
 <footer><button id="points">What scores?</button><button id="again">Start again</button><span>Mock-up: a false game, only five cards.</span></footer>
 </aside>
-<dialog id="help"><h2>What scores?</h2><p>Place the card that finishes a landscape, and you get points for every card in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountains: no points</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
+<dialog id="help"><h2>What scores?</h2><p>Place the card that finishes a landscape, and you get points for every card in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountains: no points</li><li>Five cards or more: double points</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
 <script>
 {
 // A mock-up: every turn below is written by hand. There are no real rules here.
@@ -84,6 +84,7 @@ const TURNS=[
  {card:()=>g.end?'COOO':'OOOO',places:()=>[...(g.end?[[...g.end,'close']]:[]),...[0,1,2,3].filter(r=>!g.end||r==0||r==3).map(r=>[-1,2,r,'']),...below()]}];
 const has=(r,c)=>g.map.some(m=>m[0]==r&&m[1]==c);
 function below(){return has(1,2)&&!has(2,2)?[0,1,2,3].filter(r=>!g.end||r).map(r=>[2,2,r,g.end?'leave':'']):[]}
+const worth=size=>size*2*(size>=5?2:1);
 const who=()=>g.turn%2,name=()=>'Player '+(who()+1);
 const places=()=>g.held?TURNS[g.turn].places().filter(p=>p[2]==g.rot):[];
 function reveal(){
@@ -92,7 +93,7 @@ function reveal(){
 function hint(){
  g.say=!places().length?'It fits nowhere this way. Turn the card.':
  g.turn==2?'Make Sparta bigger, or keep the card away from it?':
- g.end&&places().some(p=>p[3]=='close')?`Finish Sparta now for ${(g.size+1)*2} points, or leave it open?`:'Tap a dashed square to place the card.';
+ g.end&&places().some(p=>p[3]=='close')?`Finish Sparta now for ${worth(g.size+1)} points, or leave it open?`:'Tap a dashed square to place the card.';
 }
 function turn(){g.rot=(g.rot+1)%4;hint();draw();$('turn').focus()}
 function place([r,c,k,what]){
@@ -104,7 +105,7 @@ function place([r,c,k,what]){
  if(what=='lake')t='The lake grows. It is still open on one side.';
  if(what=='pond'){g.score[who()]+=4;g.burst='+4';g.spot=[50,200];t=`${me} finished a lake: 2 cards, 4 points!`}
  if(what=='safe'||what=='leave')t='Sparta stays open. The next player may finish it.';
- if(what=='close'){g.size++;const n=g.size*2;g.score[who()]+=n;g.burst='+'+n;g.spot=[200,50];g.end=null;t=`${me} finished Sparta: ${g.size} cards, ${n} points!`}
+ if(what=='close'){g.size++;const n=worth(g.size);g.score[who()]+=n;g.burst='+'+n;g.spot=[200,50];g.end=null;t=`${me} finished Sparta: ${g.size} cards, ${n} points!`}
  g.held=null;g.turn++;
  g.say=g.turn<TURNS.length?`${t} ${name()}, tap the pile.`:over(t);
  draw();$(g.turn<TURNS.length?'pile':'again').focus();

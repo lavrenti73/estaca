@@ -1,12 +1,12 @@
 # Plan
 
-**Now:** Phase 1, Requirements: waiting for the sign-off
+**Now:** Step 1, phase 2, Architecture: waiting for the sign-off
 
 ## Steps
 
 | Step | What you can do with the app after it | State |
 |---|---|---|
-| 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes and olive groves for points, and one wins | in requirements |
+| 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes and olive groves for points, and one wins | in architecture |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
