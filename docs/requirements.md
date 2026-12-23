@@ -35,10 +35,12 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R7 | 1 | A card that fits nowhere, however it is turned, is put aside, and the same player reveals another. | N3 | The game is stuck, or a card that fits is put aside. |
 | R8 | 1 | The game ends when the pile is empty and the last card is placed. It says so and offers a new game. | N1 | The pile is empty and nothing tells the players that the game is over. |
 | R9 | 1 | Everything works with a mouse, a keyboard and touch, at a computer width and at a phone width. | N2 | One action is impossible with one of them, or the page scrolls sideways. |
-| R10 | 2 | The player who finishes a city or a lake gets 2 points for each card in it. | N1 | A closed city or lake gives no points, or the wrong number. |
-| R11 | 2 | The player who finishes an olive grove gets 3 points for each card in it. Mountains give no points. | N1 | A closed grove gives no points, or a mountain gives some. |
-| R12 | 2 | At the end the player with the most points wins. | N1 | The game names the wrong winner, or none. |
-| R13 | 3 | Cities have Greek names, such as Sparta, Athens and Pylos. An open one shows its size and what it is worth. | N1, N3 | Players cannot see how much is at risk. |
-| R14 | 4 | One person can play against the computer. | N1 | The computer breaks a rule or does not move. |
+| R10 | 1 | The player whose card finishes a city or a lake gets 2 points for each card in it. Finished means that no edge of it is still open. | N1 | A finished city or lake gives no points or the wrong number, or an open one gives points. |
+| R11 | 1 | The player whose card finishes an olive grove gets 3 points for each card in it. Mountains give no points. | N1 | A finished grove gives no points or the wrong number, or a mountain gives some. |
+| R12 | 1 | One card can finish several landscapes, and each of them counts. A card counts once in each landscape. | N1 | A second finished landscape is forgotten, or one card is counted twice in the same landscape. |
+| R13 | 1 | The screen always shows both scores, and shows what was finished and for how many points. | N1, N3 | A score changes and the players cannot see why. |
+| R14 | 1 | At the end the player with the most points wins. Equal points are a draw. Open landscapes give nothing. | N1 | The game names the wrong winner, or none. |
+| R15 | 2 | Cities have Greek names, such as Sparta, Athens and Pylos. An open one shows its size and what it is worth. | N1, N3 | Players cannot see how much is at risk. |
+| R16 | 3 | One person can play against the computer. | N1 | The computer breaks a rule or does not move. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -6,10 +6,9 @@
 
 | Step | What you can do with the app after it | State |
 |---|---|---|
-| 1 | Two players reveal, turn and place cards by the rules on a map without a border, until the pile is empty | in requirements |
-| 2 | Finish cities, lakes and olive groves for points, and win | next |
-| 3 | See named Greek cities and how much each open one is worth | next |
-| 4 | Play against the computer | next |
+| 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes and olive groves for points, and one wins | in requirements |
+| 2 | See named Greek cities and how much each open one is worth | next |
+| 3 | Play against the computer | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
 
