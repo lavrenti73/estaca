@@ -38,7 +38,7 @@ dialog button{background:#1c4f9e;border-color:#1c4f9e}
 @media(max-width:480px){h1{font-size:24px}header{flex-wrap:nowrap;gap:8px;padding:8px 12px}.p{gap:6px;padding:4px 10px;white-space:nowrap}}
 @media(min-width:760px){body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 270px}#mock,header{grid-column:1/-1}aside{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:safe center;gap:14px;overflow-y:auto}aside svg{width:min(130px,17vh)}}
 </style></head><body>
-<div id="mock"><span>Mock-up: a false game of five cards.</span><button id="taps"></button><button id="marks"></button></div>
+<div id="mock"><span>Mock-up: a game of five cards.</span><button id="taps"></button><button id="marks"></button></div>
 <header><h1>Estaca</h1><div class="p" id="p0" style="--c:var(--one)">Player 1 <b></b></div><div class="p" id="p1" style="--c:var(--two)">Player 2 <b></b></div></header>
 <main><svg id="map" role="group" aria-label="The map"></svg><div id="zoom"><button id="in" aria-label="Bigger">+</button><button id="out" aria-label="Smaller">−</button><button id="all">All</button></div></main>
 <aside>
@@ -50,7 +50,7 @@ dialog button{background:#1c4f9e;border-color:#1c4f9e}
 <dialog id="help"><h2>What scores?</h2><p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountains: no points</li><li>Five cards or more: double points a card</li><li>The player of the last card gets 2 extra</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
 <script>
 {
-// A mock-up: every turn below is written by hand. There are no real rules here.
+// A mock-up: the first cards and scores are false. A quick throwaway check finds where a card fits. The app gets its own rules, with tests.
 const $=i=>document.getElementById(i);
 const LAND={O:'#a9bd5b',L:'#2fa3bd',M:'#b7a99b',C:'#e9c9a0'};
 const CORNER=[[0,0],[100,0],[100,100],[0,100]];
@@ -61,7 +61,7 @@ const ART={
  M:(x,y)=>`<path d="M${x-9},${y+7}l9,-16l9,16z" fill="#8d7b6c"/><path d="M${x},${y-9}l9,16h-7z" fill="#6c5c50"/><path d="M${x-3.4},${y-3}l3.4,-6l3.4,6l-3.4,-1.6z" fill="#fff"/>`,
  C:(x,y)=>`<path d="M${x-7},${y-2}h14v9h-14z" fill="#fff"/><path d="M${x+2},${y-2}h5v9h-5z" fill="#d9dde6"/><path d="M${x-9},${y-2}l9,-6l9,6z" fill="#c4472b"/><path d="M${x-4},${y+2}h3v5h-3z" fill="#1c4f9e"/>`};
 function card(edges){
- let s=`<rect width="100" height="100" rx="4" fill="${LAND.O}"/>`;
+ let s=`<rect width="100" height="100" rx="4" fill="${edges.includes('O')?LAND.O:LAND.M}"/>`;
  [...edges].forEach((t,i)=>{if(t=='O')return;
   const a=CORNER[i],b=CORNER[(i+1)%4],k=at(i,64,0),alone=edges.split(t).length==2;
   s+=`<path d="M${a}${alone?`Q${k} ${b}`:`L50,50L${b}`}Z" fill="${LAND[t]}" stroke="${LAND[t]}" stroke-width=".8"/>`;
@@ -76,53 +76,57 @@ let g,view,style={mark:'flag',taps:2};
 const SIZE={least:56};            // a card is never drawn smaller than this, in pixels
 const COLOR=['#fff','#b8371f','#1c4f9e'];
 function start(){
- g={turn:0,score:[14,17],held:null,rot:0,end:[0,3,3],last:null,burst:null,chosen:null,sparta:[0,1],
+ g={turn:0,score:[14,17],held:null,rot:0,last:null,burst:null,chosen:null,
   map:[[0,0,'OCMO',0],[0,1,'MCMC',1],[1,0,'MMLM',2],[1,1,'MLLM',1]],
   say:'You join in the middle of a game. Player 1, reveal a card.'};
  fit();draw();
 }
-// The cards and the places offered for each turn. [row, column, turn, what happens]
-const has=(r,c)=>g.map.some(m=>m[0]==r&&m[1]==c);
-const at22=(turns,what)=>has(1,2)&&!has(2,2)?turns.map(k=>[2,2,k,what]):[];
-const TURNS=[
- {card:'CMCM',places:()=>[[0,2,1,'grow'],[0,2,3,'grow']]},
- {card:'MMML',places:()=>[[1,2,0,'lake'],[2,0,1,'pond'],[2,1,1,'lake']]},
- {card:'CMMC',places:()=>[[0,3,0,'north'],[0,3,3,'south'],[1,-1,0,'safe'],[1,-1,3,'safe']]},
- {card:'COMM',places:()=>[[...g.end,'close'],[-1,0,1,'leave'],...at22([1,2],'leave')]},
- {card:()=>g.end?'COMM':'MMOO',places:()=>g.end?[[...g.end,'close'],[-1,2,0,'leave'],[-1,2,3,'leave'],...at22([1,2],'leave')]:[[-1,2,2,''],...at22([0,3],'')]}];
+const CARDS=['CMCM','MMML','CMMC','COMM','COMM'];
+const NEXT=[[-1,0],[0,1],[1,0],[0,-1]],EACH={C:2,L:2,O:3},CALLED={C:'A city',L:'A lake',O:'An olive grove'};
+const cardAt=(r,c)=>g.map.find(m=>m[0]==r&&m[1]==c);
+// Follow one land from card to card: which cards are in it, and how many edges are open?
+function follow(r,c,land){
+ const seen=new Set(),todo=[[r,c]],cards=[];let open=0;
+ while(todo.length){const [r,c]=todo.pop();if(seen.has(r+','+c))continue;seen.add(r+','+c);const m=cardAt(r,c);cards.push(m);
+  NEXT.forEach(([dr,dc],i)=>{if(m[2][i]!=land)return;if(cardAt(r+dr,c+dc))todo.push([r+dr,c+dc]);else open++})}
+ return {land,cards,open,owners:cards.map(m=>m[3]),sparta:land=='C'&&seen.has('0,0')};
+}
+const sparta=()=>follow(0,0,'C');
+function finished(r,c){return [...new Set(cardAt(r,c)[2])].filter(l=>l!='M').map(l=>follow(r,c,l)).filter(f=>!f.open)}
 const who=()=>g.turn%2,name=()=>'Player '+(who()+1);
-const places=()=>g.held?TURNS[g.turn].places().filter(p=>p[2]==g.rot):[];
+function places(){
+ if(!g.held)return [];
+ const e=turned(g.held,g.rot),out=[];
+ for(const [r,c] of g.map)for(const [dr,dc] of NEXT){const y=r+dr,x=c+dc;
+  if(cardAt(y,x)||out.some(p=>p[0]==y&&p[1]==x))continue;
+  if(NEXT.every(([a,b],i)=>{const n=cardAt(y+a,x+b);return !n||n[2][(i+2)%4]==e[i]}))out.push([y,x])}
+ return out;
+}
 // Points of a finished landscape: 2 for each own card, double from five cards, and 2 extra for the last card.
 function points(owners,each=2){const n=[0,0];owners.forEach(o=>{if(o)n[o-1]+=each*(owners.length>=5?2:1)});n[who()]+=2;return n}
-function reveal(){const c=TURNS[g.turn].card;g.held=typeof c=='string'?c:c();g.rot=0;g.burst=g.chosen=null;hint();draw();$('turn').focus()}
+function reveal(){g.held=g.turn==4&&!sparta().open?'MMOO':CARDS[g.turn];g.rot=0;g.burst=g.chosen=null;hint();draw();$('turn').focus()}
 function hint(){
- const close=g.end&&places().some(p=>p[3]=='close');
  g.say=!places().length?'It fits nowhere this way. Turn the card.':
- close?(([a,b])=>`Finish Sparta now? Player 1 gets ${a}, Player 2 gets ${b}.`)(points([...g.sparta,who()+1])):
  g.turn==2?'Make Sparta bigger, or build somewhere else?':'Choose a marked square.';
 }
 function turn(){if(!g.held)return;g.rot=(g.rot+1)%4;g.chosen=null;hint();draw();$('turn').focus()}
 function choose(p){
  if(style.taps==1||String(g.chosen)==String(p))return place(p);
- g.chosen=p;g.say='Choose the same square again to place the card.';draw();$('put').focus();
+ g.chosen=p;
+ g.map.push([...p,turned(g.held,g.rot),who()+1]);const f=finished(...p);g.map.pop();
+ g.say=(f.length?f.map(telling).join(' ')+' ':'')+'Choose the square again to place the card.';
+ draw();$('put').focus();
 }
-function gain(what,owners,where){
- const [a,b]=points(owners);g.score[0]+=a;g.score[1]+=b;g.burst=where;
- return `${what} is finished with ${owners.length} cards. Player 1 gets ${a}, Player 2 gets ${b}.`;
-}
-function place([r,c,k,what]){
- const me=who()+1;g.map.push([r,c,turned(g.held,k),me]);g.last=[r,c];
- let t=name()+' placed a card.';
- if(what=='grow'||what=='north'||what=='south'){
-  g.sparta.push(me);t=`Sparta now has ${g.sparta.length} cards.`;
-  if(what=='north')g.end=[-1,3,2];if(what=='south')g.end=[1,3,0]}
- if(what=='lake')t='The lake grows. It is still open on one side.';
- if(what=='pond')t=gain('A lake',[2,me],[50,200]);
- if(what=='safe'||what=='leave')t='Sparta stays open.';
- if(what=='close'){g.sparta.push(me);t=gain('Sparta',g.sparta,[200,50]);g.end=null}
+const telling=f=>{const [a,b]=points(f.owners,EACH[f.land]);return `${f.sparta?'Sparta':CALLED[f.land]} with ${f.cards.length} cards is finished: Player 1 gets ${a}, Player 2 gets ${b}.`};
+function place([r,c]){
+ g.map.push([r,c,turned(g.held,g.rot),who()+1]);g.last=[r,c];
+ const f=finished(r,c),s=sparta();
+ f.forEach(x=>{const [a,b]=points(x.owners,EACH[x.land]);g.score[0]+=a;g.score[1]+=b});
+ g.burst=f.length?[c*100+82,r*100+18]:null;
+ const t=f.length?f.map(telling).join(' '):s.owners.length>1&&s.cards.includes(cardAt(r,c))?`Sparta now has ${s.cards.length} cards.`:name()+' placed a card.';
  g.held=g.chosen=null;g.turn++;
- g.say=g.turn<TURNS.length?`${t} ${name()}, reveal a card.`:over(t);
- show(r,c);draw();$(g.turn<TURNS.length?'pile':'again').focus();
+ g.say=g.turn<CARDS.length?`${t} ${name()}, reveal a card.`:over(t);
+ show(r,c);draw();$(g.turn<CARDS.length?'pile':'again').focus();
 }
 function over(t){const [a,b]=g.score;return `${t} The pile is empty. ${a==b?'It is a draw':`Player ${a>b?1:2} wins, ${Math.max(a,b)} to ${Math.min(a,b)}`}.`}
 
@@ -141,17 +145,17 @@ function mark(o){if(!o)return '';
  return style.mark=='flag'?`<g transform="translate(6,6)"><path d="M2,0V20" stroke="#14233f" stroke-width="2.5"/><path d="${o==1?'M3,0L19,6L3,12z':'M3,0H18V12H3z'}" fill="${COLOR[o]}" stroke="#fff" stroke-width="1.5"/></g>`
  :`<rect x="3.5" y="3.5" width="93" height="93" rx="3" fill="none" stroke="${COLOR[o]}" stroke-width="5" ${o==2?'stroke-dasharray="12 5"':''}/>`}
 function draw(){
- const playing=g.turn<TURNS.length;
+ const playing=g.turn<CARDS.length;
  [0,1].forEach(i=>{$('p'+i).classList.toggle('on',playing&&who()==i);$('p'+i).lastElementChild.textContent=g.score[i]});
  $('map').style.setProperty('--on',who()?'light-dark(#1c4f9e,#8fb8f5)':'light-dark(#b8371f,#ff9a80)');
- const spots=places(),five=g.sparta.length>=5;
+ const spots=places(),town=sparta();
  $('map').innerHTML=g.map.map(([r,c,e,o])=>`<g class="card" transform="translate(${c*100},${r*100})">${card(e)}${mark(o)}</g>`).join('')
  +(g.last?`<rect x="${g.last[1]*100+1}" y="${g.last[0]*100+1}" width="98" height="98" rx="4" fill="none" stroke="#ffc93c" stroke-width="3"/>`:'')
- +`<g transform="translate(100,50)" pointer-events="none"><rect x="-52" y="-11" width="104" height="22" rx="11" fill="${g.end?'#fff':'#ffc93c'}" stroke="#14233f"/><text y="5" text-anchor="middle" font-size="14" fill="#14233f">Sparta, ${g.sparta.length} cards</text></g>`
- +(g.burst?`<g transform="translate(${g.burst})" pointer-events="none"><circle r="20" fill="#ffc93c" stroke="#14233f" stroke-width="2"/><path d="M-9,0l6,7l12,-14" fill="none" stroke="#14233f" stroke-width="4"/></g>`:'')
+ +`<g transform="translate(100,50)" pointer-events="none"><rect x="-52" y="-11" width="104" height="22" rx="11" fill="${town.open?'#fff':'#ffc93c'}" stroke="#14233f"/><text y="5" text-anchor="middle" font-size="14" fill="#14233f">Sparta, ${town.cards.length} cards</text></g>`
+ +(g.burst?`<g transform="translate(${g.burst})" pointer-events="none"><circle r="15" fill="#ffc93c" stroke="#14233f" stroke-width="2"/><path d="M-7,0l5,5l9,-11" fill="none" stroke="#14233f" stroke-width="4"/></g>`:'')
  +spots.map((p,i)=>{const on=String(g.chosen)==String(p);return `<g class="spot" role="button" tabindex="0" data-i="${i}" ${on?'id="put"':''} aria-label="${on?'Place the card here':'Try the card here'}: row ${p[0]+2}, column ${p[1]+2}">${on?`<g transform="translate(${p[1]*100},${p[0]*100})" opacity=".8">${card(turned(g.held,g.rot))}</g>`:''}<rect x="${p[1]*100+4}" y="${p[0]*100+4}" width="92" height="92" rx="6" ${on?'style="fill:none;stroke-width:5"':''}/></g>`}).join('');
  document.querySelectorAll('.spot').forEach(s=>{const go=()=>{if(!dragged)choose(spots[s.dataset.i])};s.onclick=go;s.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();dragged=false;go()}}});
- const left=TURNS.length-g.turn-(g.held?1:0);
+ const left=CARDS.length-g.turn-(g.held?1:0);
  $('pile').disabled=!!g.held||!playing;
  $('pile').innerHTML=`<svg viewBox="0 0 112 112" aria-hidden="true">${Array.from({length:left},(_,i)=>(left-1-i)*3).map(o=>`<rect x="${o}" y="${o}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="#14233f"/>`).join('')}${left?'<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>':'<rect x="2" y="2" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg><span>${g.held||!playing?left+(left==1?' card left':' cards left'):'Reveal, '+left+' left'}</span>`;
  $('hand').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${g.held?card(turned(g.held,g.rot)):'<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg>${g.held?'<button id="turn">Turn card</button>':'<span>Your card</span>'}`;
