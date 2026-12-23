@@ -13,6 +13,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements and Architecture, step 1. Back from Design | "Each player scores their own cards", and the last card gives 2 extra | The last card takes all | Student, as Claude proposed | A simulation showed that a player who takes risks wins 27% of the games with the old rule and 50% with the new one |
 | Design, step 1 | "Two taps, yes": the first tap shows the card, the second places it | One tap | Student, as Claude proposed | (none given) |
 | Design, step 1 | "36 cards" in the pile | 24 cards | Student, as Claude proposed | (none given) |
+| Requirements, step 1. Back from Design | Both players start with 0 points, on a map with one card | Leaving it open | Student | The student asked why the mock-up started at 14 to 17 |
+| Design, step 1 | "Signed off" | Change something | Student | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

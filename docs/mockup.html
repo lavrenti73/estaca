@@ -38,7 +38,7 @@ dialog button{background:#1c4f9e;border-color:#1c4f9e}
 @media(max-width:480px){h1{font-size:24px}header{flex-wrap:nowrap;gap:8px;padding:8px 12px}.p{gap:6px;padding:4px 10px;white-space:nowrap}}
 @media(min-width:760px){body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 270px}#mock,header{grid-column:1/-1}aside{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:safe center;gap:14px;overflow-y:auto}aside svg{width:min(130px,17vh)}}
 </style></head><body>
-<div id="mock"><span>Mock-up: a game of five cards.</span><button id="taps"></button><button id="marks"></button></div>
+<div id="mock"><span>Mock-up: a game of eight cards.</span><button id="taps"></button><button id="marks"></button></div>
 <header><h1>Estaca</h1><div class="p" id="p0" style="--c:var(--one)">Player 1 <b></b></div><div class="p" id="p1" style="--c:var(--two)">Player 2 <b></b></div></header>
 <main><svg id="map" role="group" aria-label="The map"></svg><div id="zoom"><button id="in" aria-label="Bigger">+</button><button id="out" aria-label="Smaller">−</button><button id="all">All</button></div></main>
 <aside>
@@ -50,7 +50,7 @@ dialog button{background:#1c4f9e;border-color:#1c4f9e}
 <dialog id="help"><h2>What scores?</h2><p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountains: no points</li><li>Five cards or more: double points a card</li><li>The player of the last card gets 2 extra</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
 <script>
 {
-// A mock-up: the first cards and scores are false. A quick throwaway check finds where a card fits. The app gets its own rules, with tests.
+// A mock-up: the eight cards always come in the same order. A quick throwaway check finds where a card fits. The app gets its own rules, with tests.
 const $=i=>document.getElementById(i);
 const LAND={O:'#a9bd5b',L:'#2fa3bd',M:'#b7a99b',C:'#e9c9a0'};
 const CORNER=[[0,0],[100,0],[100,100],[0,100]];
@@ -76,12 +76,12 @@ let g,view,style={mark:'flag',taps:2};
 const SIZE={least:56};            // a card is never drawn smaller than this, in pixels
 const COLOR=['#fff','#b8371f','#1c4f9e'];
 function start(){
- g={turn:0,score:[14,17],held:null,rot:0,last:null,burst:null,chosen:null,
-  map:[[0,0,'OCMO',0],[0,1,'MCMC',1],[1,0,'MMLM',2],[1,1,'MLLM',1]],
-  say:'You join in the middle of a game. Player 1, reveal a card.'};
+ g={turn:0,score:[0,0],held:null,rot:0,last:null,burst:null,chosen:null,
+  map:[[0,0,'OCMO',0]],
+  say:'A new game. Player 1, reveal a card.'};
  fit();draw();
 }
-const CARDS=['CMCM','MMML','CMMC','COMM','COMM'];
+const CARDS=['CMCM','MMML','CMCM','MLLM','CMMC','COMM','LMMM','COMM'];
 const NEXT=[[-1,0],[0,1],[1,0],[0,-1]],EACH={C:2,L:2,O:3},CALLED={C:'A city',L:'A lake',O:'An olive grove'};
 const cardAt=(r,c)=>g.map.find(m=>m[0]==r&&m[1]==c);
 // Follow one land from card to card: which cards are in it, and how many edges are open?
@@ -104,10 +104,10 @@ function places(){
 }
 // Points of a finished landscape: 2 for each own card, double from five cards, and 2 extra for the last card.
 function points(owners,each=2){const n=[0,0];owners.forEach(o=>{if(o)n[o-1]+=each*(owners.length>=5?2:1)});n[who()]+=2;return n}
-function reveal(){g.held=g.turn==4&&!sparta().open?'MMOO':CARDS[g.turn];g.rot=0;g.burst=g.chosen=null;hint();draw();$('turn').focus()}
+function reveal(){g.held=g.turn==7&&!sparta().open?'MMOO':CARDS[g.turn];g.rot=0;g.burst=g.chosen=null;hint();draw();$('turn').focus()}
 function hint(){
  g.say=!places().length?'It fits nowhere this way. Turn the card.':
- g.turn==2?'Make Sparta bigger, or build somewhere else?':'Choose a marked square.';
+ g.turn==4?'Make Sparta bigger, or build somewhere else?':'Choose a marked square.';
 }
 function turn(){if(!g.held)return;g.rot=(g.rot+1)%4;g.chosen=null;hint();draw();$('turn').focus()}
 function choose(p){

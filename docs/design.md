@@ -24,7 +24,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D14 | Score | The player of the last card gets 2 points extra for each landscape it finishes. | R10, R11 | Test |
 | D15 | Score | From five cards, the points of every card are doubled. The 2 extra points are not. | R17 | Test |
 | D16 | Score | If one card finishes several landscapes, the points of all of them are added. | R12 | Test |
-| D17 | Score | It keeps both totals, and what was finished last and for how many points. | R13 | Test |
+| D17 | Score | Both players start with 0 points. It keeps both totals, and what was finished last and for how many points. | R13 | Test |
 | D18 | Score | The most points win, equal points are a draw, and open landscapes give nothing. | R14 | Test |
 | D19 | Game | It reveals a card only when no card is in the hand. | R1 | Test |
 | D20 | Game | After a card is placed, it is the other player's turn. | R6 | Test |
@@ -43,6 +43,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D33 | Controls | Dragging or the arrow keys move the map. The wheel, two fingers or the buttons + and − change its size. "All" shows the whole map again. | R5 | By eye |
 | D34 | Controls | Every action works with a mouse, with touch, and with the keyboard: Tab, Enter, R and the arrow keys. | R9 | By eye |
 | D35 | Controls | A drag never chooses a square. | R19 | By eye |
+| D36 | Board | A new game starts with only the starting card on the map. | R20 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

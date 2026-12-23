@@ -26,6 +26,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 
 | ID | Step | Requirement | Need | Fails if |
 |---|---|---|---|---|
+| R20 | 1 | A new game starts with one card on the map. | N1 | The map is empty, or more than one card is already there. |
 | R1 | 1 | A click or tap on the pile reveals one card. The order of the cards is random in every game. | N1 | No card or more than one card appears, or two new games always start with the same cards. |
 | R2 | 1 | The player can turn the revealed card, a quarter turn at a time. | N1 | The picture turns but the edges do not, or the card cannot be turned before it is placed. |
 | R3 | 1 | A card goes on an empty square beside a card on the map, and every two edges that touch show the same land: city, lake, olive grove or mountain. | N1 | A card lands beside a different land, on another card, or away from the map. |
@@ -38,7 +39,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R10 | 1 | When a city or a lake is finished, each player gets 2 points for each of their own cards in it. Finished means that no edge of it is still open. The player of the last card gets 2 points extra. | N1 | A finished city or lake gives a player no points or the wrong number, or an open one gives points. |
 | R11 | 1 | When an olive grove is finished, each player gets 3 points for each of their own cards in it. The player of the last card gets 2 points extra. Mountains give no points. | N1 | A finished grove gives a player no points or the wrong number, or a mountain gives some. |
 | R12 | 1 | One card can finish several landscapes, and each of them counts. A card counts once in each landscape. | N1 | A second finished landscape is forgotten, or one card is counted twice in the same landscape. |
-| R13 | 1 | The screen always shows both scores, and shows what was finished and for how many points. | N1, N3 | A score changes and the players cannot see why. |
+| R13 | 1 | Both players start with 0 points. The screen always shows both scores, and shows what was finished and for how many points. | N1, N3 | A new game starts with other points, or a score changes and the players cannot see why. |
 | R14 | 1 | At the end the player with the most points wins. Equal points are a draw. Open landscapes give nothing. | N1 | The game names the wrong winner, or none. |
 | R17 | 1 | In a finished landscape of five cards or more, every card gives double points. | N1 | A card in a finished landscape of five cards gives the same points as in one of four. |
 | R18 | 1 | Every card on the map shows which player placed it. | N1, N3 | Players argue about who placed a card, or can tell only by colour. |
