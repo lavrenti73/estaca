@@ -17,6 +17,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N1 | "You can take risks to build larger structures. That is always fun." | "It is never rewarded." |
 | N2 | "We will play on desktop and phone. Shared screen, yes." | We have to stop because the map or a button is too small to use on the phone. |
 | N3 | About the mock-up: "It is not clear that one cannot place at the bottom." | A player asks "why can't I put it there?" and the screen gives no answer. |
+| N4 | "An option to swap the blue banner when the player changes. It would be great for phone and iPad. The text needs to be upside down, as an option." | (Not written yet: the student writes this one) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -47,5 +48,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R19 | 1 | Before a card counts, the player sees it on the chosen square and can still change their mind. | N2 | One wrong tap places a card. |
 | R15 | 2 | Cities have Greek names, such as Sparta, Athens and Pylos. An open one shows its size and what it is worth. | N1, N3 | Players cannot see how much is at risk. |
 | R16 | 3 | One person can play against the computer. | N1 | The computer breaks a rule or does not move. |
+| R22 | 4 | The players can switch "Face to face" on and off at any time. It is off until they switch it on. | N4 | The banner turns although nobody asked for it, or the game must start again to change it. |
+| R23 | 4 | When it is on, the banner moves to the side of the player whose turn it is, and its text can be read from there. | N4 | The player whose turn it is sees the banner upside down, or it stays on the other side. |
+| R24 | 4 | The map never turns. The card in the banner always lies as it will lie on the map. | N4 | The map turns with the player, or a card lands turned differently from how the banner showed it. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

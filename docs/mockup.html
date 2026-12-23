@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of a two-player tile-laying game set in Greece. Players take turns to reveal a card from a pile, turn it and place it on a shared map of cities, lakes, olive groves and mountains. Bright white and blue look with a drawn map. The data is false and only a few turns can be played.">
+<meta name="claude:search" content="A clickable mock-up of a two-player tile-laying game set in Greece. Players take turns to reveal a card from a pile, turn it and place it on a shared map of cities, lakes, olive groves and mountains. Bright white and blue look with a drawn map. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The data is false and only a few turns can be played.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -9,19 +9,19 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Commissioner,system-ui,sans-serif;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);overflow-x:clip}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Commissioner,system-ui,sans-serif;display:grid;grid-template:'mock' auto 'head' auto 'map' minmax(0,1fr) 'tray' auto/minmax(0,1fr);overflow-x:clip}
+header{grid-area:head;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px}
 h1{font:32px/1.05 "GFS Didot",Georgia,serif;margin:0 auto 0 0}
 .p{display:flex;gap:10px;align-items:center;padding:6px 14px;border-radius:99px;border:2px solid var(--c);opacity:.65}
 .p b{font-size:20px}
 .p.on{background:var(--c);color:#fff;opacity:1}
-main{position:relative;min-height:200px;overflow:hidden}
+main{grid-area:map;position:relative;min-height:200px;overflow:hidden}
 #zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}#zoom button{background:var(--tray);min-width:44px;padding:4px 10px}
 #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #map text{font-family:"GFS Didot",Georgia,serif}
 .spot{cursor:pointer}.spot>rect{fill:var(--spot);stroke:var(--on);stroke-width:2.5;stroke-dasharray:7 5}
 .spot:hover>rect,.spot:focus-visible>rect{fill:var(--on);fill-opacity:.35}.spot:focus{outline:none}
-aside{background:var(--tray);color:#fff;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;justify-items:center;align-items:start}
+aside{grid-area:tray;background:var(--tray);color:#fff;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;justify-items:center;align-items:start}
 #say{grid-column:1/-1;margin:0;min-height:3.6em;max-width:44ch;text-align:center;font-size:17px;line-height:1.3;justify-self:center}
 aside svg{width:min(118px,17vh);display:block;margin:auto;overflow:visible}
 button{font:600 16px Commissioner,system-ui,sans-serif;min-height:44px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;padding:6px 14px;cursor:pointer}
@@ -33,21 +33,33 @@ footer button{font-size:14px;padding:4px 10px}footer{grid-column:1/-1;display:fl
 dialog{border:0;border-radius:14px;padding:24px;max-width:min(420px,92vw);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}dialog h2{font:28px "GFS Didot",Georgia,serif;margin:0 0 8px}dialog li{margin:6px 0}
 dialog button{background:#1c4f9e;border-color:#1c4f9e}
-#mock{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 16px;background:light-dark(#e3e6ec,#2b3240);font-size:14px}#mock span{flex:1 1 60px}#mock button{color:inherit;border-color:currentColor;font-size:14px;padding:4px 10px}
-@media(max-width:759px){aside{grid-template-columns:auto auto auto;justify-content:space-evenly;gap:6px 12px;padding:10px 12px}aside svg{width:92px}footer{grid-column:auto;flex-direction:column}#say{min-height:2.6em}}
+#mock{grid-area:mock;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 16px;background:light-dark(#e3e6ec,#2b3240);font-size:14px}#mock span{flex:1 1 60px}#mock button{color:inherit;border-color:currentColor;font-size:14px;padding:4px 10px}
+body:not(.wide) aside{grid-template-columns:auto auto auto;justify-content:space-evenly;gap:6px 12px;padding:10px 12px}
+body:not(.wide) aside svg{width:92px}body:not(.wide) footer{grid-column:auto;flex-direction:column}body:not(.wide) #say{min-height:3.9em}
 @media(max-width:480px){h1{font-size:24px}header{flex-wrap:nowrap;gap:8px;padding:8px 12px}.p{gap:6px;padding:4px 10px;white-space:nowrap}}
-@media(min-width:760px){body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 270px}#mock,header{grid-column:1/-1}aside{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:safe center;gap:14px;overflow-y:auto}aside svg{width:min(130px,17vh)}}
+body.wide{grid-template:'mock mock' auto 'head head' auto 'map tray' minmax(0,1fr)/minmax(0,1fr) 270px}
+.wide aside{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:safe center;gap:14px;overflow-y:auto}.wide aside svg{width:min(130px,17vh)}
+/* Face to face: on the turn of player 2 the controls go to the other side and turn upside down. The map stays. */
+.turned aside,.turned #help,.turned.whole header,.turned.whole #zoom{rotate:180deg}
+.turned.whole #zoom{inset:8px auto auto 8px}
+.turned #hand svg{rotate:180deg} /* turned back, so that the card lies as it will lie on the map */
+body.turned.whole{grid-template:'mock' auto 'tray' auto 'map' minmax(0,1fr) 'head' auto/minmax(0,1fr)}
+body.turned:not(.whole){grid-template:'mock' auto 'head' auto 'tray' auto 'map' minmax(0,1fr)/minmax(0,1fr)}
+body.wide.turned.whole{grid-template:'mock mock' auto 'tray map' minmax(0,1fr) 'head head' auto/270px minmax(0,1fr)}
+body.wide.turned:not(.whole){grid-template:'mock mock' auto 'head head' auto 'tray map' minmax(0,1fr)/270px minmax(0,1fr)}
+#face[aria-pressed=true]{background:#fff;color:#1c4f9e}
+#hand button{border:0;padding:0;margin:0}
 </style></head><body>
-<div id="mock"><span>Mock-up: a game of eight cards.</span><button id="taps"></button><button id="marks"></button></div>
+<div id="mock"><span>Mock-up: a game of eight cards.</span><button id="turns"></button></div>
 <header><h1>Estaca</h1><div class="p" id="p0" style="--c:var(--one)">Player 1 <b></b></div><div class="p" id="p1" style="--c:var(--two)">Player 2 <b></b></div></header>
 <main><svg id="map" role="group" aria-label="The map"></svg><div id="zoom"><button id="in" aria-label="Bigger">+</button><button id="out" aria-label="Smaller">−</button><button id="all">All</button></div></main>
 <aside>
 <p id="say" aria-live="polite"></p>
 <button id="pile"></button>
 <div id="hand"></div>
-<footer><button id="points">What scores?</button><button id="again">New game</button></footer>
+<footer><button id="face">Face to face</button><button id="points">What scores?</button><button id="again">New game</button></footer>
 </aside>
-<dialog id="help"><h2>What scores?</h2><p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountains: no points</li><li>Five cards or more: double points a card</li><li>The player of the last card gets 2 extra</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
+<dialog id="help"><h2>What scores?</h2><p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountain range: 1 point a card</li><li>Five cards or more: double points a card</li><li>The player of the last card gets 2 extra</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
 <script>
 {
 // A mock-up: the eight cards always come in the same order. A quick throwaway check finds where a card fits. The app gets its own rules, with tests.
@@ -72,7 +84,7 @@ function card(edges){
  return s+'<rect width="100" height="100" rx="4" fill="none" stroke="#14233f" stroke-opacity=".55"/>';
 }
 const turned=(e,k)=>[0,1,2,3].map(i=>e[(i-k+4)%4]).join('');
-let g,view,style={mark:'flag',taps:2};
+let g,view,style={mark:'flag',taps:2,facing:true,whole:true};
 const SIZE={least:56};            // a card is never drawn smaller than this, in pixels
 const COLOR=['#fff','#b8371f','#1c4f9e'];
 function start(){
@@ -82,7 +94,7 @@ function start(){
  fit();draw();
 }
 const CARDS=['CMCM','MMML','CMCM','MLLM','CMMC','COMM','LMMM','COMM'];
-const NEXT=[[-1,0],[0,1],[1,0],[0,-1]],EACH={C:2,L:2,O:3},CALLED={C:'A city',L:'A lake',O:'An olive grove'};
+const NEXT=[[-1,0],[0,1],[1,0],[0,-1]],EACH={C:2,L:2,O:3,M:1},CALLED={M:'A mountain range',C:'A city',L:'A lake',O:'An olive grove'};
 const cardAt=(r,c)=>g.map.find(m=>m[0]==r&&m[1]==c);
 // Follow one land from card to card: which cards are in it, and how many edges are open?
 function follow(r,c,land){
@@ -92,7 +104,7 @@ function follow(r,c,land){
  return {land,cards,open,owners:cards.map(m=>m[3]),sparta:land=='C'&&seen.has('0,0')};
 }
 const sparta=()=>follow(0,0,'C');
-function finished(r,c){return [...new Set(cardAt(r,c)[2])].filter(l=>l!='M').map(l=>follow(r,c,l)).filter(f=>!f.open)}
+function finished(r,c){return [...new Set(cardAt(r,c)[2])].map(l=>follow(r,c,l)).filter(f=>!f.open)}
 const who=()=>g.turn%2,name=()=>'Player '+(who()+1);
 function places(){
  if(!g.held)return [];
@@ -106,8 +118,8 @@ function places(){
 function points(owners,each=2){const n=[0,0];owners.forEach(o=>{if(o)n[o-1]+=each*(owners.length>=5?2:1)});n[who()]+=2;return n}
 function reveal(){g.held=g.turn==7&&!sparta().open?'MMOO':CARDS[g.turn];g.rot=0;g.burst=g.chosen=null;hint();draw();$('turn').focus()}
 function hint(){
- g.say=!places().length?'It fits nowhere this way. Turn the card.':
- g.turn==4?'Make Sparta bigger, or build somewhere else?':'Choose a marked square.';
+ g.say=!places().length?'It fits nowhere this way. Tap your card to turn it.':
+ g.turn==4?'Make Sparta bigger, or build somewhere else?':'Choose a marked square, or tap your card to turn it.';
 }
 function turn(){if(!g.held)return;g.rot=(g.rot+1)%4;g.chosen=null;hint();draw();$('turn').focus()}
 function choose(p){
@@ -144,8 +156,16 @@ function move(dx,dy){view.x-=dx*100/view.size;view.y-=dy*100/view.size;look()}
 function mark(o){if(!o)return '';
  return style.mark=='flag'?`<g transform="translate(6,6)"><path d="M2,0V20" stroke="#14233f" stroke-width="2.5"/><path d="${o==1?'M3,0L19,6L3,12z':'M3,0H18V12H3z'}" fill="${COLOR[o]}" stroke="#fff" stroke-width="1.5"/></g>`
  :`<rect x="3.5" y="3.5" width="93" height="93" rx="3" fill="none" stroke="${COLOR[o]}" stroke-width="5" ${o==2?'stroke-dasharray="12 5"':''}/>`}
+function sit(){
+ const c=document.body.classList;
+ c.toggle('wide',innerWidth>=760&&!(style.facing&&innerHeight>innerWidth));
+ c.toggle('whole',style.whole);
+ c.toggle('turned',style.facing&&g.turn<CARDS.length&&who()==1);
+ $('face').setAttribute('aria-pressed',style.facing);
+ $('turns').textContent=style.whole?'Try: only the banner turns':'Try: the scores turn too';
+}
 function draw(){
- const playing=g.turn<CARDS.length;
+ const playing=g.turn<CARDS.length;sit();
  [0,1].forEach(i=>{$('p'+i).classList.toggle('on',playing&&who()==i);$('p'+i).lastElementChild.textContent=g.score[i]});
  $('map').style.setProperty('--on',who()?'light-dark(#1c4f9e,#8fb8f5)':'light-dark(#b8371f,#ff9a80)');
  const spots=places(),town=sparta();
@@ -158,10 +178,10 @@ function draw(){
  const left=CARDS.length-g.turn-(g.held?1:0);
  $('pile').disabled=!!g.held||!playing;
  $('pile').innerHTML=`<svg viewBox="0 0 112 112" aria-hidden="true">${Array.from({length:left},(_,i)=>(left-1-i)*3).map(o=>`<rect x="${o}" y="${o}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="#14233f"/>`).join('')}${left?'<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>':'<rect x="2" y="2" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg><span>${g.held||!playing?left+(left==1?' card left':' cards left'):'Reveal, '+left+' left'}</span>`;
- $('hand').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${g.held?card(turned(g.held,g.rot)):'<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg>${g.held?'<button id="turn">Turn card</button>':'<span>Your card</span>'}`;
+ const mine=`<svg viewBox="0 0 100 100" aria-hidden="true">${g.held?card(turned(g.held,g.rot)):'<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg><span>Your card</span>`;
+ $('hand').innerHTML=g.held?`<button id="turn" aria-label="Your card: turn it">${mine}</button>`:mine;
  if(g.held)$('turn').onclick=turn;
  $('say').textContent=g.say;
- $('taps').textContent=style.taps==2?'Try one tap':'Try two taps';$('marks').textContent=style.mark=='flag'?'Try frames':'Try flags';
  look();
 }
 // Moving the map: drag, wheel, buttons or arrow keys. A drag never places a card.
@@ -172,12 +192,11 @@ onpointerup=onpointercancel=()=>{from=null};
 $('map').addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)},{passive:false});
 $('in').onclick=()=>zoom(1.25);$('out').onclick=()=>zoom(.8);$('all').onclick=()=>{fit();look()};
 onkeydown=e=>{if($('help').open)return;const d={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(d){e.preventDefault();move(...d)}else if(e.key.toLowerCase()=='r'&&!e.ctrlKey&&!e.metaKey)turn()};
-$('taps').onclick=()=>{style.taps=3-style.taps;g.chosen=null;hintIfHeld()};
-$('marks').onclick=()=>{style.mark=style.mark=='flag'?'frame':'flag';draw()};
-function hintIfHeld(){if(g.held)hint();draw()}
+$('face').onclick=()=>{style.facing=!style.facing;draw()};
+$('turns').onclick=()=>{style.whole=!style.whole;draw()};
 $('pile').onclick=reveal;$('again').onclick=start;
 $('points').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
-const watch=new ResizeObserver(()=>{fit();look()});
-start();watch.observe($('map'));
+const watch=new ResizeObserver(()=>{sit();fit();look()});
+start();watch.observe($('map'));watch.observe(document.body);
 }
 </script></body></html>
