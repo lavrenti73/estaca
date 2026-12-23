@@ -1,12 +1,12 @@
 # Plan
 
-**Now:** Step 1, phase 4, Implementation: waiting for the sign-off
+**Now:** Step 1, phase 5, Validation: the student plays the game and judges it
 
 ## Steps
 
 | Step | What you can do with the app after it | State |
 |---|---|---|
-| 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes and olive groves for points, and one wins | in implementation |
+| 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes and olive groves for points, and one wins | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
