@@ -10,7 +10,7 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 1 | Design | Architecture | All 8 components are worked out in 39 behaviours, for each requirement they answer for. 25 get a test, 14 are checked by eye | No gap after two additions: Board remembers who placed each card (R18), and a card is shown before it counts (R19). The student saw that the mock-up started at 14 to 17: no document said how a game starts, so we added it (R13, R20) |
 | 1 | Implementation | Design | All 8 components are classes. 25 behaviours have a test that passes, and 14 were checked by eye in Chromium: full games at 1280, 390 and 360 pixels wide, keys, drag, wheel and pinch | On a small phone the map moved between the two taps, because the text and the tray changed height. Their height is now fixed. The zoom buttons covered marked squares in the whole view, and no longer do |
 
-**Broken on purpose:** which behaviour you chose, and whether its test noticed.
+**Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all 39 tests pass again.
 
 **Not checked:** a real phone, Safari and Firefox, a screen reader, and a game between two people.
 
