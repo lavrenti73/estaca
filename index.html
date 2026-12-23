@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My app</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center;
+         padding: 16px; box-sizing: border-box; font: 18px/1.5 system-ui, sans-serif; background: #f8f7f2; color: #222; }
+  h1 { margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What do you want to build?</h1>
+  <p id="message"></p>
+</main>
+
+<script id="rules">
+// The rules of the app: classes that never touch the page.
+// Each component of docs/architecture.md is one class with the same name.
+// Claude replaces this example in step 1.
+class Rules {
+  startMessage(name) {
+    return name + " starts here.";
+  }
+}
+</script>
+
+<script>
+// The page: draws what the rules say, and reads keys and touches.
+class Page {
+  constructor(rules) {
+    this.rules = rules;
+  }
+  show() {
+    document.getElementById("message").textContent = this.rules.startMessage("Your app");
+  }
+}
+
+new Page(new Rules()).show();
+</script>
+</body>
+</html>
