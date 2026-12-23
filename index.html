@@ -2,43 +2,660 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<title>Estaca</title>
+<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves and mountains, and score their own cards in every landscape that is finished. Bright white and blue look with a drawn map. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My app</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
-  body { margin: 0; min-height: 100vh; display: grid; place-content: center; text-align: center;
-         padding: 16px; box-sizing: border-box; font: 18px/1.5 system-ui, sans-serif; background: #f8f7f2; color: #222; }
-  h1 { margin: 0 0 8px; }
+  :root {
+    color-scheme: light dark;
+    --ground: light-dark(#fff, #0f1d36);
+    --ink: light-dark(#14233f, #eef3fb);
+    --tray: light-dark(#1c4f9e, #17386f);
+    --square: light-dark(#e6effb, #223c68);
+    --player1: #b8371f;
+    --player2: #1c4f9e;
+    --mark1: light-dark(#b8371f, #ff9a80);
+    --mark2: light-dark(#1c4f9e, #8fb8f5);
+  }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { height: 100%; }
+  body { margin: 0; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); overflow-x: clip;
+         background: var(--ground); color: var(--ink); font: 16px/1.4 Commissioner, system-ui, sans-serif; }
+
+  header { display: flex; gap: 8px 16px; align-items: center; padding: 10px 16px; }
+  h1, h2 { font: 32px/1.05 "GFS Didot", Didot, Georgia, serif; margin: 0; }
+  h1 { margin-right: auto; }
+  .player { display: flex; gap: 10px; align-items: center; padding: 6px 14px; border: 2px solid var(--own); border-radius: 99px;
+            white-space: nowrap; }
+  .player b { font-size: 20px; }
+  .player.now { background: var(--own); color: #fff; }
+  #player1 { --own: var(--player1); }
+  #player2 { --own: var(--player2); }
+
+  main { position: relative; min-height: 180px; overflow: hidden; }
+  #map { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  .square { cursor: pointer; }
+  .square > rect { fill: var(--square); stroke: var(--mark); stroke-width: 2.5; stroke-dasharray: 7 5; }
+  .square:hover > rect, .square:focus-visible > rect { fill: var(--mark); fill-opacity: .35; }
+  .square.chosen > rect { fill: none; stroke-width: 5; }
+  .square:focus { outline: none; }
+  #zoom { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+  #zoom button { background: var(--tray); min-width: 44px; padding: 4px 10px; }
+
+  aside { display: grid; grid-template-columns: auto auto auto; justify-content: space-evenly; justify-items: center; align-items: start;
+          gap: 6px 12px; padding: 10px 12px; background: var(--tray); color: #fff; }
+  /* The height is fixed: if it grew with the text, the map would move between two taps. */
+  #message { grid-column: 1 / -1; margin: 0; height: 5.2em; max-width: 46ch; overflow-y: auto; display: grid; align-content: safe center;
+             text-align: center; font-size: 16px; line-height: 1.3; }
+  aside svg { display: block; width: 92px; margin: auto; overflow: visible; }
+  #hand { text-align: center; }
+  #hand span, #pile span { display: block; margin-top: 6px; white-space: nowrap; }
+  #hand span { height: 44px; }  /* as high as the button that takes its place */
+  #more { display: flex; flex-direction: column; gap: 8px; }
+  button { min-height: 44px; padding: 6px 14px; border: 2px solid #fff; border-radius: 8px; background: none; color: #fff;
+           font: 600 16px Commissioner, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+  button:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+  #pile { border: 0; padding: 0; }
+  #pile:disabled { opacity: .6; cursor: default; }
+  #turn { margin-top: 6px; white-space: nowrap; }
+  #turn[hidden], #hand span[hidden] { display: none; }
+  #more button { font-size: 14px; padding: 4px 10px; }
+
+  dialog { border: 0; border-radius: 14px; padding: 24px; max-width: min(420px, 92vw); background: var(--ground); color: var(--ink); }
+  dialog::backdrop { background: #0009; }
+  dialog li { margin: 6px 0; }
+  dialog button { background: var(--player2); border-color: var(--player2); }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 24px; }
+    header { gap: 8px; padding: 8px 12px; }
+    .player { gap: 6px; padding: 4px 10px; }
+  }
+  @media (min-width: 760px) {
+    body { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px; }
+    header { grid-column: 1 / -1; }
+    aside { grid-template-columns: 1fr; grid-auto-rows: max-content; align-content: safe center; gap: 14px; overflow-y: auto; }
+    aside svg { width: min(130px, 17vh); }
+    #more { flex-direction: row; }
+  }
 </style>
 </head>
 <body>
+<header>
+  <h1>Estaca</h1>
+  <div class="player" id="player1">Player 1 <b></b></div>
+  <div class="player" id="player2">Player 2 <b></b></div>
+</header>
 <main>
-  <h1>What do you want to build?</h1>
-  <p id="message"></p>
+  <svg id="map" role="group" aria-label="The map"></svg>
+  <div id="zoom">
+    <button id="bigger" aria-label="Bigger">+</button>
+    <button id="smaller" aria-label="Smaller">−</button>
+    <button id="all" aria-label="Show the whole map">All</button>
+  </div>
 </main>
+<aside>
+  <p id="message" aria-live="polite"></p>
+  <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
+  <div id="hand"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span><button id="turn">Turn card</button></div>
+  <div id="more"><button id="help">What scores?</button><button id="new">New game</button></div>
+</aside>
+<dialog id="rulebook">
+  <h2>What scores?</h2>
+  <p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p>
+  <ul>
+    <li>City: 2 points a card</li>
+    <li>Lake: 2 points a card</li>
+    <li>Olive grove: 3 points a card</li>
+    <li>Mountains: no points</li>
+    <li>Five cards or more: double points a card</li>
+    <li>The player of the last card gets 2 extra</li>
+  </ul>
+  <p>Edges that touch must show the same land.</p>
+  <button id="close">Back to the map</button>
+</dialog>
 
 <script id="rules">
-// The rules of the app: classes that never touch the page.
+// The rules of Estaca: classes that never touch the page.
 // Each component of docs/architecture.md is one class with the same name.
-// Claude replaces this example in step 1.
-class Rules {
-  startMessage(name) {
-    return name + " starts here.";
+
+// Values worth tuning. Why they were chosen is in docs/design.md, under "Numbers".
+const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 0 };  // city, lake, olive grove, mountain
+const BIG_LANDSCAPE = 5;                             // from this many cards, every card counts double
+const LAST_CARD_EXTRA = 2;
+const STARTING_CARD = "OCMO";
+const CARDS_IN_PILE = {                              // edges clockwise from the top: how many cards
+  COMM: 3, CCMM: 3, CMCM: 2, CCCM: 2, CMMM: 2,
+  LLMM: 3, LMMM: 2, LMLM: 1, LOMM: 2,
+  MMOO: 6, MMMO: 5, COOM: 2, LOOM: 1, CLLM: 1, CCLM: 1,
+};
+
+// The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
+const SIDES = [
+  { row: -1, column: 0 },
+  { row: 0, column: 1 },
+  { row: 1, column: 0 },
+  { row: 0, column: -1 },
+];
+const opposite = (side) => (side + 2) % 4;
+
+// One card: the land on its four edges.
+class Card {
+  constructor(edges) {
+    this.edges = edges;
+  }
+  turn() {
+    this.edges = this.edges[3] + this.edges.slice(0, 3);
+  }
+  fitsBeside(neighbour, side) {
+    return this.edges[side] === neighbour.edges[opposite(side)];
+  }
+}
+
+// The hidden cards, in a random order.
+class Pile {
+  constructor() {
+    this.cards = Object.entries(CARDS_IN_PILE).flatMap(([edges, count]) => Array(count).fill(edges));
+    this.shuffle();
+  }
+  shuffle() {
+    for (let i = this.cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
+    }
+  }
+  get left() {
+    return this.cards.length;
+  }
+  next() {
+    return new Card(this.cards.pop());
+  }
+}
+
+// The map: which card lies on which square, and who placed it. Player 0 is nobody.
+class Board {
+  constructor(startingCard) {
+    this.squares = new Map();
+    this.put(startingCard, 0, 0, 0);
+  }
+  put(card, row, column, player) {
+    this.squares.set(row + "," + column, { card, row, column, player });
+  }
+  remove(row, column) {
+    this.squares.delete(row + "," + column);
+  }
+  at(row, column) {
+    return this.squares.get(row + "," + column);
+  }
+  get cards() {
+    return [...this.squares.values()];
+  }
+  fits(card, row, column) {
+    if (this.at(row, column)) return false;
+    let neighbours = 0;
+    for (let side = 0; side < 4; side++) {
+      const neighbour = this.at(row + SIDES[side].row, column + SIDES[side].column);
+      if (!neighbour) continue;
+      if (!card.fitsBeside(neighbour.card, side)) return false;
+      neighbours++;
+    }
+    return neighbours > 0;
+  }
+  // Every square where the card fits as it is turned now.
+  places(card) {
+    const found = new Map();
+    for (const { row, column } of this.cards) {
+      for (const side of SIDES) {
+        const place = { row: row + side.row, column: column + side.column };
+        if (this.fits(card, place.row, place.column)) found.set(place.row + "," + place.column, place);
+      }
+    }
+    return [...found.values()];
+  }
+  fitsSomewhere(card) {
+    const copy = new Card(card.edges);
+    for (let turns = 0; turns < 4; turns++) {
+      if (this.places(copy).length > 0) return true;
+      copy.turn();
+    }
+    return false;
+  }
+  place(card, row, column, player) {
+    if (!this.fits(card, row, column)) return false;
+    this.put(card, row, column, player);
+    return true;
+  }
+}
+
+// One connected city, lake or olive grove. It looks at the map again each time and remembers nothing.
+class Landscape {
+  constructor(board, row, column, land) {
+    this.land = land;
+    this.openEdges = 0;
+    this.cards = new Set();
+    this.follow(board, board.at(row, column));
+  }
+  follow(board, start) {
+    const toVisit = [start];
+    this.cards.add(start);
+    while (toVisit.length > 0) {
+      const here = toVisit.pop();
+      for (let side = 0; side < 4; side++) {
+        if (here.card.edges[side] !== this.land) continue;
+        const next = board.at(here.row + SIDES[side].row, here.column + SIDES[side].column);
+        if (!next) this.openEdges++;
+        else if (!this.cards.has(next)) {
+          this.cards.add(next);
+          toVisit.push(next);
+        }
+      }
+    }
+  }
+  get size() {
+    return this.cards.size;
+  }
+  get finished() {
+    return this.openEdges === 0;
+  }
+  get owners() {
+    return [...this.cards].map((placed) => placed.player);
+  }
+  // The landscapes that the card on this square finishes. Mountains are never finished: they give nothing.
+  static finishedAt(board, row, column) {
+    const lands = new Set(board.at(row, column).card.edges);
+    lands.delete("M");
+    return [...lands].map((land) => new Landscape(board, row, column, land)).filter((landscape) => landscape.finished);
+  }
+}
+
+// The points of both players.
+class Score {
+  constructor() {
+    this.totals = [0, 0];
+    this.lastFinished = [];
+  }
+  pointsFor({ land, owners, size }, lastPlayer) {
+    const points = [0, 0];
+    if (POINTS_PER_CARD[land] === 0) return points;
+    const perCard = POINTS_PER_CARD[land] * (size >= BIG_LANDSCAPE ? 2 : 1);
+    for (const owner of owners) if (owner !== 0) points[owner - 1] += perCard;
+    points[lastPlayer - 1] += LAST_CARD_EXTRA;
+    return points;
+  }
+  // What was finished, and the points of each player for it.
+  describe(landscapes, lastPlayer) {
+    return landscapes.map((landscape) =>
+      ({ land: landscape.land, size: landscape.size, points: this.pointsFor(landscape, lastPlayer) }));
+  }
+  add(landscapes, lastPlayer) {
+    this.lastFinished = this.describe(landscapes, lastPlayer);
+    for (const { points } of this.lastFinished) {
+      this.totals[0] += points[0];
+      this.totals[1] += points[1];
+    }
+  }
+  // 1 or 2, or 0 for a draw.
+  get winner() {
+    const [one, two] = this.totals;
+    return one === two ? 0 : one > two ? 1 : 2;
+  }
+}
+
+// Leads the game: reveal, turn, choose a square, choose it again to place.
+class Game {
+  constructor(pile = new Pile(), startingCard = new Card(STARTING_CARD)) {
+    this.pile = pile;
+    this.board = new Board(startingCard);
+    this.score = new Score();
+    this.player = 1;
+    this.hand = null;      // the revealed card
+    this.chosen = null;    // the square where the card is shown, but not yet placed
+    this.putAside = null;  // the card just revealed that fits nowhere
+    this.newest = { row: 0, column: 0 };
+  }
+  get over() {
+    return this.pile.left === 0 && this.hand === null;
+  }
+  get places() {
+    return this.hand ? this.board.places(this.hand) : [];
+  }
+  reveal() {
+    if (this.hand || this.pile.left === 0) return;
+    const card = this.pile.next();
+    const fits = this.board.fitsSomewhere(card);
+    this.hand = fits ? card : null;
+    this.putAside = fits ? null : card;
+  }
+  turn() {
+    if (!this.hand) return;
+    this.hand.turn();
+    this.chosen = null;
+  }
+  choose(row, column) {
+    if (!this.hand || !this.board.fits(this.hand, row, column)) return;
+    const again = this.chosen && this.chosen.row === row && this.chosen.column === column;
+    if (again) this.place(row, column);
+    else this.chosen = { row, column };
+  }
+  place(row, column) {
+    this.board.place(this.hand, row, column, this.player);
+    this.score.add(Landscape.finishedAt(this.board, row, column), this.player);
+    this.newest = { row, column };
+    this.hand = null;
+    this.chosen = null;
+    this.player = 3 - this.player;
+  }
+  // What the card would finish on the chosen square. The card is put there, looked at, and taken away again.
+  get wouldFinish() {
+    if (!this.chosen) return [];
+    const { row, column } = this.chosen;
+    this.board.put(this.hand, row, column, this.player);
+    const finished = this.score.describe(Landscape.finishedAt(this.board, row, column), this.player);
+    this.board.remove(row, column);
+    return finished;
   }
 }
 </script>
-
 <script>
-// The page: draws what the rules say, and reads keys and touches.
+// The page: draws the game, and reads mouse, touch and keys. It decides nothing about the rules.
+
+// Values worth tuning.
+const SMALLEST_CARD = 56;   // pixels: the page never draws a card smaller than this by itself
+const BIGGEST_CARD = 150;   // pixels: the same, for a map with few cards
+const BUTTONS_BELOW = 60;   // pixels at the bottom of the map that the zoom buttons cover
+const ZOOM_LIMITS = [30, 220];
+const ZOOM_STEP = 1.25;
+const DRAG_STARTS_AT = 8;   // pixels: less than this is still a tap
+const ARROW_KEY_MOVES = 60; // pixels
+
+const LAND_COLOR = { C: "#e9c9a0", L: "#2fa3bd", O: "#a9bd5b", M: "#b7a99b" };
+const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e"];
+const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove" };
+const INK = "#14233f", GOLD = "#ffc93c";
+const byId = (id) => document.getElementById(id);
+
+// The pictures. A card is a square of 100 by 100.
+const CORNERS = [[0, 0], [100, 0], [100, 100], [0, 100]];
+// A point at some depth from one side of the card, and shifted along that side.
+const inside = (side, depth, shift) =>
+  [[50 + shift, depth], [100 - depth, 50 + shift], [50 + shift, 100 - depth], [depth, 50 + shift]][side];
+
+const SMALL_PICTURE = {
+  C: (x, y) => `<path d="M${x - 7},${y - 2}h14v9h-14z" fill="#fff"/><path d="M${x + 2},${y - 2}h5v9h-5z" fill="#d9dde6"/>
+    <path d="M${x - 9},${y - 2}l9,-6l9,6z" fill="#c4472b"/><path d="M${x - 4},${y + 2}h3v5h-3z" fill="#1c4f9e"/>`,
+  L: (x, y) => `<path d="M${x - 7},${y}q3.5,-4 7,0t7,0" fill="none" stroke="#c9edf3" stroke-width="1.8"/>`,
+  O: (x, y) => `<ellipse cx="${x + 2}" cy="${y + 6}" rx="7" ry="2" fill="#7f9340"/><path d="M${x - 1},${y + 6}q2,-4 0,-8h3q-1,4 1,8z" fill="#6b4c2c"/>
+    <ellipse cx="${x}" cy="${y - 3}" rx="7" ry="5" fill="#56713a"/><ellipse cx="${x - 2}" cy="${y - 5}" rx="3.5" ry="2" fill="#7d9950"/>`,
+  M: (x, y) => `<path d="M${x - 9},${y + 7}l9,-16l9,16z" fill="#8d7b6c"/><path d="M${x},${y - 9}l9,16h-7z" fill="#6c5c50"/>
+    <path d="M${x - 3.4},${y - 3}l3.4,-6l3.4,6l-3.4,-1.6z" fill="#fff"/>`,
+};
+
+// The coloured area of one edge. Alone it is a bow; edges of the same land meet in the middle of the card.
+function landPicture(edges, side) {
+  const land = edges[side];
+  const from = CORNERS[side], to = CORNERS[(side + 1) % 4];
+  const alone = edges.split(land).length === 2;
+  const border = alone ? `Q${inside(side, 64, 0)} ${to}` : `L50,50L${to}`;
+  let picture = `<path d="M${from}${border}Z" fill="${LAND_COLOR[land]}" stroke="${LAND_COLOR[land]}" stroke-width=".8"/>`;
+  if (land !== "C") return picture;
+  const wall = (path) => `<path d="${path}" fill="none" stroke="#fff" stroke-width="4"/>`;
+  if (alone) return picture + wall(`M${from}${border}`);
+  if (edges[(side + 3) % 4] !== "C") picture += wall(`M${from}L50,50`);
+  if (edges[(side + 1) % 4] !== "C") picture += wall(`M${to}L50,50`);
+  return picture;
+}
+
+function cardPicture(edges) {
+  const sides = [0, 1, 2, 3];
+  const ground = edges.includes("O") ? "O" : "M";
+  const lands = sides.filter((side) => edges[side] !== ground).map((side) => landPicture(edges, side));
+  const details = sides.flatMap((side) =>
+    [[13, -19], [13, 17], [29, 0]].map(([depth, shift]) => SMALL_PICTURE[edges[side]](...inside(side, depth, shift))));
+  return `<rect width="100" height="100" rx="4" fill="${LAND_COLOR[ground]}"/>${lands.join("")}${details.join("")}
+    <rect width="100" height="100" rx="4" fill="none" stroke="${INK}" stroke-opacity=".55"/>`;
+}
+
+// Player 1 has a red triangle, player 2 a blue square, and the starting card has no flag.
+function flagPicture(player) {
+  if (player === 0) return "";
+  const cloth = player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z";
+  return `<g transform="translate(6,6)"><path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>
+    <path d="${cloth}" fill="${PLAYER_COLOR[player]}" stroke="#fff" stroke-width="1.5"/></g>`;
+}
+
+const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>`;
+const CARD_BACK = `<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/>
+  <path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>`;
+
+// Draws the game on the screen.
 class Page {
-  constructor(rules) {
-    this.rules = rules;
+  constructor(game) {
+    this.start(game);
   }
-  show() {
-    document.getElementById("message").textContent = this.rules.startMessage("Your app");
+  start(game) {
+    this.game = game;
+    this.showWholeMap(SMALLEST_CARD);
+    this.draw();
+  }
+
+  // The view: which point of the map is in the middle, and how many pixels wide a card is.
+  showWholeMap(smallest) {
+    const { width, height } = byId("map").getBoundingClientRect();
+    const rows = this.game.board.cards.map((placed) => placed.row);
+    const columns = this.game.board.cards.map((placed) => placed.column);
+    const top = Math.min(...rows), bottom = Math.max(...rows), left = Math.min(...columns), right = Math.max(...columns);
+    // One empty square on each side, because the next card may go there.
+    const size = Math.min(BIGGEST_CARD, width / (right - left + 3), (height - BUTTONS_BELOW) / (bottom - top + 3));
+    this.middle = { x: (left + right + 1) * 50, y: (top + bottom + 1) * 50 };
+    this.cardSize = Math.max(size, smallest);
+    if (size < smallest) this.middle = { x: this.game.newest.column * 100 + 50, y: this.game.newest.row * 100 + 50 };
+    this.middle.y += BUTTONS_BELOW / 2 * 100 / this.cardSize;
+    this.look();
+  }
+  // A new window size keeps the view that the players chose.
+  resized() {
+    if (this.game.board.cards.length === 1) this.showWholeMap(SMALLEST_CARD);
+    else this.look();
+  }
+  look() {
+    const { width, height } = byId("map").getBoundingClientRect();
+    const scale = 100 / this.cardSize;
+    byId("map").setAttribute("viewBox",
+      [this.middle.x - width * scale / 2, this.middle.y - height * scale / 2, width * scale, height * scale].join(" "));
+  }
+  move(right, down) {
+    this.middle.x -= right * 100 / this.cardSize;
+    this.middle.y -= down * 100 / this.cardSize;
+    this.look();
+  }
+  zoom(factor) {
+    this.cardSize = Math.min(ZOOM_LIMITS[1], Math.max(ZOOM_LIMITS[0], this.cardSize * factor));
+    this.look();
+  }
+
+  draw() {
+    this.drawPlayers();
+    this.drawMap();
+    this.drawTray();
+    byId("message").textContent = this.message();
+  }
+  drawPlayers() {
+    for (const player of [1, 2]) {
+      byId("player" + player).classList.toggle("now", !this.game.over && this.game.player === player);
+      byId("player" + player).lastElementChild.textContent = this.game.score.totals[player - 1];
+    }
+    byId("map").style.setProperty("--mark", `var(--mark${this.game.player})`);
+  }
+  drawMap() {
+    const { board, newest, places, chosen, score } = this.game;
+    const cards = board.cards.map(({ card, row, column, player }) =>
+      `<g transform="translate(${column * 100},${row * 100})">${cardPicture(card.edges)}${flagPicture(player)}</g>`);
+    const newestFrame = board.cards.length > 1
+      ? `<rect x="${newest.column * 100 + 1}" y="${newest.row * 100 + 1}" width="98" height="98" rx="4" fill="none" stroke="${GOLD}" stroke-width="3"/>` : "";
+    const finishedSign = score.lastFinished.length > 0
+      ? `<g transform="translate(${newest.column * 100 + 82},${newest.row * 100 + 18})"><circle r="15" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>
+          <path d="M-7,0l5,5l9,-11" fill="none" stroke="${INK}" stroke-width="4"/></g>` : "";
+    const squares = places.map((place) => this.squarePicture(place, chosen));
+    byId("map").innerHTML = cards.join("") + newestFrame + finishedSign + squares.join("");
+  }
+  squarePicture({ row, column }, chosen) {
+    const isChosen = chosen !== null && chosen.row === row && chosen.column === column;
+    const card = isChosen
+      ? `<g transform="translate(${column * 100},${row * 100})" opacity=".8">${cardPicture(this.game.hand.edges)}</g>` : "";
+    return `<g class="square${isChosen ? " chosen" : ""}" role="button" tabindex="0" data-row="${row}" data-column="${column}"
+      aria-label="${isChosen ? "Place the card here" : "Show the card here"}: row ${row}, column ${column}">${card}
+      <rect x="${column * 100 + 4}" y="${row * 100 + 4}" width="92" height="92" rx="6"/></g>`;
+  }
+  drawTray() {
+    const { pile, hand, over } = this.game;
+    const visibleBacks = Math.min(pile.left, 3);
+    const backs = Array.from({ length: visibleBacks }, (_, i) => (visibleBacks - 1 - i) * 3).map((shift) =>
+      `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="${INK}"/>`);
+    byId("pile").disabled = hand !== null || over;
+    byId("pile").firstElementChild.innerHTML = pile.left > 0 ? backs.join("") + CARD_BACK : EMPTY_PLACE;
+    byId("pile").lastElementChild.textContent = hand || over ? `${pile.left} left` : `Reveal, ${pile.left} left`;
+    byId("hand").firstElementChild.innerHTML = hand ? cardPicture(hand.edges) : EMPTY_PLACE;
+    byId("hand").children[1].hidden = hand !== null;
+    byId("turn").hidden = hand === null;
+  }
+
+  // One short text that says what happened and what to do next.
+  message() {
+    const { game } = this;
+    const name = `Player ${game.player}`;
+    if (game.over) return `${this.whatHappened()} The pile is empty. ${this.result()}`.trim();
+    if (!game.hand) return `${this.whatHappened()} ${name}, reveal a card.`.trim();
+    if (game.chosen) return `${this.finishedText(game.wouldFinish)} Choose the square again to place the card.`.trim();
+    if (game.places.length === 0) return `${name}, the card fits nowhere this way. Turn it.`;
+    return `${name}, choose a marked square, or turn the card.`;
+  }
+  whatHappened() {
+    if (this.game.putAside) return "That card fits nowhere, so it is put aside.";
+    return this.finishedText(this.game.score.lastFinished);
+  }
+  finishedText(finished) {
+    return finished.map(({ land, size, points }) =>
+      `${LAND_NAME[land]} with ${size} cards finished: Player 1 +${points[0]}, Player 2 +${points[1]}.`).join(" ");
+  }
+  result() {
+    const { winner, totals } = this.game.score;
+    if (winner === 0) return `It is a draw, ${totals[0]} to ${totals[1]}.`;
+    return `Player ${winner} wins, ${Math.max(...totals)} to ${Math.min(...totals)}.`;
   }
 }
 
-new Page(new Rules()).show();
+// Reads mouse, touch and keys, and passes them on to the game or the page.
+class Controls {
+  constructor(page) {
+    this.page = page;
+    this.fingers = new Map();  // where each finger, or the mouse, is now
+    this.dragged = false;
+    this.readButtons();
+    this.readMap();
+    this.readKeys();
+  }
+
+  readButtons() {
+    byId("pile").onclick = () => this.reveal();
+    byId("turn").onclick = () => this.turn();
+    byId("new").onclick = () => this.newGame();
+    byId("new").onblur = () => this.forgetNewGame();
+    byId("help").onclick = () => byId("rulebook").showModal();
+    byId("close").onclick = () => byId("rulebook").close();
+    byId("bigger").onclick = () => this.page.zoom(ZOOM_STEP);
+    byId("smaller").onclick = () => this.page.zoom(1 / ZOOM_STEP);
+    byId("all").onclick = () => this.page.showWholeMap(0);
+  }
+  reveal() {
+    this.page.game.reveal();
+    this.page.draw();
+    if (this.page.game.hand) byId("turn").focus();
+  }
+  turn() {
+    this.page.game.turn();
+    this.page.draw();
+  }
+  choose(row, column) {
+    const { game } = this.page;
+    game.choose(row, column);
+    if (!game.hand) this.page.showWholeMap(SMALLEST_CARD);
+    this.page.draw();
+    const next = game.over ? byId("new") : game.hand ? document.querySelector(".chosen") : byId("pile");
+    next.focus({ preventScroll: true });
+  }
+  // During a game the button asks once, so that a wrong tap does not end the game.
+  newGame() {
+    const { game } = this.page;
+    const started = game.board.cards.length > 1 || game.hand !== null;
+    if (started && !game.over && !this.sure) {
+      this.sure = true;
+      byId("new").textContent = "Stop this game?";
+      return;
+    }
+    this.forgetNewGame();
+    this.page.start(new Game());
+    byId("pile").focus();
+  }
+  forgetNewGame() {
+    this.sure = false;
+    byId("new").textContent = "New game";
+  }
+
+  readMap() {
+    const map = byId("map");
+    map.addEventListener("pointerdown", (event) => {
+      if (this.fingers.size === 0) this.dragged = false;
+      this.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    });
+    addEventListener("pointermove", (event) => this.moveFinger(event));
+    for (const end of ["pointerup", "pointercancel"]) addEventListener(end, (event) => this.fingers.delete(event.pointerId));
+    map.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      this.page.zoom(event.deltaY < 0 ? 1.1 : 1 / 1.1);
+    }, { passive: false });
+    map.addEventListener("click", (event) => this.chooseSquare(event.target));
+  }
+  moveFinger({ pointerId, clientX, clientY }) {
+    const before = this.fingers.get(pointerId);
+    if (!before) return;
+    const right = clientX - before.x, down = clientY - before.y;
+    if (!this.dragged && this.fingers.size === 1 && Math.hypot(right, down) < DRAG_STARTS_AT) return;
+    this.dragged = true;
+    const other = [...this.fingers.entries()].find(([id]) => id !== pointerId)?.[1];
+    this.fingers.set(pointerId, { x: clientX, y: clientY });
+    if (!other) return this.page.move(right, down);
+    const apart = (finger) => Math.max(1, Math.hypot(finger.x - other.x, finger.y - other.y));
+    this.page.zoom(apart({ x: clientX, y: clientY }) / apart(before));
+    this.page.move(right / 2, down / 2);
+  }
+  chooseSquare(target) {
+    const square = target.closest(".square");
+    if (square && !this.dragged) this.choose(Number(square.dataset.row), Number(square.dataset.column));
+  }
+
+  readKeys() {
+    const moves = { ArrowLeft: [1, 0], ArrowRight: [-1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
+    addEventListener("keydown", (event) => {
+      if (byId("rulebook").open || event.ctrlKey || event.metaKey || event.altKey) return;
+      const move = moves[event.key];
+      const onSquare = (event.key === "Enter" || event.key === " ") && event.target.closest(".square");
+      if (move) this.page.move(move[0] * ARROW_KEY_MOVES, move[1] * ARROW_KEY_MOVES);
+      else if (event.key.toLowerCase() === "r") this.turn();
+      else if (onSquare) {
+        this.dragged = false;
+        this.chooseSquare(event.target);
+      } else return;
+      event.preventDefault();
+    });
+  }
+}
+
+const page = new Page(new Game());
+new Controls(page);
+new ResizeObserver(() => page.resized()).observe(byId("map"));
 </script>
 </body>
 </html>

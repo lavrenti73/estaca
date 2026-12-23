@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 1, phase 4, Implementation: writing the tests and the game
+**Now:** Step 1, phase 4, Implementation: waiting for the sign-off
 
 ## Steps
 

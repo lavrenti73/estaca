@@ -32,7 +32,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D22 | Game | It ends when the pile is empty and no card is in the hand. Then a new game can start. | R8 | Test |
 | D23 | Game | The first choice of a square shows the card there. Only choosing the same square again places it. Turning the card cancels the choice. | R19 | Test |
 | D24 | Page | It marks every square where the card fits with a dashed line in the player's colour, and changes the marks when the card turns. | R4 | By eye |
-| D25 | Page | After each card it shows the whole map, but never draws a card smaller than 56 pixels by itself. When the map is larger than that, it shows the newest card in the middle. | R5 | By eye |
+| D25 | Page | After each card it shows the whole map, but never draws a card smaller than 56 pixels by itself. When the map is larger than that, it shows the newest card in the middle. The map never moves by itself between revealing and placing. | R5 | By eye |
 | D26 | Page | The name of the player whose turn it is has a filled background, and the message names the player. | R6 | By eye |
 | D27 | Page | At the end it names the winner or a draw, and offers "New game". | R8 | By eye |
 | D28 | Page | From a width of 760 pixels the pile and the card are beside the map, and below it on a narrower screen. The page never scrolls sideways. | R9 | By eye |
@@ -44,6 +44,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D34 | Controls | Every action works with a mouse, with touch, and with the keyboard: Tab, Enter, R and the arrow keys. | R9 | By eye |
 | D35 | Controls | A drag never chooses a square. | R19 | By eye |
 | D36 | Board | A new game starts with only the starting card on the map. | R20 | Test |
+| D37 | Game | While the card is only shown on a square, the game tells what it would finish there and for how many points. Nothing counts yet. | R19 | Test |
+| D38 | Controls | During a game, "New game" asks "Stop this game?" and starts only at the second press. | R8 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
