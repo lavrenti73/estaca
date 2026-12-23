@@ -26,6 +26,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 4 | "Signed off" | Change something | Student | (none given) |
 | Requirements, step 4. Back from Design | The cards stay where they are when the banner changes sides (R25) | The first mock-up, where the map jumped | Claude, waiting for the student at the next gate | "Could be calmer", and "failed if someone gets motion sickness" |
 | Architecture and Design, step 4 | "Sign off with A: both sides". This also accepts R25 | B, a slow fade. C, the players pass the banner themselves | Student, as Claude proposed | (none given) |
+| Implementation, step 4 | "Sign off" | Change something, or a code review first. No behaviour was chosen to break on purpose | Student | (none given) |
+| Implementation, step 4 | Cards on a phone stay at least 56 pixels | 44 pixels, so that the map moves less often | Claude, the student did not choose | A finger needs the size. The game with the children can show whether the map moves too much |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

@@ -1,13 +1,13 @@
 # Plan
 
-**Now:** Step 4 is in implementation, before steps 2 and 3, because the student asked for it first. Architecture and Design are signed off
+**Now:** Step 4 is in validation, before steps 2 and 3, because the student asked for it first. The student plays it with their children
 
 ## Steps
 
 | Step | What you can do with the app after it | State |
 |---|---|---|
 | 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes, olive groves and mountain ranges for points, and one wins | accepted |
-| 4 | Sit face to face around a phone or tablet: the banner turns towards the player whose turn it is, as an option | in implementation |
+| 4 | Sit face to face around a phone or tablet: the banner turns towards the player whose turn it is, as an option | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
