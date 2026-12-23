@@ -4,6 +4,24 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 
 | Phase and step | Decision | Not chosen | Decided by | Reason |
 |---|---|---|---|---|
+| Requirements, step 1 | "Placing and points together" in step 1 | Placing only, with points in step 2 (Claude's proposal) | Student | (none given yet) |
+| Requirements, step 1 | "No border": the map grows in every direction | A frontier around the map | Student | (none given yet) |
+| Requirements, step 1 | Points "per card" in a finished landscape: city 2, lake 2, olive grove 3 | Fixed points for each landscape | Student | "You can take risks to build larger structures. That is always fun." |
+| Requirements, step 1 | "Sign off" | Change something | Student | (none given) |
+| Requirements, step 1. Back from Architecture | Double points for a finished landscape from 5 cards | The same points per card at every size | Student, as Claude proposed | The need says that risk must be rewarded, and the points per card were the same in a small and a big landscape |
+| Architecture, step 1 | "Sign off, look again after every card" | Remember every landscape and join them | Student, as Claude proposed | (none given) |
+| Requirements and Architecture, step 1. Back from Design | "Each player scores their own cards", and the last card gives 2 extra | The last card takes all | Student, as Claude proposed | A simulation showed that a player who takes risks wins 27% of the games with the old rule and 50% with the new one |
+| Design, step 1 | "Two taps, yes": the first tap shows the card, the second places it | One tap | Student, as Claude proposed | (none given) |
+| Design, step 1 | "36 cards" in the pile | 24 cards | Student, as Claude proposed | (none given) |
+| Requirements, step 1. Back from Design | Both players start with 0 points, on a map with one card | Leaving it open | Student | The student asked why the mock-up started at 14 to 17 |
+| Design, step 1 | "Signed off" | Change something | Student | (none given) |
+| Design, step 1. Back from Implementation | A click on the card in the hand turns it, and the button stays | Only the button and the key R | Student | "When clicking on the card it should turn it" |
+| Design, step 1. Back from Implementation | A hint when marked squares are outside the screen | No hint | Student, as Claude proposed | (none given) |
+| Implementation, step 1 | "Repair all five" findings of the code review | Only the two worst, or none | Student, as Claude proposed | (none given) |
+| Requirements, step 1. Back from Implementation | Mountains give 1 point a card, with the same rules as the other landscapes | 0 or 2 points, or only from 5 cards | Student: "the mountains should score too". 1 point as Claude proposed | (none given) |
+| Design, step 1. Back from Implementation | No "Turn card" button: the message says that a tap on the card turns it | Keep the button too | Student | "Not needed" |
+| Implementation, step 1 | "Sign off" | Change something | Student | (none given) |
+| Validation, step 1 | "Accept" | Change something | Student | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

@@ -4,31 +4,62 @@ Phase 2. Who and what is in the app, and what does each part do?
 
 ## Component diagram
 
-Every app starts with these. Your app adds its own components, and the things they handle. "Answers for" names the requirements of phase 1, such as "R1, R3". Together the components cover them all.
+"Answers for" names the requirements of phase 1. Together the components cover all requirements of step 1.
 
 ```mermaid
 flowchart LR
-  Person(["Person (actor)"])
+  Players(["Two players (actor)"])
   subgraph App["The app: index.html"]
-    Page["Page (component)"]
-    Rules["Rules (component)"]
+    Controls
+    Page
+    Game
+    Pile
+    Card
+    Board
+    Landscape
+    Score
   end
-  Person -- keys and touches --> Page
-  Page -- picture --> Person
-  Page -- what the person did --> Rules
-  Rules -- new state --> Page
+  Players -- clicks, taps, keys --> Controls
+  Controls -- reveal, turn, place --> Game
+  Game -- next card, please --> Pile
+  Pile -- one random card --> Card
+  Game -- turn --> Card
+  Card -- its four edges --> Board
+  Game -- place it here, and whose it is --> Board
+  Board -- the card just placed --> Landscape
+  Landscape -- finished, with its cards and their players --> Score
+  Game -- who placed the last card --> Score
+  Score -- points and winner --> Game
+  Game -- what to show --> Page
+  Page -- picture and messages --> Players
 ```
 
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
-| Rules | What is true and what happens next | Never touches the page | |
-| Page | Drawing, keys and touches | Never decides what is allowed | |
+| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19 |
+| Page | Draws the map, the marked squares, who placed each card, the pile, the scores and the messages | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19 |
+| Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19 |
+| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R8 |
+| Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3 |
+| Board | Knows which card lies on which square, who placed it, and where a card fits | Does not know points or whose turn it is | R3, R4, R5, R7, R18, R20 |
+| Landscape | One connected city, lake, olive grove or mountain range: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12, R21 |
+| Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21 |
+
+The map of the game is called Board here, because "Map" already means something else in JavaScript.
 
 ## Things in the app
 
 | Thing | What we know about it | Which component changes it |
 |---|---|---|
-
-Example of a row: Ball, "position, direction, speed", Rules.
+| Hidden cards | Their order, and how many are left | Pile |
+| Revealed card | The land on its four edges, and how it is turned | Card |
+| Map | Which card lies on which square, and who placed it | Board |
+| Landscape | Its land, its cards, and its open edges | Landscape |
+| Points | The points of each player | Score |
+| Turn | Whose turn it is, and whether the card is revealed | Game |
 
 ## Structure chosen
+
+**Look again after every card.** After each card, the game starts at that card and follows each land from card to card until it finds an open edge, or none. Nothing is remembered between turns, so nothing remembered can be wrong. The cost is repeated work, which is small on a map of this size.
+
+Not chosen: remember every landscape and join two when a card connects them.

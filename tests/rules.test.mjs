@@ -1,11 +1,324 @@
-// Tests of the app's own rules. Claude replaces this example in step 1.
-// A real test names the behaviour it checks: test("D1: the ball turns back at the wall", ...)
+// Tests of the rules of Estaca. Each name starts with the behaviour of docs/design.md that it checks.
+// Four letters are the edges of a card, clockwise from the top: C city, L lake, O olive grove, M mountain.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadRules } from "./load.mjs";
 
-const { Rules } = loadRules();
+const { Card, Pile, Board, Landscape, Score, Game } = loadRules();
 
-test("the start message names the app", () => {
-  assert.equal(new Rules().startMessage("Pong"), "Pong starts here.");
+// The rules run in their own world, so lists are copied before they are compared.
+const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
+const squares = (places) => places.map(({ row, column }) => `${row},${column}`).sort();
+
+// A map from a starting card and a list of [row, column, edges, player].
+function mapOf(start, ...cards) {
+  const board = new Board(new Card(start));
+  for (const [row, column, edges, player] of cards) {
+    assert.ok(board.place(new Card(edges), row, column, player), `${edges} should fit at ${row},${column}`);
+  }
+  return board;
+}
+
+// A pile that gives the cards in a known order.
+const pileOf = (...cards) => ({ get left() { return cards.length; }, next: () => new Card(cards.shift()) });
+const gameOf = (start, ...cards) => new Game(pileOf(...cards), new Card(start));
+function play(game, row, column) {
+  game.choose(row, column);
+  game.choose(row, column);
+}
+const finishedAt = (board, row, column) => Landscape.finishedAt(board, row, column);
+
+// A city of `size` cards in one row. The starting card is the left end, and nobody owns it.
+function cityOf(size, lastPlayer) {
+  const middle = Array.from({ length: size - 2 }, (_, i) => [0, i + 1, "MCMC", 1]);
+  return mapOf("MCMM", ...middle, [0, size - 1, "MMMC", lastPlayer]);
+}
+
+test("D1: a new game has 36 cards in a random order", () => {
+  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 36 }, () => pile.next().edges); };
+  const one = drawAll(), two = drawAll();
+  assert.equal(new Pile().left, 36);
+  assert.notDeepEqual(one, two);
+  const count = {};
+  for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
+  assert.deepEqual(count, { // the table "The 36 cards" in docs/design.md
+    COMM: 3, CCMM: 3, CMCM: 2, CCCM: 2, CMMM: 2, LLMM: 3, LMMM: 2, LMLM: 1,
+    LOMM: 2, MMOO: 6, MMMO: 5, COOM: 2, LOOM: 1, CLLM: 1, CCLM: 1,
+  });
+});
+
+test("D2: the pile gives one card at a time and knows how many are left", () => {
+  const pile = new Pile();
+  assert.equal(pile.next().edges.length, 4);
+  assert.equal(pile.left, 35);
+  for (let i = 0; i < 35; i++) pile.next();
+  assert.equal(pile.left, 0);
+});
+
+test("D3: a quarter turn moves each edge clockwise, and four turns change nothing", () => {
+  const card = new Card("CLOM");
+  card.turn();
+  assert.equal(card.edges, "MCLO");
+  card.turn(); card.turn(); card.turn();
+  assert.equal(card.edges, "CLOM");
+});
+
+test("D4: two cards fit side by side only if the edges that touch show the same land", () => {
+  const card = new Card("MCMM"); // the city is on its right edge, side 1
+  assert.equal(card.fitsBeside(new Card("MMMC"), 1), true);
+  assert.equal(card.fitsBeside(new Card("CMMM"), 1), false);
+});
+
+test("D5: a card goes only on an empty square beside a card, where every edge fits", () => {
+  const board = mapOf("OCMO");
+  assert.equal(board.fits(new Card("MMMC"), 0, 1), true);
+  assert.equal(board.fits(new Card("CMMM"), 0, 1), false, "another land");
+  assert.equal(board.fits(new Card("OCMO"), 0, 0), false, "on another card");
+  assert.equal(board.fits(new Card("MMMC"), 0, 2), false, "away from the map");
+  assert.equal(board.place(new Card("CMMM"), 0, 1, 1), false);
+  assert.equal(board.cards.length, 1);
+});
+
+test("D5: a card between two cards must fit both", () => {
+  const board = mapOf("MCMM", [1, 0, "MLMM", 1], [0, 1, "MMMC", 1]);
+  assert.equal(board.fits(new Card("MMML"), 1, 1), true);
+  assert.equal(board.fits(new Card("OMML"), 1, 1), false);
+});
+
+test("D6: the board lists every square where the card fits as it is turned now", () => {
+  const board = mapOf("OCMO");
+  const card = new Card("MMMM");
+  same(squares(board.places(card)), ["1,0"]);
+  const olive = new Card("MOOM");
+  same(squares(board.places(olive)), ["-1,0", "0,-1", "1,0"]);
+  olive.turn();
+  assert.equal(olive.edges, "MMOO");
+  same(squares(board.places(olive)), ["-1,0", "1,0"]);
+});
+
+test("D6: the card left of a mountain fits there (found by the student in the mock-up)", () => {
+  const board = mapOf("OCMO", [0, 1, "MCMC", 1], [1, 0, "MMLM", 2], [1, 1, "MLLM", 1]);
+  same(squares(board.places(new Card("CMCM"))), ["1,-1"]);
+});
+
+test("D7: the map can grow far in all four directions", () => {
+  for (const [down, right] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const board = mapOf("MMMM");
+    for (let i = 1; i <= 40; i++) assert.ok(board.place(new Card("MMMM"), down * i, right * i, 1));
+  }
+});
+
+test("D8: the board knows whether a card fits anywhere, in any turn", () => {
+  const board = mapOf("OCMO");
+  const card = new Card("CMMM");
+  assert.equal(board.fitsSomewhere(card), true);
+  assert.equal(card.edges, "CMMM", "asking does not turn the card");
+  assert.equal(board.fitsSomewhere(new Card("LLLL")), false);
+  assert.equal(mapOf("CMMM").fitsSomewhere(new Card("LLLC")), true, "it fits only after three turns");
+});
+
+test("D9: the board remembers who placed each card, and nobody owns the starting card", () => {
+  const board = mapOf("OCMO", [0, 1, "MMMC", 2]);
+  assert.equal(board.at(0, 0).player, 0);
+  assert.equal(board.at(0, 1).player, 2);
+});
+
+test("D10: a landscape follows the same land from card to card", () => {
+  const board = mapOf("MCMM", [0, 1, "MCMC", 1], [0, 2, "MMCC", 2]);
+  const city = new Landscape(board, 0, 2, "C");
+  assert.equal(city.size, 3);
+  assert.equal(city.openEdges, 1);
+  const mountain = new Landscape(board, 0, 1, "M");
+  assert.equal(mountain.size, 1, "the mountains of the next card are behind the city");
+});
+
+test("D10: the same land on two sides of one card is one landscape", () => {
+  const city = new Landscape(mapOf("CMCM"), 0, 0, "C");
+  assert.equal(city.openEdges, 2);
+});
+
+test("D11: a landscape is finished when none of its edges is open", () => {
+  const open = mapOf("MCMM", [0, 1, "MCMC", 1]);
+  same(finishedAt(open, 0, 1).map((l) => l.land), []);
+  const closed = mapOf("MCMM", [0, 1, "MMMC", 1]);
+  same(finishedAt(closed, 0, 1).map((l) => l.land), ["C"]);
+});
+
+test("D11: a mountain range is finished when it is closed, like every other landscape", () => {
+  const board = mapOf("OMOO", [0, 1, "OOOM", 1]);
+  same(finishedAt(board, 0, 1).map((l) => [l.land, l.size]), [["M", 2]]);
+});
+
+test("D11: a lake around a corner is finished only when the ring is closed", () => {
+  const three = [[0, 1, "MMLL", 1], [1, 0, "LLMM", 2]];
+  const board = mapOf("MLLM", ...three);
+  assert.equal(new Landscape(board, 0, 0, "L").openEdges, 2);
+  assert.ok(board.place(new Card("LMML"), 1, 1, 1));
+  const [lake] = finishedAt(board, 1, 1).filter((l) => l.land === "L");
+  assert.equal(lake.size, 4);
+});
+
+test("D12: one card can finish two landscapes and counts once in each", () => {
+  const board = mapOf("MCMM", [1, 0, "MMMM", 1], [2, 0, "MMMM", 1], [2, 1, "LMMM", 1]);
+  assert.ok(board.place(new Card("MMLC"), 0, 1, 2) === true);
+  // The lake edge below 0,1 is open, and 1,1 has mountain on its left, lake above and below.
+  assert.ok(board.place(new Card("LMLM"), 1, 1, 1));
+  same(finishedAt(board, 1, 1).filter((l) => l.land !== "M").map((l) => [l.land, l.size]), [["L", 3]]);
+
+  const both = mapOf("MCMM", [1, 0, "MMMM", 1], [1, 1, "LMMM", 1], [0, 1, "MMLC", 2]);
+  same(finishedAt(both, 0, 1).filter((l) => l.land !== "M").map((l) => [l.land, l.size]).sort(), [["C", 2], ["L", 2]]);
+});
+
+test("D13: each player gets points for their own cards: city 2, lake 2, olive grove 3, mountain 1", () => {
+  const score = new Score();
+  const land = (land, ...owners) => ({ land, owners, size: owners.length });
+  // Player 1 has two cards, player 2 one. Player 2 placed the last card and gets 2 extra.
+  same(score.pointsFor(land("C", 1, 1, 2), 2), [4, 4]);
+  same(score.pointsFor(land("L", 1, 1, 2), 2), [4, 4]);
+  same(score.pointsFor(land("O", 1, 1, 2), 2), [6, 5]);
+  same(score.pointsFor(land("M", 1, 1, 2), 2), [2, 3]);
+  same(score.pointsFor(land("C", 0, 1), 1), [4, 0], "nobody owns the starting card");
+});
+
+test("D14: the player of the last card gets 2 extra for each landscape it finishes", () => {
+  const score = new Score();
+  const city = { land: "C", owners: [1, 1], size: 2 }, lake = { land: "L", owners: [1, 1], size: 2 };
+  score.add([city, lake], 2);
+  same(score.totals, [8, 4]);
+});
+
+test("D15: from five cards every card counts double, but the 2 extra points do not", () => {
+  const score = new Score();
+  same(score.pointsFor(finishedAt(cityOf(4, 2), 0, 3).find((l) => l.land === "C"), 2), [4, 4]);
+  same(score.pointsFor(finishedAt(cityOf(5, 2), 0, 4).find((l) => l.land === "C"), 2), [12, 6]);
+});
+
+test("D16: the points of all landscapes that one card finishes are added", () => {
+  const game = gameOf("MCMM", "MMMM", "LMMM", "MMLC");
+  game.reveal(); play(game, 1, 0);  // player 1
+  game.reveal(); play(game, 1, 1);  // player 2: the lower half of a lake
+  game.reveal(); play(game, 0, 1);  // player 1 finishes the city and the lake
+  same(game.score.totals, [2 + 2 + 2 + 2, 2]);
+});
+
+test("D17: both players start at 0, and the score remembers what was finished last", () => {
+  const score = new Score();
+  same(score.totals, [0, 0]);
+  score.add([{ land: "O", owners: [1, 2], size: 2 }], 1);
+  same(score.totals, [5, 3]);
+  same(score.lastFinished, [{ land: "O", size: 2, points: [5, 3] }]);
+  score.add([], 2);
+  same(score.lastFinished, []);
+});
+
+test("D18: the most points win, and equal points are a draw", () => {
+  const score = new Score();
+  assert.equal(score.winner, 0);
+  score.add([{ land: "C", owners: [2, 2], size: 2 }], 2);
+  assert.equal(score.winner, 2);
+  score.add([{ land: "O", owners: [1, 1], size: 2 }], 1);
+  assert.equal(score.winner, 1);
+});
+
+test("D18: a landscape that is still open gives nothing", () => {
+  const game = gameOf("MCMM", "MCMC");
+  game.reveal(); play(game, 0, 1);
+  assert.equal(game.over, true);
+  same(game.score.totals, [0, 0]);
+});
+
+test("D19: a card is revealed only when no card is in the hand", () => {
+  const game = gameOf("MMMM", "MMMM", "OMMM");
+  assert.equal(game.hand, null);
+  game.reveal();
+  game.reveal();
+  assert.equal(game.hand.edges, "MMMM");
+  assert.equal(game.pile.left, 1);
+});
+
+test("D20: after a card is placed it is the other player's turn", () => {
+  const game = gameOf("MMMM", "MMMM", "MMMM");
+  assert.equal(game.player, 1);
+  game.reveal();
+  assert.equal(game.player, 1);
+  play(game, 0, 1);
+  assert.equal(game.player, 2);
+  game.reveal(); play(game, 0, 2);
+  assert.equal(game.player, 1);
+});
+
+test("D21: a card that fits nowhere is put aside, and the same player reveals another", () => {
+  const game = gameOf("MMMM", "CCCC", "MMMM");
+  game.reveal();
+  assert.equal(game.hand, null);
+  assert.equal(game.putAside.edges, "CCCC");
+  assert.equal(game.player, 1);
+  game.reveal();
+  assert.equal(game.hand.edges, "MMMM");
+  assert.equal(game.putAside, null);
+});
+
+test("D22: the game ends when the pile is empty and no card is in the hand", () => {
+  const game = gameOf("MMMM", "MMMM");
+  game.reveal();
+  assert.equal(game.over, false, "the last card is still in the hand");
+  play(game, 0, 1);
+  assert.equal(game.over, true);
+  const last = gameOf("MMMM", "CCCC");
+  last.reveal();
+  assert.equal(last.over, true, "the last card fits nowhere");
+});
+
+test("D23: only the second choice of the same square places the card", () => {
+  const game = gameOf("MMMM", "MMMM", "MMMM");
+  game.reveal();
+  game.choose(0, 1);
+  same(game.chosen, { row: 0, column: 1 });
+  assert.equal(game.board.cards.length, 1);
+  game.choose(1, 0);
+  assert.equal(game.board.cards.length, 1, "another square only moves the choice");
+  game.choose(5, 5);
+  same(game.chosen, { row: 1, column: 0 }, "a square where it does not fit changes nothing");
+  game.turn();
+  assert.equal(game.chosen, null, "turning cancels the choice");
+  game.choose(1, 0);
+  game.choose(1, 0);
+  assert.equal(game.board.cards.length, 2);
+});
+
+test("D36: a new game starts with only the starting card", () => {
+  const game = new Game();
+  assert.equal(game.board.cards.length, 1);
+  assert.equal(game.board.at(0, 0).card.edges, "OCMO");
+  assert.equal(game.pile.left, 36);
+});
+
+test("D37: a chosen square tells what the card would finish, and nothing counts yet", () => {
+  const game = gameOf("MCMM", "MMMC", "MMMM");
+  game.reveal();
+  same(game.wouldFinish, []);
+  game.choose(0, 1);
+  same(game.wouldFinish, [{ land: "C", size: 2, points: [4, 0] }]);
+  same(game.score.totals, [0, 0]);
+  assert.equal(game.board.cards.length, 1);
+});
+
+test("a whole game of random choices keeps every rule", () => {
+  for (let n = 0; n < 20; n++) {
+    const game = new Game();
+    let placed = 1;
+    while (!game.over) {
+      game.reveal();
+      if (!game.hand) continue;
+      while (!game.places.length) game.turn();
+      const { row, column } = game.places[Math.floor(Math.random() * game.places.length)];
+      play(game, row, column);
+      assert.equal(game.board.cards.length, ++placed);
+    }
+    for (const { card, row, column } of game.board.cards) {
+      const right = game.board.at(row, column + 1), below = game.board.at(row + 1, column);
+      if (right) assert.equal(card.edges[1], right.card.edges[3]);
+      if (below) assert.equal(card.edges[2], below.card.edges[0]);
+    }
+  }
 });
