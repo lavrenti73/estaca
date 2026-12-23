@@ -14,7 +14,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 
 | ID | Need | Not met if |
 |---|---|---|
-| N1 | "You can take risks to build larger structures. That is always fun." |  |
+| N1 | "You can take risks to build larger structures. That is always fun." | "It is never rewarded." |
 | N2 | "We will play on desktop and phone. Shared screen, yes." | We have to stop because the map or a button is too small to use on the phone. |
 | N3 | About the mock-up: "It is not clear that one cannot place at the bottom." | A player asks "why can't I put it there?" and the screen gives no answer. |
 
