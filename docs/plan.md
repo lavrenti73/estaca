@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 1, phase 3, Design: trying numbers and refining the screen
+**Now:** Step 1, phase 3, Design: waiting for the sign-off
 
 ## Steps
 

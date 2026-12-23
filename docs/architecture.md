@@ -25,10 +25,10 @@ flowchart LR
   Pile -- one random card --> Card
   Game -- turn --> Card
   Card -- its four edges --> Board
-  Game -- place it here --> Board
+  Game -- place it here, and whose it is --> Board
   Board -- the card just placed --> Landscape
-  Landscape -- finished, with its cards --> Score
-  Game -- who placed it --> Score
+  Landscape -- finished, with its cards and their players --> Score
+  Game -- who placed the last card --> Score
   Score -- points and winner --> Game
   Game -- what to show --> Page
   Page -- picture and messages --> Players
@@ -36,13 +36,13 @@ flowchart LR
 
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
-| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R9 |
-| Page | Draws the map, the marked squares, the pile, the scores and the messages | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13 |
-| Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8 |
+| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R9, R19 |
+| Page | Draws the map, the marked squares, who placed each card, the pile, the scores and the messages | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19 |
+| Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19 |
 | Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R8 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3 |
-| Board | Knows which card lies on which square, and where a card fits | Does not know players or points | R3, R4, R5, R7 |
-| Landscape | One connected city, lake or olive grove: knows its cards and whether it is finished | Does not know who finished it | R10, R11, R12 |
+| Board | Knows which card lies on which square, who placed it, and where a card fits | Does not know points or whose turn it is | R3, R4, R5, R7, R18 |
+| Landscape | One connected city, lake or olive grove: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12 |
 | Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17 |
 
 The map of the game is called Board here, because "Map" already means something else in JavaScript.
@@ -53,7 +53,7 @@ The map of the game is called Board here, because "Map" already means something 
 |---|---|---|
 | Hidden cards | Their order, and how many are left | Pile |
 | Revealed card | The land on its four edges, and how it is turned | Card |
-| Map | Which card lies on which square | Board |
+| Map | Which card lies on which square, and who placed it | Board |
 | Landscape | Its land, its cards, and its open edges | Landscape |
 | Points | The points of each player | Score |
 | Turn | Whose turn it is, and whether the card is revealed | Game |

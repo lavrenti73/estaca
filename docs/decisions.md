@@ -10,6 +10,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 1 | "Sign off" | Change something | Student | (none given) |
 | Requirements, step 1. Back from Architecture | Double points for a finished landscape from 5 cards | The same points per card at every size | Student, as Claude proposed | The need says that risk must be rewarded, and the points per card were the same in a small and a big landscape |
 | Architecture, step 1 | "Sign off, look again after every card" | Remember every landscape and join them | Student, as Claude proposed | (none given) |
+| Requirements and Architecture, step 1. Back from Design | "Each player scores their own cards", and the last card gives 2 extra | The last card takes all | Student, as Claude proposed | A simulation showed that a player who takes risks wins 27% of the games with the old rule and 50% with the new one |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

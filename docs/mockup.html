@@ -9,17 +9,18 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Commissioner,system-ui,sans-serif;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Commissioner,system-ui,sans-serif;display:grid;grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);overflow-x:clip}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px}
 h1{font:32px/1.05 "GFS Didot",Georgia,serif;margin:0 auto 0 0}
 .p{display:flex;gap:10px;align-items:center;padding:6px 14px;border-radius:99px;border:2px solid var(--c);opacity:.65}
 .p b{font-size:20px}
 .p.on{background:var(--c);color:#fff;opacity:1}
-main{display:grid;min-height:230px;padding:0 8px}
-#map{width:100%;height:100%;display:block}
+main{position:relative;min-height:200px;overflow:hidden}
+#zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}#zoom button{background:var(--tray);min-width:44px;padding:4px 10px}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #map text{font-family:"GFS Didot",Georgia,serif}
-.spot{cursor:pointer}.spot rect{fill:var(--spot);stroke:var(--on);stroke-width:2.5;stroke-dasharray:7 5}
-.spot:hover rect,.spot:focus-visible rect{fill:var(--on);fill-opacity:.35}.spot:focus{outline:none}
+.spot{cursor:pointer}.spot>rect{fill:var(--spot);stroke:var(--on);stroke-width:2.5;stroke-dasharray:7 5}
+.spot:hover>rect,.spot:focus-visible>rect{fill:var(--on);fill-opacity:.35}.spot:focus{outline:none}
 aside{background:var(--tray);color:#fff;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;justify-items:center;align-items:start}
 #say{grid-column:1/-1;margin:0;min-height:3.6em;max-width:44ch;text-align:center;font-size:17px;line-height:1.3;justify-self:center}
 aside svg{width:min(118px,17vh);display:block;margin:auto;overflow:visible}
@@ -28,22 +29,25 @@ button:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
 #pile{border:0;padding:0}#pile:disabled{cursor:default;opacity:.6}
 #pile span,#hand span{display:block;margin-top:8px}
 #hand{text-align:center}#hand button{margin-top:6px}
-footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:14px}
+footer button{font-size:14px;padding:4px 10px}footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:14px}
 dialog{border:0;border-radius:14px;padding:24px;max-width:min(420px,92vw);background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}dialog h2{font:28px "GFS Didot",Georgia,serif;margin:0 0 8px}dialog li{margin:6px 0}
 dialog button{background:#1c4f9e;border-color:#1c4f9e}
-@media(max-width:480px){h1{flex:1 0 100%}.p{flex:1;justify-content:center}}
-@media(min-width:760px){body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) 270px}header{grid-column:1/-1}aside{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:safe center;gap:14px;overflow-y:auto}aside svg{width:min(130px,17vh)}}
+#mock{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 16px;background:light-dark(#e3e6ec,#2b3240);font-size:14px}#mock span{flex:1 1 60px}#mock button{color:inherit;border-color:currentColor;font-size:14px;padding:4px 10px}
+@media(max-width:759px){aside{grid-template-columns:auto auto auto;justify-content:space-evenly;gap:6px 12px;padding:10px 12px}aside svg{width:92px}footer{grid-column:auto;flex-direction:column}#say{min-height:2.6em}}
+@media(max-width:480px){h1{font-size:24px}header{flex-wrap:nowrap;gap:8px;padding:8px 12px}.p{gap:6px;padding:4px 10px;white-space:nowrap}}
+@media(min-width:760px){body{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 270px}#mock,header{grid-column:1/-1}aside{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:safe center;gap:14px;overflow-y:auto}aside svg{width:min(130px,17vh)}}
 </style></head><body>
+<div id="mock"><span>Mock-up: a false game of five cards.</span><button id="taps"></button><button id="marks"></button></div>
 <header><h1>Estaca</h1><div class="p" id="p0" style="--c:var(--one)">Player 1 <b></b></div><div class="p" id="p1" style="--c:var(--two)">Player 2 <b></b></div></header>
-<main><svg id="map" viewBox="-108 -108 516 416" role="group" aria-label="The map"></svg></main>
+<main><svg id="map" role="group" aria-label="The map"></svg><div id="zoom"><button id="in" aria-label="Bigger">+</button><button id="out" aria-label="Smaller">−</button><button id="all">All</button></div></main>
 <aside>
 <p id="say" aria-live="polite"></p>
 <button id="pile"></button>
 <div id="hand"></div>
-<footer><button id="points">What scores?</button><button id="again">Start again</button><span>Mock-up: a false game, only five cards.</span></footer>
+<footer><button id="points">What scores?</button><button id="again">New game</button></footer>
 </aside>
-<dialog id="help"><h2>What scores?</h2><p>Place the card that finishes a landscape, and you get points for every card in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountains: no points</li><li>Five cards or more: double points</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
+<dialog id="help"><h2>What scores?</h2><p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountains: no points</li><li>Five cards or more: double points a card</li><li>The player of the last card gets 2 extra</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
 <script>
 {
 // A mock-up: every turn below is written by hand. There are no real rules here.
@@ -68,69 +72,108 @@ function card(edges){
  return s+'<rect width="100" height="100" rx="4" fill="none" stroke="#14233f" stroke-opacity=".55"/>';
 }
 const turned=(e,k)=>[0,1,2,3].map(i=>e[(i-k+4)%4]).join('');
-let g;
+let g,view,style={mark:'flag',taps:2};
+const SIZE={least:56};            // a card is never drawn smaller than this, in pixels
+const COLOR=['#fff','#b8371f','#1c4f9e'];
 function start(){
- g={turn:0,score:[14,17],held:null,rot:0,size:2,end:[0,3,3],last:null,burst:null,spot:null,
-  map:[[0,0,'OCMO'],[0,1,'OCOC'],[1,0,'MOLM'],[1,1,'OLLO']],
-  say:'You join in the middle of a game. Player 1, tap the pile.'};
- draw();
+ g={turn:0,score:[14,17],held:null,rot:0,end:[0,3,3],last:null,burst:null,chosen:null,sparta:[0,1],
+  map:[[0,0,'OCMO',0],[0,1,'MCMC',1],[1,0,'MMLM',2],[1,1,'MLLM',1]],
+  say:'You join in the middle of a game. Player 1, reveal a card.'};
+ fit();draw();
 }
 // The cards and the places offered for each turn. [row, column, turn, what happens]
-const TURNS=[
- {card:'COCO',places:()=>[[0,2,1,'grow'],[0,2,3,'grow']]},
- {card:'OOOL',places:()=>[[1,2,0,'lake'],[-1,1,1,''],[2,0,1,'pond'],[2,1,1,'lake']]},
- {card:'CMMC',places:()=>[[0,3,0,'north'],[0,3,3,'south'],[1,-1,0,'safe'],[1,-1,3,'safe']]},
- {card:'COOO',places:()=>[[...g.end,'close'],[-1,0,0,'leave'],[-1,0,3,'leave'],...below()]},
- {card:()=>g.end?'COOO':'OOOO',places:()=>[...(g.end?[[...g.end,'close']]:[]),...[0,1,2,3].filter(r=>!g.end||r==0||r==3).map(r=>[-1,2,r,'']),...below()]}];
 const has=(r,c)=>g.map.some(m=>m[0]==r&&m[1]==c);
-function below(){return has(1,2)&&!has(2,2)?[0,1,2,3].filter(r=>!g.end||r).map(r=>[2,2,r,g.end?'leave':'']):[]}
-const worth=size=>size*2*(size>=5?2:1);
+const at22=(turns,what)=>has(1,2)&&!has(2,2)?turns.map(k=>[2,2,k,what]):[];
+const TURNS=[
+ {card:'CMCM',places:()=>[[0,2,1,'grow'],[0,2,3,'grow']]},
+ {card:'MMML',places:()=>[[1,2,0,'lake'],[2,0,1,'pond'],[2,1,1,'lake']]},
+ {card:'CMMC',places:()=>[[0,3,0,'north'],[0,3,3,'south'],[1,-1,0,'safe'],[1,-1,3,'safe']]},
+ {card:'COMM',places:()=>[[...g.end,'close'],[-1,0,1,'leave'],...at22([1,2],'leave')]},
+ {card:()=>g.end?'COMM':'MMOO',places:()=>g.end?[[...g.end,'close'],[-1,2,0,'leave'],[-1,2,3,'leave'],...at22([1,2],'leave')]:[[-1,2,2,''],...at22([0,3],'')]}];
 const who=()=>g.turn%2,name=()=>'Player '+(who()+1);
 const places=()=>g.held?TURNS[g.turn].places().filter(p=>p[2]==g.rot):[];
-function reveal(){
- const c=TURNS[g.turn].card;g.held=typeof c=='string'?c:c();g.rot=0;g.burst=null;hint();draw();$('turn').focus();
-}
+// Points of a finished landscape: 2 for each own card, double from five cards, and 2 extra for the last card.
+function points(owners,each=2){const n=[0,0];owners.forEach(o=>{if(o)n[o-1]+=each*(owners.length>=5?2:1)});n[who()]+=2;return n}
+function reveal(){const c=TURNS[g.turn].card;g.held=typeof c=='string'?c:c();g.rot=0;g.burst=g.chosen=null;hint();draw();$('turn').focus()}
 function hint(){
+ const close=g.end&&places().some(p=>p[3]=='close');
  g.say=!places().length?'It fits nowhere this way. Turn the card.':
- g.turn==2?'Make Sparta bigger, or keep the card away from it?':
- g.end&&places().some(p=>p[3]=='close')?`Finish Sparta now for ${worth(g.size+1)} points, or leave it open?`:'Tap a dashed square to place the card.';
+ close?(([a,b])=>`Finish Sparta now? Player 1 gets ${a}, Player 2 gets ${b}.`)(points([...g.sparta,who()+1])):
+ g.turn==2?'Make Sparta bigger, or build somewhere else?':'Choose a marked square.';
 }
-function turn(){g.rot=(g.rot+1)%4;hint();draw();$('turn').focus()}
+function turn(){if(!g.held)return;g.rot=(g.rot+1)%4;g.chosen=null;hint();draw();$('turn').focus()}
+function choose(p){
+ if(style.taps==1||String(g.chosen)==String(p))return place(p);
+ g.chosen=p;g.say='Choose the same square again to place the card.';draw();$('put').focus();
+}
+function gain(what,owners,where){
+ const [a,b]=points(owners);g.score[0]+=a;g.score[1]+=b;g.burst=where;
+ return `${what} is finished with ${owners.length} cards. Player 1 gets ${a}, Player 2 gets ${b}.`;
+}
 function place([r,c,k,what]){
- g.map.push([r,c,turned(g.held,k)]);g.last=[r,c];
- const me=name();let t=me+' placed a card.';
+ const me=who()+1;g.map.push([r,c,turned(g.held,k),me]);g.last=[r,c];
+ let t=name()+' placed a card.';
  if(what=='grow'||what=='north'||what=='south'){
-  g.size++;t=`Sparta now has ${g.size} cards. Whoever finishes it takes all its points.`;
-  if(what=='north')g.end=[-1,3,2];if(what=='south')g.end=[1,3,0];}
+  g.sparta.push(me);t=`Sparta now has ${g.sparta.length} cards.`;
+  if(what=='north')g.end=[-1,3,2];if(what=='south')g.end=[1,3,0]}
  if(what=='lake')t='The lake grows. It is still open on one side.';
- if(what=='pond'){g.score[who()]+=4;g.burst='+4';g.spot=[50,200];t=`${me} finished a lake: 2 cards, 4 points!`}
- if(what=='safe'||what=='leave')t='Sparta stays open. The next player may finish it.';
- if(what=='close'){g.size++;const n=worth(g.size);g.score[who()]+=n;g.burst='+'+n;g.spot=[200,50];g.end=null;t=`${me} finished Sparta: ${g.size} cards, ${n} points!`}
- g.held=null;g.turn++;
- g.say=g.turn<TURNS.length?`${t} ${name()}, tap the pile.`:over(t);
- draw();$(g.turn<TURNS.length?'pile':'again').focus();
+ if(what=='pond')t=gain('A lake',[2,me],[50,200]);
+ if(what=='safe'||what=='leave')t='Sparta stays open.';
+ if(what=='close'){g.sparta.push(me);t=gain('Sparta',g.sparta,[200,50]);g.end=null}
+ g.held=g.chosen=null;g.turn++;
+ g.say=g.turn<TURNS.length?`${t} ${name()}, reveal a card.`:over(t);
+ show(r,c);draw();$(g.turn<TURNS.length?'pile':'again').focus();
 }
 function over(t){const [a,b]=g.score;return `${t} The pile is empty. ${a==b?'It is a draw':`Player ${a>b?1:2} wins, ${Math.max(a,b)} to ${Math.min(a,b)}`}.`}
+
+// The part of the map on the screen: its middle and the size of one card in pixels.
+const box=()=>$('map').getBoundingClientRect();
+function fit(){const all=[...g?.map??[],...places()],R=all.map(m=>m[0]),C=all.map(m=>m[1]),b=box();
+ const w=Math.max(...C)-Math.min(...C)+3,h=Math.max(...R)-Math.min(...R)+3;
+ view={x:(Math.max(...C)+Math.min(...C)+1)*50,y:(Math.max(...R)+Math.min(...R)+1)*50,size:Math.max(SIZE.least,Math.min(150,b.width/w,b.height/h))}}
+function show(r,c){fit()}
+function look(){const b=box(),k=100/view.size;$('map').setAttribute('viewBox',`${view.x-b.width*k/2} ${view.y-b.height*k/2} ${b.width*k} ${b.height*k}`)}
+function zoom(f){view.size=Math.min(200,Math.max(36,view.size*f));look()}
+function move(dx,dy){view.x-=dx*100/view.size;view.y-=dy*100/view.size;look()}
+
+// The mark of the player who placed a card: a colour and a shape.
+function mark(o){if(!o)return '';
+ return style.mark=='flag'?`<g transform="translate(6,6)"><path d="M2,0V20" stroke="#14233f" stroke-width="2.5"/><path d="${o==1?'M3,0L19,6L3,12z':'M3,0H18V12H3z'}" fill="${COLOR[o]}" stroke="#fff" stroke-width="1.5"/></g>`
+ :`<rect x="3.5" y="3.5" width="93" height="93" rx="3" fill="none" stroke="${COLOR[o]}" stroke-width="5" ${o==2?'stroke-dasharray="12 5"':''}/>`}
 function draw(){
  const playing=g.turn<TURNS.length;
  [0,1].forEach(i=>{$('p'+i).classList.toggle('on',playing&&who()==i);$('p'+i).lastElementChild.textContent=g.score[i]});
  $('map').style.setProperty('--on',who()?'light-dark(#1c4f9e,#8fb8f5)':'light-dark(#b8371f,#ff9a80)');
- const spots=places();
- $('map').innerHTML=g.map.map(([r,c,e])=>`<g transform="translate(${c*100},${r*100})">${card(e)}</g>`).join('')
- +(g.last?`<rect x="${g.last[1]*100+1.5}" y="${g.last[0]*100+1.5}" width="97" height="97" rx="4" fill="none" stroke="#ffc93c" stroke-width="3"/>`:'')
- +`<g transform="translate(100,50)"><rect x="-52" y="-11" width="104" height="22" rx="11" fill="${g.end?'#fff':'#ffc93c'}" stroke="#14233f"/><text y="5" text-anchor="middle" font-size="14" fill="#14233f">Sparta, ${g.size} cards</text></g>`
- +(g.burst?`<g transform="translate(${g.spot})"><circle r="27" fill="#ffc93c" stroke="#14233f" stroke-width="2"/><text y="9" text-anchor="middle" font-size="26" fill="#14233f">${g.burst}</text></g>`:'')
- +spots.map((p,i)=>`<g class="spot" role="button" tabindex="0" data-i="${i}" aria-label="Place the card: row ${p[0]+2}, column ${p[1]+2}"><rect x="${p[1]*100+4}" y="${p[0]*100+4}" width="92" height="92" rx="6"/></g>`).join('');
- document.querySelectorAll('.spot').forEach(s=>{const go=()=>place(spots[s.dataset.i]);s.onclick=go;s.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();go()}}});
+ const spots=places(),five=g.sparta.length>=5;
+ $('map').innerHTML=g.map.map(([r,c,e,o])=>`<g class="card" transform="translate(${c*100},${r*100})">${card(e)}${mark(o)}</g>`).join('')
+ +(g.last?`<rect x="${g.last[1]*100+1}" y="${g.last[0]*100+1}" width="98" height="98" rx="4" fill="none" stroke="#ffc93c" stroke-width="3"/>`:'')
+ +`<g transform="translate(100,50)" pointer-events="none"><rect x="-52" y="-11" width="104" height="22" rx="11" fill="${g.end?'#fff':'#ffc93c'}" stroke="#14233f"/><text y="5" text-anchor="middle" font-size="14" fill="#14233f">Sparta, ${g.sparta.length} cards</text></g>`
+ +(g.burst?`<g transform="translate(${g.burst})" pointer-events="none"><circle r="20" fill="#ffc93c" stroke="#14233f" stroke-width="2"/><path d="M-9,0l6,7l12,-14" fill="none" stroke="#14233f" stroke-width="4"/></g>`:'')
+ +spots.map((p,i)=>{const on=String(g.chosen)==String(p);return `<g class="spot" role="button" tabindex="0" data-i="${i}" ${on?'id="put"':''} aria-label="${on?'Place the card here':'Try the card here'}: row ${p[0]+2}, column ${p[1]+2}">${on?`<g transform="translate(${p[1]*100},${p[0]*100})" opacity=".8">${card(turned(g.held,g.rot))}</g>`:''}<rect x="${p[1]*100+4}" y="${p[0]*100+4}" width="92" height="92" rx="6" ${on?'style="fill:none;stroke-width:5"':''}/></g>`}).join('');
+ document.querySelectorAll('.spot').forEach(s=>{const go=()=>{if(!dragged)choose(spots[s.dataset.i])};s.onclick=go;s.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();dragged=false;go()}}});
  const left=TURNS.length-g.turn-(g.held?1:0);
  $('pile').disabled=!!g.held||!playing;
- $('pile').innerHTML=`<svg viewBox="0 0 112 112" aria-hidden="true">${Array.from({length:left},(_,i)=>(left-1-i)*3).map(o=>`<rect x="${o}" y="${o}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="#14233f"/>`).join('')}${left?'<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>':'<rect x="2" y="2" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg><span>${left?left+(left==1?' card left':' cards left'):'Pile is empty'}</span>`;
+ $('pile').innerHTML=`<svg viewBox="0 0 112 112" aria-hidden="true">${Array.from({length:left},(_,i)=>(left-1-i)*3).map(o=>`<rect x="${o}" y="${o}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="#14233f"/>`).join('')}${left?'<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>':'<rect x="2" y="2" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg><span>${g.held||!playing?left+(left==1?' card left':' cards left'):'Reveal, '+left+' left'}</span>`;
  $('hand').innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${g.held?card(turned(g.held,g.rot)):'<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg>${g.held?'<button id="turn">Turn card</button>':'<span>Your card</span>'}`;
  if(g.held)$('turn').onclick=turn;
  $('say').textContent=g.say;
+ $('taps').textContent=style.taps==2?'Try one tap':'Try two taps';$('marks').textContent=style.mark=='flag'?'Try frames':'Try flags';
+ look();
 }
+// Moving the map: drag, wheel, buttons or arrow keys. A drag never places a card.
+let from=null,dragged=false;
+$('map').onpointerdown=e=>{from=[e.clientX,e.clientY];dragged=false};
+onpointermove=e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];if(!dragged&&Math.hypot(dx,dy)<8)return;dragged=true;move(dx,dy);from=[e.clientX,e.clientY]};
+onpointerup=onpointercancel=()=>{from=null};
+$('map').addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)},{passive:false});
+$('in').onclick=()=>zoom(1.25);$('out').onclick=()=>zoom(.8);$('all').onclick=()=>{fit();look()};
+onkeydown=e=>{if($('help').open)return;const d={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(d){e.preventDefault();move(...d)}else if(e.key.toLowerCase()=='r'&&!e.ctrlKey&&!e.metaKey)turn()};
+$('taps').onclick=()=>{style.taps=3-style.taps;g.chosen=null;hintIfHeld()};
+$('marks').onclick=()=>{style.mark=style.mark=='flag'?'frame':'flag';draw()};
+function hintIfHeld(){if(g.held)hint();draw()}
 $('pile').onclick=reveal;$('again').onclick=start;
 $('points').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
-start();
+const watch=new ResizeObserver(()=>{fit();look()});
+start();watch.observe($('map'));
 }
 </script></body></html>
