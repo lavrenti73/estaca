@@ -22,6 +22,13 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 1. Back from Implementation | No "Turn card" button: the message says that a tap on the card turns it | Keep the button too | Student | "Not needed" |
 | Implementation, step 1 | "Sign off" | Change something | Student | (none given) |
 | Validation, step 1 | "Accept" | Change something | Student | (none given) |
+| Requirements, step 4 | "The scores turn too", together with the banner | Only the banner turns | Student, as Claude proposed | (none given yet) |
+| Requirements, step 4 | "Signed off" | Change something | Student | (none given) |
+| Requirements, step 4. Back from Design | The cards stay where they are when the banner changes sides (R25) | The first mock-up, where the map jumped | Claude, waiting for the student at the next gate | "Could be calmer", and "failed if someone gets motion sickness" |
+| Architecture and Design, step 4 | "Sign off with A: both sides". This also accepts R25 | B, a slow fade. C, the players pass the banner themselves | Student, as Claude proposed | (none given) |
+| Implementation, step 4 | "Sign off" | Change something, or a code review first. No behaviour was chosen to break on purpose | Student | (none given) |
+| Implementation, step 4 | Cards on a phone stay at least 56 pixels | 44 pixels, so that the map moves less often | Claude, the student did not choose | A finger needs the size. The game with the children can show whether the map moves too much |
+| Validation, step 4 | Accept: "yes.. it is excellent" | Change something. One wish for later: a checkbox instead of the button | Student | "kids love it" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

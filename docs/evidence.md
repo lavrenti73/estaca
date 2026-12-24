@@ -9,6 +9,9 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 1 | Architecture | Requirements | All 19 requirements of step 1 (R1 to R14, and R17 to R21) have a component, and every component answers for at least one | The check found no gap. The student's question about Score showed a missing arrow, "who placed the last card", which we added. R15 and R16 belong to later steps |
 | 1 | Design | Architecture | All 8 components are worked out in 39 behaviours, for each requirement they answer for. 25 get a test, 14 are checked by eye | No gap after two additions: Board remembers who placed each card (R18), and a card is shown before it counts (R19). The student saw that the mock-up started at 14 to 17: no document said how a game starts, so we added it (R13, R20) |
 | 1 | Implementation | Design | All 8 components are classes. 25 behaviours have a test that passes, and 14 were checked by eye in Chromium: full games at 1280, 390 and 360 pixels wide, keys, drag, wheel and pinch | On a small phone the map moved between the two taps, because the text and the tray changed height. Their height is now fixed. The zoom buttons covered marked squares in the whole view, and no longer do |
+| 4 | Architecture | Requirements | R22 to R25 are covered by Page, and R22 also by Controls. No new box and no new arrow: Game already tells Page whose turn it is | No gap found by the check |
+| 4 | Design | Architecture | Page and Controls are worked out in D40 to D47, all checked by eye | No gap found by the check. "Could be calmer" showed that no requirement said the map must stay still, so we added R25 |
+| 4 | Implementation | Design | D46 and D48 have 7 tests that failed first and now pass. The other 8 of D40 to D49 were checked by eye in Chromium: full games of 36 cards at 390x844, 360x640, 844x390, 820x1180, 1180x820 and 1280x800, also with keys, a drag, and less motion | After "All" the cards stayed tiny on a phone; now they grow back with the next card. The map never jumped. It glided after 8 to 15 of the 36 cards on a tablet and a computer, and after about 25 on a phone, where the map does not fit. D48 and D49 were added while building |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
@@ -24,3 +27,5 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 |---|---|---|---|
 | 1 | N1: taking risks is rewarded | No. Asked "did a risk ever pay off when you played?", the student said "yes :)" | "Accept" |
 | 1 | N2, N3 and all requirements of step 1 | Not reported | "Accept" |
+| 4 | N4: nobody gets motion sickness | Not reported. The student played it with their children: "kids love it" | "yes.. it is excellent" |
+| 4 | R22 to R25 | Not reported | "yes.. it is excellent". A wish: "I would just do a checkbox.. no-one likes buttons" |
