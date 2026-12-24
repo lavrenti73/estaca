@@ -166,7 +166,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Falling | every third person at an open end | every sixth, every one | Mock-up, 12 people on 7 open roads: a fall about every 6 seconds with every third, every 13 with every sixth, every 2 with every one |
 | At the edge | 1.3 s of looking down, 1.7 s of falling, 3 s away | | Time to see it coming |
 | Running after a touch | 62 of 100 a second | | About seven times as fast as walking |
-| Panel | 122 pixels high on an upright screen; 180 by 330 beside the map; 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
+| Panel | 122 pixels high on an upright screen; 180 by 368 beside the map (330 before step 9); 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
 | Big points | 46 pixels high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
 | Length of a day | 1000 s at least | moon in 2 seconds for each step after a card | The student: "imperceptibly almost". In a game quicker than about 17 minutes it is not night yet at the end |
@@ -174,7 +174,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Day | #3a6479, #557f8d, #7d9c98 | #2b6289, #3f7d9c, #5795a8, a clearer blue | Soft, like an old painted map, and darker than the land |
 | Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
-| Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
+| Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence, 26 in the bar of a phone held sideways | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
 
 ## The 60 cards
 

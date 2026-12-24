@@ -53,10 +53,17 @@
   #panel, #other { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 122px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
   #panel { display: grid; grid-template: "who who menu" 34px "hand pile message" 1fr / 62px 62px 1fr; gap: 4px 12px; align-items: center; padding: 6px 10px; }
   .who { grid-area: who; display: flex; gap: 6px; }
-  .player { flex: none; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; white-space: nowrap; }
+  .player { position: relative; flex: none; display: flex; align-items: center; padding: 1px 11px 1px 2px; border: 1px solid var(--line); border-radius: 9px; white-space: nowrap; }
+  /* The flag of a player, as on the cards: large in the bars, small in a sentence. */
+  .flag { flex: none; display: inline-block; width: 30px; height: 30px; margin-right: 7px; padding: 2px; border-radius: 7px; background: var(--paper); }
+  .flag svg { display: block; width: 100%; height: 100%; }
+  .named { white-space: nowrap; }
+  .named .flag { width: 19px; height: 19px; margin: 0 4px 0 0; padding: 1px; border-radius: 4px; vertical-align: -4px; }
+  small .named .flag { width: 15px; height: 15px; vertical-align: -3px; }
   .player b { margin-left: 4px; font-size: 17px; }
   .player i { margin-left: 5px; color: #ffd75e; font-style: normal; font-weight: 700; }
   .player i:empty { display: none; }
+  @media (max-width: 480px) { .player i { position: absolute; right: -4px; top: -9px; padding: 0 5px; border-radius: 9px; background: var(--dark); font-size: 12px; } }
   .player.now { border-color: transparent; color: #fff; }
   .player1.now { background: var(--player1); }
   .player2.now { background: var(--player2); }
@@ -90,17 +97,21 @@
   .turned #other { top: auto; bottom: 6px; rotate: none; }
   .turned :is(#zoom, #rulebook), .turned #hand svg { rotate: 180deg; }
   .turned #zoom { inset: 134px auto auto 8px; }
+  /* Each player finds their own flag first in their own bar. */
+  .turned #panel .player2, .face:not(.turned) #other .player2 { order: -1; }
 
   /* The class "beside" means: the screen is wide, so the panel is beside the map. */
-  .beside #panel { left: auto; right: 10px; top: 50%; bottom: auto; translate: 0 -50%; width: 180px; height: min(330px, 100% - 12px); padding: 12px;
-                   grid-template: "who who" 34px "message message" 1fr "hand pile" 74px "menu menu" 34px / 1fr 1fr; gap: 8px 14px; }
+  .beside #panel { left: auto; right: 10px; top: 50%; bottom: auto; translate: 0 -50%; width: 180px; height: min(368px, 100% - 12px); padding: 12px;
+                   grid-template: "who who" 72px "message message" 1fr "hand pile" 74px "menu menu" 34px / 1fr 1fr; gap: 8px 14px; }
   .beside #message { height: 100%; font-size: 15px; text-align: center; }
-  .beside .who { justify-content: center; gap: 4px; }
-  .beside .player { padding: 3px 7px; font-size: 14px; }
-  .beside .player b { margin-left: 2px; font-size: 16px; }
-  .beside .player { position: relative; }
-  .beside .player i { position: absolute; left: 0; right: 0; top: 100%; margin: 0; text-align: center; }
+  .beside .who { flex-direction: column; gap: 4px; }
+  .beside .player b { margin-left: auto; }
   .beside #other { gap: 22px; }
+  /* On a phone held sideways the message needs every pixel. */
+  @media (max-height: 400px) {
+    .beside #panel { grid-template-rows: 60px 1fr 74px 34px; row-gap: 4px; padding-block: 8px; }
+    .beside .player > .flag { width: 26px; height: 26px; }
+  }
   .beside details { justify-self: center; }
   .beside #menu { right: -58px; }
   .beside #zoom { inset: auto auto 10px 10px; }
@@ -118,6 +129,9 @@
   .low #other { grid-template-columns: max-content 1fr; align-items: center; }
   .low :is(#message, #waiting) { font-size: 17px; text-align: center; }
   .low #message { height: 62px; }
+  .low .who { gap: 8px; }
+  .low .player { padding: 2px 13px 2px 3px; }
+  .low .player > .flag { width: 42px; height: 42px; }
   .low #menu { bottom: 56px; }
   .low #zoom { inset: auto 6px 22px auto; }
   .low.turned #zoom { inset: 22px auto auto 6px; }
@@ -126,7 +140,8 @@
   #gain { position: absolute; left: 8px; bottom: 136px; display: flex; gap: 8px; pointer-events: none; }
   #gain[hidden] { display: none !important; }
   .sign { display: flex; align-items: center; gap: 10px; padding: 2px 18px 5px 14px; border: 3px solid #fff; border-radius: 16px; color: #fff; font-size: 46px; font-weight: 700; line-height: 1.15; box-shadow: 0 4px 14px #0007; }
-  .sign svg { width: 24px; height: 29px; }
+  .sign .flag { width: 44px; height: 44px; margin: 0; }
+  .sign > span { display: flex; }
   .sign.of1 { background: var(--player1); }
   .sign.of2 { background: var(--player2); }
   @media (max-width: 600px) { #gain { flex-direction: column; align-items: start; } }
@@ -149,6 +164,7 @@
   dialog::backdrop { background: #0009; }
   dialog p { margin: 12px 0; }
   dialog td { padding: 3px 18px 3px 0; }
+  @media (max-width: 480px) { dialog { padding: 14px 20px; font-size: 15px; } dialog p { margin: 8px 0; } }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 600; }
 </style>
 </head>
@@ -164,11 +180,11 @@
     <button id="all" aria-label="Show the whole map">All</button>
   </div>
   <div id="other" aria-hidden="true">
-    <div class="who"><div class="player player1">Player 1 <b></b><i></i></div><div class="player player2">Player 2 <b></b><i></i></div></div>
+    <div class="who"><div class="player player1"><span class="flag"></span>Player 1 <b></b><i></i></div><div class="player player2"><span class="flag"></span>Player 2 <b></b><i></i></div></div>
     <div id="waiting"></div>
   </div>
   <aside id="panel">
-    <div class="who"><div class="player player1">Player 1 <b></b><i></i></div><div class="player player2">Player 2 <b></b><i></i></div></div>
+    <div class="who"><div class="player player1"><span class="flag"></span>Player 1 <b></b><i></i></div><div class="player player2"><span class="flag"></span>Player 2 <b></b><i></i></div></div>
     <p id="message" aria-live="polite" tabindex="-1"><span></span><small></small></p>
     <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
@@ -197,6 +213,7 @@
     <tr><td>Olive grove</td><td>3 points a card</td></tr>
     <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
   </table>
+  <p id="whose">Every card carries the flag of the player who laid it: Player 1 or Player 2.</p>
   <p>Who puts the <b>last card</b> never gets less than the other player, and always gets <b>2 extra</b>.</p>
   <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>double</b>!</p>
   <p>Cards can only touch where they show the same land.</p>
@@ -934,9 +951,12 @@ function fallerPicture({ person, x, y, side, age }) {
 // Player 1 has a red triangle, player 2 a blue square, and the starting card has no flag.
 function flagPicture(player) {
   if (player === 0) return "";
+  return `<g transform="translate(6,5)">${flagShape(player)}</g>`;
+}
+function flagShape(player) {
   const cloth = player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z";
-  return `<g transform="translate(6,5)"><path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>
-    <path d="${cloth}" fill="${PLAYER_COLOR[player]}" stroke="#fff" stroke-width="1.5"/></g>`;
+  return `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>`
+    + `<path d="${cloth}" fill="${PLAYER_COLOR[player]}" stroke="#fff" stroke-width="1.5"/>`;
 }
 const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#e8eff5" stroke-opacity=".4" stroke-dasharray="6 5"/>`;
 
@@ -967,6 +987,7 @@ class Page {
     this.hour = 0;            // of the day in the sky: 0 with the first card, 1 with the last one
     this.sinceSky = 0;
     this.untilStar = Page.waitForStar();
+    this.plantFlags();
     this.settle();
     this.raiseMoon();
   }
@@ -1251,14 +1272,28 @@ class Page {
     this.writeMessage();
     const { game } = this;
     const next = game.over ? this.ending() : `Player ${3 - game.player}, your turn is next.`;
-    byId("waiting").textContent = next;
+    byId("waiting").innerHTML = Page.withFlags(next);
   }
   // Screen readers read the text aloud when it changes, so it is written only when it is new.
   writeMessage() {
     if (this.changing) return;
     const [toDo, small] = byId("message").children, now = this.message();
-    if (toDo.textContent !== now.toDo) toDo.textContent = now.toDo;
-    if (small.textContent !== now.small) small.textContent = now.small;
+    if (toDo.textContent !== now.toDo) toDo.innerHTML = Page.withFlags(now.toDo);
+    if (small.textContent !== now.small) small.innerHTML = Page.withFlags(now.small);
+  }
+  // The flag of a player outside the map, with the same drawing as on the cards.
+  static flag(player) {
+    return `<span class="flag"><svg viewBox="-1 -2 22 24" aria-hidden="true">${flagShape(player)}</svg></span>`;
+  }
+  // Wherever a sentence names a player, their flag stands before the name.
+  static withFlags(sentence) {
+    return sentence.replace(/Player ([12])/g, (name, player) => `<span class="named">${Page.flag(Number(player))}${name}</span>`);
+  }
+  // The flags in the bars and in "What scores?" never change, so they are drawn once.
+  plantFlags() {
+    for (const player of [1, 2])
+      for (const flag of document.querySelectorAll(`.player${player} .flag`)) flag.outerHTML = Page.flag(player);
+    byId("whose").innerHTML = Page.withFlags(byId("whose").textContent);
   }
   drawPlayers() {
     for (const player of [1, 2]) {
@@ -1310,9 +1345,9 @@ class Page {
   }
   // The points stand big beside the bar of each player who got some, with the colour and the flag of that player.
   showGain() {
-    const flags = ["M3 1v24M3 2l17 6L3 14z", "M3 1v24M3 2h16v12H3z"], gain = byId("gain");
+    const gain = byId("gain");
     gain.innerHTML = Page.gainOf(this.game.score.lastFinished).map((points, i) => points === 0 ? ""
-      : `<div class="sign of${i + 1}"><svg viewBox="0 0 22 26" role="img" aria-label="Player ${i + 1}"><path d="${flags[i]}" fill="#fff" stroke="#fff" stroke-width="2"/></svg>+${points}</div>`).join("");
+      : `<div class="sign of${i + 1}"><span role="img" aria-label="Player ${i + 1}">${Page.flag(i + 1)}</span>+${points}</div>`).join("");
     gain.hidden = false;
     if (this.moving && !this.lessMotion()) for (const sign of gain.children)
       sign.animate([{ scale: 0.5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
