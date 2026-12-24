@@ -16,7 +16,7 @@ function boardOf(...cards) {
 // A page without a screen: enough to let people walk.
 function pageWith(board) {
   const page = Object.create(Page.prototype);
-  return Object.assign(page, { game: { board }, seeds: new Map(), living: [], fallers: [], moving: true, touched: null });
+  return Object.assign(page, { game: { board }, seeds: new Map(), living: [], fallers: [], effects: [], moving: true, touched: null });
 }
 const roadOf = (board) => new Landscape(board, board.cards[0].row, board.cards[0].column, "R");
 const at = (board, row, column) => board.at(row, column);
@@ -136,4 +136,15 @@ test("D80: who has fallen is not on the road as well when the map is drawn again
   page.living = page.walkersOn(roadOf(board));
   while (page.living[0].away === 0) page.stepWalker(page.living[0], 1 / 30);
   assert.ok(page.walkersOn(roadOf(board))[0].away > 0);
+});
+
+test("D103: who is on a road that is just finished stands still, and walks on after the celebration", () => {
+  const board = boardOf(["PPRP", 0, 0], ["RPPP", 1, 0]), page = pageWith(board), road = roadOf(board);
+  const [walker] = page.living = page.walkersOn(road), before = walker.far;
+  page.effects = [{ land: "R", cards: road.cards, age: 1 }];
+  page.stepWalker(walker, 0.1);
+  assert.equal(walker.far, before);
+  page.effects = [];
+  page.stepWalker(walker, 0.1);
+  assert.notEqual(walker.far, before);
 });

@@ -110,7 +110,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D100 | Page | The signs grow in half a second and go after 3 seconds, or just appear and disappear when nothing moves. They take no tap. If the next card is revealed sooner, they go at once, before any square is marked. | R50 | By eye |
 | D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point a card. Last card: 2 extra.", or "Big city: 4 points a card. Last card: 2 extra." Before a card is placed, the small line says what it would finish, and the points for each player. | R51 | Test |
 | D102 | Page | Until the next card is revealed, each score shows the gain beside the total, such as "17 +3". | R51 | By eye |
-| D103 | Page | For 3.6 seconds the people of a finished city, and those who are on a finished road, stand still or go slowly, jump and wave their arms. The boar hops and shakes, the dolphin leaps again and again, and the buzzard climbs and beats its wings. Nobody rejoices when nothing moves. | R52 | By eye |
+| D103 | Page | For 3.6 seconds the people of a finished city, and those who are on a finished road, stand still or go slowly, jump and wave their arms. The boar hops and shakes, the dolphin leaps again and again, and the buzzard climbs and beats its wings. Nobody rejoices when nothing moves. | R52 | Test |
 | D104 | Page | A finished road throws confetti twice. The two extra people of step 5 are gone. The other lands celebrate on each card as before (D62). | R52 | By eye |
 | D105 | Page | "What scores?" has the title "How to win points" and the words of the mock-up. | R53 | By eye |
 

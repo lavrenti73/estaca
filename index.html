@@ -36,13 +36,9 @@
   html:not(.enlarged) #map { touch-action: none; }
   #map { cursor: grab; }
   .square { cursor: pointer; }
-  /* What was just won, big above the map. Face to face it is there twice, once for each side of the table. */
-  #gain { position: absolute; width: max-content; display: grid; gap: 10px; translate: -50% -50%; pointer-events: none; }
-  #gain[hidden], .won.across { display: none; }
-  .won, .face .won.across { display: flex; gap: 8px; justify-content: center; }
-  .won.across { rotate: 180deg; }
-  .won span { display: flex; align-items: center; gap: 8px; padding: 2px 16px 4px 12px; border: 3px solid #fff; border-radius: 16px; color: #fff; font-size: 40px; font-weight: 700; line-height: 1.15; box-shadow: 0 4px 14px #0007; }
-  .won svg { width: 22px; height: 26px; }
+  /* The line around a new card and what it finished: thin, soft, and gone after a moment. */
+  .gold { opacity: .55; animation: leave .4s forwards; }
+  @keyframes leave { to { opacity: 0; } }
   .piece { transform-box: fill-box; transform-origin: center; }
   .square > rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
   .square:hover > rect, .square:focus-visible > rect { fill: color-mix(in srgb, var(--mark) 35%, #1b3b56); }
@@ -122,6 +118,24 @@
   .low #zoom { inset: auto 6px 22px auto; }
   .low.turned #zoom { inset: 22px auto auto 6px; }
 
+  /* What each player just won, big beside the bar of that player. Face to face, each sign faces its own player. */
+  #gain { position: absolute; left: 8px; bottom: 136px; display: flex; gap: 8px; pointer-events: none; }
+  #gain[hidden] { display: none !important; }
+  .sign { display: flex; align-items: center; gap: 10px; padding: 2px 18px 5px 14px; border: 3px solid #fff; border-radius: 16px; color: #fff; font-size: 46px; font-weight: 700; line-height: 1.15; box-shadow: 0 4px 14px #0007; }
+  .sign svg { width: 24px; height: 29px; }
+  .sign.of1 { background: var(--player1); }
+  .sign.of2 { background: var(--player2); }
+  @media (max-width: 600px) { #gain { flex-direction: column; align-items: start; } }
+  .beside #gain { left: auto; right: 204px; bottom: 10px; flex-direction: column; align-items: end; }
+  .face #gain { display: contents; }
+  .face .sign { position: absolute; }
+  .face .of1 { left: 8px; bottom: 136px; }
+  .face .of2 { right: 8px; top: 136px; rotate: 180deg; }
+  .low .of1 { bottom: 90px; }
+  .low .of2 { top: 90px; }
+  .beside.face .of1 { left: auto; right: 204px; top: 10px; bottom: auto; }
+  .beside.face .of2 { left: 204px; right: auto; top: auto; bottom: 10px; }
+
   /* The way back when the page is enlarged. Page puts it at the top of the part that one sees. */
   #wayback { display: none; position: fixed; z-index: 3; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
              background: #fff; color: var(--dark); font-size: 17px; font-weight: 600; text-align: center; pointer-events: none; transform-origin: 0 0; }
@@ -129,7 +143,8 @@
 
   dialog { max-width: min(420px, 92vw); padding: 24px; border: 0; border-radius: 14px; background: #fff; color: var(--dark); font-size: 16px; }
   dialog::backdrop { background: #0009; }
-  dialog li { margin: 6px 0; }
+  dialog p { margin: 12px 0; }
+  dialog td { padding: 3px 18px 3px 0; }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 600; }
 </style>
 </head>
@@ -167,20 +182,20 @@
 </main>
 <div id="wayback" role="status">The page is enlarged. Pinch two fingers together, anywhere, to see everything again.</div>
 <dialog id="rulebook">
-  <h2>What scores?</h2>
-  <p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p>
-  <ul>
-    <li>City: 2 points a card</li>
-    <li>Lake: 2 points a card</li>
-    <li>Olive grove: 3 points a card</li>
-    <li>Mountain range: 1 point a card</li>
-    <li>Road: 1 point a card, when both ends are closed</li>
-    <li>Meadow: nothing. It is never finished</li>
-    <li>Five cards or more: double points a card</li>
-    <li>The player of the last card gets 2 extra</li>
-  </ul>
-  <p>Edges that touch must show the same land.</p>
-  <button id="close">Back to the map</button>
+  <h2>How to win points</h2>
+  <p>We build a land together, card by card. When something is <b>closed all around</b>, everyone gets points for <b>their own cards</b> in it.</p>
+  <table>
+    <tr><td>Road</td><td>1 point a card</td></tr>
+    <tr><td>Mountains</td><td>1 point a card</td></tr>
+    <tr><td>City</td><td>2 points a card</td></tr>
+    <tr><td>Lake</td><td>2 points a card</td></tr>
+    <tr><td>Olive grove</td><td>3 points a card</td></tr>
+    <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
+  </table>
+  <p>Who puts the <b>last card</b> gets <b>2 extra</b>.</p>
+  <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>double</b>!</p>
+  <p>Cards can only touch where they show the same land.</p>
+  <button id="close">Back to the game</button>
 </dialog>
 
 <script id="rules">
@@ -456,6 +471,7 @@ const TOUCH_TIME = 2.8;
 // The edge of the flat earth, in hundredths of a card.
 const ROCK_THICK = 30, WATERFALL_LONG = 92, WATER_SPEED = 38;
 // People at the edge: seconds, and hundredths of a card a second.
+const GOLD_STAYS = 1000;  // the line around a new card, in milliseconds
 const GAIN_STAYS = 3000;    // milliseconds: how long the big points stand on the map
 // A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
 const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;
@@ -639,7 +655,7 @@ const BOAR = leg(stroke("#4b2a20", 2.8, "M-9,4v8M7,4v8")) + leg(stroke("#7c4029"
 const STRAW_HAT = fill("#e8b73a", "M-4.4,-7.6H4.4L2,-8.6Q0,-11.6 -2,-8.6z"), DARK_HAIR = fill("#3a2418", "M-2.7,-6.6a2.7,2.7 0 0 1 5.4,0q-2.7,-1.8 -5.4,0");
 const PEOPLE = [["#c2342a", STRAW_HAT], ["#1c4f9e", DARK_HAIR], ["#7a3f91", DARK_HAIR], ["#1f7a5a", STRAW_HAT], ["#e07b1f", DARK_HAIR]]
   .map(([cloth, head]) => leg(stroke("#3a2c25", 2, "M0,1V7")).repeat(2) + fill(cloth, "M-3.2,2.6L-2,-4.4H2L3.2,2.6z")
-    + `<circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${head}`);
+    + `<circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${head}<g class="arms" opacity="0">${stroke(cloth, 2, "M-2.2,-3L-6.4,-9M2.2,-3L6.4,-9")}</g>`);
 
 const setPlace = (element, place) => element.setAttribute("transform", place);
 const swingLegs = (element, distance) => element.querySelectorAll(".leg").forEach((one, i) =>
@@ -647,6 +663,10 @@ const swingLegs = (element, distance) => element.querySelectorAll(".leg").forEac
 
 // How frightened somebody is after a touch: 0 is calm, 1 is frightened. Quickly up, a moment there, and slowly back.
 const fearAfter = (age) => softly(limit(age / 0.55)) * (1 - softly(limit((age - 1.5) / 1.2)));
+// How glad somebody is after "age" seconds of a celebration, from 0 to 1, and how high that makes them jump.
+const NO_JOY = { age: 0, glad: 0 };
+const jumpFor = ({ age, glad }, i = 0) => 9 * glad * Math.abs(Math.sin(age * 6 + i));
+const raiseArms = (person, { glad }) => person.querySelector(".arms").setAttribute("opacity", glad);
 const runsAway = (age) => age < 1.5;  // and after that comes back
 const wayThere = (now, wait) => {     // there, a rest, back, a rest: the part of the way, and whether it goes there
   const there = now < wait.move + wait.rest, part = limit((now % (wait.move + wait.rest)) / wait.move);
@@ -659,8 +679,9 @@ const ANIMAL = {
   L: { home: [51, 54], stillAt: LEAP_TIME / 2,
     picture: (id) => `<clipPath id="${id}"><rect width="100" height="61"/></clipPath><g clip-path="url(#${id})"><g class="body">${DOLPHIN}</g></g>`
       + [27, 75].map((x) => `<ellipse class="ring" cx="${x}" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/>`).join(""),
-    pose(element, time) {
-      const now = remainder(time, LEAP_EVERY);
+    // When its lake is finished it leaps twice, at once.
+    pose(element, time, touch, size, joy) {
+      const now = joy.glad > 0 ? remainder(joy.age / CELEBRATION_TIME * 2, 1) * LEAP_TIME : remainder(time, LEAP_EVERY);
       const angle = -105 + 210 * limit(now / LEAP_TIME);
       setPlace(element.querySelector(".body"), `translate(51,73) rotate(${angle}) translate(0,-34)`);
       element.querySelectorAll(".ring").forEach((ring, i) => {
@@ -672,9 +693,9 @@ const ANIMAL = {
     } },
   M: { home: [50, 48], stillAt: 11,
     picture: () => `<g class="shadow" opacity=".25">${fill(INK, WINGS)}</g><g class="body">${BUZZARD}</g>`,
-    // It circles, and beats its wings now and then. A touch below makes it climb.
-    pose(element, time, touch) {
-      const up = touch ? fearAfter(touch.age) : 0, angle = time * 360 / CIRCLE_TIME;
+    // It circles, and beats its wings now and then. A touch below makes it climb, and so does joy.
+    pose(element, time, touch, size, joy) {
+      const up = Math.max(touch ? fearAfter(touch.age) : 0, joy.glad), angle = time * 360 / CIRCLE_TIME;
       const beat = up > 0.05 || remainder(time, 6) < 1.2 ? 1 - 0.22 * Math.abs(Math.sin(time * 7)) : 1;
       const circle = (x, y, size) => `translate(${x},${y}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${size * beat},${size})`;
       setPlace(element.querySelector(".body"), circle(50, 48 - 6 * up, 1 + 0.3 * up));
@@ -683,12 +704,13 @@ const ANIMAL = {
   O: { home: [50, 52], stillAt: 2.5,
     picture: () => `<g class="body">${BOAR}</g>`,
     // It trots there and back. After a touch it charges, stops just in time, shakes its head and goes back.
-    pose(element, time, touch) {
+    // When its grove is finished it hops and shakes.
+    pose(element, time, touch, homeSize, joy) {
       const near = touch ? fearAfter(touch.age) : 0, running = near > 0 && near < 1;
       const { part, there } = wayThere(remainder(time, 2 * (TROT_TIME + REST_TIME)), { move: TROT_TIME, rest: REST_TIME });
-      const x = 23 + 52 * part, size = 1 + 1.7 * near;
-      const hop = Math.abs(Math.sin(x * 0.45)) + (running ? 12 * near * (1 - near) * Math.abs(Math.sin(time * 18)) : 0);
-      const shake = near > 0.95 ? 6 * Math.sin(touch.age * 24) : 0;
+      const x = 23 + 52 * part, size = 1 + 1.7 * near + 0.5 * joy.glad;
+      const hop = Math.abs(Math.sin(x * 0.45)) + (running ? 12 * near * (1 - near) * Math.abs(Math.sin(time * 18)) : 0) + 1.4 * jumpFor(joy);
+      const shake = near > 0.95 ? 6 * Math.sin(touch.age * 24) : 14 * joy.glad * Math.sin(joy.age * 12);
       const body = element.querySelector(".body");
       setPlace(body, `translate(${x + (50 - x) * near},${52 - hop}) rotate(${shake}) scale(${there ? size : -size},${size})`);
       swingLegs(body, x * 0.45 + (running ? time * 16 : 0));
@@ -697,7 +719,8 @@ const ANIMAL = {
     picture: () => PEOPLE.slice(0, 3).map((person) => `<g class="body">${person}</g>`).join(""),
     // Three people walk up and down. After a touch they run away from it, inside their city, and come back.
     // "size" is that of their city: they stay as large as everybody else, also in a small one.
-    pose(element, time, touch, size) {
+    // When their city is finished they jump and wave.
+    pose(element, time, touch, size, joy) {
       const large = PERSON_SIZE / size;
       const fear = touch ? fearAfter(touch.age) : 0, running = fear > 0 && fear < 1;
       element.querySelectorAll(".body").forEach((body, i) => {
@@ -709,7 +732,8 @@ const ANIMAL = {
         const fallen = touch !== null && touch.runsOff(PEOPLE[i], [x, y], [farX, farY], [runX, runY]);
         body.setAttribute("opacity", fallen ? 0 : 1);
         const toTheRight = fear > 0 ? (Math.cos(away) >= 0) === runsAway(touch.age) : there;
-        setPlace(body, `translate(${runX},${runY - (running ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${toTheRight ? large : -large},${large})`);
+        setPlace(body, `translate(${runX},${runY - jumpFor(joy, i) / size - (running ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${toTheRight ? large : -large},${large})`);
+        raiseArms(body, joy);
         swingLegs(body, x * 0.7 + (running ? time * 18 : 0));
       });
     } },
@@ -750,8 +774,7 @@ const CELEBRATION = {
     + `<g opacity="${visibleAt(age)}" transform="translate(${x},${y - 9 * jump(age + i * 0.2)}) rotate(${8 * Math.sin(age * 5)}) scale(${i % 2 ? -0.85 : 0.85},.85)">${BOAR}</g>`,
   M: (x, y, age, i) => times(2, (n) => `<g opacity="${visibleAt(age)}" transform="translate(${x},${y - age * 4})
     rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BUZZARD}</g>`).join(""),
-  R: (x, y, age, i) => burst(x, y - 12, age - 0.3, ["#d8412f", "#1c4f9e", GOLD], 24)
-    + [-8, 8].map((dx, n) => `<g opacity="${visibleAt(age)}" transform="translate(${x + dx},${y - 4 - 8 * jump(age + n * 0.3)}) scale(${PERSON_SIZE})">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g>`).join(""),
+  R: (x, y, age) => [0.3, 1.6].map((start) => burst(x, y - 12, age - start, ["#d8412f", "#1c4f9e", GOLD], 28)).join(""),
 };
 
 // What a touch adds for a moment: water, snow, dust, olives, grass. Never a person or an animal.
@@ -1018,7 +1041,6 @@ class Page {
     const scale = 100 / this.cardSize;
     byId("map").setAttribute("viewBox", [this.middle.x - (free.left + free.width / 2) * scale, this.middle.y - (free.top + free.height / 2) * scale,
       width * scale, height * scale].join(" "));
-    this.placeGain();
     this.writeMessage();
   }
   // Is the middle of this square outside the part of the map that the players see?
@@ -1176,21 +1198,20 @@ class Page {
     const cards = board.cards.map((placed) => this.onSquare(placed,
       `<g class="card">${this.cardPicture(placed.card, (land) => this.cornersOf(placed, land))}</g>`));
     const flags = board.cards.map((placed) => this.onSquare(placed, flagPicture(placed.player)));
-    const newestFrame = board.cards.length === 1 ? ""
-      : this.onSquare(newest, `<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="${GOLD}" stroke-width="3.5"/>`);
+    if (newest !== this.celebrated) this.placedAt = performance.now();
     const edge = board.cards.map((placed) => this.onSquare(placed, rockPicture(Page.rockLine(board, placed))));
     const water = board.cards.map((placed) => this.onSquare(placed, Page.waterfalls(board, placed).map(waterfallPicture).join("")));
     const pictures = (living) => living.map(({ picture }) => picture).join("");
     byId("map").innerHTML = `${MIST}<g pointer-events="none">${edge.join("")}${water.join("")}<g id="fallers"></g></g>
       ${cards.join("")}<g pointer-events="none">${pictures(walkers)}${flags.join("")}${pictures(animals)}
-      ${newestFrame}${finished.map((landscape) => this.goldLine(landscape)).join("")}<g id="effects"></g></g>
+      ${this.goldLines(finished)}<g id="effects"></g></g>
       ${places.map((place) => this.squarePicture(place, chosen)).join("")}`;
     this.streams = byId("map").querySelectorAll(".stream");
     const elements = byId("map").querySelectorAll(".living");
     this.living = [...walkers, ...animals].map((one, i) => ({ ...one, element: elements[i] }));
     if (this.moving && newest !== this.celebrated) finished.forEach((landscape) => this.celebrate(landscape));
     if (this.game.hand) this.hideGain();
-    else if (newest !== this.celebrated && finished.length > 0) this.showGain(finished);
+    else if (newest !== this.celebrated && finished.length > 0) this.showGain();
     this.celebrated = newest;
     this.moveEverybody();
   }
@@ -1198,35 +1219,20 @@ class Page {
   static gainOf(finished) {
     return [0, 1].map((player) => finished.reduce((sum, { points }) => sum + points[player], 0));
   }
-  // The points stand big over the middle of the finished cards, with the color and the flag of each player who got some.
-  showGain(landscapes) {
-    const cards = landscapes.flatMap((landscape) => [...landscape.cards]);
-    const middle = (axis) => cards.reduce((sum, card) => sum + card[axis] * 100 + 50, 0) / cards.length;
-    this.gainAt = { x: middle("column"), y: middle("row") };
-    const signs = Page.gainOf(this.game.score.lastFinished).map((points, i) => points === 0 ? ""
-      : `<span style="background: var(--player${i + 1})"><svg viewBox="0 0 22 26" role="img" aria-label="Player ${i + 1}"><path d="${i === 0 ? "M3 1v24M3 2l17 6L3 14z" : "M3 1v24M3 2h16v12H3z"}" fill="#fff" stroke="#fff" stroke-width="2"/></svg>+${points}</span>`).join("");
-    const gain = byId("gain");
-    gain.innerHTML = `<div class="won across" aria-hidden="true">${signs}</div><div class="won">${signs}</div>`;
+  // The points stand big beside the bar of each player who got some, with the colour and the flag of that player.
+  showGain() {
+    const flags = ["M3 1v24M3 2l17 6L3 14z", "M3 1v24M3 2h16v12H3z"], gain = byId("gain");
+    gain.innerHTML = Page.gainOf(this.game.score.lastFinished).map((points, i) => points === 0 ? ""
+      : `<div class="sign of${i + 1}"><svg viewBox="0 0 22 26" role="img" aria-label="Player ${i + 1}"><path d="${flags[i]}" fill="#fff" stroke="#fff" stroke-width="2"/></svg>+${points}</div>`).join("");
     gain.hidden = false;
-    this.placeGain();
-    if (this.moving && !this.lessMotion()) gain.animate([{ scale: 0.5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
+    if (this.moving && !this.lessMotion()) for (const sign of gain.children)
+      sign.animate([{ scale: 0.5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
     clearTimeout(this.gainEnds);
     this.gainEnds = setTimeout(() => this.hideGain(), GAIN_STAYS);
   }
   hideGain() {
     clearTimeout(this.gainEnds);
-    this.gainAt = null;
     byId("gain").hidden = true;
-  }
-  // It follows the map, and stays in the part that no panel covers.
-  placeGain() {
-    if (!this.gainAt) return;
-    const gain = byId("gain"), { left, top, width, height } = this.freePart();
-    const inside = (pixel, from, size, own) => Math.min(from + size - own / 2, Math.max(from + own / 2, pixel));
-    const x = left + width / 2 + (this.gainAt.x - this.middle.x) * this.cardSize / 100;
-    const y = top + height / 2 + (this.gainAt.y - this.middle.y) * this.cardSize / 100;
-    gain.style.left = inside(x, left, width, gain.offsetWidth) + "px";
-    gain.style.top = inside(y, top, height, gain.offsetHeight) + "px";
   }
   // The lower end of the rock below a card, on that card. It gets thinner where the earth ends.
   static rockLine(board, { row, column }) {
@@ -1253,11 +1259,17 @@ class Page {
     }
     return found;
   }
-  // It stays until the next card, also when nothing moves.
+  // Around the new card and what it finished. A map that is drawn again goes on with the time that is left.
+  goldLines(finished) {
+    const left = GOLD_STAYS - (performance.now() - this.placedAt);
+    if (this.game.hand || this.game.board.cards.length === 1 || left < 0) return "";
+    const frame = this.onSquare(this.game.newest, `<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="${GOLD}" stroke-width="2"/>`);
+    return `<g class="gold" style="animation-delay: ${left}ms">${frame}${finished.map((landscape) => this.goldLine(landscape)).join("")}</g>`;
+  }
   goldLine({ cards }) {
     return [...cards].map((placed) => this.onSquare(placed, SIDES.map((side, i) => {
       const next = this.game.board.at(placed.row + side.row, placed.column + side.column);
-      return cards.has(next) ? "" : stroke(GOLD, 4, pathOf(turnLine([[0, 1], [100, 1]], i)));
+      return cards.has(next) ? "" : stroke(GOLD, 2, pathOf(turnLine([[0, 1], [100, 1]], i)));
     }).join(""))).join("");
   }
 
@@ -1401,12 +1413,17 @@ class Page {
     if (effects !== this.drawnEffects) byId("effects").innerHTML = effects;
     this.drawnEffects = effects;
   }
+  // Who lives in a landscape that was just finished rejoices as long as it celebrates.
+  joyOf({ land, cards }) {
+    const party = this.effects.find((effect) => effect.land === land && effect.cards?.has([...cards][0]));
+    return party ? { age: party.age, glad: visibleAt(party.age) } : NO_JOY;
+  }
   moveAnimal(animal) {
     const { land, element, cards, left, top, size } = animal, { touched } = this;
     const concerned = touched?.land === land && cards.has(touched.placed);
     const touch = concerned ? { age: touched.age, x: (touched.x - left) / size, y: (touched.y - top) / size,
       runsOff: (person, ...places) => this.runsOff(person, ...places.map(([x, y]) => [left + x * size, top + y * size])) } : null;
-    ANIMAL[land].pose(element, this.moving ? this.time + this.startOf(animal) : ANIMAL[land].stillAt, touch, size);
+    ANIMAL[land].pose(element, this.moving ? this.time + this.startOf(animal) : ANIMAL[land].stillAt, touch, size, this.joyOf(animal));
   }
   // Somebody in a city runs from "start" towards "goal", and is at "now". Is that over an open side of the city? Then they fall.
   runsOff(person, start, goal, now) {
@@ -1437,6 +1454,7 @@ class Page {
     walker.seen = limit(walker.seen + 2 * seconds);
     const runs = flees !== 0 && runsAway(this.touched?.age ?? Infinity);
     if (flees !== 0 && !runs) this.turnBack(walker);
+    if (!runs && this.joyOf(walker).glad > 0) return;  // stands still to rejoice
     if (walker.wait > 0 && !runs) {
       walker.wait = Math.max(0, walker.wait - seconds);
       if (walker.wait > 0) return;
@@ -1470,12 +1488,14 @@ class Page {
     walker.away = 0;
     walker.seen = this.moving ? 0 : 1;
   }
-  drawWalker({ element, route, far, wait, away, seen, flees }) {
+  drawWalker(walker) {
+    const { element, route, far, wait, away, seen, flees } = walker, joy = this.joyOf(walker);
     const { x, y, toTheRight } = Page.placeOn(route, far);
     const backwards = flees === -1 && runsAway(this.touched?.age ?? Infinity);
     const sway = wait > 0 ? 13 * Math.sin((LOOK_DOWN_TIME - wait) * 11) : 0;
     element.setAttribute("opacity", away > 0 ? 0 : seen);
-    setPlace(element, `translate(${x},${y - 6 * PERSON_SIZE}) rotate(${sway}) scale(${toTheRight === backwards ? -PERSON_SIZE : PERSON_SIZE},${PERSON_SIZE})`);
+    setPlace(element, `translate(${x},${y - 6 * PERSON_SIZE - jumpFor(joy, far)}) rotate(${sway}) scale(${toTheRight === backwards ? -PERSON_SIZE : PERSON_SIZE},${PERSON_SIZE})`);
+    raiseArms(element, joy);
     swingLegs(element, far * 0.55);
   }
 
@@ -1485,7 +1505,10 @@ class Page {
       const [x, y] = shape === "all" ? [50, land === "C" ? 62 : 54] : places[0];
       return [column * 100 + x, row * 100 + y];
     });
-    this.effects.push({ draw: CELEBRATION[land], spots, age: 0, lasts: CELEBRATION_TIME });
+    this.effects.push({ draw: CELEBRATION[land], spots, land, cards, age: 0, lasts: CELEBRATION_TIME });
+    if (land !== "L") return;
+    // After its last leap of joy a dolphin is under water, and goes on from there.
+    for (const one of this.living) if (one.land === "L" && cards.has([...one.cards][0])) this.starts.set(one.home, LEAP_TIME - this.time - CELEBRATION_TIME);
   }
   // Somebody touched a placed card. This is only for fun: it changes no rule, no turn and no place of the map.
   touch(target, clientX, clientY) {
@@ -1613,11 +1636,12 @@ class Page {
   }
   // Why something gave so many points.
   static smallPrint(finished) {
-    return finished.map(({ land, size }) => {
-      const big = size >= BIG_LANDSCAPE, each = POINTS_PER_CARD[land] * (big ? 2 : 1);
-      const name = big ? `Big ${LAND_NAME[land].toLowerCase()} (${size} cards)` : LAND_NAME[land];
-      return `${name}: ${each} point${each > 1 ? "s" : ""} for each own card, ${LAST_CARD_EXTRA} extra for finishing it.`;
-    }).join(" ");
+    if (finished.length === 0) return "";
+    const each = finished.map(({ land, size }) => {
+      const big = size >= BIG_LANDSCAPE, points = POINTS_PER_CARD[land] * (big ? 2 : 1);
+      return `${big ? `Big ${LAND_NAME[land].toLowerCase()}` : LAND_NAME[land]}: ${points} point${points > 1 ? "s" : ""} a card.`;
+    });
+    return `${each.join(" ")} Last card: ${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
   }
   // Before the card is placed: what it would finish.
   static preview(finished) {
