@@ -45,6 +45,24 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Architecture and Design, step 6 | "Build it, sometimes": no new box, D71 to D86 as in the mock-up, and every third person at an open end falls | Seldom (every sixth) or always | Student, as Claude proposed | (none given) |
 | Implementation, step 6 | "Yes, sign off" | A code review first, or a change | Student, as Claude proposed | (none given) |
 | Validation, step 6 | "Accept" | Change something. One wish for later: effects in the sky | Student | (none given) |
+| Requirements, step 7 | "Only the panels, map stays": the map never turns, as before (R24) | The whole screen turns | Student | "Everything should rotate" |
+| Requirements, step 7 | The panels go to the long sides of a sideways iPad (R47) | The left and right ends, as in step 4 | Student | "We sit so that the map is the long side to both of us" |
+| Requirements, step 7. Changes R7 of step 1 | A card that fits nowhere is replaced "behind the scenes" (R7) | Put it aside with a message | Student | "Something annoying if the card isn't placeable" |
+| Requirements, step 7 | If the last one cannot be placed, the game ends with "sorry, can't place this one or something like that" (R48) | | Student | (none given) |
+| Requirements, step 7 | A new game makes the old world crumble (R49) | The old map just disappears | Student | "New game should crumble the world :)" |
+| Requirements, Architecture and Design, step 7 | "Build it: two fingers zoom the map only": R7, R45 to R49 and D87 to D97 as in the mock-up, and no new box | The page can still be enlarged, with a note that shows the way back | Student, as Claude proposed | (none given) |
+| Requirements, step 7. Back from Implementation | "Yes": big points on the map, only the next thing to do in the panel, and small beside it how the points came about (R50, R51) | One sentence with everything | Student, as Claude proposed | "This is Chinese, even more more :)" |
+| Requirements and Design, step 7. Back from Implementation | "Build it, but they go after 3 seconds": R50, R51 and D98 to D102 | The big points stay until the next card (Claude's proposal) | Student | (none given) |
+| Requirements, step 7. Back from Implementation | The big points go "close to each player's bar" (R50) | Four boxes in the middle of the map | Student | "Not sure what it means" |
+| Requirements, step 7. Back from Implementation | "Yes, of course... and people and animals rejoice :)": R52, and the rules for a child (R53) | | Student. The rules as Claude proposed | "Explain for a child :)" |
+| Design, step 7. Back from Implementation | The yellow frame leaves faster: 1 second, thin and half see-through (D63) | Until the next card | Student. The numbers as Claude proposed | "More discreet ... the rejoice is better" |
+| Requirements and Design, step 7. Back from Implementation | The points beside each bar, the joy, the rules for a child and the soft line are built as in the mock-up | | Student | "Perfect!" |
+| Requirements, step 7. Back from Implementation | The workers come in this step (N9) | In a step of their own | Student | "OK now the workers?" |
+| Requirements and Design, step 7. Back from Implementation | Build the workers as in the mock-up; some still fall (D107, D78) | Workers never fall by themselves | Student, by pressing the card | None given |
+| Implementation, step 7 | "Sign off, I'll test on the iPad" | Review the code first | Student, by pressing the card | None given |
+| Requirements, step 7. Back from Validation | "Yes, 60 cards and the new rule" (R56, R57) | 52 cards; 60 cards and the full points for everybody who helped | Student, as Claude proposed | "Some can get fewer points when finishing something than the other player" |
+| Requirements, step 7. Back from Validation | More road workers (R58), each with their own rhythm and four kinds of work (R59) | One worker who comes and goes, all in step | Student | "Can the workers not be synchronized and maybe different type of workers?" On the one who only watches: "Yes we need one of those :)" |
+| Validation, step 7 | "Accept" | Change something | Student, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

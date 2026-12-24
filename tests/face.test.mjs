@@ -49,3 +49,35 @@ test("D46: the cards never become smaller than a finger needs", () => {
 test("D46: after \"All\" made the cards tiny, the next card brings them back to a size for a finger", () => {
   assert.equal(Page.calmView({ middle: { x: 50, y: 50 }, cardSize: 18 }, need(50, 50, 3, 3), room).cardSize, 56);
 });
+
+test("D92: face to face on a sideways tablet, the panels are low, along the long sides", () => {
+  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, true), "low");
+  assert.equal(Page.layoutFor({ width: 760, height: 500 }, true), "low");
+});
+
+test("D92: every other screen keeps the layout it had", () => {
+  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, false), "beside");
+  assert.equal(Page.layoutFor({ width: 844, height: 340 }, true), "beside", "a phone held sideways");
+  for (const faceToFace of [true, false]) {
+    assert.equal(Page.layoutFor({ width: 820, height: 1040 }, faceToFace), "below");
+    assert.equal(Page.layoutFor({ width: 390, height: 700 }, faceToFace), "below");
+  }
+});
+
+test("D98: the big number is the sum of all points that a player gained with one card", () => {
+  same(Page.gainOf([{ land: "R", size: 2, points: [1, 3] }, { land: "C", size: 3, points: [0, 8] }]), [1, 11]);
+  same(Page.gainOf([]), [0, 0]);
+});
+
+test("D101: the small print says the points a card, and the 2 extra", () => {
+  assert.equal(Page.smallPrint([{ land: "R", size: 2 }]), "Road: 1 point a card. Last card: 2 extra.");
+  assert.equal(Page.smallPrint([{ land: "O", size: 3 }]), "Olive grove: 3 points a card. Last card: 2 extra.");
+  assert.equal(Page.smallPrint([{ land: "R", size: 3, raised: true }]), "Road: 1 point a card. Last card: never less, and 2 extra.");
+  assert.equal(Page.smallPrint([]), "");
+});
+
+test("D101: the small print says when a landscape is big, with the doubled points", () => {
+  assert.equal(Page.smallPrint([{ land: "C", size: 5 }]), "Big city: 4 points a card. Last card: 2 extra.");
+  assert.equal(Page.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
+    "Road: 1 point a card. Big mountain range: 2 points a card. Last card: 2 extra for each.");
+});

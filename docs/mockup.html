@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of a two-player card-laying game set in Greece, on a flat earth. The map floats in a night sky, its edge is rock, and lakes run off it as waterfalls. People walk to the end of an open road and sometimes fall off the edge. The banner is now a small quiet panel. The game is a recording and the scores are false.">
+<meta name="claude:search" content="A clickable mock-up of Estaca, a two-player card-laying game set in Greece on a flat earth. Two fingers anywhere change the size of the map and never the page, and a note shows the way back if the browser enlarged the page anyway. Face to face on a sideways tablet, each player has a low, wide panel in front. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -14,6 +14,13 @@
   body { margin: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; color: var(--ink); font: 15px/1.3 Commissioner, system-ui, sans-serif; background: var(--sky1); }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; }
+  /* Two fingers and a double tap never enlarge the page. In "enlarged" the browser did it anyway: then every touch belongs to the browser. */
+  html { touch-action: pan-x pan-y; }
+  #map, #sky { touch-action: none; }
+  html.enlarged, .enlarged :is(#map, #sky) { touch-action: auto; }
+  #wayback { display: none; position: fixed; z-index: 9; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
+             background: #fff; color: #14233f; font-size: 17px; font-weight: 600; text-align: center; pointer-events: none; transform-origin: 0 0; }
+  .enlarged #wayback { display: block; }
   :is(button, input, summary):focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; border-radius: 6px; }
 
   /* The strip that belongs to the mock-up, not to the game. */
@@ -21,7 +28,7 @@
   #try button { min-height: 40px; padding: 0 12px; border: 1px solid #14233f55; border-radius: 8px; }
   #try button[aria-pressed=true] { background: #14233f; color: #fff; }
 
-  @media (max-width: 480px) { #try { gap: 4px; flex-wrap: nowrap; padding: 3px 4px; } #try button { padding: 0 8px; white-space: nowrap; } }
+  @media (max-width: 480px) { #try { gap: 4px; padding: 3px 4px; } #try button { padding: 0 8px; white-space: nowrap; } }
 
   main { position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); --side: 0px; --below: 134px; --above: 0px; }
   #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -56,12 +63,36 @@
   main.face { --above: 134px; }
   main.turned #panel { bottom: auto; top: 6px; rotate: 180deg; }
   main.turned #other { top: auto; bottom: 6px; rotate: none; }
+  main.turned #hand svg { rotate: 180deg; }
 
   #zoom { position: absolute; right: 8px; bottom: 134px; display: flex; gap: 4px; }
   #zoom button { min-width: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-weight: 600; }
   main.turned #zoom { rotate: 180deg; inset: 134px auto auto 8px; }
   #again { grid-area: pile; min-height: 58px; border-radius: 10px; background: #f6ecca; color: #14233f; font-weight: 700; line-height: 1.1; }
 
+  /* The yellow around a new card and what it finished: thin, and gone after a moment. */
+  .gold { opacity: .55; animation: leave .4s 1s forwards; pointer-events: none; }
+  @keyframes leave { to { opacity: 0; } }
+  /* What each player just won, big on the map, beside the bar of that player. Face to face, each sign faces its own player. */
+  #gain { position: absolute; left: 8px; bottom: 136px; display: flex; gap: 8px; pointer-events: none; }
+  #gain[hidden] { display: none !important; }
+  .sign { display: flex; align-items: center; gap: 10px; padding: 2px 18px 5px 14px; border: 3px solid #fff; border-radius: 16px; background: var(--own); color: #fff; font-size: 46px; font-weight: 700; line-height: 1.15; box-shadow: 0 4px 14px #0007; }
+  .sign svg { width: 24px; height: 29px; }
+  main.face #gain { display: contents; }
+  main.face .sign { position: absolute; left: 8px; bottom: 136px; }
+  main.face .sign.p2 { left: auto; bottom: auto; right: 8px; top: 136px; rotate: 180deg; }
+  @media (max-width: 480px) { #gain { bottom: 186px; } }
+  dialog { max-width: min(440px, 92vw); padding: 22px 26px; border: 0; border-radius: 16px; background: #fff; color: #14233f; font-size: 17px; }
+  dialog::backdrop { background: #0009; }
+  dialog h2 { margin: 0; font: 28px/1.05 "GFS Didot", Didot, Georgia, serif; }
+  dialog p { margin: 10px 0; }
+  dialog table { border-collapse: collapse; }
+  dialog td { padding: 3px 18px 3px 0; }
+  dialog button { min-height: 44px; padding: 6px 16px; border-radius: 8px; background: #14233f; color: #fff; font-weight: 600; }
+  .player i { margin-left: 5px; font-style: normal; font-weight: 700; color: #ffd75e; }
+  .player i:empty { display: none; }
+  #message small, #waiting small { display: block; margin-top: 3px; font-size: 13px; opacity: .8; }
+  .piece { transform-box: fill-box; transform-origin: center; }
   .square { cursor: pointer; }
   .square rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
   .square:focus { outline: none; }
@@ -74,6 +105,11 @@
       grid-template: "who who" 34px "message message" 1fr "hand pile" 74px "menu menu" 34px / 1fr 1fr; gap: 8px 14px; padding: 12px; }
     #message { height: 100%; text-align: center; }
     #zoom, main.turned #zoom { inset: auto auto 10px 10px; }
+    .player { position: relative; }
+    .player i { position: absolute; left: 0; right: 0; top: 100%; margin: 0; text-align: center; }
+    #gain { left: auto; right: 200px; bottom: auto; top: calc(50% - min(165px, 50% - 6px)); flex-direction: column; align-items: flex-end; }
+    main.face .sign { left: auto; right: 200px; bottom: auto; top: calc(50% - min(165px, 50% - 6px)); }
+    main.face .sign.p2 { right: auto; left: 200px; top: auto; bottom: calc(50% - 65px); }
     main.face #zoom { inset: auto 204px 10px auto; }
     main.face.turned #zoom { inset: 10px auto auto 204px; }
     .who { justify-content: center; }
@@ -86,17 +122,38 @@
     main.turned #panel { right: auto; left: 10px; }
     main.turned #other { left: auto; right: 10px; top: 50%; bottom: auto; }
   }
+
+  /* A sideways tablet, face to face: the players sit at the long sides. So each has a low, wide panel in front, and the map keeps the height. */
+  @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) {
+    main.face { --side: 0px; --left: 0px; --above: 88px; --below: 88px; }
+    main.face #panel, main.face.turned #panel, main.face #other, main.face.turned #other { left: 6px; right: 164px; width: auto; height: 76px; translate: none; padding: 6px 14px; }
+    main.face #panel { top: auto; bottom: 6px; grid-template: "who message hand pile menu" 1fr / max-content 1fr 62px 62px 44px; gap: 14px; }
+    main.face #other { top: 6px; bottom: auto; grid-template-columns: max-content 1fr; align-items: center; gap: 14px; }
+    main.face.turned #panel { left: 164px; right: 6px; top: 6px; bottom: auto; }
+    main.face #other { left: 164px; right: 6px; }
+    main.face.turned #other { left: 6px; right: 164px; top: auto; bottom: 6px; }
+    main.face .player { padding: 3px 11px; font-size: 15px; }
+    main.face .player i { position: static; margin-left: 5px; }
+    main.face #message { height: 62px; font-size: 17px; }
+    main.face #waiting { font-size: 17px; }
+    main.face #menu { right: 0; bottom: 56px; }
+    main.face .sign { left: 8px; right: auto; top: auto; bottom: 90px; }
+    main.face .sign.p2 { left: auto; right: 8px; top: 90px; bottom: auto; }
+    main.face #zoom { inset: auto 6px 22px auto; }
+    main.face.turned #zoom { inset: 22px auto auto 6px; }
+  }
 </style>
 </head>
 <body>
-<div id="try">Falling: <button id="fall6">seldom</button><button id="fall3">sometimes</button><button id="fall1">always</button><button id="push">Fall now!</button></div>
+<div id="try"><button data-show="28">the workers</button> Finish: <button data-show="24">road</button><button data-show="29">city</button><button data-show="9">lake</button><button data-show="21">grove</button><button data-show="20">mountains</button><button id="rules">the rules</button><button id="sides">Face to face</button></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
-  <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span>Player 1</span><b></b></div><div class="player p2"><span>Player 2</span><b></b></div></div><div id="waiting"></div></div>
+  <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span>Player 1</span><b></b><i></i></div><div class="player p2"><span>Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
+  <div id="gain" aria-hidden="true" hidden></div>
   <div id="zoom"><button aria-label="Bigger">+</button><button aria-label="Smaller">−</button><button aria-label="Show the whole map">All</button></div>
   <aside id="panel">
-    <div class="who"><div class="player p1"><span>Player 1</span><b></b></div><div class="player p2"><span>Player 2</span><b></b></div></div>
+    <div class="who"><div class="player p1"><span>Player 1</span><b></b><i></i></div><div class="player p2"><span>Player 2</span><b></b><i></i></div></div>
     <p id="message" aria-live="polite"></p>
     <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
@@ -109,11 +166,29 @@
     </div></details>
   </aside>
 </main>
+<div id="wayback" role="status">The page is enlarged. Pinch two fingers together, anywhere, to see everything again.</div>
+
+<dialog id="rulebook">
+  <h2>How to win points</h2>
+  <p>We build a land together, card by card. When something is <b>closed all around</b>, everyone gets points for <b>their own cards</b> in it.</p>
+  <table>
+    <tr><td>Road</td><td>1 point a card</td></tr>
+    <tr><td>Mountains</td><td>1 point a card</td></tr>
+    <tr><td>City</td><td>2 points a card</td></tr>
+    <tr><td>Lake</td><td>2 points a card</td></tr>
+    <tr><td>Olive grove</td><td>3 points a card</td></tr>
+    <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
+  </table>
+  <p>Who puts the <b>last card</b> never gets less than the other player, and always gets <b>2 extra</b>.</p>
+  <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>double</b>!</p>
+  <p>Cards can only touch where they show the same land.</p>
+  <button id="close">Back to the game</button>
+</dialog>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
 const SCENE = [{"e":"LMCL","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PRCR","row":1,"column":0,"p":2,"f":[]},{"e":"CLLM","row":2,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[2,0],[1,0]]}]},{"e":"LLLL","row":2,"column":1,"p":2,"f":[]},{"e":"PRLR","row":-2,"column":0,"p":1,"f":[]},{"e":"RPRM","row":-1,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-1,1],[-1,0]]}]},{"e":"PRPC","row":-3,"column":0,"p":1,"f":[]},{"e":"MMMM","row":2,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":-1,"p":1,"f":[{"land":"L","size":3,"x":[8,0],"cells":[[-1,-1],[-1,0],[-2,0]]}]},{"e":"PPPR","row":-3,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-3,1],[-3,0]]}]},{"e":"PRPL","row":-1,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-1,-2],[-1,-1]]}]},{"e":"ROOR","row":0,"column":1,"p":2,"f":[]},{"e":"CCCC","row":-3,"column":-1,"p":1,"f":[]},{"e":"RPRO","row":0,"column":2,"p":2,"f":[]},{"e":"RLRP","row":-1,"column":-3,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-1,-3],[-1,-2]]}]},{"e":"RRCC","row":1,"column":2,"p":2,"f":[]},{"e":"OPRP","row":-2,"column":-3,"p":1,"f":[]},{"e":"RPCP","row":0,"column":-3,"p":2,"f":[{"land":"R","size":3,"x":[2,3],"cells":[[0,-3],[-1,-3],[-2,-3]]}]},{"e":"MRPR","row":-4,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-5,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-5,1],[-4,1]]}]},{"e":"RPOP","row":-3,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-3,-3],[-2,-3]]}]},{"e":"CCRR","row":1,"column":-3,"p":2,"f":[]},{"e":"OMCO","row":-4,"column":-1,"p":1,"f":[]},{"e":"PPRP","row":-4,"column":-3,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,-3],[-3,-3]]}]},{"e":"PPRP","row":-5,"column":0,"p":1,"f":[]},{"e":"PRPR","row":0,"column":-1,"p":2,"f":[]},{"e":"CRPR","row":-2,"column":-1,"p":1,"f":[]},{"e":"RLRP","row":-1,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[{"land":"C","size":5,"x":[22,0],"cells":[[-3,-2],[-3,-1],[-4,-1],[-3,0],[-2,-1]]}]},{"e":"RPRC","row":1,"column":-2,"p":2,"f":[{"land":"C","size":3,"x":[0,8],"cells":[[1,-2],[1,-3],[0,-3]]}]}];
-const START_WITH = 22;   // cards on the map when the page opens
+const START_WITH = 24;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
 
@@ -325,7 +400,7 @@ const BOAR = `<g class="leg"><path d="M-9,4v8M7,4v8" stroke="#4b2a20" stroke-wid
   <path d="M-12,-5L-9,-10L-7,-7L-4,-11.5L-1,-8.6L3,-12L5,-7.6z" fill="#4b2a20"/><path d="M6,-7L8,-12L11,-5.4z" fill="#7c4029"/>
   <path d="M15,3.4Q18,2.4 17,-1" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="11.6" cy="-2.4" r="1" fill="#fff"/><path d="M-14,-1q-4,1 -3,5" fill="none" stroke="#4b2a20" stroke-width="1.5"/>`;
 const person = (cloth, hat) => `<g class="leg"><path d="M0,1V7" stroke="#3a2c25" stroke-width="2"/></g><g class="leg"><path d="M0,1V7" stroke="#3a2c25" stroke-width="2"/></g>
-  <path d="M-3.2,2.6L-2,-4.4H2L3.2,2.6z" fill="${cloth}"/><circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${hat}`;
+  <path d="M-3.2,2.6L-2,-4.4H2L3.2,2.6z" fill="${cloth}"/><circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${hat}<path class="arms" d="M-2.2,-3L-6.4,-9M2.2,-3L6.4,-9" stroke="${cloth}" stroke-width="2" stroke-linecap="round" opacity="0"/><g class="tool" opacity="0"><path d="M1.5,-2.5L7,-6.5" stroke="${cloth}" stroke-width="2" stroke-linecap="round"/><path d="M5.5,-3L10,-12" stroke="#7a4a22" stroke-width="1.5" stroke-linecap="round"/><path d="M6.6,-13.6L13,-10.6" stroke="#4a5560" stroke-width="3.6"/></g>`;
 const STRAW = `<path d="M-4.4,-7.6H4.4L2,-8.6Q0,-11.6 -2,-8.6z" fill="#e8b73a"/>`, HAIR = `<path d="M-2.7,-6.6a2.7,2.7 0 0 1 5.4,0q-2.7,-1.8 -5.4,0" fill="#3a2418"/>`;
 const PEOPLE = [person("#c2342a", STRAW), person("#1c4f9e", HAIR), person("#7a3f91", HAIR), person("#1f7a5a", STRAW), person("#e07b1f", HAIR)];
 
@@ -336,6 +411,40 @@ const swing = (element, distance) => element.querySelectorAll(".leg").forEach((l
 // What somebody touched last: the place on the map, its card, and how long ago.
 const TOUCH_TIME = 2.8;
 let scare = null;
+// Joy: who lives in a landscape that was just finished rejoices with it. 0 is calm, 1 is happy.
+const NO_JOY = { age: 0, joy: 0 };
+const joyAt = (land, keys) => {
+  const party = parties.find((one) => one.show === PARTY && one.land === land && keys.some((key) => one.keys.includes(key)));
+  return party ? { age: party.age, joy: appear(party.age) } : NO_JOY;
+};
+const joyOf = ({ dataset }) => joyAt(dataset.land, dataset.group.split(" "));
+// Where something is still open, somebody builds: one calm stroke of the hammer every 1.2 seconds.
+const STROKE_TIME = 1.2;
+const work = (person, on) => {
+  const now = (time % STROKE_TIME) / STROKE_TIME, tool = person.querySelector(".tool");
+  tool.setAttribute("opacity", on ? 1 : 0);
+  tool.setAttribute("transform", `rotate(${now < .7 ? -28 * smooth(now / .7) : -28 + 78 * Math.sin((now - .7) / .3 * Math.PI)} 1.5 -2.5)`);
+};
+// What lies at an open road and what stands at an open wall. It is there also when nothing moves.
+const STONES = [[-5, 2, 3.2], [1, 3, 3.6], [6.5, 2.4, 2.8], [-1.6, -1.6, 3]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .75}" fill="#d9d2c0" stroke="#8d8370" stroke-width=".9"/>`).join("");
+const SCAFFOLD = `<path d="M-9,8V-13M9,8V-13M-11,-2H11M-11,-11H11M-9,8L9,-2" fill="none" stroke="#8a5a2b" stroke-width="1.9" stroke-linecap="round"/><path d="M-7,-13.4h6M1,-13.4h6M-3,-16h6" stroke="#fff" stroke-width="2.4"/><path d="M-7,-13.4h6M1,-13.4h6M-3,-16h6" stroke="#a83a33" stroke-width="1"/>`;
+// The open sides of one land, with the place of the work on the map.
+function openSides(cards, land, inside) {
+  const at = new Set(cards.map((card) => card.row + "," + card.column));
+  return cards.flatMap((card) => STEP.flatMap(([down, right], side) => {
+    if (card.e[side] !== land || at.has((card.row + down) + "," + (card.column + right))) return [];
+    const [x, y] = turnPoint(inside, side);
+    return [[card.column * 100 + x, card.row * 100 + y]];
+  }));
+}
+const sitesPicture = (cards) => `<g pointer-events="none">${openSides(cards, "R", [67, 10]).map(([x, y]) => `<g transform="translate(${x},${y})">${STONES}</g>`).join("")
+  }${openSides(cards, "C", [50, 17]).map(([x, y]) => `<g transform="translate(${x},${y})">${SCAFFOLD}</g>`).join("")}</g>`;
+// The open side of a city that is nearest to its people.
+function workOf(cards, group, x, y) {
+  const sites = openSides(cards, "C", [50, 17]).filter(([a, b]) => group.some((card) => card.row === Math.floor(b / 100) && card.column === Math.floor(a / 100)));
+  return sites.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0]?.join(" ") ?? "";
+}
+const raiseArms = (person, joy) => person.querySelector(".arms").setAttribute("opacity", joy);
 // 0 is calm and 1 is frightened: quickly up, a moment there, and slowly back. Only on the card that was touched.
 const alarm = (age) => smooth(between(age / .55)) * (1 - smooth(between((age - 1.5) / 1.2)));
 const concerns = ({ dataset }) => scare && scare.land === dataset.land && dataset.group.split(" ").includes(scare.card);
@@ -353,7 +462,8 @@ const ANIMALS = {
   L: { markup: (clip) => `<clipPath id="${clip}"><rect x="0" y="0" width="100" height="61"/></clipPath><g clip-path="url(#${clip})"><g class="body">${DOLPHIN}</g></g>
       <ellipse class="ring" cx="27" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/><ellipse class="ring" cx="75" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/>`,
     move(element, time) {
-      const now = leapTime(element, time), leap = Math.min(1, now / 2.1);
+      const { age, joy } = joyOf(element);
+      const now = joy > 0 ? (age % 1.8) * 2.1 / 1.8 : leapTime(element, time), leap = Math.min(1, now / 2.1);
       const angle = -105 + 210 * leap;
       element.querySelector(".body").setAttribute("transform", `translate(51,73) rotate(${angle}) translate(0,-34)`);
       element.querySelectorAll(".ring").forEach((ring, i) => {
@@ -366,7 +476,7 @@ const ANIMALS = {
   M: { markup: () => `<g class="shadow" opacity=".25">${BIRD_SHADOW}</g><g class="body">${BIRD}</g>`,
     move(element, time) {
       // It circles, and beats its wings now and then. A touch below makes it climb.
-      const angle = time * 360 / 13, up = fright(element), beat = up > .05 || time % 6 < 1.2 ? 1 - .22 * Math.abs(Math.sin(time * 7)) : 1;
+      const angle = time * 360 / 13 , up = Math.max(fright(element), joyOf(element).joy), beat = up > .05 || time % 6 < 1.2 ? 1 - .22 * Math.abs(Math.sin(time * 7)) : 1;
       element.querySelector(".body").setAttribute("transform", `translate(50,${48 - 6 * up}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${(1 + .3 * up) * beat},${1 + .3 * up})`);
       element.querySelector(".shadow").setAttribute("transform", `translate(${57 + 5 * up},${64 + 6 * up}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${.8 * beat},.8)`);
     }, still: 11 },
@@ -377,8 +487,9 @@ const ANIMALS = {
       const body = element.querySelector(".body");
       // After a touch it charges: it comes closer, stops just in time, shakes its head and goes back.
       const near = fright(element), shake = near > .95 ? 6 * Math.sin(scare.age * 24) : 0;
-      const middle = x + (50 - x) * near, size = 1 + 1.7 * near;
-      body.setAttribute("transform", `translate(${middle},${52 - Math.abs(Math.sin(x * .45)) - 3 * near * (1 - near) * Math.abs(Math.sin(time * 18))}) rotate(${shake}) scale(${going ? size : -size},${size})`);
+      const { age, joy } = joyOf(element), high = 13 * joy * Math.abs(Math.sin(age * 6));
+      const middle = x + (50 - x) * near, size = 1 + 1.7 * near + .5 * joy;
+      body.setAttribute("transform", `translate(${middle},${52 - high - Math.abs(Math.sin(x * .45)) - 3 * near * (1 - near) * Math.abs(Math.sin(time * 18))}) rotate(${shake + 14 * joy * Math.sin(age * 12)}) scale(${going ? size : -size},${size})`);
       swing(body, x * .45 + (near > 0 && near < 1 ? time * 16 : 0));
     }, still: 2.5 },
   C: { markup: () => [0, 1, 2].map((i) => `<g class="body">${PEOPLE[i]}</g>`).join(""),
@@ -397,14 +508,23 @@ const ANIMALS = {
           const side = edgeCrossed([left + x * size, top + y * size], [left + (x + 46 * run * Math.cos(away)) * size, top + (y + 34 * run * Math.sin(away)) * size]);
           if (side !== null) { body.style.opacity = 0; fall(PEOPLE[i], left + px * size, top + py * size, side); }
         }
-        body.setAttribute("transform", `translate(${px},${py - (run > 0 && run < 1 ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${right ? 1.15 : -1.15},1.15)`);
+        const builds = i === 0 && element.dataset.work && run === 0;
+        work(body, builds);
+        if (builds) {   // the first of the three builds the wall
+          const [siteX, siteY] = element.dataset.work.split(" ").map(Number), way = siteX % 100 < 40 ? -1 : 1;   // on the inner side of the scaffold
+          body.setAttribute("transform", `translate(${(siteX - element.dataset.x) / element.dataset.scale - 17 * way},${(siteY - element.dataset.y) / element.dataset.scale + 2}) scale(${1.15 * way},1.15)`);
+          return;
+        }
+        const { age, joy } = joyOf(element), high = 9 * joy * Math.abs(Math.sin(age * 6 + i)) / element.dataset.scale;
+        raiseArms(body, joy);
+        body.setAttribute("transform", `translate(${px},${py - high - (run > 0 && run < 1 ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${right ? 1.15 : -1.15},1.15)`);
         swing(body, x * .7 + (run > 0 && run < 1 ? time * 18 : 0));
       });
     }, still: 3 },
 };
-const animalLayer = (edges, offset, card = { row: 0, column: 0 }) => {
+const animalLayer = (edges, offset, card = { row: 0, column: 0 }, work = "") => {
   const land = new Set(edges).size === 1 && ANIMALS[edges[0]] ? edges[0] : null;
-  return land ? `<g class="animal" data-land="${land}" data-offset="${offset}" data-group="${card.row},${card.column}" data-x="${card.column * 100}" data-y="${card.row * 100}" data-scale="1">${ANIMALS[land].markup("water" + clipNumber++)}</g>` : "";
+  return land ? `<g class="animal" data-land="${land}" data-offset="${offset}" data-group="${card.row},${card.column}" data-x="${card.column * 100}" data-y="${card.row * 100}" data-scale="1" data-work="${land === "C" ? work : ""}">${ANIMALS[land].markup("water" + clipNumber++)}</g>` : "";
 };
 
 // ---------- The walkers follow each road from card to card, to its end and back.
@@ -501,9 +621,8 @@ const PARTY = {
     + `<g opacity="${appear(age)}" transform="translate(${x},${y - 9 * hop(age + i * .2)}) rotate(${8 * Math.sin(age * 5)}) scale(${i % 2 ? -.85 : .85},.85)">${BOAR}</g>`,
   // A pair of buzzards climbs in a circle.
   M: (x, y, age, i) => [0, 1].map((n) => `<g opacity="${appear(age)}" transform="translate(${x},${y - age * 4}) rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BIRD}</g>`).join(""),
-  // The people jump and throw their hats.
-  R: (x, y, age, i) => burst(x, y - 12, age - .3, ["#d8412f", "#1c4f9e", "#ffc93c"], 24, "drop") + [-8, 8].map((dx, n) =>
-    `<g opacity="${appear(age)}"><g transform="translate(${x + dx},${y - 4 - 8 * hop(age + n * .3)}) scale(1.35)">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g></g>`).join(""),
+  // Confetti. The people who walk there jump and wave; nobody is added.
+  R: (x, y, age) => [.3, 1.6].map((start) => burst(x, y - 12, age - start, ["#d8412f", "#1c4f9e", "#ffc93c"], 28, "drop")).join(""),
 };
 // What a touch adds to the picture for a moment: water, snow, dust, olives. Never a new person or animal.
 const lump = (x, y, size, shade) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${shade ? "#dbe9f2" : "#fff"}" stroke="#a9c3d4" stroke-width=".7"/>`;
@@ -568,7 +687,7 @@ function startParty(into, land, cells) {
     return [column * 100 + x, row * 100 + y];
   });
   layer.style.pointerEvents = "none";
-  parties.push({ layer, land, spots, age: 0, show: PARTY, time: PARTY_TIME });
+  parties.push({ layer, land, spots, keys: cells.map(({ row, column }) => row + "," + column), age: 0, show: PARTY, time: PARTY_TIME });
 }
 function moveParties(seconds) {
   if (scare) {
@@ -581,11 +700,11 @@ function moveParties(seconds) {
   }
   parties = parties.filter(({ age, layer, time }) => age < time && layer.isConnected);
 }
-// A quiet gold line around a finished landscape. It stays until the next card, also when nothing moves.
+// A thin gold line around a finished landscape. It shows for a second, also when nothing moves.
 const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((side) => {
   const next = [row + STEP[side][0], column + STEP[side][1]];
   if (cells.some((cell) => cell[0] === next[0] && cell[1] === next[1])) return "";
-  return `<path transform="translate(${column * 100},${row * 100})" d="${toPath(turnAll([[0, 1], [100, 1]], side))}" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>`;
+  return `<path transform="translate(${column * 100},${row * 100})" d="${toPath(turnAll([[0, 1], [100, 1]], side))}" stroke="#ffc93c" stroke-width="2" stroke-linecap="round"/>`;
 }).join("")).join("");
 
 // ---------- The edge of the flat earth. It is drawn below the cards, so a card laid later covers it.
@@ -618,7 +737,7 @@ const fallPicture = (sheet, streams) => `<g mask="url(#fade)"><path d="${sheet}"
   `<path class="stream" d="${path}" fill="none" stroke="${i % 2 ? "#d8f3f0" : "#fff"}" stroke-width="${i % 2 ? 2 : 3}" stroke-linecap="round" stroke-dasharray="${14 + i * 3} ${12 + i * 2} 6 9"/>`).join("")}</g>`;
 
 // ---------- People at the edge
-const LOOK_TIME = 1.3;       // seconds: they stop at the edge and look down
+const LOOK_TIME = 1.3; const BUILD_TIME = 10;       // seconds: they stop at the edge and look down
 const FALL_TIME = 1.7;
 const GONE_TIME = 3;         // then somebody is missing for a moment, and walks again far from the edge
 const ARMS = `<path class="arms" d="M-2,-3.4L-6,-8M2,-3.4L6,-8" stroke="#e3ab7f" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
@@ -658,6 +777,8 @@ function moveWalker(walker, seconds) {
     return;
   }
   walker.seen = Math.min(1, walker.seen + seconds * 2);
+  const { x, y } = placeOnTour(tour, walker.far);
+  if (joyAt("R", [Math.floor(y / 100) + "," + Math.floor(x / 100)]).joy > 0) return;   // it stands still to rejoice
   if (walker.wait > 0) {
     walker.wait -= seconds;
     if (walker.wait > 0) return;
@@ -673,7 +794,7 @@ function moveWalker(walker, seconds) {
   walker.far = end.far;
   if (flee || walker.rush) return leave(walker, end);
   walker.end = end;
-  walker.wait = LOOK_TIME;
+  walker.wait = BUILD_TIME + LOOK_TIME;   // first they build, then they look down
   walker.falls = ++walker.visits % fallsEvery === 0;
 }
 function leave(walker, end) {
@@ -684,8 +805,11 @@ function leave(walker, end) {
 function drawWalker({ element, tour, far, wait, away, seen, rush }) {
   const { x, y, right } = placeOnTour(tour, far), back = scare?.walkers.get(element) < 0 && scare.age < 1.5;
   element.setAttribute("opacity", away > 0 ? 0 : seen);
-  const lean = wait > 0 ? 13 * Math.sin((LOOK_TIME - wait) * 11) : 0;
-  element.setAttribute("transform", `translate(${x},${y - 5}) rotate(${lean}) scale(${right !== back ? 1.05 : -1.05},1.05)`);
+  const { age, joy } = joyAt("R", [Math.floor(y / 100) + "," + Math.floor(x / 100)]), high = 9 * joy * Math.abs(Math.sin(age * 6 + far));
+  raiseArms(element, joy);
+  work(element, wait > LOOK_TIME && joy === 0);
+  const lean = wait > 0 && wait <= LOOK_TIME ? 13 * Math.sin((LOOK_TIME - wait) * 11) : 0;
+  element.setAttribute("transform", `translate(${x},${y - 5 - high}) rotate(${lean}) scale(${right !== back ? 1.05 : -1.05},1.05)`);
   swing(element, far * .55);
 }
 function pushSomebody() {
@@ -706,7 +830,6 @@ function skyPicture() {
 let fallsEvery = 3;   // of the people who come to an open end, one in so many falls
 function setFalls(every) {
   fallsEvery = every;
-  for (const one of [6, 3, 1]) byId("fall" + one).setAttribute("aria-pressed", one === every);
 }
 
 // ---------- The recorded game
@@ -744,17 +867,42 @@ function residents(cards) {
     // On one side only: in the middle of the two cards, or a little inside while the next card is missing.
     const [x, y] = count(home) === 2 ? turnPoint([50, next ? 1 : 21], side) : regionOf(home.e, land).spots[0] ?? [50, 50];
     const scale = land === "M" ? 1 : .6, left = home.column * 100 + x - HOME[land][0] * scale, top = home.row * 100 + y - HOME[land][1] * scale;
-    return `<g transform="translate(${left},${top}) scale(${scale})"><g class="animal" pointer-events="none" data-land="${land}" data-offset="${i * 2.9 + 1}" data-x="${left}" data-y="${top}" data-scale="${scale}"
+    return `<g transform="translate(${left},${top}) scale(${scale})"><g class="animal" pointer-events="none" data-land="${land}" data-offset="${i * 2.9 + 1}" data-x="${left}" data-y="${top}" data-scale="${scale}" data-work="${land === "C" ? workOf(cards, group, left + 30, top + 40) : ""}"
       data-group="${group.map((card) => card.row + "," + card.column).join(" ")}">${ANIMALS[land].markup("water" + clipNumber++)}</g></g>`;
   })).join("");
 }
+// ---------- The view: which part of the map one sees. Two fingers anywhere, one finger on the map, or the buttons.
+let whole = { x: 0, y: 0, width: 100, height: 100 }, view = { size: 1, x: 0, y: 0 };   // x and y: how far the middle was moved
+function look() {
+  const width = whole.width / view.size, height = whole.height / view.size;
+  byId("map").setAttribute("viewBox", [whole.x + (whole.width - width) / 2 + view.x, whole.y + (whole.height - height) / 2 + view.y, width, height].join(" "));
+}
+function zoomBy(factor) { view.size = Math.min(4, Math.max(.6, view.size * factor)); look(); }
+function moveBy(right, down) {
+  const scale = byId("map").getScreenCTM().a;
+  view.x -= right / scale; view.y -= down / scale; look();
+}
+// ---------- What each player won with this card, big beside their own bar, for 3 seconds.
+let gainEnds;
+const FLAGS = ['<path d="M3 1v24M3 2l17 6L3 14z" fill="#fff" stroke="#fff" stroke-width="2"/>', '<path d="M3 1v24M3 2h16v12H3z" fill="#fff" stroke="#fff" stroke-width="2"/>'];
+function showGain(won) {
+  const gain = byId("gain");
+  clearTimeout(gainEnds);
+  gain.hidden = inHand || !won.some((points) => points > 0);
+  if (gain.hidden) return;
+  gain.innerHTML = won.map((points, n) => points ? `<div class="sign p${n + 1}"><svg viewBox="0 0 22 26">${FLAGS[n]}</svg>+${points}</div>` : "").join("");
+  gainEnds = setTimeout(() => { gain.hidden = true; }, 3000);
+  if (moving) for (const sign of gain.children) sign.animate([{ scale: .5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
+}
 function draw() {
+  byId("sides").setAttribute("aria-pressed", byId("face").checked);
   calmDown();
   const cards = [FIRST, ...SCENE.slice(0, shown)];
   const all = [{ row: 0, column: 0 }, ...SCENE];
   const rows = all.map((card) => card.row), columns = all.map((card) => card.column);
   const top = Math.min(...rows), left = Math.min(...columns);
-  byId("map").setAttribute("viewBox", `${left * 100 - 6} ${top * 100 - 6} ${(Math.max(...columns) - left + 1) * 100 + 12} ${(Math.max(...rows) - top + 1) * 100 + 40}`);
+  whole = { x: left * 100 - 6, y: top * 100 - 6, width: (Math.max(...columns) - left + 1) * 100 + 12, height: (Math.max(...rows) - top + 1) * 100 + 40 };
+  look();
   const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
   const place = ({ row, column }, what) => `<g transform="translate(${column * 100},${row * 100})">${what}</g>`;
   // The four corners of a card for one land, clockwise from the top left. A corner is filled when every card there agrees.
@@ -767,28 +915,35 @@ function draw() {
   tours = roadTours(cards);
   walkers = [];
   fallers = [];
-  const walkerPictures = tours.flatMap(({ cards: size, lengths }, i) => {
+  const walkerPictures = tours.flatMap(({ cards: size, lengths, ends }, i) => {
     const people = Math.min(4, Math.ceil(size / 2));
-    return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
+    return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${j === 0 && ends.length ? ends[0].far - 4 : 20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
-  byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card)))).join("")
-    + walkerPictures.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
-    + `<rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="3.5"/>`;
-  byId("map").insertAdjacentHTML("beforeend", newest.f.map((finished) => goldLine(finished)).join(""));
+  byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card, card.e === "CCCC" ? workOf(cards, groupsOf(cards, "C").find((group) => group.includes(card)), card.column * 100 + 50, card.row * 100 + 50) : "")))).join("")
+    + sitesPicture(cards) + walkerPictures.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
+    + (inHand ? "" : `<g class="gold"><rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="2"/>${newest.f.map(goldLine).join("")}</g>`);
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
   walkers = [...document.querySelectorAll(".walker")].map((element, i) => ({ element, tour: tours[element.dataset.tour], far: +element.dataset.start, visits: i, wait: 0, away: 0, seen: 1 }));
   const totals = [0, 0];
   cards.forEach(({ f }) => f.forEach(({ x }) => { totals[0] += x[0]; totals[1] += x[1]; }));
-  const over = shown === SCENE.length, player = 3 - newest.p;
-  [1, 2].forEach((n) => document.querySelectorAll(".p" + n).forEach((chip) => {
-    chip.lastElementChild.textContent = totals[n - 1];
+  const won = [0, 1].map((n) => newest.f.reduce((sum, { x }) => sum + x[n], 0));
+  showGain(won);
+  const over = shown === SCENE.length, player = newest.p === 1 ? 2 : 1;
+  [1, 2].forEach((n) => document.querySelectorAll(".player.p" + n).forEach((chip) => {
+    chip.querySelector("b").textContent = totals[n - 1];
+    chip.querySelector("i").textContent = !inHand && won[n - 1] ? `+${won[n - 1]}` : "";
     chip.classList.toggle("now", !over && n === player && !chip.closest("#other"));
   }));
   document.querySelector("main").classList.toggle("turned", byId("face").checked && !over && player === 2);
-  byId("waiting").textContent = over ? "The recording ends here." : `Player ${3 - player}, your turn is next.`;
-  const finished = newest.f.map(({ land, size, x }) => `${NAMES[land]}, ${size} cards: Player 1 +${x[0]}, Player 2 +${x[1]}.`).join(" ");
+  const sorry = `Sorry, the last card fits nowhere. Player ${totals[0] > totals[1] ? 1 : 2} wins, ${Math.max(...totals)} to ${Math.min(...totals)}.`;
+  byId("waiting").textContent = over ? sorry : `Player ${3 - player}, your turn is next.`;
+  // The small print: why it gave so many points.
+  const EACH = { C: 2, L: 2, O: 3, M: 1, R: 1 };
+  const why = newest.f.map(({ land, size }) => { const each = EACH[land] * (size >= 5 ? 2 : 1);
+    return `${size >= 5 ? "Big " + NAMES[land].toLowerCase() : NAMES[land]}: ${each} point${each > 1 ? "s" : ""} a card. Last card: 2 extra.`; }).join(" ");
+  const small = why ? `<small>${why}</small>` : "";
   const next = SCENE[shown];
-  byId("message").textContent = over ? `${finished} The recording ends here.` : inHand ? `Player ${player}, choose the marked square.` : `${finished} Player ${player}, reveal a card.`.trim();
+  byId("message").innerHTML = `<div>${over ? sorry : inHand ? `Player ${player}, tap the marked square.` : `Player ${player}, reveal a card.`}${inHand ? "" : small}</div>`;
   const waiting = 40 - shown;
   byId("pile").hidden = over;
   byId("again").hidden = !over;
@@ -841,22 +996,121 @@ const lay = (event) => {
 };
 byId("map").onclick = lay;
 byId("map").onkeydown = (event) => { if (event.key === "Enter") lay(event); };
-document.querySelectorAll("#zoom button").forEach((button) => { button.onclick = () => setMessage("In the game these buttons work as before."); });
+const [bigger, smaller, everything] = document.querySelectorAll("#zoom button");
+bigger.onclick = () => zoomBy(1.25);
+smaller.onclick = () => zoomBy(1 / 1.25);
+everything.onclick = () => { view = { size: 1, x: 0, y: 0 }; look(); };
+
+// ---------- Fingers. Two of them always change the map, wherever they are, and never the page.
+const root = document.documentElement, fingers = new Map();
+let dragged = false;
+const browserHasIt = () => root.classList.contains("enlarged");
+addEventListener("pointerdown", ({ pointerId, clientX: x, clientY: y, target }) => {
+  if (fingers.size === 0) dragged = false;
+  fingers.set(pointerId, { x, y, onMap: target.closest("#map, #sky") !== null });
+});
+addEventListener("pointermove", ({ pointerId, clientX: x, clientY: y }) => {
+  const before = fingers.get(pointerId);
+  if (!before || browserHasIt()) return;
+  const other = [...fingers].find(([id]) => id !== pointerId)?.[1];
+  if (!other && (!before.onMap || (!dragged && Math.hypot(x - before.x, y - before.y) < 8))) return;
+  dragged = true;
+  fingers.set(pointerId, { ...before, x, y });
+  if (!other) return moveBy(x - before.x, y - before.y);
+  const apart = (one) => Math.max(1, Math.hypot(one.x - other.x, one.y - other.y));
+  zoomBy(apart({ x, y }) / apart(before));
+  moveBy((x - before.x) / 2, (y - before.y) / 2);
+});
+for (const end of ["pointerup", "pointercancel"]) addEventListener(end, ({ pointerId }) => fingers.delete(pointerId));
+addEventListener("click", (event) => { if (dragged && event.target.closest("#map")) event.stopPropagation(); }, true);
+addEventListener("wheel", (event) => {   // a trackpad sends a pinch as a wheel with the control key
+  if (browserHasIt() || !(event.ctrlKey || event.target.closest("#map, #sky"))) return;
+  event.preventDefault();
+  zoomBy(event.deltaY < 0 ? 1.1 : 1 / 1.1);
+}, { passive: false });
+
+// Safari does not always obey touch-action, so its own signals are stopped too.
+const stop = (event) => { if (!browserHasIt() && event.cancelable) event.preventDefault(); };
+for (const name of ["gesturestart", "gesturechange"]) document.addEventListener(name, stop, { passive: false });
+for (const name of ["touchstart", "touchmove"]) document.addEventListener(name, (event) => { if (event.touches.length > 1) stop(event); }, { passive: false });
+// The second tap of a double tap: Safari would enlarge the page. We stop that and pass the tap on ourselves.
+let lastTap = { time: 0, x: 0, y: 0 };
+document.addEventListener("touchend", (event) => {
+  const { clientX, clientY } = event.changedTouches[0], time = event.timeStamp;
+  const second = time - lastTap.time < 400 && Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 40;
+  lastTap = { time, x: clientX, y: clientY };
+  if (!second || event.touches.length > 0 || browserHasIt() || event.target.closest("button, label, summary")) return;
+  stop(event);
+  if (!dragged) document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
+}, { passive: false });
+
+// The browser enlarged the page anyway: say so where the player looks, and let two fingers anywhere undo it.
+function watchPage() {
+  const { scale, offsetLeft, offsetTop, width } = visualViewport, note = byId("wayback");
+  root.classList.toggle("enlarged", scale > 1.02);
+  const turn = document.querySelector("main").classList.contains("turned");
+  const left = offsetLeft + (width - note.offsetWidth / scale) / 2, top = offsetTop + 12 / scale;
+  note.style.transform = `translate(${left}px, ${top}px) scale(${1 / scale})` + (turn ? ` rotate(180deg) translate(-100%, -100%)` : "");
+}
+for (const name of ["resize", "scroll"]) visualViewport.addEventListener(name, watchPage);
+const showTurn = (count) => () => { shown = count; inHand = false; draw(); };
+document.querySelectorAll("[data-show]").forEach((button) => { button.onclick = showTurn(+button.dataset.show); });
 addEventListener("keydown", ({ key }) => { if (key === "Escape") document.querySelector("details").open = false; });
-byId("again").onclick = byId("new").onclick = () => { shown = 0; inHand = false; draw(); };
+
+// ---------- A new game: the old world breaks into pieces that fall. The view stays still, and no tap counts meanwhile.
+const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;   // milliseconds: until the last piece starts, and how long each one falls
+const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,101H-1z", "M101,-1H48L56,18L44,34L57,52L43,70L54,86L49,101H101z"];
+async function crumble() {
+  const cards = [FIRST, ...SCENE.slice(0, shown)], at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
+  const heart = { row: cards.reduce((sum, { row }) => sum + row, 0) / cards.length, column: cards.reduce((sum, { column }) => sum + column, 0) / cards.length };
+  const away = ({ row, column }) => Math.hypot(row - heart.row, column - heart.column), farthest = Math.max(1, ...cards.map(away));
+  const pieces = cards.flatMap((card, i) => {
+    const picture = cardPicture(card.e, seedOf(card), () => undefined);
+    const start = CRUMBLE_WAIT * (1 - away(card) / farthest) * .8;   // from the edge to the middle
+    const crumbs = [0, 1, 2].map((n) => ({ start, side: chance(i + n * .3) - .5, picture: `<path d="M0,0l9,-4l7,6l-4,8l-9,1z" transform="translate(${15 + 60 * chance(i * 3 + n)},${88 + 8 * n})" fill="${["#8a4f2c", "#b9743f", "#6d3a22"][n]}"/>` }));
+    const halves = HALVES.map((_, n) => ({ start: start + 180 * chance(i + n * .5), side: n - .5, picture: `<g clip-path="url(#half${n})">${picture}</g>` }));
+    return [...crumbs, ...halves].map((piece) => ({ ...piece, card }));
+  });
+  byId("map").innerHTML = GRAIN + `<g id="fallers"></g>` + HALVES.map((path, n) => `<clipPath id="half${n}"><path d="${path}"/></clipPath>`).join("")
+    + pieces.map(({ card, picture }) => `<g transform="translate(${card.column * 100},${card.row * 100})"><g class="piece">${picture}</g></g>`).join("");
+  const falls = [...document.querySelectorAll(".piece")].map((element, i) => element.animate([
+    { transform: "none", opacity: 1 },
+    { transform: `translate(${pieces[i].side * 14}px, 6px) rotate(${pieces[i].side * 8}deg)`, opacity: 1, offset: .25, easing: "ease-in" },
+    { transform: `translate(${pieces[i].side * 70}px, 260px) rotate(${pieces[i].side * 130}deg) scale(.45)`, opacity: 0 },
+  ], { delay: pieces[i].start, duration: CRUMBLE_FALL, fill: "both" }).finished);
+  await Promise.all(falls);
+}
+async function startAgain() {
+  const main = document.querySelector("main");
+  document.querySelector("details").open = false;
+  calmDown();
+  walkers = []; fallers = []; tours = [];
+  if (moving) { main.inert = true; await crumble(); main.inert = false; }
+  shown = 0; inHand = false; draw();
+}
+byId("again").onclick = startAgain;
+let sure = false;   // during a game, "New game" asks once
+const forget = () => { sure = false; byId("new").textContent = "New game"; };
+byId("new").onblur = forget;
+byId("new").onclick = () => {
+  if (!sure && shown > 0 && shown < SCENE.length) { sure = true; byId("new").textContent = "Stop this game?"; return; }
+  forget();
+  startAgain();
+};
 const notHere = (text) => () => { byId("message").textContent = text; };
 byId("hand").onclick = notHere("In this mock-up the card is already turned the right way.");
-byId("help").onclick = notHere("New in the list: a road gives 1 point a card. The meadow gives nothing.");
+byId("help").onclick = byId("rules").onclick = () => { document.querySelector("details").open = false; byId("rulebook").showModal(); };
+byId("close").onclick = () => byId("rulebook").close();
+byId("sides").onclick = () => { byId("face").checked = !byId("face").checked; byId("face").onchange(); };
 byId("animals").onchange = () => setMoving(byId("animals").checked);
 byId("face").onchange = () => { document.querySelector("main").classList.toggle("face", byId("face").checked); draw(); };
-for (const every of [6, 3, 1]) byId("fall" + every).onclick = () => setFalls(every);
-byId("push").onclick = pushSomebody;
 addEventListener("pointerdown", ({ target }) => { const menu = document.querySelector("details"); if (!menu.contains(target)) menu.open = false; });
 byId("sky").innerHTML = skyPicture();
 setFalls(3);
 draw();
 setMoving(moving);
-setMessage("Reveal a card, or touch the land. People near the edge can fall.");
+byId("face").checked = true;
+byId("face").onchange();
 </script>
 </body>
 </html>

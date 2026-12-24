@@ -7,7 +7,7 @@ const Page = loadPageClass();
 const { Card, Pile } = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-const allCards = () => { const pile = new Pile(); return Array.from({ length: 40 }, () => pile.next()); };
+const allCards = () => { const pile = new Pile(); return Array.from({ length: 60 }, () => pile.next()); };
 const landsOf = ({ edges }) => [...new Set(edges)].filter((land) => "CLOM".includes(land));
 const turned = (edges, turns) => { const card = new Card(edges); for (let i = 0; i < turns; i++) card.turn(); return card; };
 const lengthOf = (line) => line.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - line[i][0], y - line[i][1]), 0);

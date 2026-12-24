@@ -20,7 +20,7 @@ function mapOf(start, ...cards) {
 }
 
 // A pile that gives the cards in a known order.
-const pileOf = (...cards) => ({ get left() { return cards.length; }, next: () => new Card(cards.shift()) });
+const pileOf = (...cards) => Object.assign(new Pile(), { cards: cards.reverse() });  // a pile gives its last card first
 const gameOf = (start, ...cards) => new Game(pileOf(...cards), new Card(start));
 function play(game, row, column) {
   game.choose(row, column);
@@ -34,24 +34,26 @@ function cityOf(size, lastPlayer) {
   return mapOf("MCMM", ...middle, [0, size - 1, "MMMC", lastPlayer]);
 }
 
-test("D1: a new game has 40 cards in a random order", () => {
-  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 40 }, () => pile.next().edges); };
+test("D1: a new game has 60 cards in a random order", () => {
+  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 60 }, () => pile.next().edges); };
   const one = drawAll(), two = drawAll();
-  assert.equal(new Pile().left, 40);
+  assert.equal(new Pile().left, 60);
   assert.notDeepEqual(one, two);
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { // the table "The 40 cards" in docs/design.md
-    CCCC: 2, LLLL: 2, OOOO: 2, MMMM: 2, COMM: 1, CPRP: 2, CRPR: 4, PPRP: 4, OPRP: 2, CLLM: 1,
-    OORR: 1, LRPR: 3, ORPR: 3, CCRR: 2, MRPR: 2, PRPR: 2, COOM: 1, LPRP: 2, LOMM: 1, MPPP: 1,
+  assert.deepEqual(count, { // the table "The 60 cards" in docs/design.md
+    CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
+    CPRP: 4, LPRP: 4, OPRP: 4, MPRP: 4, PPRP: 3, CCRR: 2, LLRR: 2, OORR: 2,
+    MMRR: 1, CLLM: 1, COOM: 1, COMM: 1, LOMM: 1, CRLR: 1, ORMR: 1, CROR: 1,
+    LRMR: 1, CCLL: 1, OOMM: 1, CCOO: 1, LLMM: 1, PRPR: 1, PPRR: 1,
   });
 });
 
 test("D2: the pile gives one card at a time and knows how many are left", () => {
   const pile = new Pile();
   assert.equal(pile.next().edges.length, 4);
-  assert.equal(pile.left, 39);
-  for (let i = 0; i < 39; i++) pile.next();
+  assert.equal(pile.left, 59);
+  for (let i = 0; i < 59; i++) pile.next();
   assert.equal(pile.left, 0);
 });
 
@@ -172,11 +174,11 @@ test("D12: one card can finish two landscapes and counts once in each", () => {
 test("D13: each player gets points for their own cards: city 2, lake 2, olive grove 3, mountain 1", () => {
   const score = new Score();
   const land = (land, ...owners) => ({ land, owners, size: owners.length });
-  // Player 1 has two cards, player 2 one. Player 2 placed the last card and gets 2 extra.
-  same(score.pointsFor(land("C", 1, 1, 2), 2), [4, 4]);
-  same(score.pointsFor(land("L", 1, 1, 2), 2), [4, 4]);
-  same(score.pointsFor(land("O", 1, 1, 2), 2), [6, 5]);
-  same(score.pointsFor(land("M", 1, 1, 2), 2), [2, 3]);
+  // Player 1 has one card, player 2 two. Player 2 placed the last card and gets 2 extra.
+  same(score.pointsFor(land("C", 1, 2, 2), 2), [2, 6]);
+  same(score.pointsFor(land("L", 1, 2, 2), 2), [2, 6]);
+  same(score.pointsFor(land("O", 1, 2, 2), 2), [3, 8]);
+  same(score.pointsFor(land("M", 1, 2, 2), 2), [1, 4]);
   same(score.pointsFor(land("C", 0, 1), 1), [4, 0], "nobody owns the starting card");
 });
 
@@ -184,13 +186,22 @@ test("D14: the player of the last card gets 2 extra for each landscape it finish
   const score = new Score();
   const city = { land: "C", owners: [1, 1], size: 2 }, lake = { land: "L", owners: [1, 1], size: 2 };
   score.add([city, lake], 2);
-  same(score.totals, [8, 4]);
+  same(score.totals, [8, 12]);
+});
+
+test("D110: whoever finishes never gets less than the other player, and the 2 extra come on top", () => {
+  const score = new Score();
+  const grove = (...owners) => ({ land: "O", owners, size: owners.length });
+  same(score.pointsFor(grove(1, 1, 2), 2), [6, 8]);
+  same(score.pointsFor(grove(1, 1, 2), 1), [8, 3], "nobody is raised who has more already");
+  same(score.pointsFor(grove(1, 1, 1, 1, 2), 2), [24, 26], "also in a big one");
+  same(score.describe([grove(1, 1, 2)], 2).map(({ raised }) => raised), [true]);
 });
 
 test("D15: from five cards every card counts double, but the 2 extra points do not", () => {
   const score = new Score();
-  same(score.pointsFor(finishedAt(cityOf(4, 2), 0, 3).find((l) => l.land === "C"), 2), [4, 4]);
-  same(score.pointsFor(finishedAt(cityOf(5, 2), 0, 4).find((l) => l.land === "C"), 2), [12, 6]);
+  same(score.pointsFor(finishedAt(cityOf(4, 2), 0, 3).find((l) => l.land === "C"), 2), [4, 6]);
+  same(score.pointsFor(finishedAt(cityOf(5, 2), 0, 4).find((l) => l.land === "C"), 2), [12, 14]);
 });
 
 test("D16: the points of all landscapes that one card finishes are added", () => {
@@ -206,7 +217,7 @@ test("D17: both players start at 0, and the score remembers what was finished la
   same(score.totals, [0, 0]);
   score.add([{ land: "O", owners: [1, 2], size: 2 }], 1);
   same(score.totals, [5, 3]);
-  same(score.lastFinished, [{ land: "O", size: 2, points: [5, 3] }]);
+  same(score.lastFinished, [{ land: "O", size: 2, points: [5, 3], raised: false }]);
   score.add([], 2);
   same(score.lastFinished, []);
 });
@@ -247,15 +258,49 @@ test("D20: after a card is placed it is the other player's turn", () => {
   assert.equal(game.player, 1);
 });
 
-test("D21: a card that fits nowhere is put aside, and the same player reveals another", () => {
-  const game = gameOf("MMMM", "CCCC", "MMMM");
-  game.reveal();
-  assert.equal(game.hand, null);
-  assert.equal(game.putAside.edges, "CCCC");
-  assert.equal(game.player, 1);
+test("D21: a card that fits nowhere is passed over, and the player gets one that fits", () => {
+  const game = gameOf("MMMM", "CCCC", "LLLL", "MMMM");
   game.reveal();
   assert.equal(game.hand.edges, "MMMM");
-  assert.equal(game.putAside, null);
+  assert.equal(game.player, 1);
+});
+
+test("D93: a card that was passed over stays in the pile and comes back as soon as it fits", () => {
+  const game = gameOf("MMMM", "CCCC", "MMMC", "MMMM");
+  game.reveal();
+  assert.equal(game.hand.edges, "MMMC");
+  assert.equal(game.pile.left, 2, "the pile drops by one");
+  play(game, 1, 0);   // its city edge, on the left, is open now
+  game.reveal();
+  assert.equal(game.hand.edges, "CCCC", "it kept its place, before MMMM");
+  assert.equal(game.pile.left, 1);
+});
+
+test("D93: in whole games every revealed card fits, and no card is lost", () => {
+  for (let n = 0; n < 20; n++) {
+    const game = new Game();
+    while (!game.over) {
+      const before = game.pile.left;
+      game.reveal();
+      assert.ok(game.board.fitsSomewhere(game.hand));
+      assert.equal(game.pile.left, before - 1);
+      while (!game.places.length) game.turn();
+      play(game, game.places[0].row, game.places[0].column);
+      assert.equal(game.board.cards.length + game.pile.left, 61);
+    }
+  }
+});
+
+test("D94: the game is over at once when none of the cards left fits anywhere", () => {
+  const game = gameOf("MMMM", "MMMM", "CCCC", "LLLL");
+  assert.equal(game.over, false);
+  game.reveal();
+  assert.equal(game.over, false, "the card in the hand can still be placed");
+  play(game, 0, 1);
+  assert.equal(game.over, true);
+  assert.equal(game.pile.left, 2);
+  game.reveal();
+  assert.equal(game.hand, null, "nothing can be revealed any more");
 });
 
 test("D22: the game ends when the pile is empty and no card is in the hand", () => {
@@ -264,9 +309,7 @@ test("D22: the game ends when the pile is empty and no card is in the hand", () 
   assert.equal(game.over, false, "the last card is still in the hand");
   play(game, 0, 1);
   assert.equal(game.over, true);
-  const last = gameOf("MMMM", "CCCC");
-  last.reveal();
-  assert.equal(last.over, true, "the last card fits nowhere");
+  assert.equal(game.pile.left, 0);
 });
 
 test("D23: only the second choice of the same square places the card", () => {
@@ -290,7 +333,7 @@ test("D36: a new game starts with only the starting card", () => {
   const game = new Game();
   assert.equal(game.board.cards.length, 1);
   assert.equal(game.board.at(0, 0).card.edges, "CRPR");
-  assert.equal(game.pile.left, 40);
+  assert.equal(game.pile.left, 60);
 });
 
 test("D37: a chosen square tells what the card would finish, and nothing counts yet", () => {
@@ -298,15 +341,15 @@ test("D37: a chosen square tells what the card would finish, and nothing counts 
   game.reveal();
   same(game.wouldFinish, []);
   game.choose(0, 1);
-  same(game.wouldFinish, [{ land: "C", size: 2, points: [4, 0] }]);
+  same(game.wouldFinish, [{ land: "C", size: 2, points: [4, 0], raised: false }]);
   same(game.score.totals, [0, 0]);
   assert.equal(game.board.cards.length, 1);
 });
 
-test("D50: two cards of each land have only that land on all their edges", () => {
+test("D50: one card of each land has only that land on all its edges", () => {
   const pile = new Pile();
-  const all = Array.from({ length: 40 }, () => pile.next().edges);
-  for (const land of "CLOM") assert.equal(all.filter((edges) => edges === land.repeat(4)).length, 2, land);
+  const all = Array.from({ length: 60 }, () => pile.next().edges);
+  for (const land of "CLOM") assert.equal(all.filter((edges) => edges === land.repeat(4)).length, 1, land);
 });
 
 test("D51: a meadow fits only beside a meadow, and a road only beside a road", () => {
