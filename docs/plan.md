@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 5 is in implementation, before steps 2 and 3, because the student asked for it first. Requirements, architecture and design are signed off
+**Now:** Step 5 is in validation, before steps 2 and 3, because the student asked for it first. The student plays the game and then accepts it or changes it
 
 ## Steps
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes, olive groves and mountain ranges for points, and one wins | accepted |
 | 4 | Sit face to face around a phone or tablet: the banner turns towards the player whose turn it is, as an option | accepted |
-| 5 | Play with newly drawn cards: cards with one land, meadows, roads that score, and animals and people that move | in implementation |
+| 5 | Play with newly drawn cards: cards with one land, meadows, roads that score, and animals and people that move | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
