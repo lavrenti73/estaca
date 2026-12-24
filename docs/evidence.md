@@ -76,3 +76,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 9 | N12: everyone knows whose flag is whose, and R66 to R68 | Not reported | "Accept" |
 | 10 | N13: holes can be filled, and R69 to R71 | Not reported. Accepted less than a minute after the sign-off of the build, so a long press on a real iPhone and a whole game of 72 cards may not have been seen yet | "Accept" |
 | 11 | R72, for N5 and N3: what stands on the land stays there | Not reported. The student pressed the card about seven minutes after the delivery | "Accept" |
+| 12 | N14: up to 4 players, one at each edge, and R73 to R81 | Not reported. The student pressed the card about 25 minutes after the delivery | "Accept" |

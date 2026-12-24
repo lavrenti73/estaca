@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1, 4, 5, 6, 7, 8, 9, 10 and 11 are accepted. Step 12 (up to 4 players) is built and waits for the sign-off of Implementation, and then for Validation. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Steps 1, 4, 5, 6, 7, 8, 9, 10, 11 and 12 are accepted. No step is open. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -15,7 +15,7 @@
 | 9 | See at once whose flag is whose: each player's flag stands in their own bar, and wherever the game names them | accepted |
 | 10 | Fill holes that no card could fill before, with 12 new cards, and hold a button without the Copy menu | accepted |
 | 11 | See every temple, house and tree on dry land, never in the water or behind a wall | accepted |
-| 12 | Play with two, three or four people, one at each edge of a tablet, each with their own flag and bar | in implementation |
+| 12 | Play with two, three or four people, one at each edge of a tablet, each with their own flag and bar | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
