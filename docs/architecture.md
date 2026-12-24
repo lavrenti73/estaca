@@ -36,8 +36,8 @@ flowchart LR
 
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
-| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37 |
-| Page | Draws the map, the animals and people, the marked squares, who placed each card, the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37 |
+| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37, R38, R41, R43, R44 |
+| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44 |
 | Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19 |
 | Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R8, R26 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3, R27, R28 |
@@ -56,7 +56,7 @@ The map of the game is called Board here, because "Map" already means something 
 | Map | Which card lies on which square, and who placed it | Board |
 | Landscape | Its land, its cards, and its open edges | Landscape |
 | Points | The points of each player | Score |
-| Animals and people | Where they are now, and whether they move. The rules never see them | Page |
+| Animals and people | Where they are now, whether they move, and who has just fallen off the edge. The rules never see them | Page |
 | Face to face | Whether it is on, and which side the banner is on | Page |
 | Turn | Whose turn it is, and whether the card is revealed | Game |
 
@@ -69,3 +69,7 @@ Not chosen: remember every landscape and join two when a card connects them.
 **Animals belong to Page.** They only show what the map already holds, so no rule depends on them and no arrow changes.
 
 Not chosen: a tenth box "Animals". It would keep Page smaller, but the diagram is already full, and it would need to know everything Page knows about the map.
+
+**The edge and the falling belong to Page too.** Where the earth ends follows from the cards on the Board, so nothing new is stored in the rules. Because the rules never hear of a fall, a fall cannot change points or turns (R42).
+
+Not chosen: a tenth box "Edge". It would have to ask Board and Page for everything it draws.

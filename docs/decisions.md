@@ -41,6 +41,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 5. Back from Implementation | All people have the same size (D61) | Four sizes, smaller in small cities and larger on roads | Student | "Can all the people be the same size?" |
 | Implementation, step 5 | "Sign off" | A code review first (Claude's proposal) | Student | (none given) |
 | Validation, step 5 | Accept: "I accept :)" | Change something | Student | (none given) |
+| Requirements, step 6 | "Sign off, night sky": R38 to R44, as in the mock-up | A day sky | Student, as Claude proposed | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
