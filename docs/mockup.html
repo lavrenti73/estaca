@@ -145,7 +145,7 @@
 </style>
 </head>
 <body>
-<div id="try">Finish: <button data-show="24">road</button><button data-show="29">city</button><button data-show="9">lake</button><button data-show="21">grove</button><button data-show="20">mountains</button><button id="rules">the rules</button><button id="sides">Face to face</button></div>
+<div id="try"><button data-show="28">the workers</button> Finish: <button data-show="24">road</button><button data-show="29">city</button><button data-show="9">lake</button><button data-show="21">grove</button><button data-show="20">mountains</button><button id="rules">the rules</button><button id="sides">Face to face</button></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
@@ -400,7 +400,7 @@ const BOAR = `<g class="leg"><path d="M-9,4v8M7,4v8" stroke="#4b2a20" stroke-wid
   <path d="M-12,-5L-9,-10L-7,-7L-4,-11.5L-1,-8.6L3,-12L5,-7.6z" fill="#4b2a20"/><path d="M6,-7L8,-12L11,-5.4z" fill="#7c4029"/>
   <path d="M15,3.4Q18,2.4 17,-1" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="11.6" cy="-2.4" r="1" fill="#fff"/><path d="M-14,-1q-4,1 -3,5" fill="none" stroke="#4b2a20" stroke-width="1.5"/>`;
 const person = (cloth, hat) => `<g class="leg"><path d="M0,1V7" stroke="#3a2c25" stroke-width="2"/></g><g class="leg"><path d="M0,1V7" stroke="#3a2c25" stroke-width="2"/></g>
-  <path d="M-3.2,2.6L-2,-4.4H2L3.2,2.6z" fill="${cloth}"/><circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${hat}<path class="arms" d="M-2.2,-3L-6.4,-9M2.2,-3L6.4,-9" stroke="${cloth}" stroke-width="2" stroke-linecap="round" opacity="0"/>`;
+  <path d="M-3.2,2.6L-2,-4.4H2L3.2,2.6z" fill="${cloth}"/><circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${hat}<path class="arms" d="M-2.2,-3L-6.4,-9M2.2,-3L6.4,-9" stroke="${cloth}" stroke-width="2" stroke-linecap="round" opacity="0"/><g class="tool" opacity="0"><path d="M1.5,-2.5L7,-6.5" stroke="${cloth}" stroke-width="2" stroke-linecap="round"/><path d="M5.5,-3L10,-12" stroke="#7a4a22" stroke-width="1.5" stroke-linecap="round"/><path d="M6.6,-13.6L13,-10.6" stroke="#4a5560" stroke-width="3.6"/></g>`;
 const STRAW = `<path d="M-4.4,-7.6H4.4L2,-8.6Q0,-11.6 -2,-8.6z" fill="#e8b73a"/>`, HAIR = `<path d="M-2.7,-6.6a2.7,2.7 0 0 1 5.4,0q-2.7,-1.8 -5.4,0" fill="#3a2418"/>`;
 const PEOPLE = [person("#c2342a", STRAW), person("#1c4f9e", HAIR), person("#7a3f91", HAIR), person("#1f7a5a", STRAW), person("#e07b1f", HAIR)];
 
@@ -418,6 +418,32 @@ const joyAt = (land, keys) => {
   return party ? { age: party.age, joy: appear(party.age) } : NO_JOY;
 };
 const joyOf = ({ dataset }) => joyAt(dataset.land, dataset.group.split(" "));
+// Where something is still open, somebody builds: one calm stroke of the hammer every 1.2 seconds.
+const STROKE_TIME = 1.2;
+const work = (person, on) => {
+  const now = (time % STROKE_TIME) / STROKE_TIME, tool = person.querySelector(".tool");
+  tool.setAttribute("opacity", on ? 1 : 0);
+  tool.setAttribute("transform", `rotate(${now < .7 ? -28 * smooth(now / .7) : -28 + 78 * Math.sin((now - .7) / .3 * Math.PI)} 1.5 -2.5)`);
+};
+// What lies at an open road and what stands at an open wall. It is there also when nothing moves.
+const STONES = [[-5, 2, 3.2], [1, 3, 3.6], [6.5, 2.4, 2.8], [-1.6, -1.6, 3]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * .75}" fill="#d9d2c0" stroke="#8d8370" stroke-width=".9"/>`).join("");
+const SCAFFOLD = `<path d="M-9,8V-13M9,8V-13M-11,-2H11M-11,-11H11M-9,8L9,-2" fill="none" stroke="#8a5a2b" stroke-width="1.9" stroke-linecap="round"/><path d="M-7,-13.4h6M1,-13.4h6M-3,-16h6" stroke="#fff" stroke-width="2.4"/><path d="M-7,-13.4h6M1,-13.4h6M-3,-16h6" stroke="#a83a33" stroke-width="1"/>`;
+// The open sides of one land, with the place of the work on the map.
+function openSides(cards, land, inside) {
+  const at = new Set(cards.map((card) => card.row + "," + card.column));
+  return cards.flatMap((card) => STEP.flatMap(([down, right], side) => {
+    if (card.e[side] !== land || at.has((card.row + down) + "," + (card.column + right))) return [];
+    const [x, y] = turnPoint(inside, side);
+    return [[card.column * 100 + x, card.row * 100 + y]];
+  }));
+}
+const sitesPicture = (cards) => `<g pointer-events="none">${openSides(cards, "R", [67, 10]).map(([x, y]) => `<g transform="translate(${x},${y})">${STONES}</g>`).join("")
+  }${openSides(cards, "C", [50, 17]).map(([x, y]) => `<g transform="translate(${x},${y})">${SCAFFOLD}</g>`).join("")}</g>`;
+// The open side of a city that is nearest to its people.
+function workOf(cards, group, x, y) {
+  const sites = openSides(cards, "C", [50, 17]).filter(([a, b]) => group.some((card) => card.row === Math.floor(b / 100) && card.column === Math.floor(a / 100)));
+  return sites.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0]?.join(" ") ?? "";
+}
 const raiseArms = (person, joy) => person.querySelector(".arms").setAttribute("opacity", joy);
 // 0 is calm and 1 is frightened: quickly up, a moment there, and slowly back. Only on the card that was touched.
 const alarm = (age) => smooth(between(age / .55)) * (1 - smooth(between((age - 1.5) / 1.2)));
@@ -482,6 +508,13 @@ const ANIMALS = {
           const side = edgeCrossed([left + x * size, top + y * size], [left + (x + 46 * run * Math.cos(away)) * size, top + (y + 34 * run * Math.sin(away)) * size]);
           if (side !== null) { body.style.opacity = 0; fall(PEOPLE[i], left + px * size, top + py * size, side); }
         }
+        const builds = i === 0 && element.dataset.work && run === 0;
+        work(body, builds);
+        if (builds) {   // the first of the three builds the wall
+          const [siteX, siteY] = element.dataset.work.split(" ").map(Number), way = siteX % 100 < 40 ? -1 : 1;   // on the inner side of the scaffold
+          body.setAttribute("transform", `translate(${(siteX - element.dataset.x) / element.dataset.scale - 17 * way},${(siteY - element.dataset.y) / element.dataset.scale + 2}) scale(${1.15 * way},1.15)`);
+          return;
+        }
         const { age, joy } = joyOf(element), high = 9 * joy * Math.abs(Math.sin(age * 6 + i)) / element.dataset.scale;
         raiseArms(body, joy);
         body.setAttribute("transform", `translate(${px},${py - high - (run > 0 && run < 1 ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${right ? 1.15 : -1.15},1.15)`);
@@ -489,9 +522,9 @@ const ANIMALS = {
       });
     }, still: 3 },
 };
-const animalLayer = (edges, offset, card = { row: 0, column: 0 }) => {
+const animalLayer = (edges, offset, card = { row: 0, column: 0 }, work = "") => {
   const land = new Set(edges).size === 1 && ANIMALS[edges[0]] ? edges[0] : null;
-  return land ? `<g class="animal" data-land="${land}" data-offset="${offset}" data-group="${card.row},${card.column}" data-x="${card.column * 100}" data-y="${card.row * 100}" data-scale="1">${ANIMALS[land].markup("water" + clipNumber++)}</g>` : "";
+  return land ? `<g class="animal" data-land="${land}" data-offset="${offset}" data-group="${card.row},${card.column}" data-x="${card.column * 100}" data-y="${card.row * 100}" data-scale="1" data-work="${land === "C" ? work : ""}">${ANIMALS[land].markup("water" + clipNumber++)}</g>` : "";
 };
 
 // ---------- The walkers follow each road from card to card, to its end and back.
@@ -704,7 +737,7 @@ const fallPicture = (sheet, streams) => `<g mask="url(#fade)"><path d="${sheet}"
   `<path class="stream" d="${path}" fill="none" stroke="${i % 2 ? "#d8f3f0" : "#fff"}" stroke-width="${i % 2 ? 2 : 3}" stroke-linecap="round" stroke-dasharray="${14 + i * 3} ${12 + i * 2} 6 9"/>`).join("")}</g>`;
 
 // ---------- People at the edge
-const LOOK_TIME = 1.3;       // seconds: they stop at the edge and look down
+const LOOK_TIME = 1.3; const BUILD_TIME = 10;       // seconds: they stop at the edge and look down
 const FALL_TIME = 1.7;
 const GONE_TIME = 3;         // then somebody is missing for a moment, and walks again far from the edge
 const ARMS = `<path class="arms" d="M-2,-3.4L-6,-8M2,-3.4L6,-8" stroke="#e3ab7f" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
@@ -761,7 +794,7 @@ function moveWalker(walker, seconds) {
   walker.far = end.far;
   if (flee || walker.rush) return leave(walker, end);
   walker.end = end;
-  walker.wait = LOOK_TIME;
+  walker.wait = BUILD_TIME + LOOK_TIME;   // first they build, then they look down
   walker.falls = ++walker.visits % fallsEvery === 0;
 }
 function leave(walker, end) {
@@ -774,7 +807,8 @@ function drawWalker({ element, tour, far, wait, away, seen, rush }) {
   element.setAttribute("opacity", away > 0 ? 0 : seen);
   const { age, joy } = joyAt("R", [Math.floor(y / 100) + "," + Math.floor(x / 100)]), high = 9 * joy * Math.abs(Math.sin(age * 6 + far));
   raiseArms(element, joy);
-  const lean = wait > 0 ? 13 * Math.sin((LOOK_TIME - wait) * 11) : 0;
+  work(element, wait > LOOK_TIME && joy === 0);
+  const lean = wait > 0 && wait <= LOOK_TIME ? 13 * Math.sin((LOOK_TIME - wait) * 11) : 0;
   element.setAttribute("transform", `translate(${x},${y - 5 - high}) rotate(${lean}) scale(${right !== back ? 1.05 : -1.05},1.05)`);
   swing(element, far * .55);
 }
@@ -833,7 +867,7 @@ function residents(cards) {
     // On one side only: in the middle of the two cards, or a little inside while the next card is missing.
     const [x, y] = count(home) === 2 ? turnPoint([50, next ? 1 : 21], side) : regionOf(home.e, land).spots[0] ?? [50, 50];
     const scale = land === "M" ? 1 : .6, left = home.column * 100 + x - HOME[land][0] * scale, top = home.row * 100 + y - HOME[land][1] * scale;
-    return `<g transform="translate(${left},${top}) scale(${scale})"><g class="animal" pointer-events="none" data-land="${land}" data-offset="${i * 2.9 + 1}" data-x="${left}" data-y="${top}" data-scale="${scale}"
+    return `<g transform="translate(${left},${top}) scale(${scale})"><g class="animal" pointer-events="none" data-land="${land}" data-offset="${i * 2.9 + 1}" data-x="${left}" data-y="${top}" data-scale="${scale}" data-work="${land === "C" ? workOf(cards, group, left + 30, top + 40) : ""}"
       data-group="${group.map((card) => card.row + "," + card.column).join(" ")}">${ANIMALS[land].markup("water" + clipNumber++)}</g></g>`;
   })).join("");
 }
@@ -881,12 +915,12 @@ function draw() {
   tours = roadTours(cards);
   walkers = [];
   fallers = [];
-  const walkerPictures = tours.flatMap(({ cards: size, lengths }, i) => {
+  const walkerPictures = tours.flatMap(({ cards: size, lengths, ends }, i) => {
     const people = Math.min(4, Math.ceil(size / 2));
-    return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
+    return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${j === 0 && ends.length ? ends[0].far - 4 : 20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
-  byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card)))).join("")
-    + walkerPictures.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
+  byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card, card.e === "CCCC" ? workOf(cards, groupsOf(cards, "C").find((group) => group.includes(card)), card.column * 100 + 50, card.row * 100 + 50) : "")))).join("")
+    + sitesPicture(cards) + walkerPictures.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
     + (inHand ? "" : `<g class="gold"><rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="2"/>${newest.f.map(goldLine).join("")}</g>`);
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
   walkers = [...document.querySelectorAll(".walker")].map((element, i) => ({ element, tour: tours[element.dataset.tour], far: +element.dataset.start, visits: i, wait: 0, away: 0, seen: 1 }));

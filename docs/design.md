@@ -113,6 +113,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D103 | Page | For 3.6 seconds the people of a finished city, and those who are on a finished road, stand still or go slowly, jump and wave their arms. The boar hops and shakes, the dolphin leaps again and again, and the buzzard climbs and beats its wings. Nobody rejoices when nothing moves. | R52 | Test |
 | D104 | Page | A finished road throws confetti twice. The two extra people of step 5 are gone. The other lands celebrate on each card as before (D62). | R52 | By eye |
 | D105 | Page | "What scores?" has the title "How to win points" and the words of the mock-up. | R53 | By eye |
+| D106 | Page | Four stones lie beside each open end of a road, and a small scaffold stands at each open side of a city. They are there also when nothing moves, and are gone as soon as a card closes that side. | R54 | Test |
+| D107 | Page | Who comes to an open end of a road builds there for 10 seconds, with a hammer, before looking down (D77). Then some fall and the others turn back, as before (D78). | R54 | Test |
+| D108 | Page | In an open city, one of the three people stands at the nearest scaffold and builds. The other two go on walking. | R54 | By eye |
+| D109 | Page | A worker strikes once in 1.2 seconds, and only the arm and the hammer move. After a touch a worker runs away like the others. | R55 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

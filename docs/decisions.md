@@ -56,6 +56,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 7. Back from Implementation | The big points go "close to each player's bar" (R50) | Four boxes in the middle of the map | Student | "Not sure what it means" |
 | Requirements, step 7. Back from Implementation | "Yes, of course... and people and animals rejoice :)": R52, and the rules for a child (R53) | | Student. The rules as Claude proposed | "Explain for a child :)" |
 | Design, step 7. Back from Implementation | The yellow frame leaves faster: 1 second, thin and half see-through (D63) | Until the next card | Student. The numbers as Claude proposed | "More discreet ... the rejoice is better" |
+| Requirements and Design, step 7. Back from Implementation | The points beside each bar, the joy, the rules for a child and the soft line are built as in the mock-up | | Student | "Perfect!" |
+| Requirements, step 7. Back from Implementation | The workers come in this step (N9) | In a step of their own | Student | "OK now the workers?" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
