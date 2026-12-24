@@ -63,6 +63,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 7. Back from Validation | "Yes, 60 cards and the new rule" (R56, R57) | 52 cards; 60 cards and the full points for everybody who helped | Student, as Claude proposed | "Some can get fewer points when finishing something than the other player" |
 | Requirements, step 7. Back from Validation | More road workers (R58), each with their own rhythm and four kinds of work (R59) | One worker who comes and goes, all in step | Student | "Can the workers not be synchronized and maybe different type of workers?" On the one who only watches: "Yes we need one of those :)" |
 | Validation, step 7 | "Accept" | Change something | Student, by pressing the card | None given |
+| Requirements, step 8 | "Just the shooting stars... a few.. not too bright.. and the moon moves slowly" (R60, R61), "no pegasus" | Also star pictures that light up when something is finished, and Pegasus after a big landscape | Student | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

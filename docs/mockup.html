@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of Estaca, a two-player card-laying game set in Greece on a flat earth in a night sky. It shows effects in the sky: a moon that crosses once per game, star pictures that light up when a landscape is finished, seldom a shooting star, and a winged horse after a big landscape. The game is a recording and the scores are false.">
+<meta name="claude:search" content="A clickable mock-up of Estaca, a two-player card-laying game set in Greece on a flat earth in a night sky. It shows a calm sky: a moon that creeps across once per game, too slowly to see it move, and seldom a faint shooting star. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -35,19 +35,10 @@
   #map { position: absolute; inset: calc(var(--above) + 6px) calc(var(--side) + 6px) calc(var(--below) + 6px) calc(var(--left, 0px) + 6px);
          width: calc(100% - var(--side) - var(--left, 0px) - 12px); height: calc(100% - var(--above) - var(--below) - 12px); overflow: visible; }
 
-  /* The effects in the sky. They lie behind the map; only the guest flies in front of it. No finger ever touches them. */
-  #effects, #guest { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-  #effects > *, #guest > * { position: absolute; left: 0; top: 0; }
-  #moon { transition: transform 2s ease-in-out; }
-  .still #moon { transition: none; }
-  .stars { opacity: .34; overflow: visible; }
-  .stars.lit { animation: light 5s ease-in-out; }
-  .still .stars.lit { animation: none; }
-  @keyframes light { 0% { opacity: 0; } 25%, 65% { opacity: 1; } 100% { opacity: .34; } }
-  .meteor { width: 150px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff0, #fff); }
-  .wing { transform-origin: 84px 62px; animation: beat .7s ease-in-out infinite alternate; }
-  .wing.far { animation-delay: .06s; }
-  @keyframes beat { from { transform: scaleY(1); } to { transform: scaleY(-.35); } }
+  /* The effects in the sky lie behind the map. No finger ever touches them. */
+  #effects { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  #effects > * { position: absolute; left: 0; top: 0; }
+  .meteor { width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #dcecff); }
 
   /* The quiet panel. Its height never depends on its text, so the map never moves. */
   #panel, #other { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
@@ -159,12 +150,11 @@
 </style>
 </head>
 <body>
-<div id="try">Sky: <button id="tryStar">shooting star</button><button id="tryMoon">the moon's night</button><button id="tryGuest">Pegasus</button> Finish: <button data-show="24">road</button><button data-show="29">big city</button><button data-show="9">lake</button><button data-show="21">grove</button><button data-show="20">mountains</button><button id="sides">Face to face</button></div>
+<div id="try">Sky: <button id="tryStar">a shooting star now</button><button id="tryMoon">one whole night, fast</button><button id="sides">Face to face</button></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <div id="effects" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
-  <div id="guest" aria-hidden="true"></div>
   <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span>Player 1</span><b></b><i></i></div><div class="player p2"><span>Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
   <div id="gain" aria-hidden="true" hidden></div>
   <div id="zoom"><button aria-label="Bigger">+</button><button aria-label="Smaller">−</button><button aria-label="Show the whole map">All</button></div>
@@ -843,116 +833,57 @@ function skyPicture() {
   const stars = Array.from({ length: 60 }, (_, i) => `<circle cx="${100 * chance(i)}%" cy="${72 * chance(i + .5)}%" r="${.7 + chance(i + .2)}" fill="#fff" opacity="${.3 + .6 * chance(i + .7)}"/>`).join("");
   return `<g opacity=".7">${stars}</g>` + [[8, 14, .9], [88, 9, 1.1], [94, 62, .8], [4, 58, 1.2], [20, 88, 1.7], [58, 95, 2.2], [90, 90, 1.6]].map((one) => cloud(...one)).join("");
 }
-// ---------- The effects in the sky: the moon, the star pictures, a shooting star, and a guest.
-const METEOR_EVERY = [35, 70];   // seconds between two shooting stars: by chance, between these two
-const GUEST_WAIT = 2600, GUEST_TIME = 8000;   // milliseconds: the party on the land comes first; then this long across the screen
-const BIG = 5;                   // cards: a landscape this big calls the guest
-// One star picture for each land, for the god or hero it belongs to. Points on 100 by 100; "eyes" are the brightest stars.
-const STAR_PICTURES = {
-  L: { line: [[93, 54], [80, 36], [60, 25], [47, 7], [42, 25], [24, 39], [14, 58], [2, 58], [11, 78], [18, 64], [36, 52], [56, 46], [76, 52]], eyes: [[79, 45]] },                            // the dolphin of Poseidon
-  M: { line: [[50, 14], [42, 31], [24, 20], [3, 34], [22, 46], [42, 54], [37, 84], [50, 77], [63, 84], [58, 54], [78, 46], [97, 34], [76, 20], [58, 31]], eyes: [[50, 24]] },                  // the eagle of Zeus
-  O: { line: [[95, 58], [85, 44], [75, 27], [66, 37], [45, 24], [18, 35], [5, 26], [18, 56], [16, 82], [30, 63], [54, 66], [59, 84], [69, 65], [84, 67]], eyes: [[80, 49]] },                  // the boar that Herakles caught
-  C: { line: [[20, 9], [50, 24], [80, 9], [86, 48], [72, 83], [50, 95], [28, 83], [14, 48]], eyes: [[36, 43], [64, 43]], more: [[36, 43], [50, 57], [64, 43]] },                              // the owl of Athena
-  R: { line: [[36, 22], [60, 22], [62, 54], [90, 67], [94, 86], [32, 86]], eyes: [[6, 12]], more: [[35, 40], [6, 12], [8, 32], [18, 47], [34, 60]] },                                         // the winged boot of Hermes
-};
-const starPicture = ({ line, eyes, more = [] }) => {
-  const list = (points) => points.map((point) => point.join()).join(" ");
-  const star = ([x, y], size) => `<circle cx="${x}" cy="${y}" r="${size * 2.6}" fill="#bfe0ff" opacity=".22"/><circle cx="${x}" cy="${y}" r="${size}" fill="#fff"/>`;
-  return `<polygon points="${list(line)}" fill="#bfe0ff" fill-opacity=".13" stroke="#cfe6fa" stroke-width="1" stroke-opacity=".75"/><polyline points="${list(more)}" fill="#bfe0ff" fill-opacity=".1" stroke="#cfe6fa" stroke-width="1" stroke-opacity=".75"/>`
-    + [...line, ...more].map((point, i) => star(point, i % 3 ? 1.5 : 2.2)).join("") + eyes.map((point) => star(point, 2.9)).join("");
-};
-const MOON = `<circle cx="50" cy="50" r="49" fill="#f7efcf" opacity=".09"/><circle cx="50" cy="50" r="40" fill="#f7efcf" opacity=".12"/><circle cx="50" cy="50" r="32" fill="#f4ebc9"/>
-  <path d="M50,18a32,32 0 0 1 0,64c14,-10 20,-20 20,-32s-6,-22 -20,-32z" fill="#ddd0a4"/><g fill="#d8cb9f"><circle cx="38" cy="40" r="6"/><circle cx="52" cy="60" r="8"/><circle cx="34" cy="62" r="3.5"/><circle cx="55" cy="34" r="3.5"/></g>`;
-const WING = "M96,64C84,52 74,30 46,6C46,16 48,22 52,28C46,27 42,25 38,22C40,31 46,37 53,42C48,43 44,42 40,40C46,50 56,55 64,57C60,59 57,59 54,58C62,67 82,70 96,64z";
-const PEGASUS = `<path class="wing far" d="${WING}" transform="translate(9,-1)" fill="#b9cbe0"/>
-  <path d="M108,76l17,7l-4,13M62,78l-10,13l-14,3" fill="none" stroke="#c3d2e4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M52,64C38,56 28,70 10,64C18,78 34,84 52,74z" fill="#f0c95a"/>
-  <path d="M48,68C50,56 72,54 92,57C101,57 105,48 109,38C112,29 121,25 129,28L144,40C147,44 143,49 138,47L128,45C125,54 123,64 117,72C108,82 92,80 82,79C68,82 50,82 48,68z" fill="#fff"/>
-  <path d="M102,78l13,13l13,-1M56,74l-15,6l-11,-8" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M119,29l1,-11l8,10z" fill="#fff"/><path d="M121,24C108,24 106,34 102,38C104,40 100,46 97,48C100,50 96,55 92,58C102,60 108,50 111,42C113,34 117,30 121,29z" fill="#f0c95a"/>
-  <circle cx="129" cy="36" r="1.9" fill="#14233f"/>
-  <path class="wing" d="${WING}" fill="#fff" stroke="#b9cbe0" stroke-width="1.4" stroke-linejoin="round"/>
-  <g fill="#ffe79a">${[[2, 78, 2.2], [-12, 66, 1.6], [-20, 84, 2.4], [-36, 74, 1.5], [-46, 88, 1.8]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join("")}</g>`;
-
-let answered = -1, moonPlace, guestComes, skyPlaces = new Map(), skySize = "", nightRuns = 0;
-// The part of the screen between the panels, and how large a thing in the sky is there.
+// ---------- The effects in the sky: a moon that creeps, and seldom a faint shooting star.
+const MOON_SPEED = 1;            // pixels a second, at most: too slow to see it move
+const METEOR_EVERY = [60, 120];  // seconds between two shooting stars: by chance, between these two
+const METEOR_LIGHT = .45;        // 1 is white
+const METEOR_TIME = 1300;        // milliseconds
+const MOON = `<circle cx="50" cy="50" r="49" fill="#f7efcf" opacity=".05"/><circle cx="50" cy="50" r="40" fill="#f7efcf" opacity=".08"/><circle cx="50" cy="50" r="32" fill="#e9dfbd"/>
+  <path d="M50,18a32,32 0 0 1 0,64c14,-10 20,-20 20,-32s-6,-22 -20,-32z" fill="#d3c69b"/><g fill="#cfc297"><circle cx="38" cy="40" r="6"/><circle cx="52" cy="60" r="8"/><circle cx="34" cy="62" r="3.5"/><circle cx="55" cy="34" r="3.5"/></g>`;
+let night = START_WITH / SCENE.length, fastNight = false;   // night: 0 when the moon rises, 1 when it sets
+// The part of the screen between the panels, and how large the moon is there.
 function skyBox() {
   const main = document.querySelector("main").getBoundingClientRect(), box = byId("map").getBoundingClientRect();
-  return { x: box.left - main.left, y: box.top - main.top, width: box.width, height: box.height, thing: Math.min(150, Math.max(84, Math.min(box.width, box.height) * .2)) };
+  return { x: box.left - main.left, y: box.top - main.top, width: box.width, height: box.height, moon: Math.min(110, Math.max(68, Math.min(box.width, box.height) * .16)) };
 }
-// The place of this size with the most empty sky: not behind a card, and away from what is there already.
-function emptySky(cards, size, others) {
-  const box = skyBox(), main = document.querySelector("main").getBoundingClientRect(), matrix = byId("map").getScreenCTM();
-  const covered = (x, y) => { const point = new DOMPoint(x + main.left, y + main.top).matrixTransform(matrix.inverse()); return has(cards, Math.floor(point.y / 100), Math.floor(point.x / 100)); };
-  const middles = [.1, .3, .5, .7, .9];
-  let best = null;
-  for (let i = 0; i <= 14; i++) for (let j = 0; j <= 10; j++) {
-    const x = box.x + i / 14 * (box.width - size), y = box.y + j / 10 * (box.height - size);
-    const hidden = middles.flatMap((a) => middles.map((b) => covered(x + a * size, y + b * size))).filter(Boolean).length;
-    const crowded = others.reduce((sum, other) => sum + Math.max(0, 1.25 - Math.hypot(other.x - x, other.y - y) / size), 0);
-    const cost = hidden + 30 * crowded + chance(i * 17 + j);
-    if (!best || cost < best.cost) best = { x, y, cost };
-  }
-  return best;
-}
-// The moon crosses the sky once in a game: it rises with the first card and sets with the last one.
-function placeMoon(part) {
-  const box = skyBox(), size = box.thing * .8, high = Math.min(.5 * box.height, 200);
-  const moon = byId("moon");
-  moonPlace = { x: box.x + part * (box.width - size), y: box.y + high * (2 * part - 1) ** 2 };
+function placeMoon() {
+  const { x, y, width, height, moon: size } = skyBox(), moon = byId("moon"), high = Math.min(.5 * height, 200);
   moon.style.width = moon.style.height = size + "px";
-  moon.style.transform = `translate(${moonPlace.x}px, ${moonPlace.y}px)`;
+  moon.style.transform = `translate(${x + night * (width - size)}px, ${y + high * (2 * night - 1) ** 2}px)`;
 }
-function drawEffects(cards, newest) {
-  const layer = byId("effects"), box = skyBox(), main = document.querySelector("main");
-  if (!byId("moon")) layer.innerHTML = `<svg id="moon" viewBox="0 0 100 100">${MOON}</svg>`;
-  const size = [box.width, box.height, main.classList.contains("face")].join();
-  if (size !== skySize) { skySize = size; skyPlaces = new Map(); layer.querySelectorAll(".stars").forEach((one) => one.remove()); }
-  if (nightRuns === 0) placeMoon(shown / SCENE.length);
-  const finished = new Set(cards.flatMap(({ f }) => f.map(({ land }) => land)));
-  for (const land of skyPlaces.keys()) if (!finished.has(land)) { skyPlaces.delete(land); layer.querySelector(`[data-stars=${land}]`)?.remove(); }
-  for (const land of finished) if (!skyPlaces.has(land)) {
-    const place = emptySky(cards, box.thing, [...skyPlaces.values(), moonPlace]);
-    skyPlaces.set(land, place);
-    byId("moon").insertAdjacentHTML("beforebegin", `<svg class="stars" data-stars="${land}" viewBox="0 0 100 100" style="width:${box.thing}px;height:${box.thing}px;transform:translate(${place.x}px,${place.y}px)">${starPicture(STAR_PICTURES[land])}</svg>`);
-  }
-  if (inHand || answered === shown) return;
-  // The sky answers what was just finished: its star picture lights up, and for a big landscape the guest comes.
-  answered = shown;
-  clearTimeout(guestComes);
-  for (const { land, size } of newest.f) {
-    const picture = layer.querySelector(`[data-stars=${land}]`);
-    picture.classList.remove("lit"); picture.getBoundingClientRect(); picture.classList.add("lit");
-    if (size >= BIG && moving) guestComes = setTimeout(sendGuest, GUEST_WAIT, newest.p);
-  }
+// The cards that are laid say how late it is, and the moon creeps to its place. When nobody plays, it soon stands still.
+function creepMoon(seconds) {
+  const { width, moon } = skyBox(), way = width - moon, missing = shown / SCENE.length - night;
+  if (fastNight) night = Math.min(1, night + seconds / 12);
+  else night += Math.sign(missing) * Math.min(Math.abs(missing), Math.abs(missing) * way / 20 * seconds / way, MOON_SPEED * seconds / way);
+  placeMoon();
 }
+// A new night: the moon fades out, and fades in where it rises. It never runs back.
+async function newNight(at) {
+  const moon = byId("moon");
+  await moon.animate({ opacity: [1, 0] }, moving ? 900 : 0).finished;
+  night = at;
+  placeMoon();
+  moon.animate({ opacity: [0, 1] }, moving ? 1500 : 0);
+}
+async function showNight() {
+  if (!moving || fastNight) return;
+  await newNight(0);
+  fastNight = true;
+  setTimeout(async () => { fastNight = false; await newNight(shown / SCENE.length); }, 13500);
+}
+// A shooting star starts at a place where the sky is empty.
 function shootStar() {
   if (!moving) return;
-  const cards = [FIRST, ...SCENE.slice(0, shown)], { x, y } = emptySky(cards, skyBox().thing * 1.3, [{ x: innerWidth * Math.random(), y: innerHeight * Math.random() }]);
+  const box = skyBox(), main = document.querySelector("main").getBoundingClientRect(), matrix = byId("map").getScreenCTM().inverse(), cards = [FIRST, ...SCENE.slice(0, shown)];
+  const places = Array.from({ length: 40 }, () => [box.x + Math.random() * box.width, box.y + Math.random() * box.height * .8]);
+  const covered = ([x, y]) => [-60, 0, 60].filter((far) => { const point = new DOMPoint(x + far + main.left, y + main.top + 25).matrixTransform(matrix); return has(cards, Math.floor(point.y / 100), Math.floor(point.x / 100)); }).length;
+  const [x, y] = places.reduce((best, one) => covered(one) < covered(best) ? one : best);
   const star = document.createElement("div"), way = Math.random() < .5 ? 24 : 156;
   star.className = "meteor";
   byId("effects").append(star);
-  const at = (far) => `translate(${x + skyBox().thing * .5 - 75}px, ${y + skyBox().thing * .3}px) rotate(${way}deg) translate(${far}px)`;
-  star.animate([{ transform: at(-130) + " scaleX(.2)", opacity: 0 }, { transform: at(-40), opacity: 1, offset: .35 }, { transform: at(150) + " scaleX(.5)", opacity: 0 }], { duration: 1300, easing: "ease-out" }).finished.then(() => star.remove());
-}
-// The guest flies once across, in front of the map, the right way up for the player who finished the big landscape.
-function sendGuest(player) {
-  if (!moving) return;
-  const box = skyBox(), wide = box.thing * 1.5, layer = byId("guest"), all = layer.getBoundingClientRect();
-  const upsideDown = byId("face").checked && player === 2;
-  layer.style.rotate = upsideDown ? "180deg" : "none";
-  layer.innerHTML = `<svg viewBox="0 0 150 105" style="width:${wide}px;height:${wide * .7}px;overflow:visible">${PEGASUS}</svg>`;
-  const top = box.y + box.height * .2, at = (part) => `translate(${-wide * 1.1 + part * (all.width + wide * 1.6)}px, ${top + box.height * .16 * Math.cos(part * 5)}px) rotate(${-7 * Math.sin(part * 5 + .5)}deg)`;
-  const guest = layer.firstElementChild;
-  guest.animate(Array.from({ length: 13 }, (_, i) => ({ transform: at(i / 12) })), { duration: GUEST_TIME, fill: "both" }).finished.then(() => guest.remove());
-}
-// Only in the mock-up: the whole night of one game in nine seconds.
-async function showNight() {
-  const run = ++nightRuns, moon = byId("moon");
-  moon.style.transition = "none";
-  for (let i = 0; i <= 180 && run === nightRuns; i++) { placeMoon(i / 180); await new Promise((done) => setTimeout(done, 50)); }
-  if (run !== nightRuns) return;
-  nightRuns = 0; moon.style.transition = ""; placeMoon(shown / SCENE.length);
+  const at = (far) => `translate(${x - 55}px, ${y}px) rotate(${way}deg) translate(${far}px)`;
+  star.animate([{ transform: at(-100) + " scaleX(.2)", opacity: 0 }, { transform: at(-30), opacity: METEOR_LIGHT, offset: .35 }, { transform: at(110) + " scaleX(.5)", opacity: 0 }], { duration: METEOR_TIME, easing: "ease-out" }).finished.then(() => star.remove());
 }
 function waitForMeteor() {
   const [from, to] = METEOR_EVERY;
@@ -1085,7 +1016,6 @@ function draw() {
   byId("hand").firstElementChild.innerHTML = inHand ? cardPicture(next.e, seedOf(next)) : `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="currentColor" opacity=".4" stroke-dasharray="6 5"/>`;
   document.querySelector("main").style.setProperty("--mark", `var(--mark${player})`);
   if (inHand) byId("map").insertAdjacentHTML("beforeend", place(next, `<g class="square" role="button" tabindex="0" aria-label="Place the card here"><rect x="4" y="4" width="92" height="92" rx="6"/></g>`));
-  drawEffects(cards, newest);
   frame();
 }
 
@@ -1104,14 +1034,13 @@ function tick(now) {
   moveParties(Math.min(.1, (now - last) / 1000));
   walkers.forEach((walker) => moveWalker(walker, Math.min(.1, (now - last) / 1000)));
   moveFallers(Math.min(.1, (now - last) / 1000));
+  creepMoon(Math.min(.1, (now - last) / 1000));
   last = now;
   frame();
   if (moving) requestAnimationFrame(tick);
 }
 function setMoving(on) {
   moving = on;
-  document.querySelector("main").classList.toggle("still", !on);
-  if (!on) { clearTimeout(guestComes); byId("guest").replaceChildren(); }
   byId("animals").checked = on;
   if (!on) { calmDown(); moveParties(PARTY_TIME); draw(); }
   last = performance.now();
@@ -1187,8 +1116,6 @@ function watchPage() {
   note.style.transform = `translate(${left}px, ${top}px) scale(${1 / scale})` + (turn ? ` rotate(180deg) translate(-100%, -100%)` : "");
 }
 for (const name of ["resize", "scroll"]) visualViewport.addEventListener(name, watchPage);
-const showTurn = (count) => () => { answered = -1; shown = count; inHand = false; draw(); };
-document.querySelectorAll("[data-show]").forEach((button) => { button.onclick = showTurn(+button.dataset.show); });
 addEventListener("keydown", ({ key }) => { if (key === "Escape") document.querySelector("details").open = false; });
 
 // ---------- A new game: the old world breaks into pieces that fall. The view stays still, and no tap counts meanwhile.
@@ -1221,6 +1148,7 @@ async function startAgain() {
   walkers = []; fallers = []; tours = [];
   if (moving) { main.inert = true; await crumble(); main.inert = false; }
   shown = 0; inHand = false; draw();
+  newNight(0);
 }
 byId("again").onclick = startAgain;
 let sure = false;   // during a game, "New game" asks once
@@ -1237,13 +1165,13 @@ byId("help").onclick = () => { document.querySelector("details").open = false; b
 byId("close").onclick = () => byId("rulebook").close();
 byId("sides").onclick = () => { byId("face").checked = !byId("face").checked; byId("face").onchange(); };
 byId("animals").onchange = () => setMoving(byId("animals").checked);
-byId("face").onchange = () => { document.querySelector("main").classList.toggle("face", byId("face").checked); draw(); };
+byId("face").onchange = () => { document.querySelector("main").classList.toggle("face", byId("face").checked); draw(); placeMoon(); };
 addEventListener("pointerdown", ({ target }) => { const menu = document.querySelector("details"); if (!menu.contains(target)) menu.open = false; });
 byId("sky").innerHTML = skyPicture();
 byId("tryStar").onclick = shootStar;
 byId("tryMoon").onclick = showNight;
-byId("tryGuest").onclick = () => sendGuest(1);
-addEventListener("resize", () => drawEffects([FIRST, ...SCENE.slice(0, shown)], [FIRST, ...SCENE.slice(0, shown)].at(-1)));
+byId("effects").innerHTML = `<svg id="moon" viewBox="0 0 100 100">${MOON}</svg>`;
+addEventListener("resize", placeMoon);
 waitForMeteor();
 setFalls(3);
 draw();
