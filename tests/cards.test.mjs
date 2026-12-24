@@ -68,3 +68,77 @@ test("D58: water is the most jagged, then mountains, groves, and city walls", ()
   const [water, mountain, grove, wall] = [..."LMOC"].map(average);
   assert.ok(water > mountain && mountain > grove && grove > wall, `${water} ${mountain} ${grove} ${wall}`);
 });
+
+// Everything that stands on a card, as the page draws it, with the lands of that card and what is drawn after each thing.
+function drawn(card, seed) {
+  const page = Object.assign(Object.create(Page.prototype), { seeds: new Map([[card, seed]]) });
+  const parts = page.cardPicture(card).split(/(?=<g data-land=")/).slice(1).map((part) => ({ land: part[14], part }));
+  const areas = Object.fromEntries(landsOf(card).map((land) => [land, plain(Page.landShape(card, land, seed)).area]));
+  return parts.flatMap(({ land, part }, i) => part.split('<g class="thing">').slice(1).map((thing) => {
+    const [, x, y, size] = /translate\((\S+?),(\S+?)\) scale\((\S+?)\)/.exec(thing).map(Number);
+    return { land, feet: [x, y], areas, later: parts.slice(i + 1).map((one) => one.land).filter((one) => one in areas),
+      points: cornersOf(thing).map(([right, down]) => [x + right * size, y + down * size]) };
+  }));
+}
+// The corners of the filled shapes of a drawing. The middle of a round part counts with its highest point.
+function cornersOf(thing) {
+  const found = [];
+  for (const [, path] of thing.matchAll(/<path d="([^"]+)" fill="#/g)) {
+    let x = 0, y = 0;
+    for (const [, letter, rest] of path.matchAll(/([a-z])([^a-z]*)/gi)) {
+      const numbers = (rest.match(/-?(\d+\.?\d*|\.\d+)/g) ?? []).map(Number), relative = letter !== letter.toUpperCase();
+      const kind = letter.toUpperCase(), size = { M: 2, L: 2, H: 1, V: 1, C: 6, Q: 4, A: 7 }[kind];
+      for (let i = 0; size && i < numbers.length; i += size) {
+        const before = [x, y], [right, down] = kind === "H" ? [numbers[i], relative ? 0 : y] : kind === "V" ? [relative ? 0 : x, numbers[i]] : numbers.slice(i + size - 2, i + size);
+        [x, y] = relative ? [x + right, y + down] : [right, down];
+        if (kind === "A") found.push([(before[0] + x) / 2, (before[1] + y) / 2 - numbers[i + 1]]);
+        found.push([x, y]);
+      }
+    }
+  }
+  return found;
+}
+function isInside([x, y], area) {
+  let inside = false;
+  area.forEach(([ax, ay], i) => {
+    const [bx, by] = area.at(i - 1);
+    if (ay > y !== by > y && x < (bx - ax) * (y - ay) / (by - ay) + ax) inside = !inside;
+  });
+  return inside;
+}
+// Each kind of card in each of its four turns, with 40 different shorelines, and everything that stands on them.
+const manyCards = [...new Set(allCards().map(({ edges }) => edges))].flatMap((edges) => [0, 1, 2, 3].flatMap((turns) =>
+  Array.from({ length: 40 }, (_, i) => ({ card: turned(edges, turns), seed: i * 7.3 + 5 }))))
+  .map((one) => ({ ...one, things: drawn(one.card, one.seed) }));
+
+test("D130: the temple at the end of a road never stands in a lake, a city, a grove or mountains, and nothing covers it", () => {
+  let temples = 0;
+  for (const { card, seed, things } of manyCards) for (const { land, points, areas, later } of things) {
+    if (land !== "R") continue;
+    temples++;
+    assert.deepEqual(later, [], card.edges);
+    for (const [x, y] of points) assert.ok(x > 0 && x < 100 && y > 0 && y < 100, `${card.edges}: the temple is cut off`);
+    const wet = Object.keys(areas).filter((other) => points.some((point) => isInside(point, areas[other])));
+    assert.deepEqual(wet, [], `${card.edges}, seed ${seed}`);
+  }
+  assert.ok(temples > 0);
+});
+
+test("D131: no house, tree or peak has its foot in another land, and no other land covers it", () => {
+  for (const { card, seed, things } of manyCards) for (const { land, feet, points, areas, later } of things) {
+    const others = Object.keys(areas).filter((other) => other !== land);
+    assert.deepEqual(others.filter((other) => isInside(feet, areas[other])), [], `${land} of ${card.edges}, seed ${seed}`);
+    const hidden = points.filter((point) => later.some((other) => other !== land && isInside(point, areas[other])));
+    assert.ok(hidden.length <= points.length * 0.05, `${land} of ${card.edges}, seed ${seed}: ${hidden.length} of ${points.length} corners covered`);
+  }
+});
+
+test("D132: water, walls and trees lie below a road, but a road that ends in a land goes below that land", () => {
+  for (const { card, seed } of manyCards) {
+    if (!card.edges.includes("R")) continue;
+    const page = Object.assign(Object.create(Page.prototype), { seeds: new Map([[card, seed]]) });
+    const order = [...page.cardPicture(card).matchAll(/data-land="(.)"/g)].map((m) => m[1]);
+    const end = card.edges.split("R").length === 2 ? card.edges[(card.edges.indexOf("R") + 2) % 4] : null;
+    assert.equal(order.indexOf("R"), "CLOM".includes(end ?? "-") ? 0 : order.length - 1, card.edges);
+  }
+});
