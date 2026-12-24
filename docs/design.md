@@ -140,6 +140,21 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D130 | Page | A road that ends in the meadow crosses the card to a small round temple near the far side, 81 of 100 from where it comes in. There the temple has room between the lands beside it, however far their capes reach. | R72 | Test |
 | D131 | Page | The foot of every house, tree and peak is in its own land or on the meadow, never in another land, and no other land covers it. | R72 | Test |
 | D132 | Page | A road lies above the lands beside it. Only a road that ends in a land goes below that land. | R72 | Test |
+| D133 | Game | A game is made for 2, 3 or 4 players. After each card it is the turn of the next number, and after the last player that of player 1. | R73, R74 | Test |
+| D134 | Score | It keeps one total for each player. Whoever finishes is raised to the most points that any other player gets for it, and then gets the 2 extra. | R78 | Test |
+| D135 | Score | It names all players with the most points. Two or more of them win together. | R79 | Test |
+| D136 | Pile | The 72 cards can be shared equally by 2, 3 and 4. | R78 | Test |
+| D137 | Controls | "New game" opens "Who plays?": three large buttons with the flags of 2, 3 and 4 players, and "Go on with this game". The same screen opens when the app starts. It replaces the question "Stop this game?" (D38). | R73 | By eye |
+| D138 | Page | Around the table each bar is 76 high and turned to its edge. On a sideways screen the bars of players 2 and 4 take the whole side, and those of 1 and 3 lie between them. On an upright screen it is the other way round. | R74, R75 | Test |
+| D139 | Page | Beside each bar, at the right hand of its player, is room for the four buttons "+", "−", "All" and "⋯". They come with the turn, and never lie on the map. | R74, R75 | By eye |
+| D140 | Page | The first row of a bar holds the own flag, name and points, and then the flags and points of the others. Below it is the message. One half of the own bar stays free, for the coins of a later step. | R77 | By eye |
+| D141 | Page | A waiting bar says "Player 1 plays. You are next!" or "Player 1 plays. You come after Player 3." | R77 | Test |
+| D142 | Page | Flag 3 is a gold disc with a dark line around it, flag 4 a black cloth with two tails and a white line. Their marked squares are gold and white. | R76 | Test |
+| D143 | Page | The big points stand beside the bar of each player who gained, turned to that player. | R74 | By eye |
+| D144 | Page | At the end the own bar says "You win!", "You win together!", "You are second.", "third" or "fourth". | R79 | Test |
+| D145 | Page | There are bars at the edges only if the shorter side of the screen has at least 600 pixels and the longer one 760. On other screens the flags and points of 3 or 4 players stand in the one panel, without the word "Player". | R80 | Test |
+| D146 | Controls | With 3 or 4 players the checkbox is called "Around the table". It is on when a game starts on a touch screen, and off with a mouse. On a phone it is hidden. | R80, R81 | By eye |
+| D147 | Page | With 2 players the bars, the panel and "Face to face" are as before. | R81 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -183,6 +198,10 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
 | Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence, 26 in the bar of a phone held sideways | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
 | Temple at the end of a road | 81 of 100 from the side where the road comes in, size 1.5 | 52 (the middle) and size 1.7, before step 11; 77 and 79 | In the middle, a third of its places were partly covered. At 77 and 79 a cape still touched it in a few of 3200 tries, at 81 in none |
+| Cards for 3 and 4 players | 72, the same pile | 96 | Simulation of 4000 games for each number, players who like to finish things. Turns each: 36, 24, 18. Landscapes finished: 36, 37, 37. Average points each: 123, 85, 63. With 96 cards the map grows from 16 by 12 to 19 by 15 cards, too large for the height of a tablet |
+| Place at the table | player 1 starts | | In the same games the first to the last player win 52, 48% (two), 33, 35, 32% (three) and 26, 26, 25, 24% (four). Nobody needs a bonus for the place |
+| Last card, 3 and 4 players | at least as many points as the best other player, and 2 extra | 2 extra only | It raises somebody in 11% of the finished landscapes (5% with two in the same simulation), and gives each about 4 to 6 points a game more. The places stay equally good |
+| Flags 3 and 4 | gold #f2b21b, black #231d2b | purple, green, pink, orange, white | Distance to the nearest of the red and blue flags, at worst for normal and three kinds of colour-blind sight: gold 28, black 22, purple 5, green 5, pink 7. Under 10 they look alike. White and orange come too close to sand and gold |
 
 ## The 72 cards
 
