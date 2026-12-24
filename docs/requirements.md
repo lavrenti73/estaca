@@ -34,6 +34,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N18 | "Do we need the +/-... we can pinch... it is a waste of space." | (not asked: the sentence says it) |
 | N19 | "Probably this one could need placed with a coin… but not a boat but something else… a bridge would work." And: "It would be a king of knight protecting it … none shall pass ;))" | (not asked yet) |
 | N20 | "When someone clicks on the moon, can we land Jules Verne's rocket in the moon?" | (not asked yet) |
+| N21 | "And what about T roads?" On where three roads meet: "yes roads end there." | (not asked yet) |
+| N22 | "I don't see any tiles with cities, mountains, groves with three sides." | "Everything looks diagonal ;)" |
+| N23 | "When they are two sides it is never opposing sides ... an opportunity for bridges - and for crossing mountains hot-air balloons." | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -150,5 +153,14 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R105 | 16 | The shell flies behind the map. A card or a marked square in front of the moon gets the tap, not the moon. It changes no points and no turn, and nobody has to wait for it. | N20, N11, N3 | The shell hides a card or a square, a tap on a marked square goes to the moon, or a player cannot lay a card while it flies. |
 | R106 | 16 | By day there is no moon, so a tap there does nothing. With "Animals move" off, or when the device asks for less motion, no shell flies. | N20, N4 | A shell flies to an empty place in the sky, or something moves after it was switched off. |
 | R107 | 16 | The moon and the shell are drawn for this game, in the style of the map, and not copied from the film of 1902. | N20, N5 | They look like a photo, or like a frame of the film. |
+| R108 | 17 | The pile has cards with three road sides, a T. The three roads end where they meet. Each is a road of its own: it is finished and gives points by itself, and the card counts once in each. | N21, N1 | One of the three is not finished because another one is open, or finishing one gives points for another. |
+| R109 | 17 | Where three roads meet there is a small market square with a well. One sees that the roads end there, and people who walk there turn back at the square. | N21, N5 | A player takes it for one road with three ends, or somebody walks through the well. |
+| R110 | 17 | A city, a lake, a grove and mountains each have a card with that land on three sides and a meadow on the fourth. | N22 | One of the four lands has no such card. |
+| R111 | 17 | A city, a lake, a grove and mountains each have a card where the land goes from one side straight to the opposite side, with meadow on the other two. The two sides are one landscape. | N22, N23 | One of the four lands has no such card, or its two sides count as two landscapes. |
+| R112 | 17 | For one of the 3 coins a road crosses such a card from meadow to meadow, by the rules of the ferryman (R83 to R87). | N23 | A road that comes to the meadow side is refused although a coin is there, or the land is cut in two by the crossing. |
+| R113 | 17 | Where the road crosses mountains, a hot-air balloon carries it, not the boat. Everywhere else without a road the ferryman stays. People wait for the balloon and ride in it. | N23, N15 | A boat stands in the mountains, a balloon flies over a lake, or somebody walks through the air. |
+| R114 | 17 | The pile has 84 cards: 18 new ones, and 6 fewer of those that were there up to four times. No kind of card is lost, and all players get the same number of turns: 42, 28 or 21. (It replaces the numbers in R70 and R78.) | N22, N1, N10 | A kind of card of before is missing, fewer landscapes get finished than before, or big ones get finished clearly less often. |
+| R115 | 17 | More holes with three sides have a card: at least 140 of the 216 possible ones (118 before). Both holes of the student's new pictures have one. | N13 | The hole below the city, with mountains at the left and meadow at the bottom, still has no card. |
+| R116 | 17 | "What scores?" explains the market and the balloon in words that a child understands. | N21, N23 | A child who read it cannot say whether the three roads are one road. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
