@@ -79,6 +79,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, Architecture and Design, step 13 | "Yes, build it": the ferryman as in the mock-up (R82 to R90, D148 to D167), and no new box | He crosses cards with roads too, which helps more often but costs roads and big landscapes | Student, as Claude proposed, by pressing the card | "And so the joker is a coin ;)" |
 | Implementation and Validation, step 13 | "Accept": one card asked for both. A coin can close a land of one card, told with the delivery | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements, Architecture and Design, step 14 | "Perfect", said after the mock-up and the open question: silent bars of one size, the points on the cards, no big total and no buttons + and − (R91 to R96, D168 to D180), and no new box | Keep the big total beside each bar too | Student, as Claude proposed | "All the messages are not needed… too noisy" |
+| Implementation and Validation, step 14 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

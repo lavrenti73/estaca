@@ -84,3 +84,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 11 | R72, for N5 and N3: what stands on the land stays there | Not reported. The student pressed the card about seven minutes after the delivery | "Accept" |
 | 12 | N14: up to 4 players, one at each edge, and R73 to R81 | Not reported. The student pressed the card about 25 minutes after the delivery | "Accept" |
 | 13 | N15: 3 coins each for the ferryman, and R82 to R90 | Not reported. The student pressed the card about 10 minutes after the delivery | "Accept" |
+| 14 | N16 to N18: silent bars, points on the cards, no + and −, and R91 to R96 | Not reported. The student pressed the card about three minutes after the delivery | "Accept" |
