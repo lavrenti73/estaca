@@ -11,7 +11,7 @@
     color-scheme: dark;
     --gold: #ffc93c;
     --ink: #e8eff5;
-    --panel: #10243bee;
+    --panel: #10243bee; --panel-now: #356a94f2;
     --line: #e8eff533;
     --paper: #f6ecca;
     --dark: #14233f;
@@ -150,8 +150,8 @@
 
   /* The class "low" means: a sideways tablet, face to face. The players sit at the long sides, each with a low panel in front. */
   .low :is(#panel, #other) { height: 76px; padding: 6px 14px; gap: 14px; }
-  .low #panel, .low.turned #other { left: 6px; right: 164px; }
-  .low #other, .low.turned #panel { left: 164px; right: 6px; }
+  .low #panel, .low.turned #other { left: 6px; right: 62px; }
+  .low #other, .low.turned #panel { left: 62px; right: 6px; }
   .low #panel { grid-template: "who message purse hand pile menu" 1fr / max-content 1fr max-content 62px 62px 44px; }
   .low #other { grid-template-columns: max-content 1fr max-content; align-items: center; }
   .low #purse { position: static; grid-area: purse; height: 48px; }
@@ -164,27 +164,6 @@
   .low #zoom { inset: auto 6px 22px auto; }
   .low.turned #zoom { inset: 22px auto auto 6px; }
 
-  /* What each player just won, big beside the bar of that player. Face to face, each sign faces its own player. */
-  #gain { position: absolute; left: 8px; bottom: 186px; display: flex; gap: 8px; pointer-events: none; }
-  #gain[hidden] { display: none !important; }
-  .sign { display: flex; align-items: center; gap: 10px; padding: 2px 18px 5px 14px; border: 3px solid #fff; border-radius: 16px; color: #fff; font-size: 46px; font-weight: 700; line-height: 1.15; box-shadow: 0 4px 14px #0007; }
-  .sign .flag { width: 44px; height: 44px; margin: 0; }
-  .sign > span { display: flex; }
-  .sign.of1 { background: var(--player1); }
-  .sign.of2 { background: var(--player2); }
-  .sign.of3 { background: var(--player3); color: var(--dark); }
-  .sign.of4 { background: var(--player4); }
-  @media (max-width: 600px) { #gain { flex-direction: column; align-items: start; } }
-  .beside #gain { left: auto; right: 204px; bottom: 10px; flex-direction: column; align-items: end; }
-  .face #gain { display: contents; }
-  .face .sign { position: absolute; }
-  .face .of1 { left: 8px; bottom: 186px; }
-  .face .of2 { right: 8px; top: 186px; rotate: 180deg; }
-  .low .of1 { bottom: 90px; }
-  .low .of2 { top: 90px; }
-  .beside.face .of1 { left: auto; right: 204px; top: 10px; bottom: auto; }
-  .beside.face .of2 { left: 204px; right: auto; top: auto; bottom: 10px; }
-
   /* The class "many" means: three or four players. There is less room, so the flag says who it is, and only the own bar writes the name. */
   .many .player { padding: 1px 8px 1px 2px; }
   .many .player > .flag { width: 28px; height: 28px; margin-right: 3px; }
@@ -194,10 +173,6 @@
   .many small .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .many:not(.table) #panel .who { grid-column: 1 / -1; justify-content: space-between; max-width: 460px; padding-right: 48px; }
   .many.beside #panel .who { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0; }
-  .many:not(.table) #gain { flex-direction: column; align-items: start; }
-  .many.beside #gain { align-items: end; }
-  .many:not(.table) .sign { padding: 1px 14px 3px 10px; font-size: 34px; }
-  .many:not(.table) .sign .flag { width: 34px; height: 34px; }
 
   /* The class "table" means: three or four players around a tablet, each with a bar at their own edge.
      Page.seatsFor says where each bar is and how it is turned. "--turn" is that of the player whose turn it is. */
@@ -221,14 +196,57 @@
   .table.over #message { grid-column: 1 / 4; }
   .table #hand svg { rotate: calc(-1 * var(--turn)); }
   .table :is(#rulebook, #players) { rotate: var(--turn); }
-  .table #zoom { inset: 0 auto auto 0; display: grid; grid-template: 36px 36px / 44px 44px; gap: 4px; }
+  .table #zoom { inset: 0 auto auto 0; width: 44px; height: 76px; align-content: start; }
   .table #zoom button { height: 36px; }
-  .table details { position: absolute; left: calc(100% + 55px); bottom: -1px; }
+  .table details { position: absolute; left: calc(100% + 7px); bottom: -1px; }
   .table summary { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
-  .table #menu { right: 92px; bottom: 44px; }
-  .table #gain { display: contents; }
-  .spot { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
-  .spot .sign { position: absolute; left: 0; bottom: 0; }
+  .table #menu { right: 0; bottom: 44px; }
+
+  /* ---------- The quiet bars. During a game no sentence is visible: only screen readers get it. At the end the rules above count again. */
+  body:not(.over) :is(#message, #waiting) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body:not(.over) #purse { position: static; grid-area: message; justify-self: end; }
+  .beside:not(.over) #panel { height: min(242px, 100% - 12px); grid-template: "who who" 72px "hand pile" 74px "purse menu" 1fr / 1fr 1fr; }
+  .beside:not(.over) #purse { grid-area: purse; justify-self: start; }
+  .beside:not(.over) #other { height: min(160px, 100% - 12px); }
+  .low:not(.over) #panel { grid-template: "who purse hand pile menu" 1fr / 1fr max-content 62px 62px 44px; }
+  .low:not(.over) #purse { grid-area: purse; }
+  .low:not(.over) #other { grid-template-columns: 1fr max-content; }
+  .low:not(.over) #other .who { justify-content: start; }
+  .table:not(.over) #panel { grid-template: "who purse hand pile" 1fr / 1fr max-content 62px 62px; }
+  .table:not(.over) #purse { grid-area: purse; }
+  .table:not(.over) .bar { grid-template: 1fr / 1fr max-content 62px 62px; }  /* the place of the card and the pile stays free */
+  .table:not(.over) .bar .purse { grid-area: 1 / 2; }
+  .table:not(.over) .who { align-items: center; gap: 8px; }
+  .table:not(.over) .purse svg { width: 28px; height: 28px; }
+  .table:not(.over) .player { height: 42px; padding-right: 7px; }
+  .table:not(.over) .player > .flag { width: 34px; height: 34px; margin-right: 4px; }
+  .table:not(.over) .player b { font-size: 21px; }
+  .table:not(.over) .player.mine > .name { display: none; }
+  .table:not(.over) .player.mine b { margin: 0 4px 0 3px; font-size: 27px; }
+  /* The points on the cards. */
+  .points text { fill: var(--dark); font: 700 30px Commissioner, system-ui, sans-serif; text-anchor: middle; }
+  .points text[fill] { fill: #fff; }
+  /* The class "tight" means: the bars are shorter than 650. */
+  .tight:not(.over) :is(#panel, .bar) { padding-inline: 8px; column-gap: 8px; }
+  .tight:not(.over) #panel { grid-template-columns: 1fr max-content 56px 56px; }
+  .tight:not(.over) .bar { grid-template-columns: 1fr max-content 56px 56px; }
+  .tight:not(.over) #purse { padding: 0 3px; }
+  .tight:not(.over) .who { gap: 5px; }
+  .tight:not(.over) .player { padding-right: 5px; }
+  .tight:not(.over) .player > .flag { width: 28px; height: 28px; margin-right: 2px; }
+  .tight:not(.over) .player b { font-size: 19px; }
+  .tight:not(.over) .player.mine b { font-size: 25px; }
+  /* Whose turn it is: that bar is a lighter blue. */
+  :is(.face, .table):not(.over) #panel { background: var(--panel-now); border-color: #a9cdea; }
+  /* The card in the hand shows that a tap turns it, and more clearly when it fits nowhere this way. */
+  #hand { position: relative; }
+  #hand:not(:disabled)::after { content: "\21BB"; position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--mark); color: var(--dark); font-size: 17px; font-weight: 700; line-height: 1; }
+  #hand.stuck::after { background: #ffc93c; animation: beckon 1.2s ease-in-out infinite; }
+  .still #hand.stuck::after { animation: none; scale: 1.3; }
+  @media (prefers-reduced-motion: reduce) { #hand.stuck::after { animation: none; scale: 1.3; } }
+  @keyframes beckon { 50% { scale: 1.45; } }
+  /* Marked squares lie outside the screen: "All" shows them. */
+  #zoom #all.needed { border: 2px solid var(--gold); }
 
   /* The way back when the page is enlarged. Page puts it at the top of the part that one sees. */
   #wayback { display: none; position: fixed; z-index: 3; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
@@ -255,10 +273,7 @@
   <svg id="sky" aria-hidden="true"></svg>
   <div id="night" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
-  <div id="gain" role="status" hidden></div>
   <div id="zoom">
-    <button id="bigger" aria-label="Bigger">+</button>
-    <button id="smaller" aria-label="Smaller">−</button>
     <button id="all" aria-label="Show the whole map">All</button>
   </div>
   <div id="other" aria-hidden="true">
@@ -547,7 +562,7 @@ class Score {
   // The points for the own cards.
   ownPoints({ land, owners, size }) {
     const points = this.totals.map(() => 0);
-    const perCard = POINTS_PER_CARD[land] * (size >= BIG_LANDSCAPE ? 2 : 1);
+    const perCard = Score.eachCard(land, size);
     for (const owner of owners) if (owner !== 0) points[owner - 1] += perCard;
     return points;
   }
@@ -563,6 +578,21 @@ class Score {
       const own = this.ownPoints(landscape), raised = own[lastPlayer - 1] < Math.max(...own);
       return { land: landscape.land, size: landscape.size, points: this.pointsFor(landscape, lastPlayer), raised };
     });
+  }
+  // What each card gives, for the numbers on the cards. Whatever else the finisher gets is "extra", on the last card.
+  // So the numbers of a player are together always what is added to the total.
+  perCard(landscapes, last) {
+    const own = new Map();
+    for (const { land, cards, size } of landscapes)
+      for (const placed of cards) own.set(placed, (own.get(placed) ?? 0) + Score.eachCard(land, size));
+    const all = landscapes.reduce((sum, landscape) => sum + this.pointsFor(landscape, last.player)[last.player - 1], 0);
+    const extra = [...own].reduce((left, [{ player }, points]) => player === last.player ? left - points : left, all);
+    if (extra > 0 && !own.has(last)) own.set(last, 0);  // the ferryman can finish a land that the last card is not a part of
+    return [...own].filter(([{ player }]) => player !== 0)
+      .map(([placed, points]) => ({ row: placed.row, column: placed.column, player: placed.player, points, extra: placed === last ? extra : 0 }));
+  }
+  static eachCard(land, size) {
+    return POINTS_PER_CARD[land] * (size >= BIG_LANDSCAPE ? 2 : 1);
   }
   add(landscapes, lastPlayer) {
     this.lastFinished = this.describe(landscapes, lastPlayer);
@@ -643,15 +673,22 @@ class Game {
     this.chosen = null;
     this.player = this.player % this.players + 1;
   }
-  // What the card would finish on the chosen square. The card is put there, looked at, and taken away again.
+  // What the card would finish on the chosen square, and what each card would give.
   get wouldFinish() {
+    return this.tryOut((finished) => this.score.describe(finished, this.player));
+  }
+  get wouldGive() {
+    return this.tryOut((finished, placed) => this.score.perCard(finished, placed));
+  }
+  // The card is put on the chosen square, looked at, and taken away again.
+  tryOut(look) {
     if (!this.chosen) return [];
     const { row, column } = this.chosen, crossing = this.crossingAt(this.chosen);
     if (crossing) this.board.layAcross(this.hand, row, column, this.player);
     else this.board.put(this.hand, row, column, this.player);
-    const finished = this.score.describe(Landscape.finishedAt(this.board, row, column, crossing), this.player);
+    const seen = look(Landscape.finishedAt(this.board, row, column, crossing), this.board.at(row, column));
     this.board.takeBack(row, column, crossing);
-    return finished;
+    return seen;
   }
 }
 </script>
@@ -687,7 +724,7 @@ const TOUCH_TIME = 2.8;
 const ROCK_THICK = 30, WATERFALL_LONG = 92, WATER_SPEED = 38;
 // People at the edge: seconds, and hundredths of a card a second.
 const GOLD_STAYS = 1000;  // the line around a new card, in milliseconds
-const GAIN_STAYS = 3000;    // milliseconds: how long the big points stand on the map
+const POINTS_STAY = 3000;  // milliseconds: how long the points stand on the cards
 // A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
 const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;
 const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H-1z", "M101,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H101z"];  // of a card and its rock
@@ -696,7 +733,8 @@ const TABLET = { width: 760, height: 500 };
 // Three or four players around a tablet need at least this many pixels, along the shorter and the longer side.
 const TABLE = { shorter: 600, longer: 760 };
 const BAR = 76, BAR_GAP = 6, BAR_EDGE = BAR + 2 * BAR_GAP;  // pixels: how deep a bar is, the space around it, and both together
-const BUTTONS_WIDE = 92;    // pixels: the four buttons at the right hand of a player
+const BUTTONS_WIDE = 44;    // pixels: the two buttons at the right hand of a player
+const BAR_LONG = 680;       // pixels: longer than this no bar around the table gets
 const ENLARGED_FROM = 1.02; // the page counts as enlarged from this scale
 const FALLS_EVERY = 3;      // one in so many falls, of those who come to an open end
 const BUILD_TIME = 10;   // how long somebody who comes along helps at an open end
@@ -1147,6 +1185,12 @@ function flagPicture(player) {
   if (player === 0) return "";
   return `<g transform="translate(6,5)">${flagShape(player)}</g>`;
 }
+// The points of one card, on the colour of the player: with the flag, or with a star for the extra points.
+function pointsSign(player, points, y, isExtra = false) {
+  const mark = isExtra ? `<path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(-19,0)" fill="${GOLD}" stroke="#14233f"/>`
+    : `<rect x="-32" y="-14" width="27" height="28" rx="6" fill="#f6ecca"/><g transform="translate(-28.5,-10)">${flagShape(player)}</g>`;
+  return `<g transform="translate(0,${y})"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="${isExtra ? GOLD : "#fff"}" stroke-width="${isExtra ? 4 : 2.5}"/>${mark}<text x="15" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
+}
 function flagShape(player) {
   return `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>`
     + `<path d="${PLAYER_CLOTH[player]}" fill="${PLAYER_COLOR[player]}" stroke="${player === 3 ? INK : "#fff"}" stroke-width="1.5"/>`;
@@ -1190,7 +1234,7 @@ class Page {
     this.living = [];
     this.hired = 0;           // how many people have come to the roads
     this.fallers = [];
-    this.hideGain();
+    clearTimeout(this.pointsEnd);
     this.hour = 0;            // of the day in the sky: 0 with the first card, 1 with the last one
     this.sinceSky = 0;
     this.untilStar = Page.waitForStar();
@@ -1231,8 +1275,12 @@ class Page {
     const wide = width > height, inside = BAR_EDGE, near = BAR_GAP + BAR / 2, buttons = BUTTONS_WIDE + BAR_GAP;
     const upright = wide ? [BAR_GAP, height - BAR_GAP] : [inside, height - inside];
     const level = wide ? [inside, width - (players === 4 ? inside : BAR_GAP)] : [BAR_GAP, width - BAR_GAP];
-    const along = ([from, to], buttonsAtEnd) => ({ long: to - from - buttons, middle: (from + to + (buttonsAtEnd ? -buttons : buttons)) / 2,
-      corner: buttonsAtEnd ? to - BUTTONS_WIDE / 2 : from + BUTTONS_WIDE / 2 });
+    // All bars have the same length, and the buttons follow the end of the bar.
+    const long = Math.min(BAR_LONG, ...[upright, level].map(([from, to]) => to - from - buttons));
+    const along = ([from, to], buttonsAtEnd) => {
+      const side = buttonsAtEnd ? 1 : -1, middle = (from + to - side * buttons) / 2;
+      return { long, middle, corner: middle + side * (long / 2 + BAR_GAP + BUTTONS_WIDE / 2) };
+    };
     const levelSeat = (line, y, turn) => ({ long: line.long, turn, x: line.middle, y, corner: { x: line.corner, y } });
     const uprightSeat = (line, x, turn) => ({ long: line.long, turn, x, y: line.middle, corner: { x, y: line.corner } });
     return [levelSeat(along(level, true), height - near, 0), uprightSeat(along(upright, true), near, 90),
@@ -1264,6 +1312,7 @@ class Page {
     byId("faceLabel").style.display = many && !Page.hasRoomForTable({ width, height }) ? "none" : "";
     this.seats = this.table ? Page.seatsFor({ width, height }, players) : [];
     style.setProperty("--turn", `${this.table ? this.seats[this.side - 1].turn : 0}deg`);
+    classList.toggle("tight", this.table && this.seats[0].long < 650);
     this.takeSeats();
   }
   // Puts the panel, the buttons and the waiting bars at the edges of the table. Without a table the style sheet does it.
@@ -1284,6 +1333,8 @@ class Page {
     const { game } = this;
     this.changing = true;
     byId("pile").disabled = byId("hand").disabled = byId("purse").disabled = true;
+    const bar = [byId("panel")], calm = [{}, { backgroundColor: getComputedStyle(document.body).getPropertyValue("--panel") }];
+    if (!this.beside && !game.over) this.animate(bar, calm, FADE_OUT);  // the light blue goes with the turn
     await this.animate(this.fadingParts(), [{ opacity: 1 }, { opacity: 0 }], FADE_OUT);
     if (!this.changing || game !== this.game) return;  // a new game, or face to face was switched off
     this.changing = false;
@@ -1291,6 +1342,7 @@ class Page {
     this.look();
     this.drawBanner();
     this.animate(this.fadingParts(), [{ opacity: 0 }, { opacity: 1 }], FADE_IN);
+    if (!this.beside && !game.over) this.animate(bar, calm.toReversed(), FADE_IN);
   }
   // Below the map, in the low layout and around the table all panels have the same size, so only their texts fade.
   fadingParts() {
@@ -1587,26 +1639,22 @@ class Page {
     this.drawTray();
     this.writeMessage();
     const { game } = this;
-    const next = game.over ? this.ending() : `Player ${3 - game.player}, your turn is next.`;
+    const next = game.over ? this.ending() : "";
     if (game.players === 2) {
       byId("waiting").innerHTML = Page.withFlags(next);
       document.querySelector("#other .purse").innerHTML = game.over ? "" : this.coins(3 - game.player);
     }
     this.drawBars();
   }
-  // Around the table everybody who waits has a bar with all points, and whose turn it is.
+  // Around the table everybody who waits has a bar with all points. At the end it says how they did.
   drawBars() {
     const { game } = this, waiting = this.table ? this.everybody().filter((player) => player !== this.side) : [];
-    byId("bars").innerHTML = waiting.map((player) => `<div class="bar" data-player="${player}"><div class="who">${this.chips(player)}</div><p>${
-      Page.withFlags(game.over ? Page.standing(game.score.totals, player) : Page.waitingFor(player, game))}</p>${game.over ? "" : `<div class="purse">${this.coins(player)}</div>`}</div>`).join("");
+    byId("bars").innerHTML = waiting.map((player) => `<div class="bar" data-player="${player}"><div class="who">${this.chips(player, game.over ? 0 : game.player)}</div>${
+      game.over ? `<p>${Page.standing(game.score.totals, player)}</p>` : ""}${game.over ? "" : `<div class="purse">${this.coins(player)}</div>`}</div>`).join("");
     this.takeSeats();
   }
   everybody() {
     return times(this.game.players, (i) => i + 1);
-  }
-  static waitingFor(waiting, { player, players }) {
-    const before = (waiting + players - 2) % players + 1;
-    return `Player ${player} plays. ${before === player ? "You are next!" : `You come after Player ${before}.`}`;
   }
   // How one player did at the end.
   static standing(totals, player) {
@@ -1614,12 +1662,14 @@ class Page {
     if (better > 0) return `You are ${["second", "third", "fourth"][better - 1]}.`;
     return totals.filter((points) => points === own).length > 1 ? "You win together!" : "You win!";
   }
-  // Screen readers read the text aloud when it changes, so it is written only when it is new.
+  // During a game only screen readers get the text, and at the end everybody. They read it aloud when it changes,
+  // so it is written only when it is new. What it says about squares outside the screen, the button "All" shows.
   writeMessage() {
     if (this.changing) return;
     const [toDo, small] = byId("message").children, now = this.message();
     if (toDo.textContent !== now.toDo) toDo.innerHTML = Page.withFlags(now.toDo);
     if (small.textContent !== now.small) small.innerHTML = Page.withFlags(now.small);
+    byId("all").classList.toggle("needed", [...this.game.places, ...this.game.coinPlaces].some((place) => this.isOutside(place)));
   }
   // The flag of a player outside the map, with the same drawing as on the cards.
   static flag(player) {
@@ -1637,7 +1687,7 @@ class Page {
   drawPlayers() {
     const { player, players, over } = this.game;
     document.querySelector("#panel .who").innerHTML = this.chips(this.table ? this.side : 0, over ? 0 : player);
-    if (players === 2) document.querySelector("#other .who").innerHTML = this.chips(0);
+    if (players === 2) document.querySelector("#other .who").innerHTML = this.chips(0, over ? 0 : player);
     document.body.classList.toggle("over", over);
     document.body.style.setProperty("--mark", `var(--mark${player})`);
   }
@@ -1677,8 +1727,7 @@ class Page {
     const elements = byId("map").querySelectorAll(".living");
     this.living = [...walkers, ...animals].map((one, i) => ({ ...one, element: elements[i] }));
     if (this.moving && newest !== this.celebrated) finished.forEach((landscape) => this.celebrate(landscape));
-    if (this.game.hand) this.hideGain();
-    else if (newest !== this.celebrated && finished.length > 0) this.showGain();
+    this.showPoints(finished, newest !== this.celebrated);
     if (newest.crossing && newest !== this.celebrated && this.moving && !this.lessMotion()) this.tossCoin(newest.crossing);
     this.celebrated = newest;
     this.moveEverybody();
@@ -1694,28 +1743,30 @@ class Page {
   static gainOf(finished, players = 2) {
     return times(players, (player) => finished.reduce((sum, { points }) => sum + points[player], 0));
   }
-  // The points stand big beside the bar of each player who got some, with the colour and the flag of that player.
-  showGain() {
-    const gain = byId("gain");
-    gain.innerHTML = Page.gainOf(this.game.score.lastFinished, this.game.players).map((points, i) => points === 0 ? ""
-      : this.atSeat(i, `<div class="sign of${i + 1}"><span role="img" aria-label="Player ${i + 1}">${Page.flag(i + 1)}</span>+${points}</div>`)).join("");
-    gain.hidden = false;
-    if (this.moving && !this.lessMotion()) for (const sign of gain.querySelectorAll(".sign"))
-      sign.animate([{ scale: 0.5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
-    clearTimeout(this.gainEnds);
-    this.gainEnds = setTimeout(() => this.hideGain(), GAIN_STAYS);
+  // When something is finished, its cards show what they give. A card that is only shown on a square shows the same, paler.
+  showPoints(finished, isNew) {
+    clearTimeout(this.pointsEnd);
+    const { chosen, wouldGive, newest, board, score } = this.game;
+    const left = POINTS_STAY - (performance.now() - this.placedAt);
+    if (!chosen && (finished.length === 0 || left <= 0)) return;
+    const list = chosen ? wouldGive : score.perCard(finished, board.at(newest.row, newest.column));
+    byId("map").insertAdjacentHTML("beforeend", list.map((one) => this.pointsPicture(one, chosen !== null)).join(""));
+    if (chosen) return;
+    const signs = [...byId("map").querySelectorAll(".points")];
+    if (isNew && this.moving && !this.lessMotion()) for (const sign of signs)
+      sign.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: 0.6 }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+    this.pointsEnd = setTimeout(() => signs.forEach((sign) => sign.remove()), left);
   }
-  // Around the table a sign stands above the left end of the bar of its player, turned like the bar, and clear of the bar at the corner.
-  atSeat(i, sign) {
-    if (!this.table) return sign;
-    const { long, x, y, turn } = this.seats[i], { left, top, width, height } = this.freePart();
-    const inside = (value, from, size) => limit(value, from + 8, from + size - 8), sideways = turn % 180 !== 0, back = turn === 180 || turn === -90 ? 1 : -1;
-    const start = back * long / 2, spot = { x: inside(sideways ? x : x + start, left, width), y: inside(sideways ? y + start : y, top, height) };
-    return `<div class="spot" style="transform: translate(${spot.x}px, ${spot.y}px) rotate(${turn}deg)">${sign}</div>`;
+  // Turned to the player who gets them. The extra points have a star and stand below.
+  pointsPicture({ row, column, player, points, extra }, pale) {
+    const both = points > 0 && extra > 0;
+    const signs = [points > 0 ? pointsSign(player, points, both ? -23 : 0) : "", extra > 0 ? pointsSign(player, extra, both ? 23 : 0, true) : ""];
+    return `<g transform="translate(${column * 100 + 50},${row * 100 + 50}) rotate(${this.turnOf(player)})" pointer-events="none"><g class="points"${pale ? ` opacity=".75"` : ""}>${signs.join("")}</g></g>`;
   }
-  hideGain() {
-    clearTimeout(this.gainEnds);
-    byId("gain").hidden = true;
+  // How the bar of a player is turned.
+  turnOf(player) {
+    if (this.table) return this.seats[player - 1].turn;
+    return this.faceToFace && player === 2 ? 180 : 0;
   }
   // The lower end of the rock below a card, on that card. It gets thinner where the earth ends.
   static rockLine(board, { row, column }) {
@@ -2211,7 +2262,7 @@ class Page {
   async crumble() {
     if (!this.moving || this.lessMotion()) return;
     this.crumbling = true;
-    this.hideGain();
+    clearTimeout(this.pointsEnd);
     this.stopGlide();
     this.calmDown();
     this.effects = [];
@@ -2303,6 +2354,7 @@ class Page {
     byId("again").hidden = !over;
     byId("hand").firstElementChild.innerHTML = hand ? this.cardPicture(hand) : EMPTY_PLACE;
     byId("hand").disabled = hand === null;
+    byId("hand").classList.toggle("stuck", hand !== null && this.game.places.length + this.game.coinPlaces.length === 0);
   }
 
   // One clear line that says what to do next, and small below it why.
@@ -2311,7 +2363,7 @@ class Page {
     const name = `Player ${game.player}`;
     const small = Page.smallPrint(game.score.lastFinished, this.table);
     if (game.over && this.table) return { toDo: this.result(), small: `${this.whyOver()} ${Page.standing(game.score.totals, this.side)}` };
-    if (game.over) return { toDo: this.ending(), small };
+    if (game.over) return { toDo: this.ending(), small: "" };
     if (!game.hand) return { toDo: `${name}, reveal a card.`, small };
     const pays = game.chosen && game.crossingAt(game.chosen);
     if (game.chosen) return { toDo: pays ? "Tap the square again to place it. This costs 1 coin." : "Tap the square again to place the card.", small: Page.preview(game.wouldFinish) };
@@ -2393,8 +2445,6 @@ class Controls {
     this.page.setMoving(!lessMotion.matches);
     byId("help").onclick = () => { this.closeMenu(); byId("rulebook").showModal(); };
     byId("close").onclick = () => byId("rulebook").close();
-    byId("bigger").onclick = () => this.page.zoom(ZOOM_STEP);
-    byId("smaller").onclick = () => this.page.zoom(1 / ZOOM_STEP);
     byId("all").onclick = () => this.page.showWholeMap(0);
   }
   closeMenu() {
@@ -2534,6 +2584,8 @@ class Controls {
       const onSquare = (event.key === "Enter" || event.key === " ") && event.target.closest(".square");
       if (move) this.page.move(move[0] * ARROW_KEY_MOVES, move[1] * ARROW_KEY_MOVES);
       else if (event.key.toLowerCase() === "r") this.turn();
+      else if ("+=".includes(event.key)) this.page.zoom(ZOOM_STEP);
+      else if ("-−".includes(event.key)) this.page.zoom(1 / ZOOM_STEP);
       else if (onSquare) this.chooseSquare(event.target);
       else return;
       event.preventDefault();

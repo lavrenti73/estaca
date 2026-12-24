@@ -79,7 +79,7 @@ for (const [name, screen] of Object.entries(SCREENS)) for (const players of [3, 
   test(`D138: ${players} bars with their buttons fit on a ${name}, and none covers another or the map`, () => {
     const seats = Page.seatsFor(screen, players);
     assert.equal(seats.length, players);
-    const boxes = seats.flatMap((seat) => [box(seat, seat.long, 76, seat.turn), box(seat.corner, 92, 76, seat.turn)]);
+    const boxes = seats.flatMap((seat) => [box(seat, seat.long, 76, seat.turn), box(seat.corner, 44, 76, seat.turn)]);
     const { left, top, width, height } = Page.tableMiddle(screen, players);
     boxes.push({ left, top, right: left + width, bottom: top + height });
     boxes.forEach((one, i) => {
@@ -97,13 +97,6 @@ test("D138: the players sit clockwise, each bar turned to its edge", () => {
 
 test("D138: with four players the map is as high as with two face to face", () => {
   assert.equal(Page.tableMiddle({ width: 1180, height: 690 }, 4).height, 690 - 2 * 88);
-});
-
-test("D141: a waiting bar says who plays, and when it is one's own turn", () => {
-  assert.equal(Page.waitingFor(2, { player: 1, players: 4 }), "Player 1 plays. You are next!");
-  assert.equal(Page.waitingFor(4, { player: 1, players: 4 }), "Player 1 plays. You come after Player 3.");
-  assert.equal(Page.waitingFor(1, { player: 3, players: 3 }), "Player 3 plays. You are next!");
-  assert.equal(Page.waitingFor(1, { player: 2, players: 3 }), "Player 2 plays. You come after Player 3.");
 });
 
 test("D142: four flags with four shapes and four colours", () => {
