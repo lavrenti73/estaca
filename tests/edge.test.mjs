@@ -81,9 +81,9 @@ test("D78: every third person who comes to an open end falls", () => {
   const board = boardOf(["PRPR", 0, 0]), page = pageWith(board);
   const [walker] = page.walkersOn(roadOf(board));
   walker.visits = 0;
-  const { stops, falls } = watch(page, walker, 400);
+  const { stops, falls } = watch(page, walker, 400);  // the last one may still be building
   assert.ok(stops >= 12, `only ${stops} stops`);
-  assert.ok(Math.abs(falls - stops / 3) < 1, `${falls} falls after ${stops} stops`);
+  assert.ok(Math.abs(falls - stops / 3) <= 1, `${falls} falls after ${stops} stops`);
 });
 
 test("D78: nobody falls on a road without an open end", () => {
@@ -147,4 +147,26 @@ test("D103: who is on a road that is just finished stands still, and walks on af
   page.effects = [];
   page.stepWalker(walker, 0.1);
   assert.notEqual(walker.far, before);
+});
+
+test("D106: work lies at each open side of a road or a city, and is gone when a card closes that side", () => {
+  const board = boardOf(["CRPR", 0, 0]);
+  const open = (land) => plain(Page.openSides(board, land).map(({ row, column, side }) => [row, column, side]));
+  assert.deepEqual(open("R"), [[0, 0, 1], [0, 0, 3]]);
+  assert.deepEqual(open("C"), [[0, 0, 0]]);
+  board.put(new Card("PPPR"), 0, 1, 1);
+  board.put(new Card("PPCP"), -1, 0, 2);
+  assert.deepEqual(open("R"), [[0, 0, 3]]);
+  assert.deepEqual(open("C"), []);
+});
+
+test("D107: who comes to an open end builds there for 10 seconds, and then looks down", () => {
+  const board = boardOf(["PRPR", 0, 0]), page = pageWith(board);
+  const [walker] = page.walkersOn(roadOf(board));
+  assert.equal(Page.builds(walker), false);
+  while (walker.wait === 0) page.stepWalker(walker, 0.1);
+  let seconds = 0;
+  for (; Page.builds(walker); seconds += 0.1) page.stepWalker(walker, 0.1);
+  assert.ok(Math.abs(seconds - 10) < 0.2, `${seconds} seconds`);
+  assert.ok(walker.wait > 1, "still there, to look down");
 });

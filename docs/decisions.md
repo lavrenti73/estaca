@@ -58,6 +58,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 7. Back from Implementation | The yellow frame leaves faster: 1 second, thin and half see-through (D63) | Until the next card | Student. The numbers as Claude proposed | "More discreet ... the rejoice is better" |
 | Requirements and Design, step 7. Back from Implementation | The points beside each bar, the joy, the rules for a child and the soft line are built as in the mock-up | | Student | "Perfect!" |
 | Requirements, step 7. Back from Implementation | The workers come in this step (N9) | In a step of their own | Student | "OK now the workers?" |
+| Requirements and Design, step 7. Back from Implementation | Build the workers as in the mock-up; some still fall (D107, D78) | Workers never fall by themselves | Student, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
