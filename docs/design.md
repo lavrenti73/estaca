@@ -56,7 +56,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D46 | Page | Face to face, the map keeps to the middle, which the panels never cover. It moves only when a card gets too close to the edge, only as far as needed, and slowly. | R25 | Test |
 | D47 | Page | If the device asks for less motion, nothing fades or glides. | R25 | By eye |
 | D48 | Page | The banner is on the side of the player whose turn it is, and on the side of player 1 at the end. | R23 | Test |
-| D49 | Page | Face to face, the message says first what to do and then what happened, because the lower banner on a phone shows fewer lines. | R23 | By eye |
+| D49 | Page | Face to face, and on an upright screen, the message says first what to do and then what happened, because the low panel shows fewer lines. | R23 | By eye |
 | D50 | Pile | Two cards of each of the four lands have only that land on all their edges. | R26 | Test |
 | D51 | Card | An edge can also be meadow, or a road across the meadow. Meadow fits only beside meadow, and a road only beside a road. | R27, R28 | Test |
 | D52 | Landscape | The meadow is never a landscape: it is never finished and never counted. | R27 | Test |

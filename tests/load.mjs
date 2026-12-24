@@ -27,6 +27,8 @@ export function loadRules() {
 export function loadPageClass() {
   const code = scripts.at(-1).code.split(/^const page = new Page/m)[0];
   const context = vm.createContext({});
+  // As in the browser, the page can use what the rules define.
+  vm.runInContext(scripts.find((s) => /\bid=["']rules["']/.test(s.attributes)).code, context, { filename: "rules" });
   vm.runInContext(code, context, { filename: "page" });
   return vm.runInContext("Page", context);
 }
