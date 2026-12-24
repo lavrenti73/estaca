@@ -63,3 +63,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 7 | N8 to N10, and R56 to R59 | Not reported | "Accept" |
 | 8 | N11: the focus is the game, the background is just cozy | Not reported. Accepted about two minutes after the sign-off of the build, so a whole slow day (17 minutes or more) may not have been seen yet | "Accept" |
 | 8 | R60 to R65 | Not reported | "Accept" |
+| 9 | N12: everyone knows whose flag is whose, and R66 to R68 | Not reported | "Accept" |
