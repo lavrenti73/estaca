@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 7, Implementation. Requirements, Architecture and Design are signed off, also for the big points (R50, R51). Steps 1, 4, 5 and 6 are accepted. Steps 2 and 3 are planned and not asked for yet
+**Now:** Step 7, Implementation. Requirements, Architecture and Design are signed off. Back from Implementation: the new place of the big points (R50), the joy (R52) and the rules for a child (R53) wait for sign-off with the mock-up. Steps 1, 4, 5 and 6 are accepted. Steps 2 and 3 are planned and not asked for yet
 
 ## Steps
 

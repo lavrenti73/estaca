@@ -53,6 +53,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, Architecture and Design, step 7 | "Build it: two fingers zoom the map only": R7, R45 to R49 and D87 to D97 as in the mock-up, and no new box | The page can still be enlarged, with a note that shows the way back | Student, as Claude proposed | (none given) |
 | Requirements, step 7. Back from Implementation | "Yes": big points on the map, only the next thing to do in the panel, and small beside it how the points came about (R50, R51) | One sentence with everything | Student, as Claude proposed | "This is Chinese, even more more :)" |
 | Requirements and Design, step 7. Back from Implementation | "Build it, but they go after 3 seconds": R50, R51 and D98 to D102 | The big points stay until the next card (Claude's proposal) | Student | (none given) |
+| Requirements, step 7. Back from Implementation | The big points go "close to each player's bar" (R50) | Four boxes in the middle of the map | Student | "Not sure what it means" |
+| Requirements, step 7. Back from Implementation | "Yes, of course... and people and animals rejoice :)": R52, and the rules for a child (R53) | | Student. The rules as Claude proposed | "Explain for a child :)" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

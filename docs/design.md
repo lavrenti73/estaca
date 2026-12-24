@@ -105,11 +105,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D95 | Page | At such an end the message says "Sorry, the last card fits nowhere." or "Sorry, the last 2 cards fit nowhere.", and then who wins, with both scores. | R48 | By eye |
 | D96 | Page | At a new game every card breaks in two along a jagged line, with some crumbs of rock. The pieces fall, turn and get smaller, first at the edge of the earth and last in the middle. Then the first card of the new game is there. | R49 | By eye |
 | D97 | Controls | While the world falls, no tap and no key does anything in the game. "New game" still asks "Stop this game?" first, so one wrong tap never destroys a running game. | R49 | By eye |
-| D98 | Page | After a card that finishes something, a sign for each player who gained shows "+" and the sum of all points of this card, 40 pixels high, on the colour of the player and with the flag. It has the same size at every zoom, and stands over the middle of the finished cards, inside the part that no panel covers. | R50 | Test |
-| D99 | Page | Face to face the signs are there twice, once for each side of the table. | R50 | By eye |
+| D98 | Page | After a card that finishes something, a sign for each player who gained shows "+" and the sum of all points of this card, 46 pixels high, on the colour of the player and with the flag. | R50 | Test |
+| D99 | Page | Face to face each player sees only their own sign, beside their own bar and turned to them. Otherwise both signs stand side by side beside the panel, or one above the other. | R50 | By eye |
 | D100 | Page | The signs grow in half a second and go after 3 seconds, or just appear and disappear when nothing moves. They take no tap. If the next card is revealed sooner, they go at once, before any square is marked. | R50 | By eye |
-| D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point for each own card, 2 extra for finishing it.", or "Big city (5 cards): 4 points for each own card, 2 extra for finishing it." Before a card is placed, the small line says what it would finish, and the points for each player. | R51 | Test |
+| D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point a card. Last card: 2 extra.", or "Big city: 4 points a card. Last card: 2 extra." Before a card is placed, the small line says what it would finish, and the points for each player. | R51 | Test |
 | D102 | Page | Until the next card is revealed, each score shows the gain beside the total, such as "17 +3". | R51 | By eye |
+| D103 | Page | For 3.6 seconds the people of a finished city, and those who are on a finished road, stand still or go slowly, jump and wave their arms. The boar hops and shakes, the dolphin leaps again and again, and the buzzard climbs and beats its wings. Nobody rejoices when nothing moves. | R52 | By eye |
+| D104 | Page | A finished road throws confetti twice. The two extra people of step 5 are gone. The other lands celebrate on each card as before (D62). | R52 | By eye |
+| D105 | Page | "What scores?" has the title "How to win points" and the words of the mock-up. | R53 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -143,7 +146,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | At the edge | 1.3 s of looking down, 1.7 s of falling, 3 s away | | Time to see it coming |
 | Running after a touch | 62 of 100 a second | | About seven times as fast as walking |
 | Panel | 122 pixels high on an upright screen; 180 by 330 beside the map; 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
-| Big points | 40 pixels high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
+| Big points | 46 pixels high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
 
 ## The 40 cards
