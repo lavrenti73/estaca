@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 4, face to face, is accepted. Steps 2 and 3 are not started
+**Now:** Step 5 is in requirements, before steps 2 and 3, because the student asked for it first. It waits for the sign-off
 
 ## Steps
 
@@ -8,6 +8,7 @@
 |---|---|---|
 | 1 | Two players reveal, turn and place cards on a map without a border, finish cities, lakes, olive groves and mountain ranges for points, and one wins | accepted |
 | 4 | Sit face to face around a phone or tablet: the banner turns towards the player whose turn it is, as an option | accepted |
+| 5 | Play with newly drawn cards: cards with one land, meadows, roads that score, and animals and people that move | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
@@ -15,5 +16,4 @@ State: next, in requirements, in architecture, in design, in implementation, in 
 
 ## Ideas for later
 
-- "Face to face" as a checkbox instead of a button.
 - Play against each other, each on their own device. This needs a server, which this app does not have.
