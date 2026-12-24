@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -31,8 +31,12 @@
   :is(button, input, summary):focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; border-radius: 8px; }
 
   /* The sky and the map fill the screen. The panels lie on top, and Page keeps the map in the part that is left. */
-  main { position: relative; height: 100%; overflow: hidden; background: linear-gradient(#0f2138, #21506a); }
-  #sky, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  main { position: relative; height: 100%; overflow: hidden; background: linear-gradient(var(--sky-top, #0f2138), var(--sky-middle, #183951), var(--sky-bottom, #21506a)); }
+  /* The moon and the shooting stars, behind the map. No finger ever touches them. */
+  #night { overflow: hidden; pointer-events: none; }
+  #night > * { position: absolute; left: 0; top: 0; }
+  .shooting { width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #dcecff); }
+  #sky, #night, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
   html:not(.enlarged) #map { touch-action: none; }
   #map { cursor: grab; }
   .square { cursor: pointer; }
@@ -151,6 +155,7 @@
 <body>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
+  <div id="night" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
   <div id="gain" role="status" hidden></div>
   <div id="zoom">
@@ -494,6 +499,14 @@ const JOBS = ["hammer", "shovel", "carry", "watch", "hammer", "carry", "shovel"]
 const LOOK_DOWN_TIME = 1.3, FALL_TIME = 1.7, AWAY_TIME = 3;
 const POSTS = [9, 32], TWO_WORKERS = 4;   // how far from an open end its workers stand, and from how many cards there are two
 const RUNNING_SPEED = 62;
+// The sky. One game is one whole day.
+const DAY_TIME = 1000;      // seconds: a whole day never takes less, so nobody sees the colours change or the moon move
+const SKY_CALM = 20;        // seconds: the larger, the softer the sky comes to a stop
+const SKY_EVERY = 0.5;      // seconds between two small steps of the sky
+const STAR_EVERY = [60, 120];  // seconds between two shooting stars: by chance, between these two
+const STAR_LIGHT = 0.45, STAR_TIME = 1300;  // 1 is white, and milliseconds
+const NIGHT_FALLS = 1600, MOON_RISES = 1500;  // milliseconds, at a new game
+const CLEAR_STARS = 0.7;    // from this strength on it counts as night
 
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e"];
 const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
@@ -865,11 +878,29 @@ const TOUCHED = {
 
 // ---------- The flat earth: the sky, the rock at the edge, the waterfalls, and somebody who falls
 
-const cloud = (x, y, size) => `<svg x="${x}%" y="${y}%" overflow="visible"><path transform="scale(${size})" fill="#6f9db0" opacity=".2"
+const cloud = (x, y, size) => `<svg x="${x}%" y="${y}%" overflow="visible"><path transform="scale(${size})" fill="var(--cloud, #6f9db0)" opacity=".2"
   d="M-70,8C-60,0 -48,2 -40,-6C-34,-18 -18,-16 -12,-22C0,-32 18,-26 22,-14C34,-18 42,-8 44,-2C56,-4 64,2 74,8z"/></svg>`;
 const star = (i) => `<circle cx="${100 * luck(i)}%" cy="${72 * luck(i + 0.5)}%" r="${0.7 + luck(i + 0.2)}" fill="#fff" opacity="${0.2 + 0.45 * luck(i + 0.7)}"/>`;
-const SKY = times(60, star).join("")
+const SKY = `<g id="stars">${times(60, star).join("")}</g>`
   + [[8, 14, 0.9], [88, 9, 1.1], [94, 62, 0.8], [4, 58, 1.2], [20, 88, 1.7], [58, 95, 2.2], [90, 90, 1.6]].map((one) => cloud(...one)).join("");
+
+// The colours of the sky. "stars" and "moon" say how clear they are, from 0 to 1.
+const NIGHT = { top: "#0f2138", middle: "#183951", bottom: "#21506a", cloud: "#6f9db0", stars: 1, moon: 1 };
+const VIOLET = { top: "#17213f", middle: "#43274f", bottom: "#8d3348", cloud: "#a8688a", stars: 0.75, moon: 1 };
+const CRIMSON = { top: "#33254f", middle: "#7e2c4b", bottom: "#bb4244", cloud: "#e58a78", stars: 0.35, moon: 0.9 };
+const PEACH = { top: "#3b5f86", middle: "#8a6d86", bottom: "#cc8a6e", cloud: "#f3cdb0", stars: 0.05, moon: 0.3 };
+const DAYLIGHT = { top: "#3a6479", middle: "#557f8d", bottom: "#7d9c98", cloud: "#e6ead9", stars: 0, moon: 0 };
+// The hours of a game: 0 is the first card, 1 the last one.
+const HOURS = [[0, NIGHT], [0.16, NIGHT], [0.24, VIOLET], [0.31, CRIMSON], [0.38, PEACH], [0.46, DAYLIGHT],
+  [0.6, DAYLIGHT], [0.68, PEACH], [0.75, CRIMSON], [0.82, VIOLET], [0.9, NIGHT], [1, NIGHT]];
+const blend = (a, b, part) => a + (b - a) * part;
+const lights = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));  // red, green and blue
+const blendColors = (a, b, part) => "#" + lights(a).map((light, i) => Math.round(blend(light, lights(b)[i], part)).toString(16).padStart(2, "0")).join("");
+const blendSkies = (a, b, part) => Object.fromEntries(Object.keys(a).map((name) =>
+  [name, typeof a[name] === "number" ? blend(a[name], b[name], part) : blendColors(a[name], b[name], part)]));
+
+const MOON = `<svg id="moon" viewBox="0 0 100 100">${dot(50, 50, 49, 49, "#f7efcf", 0.05)}${dot(50, 50, 40, 40, "#f7efcf", 0.08)}${dot(50, 50, 32, 32, "#e9dfbd", 1)}
+  ${fill("#d3c69b", "M50,18a32,32 0 0 1 0,64c14,-10 20,-20 20,-32s-6,-22 -20,-32z")}${[[38, 40, 6], [52, 60, 8], [34, 62, 3.5], [55, 34, 3.5]].map(([x, y, size]) => dot(x, y, size, size, "#cfc297", 1)).join("")}</svg>`;
 
 // Three layers of rock, each less deep than the one below it.
 const rockPicture = (line) => line.length === 0 ? "" : [[1, "#5f3d2b"], [0.68, "#8a5a3a"], [0.3, "#c08f55"]].map(([part, color]) =>
@@ -922,6 +953,7 @@ class Page {
     this.touched = null;
     this.fallers = [];   // people who are falling off the edge now
     byId("sky").innerHTML = SKY;
+    byId("night").innerHTML = MOON;
     this.start(game);
   }
   start(game) {
@@ -932,7 +964,11 @@ class Page {
     this.hired = 0;           // how many people have come to the roads
     this.fallers = [];
     this.hideGain();
+    this.hour = 0;            // of the day in the sky: 0 with the first card, 1 with the last one
+    this.sinceSky = 0;
+    this.untilStar = Page.waitForStar();
     this.settle();
+    this.raiseMoon();
   }
   setFaceToFace(on) {
     this.faceToFace = on;
@@ -945,6 +981,7 @@ class Page {
     this.layOut();
     this.draw();
     this.showWholeMap(SMALLEST_CARD);
+    this.showSky();
   }
 
   // Face to face: the player who sees the banner the right way up.
@@ -1086,6 +1123,7 @@ class Page {
     this.layOut();
     if (this.game.board.cards.length === 1) this.showWholeMap(SMALLEST_CARD);
     else this.look();
+    this.showSky();
   }
   look() {
     const { width, height } = byId("map").getBoundingClientRect(), free = this.freePart();
@@ -1484,12 +1522,14 @@ class Page {
   stopEverybody() {
     this.effects = [];
     this.fallers = [];
+    byId("night").querySelectorAll(".shooting").forEach((star) => star.remove());
     for (const one of this.living) if (one.away > 0) this.walkAgain(one);
   }
   tick(now) {
     const seconds = limit((now - this.lastTick) / 1000, 0, 0.1);
     this.lastTick = now;
     this.time += seconds;
+    this.passTime(seconds);
     for (const effect of this.effects) effect.age += seconds;
     this.effects = this.effects.filter(({ age, lasts }) => age < lasts);
     if (this.touched) this.touched.age += seconds;
@@ -1665,6 +1705,79 @@ class Page {
     this.effects = this.effects.filter(({ byTouch }) => !byTouch);
     for (const one of this.living) if (one.flees) this.turnBack(one);
   }
+  // The sky. The cards that are laid say how late it is, and the sky creeps to that hour.
+  hourOfGame() {
+    const { board, pile, hand, over } = this.game, laid = board.cards.length - 1;  // the starting card does not count
+    return over ? 1 : laid / (laid + pile.left + (hand ? 1 : 0));
+  }
+  static skyAt(hour) {
+    const next = Math.max(1, HOURS.findIndex(([at]) => at >= hour)), [from, before] = HOURS[next - 1], [to, after] = HOURS[next];
+    return blendSkies(before, after, (hour - from) / (to - from));
+  }
+  static waitForStar() {
+    return blend(...STAR_EVERY, Math.random());
+  }
+  passTime(seconds) {
+    if (this.crumbling) return;
+    const missing = this.hourOfGame() - this.hour;
+    this.hour += Math.sign(missing) * Math.min(Math.abs(missing) * seconds / SKY_CALM, seconds / DAY_TIME);
+    this.sinceSky += seconds;
+    if (this.sinceSky >= SKY_EVERY) this.showSky();
+    this.untilStar -= seconds;
+    if (this.untilStar > 0) return;
+    this.untilStar = Page.waitForStar();
+    if (Page.skyAt(this.hour).stars >= CLEAR_STARS) this.sendStar();
+  }
+  showSky() {
+    this.sinceSky = 0;
+    this.paintSky(Page.skyAt(this.hour));
+    const room = this.freePart(), size = limit(Math.min(room.width, room.height) * 0.16, 68, 110);
+    const { x, y } = Page.moonPlace(this.hour, room, size), { style } = byId("moon");
+    style.width = style.height = `${size}px`;
+    style.transform = `translate(${x}px, ${y}px)`;
+  }
+  paintSky(sky) {
+    const { style } = document.querySelector("main");
+    for (const part of ["top", "middle", "bottom"]) style.setProperty(`--sky-${part}`, sky[part]);
+    style.setProperty("--cloud", sky.cloud);
+    byId("stars").setAttribute("opacity", sky.stars);
+    byId("moon").style.opacity = sky.moon;
+  }
+  // Low at the left with the first card, highest in the middle, low at the right with the last one.
+  static moonPlace(hour, { left, top, width, height }, size) {
+    const climb = Math.min(height / 2, 200) - 6;
+    return { x: left + hour * (width - size), y: top + 6 + climb * (2 * hour - 1) ** 2 };
+  }
+  // A new game starts at night. While the old world falls, the moon fades out and the sky gets dark; then the moon fades in.
+  async letNightFall() {
+    const from = Page.skyAt(this.hour), steps = 40;
+    for (let i = 1; i <= steps; i++) {
+      this.paintSky({ ...blendSkies(from, NIGHT, i / steps), moon: from.moon * Math.max(0, 1 - 2 * i / steps) });
+      await new Promise((done) => setTimeout(done, NIGHT_FALLS / steps));
+    }
+  }
+  raiseMoon() {
+    if (this.moving) this.animate([byId("moon")], [{ opacity: 0 }, { opacity: 1 }], MOON_RISES);
+  }
+  // One faint shooting star behind the map, at a place where the sky is empty.
+  sendStar() {
+    const { x, y } = this.emptySky(), turn = Math.random() < 0.5 ? 24 : 156, star = document.createElement("div");
+    const flight = (far, long) => `translate(${x - 55}px, ${y}px) rotate(${turn}deg) translate(${far}px) scaleX(${long})`;
+    star.className = "shooting";
+    byId("night").append(star);
+    star.animate([{ transform: flight(-100, 0.2), opacity: 0 }, { transform: flight(-30, 1), opacity: STAR_LIGHT, offset: 0.35 },
+      { transform: flight(110, 0.5), opacity: 0 }], { duration: STAR_TIME, easing: "ease-out" }).finished.then(() => star.remove());
+  }
+  // Of 40 places by chance, the one with the fewest cards in front of it.
+  emptySky() {
+    const { left, top, width, height } = this.freePart(), scale = 100 / this.cardSize;
+    const hasCard = (x, y) => this.game.board.at(Math.floor((this.middle.y + (y - top - height / 2) * scale) / 100),
+      Math.floor((this.middle.x + (x - left - width / 2) * scale) / 100)) ? 1 : 0;
+    const places = times(40, () => ({ x: left + Math.random() * width, y: top + Math.random() * height * 0.8 }));
+    const inFront = ({ x, y }) => [-60, 0, 60].reduce((sum, far) => sum + hasCard(x + far, y + 25), 0);
+    return places.reduce((best, place) => inFront(place) < inFront(best) ? place : best);
+  }
+
   // The old world breaks into pieces that fall, first at its edge and last in the middle. The view stands still.
   async crumble() {
     if (!this.moving || this.lessMotion()) return;
@@ -1680,7 +1793,7 @@ class Page {
     byId("map").innerHTML = `${HALVES.map((path, i) => `<clipPath id="half${i}"><path d="${path}"/></clipPath>`).join("")}<g id="fallers"></g><g id="effects"></g>${
       pieces.map(({ placed, picture }) => this.onSquare(placed, `<g class="piece">${picture}</g>`)).join("")}`;
     const elements = [...byId("map").querySelectorAll(".piece")];
-    await Promise.all(elements.map((element, i) => Page.dropPiece(element, pieces[i])));
+    await Promise.all([this.letNightFall(), ...elements.map((element, i) => Page.dropPiece(element, pieces[i]))]);
     this.crumbling = false;
   }
   // Every card in two halves with its rock, and some crumbs. "side" says where a piece drifts: below 0 is left.

@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1, 4, 5, 6 and 7 are accepted. No step is open. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Steps 1, 4, 5, 6, 7 and 8 are accepted. No step is open. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -11,6 +11,7 @@
 | 5 | Play with newly drawn cards: cards with one land, meadows, roads that score, and animals and people that move | accepted |
 | 6 | Play on a flat earth in the sky, with a small quiet panel, where people can fall off the edge | accepted |
 | 7 | Never get stuck in an enlarged page, always get a card that fits, see the old world crumble at a new game, and sit at the long sides of a sideways tablet with a panel in front of each player | accepted |
+| 8 | See the sky go slowly through one whole day in every game, with a crimson dawn and dusk, a creeping moon, and now and then a faint shooting star | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
@@ -19,4 +20,3 @@ State: next, in requirements, in architecture, in design, in implementation, in 
 ## Ideas for later
 
 - Play against each other, each on their own device. This needs a server, which this app does not have.
-- Lavrenti, 24 December: "We will add some effects in the sky ... later :)" This touches R40, the sky stands still, which is there because of motion sickness (N4).
