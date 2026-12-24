@@ -76,6 +76,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | All gates, step 11, a repair: Requirements, Architecture, Design, Implementation and Validation | "Accept": the temple stands at the far end of the road (R72, D130 to D132). One card asked for all of them, after the repair was built | Keep the temple in the middle, about half its size; change something else | Student, as Claude proposed, by pressing the card | "The temple is in the waterrrrrr" |
 | Requirements, Architecture and Design, step 12 | "Yes to the above": up to 4 players as in the mock-up (R73 to R81, D133 to D147), and no new box | 96 cards for more players; purple, green or pink flags; four bars on a phone | Student, as Claude proposed | "Up to 4 players: one at each edge of the iPad" |
 | Implementation and Validation, step 12 | "Accept": one card asked for both | Change something | Student, as Claude proposed, by pressing the card | None given |
+| Requirements, Architecture and Design, step 13 | "Yes, build it": the ferryman as in the mock-up (R82 to R90, D148 to D167), and no new box | He crosses cards with roads too, which helps more often but costs roads and big landscapes | Student, as Claude proposed, by pressing the card | "And so the joker is a coin ;)" |
+| Implementation and Validation, step 13 | "Accept": one card asked for both. A coin can close a land of one card, told with the delivery | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

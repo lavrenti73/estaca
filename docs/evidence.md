@@ -35,6 +35,8 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 11 | Architecture | Requirements | R72 is covered by Page. No new box and no new arrow | No gap found by the check |
 | 11 | Design | Architecture | Page is worked out in D130 to D132, each with a test | No gap found by the check. Making the temple smaller in the middle was not enough: two lands leave too little room there |
 | 11 | Implementation | Design | Page does D130 to D132. Tests of D130 and D132 failed first, and all 135 pass now. By script in Chromium: the pictures of all cards in four turns with 20 shorelines, 4 random games for the animals and people, and the start of a game seen at 1280x800 and 390x844 | Nobody stands in another land. Some people of a small city still walk a little outside their wall, on the meadow, as before. Not repaired |
+| 13 | Architecture, Design | Requirements, Architecture | `verify.mjs`: no gap for R82 to R90 and D148 to D167. In Chromium the mock-up let a coin be taken on seven screens, and be paid on three of them. In 7 minutes of mock-up time nobody crossed the water without the boat | The components need no new box. A coin also closes the land on the near side (R86), which nobody had asked about |
+| 13 | Implementation | Design | Board, Card, Landscape, Game, Page and Controls do D148 to D167. The tests of the rules ran first and failed; all 189 tests pass now. A program played whole games in Chromium with 2, 3 and 4 players on seven screens, and paid whenever it could: every card could be laid, and no script error appeared | A test found that people waited at the water forever after some minutes. Repaired, and a test now watches it for 15 minutes of game time |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
@@ -49,6 +51,8 @@ In step 7 Claude broke D21 (the pile gave its card without asking whether it fit
 In step 11 the new tests ran first on the old code: D130 (the temple) and D132 (the road above the lands) failed, and pass after the repair. D131 (houses, trees and peaks) already passed: only the temple was wrong. All kinds of cards were checked in four turns with 40 shorelines each.
 
 In step 12 a program played a whole game in Chromium with 2, 3 and 4 players on eight screens: tablet sideways and upright, phone upright and sideways, and computer. Every card could be placed, no message was cut off, and no script error appeared. After 19 cards, a game of two looks the same to the pixel as before the step, on five layouts, also with the open menu. On a phone a panel or button covered a marked square once in each whole game, as before; moving the map frees it. Claude broke D133 (the turn went back to player 1 after player 2): its tests for 3 and 4 players failed, and passed again after the repair. Not checked: Safari, a real iPad, and four real people.
+
+In step 13 Claude broke D149 (the ferryman could land on any land, not only on meadow): its test and two others failed, and passed again after the repair. Not checked: Safari, a real iPad, and how clear the coins are for children. No code review by someone else.
 
 **Code review:** a separate Claude read the code and found five problems: a held Enter key placed the card and could wipe out the result; the map covered the buttons on a phone held sideways; "smaller" could make the map bigger; the keyboard could place a card outside the screen; the tests of D1 and D8 were too weak. All five are repaired and checked again.
 
@@ -77,3 +81,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 10 | N13: holes can be filled, and R69 to R71 | Not reported. Accepted less than a minute after the sign-off of the build, so a long press on a real iPhone and a whole game of 72 cards may not have been seen yet | "Accept" |
 | 11 | R72, for N5 and N3: what stands on the land stays there | Not reported. The student pressed the card about seven minutes after the delivery | "Accept" |
 | 12 | N14: up to 4 players, one at each edge, and R73 to R81 | Not reported. The student pressed the card about 25 minutes after the delivery | "Accept" |
+| 13 | N15: 3 coins each for the ferryman, and R82 to R90 | Not reported. The student pressed the card about 10 minutes after the delivery | "Accept" |
