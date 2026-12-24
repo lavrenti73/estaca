@@ -33,6 +33,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 5 | "Yes": fireworks, leaping dolphins, a dancing boar, climbing buzzards, cheering people | | Student, as Claude proposed | "Maybe a special effect when an element is claimed" |
 | Requirements, step 5 | "No tile can be something in itself" (R35) | A meadow that closes any land, which Claude had proposed | Student | "I don't like the closed lakes" |
 | Requirements, step 5 | Borders are "jagged", and they meet exactly at the side of a card: "yes, like before" (R36) | Straight lines and clean arcs | Student | "I don't like the straight lines / bended lines" |
+| Requirements, step 5 | "Sign off with Jagged". The empty meadow fits only beside a meadow, and one-land cards come beside the mixed ones | Gentle, or Wild (Claude's proposal) | Student | "Let's do this!!!!" |
+| Requirements, step 5 | "Yes... 100%": touching a placed card makes something happen (R37). It never changes the game or moves the map | No reaction | Student | "It would be fun if when you touch a placed tile something happens" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

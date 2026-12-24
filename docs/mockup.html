@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. One button lays the next card on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, with jagged coasts, like an old storybook map. Dolphins leap, buzzards circle, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. A checkbox makes them stand still, and three choices make the borders more or less jagged. Below the map is a gallery of the new cards. The scores are false.">
+<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. Two taps reveal the next card and lay it on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, with jagged coasts, like an old storybook map. Dolphins leap, buzzards circle, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. Touching the land makes something happen, such as a splash. A checkbox makes them stand still. Below the map is a gallery of the new cards. The scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -23,13 +23,25 @@
   #player1 { --own: var(--player1); }
   #player2 { --own: var(--player2); }
   #map { width: 100%; height: 100%; display: block; padding: 4px 10px 10px; }
-  aside { background: var(--tray); color: #fff; padding: 10px 14px 14px; display: grid; gap: 10px; justify-items: center; }
-  #message { margin: 0; height: 2.8em; display: grid; align-content: center; text-align: center; max-width: 52ch; }
-  .row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  aside { background: var(--tray); color: #fff; padding: 10px 12px; display: grid; grid-template-columns: auto auto auto; justify-content: space-between; justify-items: center;
+          align-items: center; gap: 6px 12px; }
+  #message { grid-column: 1 / -1; margin: 0; height: 4.2em; display: grid; align-content: center; text-align: center; max-width: 46ch; line-height: 1.3; }
+  aside svg { display: block; width: 84px; margin: auto; overflow: visible; }
+  #pile, #hand { border: 0; padding: 0; }
+  #pile span, #hand span { display: block; margin-top: 6px; white-space: nowrap; }
+  #more { display: grid; gap: 2px; }
+  #more button { min-height: 40px; font-size: 14px; padding: 4px 10px; }
+  label { min-height: 40px; display: flex; gap: 8px; align-items: center; font: 600 14px Commissioner, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
+  input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+  .square { cursor: pointer; }
+  .square rect { fill: #e6effb; stroke: var(--mark); stroke-width: 2.5; stroke-dasharray: 7 5; }
+  .square:focus { outline: none; }
+  .square:focus-visible rect { stroke-width: 5; }
   button { min-height: 44px; padding: 6px 16px; border: 2px solid #fff; border-radius: 8px; background: none; color: #fff;
            font: 600 16px Commissioner, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
   label { min-height: 44px; display: flex; gap: 8px; align-items: center; padding: 0 6px; font-weight: 600; cursor: pointer; }
-  input { width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
+  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
   input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
   fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
   legend { float: left; padding: 0 6px 0 0; }
@@ -49,9 +61,9 @@
   @media (min-width: 760px) and (min-height: 480px) {
     #game { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px; }
     header { grid-column: 1 / -1; }
-    aside { align-content: center; gap: 18px; }
-    #message { height: 7em; }
-    .row { flex-direction: column; align-items: stretch; }
+    aside { grid-template-columns: 1fr; align-content: center; gap: 14px; }
+    aside svg { width: min(130px, 17vh); }
+    #message { height: 5.2em; }
   }
 </style>
 </head>
@@ -64,28 +76,27 @@
   </header>
   <svg id="map" role="img" aria-label="The map with the new cards"></svg>
   <aside>
-    <fieldset><legend>Borders</legend>
-      <label><input type="radio" name="borders" value="gentle"> Gentle</label>
-      <label><input type="radio" name="borders" value="jagged"> Jagged</label>
-      <label><input type="radio" name="borders" value="wild" checked> Wild</label>
-    </fieldset>
     <p id="message" aria-live="polite"></p>
-    <div class="row">
-      <button id="next">Lay the next card</button>
+    <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
+    <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span></button>
+    <div id="more">
       <label><input type="checkbox" id="face"> Face to face</label>
       <label><input type="checkbox" id="animals"> Animals move</label>
+      <button id="help">What scores?</button>
+      <button id="new">New game</button>
     </div>
   </aside>
 </div>
 <div id="gallery">
-  <h2>The new cards</h2>
+  <h2>The 40 cards</h2>
   <p>A mock-up: the game above is a recording, and nothing is counted.</p>
   <div id="cards"></div>
 </div>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
-const SCENE = [{"e":"PRPL","row":0,"column":-1,"p":1,"f":[]},{"e":"POOP","row":1,"column":0,"p":2,"f":[]},{"e":"MMCO","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PPPM","row":1,"column":-1,"p":2,"f":[]},{"e":"PCPR","row":0,"column":1,"p":1,"f":[{"land":"R","size":3,"x":[4,0],"cells":[[0,1],[0,0],[0,-1]]}]},{"e":"ORPR","row":2,"column":0,"p":2,"f":[]},{"e":"LLPP","row":0,"column":-2,"p":1,"f":[]},{"e":"PRPR","row":2,"column":1,"p":2,"f":[]},{"e":"LLLL","row":-1,"column":-2,"p":1,"f":[]},{"e":"LLMC","row":0,"column":2,"p":2,"f":[{"land":"C","size":2,"x":[2,4],"cells":[[0,2],[0,1]]}]},{"e":"MMOO","row":1,"column":2,"p":1,"f":[]},{"e":"OORR","row":2,"column":2,"p":2,"f":[]},{"e":"OOOO","row":2,"column":3,"p":1,"f":[]},{"e":"PRPP","row":2,"column":-1,"p":2,"f":[]},{"e":"PCPP","row":3,"column":-1,"p":1,"f":[]},{"e":"RPRL","row":3,"column":2,"p":2,"f":[]},{"e":"RPRC","row":3,"column":-2,"p":1,"f":[]},{"e":"RPCP","row":4,"column":2,"p":2,"f":[{"land":"R","size":6,"x":[0,14],"cells":[[4,2],[3,2],[2,2],[2,1],[2,0],[2,-1]]}]},{"e":"PMPP","row":1,"column":-2,"p":1,"f":[{"land":"M","size":2,"x":[3,1],"cells":[[1,-2],[1,-1]]}]},{"e":"RLLR","row":-1,"column":2,"p":2,"f":[]},{"e":"MMLO","row":-2,"column":-2,"p":1,"f":[]},{"e":"CRPR","row":5,"column":2,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[5,2],[4,2]]}]},{"e":"PRPC","row":3,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[3,0],[3,-1]]}]},{"e":"PPPL","row":0,"column":3,"p":2,"f":[]},{"e":"RPPP","row":4,"column":-2,"p":1,"f":[]},{"e":"PPRR","row":5,"column":3,"p":2,"f":[]},{"e":"PPRR","row":2,"column":-2,"p":1,"f":[]},{"e":"PRPR","row":5,"column":1,"p":2,"f":[]},{"e":"POPR","row":-2,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-2,-3],[-2,-2]]}]},{"e":"MCOM","row":3,"column":-3,"p":2,"f":[{"land":"C","size":2,"x":[2,4],"cells":[[3,-3],[3,-2]]}]},{"e":"RRMM","row":2,"column":-3,"p":1,"f":[]},{"e":"PPPL","row":-1,"column":3,"p":2,"f":[{"land":"L","size":4,"x":[0,10],"cells":[[-1,3],[-1,2],[0,2],[0,3]]}]}];
+const SCENE = [{"e":"PRCR","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"RRCC","row":0,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":1,"p":1,"f":[]},{"e":"RPRL","row":-1,"column":2,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[-1,2],[-1,1]]}]},{"e":"POPR","row":-2,"column":1,"p":1,"f":[]},{"e":"CCCC","row":1,"column":-1,"p":2,"f":[]},{"e":"RPRO","row":-2,"column":2,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-2,2],[-2,1]]}]},{"e":"RPRP","row":-1,"column":3,"p":2,"f":[]},{"e":"MRPR","row":-2,"column":0,"p":1,"f":[]},{"e":"PRLR","row":0,"column":1,"p":2,"f":[]},{"e":"PRPL","row":-2,"column":-1,"p":1,"f":[{"land":"R","size":3,"x":[5,0],"cells":[[-2,-1],[-2,0],[-2,1]]}]},{"e":"RPRO","row":0,"column":3,"p":2,"f":[]},{"e":"CCRR","row":-3,"column":2,"p":1,"f":[]},{"e":"LOMM","row":1,"column":1,"p":2,"f":[{"land":"L","size":2,"x":[0,6],"cells":[[1,1],[0,1]]}]},{"e":"PRPP","row":-3,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-3,"column":0,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-3,0],[-2,0]]}]},{"e":"PRPP","row":-4,"column":0,"p":1,"f":[]},{"e":"PPPR","row":-4,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,1],[-4,0]]}]},{"e":"RLRP","row":-2,"column":-2,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-2,-2],[-2,-1]]}]},{"e":"MMMM","row":2,"column":1,"p":2,"f":[]},{"e":"RPRC","row":-3,"column":3,"p":1,"f":[]},{"e":"RPRM","row":1,"column":3,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[]},{"e":"RPCP","row":2,"column":3,"p":2,"f":[]},{"e":"RPOP","row":-1,"column":-2,"p":1,"f":[]},{"e":"CRPR","row":3,"column":3,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[3,3],[2,3]]}]},{"e":"LMCL","row":2,"column":0,"p":1,"f":[]},{"e":"OMCO","row":1,"column":2,"p":2,"f":[{"land":"M","size":2,"x":[0,4],"cells":[[1,2],[1,3]]}]},{"e":"RPRP","row":-4,"column":-2,"p":1,"f":[]},{"e":"ROOR","row":0,"column":2,"p":2,"f":[{"land":"O","size":4,"x":[0,14],"cells":[[0,2],[0,3],[1,2],[1,1]]}]}];
+const CARDS = {"CCCC":2,"LLLL":2,"OOOO":2,"MMMM":2,"COMM":1,"CPRP":2,"CRPR":4,"PPRP":4,"OPRP":2,"CLLM":1,"OORR":1,"LRPR":3,"ORPR":3,"CCRR":2,"MRPR":2,"PRPR":2,"COOM":1,"LPRP":2,"LOMM":1,"MPPP":1};   // the pile: edges clockwise from the top, and how many
 const START_WITH = 14;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
@@ -95,8 +106,7 @@ const turnPoint = ([x, y], quarter) => { for (let i = 0; i < quarter; i++) [x, y
 const turnAll = (points, quarter) => points.map((point) => turnPoint(point, quarter));
 
 // How jagged the borders are. Every card gets its own line from its number, the "seed".
-const BORDERS = { gentle: 0, jagged: 5.5, wild: 8.5 };
-let wildness = BORDERS.wild;
+const wildness = 5.5;   // how far a cape or an inlet can reach, about: 0 is smooth
 // Water is the most jagged, walls the least. So the kind of border also tells the lands apart.
 const JAGGED = { L: 1, M: .7, O: .5, C: .28 };
 const chance = (seed) => { const x = Math.sin(seed * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -234,7 +244,7 @@ function landPicture(edges, land, seed, corners) {
   if (more) border.push(...lines.map(more));
   const things = count === 4 ? FULL[land]
     : spots.map(([x, y], i) => [x + 5 * chance(seed + i) - 2.5, y + 4 * chance(seed + i + .5) - 2, i]).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => thing(x, y, i)).join("");
-  return `<path d="${area}" fill="${color}"/>${border.join("")}${things}`;
+  return `<g data-land="${land}"><path d="${area}" fill="${color}"/>${border.join("")}${things}</g>`;
 }
 
 // The cards with one land only. They leave room for their animal.
@@ -276,13 +286,13 @@ function cardPicture(edges, seed = 1, cornersOf = () => undefined) {
   const clip = "card" + clipNumber++;
   const chapelHere = [...edges].filter((e) => e === "R").length === 1 && edges[(edges.indexOf("R") + 2) % 4] === "P";
   return `<clipPath id="${clip}"><rect width="100" height="100" /></clipPath><g clip-path="url(#${clip})">
-    <rect width="100" height="100" fill="${LANDS.P.color}"/>${meadowPicture(edges)}${edges.includes("R") ? roadPicture(edges, seed) : ""}
+    <rect width="100" height="100" fill="${LANDS.P.color}" data-land="P"/>${meadowPicture(edges)}${edges.includes("R") ? `<g data-land="R">${roadPicture(edges, seed)}</g>` : ""}
     ${lands.map((land) => landPicture(edges, land, seed, cornersOf(land))).join("")}${chapelHere ? tower(50, 44, 1.7) : ""}</g>
     <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
 }
 function flagPicture(player) {
   if (!player) return "";
-  return `<g transform="translate(6,5)"><path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/><path d="${player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z"}"
+  return `<g transform="translate(6,5)" pointer-events="none"><path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/><path d="${player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z"}"
     fill="${player === 1 ? "#b8371f" : "#1c4f9e"}" stroke="#fff" stroke-width="1.5"/></g>`;
 }
 
@@ -443,7 +453,37 @@ const PARTY = {
   R: (x, y, age, i) => burst(x, y - 12, age - .3, ["#d8412f", "#1c4f9e", "#ffc93c"], 24, "drop") + [-8, 8].map((dx, n) =>
     `<g opacity="${appear(age)}"><g transform="translate(${x + dx},${y - 4 - 8 * hop(age + n * .3)}) scale(1.35)">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g></g>`).join(""),
 };
+// What happens where somebody touches a card on the map. It changes nothing in the game.
+const TOUCH_TIME = 2.4;
+const run = (x, y, age, count, turn) => Array.from({ length: count }, (_, i) => {
+  const angle = turn + i * 6.28 / count, far = 6 + 34 * smooth(between(age / .9)) - 16 * smooth(between((age - 1.5) / .7)), right = (Math.cos(angle) >= 0) === (age < 1.4) ? 1 : -1;  // away, and carefully back
+  return `<g opacity="${between((TOUCH_TIME - age) * 2)}" transform="translate(${x + far * Math.cos(angle)},${y + far * .7 * Math.sin(angle) - 4 * Math.abs(Math.sin(age * 11 + i))}) scale(${right * 1.35},1.35) rotate(9)">
+    ${PEOPLE[i % PEOPLE.length].replace('class="leg"', `transform="skewX(${28 * Math.sin(age * 16)})"`).replace('class="leg"', `transform="skewX(${-28 * Math.sin(age * 16)})"`)}</g>`;
+}).join("");
+const TOUCH = {
+  C: (x, y, age) => run(x, y, age, 6, .4),                 // the people run away, and peek back
+  R: (x, y, age) => run(x, y, age, 2, 0),
+  // A splash, and rings that grow.
+  L: (x, y, age) => [0, .25, .5].map((wait) => { const a = between((age - wait) / 1.2); return a > 0 && a < 1 ? `<ellipse cx="${x}" cy="${y}" rx="${30 * a}" ry="${13 * a}" fill="none" stroke="#fff" stroke-width="2.4" opacity="${1 - a}"/>` : ""; }).join("")
+    + Array.from({ length: 9 }, (_, i) => { const a = age / .9; return a < 1 ? `<ellipse cx="${x + (i - 4) * 6 * a}" cy="${y - (34 - Math.abs(i - 4) * 4) * 4 * a * (1 - a)}" rx="2.6" ry="3.8" fill="${i % 2 ? "#fff" : "#4ea9ad"}"/>` : ""; }).join(""),
+  // The boar charges at you: it gets bigger, stops, and shakes its head.
+  O: (x, y, age) => { const a = between(age / .8), size = .5 + 2.1 * a * a, shake = age > .8 ? 7 * Math.sin(age * 22) * between((1.6 - age) * 2) : 0;
+    return burst(x, y + 12, age - .75, ["#a5a052", "#8b9450"], 30, "drop") + `<g opacity="${between((TOUCH_TIME - age) * 4)}" transform="translate(${x},${y - 3 * Math.abs(Math.sin(age * 14)) * (1 - a)}) rotate(${shake}) scale(${size})">${BOAR}</g>`; },
+  // Stones roll down.
+  M: (x, y, age) => Array.from({ length: 6 }, (_, i) => { const a = between(age - i * .09, 0, 1.4), far = 34 * a * a;
+    return `<path opacity="${between((TOUCH_TIME - age) * 2)}" transform="translate(${x + (i - 2.5) * (3 + 4 * a)},${y - 12 + far - 7 * Math.abs(Math.sin(a * 8 + i))}) rotate(${a * 400 * (i % 2 ? 1 : -1)})" d="M-3.6,1L-2,-3L2,-3.2L3.8,.6L1,3.4z" fill="${i % 2 ? "#8f4a2f" : "#c8733f"}" stroke="#fff3d6" stroke-width=".7"/>`; }).join(""),
+  // Only the grass moves: this is the land that does nothing.
+  P: (x, y, age) => { const sway = 7 * Math.sin(age * 9) * between(TOUCH_TIME - age - .4);
+    return `<path opacity="${between(age * 6) * between((TOUCH_TIME - age) * 3)}" d="${[-15, -9, -4, 1, 6, 12].map((dx, i) => `M${x + dx},${y + 4 + i % 3 * 3}q0,-5 ${sway * (1 - i % 2 * .3)},-${9 + i % 3 * 2}`).join("")}" fill="none" stroke="#8b9450" stroke-width="1.7" stroke-linecap="round"/>`; },
+};
 let parties = [];
+function touch(land, x, y) {
+  const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  layer.style.pointerEvents = "none";
+  byId("map").append(layer);
+  parties = parties.filter((party) => !(party.show === TOUCH && (party.layer.remove(), true)));  // one at a time
+  parties.push({ layer, land, spots: [[x, y]], age: 0, show: TOUCH, time: TOUCH_TIME });
+}
 function startParty(into, land, cells) {
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
   into.append(layer);
@@ -452,14 +492,15 @@ function startParty(into, land, cells) {
     const [x, y] = count === 4 ? [50, land === "C" ? 62 : 54] : spots[0];
     return [column * 100 + x, row * 100 + y];
   });
-  parties.push({ layer, land, spots, age: 0 });
+  layer.style.pointerEvents = "none";
+  parties.push({ layer, land, spots, age: 0, show: PARTY, time: PARTY_TIME });
 }
 function moveParties(seconds) {
   for (const party of parties) {
     party.age += seconds;
-    party.layer.innerHTML = party.age < PARTY_TIME ? party.spots.map(([x, y], i) => PARTY[party.land](x, y, party.age, i)).join("") : "";
+    party.layer.innerHTML = party.age < party.time ? party.spots.map(([x, y], i) => party.show[party.land](x, y, party.age, i)).join("") : "";
   }
-  parties = parties.filter(({ age, layer }) => age < PARTY_TIME && layer.isConnected);
+  parties = parties.filter(({ age, layer, time }) => age < time && layer.isConnected);
 }
 // A quiet gold line around a finished landscape. It stays until the next card, also when nothing moves.
 const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((side) => {
@@ -469,12 +510,13 @@ const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((s
 }).join("")).join("");
 
 // ---------- The recorded game
-const seedOf = ({ row, column }) => row * 7.3 + column * 13.7 + 5;
-let shown = START_WITH, tours = [], moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const seedOf = (card) => SCENE.indexOf(card) * 7.3 + 5;   // a card keeps its own line, in the hand and on the map
+let shown = START_WITH, inHand = false, tours = [], moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
 
+const FIRST = { e: "CRPR", row: 0, column: 0, p: 0, f: [] };
 function draw() {
-  const cards = [{ e: "CRPR", row: 0, column: 0, p: 0, f: [] }, ...SCENE.slice(0, shown)];
+  const cards = [FIRST, ...SCENE.slice(0, shown)];
   const all = [{ row: 0, column: 0 }, ...SCENE];
   const rows = all.map((card) => card.row), columns = all.map((card) => card.column);
   const top = Math.min(...rows), left = Math.min(...columns);
@@ -491,42 +533,55 @@ function draw() {
   tours = roadTours(cards);
   const walkers = tours.flatMap(({ cards: size, lengths }, i) => {
     const people = Math.min(4, Math.ceil(size / 2));
-    return Array.from({ length: people }, (_, j) => `<g class="walker" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
+    return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
   byId("map").innerHTML = GRAIN + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + animalLayer(card.e, i * 2.3))).join("")
     + walkers.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("")
     + `<rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="3.5"/>`;
   byId("map").insertAdjacentHTML("beforeend", newest.f.map((finished) => goldLine(finished)).join(""));
-  if (moving) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
+  if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
   const totals = [0, 0];
   cards.forEach(({ f }) => f.forEach(({ x }) => { totals[0] += x[0]; totals[1] += x[1]; }));
   const over = shown === SCENE.length, player = 3 - newest.p;
   [1, 2].forEach((n) => { byId("player" + n).lastElementChild.textContent = totals[n - 1]; byId("player" + n).classList.toggle("now", !over && n === player); });
   const finished = newest.f.map(({ land, size, x }) => `${NAMES[land]} with ${size} card${size > 1 ? "s" : ""} finished: Player 1 +${x[0]}, Player 2 +${x[1]}.`).join(" ");
-  byId("message").textContent = `${finished} ${over ? "The recording ends here." : `Player ${player}, lay a card.`}`.trim();
-  byId("next").textContent = over ? "Start again" : "Lay the next card";
+  const next = SCENE[shown];
+  byId("message").textContent = over ? `${finished} The recording ends here.` : inHand ? `Player ${player}, choose the marked square.` : `${finished} Player ${player}, reveal a card.`.trim();
+  const waiting = 40 - shown;
+  byId("pile").disabled = inHand || over;
+  byId("pile").firstElementChild.innerHTML = [6, 3, 0].map((shift) => `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="${INK}"/>`).join("")
+    + `<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>`;
+  byId("pile").lastElementChild.textContent = inHand || over ? `${waiting} left` : `Reveal, ${waiting} left`;
+  byId("hand").firstElementChild.innerHTML = inHand ? cardPicture(next.e, seedOf(next)) : `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>`;
+  byId("map").style.setProperty("--mark", `var(--player${player})`);
+  if (inHand) byId("map").insertAdjacentHTML("beforeend", place(next, `<g class="square" role="button" tabindex="0" aria-label="Place the card here"><rect x="4" y="4" width="92" height="92" rx="6"/></g>`));
   frame();
 }
 
 // ---------- The gallery
-const GALLERY = [
-  ["One land only", "These have room for an animal.", [["LLLL", "Lake with dolphin"], ["MMMM", "Mountains with buzzard"], ["OOOO", "Olive grove with wild boar"], ["CCCC", "City with people"]]],
-  ["Meadow and roads", "The meadow does nothing. It gives the roads a place to run.", [["PRPR", "Road"], ["PPRR", "Bend"], ["CPRP", "Road to the city gate"], ["CRPR", "Road past a city"], ["PPRP", "Road to a chapel"], ["LPRP", "Road to the beach"]]],
-  ["Land beside meadow", "", [["LPPL", "Lake"], ["PMMP", "Mountains"], ["OPPO", "Olive grove"], ["CCPP", "City"]]],
-  ["Today's mixed cards, drawn again", "The same edges as now.", [["COMM", "City, grove, mountains"], ["LLMM", "Lake, mountains"], ["CLLM", "City, lake, mountains"], ["MMOO", "Mountains, grove"], ["CCCM", "City, mountains"], ["LOOM", "Lake, grove, mountains"]]],
+const PARTS = [
+  ["One land only", "These have room for an animal.", (e) => new Set(e).size === 1],
+  ["Roads", "They cross the meadow, the land that does nothing.", (e) => e.includes("R")],
+  ["Other cards", "", () => true],
 ];
+function pileCards() {
+  const done = new Set();
+  return PARTS.map(([title, text, belongs], part) => {
+    const mine = Object.keys(CARDS).filter((edges) => !done.has(edges) && belongs(edges));
+    mine.forEach((edges) => done.add(edges));
+    return `<section><h3>${title}: ${mine.reduce((sum, edges) => sum + CARDS[edges], 0)} cards</h3>${text ? `<p>${text}</p>` : ""}<div class="cards">${mine.map((edges, i) =>
+      `<figure><svg viewBox="-1 -1 102 102" aria-hidden="true">${cardPicture(edges, part * 31 + i + 1)}${animalLayer(edges, part + i * 1.7)}</svg><figcaption>${CARDS[edges]} of these</figcaption></figure>`).join("")}</div></section>`;
+  }).join("");
+}
 const PARTY_CARDS = [["C", "CCRR", "City: fireworks"], ["L", "LLPP", "Lake: the dolphins leap"], ["O", "OOPP", "Olive grove: the boar dances"], ["M", "MMPP", "Mountains: the buzzards climb"], ["R", "PRPR", "Road: hats in the air"]];
 function drawGallery() {
-byId("cards").innerHTML = GALLERY.map(([title, text, cards], g) => `<section><h3>${title}</h3>${text ? `<p>${text}</p>` : ""}<div class="cards">${cards.map(([edges, name], i) =>
-  `<figure><svg viewBox="-1 -1 102 102" role="img" aria-label="${name}">${cardPicture(edges, g * 5 + i + 1)}${animalLayer(edges, g + i * 1.7)}</svg><figcaption>${name}</figcaption></figure>`).join("")}</div></section>`).join("");
-
+byId("cards").innerHTML = pileCards();
 byId("cards").insertAdjacentHTML("afterbegin", `<section><h3>When a landscape is finished</h3><p>Every card of it joins in for three seconds. Tap a card to see it again.</p>
   <div class="cards">${PARTY_CARDS.map(([land, edges, name]) => `<figure><button class="party" data-land="${land}" data-edges="${edges}"><svg viewBox="-1 -1 102 102" aria-hidden="true">${cardPicture(edges)}</svg>${name}</button></figure>`).join("")}</div></section>`);
 document.querySelectorAll(".party").forEach((button) => button.onclick = () => {
   if (moving) startParty(button.firstElementChild, button.dataset.land, [{ e: button.dataset.edges, row: 0, column: 0 }]);
 });
 }
-document.querySelectorAll("[name=borders]").forEach((choice) => choice.onchange = () => { wildness = BORDERS[choice.value]; drawGallery(); draw(); });
 drawGallery();
 
 // ---------- The clock
@@ -557,11 +612,27 @@ function setMoving(on) {
   last = performance.now();
   if (on) requestAnimationFrame(tick); else frame();
 }
-byId("next").onclick = () => { shown = shown === SCENE.length ? 0 : shown + 1; draw(); };
+byId("pile").onclick = () => { inHand = true; draw(); };
+const lay = (event) => {
+  if (!event.target.closest(".square")) {
+    const land = event.target.closest("[data-land]")?.dataset.land;
+    if (!land || !moving || event.type !== "click") return;
+    const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(byId("map").getScreenCTM().inverse());
+    touch(land, x, y);
+    return;
+  }
+  inHand = false; shown++; draw();
+};
+byId("map").onclick = lay;
+byId("map").onkeydown = (event) => { if (event.key === "Enter") lay(event); };
+byId("new").onclick = () => { shown = 0; inHand = false; draw(); };
+const notHere = (text) => () => { byId("message").textContent = text; };
+byId("hand").onclick = notHere("In this mock-up the card is already turned the right way.");
+byId("help").onclick = notHere("New in the list: a road gives 1 point a card. The meadow gives nothing.");
 byId("animals").onchange = () => setMoving(byId("animals").checked);
 byId("face").onchange = () => { byId("message").textContent = "This only shows the checkbox. In the game the banner turns, as it does now."; };
 draw();
-byId("message").textContent = `This recorded game starts after ${START_WITH} cards. Lay the next one.`;
+byId("message").textContent = `This recorded game starts after ${START_WITH} cards. Reveal the next one, or touch the land.`;
 setMoving(moving);
 </script>
 </body>
