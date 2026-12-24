@@ -36,7 +36,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D26 | Page | The name of the player whose turn it is has a filled background, and the message names the player. | R6 | By eye |
 | D27 | Page | At the end it names the winner or a draw, and a button "New game" stands in the place of the empty pile. | R8 | By eye |
 | D28 | Page | On a wide screen the panel is beside the map, and on an upright screen below it. On a phone held sideways it is beside the map too. The page never scrolls sideways. | R9 | By eye |
-| D29 | Page | Both scores are always visible. When something is finished, a message says what, with how many cards, and the points of each player. | R13 | By eye |
+| D29 | Page | Both scores are always visible. When something is finished, the big points (D98), the small print (D101) and the gain beside the scores (D102) tell what each player got and why. | R13 | By eye |
 | D30 | Page | Each card has a small flag in the corner: a red triangle for player 1, a blue square for player 2, none on the starting card. | R18 | By eye |
 | D31 | Page | The chosen square shows the card slightly pale until it is placed. | R19 | By eye |
 | D32 | Controls | A click or tap on the card in the hand turns it. So do the key R, and Enter when the card has the focus. The message tells the players to tap the card. | R2 | By eye |
@@ -52,11 +52,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D42 | Page | When it is on, the panel with the scores, the zoom buttons and "What scores?" turn upside down on the turn of player 2, and the panel is on the side of that player: at the top or bottom of an upright screen, at the left or right of a phone held sideways. For a tablet held sideways see D91. | R23 | By eye |
 | D43 | Page | The panel always has the same height, whatever its message says, so the map never moves because of a text. | R23 | By eye |
 | D44 | Page | The map is never turned. In the banner of player 2 the picture of the card is turned back, so it lies as it will lie on the map. | R24 | By eye |
-| D45 | Page | A second panel waits on the side of the other player. When the turn changes, the texts fade out and fade in on the other side, and nothing travels or spins. The second panel shows the waiting player both scores and what happened, and at the end the result. | R25 | By eye |
+| D45 | Page | A second panel waits on the side of the other player. When the turn changes, the texts fade out and fade in on the other side, and nothing travels or spins. The second panel shows the waiting player both scores with the gain, and at the end the result. | R25 | By eye |
 | D46 | Page | Face to face, the map keeps to the middle, which the panels never cover. It moves only when a card gets too close to the edge, only as far as needed, and slowly. | R25 | Test |
 | D47 | Page | If the device asks for less motion, nothing fades or glides. | R25 | By eye |
 | D48 | Page | The banner is on the side of the player whose turn it is, and on the side of player 1 at the end. | R23 | Test |
-| D49 | Page | Face to face, and on an upright screen, the message says first what to do and then what happened, because the low panel shows fewer lines. | R23 | By eye |
+| D49 | Page | The message always starts with what to do. Everything else stands below it, small. | R23 | By eye |
 | D50 | Pile | Two cards of each of the four lands have only that land on all their edges. | R26 | Test |
 | D51 | Card | An edge can also be meadow, or a road across the meadow. Meadow fits only beside meadow, and a road only beside a road. | R27, R28 | Test |
 | D52 | Landscape | The meadow is never a landscape: it is never finished and never counted. | R27 | Test |
@@ -105,10 +105,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D95 | Page | At such an end the message says "Sorry, the last card fits nowhere." or "Sorry, the last 2 cards fit nowhere.", and then who wins, with both scores. | R48 | By eye |
 | D96 | Page | At a new game every card breaks in two along a jagged line, with some crumbs of rock. The pieces fall, turn and get smaller, first at the edge of the earth and last in the middle. Then the first card of the new game is there. | R49 | By eye |
 | D97 | Controls | While the world falls, no tap and no key does anything in the game. "New game" still asks "Stop this game?" first, so one wrong tap never destroys a running game. | R49 | By eye |
-| D98 | Page | After a card that finishes something, a sign for each player who gained shows "+" and the sum of all points of this card, 40 pixels high, on the colour of the player and with the flag. It has the same size at every zoom, and stands over the middle of the finished cards, inside the part that no panel covers. | R50 | By eye |
+| D98 | Page | After a card that finishes something, a sign for each player who gained shows "+" and the sum of all points of this card, 40 pixels high, on the colour of the player and with the flag. It has the same size at every zoom, and stands over the middle of the finished cards, inside the part that no panel covers. | R50 | Test |
 | D99 | Page | Face to face the signs are there twice, once for each side of the table. | R50 | By eye |
-| D100 | Page | The signs grow in half a second, or just appear when nothing moves. They take no tap, and go away when the next card is revealed, before any square is marked. | R50 | By eye |
-| D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point for each own card, 2 extra for finishing it.", or "Big city (5 cards): 4 points for each own card, 2 extra for finishing it." | R51 | Test |
+| D100 | Page | The signs grow in half a second and go after 3 seconds, or just appear and disappear when nothing moves. They take no tap. If the next card is revealed sooner, they go at once, before any square is marked. | R50 | By eye |
+| D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point for each own card, 2 extra for finishing it.", or "Big city (5 cards): 4 points for each own card, 2 extra for finishing it." Before a card is placed, the small line says what it would finish, and the points for each player. | R51 | Test |
 | D102 | Page | Until the next card is revealed, each score shows the gain beside the total, such as "17 +3". | R51 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
@@ -143,6 +143,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | At the edge | 1.3 s of looking down, 1.7 s of falling, 3 s away | | Time to see it coming |
 | Running after a touch | 62 of 100 a second | | About seven times as fast as walking |
 | Panel | 122 pixels high on an upright screen; 180 by 330 beside the map; 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
+| Big points | 40 pixels high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
 
 ## The 40 cards

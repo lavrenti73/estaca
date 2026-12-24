@@ -71,7 +71,7 @@
   #again { grid-area: pile; min-height: 58px; border-radius: 10px; background: #f6ecca; color: #14233f; font-weight: 700; line-height: 1.1; }
 
   /* What was just won, big and above the map. Face to face it is there twice, once for each side of the table. */
-  #gain { position: absolute; left: 0; top: 0; display: grid; gap: 10px; pointer-events: none; translate: -50% -50%; }
+  #gain { position: absolute; left: 0; top: 0; width: max-content; display: grid; gap: 10px; pointer-events: none; translate: -50% -50%; }
   #gain[hidden] { display: none; }
   .won { display: flex; gap: 8px; justify-content: center; }
   .won.across { display: none; rotate: 180deg; }
@@ -802,6 +802,7 @@ function moveBy(right, down) {
   view.x -= right / scale; view.y -= down / scale; look();
 }
 // ---------- What was won, big over the finished landscape, until the next card is revealed.
+let gainEnds;
 let gainAt = null;   // the middle of the finished cards, on the map
 const FLAGS = ['<path d="M3 1v24M3 2l17 6L3 14z" fill="#fff" stroke="#fff" stroke-width="2"/>', '<path d="M3 1v24M3 2h16v12H3z" fill="#fff" stroke="#fff" stroke-width="2"/>'];
 function showGain({ f }, won) {
@@ -812,6 +813,8 @@ function showGain({ f }, won) {
   const row = won.map((points, n) => points ? `<span style="--own: var(--player${n + 1})"><svg viewBox="0 0 22 26">${FLAGS[n]}</svg>+${points}</span>` : "").join("");
   gain.innerHTML = `<div class="won across">${row}</div><div class="won">${row}</div>`;
   placeGain();
+  clearTimeout(gainEnds);
+  gainEnds = setTimeout(() => { gain.hidden = true; gainAt = null; }, 3000);
   if (moving) gain.animate([{ scale: .5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
 }
 // It follows the map, and stays in the part that no panel covers.

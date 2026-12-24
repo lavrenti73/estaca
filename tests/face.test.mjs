@@ -63,3 +63,20 @@ test("D92: every other screen keeps the layout it had", () => {
     assert.equal(Page.layoutFor({ width: 390, height: 700 }, faceToFace), "below");
   }
 });
+
+test("D98: the big number is the sum of all points that a player gained with one card", () => {
+  same(Page.gainOf([{ land: "R", size: 2, points: [1, 3] }, { land: "C", size: 3, points: [0, 8] }]), [1, 11]);
+  same(Page.gainOf([]), [0, 0]);
+});
+
+test("D101: the small print says the points for each own card, and the 2 extra", () => {
+  assert.equal(Page.smallPrint([{ land: "R", size: 2 }]), "Road: 1 point for each own card, 2 extra for finishing it.");
+  assert.equal(Page.smallPrint([{ land: "O", size: 3 }]), "Olive grove: 3 points for each own card, 2 extra for finishing it.");
+  assert.equal(Page.smallPrint([]), "");
+});
+
+test("D101: the small print says when a landscape is big, with the doubled points", () => {
+  assert.equal(Page.smallPrint([{ land: "C", size: 5 }]), "Big city (5 cards): 4 points for each own card, 2 extra for finishing it.");
+  assert.equal(Page.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
+    "Road: 1 point for each own card, 2 extra for finishing it. Big mountain range (6 cards): 2 points for each own card, 2 extra for finishing it.");
+});

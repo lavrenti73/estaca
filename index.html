@@ -36,6 +36,13 @@
   html:not(.enlarged) #map { touch-action: none; }
   #map { cursor: grab; }
   .square { cursor: pointer; }
+  /* What was just won, big above the map. Face to face it is there twice, once for each side of the table. */
+  #gain { position: absolute; width: max-content; display: grid; gap: 10px; translate: -50% -50%; pointer-events: none; }
+  #gain[hidden], .won.across { display: none; }
+  .won, .face .won.across { display: flex; gap: 8px; justify-content: center; }
+  .won.across { rotate: 180deg; }
+  .won span { display: flex; align-items: center; gap: 8px; padding: 2px 16px 4px 12px; border: 3px solid #fff; border-radius: 16px; color: #fff; font-size: 40px; font-weight: 700; line-height: 1.15; box-shadow: 0 4px 14px #0007; }
+  .won svg { width: 22px; height: 26px; }
   .piece { transform-box: fill-box; transform-origin: center; }
   .square > rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
   .square:hover > rect, .square:focus-visible > rect { fill: color-mix(in srgb, var(--mark) 35%, #1b3b56); }
@@ -48,10 +55,14 @@
   .who { grid-area: who; display: flex; gap: 6px; }
   .player { flex: none; padding: 3px 11px; border: 1px solid var(--line); border-radius: 99px; white-space: nowrap; }
   .player b { margin-left: 4px; font-size: 17px; }
+  .player i { margin-left: 5px; color: #ffd75e; font-style: normal; font-weight: 700; }
+  .player i:empty { display: none; }
   .player.now { border-color: transparent; color: #fff; }
   .player1.now { background: var(--player1); }
   .player2.now { background: var(--player2); }
   #message { grid-area: message; height: 74px; margin: 0; overflow-y: auto; display: grid; align-content: safe center; font-size: 14px; }
+  #message small { margin-top: 3px; font-size: 13px; line-height: 1.2; opacity: .8; }
+  #message small:empty { display: none; }
   #message:focus { outline: none; }
   #hand { grid-area: hand; }
   #pile { grid-area: pile; position: relative; }
@@ -87,6 +98,9 @@
   .beside .who { justify-content: center; gap: 4px; }
   .beside .player { padding: 3px 7px; font-size: 14px; }
   .beside .player b { margin-left: 2px; font-size: 16px; }
+  .beside .player { position: relative; }
+  .beside .player i { position: absolute; left: 0; right: 0; top: 100%; margin: 0; text-align: center; }
+  .beside #other { gap: 22px; }
   .beside details { justify-self: center; }
   .beside #menu { right: -58px; }
   .beside #zoom { inset: auto auto 10px 10px; }
@@ -123,18 +137,19 @@
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
+  <div id="gain" role="status" hidden></div>
   <div id="zoom">
     <button id="bigger" aria-label="Bigger">+</button>
     <button id="smaller" aria-label="Smaller">−</button>
     <button id="all" aria-label="Show the whole map">All</button>
   </div>
   <div id="other" aria-hidden="true">
-    <div class="who"><div class="player player1">Player 1 <b></b></div><div class="player player2">Player 2 <b></b></div></div>
+    <div class="who"><div class="player player1">Player 1 <b></b><i></i></div><div class="player player2">Player 2 <b></b><i></i></div></div>
     <div id="waiting"></div>
   </div>
   <aside id="panel">
-    <div class="who"><div class="player player1">Player 1 <b></b></div><div class="player player2">Player 2 <b></b></div></div>
-    <p id="message" aria-live="polite" tabindex="-1"></p>
+    <div class="who"><div class="player player1">Player 1 <b></b><i></i></div><div class="player player2">Player 2 <b></b><i></i></div></div>
+    <p id="message" aria-live="polite" tabindex="-1"><span></span><small></small></p>
     <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
     <button id="again" hidden>New game</button>
@@ -441,6 +456,7 @@ const TOUCH_TIME = 2.8;
 // The edge of the flat earth, in hundredths of a card.
 const ROCK_THICK = 30, WATERFALL_LONG = 92, WATER_SPEED = 38;
 // People at the edge: seconds, and hundredths of a card a second.
+const GAIN_STAYS = 3000;    // milliseconds: how long the big points stand on the map
 // A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
 const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;
 const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H-1z", "M101,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H101z"];  // of a card and its rock
@@ -841,6 +857,7 @@ class Page {
     this.starts = new Map();  // when each animal starts
     this.living = [];
     this.fallers = [];
+    this.hideGain();
     this.settle();
   }
   setFaceToFace(on) {
@@ -1001,6 +1018,7 @@ class Page {
     const scale = 100 / this.cardSize;
     byId("map").setAttribute("viewBox", [this.middle.x - (free.left + free.width / 2) * scale, this.middle.y - (free.top + free.height / 2) * scale,
       width * scale, height * scale].join(" "));
+    this.placeGain();
     this.writeMessage();
   }
   // Is the middle of this square outside the part of the map that the players see?
@@ -1122,20 +1140,23 @@ class Page {
     this.writeMessage();
     const { game } = this;
     const next = game.over ? this.ending() : `Player ${3 - game.player}, your turn is next.`;
-    byId("waiting").textContent = `${this.whatHappened()} ${next}`.trim();
+    byId("waiting").textContent = next;
   }
   // Screen readers read the text aloud when it changes, so it is written only when it is new.
   writeMessage() {
     if (this.changing) return;
-    const text = this.message();
-    if (byId("message").textContent !== text) byId("message").textContent = text;
+    const [toDo, small] = byId("message").children, now = this.message();
+    if (toDo.textContent !== now.toDo) toDo.textContent = now.toDo;
+    if (small.textContent !== now.small) small.textContent = now.small;
   }
   drawPlayers() {
     for (const player of [1, 2]) {
       for (const chip of document.querySelectorAll(".player" + player)) {
         const waiting = chip.closest("#other") !== null;
         chip.classList.toggle("now", !waiting && !this.game.over && this.game.player === player);
-        chip.lastElementChild.textContent = this.game.score.totals[player - 1];
+        const { totals, lastFinished } = this.game.score, gain = this.game.hand ? 0 : Page.gainOf(lastFinished)[player - 1];
+        chip.querySelector("b").textContent = totals[player - 1];
+        chip.querySelector("i").textContent = gain ? `+${gain}` : "";
       }
     }
     document.body.style.setProperty("--mark", `var(--mark${this.game.player})`);
@@ -1168,8 +1189,44 @@ class Page {
     const elements = byId("map").querySelectorAll(".living");
     this.living = [...walkers, ...animals].map((one, i) => ({ ...one, element: elements[i] }));
     if (this.moving && newest !== this.celebrated) finished.forEach((landscape) => this.celebrate(landscape));
+    if (this.game.hand) this.hideGain();
+    else if (newest !== this.celebrated && finished.length > 0) this.showGain(finished);
     this.celebrated = newest;
     this.moveEverybody();
+  }
+  // The points of one card, for player 1 and player 2.
+  static gainOf(finished) {
+    return [0, 1].map((player) => finished.reduce((sum, { points }) => sum + points[player], 0));
+  }
+  // The points stand big over the middle of the finished cards, with the color and the flag of each player who got some.
+  showGain(landscapes) {
+    const cards = landscapes.flatMap((landscape) => [...landscape.cards]);
+    const middle = (axis) => cards.reduce((sum, card) => sum + card[axis] * 100 + 50, 0) / cards.length;
+    this.gainAt = { x: middle("column"), y: middle("row") };
+    const signs = Page.gainOf(this.game.score.lastFinished).map((points, i) => points === 0 ? ""
+      : `<span style="background: var(--player${i + 1})"><svg viewBox="0 0 22 26" role="img" aria-label="Player ${i + 1}"><path d="${i === 0 ? "M3 1v24M3 2l17 6L3 14z" : "M3 1v24M3 2h16v12H3z"}" fill="#fff" stroke="#fff" stroke-width="2"/></svg>+${points}</span>`).join("");
+    const gain = byId("gain");
+    gain.innerHTML = `<div class="won across" aria-hidden="true">${signs}</div><div class="won">${signs}</div>`;
+    gain.hidden = false;
+    this.placeGain();
+    if (this.moving && !this.lessMotion()) gain.animate([{ scale: 0.5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
+    clearTimeout(this.gainEnds);
+    this.gainEnds = setTimeout(() => this.hideGain(), GAIN_STAYS);
+  }
+  hideGain() {
+    clearTimeout(this.gainEnds);
+    this.gainAt = null;
+    byId("gain").hidden = true;
+  }
+  // It follows the map, and stays in the part that no panel covers.
+  placeGain() {
+    if (!this.gainAt) return;
+    const gain = byId("gain"), { left, top, width, height } = this.freePart();
+    const inside = (pixel, from, size, own) => Math.min(from + size - own / 2, Math.max(from + own / 2, pixel));
+    const x = left + width / 2 + (this.gainAt.x - this.middle.x) * this.cardSize / 100;
+    const y = top + height / 2 + (this.gainAt.y - this.middle.y) * this.cardSize / 100;
+    gain.style.left = inside(x, left, width, gain.offsetWidth) + "px";
+    gain.style.top = inside(y, top, height, gain.offsetHeight) + "px";
   }
   // The lower end of the rock below a card, on that card. It gets thinner where the earth ends.
   static rockLine(board, { row, column }) {
@@ -1474,6 +1531,7 @@ class Page {
   async crumble() {
     if (!this.moving || this.lessMotion()) return;
     this.crumbling = true;
+    this.hideGain();
     this.stopGlide();
     this.calmDown();
     this.effects = [];
@@ -1542,27 +1600,30 @@ class Page {
     byId("hand").disabled = hand === null;
   }
 
-  // One short text that says what happened and what to do next.
+  // One clear line that says what to do next, and small below it why.
   message() {
     const { game } = this;
     const name = `Player ${game.player}`;
-    if (game.over) return this.inOrder(this.whatHappened(), this.ending());
-    if (!game.hand) return this.inOrder(this.whatHappened(), `${name}, reveal a card.`);
-    if (game.chosen) return this.inOrder(this.finishedText(game.wouldFinish), "Choose the square again to place the card.");
-    if (game.places.length === 0) return `${name}, the card fits nowhere this way. Tap your card to turn it.`;
+    if (game.over) return { toDo: this.ending(), small: Page.smallPrint(game.score.lastFinished) };
+    if (!game.hand) return { toDo: `${name}, reveal a card.`, small: Page.smallPrint(game.score.lastFinished) };
+    if (game.chosen) return { toDo: "Tap the square again to place the card.", small: Page.preview(game.wouldFinish) };
+    if (game.places.length === 0) return { toDo: `${name}, the card fits nowhere this way. Tap your card to turn it.`, small: "" };
     const hint = game.places.some((place) => this.isOutside(place)) ? " More squares fit outside the screen: press All." : "";
-    return `${name}, tap a marked square. Tap your card to turn it.${hint}`;
+    return { toDo: `${name}, tap a marked square. Tap your card to turn it.${hint}`, small: "" };
   }
-  // In a low panel the thing to do comes first, so that it is always visible.
-  inOrder(happened, toDo) {
-    return (this.faceToFace || !this.beside ? `${toDo} ${happened}` : `${happened} ${toDo}`).trim();
+  // Why something gave so many points.
+  static smallPrint(finished) {
+    return finished.map(({ land, size }) => {
+      const big = size >= BIG_LANDSCAPE, each = POINTS_PER_CARD[land] * (big ? 2 : 1);
+      const name = big ? `Big ${LAND_NAME[land].toLowerCase()} (${size} cards)` : LAND_NAME[land];
+      return `${name}: ${each} point${each > 1 ? "s" : ""} for each own card, ${LAST_CARD_EXTRA} extra for finishing it.`;
+    }).join(" ");
   }
-  whatHappened() {
-    return this.finishedText(this.game.score.lastFinished);
-  }
-  finishedText(finished) {
-    return finished.map(({ land, size, points }) =>
-      `${LAND_NAME[land]}, ${size} cards: Player 1 +${points[0]}, Player 2 +${points[1]}.`).join(" ");
+  // Before the card is placed: what it would finish.
+  static preview(finished) {
+    if (finished.length === 0) return "";
+    const [one, two] = Page.gainOf(finished);
+    return `This finishes: ${finished.map(({ land }) => LAND_NAME[land].toLowerCase()).join(", ")}. Player 1 +${one}, Player 2 +${two}.`;
   }
   ending() {
     const { left } = this.game.pile;
