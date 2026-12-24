@@ -420,6 +420,7 @@ const LEAP_EVERY = 7, LEAP_TIME = 2.1;
 const CIRCLE_TIME = 13;
 const TROT_TIME = 5, REST_TIME = 2;
 const WALKING_SPEED = 9, WALKERS_AT_MOST = 4;
+const PERSON_SIZE = 1.05;   // the same for everybody: in cities, on roads and in celebrations
 const CELEBRATION_TIME = 3.6;
 const TOUCH_TIME = 2.8;
 
@@ -652,7 +653,9 @@ const ANIMAL = {
   C: { home: [50, 66], stillAt: 3,
     picture: () => PEOPLE.slice(0, 3).map((person) => `<g class="body">${person}</g>`).join(""),
     // Three people walk up and down. After a touch they run away from it, inside their city, and come back.
-    pose(element, time, touch) {
+    // "size" is that of their city: they stay as large as everybody else, also in a small one.
+    pose(element, time, touch, size) {
+      const large = PERSON_SIZE / size;
       const fear = touch ? fearAfter(touch.age) : 0, running = fear > 0 && fear < 1;
       element.querySelectorAll(".body").forEach((body, i) => {
         const { part, there } = wayThere(remainder(time + i * 4.3, 16), { move: 6, rest: 2 });
@@ -660,7 +663,7 @@ const ANIMAL = {
         const away = fear > 0 ? Math.atan2(y - touch.y, x - touch.x) : 0;
         const runX = limit(x + 46 * fear * Math.cos(away), 6, 94), runY = limit(y + 34 * fear * Math.sin(away), 50, 90);
         const toTheRight = fear > 0 ? (Math.cos(away) >= 0) === runsAway(touch.age) : there;
-        setPlace(body, `translate(${runX},${runY - (running ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${toTheRight ? 1.15 : -1.15},1.15)`);
+        setPlace(body, `translate(${runX},${runY - (running ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${toTheRight ? large : -large},${large})`);
         swingLegs(body, x * 0.7 + (running ? time * 18 : 0));
       });
     } },
@@ -702,7 +705,7 @@ const CELEBRATION = {
   M: (x, y, age, i) => times(2, (n) => `<g opacity="${visibleAt(age)}" transform="translate(${x},${y - age * 4})
     rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BUZZARD}</g>`).join(""),
   R: (x, y, age, i) => burst(x, y - 12, age - 0.3, ["#d8412f", "#1c4f9e", GOLD], 24)
-    + [-8, 8].map((dx, n) => `<g opacity="${visibleAt(age)}" transform="translate(${x + dx},${y - 4 - 8 * jump(age + n * 0.3)}) scale(1.35)">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g>`).join(""),
+    + [-8, 8].map((dx, n) => `<g opacity="${visibleAt(age)}" transform="translate(${x + dx},${y - 4 - 8 * jump(age + n * 0.3)}) scale(${PERSON_SIZE})">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g>`).join(""),
 };
 
 // What a touch adds for a moment: water, snow, dust, olives, grass. Never a person or an animal.
@@ -1213,14 +1216,14 @@ class Page {
     const { land, element, cards, left, top, size } = animal, { touched } = this;
     const concerned = touched?.land === land && cards.has(touched.placed);
     const touch = concerned ? { age: touched.age, x: (touched.x - left) / size, y: (touched.y - top) / size } : null;
-    ANIMAL[land].pose(element, this.moving ? this.time + this.startOf(animal) : ANIMAL[land].stillAt, touch);
+    ANIMAL[land].pose(element, this.moving ? this.time + this.startOf(animal) : ANIMAL[land].stillAt, touch, size);
   }
   moveWalker({ element, route, start, flees }) {
     const age = this.touched?.age ?? 0;
     const distance = start + this.time * WALKING_SPEED + 48 * flees * fearAfter(age);
     const { x, y, toTheRight } = Page.placeOn(route, distance);
     const backwards = flees === (runsAway(age) ? -1 : 1);
-    setPlace(element, `translate(${x},${y - 5}) scale(${toTheRight === backwards ? -1.25 : 1.25},1.25)`);
+    setPlace(element, `translate(${x},${y - 6 * PERSON_SIZE}) scale(${toTheRight === backwards ? -PERSON_SIZE : PERSON_SIZE},${PERSON_SIZE})`);
     swingLegs(element, distance * 0.55);
   }
 

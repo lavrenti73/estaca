@@ -38,6 +38,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 5. Back from Design | A touch adds nobody new: those who are there run away and come back. A mountain answers with an avalanche (R37) | New people who appear and run away, and rolling stones | Student | "Can we not add people but just make the existing ones run away?" |
 | Requirements, step 5. Back from Design | Somebody lives in every landscape, and each mountain range has a large buzzard (R30) | Animals only on the 8 cards with one land | Student, as Claude proposed | "Where is my eagle?" The bird stays a "buzzard :)" |
 | Architecture and Design, step 5 | "Sign off with 40 cards": no new box, animals belong to Page, and D50 to D70 as in the mock-up | 55 cards: more finished landscapes, but a game half as long again | Student, as Claude proposed | (none given) |
+| Design, step 5. Back from Implementation | All people have the same size (D61) | Four sizes, smaller in small cities and larger on roads | Student | "Can all the people be the same size?" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

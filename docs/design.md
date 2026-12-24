@@ -68,7 +68,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D58 | Page | The border between is jagged, water the most and city walls the least. Every card has its own line and keeps it when it is turned or placed. | R36 | Test |
 | D59 | Page | A corner where four cards meet is filled only if all cards there have the same land. Otherwise it is meadow. | R36 | By eye |
 | D60 | Page | A card with one land has its own large animal. Every other city, lake and grove has a smaller one, on the card with the most of that land. One buzzard circles over each mountain range, always at full size and with a light outline. | R30 | By eye |
-| D61 | Page | One person walks for every two cards of a road, at most four on a road. They go from card to card to the end and back. | R30 | By eye |
+| D61 | Page | One person walks for every two cards of a road, at most four on a road. They go from card to card to the end and back. All people have the same size: in every city, on every road, and in a celebration. | R30 | By eye |
 | D62 | Page | When a landscape is finished, each of its cards celebrates as in the mock-up. The next player can go on at once, and that ends it. | R34 | By eye |
 | D63 | Page | A gold line goes around the finished landscape until the next card is placed. | R34 | By eye |
 | D64 | Page | Nothing moves if "Animals move" is off or the device asks for less motion: no walk, no celebration, no answer to a touch. The gold line and the message still tell what was finished. | R31 | By eye |
@@ -101,6 +101,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Dolphin | leaps every 7 s | | Calm: most of the time the lake is still |
 | Buzzard | one circle in 13 s | half this size | The first one was too small and too brown to see on the mountains |
 | Wild boar | 5 s of trot, 2 s of rest | | |
+| People | 1.05: about 19 of 100 high | 0.7 in small cities, 1.15 in large ones, 1.25 on roads, 1.35 in celebrations | "Can all the people be the same size?" |
 | Walkers | 9 of 100 a second | | About 11 seconds for one card |
 | Celebration | 3.6 s | | Long enough to see, short enough not to delay the next card |
 | Answer to a touch | 2.8 s | | Half a second to run away, about a second there, and slowly back |
