@@ -29,7 +29,7 @@ One row at the end of each phase. The result is compared with the phase just bef
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
-In step 6 Claude broke D78 (every third person falls): its test failed, and passed again after the repair.
+In step 6 Claude broke D78 (every third person falls): its test failed, and passed again after the repair. In step 8 Claude did the same with D116 (a whole day takes at least 1000 seconds).
 
 In step 7 Claude also broke D110 (the player who finishes is not raised): the tests of D110 and others failed, and passed again after the repair.
 
@@ -56,5 +56,5 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 7 | N7: never stuck in an enlarged page, and R45, R46 | No, played on a real iPad in Safari: "Yes all fine with the zoom" | "Accept" |
 | 7 | The other requirements | "Everything else is great", but the points and the deck were not balanced (N10) | "Change" |
 | 7 | N8 to N10, and R56 to R59 | Not reported | "Accept" |
-
-In step 8 Claude broke D116 (a whole day takes at least 1000 seconds): its test failed, and passed again after the repair.
+| 8 | N11: the focus is the game, the background is just cozy | Not reported. Accepted about two minutes after the sign-off of the build, so a whole slow day (17 minutes or more) may not have been seen yet | "Accept" |
+| 8 | R60 to R65 | Not reported | "Accept" |
