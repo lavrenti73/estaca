@@ -50,5 +50,6 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 5 | R26 to R37 | Not reported | "I accept :)" |
 | 6 | N6: a quiet panel, a map that stands out, a flat earth | Not reported. The student gave no "Not met if" for this need | "Accept" |
 | 6 | R38 to R44 | Not reported | "Accept" |
-| 7 | N7: never stuck in an enlarged page, and R45, R46 | No, played on a real iPad in Safari: "Yes all fine with the zoom" | Not accepted yet |
+| 7 | N7: never stuck in an enlarged page, and R45, R46 | No, played on a real iPad in Safari: "Yes all fine with the zoom" | "Accept" |
 | 7 | The other requirements | "Everything else is great", but the points and the deck were not balanced (N10) | "Change" |
+| 7 | N8 to N10, and R56 to R59 | Not reported | "Accept" |
