@@ -8,7 +8,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 
 | ID | Component | Behaviour | Answers for | Checked by |
 |---|---|---|---|---|
-| D1 | Pile | A new game has 72 cards in a random order. | R1, R57, R70 | Test |
+| D1 | Pile | A new game has 84 cards in a random order. | R1, R57, R70 | Test |
 | D2 | Pile | It gives one card at a time and knows how many are left. | R1, R8 | Test |
 | D3 | Card | A quarter turn moves each edge to the next side, clockwise. After four turns the card is as before. | R2 | Test |
 | D4 | Card | Two cards fit side by side only if the edges that touch show the same land. | R3 | Test |
@@ -216,9 +216,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D211 | Board | A coin lets a road cross such a card from one meadow side to the other, if no card lies on the far side yet. | R112 | Test |
 | D212 | Card | A crossing has a balloon if the card has no road and the road starts at a mountain side or has mountains on both sides of its way. Otherwise a card without a road has the boat. | R113 | Test |
 | D213 | Page | The balloon is red, white and gold, with a basket and a shadow on the mountains. It waits 3 s and flies 6.5 s, like the boat, and people ride in the basket. No water is dug, and the peaks stay, except where it lands. | R113 | By eye |
-| D214 | Pile | The pile has 84 cards. See "The 84 cards of step 17". | R114 | Test |
+| D214 | Pile | The pile has 84 cards. See "The 84 cards". | R114 | Test |
 | D215 | Pile | At least 140 of the 216 holes with three sides have a card that fits, also the hole with city at the top, mountains at the left and meadow at the bottom. | R115 | Test |
 | D216 | Page | "What scores?" has one short paragraph with a picture for the balloon and one for the market. | R116 | By eye |
+| D217 | Page | A tapped balloon needs 3.4 s to rise, at most 2.6 cards high, while it shrinks to a tenth. It is a star for 2.6 s, and floats back in 4 s to where it was. A tap in between does nothing, nor does one when nothing moves. | R117 | Test |
+| D218 | Page | While a balloon is in space its time stands still. Who rides stays in it and flies along, and nobody gets on or off. | R117 | Test |
+| D219 | Controls | A tap on a balloon goes to it, but a marked square in front of it gets the tap first. | R117 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -267,27 +270,21 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Last card, 3 and 4 players | at least as many points as the best other player, and 2 extra | 2 extra only | It raises somebody in 11% of the finished landscapes (5% with two in the same simulation), and gives each about 4 to 6 points a game more. The places stay equally good |
 | Flags 3 and 4 | gold #f2b21b, black #231d2b | purple, green, pink, orange, white | Distance to the nearest of the red and blue flags, at worst for normal and three kinds of colour-blind sight: gold 28, black 22, purple 5, green 5, pink 7. Under 10 they look alike. White and orange come too close to sand and gold |
 | Coins | 3 for each player, unused ones worth nothing | crossing cards that have a road too | The student: 3. Simulation of 200 games for each number, players who like to finish things. A coin can be used in about 16 of the 72 turns. Two players use 4.3 of their 6 coins in a game, three 4.6 of 9, four 4.3 of 12, so a player of four uses about one. Landscapes finished with two: 40 instead of 37. Almost every coin these players paid also closed a landscape, often a small one on a single card, worth 3 to 5 points. If such a small one gave nothing, two players would pay only 1 coin of 6 in a game. If he crosses roads too, four players use 11 of 12, but fewer roads (7 instead of 9) and only half as many big landscapes get finished |
-| Cards that the ferryman can cross | 8 of the 72: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP | | They have a meadow side and no road. All are from step 10 |
-| Cards that a bridge can cross | 20 of the 72: CPRP, LPRP, OPRP, MPRP (4 each), PPRP (3) and PRPR | 37 of the 72: also those with a lake, a city, a grove or mountains where the bridge starts | Simulation of 300 games for each rule, players who like to finish things. Two players pay 5.5 of their 6 coins (4.3 without bridges), four pay 7.1 of 12 (5.0). A coin can be used in 38 of 72 turns with two players (15 without), and in 51 with four (15). As many landscapes get finished as before: 41 a game. With the 37 cards, two players run out of coins in every game, and four finish twice as many landscapes of a single card (10.6 instead of 4.8), which is a cheap way to points |
+| Cards that the ferryman can cross | 8 of the 72 (19 of the 84 since step 17, with the balloon): CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP | | They have a meadow side and no road. All are from step 10 |
+| Cards that a bridge can cross | 20 of the 72 (15 of the 84 since step 17): CPRP, LPRP, OPRP, MPRP (4 each), PPRP (3) and PRPR | 37 of the 72: also those with a lake, a city, a grove or mountains where the bridge starts | Simulation of 300 games for each rule, players who like to finish things. Two players pay 5.5 of their 6 coins (4.3 without bridges), four pay 7.1 of 12 (5.0). A coin can be used in 38 of 72 turns with two players (15 without), and in 51 with four (15). As many landscapes get finished as before: 41 a game. With the 37 cards, two players run out of coins in every game, and four finish twice as many landscapes of a single card (10.6 instead of 4.8), which is a cheap way to points |
 | Times of the shell | hit 1.9 s, loose 4.4 s, asleep 7.4 s, over 8.6 s | | Long enough to laugh at the face, and over before the next turn |
 | Start of the shell | the card that is nearest to 2.6 moons away | the last card laid | The last card can be far away or outside the screen |
 | Cards in the pile, step 17 | 84: 18 new, 6 fewer of the old ones | 72, with 19 swapped; 91, all new ones added; 96 | Simulation of about 1000 games of players who like to finish things (400 for those not chosen), without coins. Landscapes finished: 38 now, 45 with 84, 38 with 72 swapped. Of five cards or more: 2.9 now, 3.0 with 84, 2.3 with 72 swapped. Holes with two sides or more that no card fits, at the end: 4.7 now and 4.5 with 84, so new holes keep coming. The map grows from 15 by 12 to 16 by 13 cards. 96 cards were too many for a tablet in step 12 |
 | Which holes get a card | MCPP for the student's picture; LPPO, LPMR and CPLO | 300 other cards | These four of the best fitted the most dead holes in 880 simulated games. LPPO alone fits one in every second game |
 
-## The 72 cards
+## The 84 cards
 
 Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road. The starting card is CRPR.
 
-CCCC 1, LLLL 1, OOOO 1, MMMM 1, CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 4, LPRP 4, OPRP 4, MPRP 4, PPRP 3, CCRR 2, LLRR 2, OORR 2, MMRR 1, CLLM 1, COOM 1, COMM 1, LOMM 1, CRLR 1, ORMR 1, CROR 1, LRMR 1, CCLL 1, OOMM 1, CCOO 1, LLMM 1, PRPR 1, PPRR 1.
+CCCC 1, LLLL 1, OOOO 1, MMMM 1, CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 3, LPRP 3, OPRP 3, MPRP 3, PPRP 2, CCRR 2, LLRR 1, OORR 2, MMRR 1, CLLM 1, COOM 1, COMM 1, LOMM 1, CRLR 1, ORMR 1, CROR 1, LRMR 1, CCLL 1, OOMM 1, CCOO 1, LLMM 1, PRPR 1, PPRR 1.
 
-New in step 10, one of each: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP, LROP, MPPR, CPOR, MPCR. Each of the four lands has the same number of edges in the pile: 32.
+From step 10, one of each: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP, LROP, MPPR, CPOR, MPCR.
 
-A card that fits nowhere goes back unseen (R7). In a simulation of 1500 games fewer than 0.1 cards a game were left over on average.
+From step 17: RRRP 2, and one of each: CRRR, LRRR, ORRR, MRRR (three roads); CCCP, LLLP, OOOP, MMMP (three sides); CPCP, LPLP, OPOP, MPMP (side to side); MCPP, LPPO, LPMR, CPLO (holes). For them CPRP, LPRP, OPRP, MPRP, PPRP and LLRR have one card fewer than before. The four lands have 39, 38, 39 and 39 edges in the pile.
 
-## The 84 cards of step 17
-
-Proposed. It replaces the list above once it is built.
-
-New, one of each, but two of RRRP: RRRP 2, CRRR, LRRR, ORRR, MRRR (three roads); CCCP, LLLP, OOOP, MMMP (three sides); CPCP, LPLP, OPOP, MPMP (side to side); MCPP, LPPO, LPMR, CPLO (holes).
-
-One fewer of each: CPRP, LPRP, OPRP, MPRP, PPRP, LLRR. All other cards stay. The four lands have 39, 38, 39 and 39 edges in the pile.
+A card that fits nowhere goes back unseen (R7).

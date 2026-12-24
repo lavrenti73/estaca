@@ -7,7 +7,7 @@ const Page = loadPageClass();
 const { Card, Pile } = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-const allCards = () => { const pile = new Pile(); return Array.from({ length: 72 }, () => pile.next()); };
+const allCards = () => { const pile = new Pile(); return Array.from({ length: 84 }, () => pile.next()); };
 const landsOf = ({ edges }) => [...new Set(edges)].filter((land) => "CLOM".includes(land));
 const turned = (edges, turns) => { const card = new Card(edges); for (let i = 0; i < turns; i++) card.turn(); return card; };
 const lengthOf = (line) => line.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - line[i][0], y - line[i][1]), 0);
@@ -37,8 +37,7 @@ test("D57: a road crosses the side of a card in the middle, however the card is 
   for (const start of allCards()) for (let turns = 0; turns < 4; turns++) {
     const card = turned(start.edges, turns);
     if (!card.edges.includes("R")) continue;
-    const line = plain(Page.roadLine(card, 7));
-    const found = [crossing(line[0]), crossing(line.at(-1))].filter((place) => place !== null);
+    const found = plain(Page.roadLines(card, 7)).flatMap((line) => [crossing(line[0]), crossing(line.at(-1))]).filter((place) => place !== null);
     assert.deepEqual(found.map(({ side }) => side).sort(), [0, 1, 2, 3].filter((side) => card.edges[side] === "R"), card.edges);
     for (const { at } of found) assert.equal(at, 50);
   }
