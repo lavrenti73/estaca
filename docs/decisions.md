@@ -45,6 +45,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Architecture and Design, step 6 | "Build it, sometimes": no new box, D71 to D86 as in the mock-up, and every third person at an open end falls | Seldom (every sixth) or always | Student, as Claude proposed | (none given) |
 | Implementation, step 6 | "Yes, sign off" | A code review first, or a change | Student, as Claude proposed | (none given) |
 | Validation, step 6 | "Accept" | Change something. One wish for later: effects in the sky | Student | (none given) |
+| Requirements, step 7 | "Only the panels, map stays": the map never turns, as before (R24) | The whole screen turns | Student | "Everything should rotate" |
+| Requirements, step 7 | The panels go to the long sides of a sideways iPad (R47) | The left and right ends, as in step 4 | Student | "We sit so that the map is the long side to both of us" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

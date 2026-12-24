@@ -20,6 +20,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N4 | "An option to swap the blue banner when the player changes. It would be great for phone and iPad. The text needs to be upside down, as an option." | "While we play, someone gets motion sickness." |
 | N5 | "Can we improve the tiles designs? I think we need tiles that are one type only. We also should have landscape, something that does nothing, because I want to add roads. And a crazy thing: some kind of animation. Dolphins in the water, buzzard in the mountains, wild boar in the olive groves, and people in the city and roads :)" | (asked three times, not given) |
 | N6 | "The blue panel, can we make it not the important element in the game :) The map should stand out, and some nice background. Maybe the earth is flat and people fall from the edge." | (asked once, not given) |
+| N7 | "That's a mess: when you accidentally zoom on the browser, there is no way back." | "There is no way back." |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -73,5 +74,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R42 | 6 | Falling changes no points, no turn and no place of the map. Nobody falls when "Animals move" is off or the device asks for less motion. | N6, N4 | A score or the map changes when somebody falls, or somebody falls after it was switched off. |
 | R43 | 6 | Marked squares stay clear and easy to tap over rock, water, clouds and people who fall. | N6, N3 | A marked square is hard to see, or a tap on it does nothing. |
 | R44 | 6 | "Face to face" works with the small panel, on both sides and upside down (R23, R24, R25). | N6, N4 | The panel or the scores are upside down for the player whose turn it is, or the cards jump when it changes sides. |
+| R45 | 7 | Two fingers change the size of the map, wherever they touch the screen: on the map, a panel or a button. Neither two fingers nor a double tap enlarges the page. | N7 | A panel or a button gets larger, or is pushed off the screen, after a pinch or a double tap. |
+| R46 | 7 | If the browser enlarges the page anyway, the screen says so where the player looks, and two fingers anywhere make it small again. The game goes on. | N7 | The page is enlarged and nothing tells how to go back, or only a reload helps. |
+| R47 | 7 | Face to face on a tablet held sideways, the players sit at the long sides. Each has a panel in front, at the bottom edge and at the top edge, and the one at the top is upside down. | N4 | A panel stands at the left or right end, or a player reads their own panel upside down. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

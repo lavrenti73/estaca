@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of a two-player card-laying game set in Greece, on a flat earth. The map floats in a night sky, its edge is rock, and lakes run off it as waterfalls. People walk to the end of an open road and sometimes fall off the edge. The banner is now a small quiet panel. The game is a recording and the scores are false.">
+<meta name="claude:search" content="A clickable mock-up of Estaca, a two-player card-laying game set in Greece on a flat earth. Two fingers anywhere change the size of the map and never the page, and a note shows the way back if the browser enlarged the page anyway. Face to face on a sideways tablet, each player has a low, wide panel in front. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -14,6 +14,13 @@
   body { margin: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; color: var(--ink); font: 15px/1.3 Commissioner, system-ui, sans-serif; background: var(--sky1); }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; }
+  /* Two fingers and a double tap never enlarge the page. In "enlarged" the browser did it anyway: then every touch belongs to the browser. */
+  html { touch-action: pan-x pan-y; }
+  #map, #sky { touch-action: none; }
+  html.page-zoom, .page-zoom :is(#map, #sky), html.enlarged, .enlarged :is(#map, #sky) { touch-action: auto; }
+  #wayback { display: none; position: fixed; z-index: 9; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
+             background: #fff; color: #14233f; font-size: 17px; font-weight: 600; text-align: center; pointer-events: none; transform-origin: 0 0; }
+  .enlarged #wayback { display: block; }
   :is(button, input, summary):focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; border-radius: 6px; }
 
   /* The strip that belongs to the mock-up, not to the game. */
@@ -56,6 +63,7 @@
   main.face { --above: 134px; }
   main.turned #panel { bottom: auto; top: 6px; rotate: 180deg; }
   main.turned #other { top: auto; bottom: 6px; rotate: none; }
+  main.turned #hand svg { rotate: 180deg; }
 
   #zoom { position: absolute; right: 8px; bottom: 134px; display: flex; gap: 4px; }
   #zoom button { min-width: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-weight: 600; }
@@ -86,10 +94,27 @@
     main.turned #panel { right: auto; left: 10px; }
     main.turned #other { left: auto; right: 10px; top: 50%; bottom: auto; }
   }
+
+  /* A sideways tablet, face to face: the players sit at the long sides. So each has a low, wide panel in front, and the map keeps the height. */
+  @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) {
+    main.face { --side: 0px; --left: 0px; --above: 88px; --below: 88px; }
+    main.face #panel, main.face.turned #panel, main.face #other, main.face.turned #other { left: 6px; right: 164px; width: auto; height: 76px; translate: none; padding: 6px 14px; }
+    main.face #panel { top: auto; bottom: 6px; grid-template: "who message hand pile menu" 1fr / max-content 1fr 62px 62px 44px; gap: 14px; }
+    main.face #other { top: 6px; bottom: auto; grid-template-columns: max-content 1fr; align-items: center; gap: 14px; }
+    main.face.turned #panel { left: 164px; right: 6px; top: 6px; bottom: auto; }
+    main.face #other { left: 164px; right: 6px; }
+    main.face.turned #other { left: 6px; right: 164px; top: auto; bottom: 6px; }
+    main.face .player { padding: 3px 11px; font-size: 15px; }
+    main.face #message { height: 62px; font-size: 17px; }
+    main.face #waiting { font-size: 17px; }
+    main.face #menu { right: 0; bottom: 56px; }
+    main.face #zoom { inset: auto 6px 22px auto; }
+    main.face.turned #zoom { inset: 22px auto auto 6px; }
+  }
 </style>
 </head>
 <body>
-<div id="try">Falling: <button id="fall6">seldom</button><button id="fall3">sometimes</button><button id="fall1">always</button><button id="push">Fall now!</button></div>
+<div id="try">Two fingers: <button id="zoommap">zoom the map</button><button id="zoompage">zoom the page</button></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
@@ -109,6 +134,7 @@
     </div></details>
   </aside>
 </main>
+<div id="wayback" role="status">The page is enlarged. Pinch two fingers together, anywhere, to see everything again.</div>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
@@ -706,7 +732,6 @@ function skyPicture() {
 let fallsEvery = 3;   // of the people who come to an open end, one in so many falls
 function setFalls(every) {
   fallsEvery = every;
-  for (const one of [6, 3, 1]) byId("fall" + one).setAttribute("aria-pressed", one === every);
 }
 
 // ---------- The recorded game
@@ -748,13 +773,25 @@ function residents(cards) {
       data-group="${group.map((card) => card.row + "," + card.column).join(" ")}">${ANIMALS[land].markup("water" + clipNumber++)}</g></g>`;
   })).join("");
 }
+// ---------- The view: which part of the map one sees. Two fingers anywhere, one finger on the map, or the buttons.
+let whole = { x: 0, y: 0, width: 100, height: 100 }, view = { size: 1, x: 0, y: 0 };   // x and y: how far the middle was moved
+function look() {
+  const width = whole.width / view.size, height = whole.height / view.size;
+  byId("map").setAttribute("viewBox", [whole.x + (whole.width - width) / 2 + view.x, whole.y + (whole.height - height) / 2 + view.y, width, height].join(" "));
+}
+function zoomBy(factor) { view.size = Math.min(4, Math.max(.6, view.size * factor)); look(); }
+function moveBy(right, down) {
+  const scale = byId("map").getScreenCTM().a;
+  view.x -= right / scale; view.y -= down / scale; look();
+}
 function draw() {
   calmDown();
   const cards = [FIRST, ...SCENE.slice(0, shown)];
   const all = [{ row: 0, column: 0 }, ...SCENE];
   const rows = all.map((card) => card.row), columns = all.map((card) => card.column);
   const top = Math.min(...rows), left = Math.min(...columns);
-  byId("map").setAttribute("viewBox", `${left * 100 - 6} ${top * 100 - 6} ${(Math.max(...columns) - left + 1) * 100 + 12} ${(Math.max(...rows) - top + 1) * 100 + 40}`);
+  whole = { x: left * 100 - 6, y: top * 100 - 6, width: (Math.max(...columns) - left + 1) * 100 + 12, height: (Math.max(...rows) - top + 1) * 100 + 40 };
+  look();
   const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
   const place = ({ row, column }, what) => `<g transform="translate(${column * 100},${row * 100})">${what}</g>`;
   // The four corners of a card for one land, clockwise from the top left. A corner is filled when every card there agrees.
@@ -841,7 +878,70 @@ const lay = (event) => {
 };
 byId("map").onclick = lay;
 byId("map").onkeydown = (event) => { if (event.key === "Enter") lay(event); };
-document.querySelectorAll("#zoom button").forEach((button) => { button.onclick = () => setMessage("In the game these buttons work as before."); });
+const [bigger, smaller, everything] = document.querySelectorAll("#zoom button");
+bigger.onclick = () => zoomBy(1.25);
+smaller.onclick = () => zoomBy(1 / 1.25);
+everything.onclick = () => { view = { size: 1, x: 0, y: 0 }; look(); };
+
+// ---------- Fingers. Two of them always change the map, wherever they are, and never the page.
+const root = document.documentElement, fingers = new Map();
+let dragged = false;
+const browserHasIt = () => root.classList.contains("page-zoom") || root.classList.contains("enlarged");
+addEventListener("pointerdown", ({ pointerId, clientX: x, clientY: y, target }) => {
+  if (fingers.size === 0) dragged = false;
+  fingers.set(pointerId, { x, y, onMap: target.closest("#map, #sky") !== null });
+});
+addEventListener("pointermove", ({ pointerId, clientX: x, clientY: y }) => {
+  const before = fingers.get(pointerId);
+  if (!before || browserHasIt()) return;
+  const other = [...fingers].find(([id]) => id !== pointerId)?.[1];
+  if (!other && (!before.onMap || (!dragged && Math.hypot(x - before.x, y - before.y) < 8))) return;
+  dragged = true;
+  fingers.set(pointerId, { ...before, x, y });
+  if (!other) return moveBy(x - before.x, y - before.y);
+  const apart = (one) => Math.max(1, Math.hypot(one.x - other.x, one.y - other.y));
+  zoomBy(apart({ x, y }) / apart(before));
+  moveBy((x - before.x) / 2, (y - before.y) / 2);
+});
+for (const end of ["pointerup", "pointercancel"]) addEventListener(end, ({ pointerId }) => fingers.delete(pointerId));
+addEventListener("click", (event) => { if (dragged && event.target.closest("#map")) event.stopPropagation(); }, true);
+addEventListener("wheel", (event) => {   // a trackpad sends a pinch as a wheel with the control key
+  if (browserHasIt() || !(event.ctrlKey || event.target.closest("#map, #sky"))) return;
+  event.preventDefault();
+  zoomBy(event.deltaY < 0 ? 1.1 : 1 / 1.1);
+}, { passive: false });
+
+// Safari does not always obey touch-action, so its own signals are stopped too.
+const stop = (event) => { if (!browserHasIt() && event.cancelable) event.preventDefault(); };
+for (const name of ["gesturestart", "gesturechange"]) document.addEventListener(name, stop, { passive: false });
+for (const name of ["touchstart", "touchmove"]) document.addEventListener(name, (event) => { if (event.touches.length > 1) stop(event); }, { passive: false });
+// The second tap of a double tap: Safari would enlarge the page. We stop that and pass the tap on ourselves.
+let lastTap = { time: 0, x: 0, y: 0 };
+document.addEventListener("touchend", (event) => {
+  const { clientX, clientY } = event.changedTouches[0], time = event.timeStamp;
+  const second = time - lastTap.time < 400 && Math.hypot(clientX - lastTap.x, clientY - lastTap.y) < 40;
+  lastTap = { time, x: clientX, y: clientY };
+  if (!second || event.touches.length > 0 || browserHasIt() || event.target.closest("button, label, summary")) return;
+  stop(event);
+  if (!dragged) document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
+}, { passive: false });
+
+// The browser enlarged the page anyway: say so where the player looks, and let two fingers anywhere undo it.
+function watchPage() {
+  const { scale, offsetLeft, offsetTop, width } = visualViewport, note = byId("wayback");
+  root.classList.toggle("enlarged", scale > 1.02);
+  const turn = document.querySelector("main").classList.contains("turned");
+  const left = offsetLeft + (width - note.offsetWidth / scale) / 2, top = offsetTop + 12 / scale;
+  note.style.transform = `translate(${left}px, ${top}px) scale(${1 / scale})` + (turn ? ` rotate(180deg) translate(-100%, -100%)` : "");
+}
+for (const name of ["resize", "scroll"]) visualViewport.addEventListener(name, watchPage);
+function letBrowserZoom(on) {
+  root.classList.toggle("page-zoom", on);
+  byId("zoompage").setAttribute("aria-pressed", on);
+  byId("zoommap").setAttribute("aria-pressed", !on);
+}
+byId("zoommap").onclick = () => letBrowserZoom(false);
+byId("zoompage").onclick = () => letBrowserZoom(true);
 addEventListener("keydown", ({ key }) => { if (key === "Escape") document.querySelector("details").open = false; });
 byId("again").onclick = byId("new").onclick = () => { shown = 0; inHand = false; draw(); };
 const notHere = (text) => () => { byId("message").textContent = text; };
@@ -849,14 +949,14 @@ byId("hand").onclick = notHere("In this mock-up the card is already turned the r
 byId("help").onclick = notHere("New in the list: a road gives 1 point a card. The meadow gives nothing.");
 byId("animals").onchange = () => setMoving(byId("animals").checked);
 byId("face").onchange = () => { document.querySelector("main").classList.toggle("face", byId("face").checked); draw(); };
-for (const every of [6, 3, 1]) byId("fall" + every).onclick = () => setFalls(every);
-byId("push").onclick = pushSomebody;
 addEventListener("pointerdown", ({ target }) => { const menu = document.querySelector("details"); if (!menu.contains(target)) menu.open = false; });
 byId("sky").innerHTML = skyPicture();
 setFalls(3);
 draw();
 setMoving(moving);
-setMessage("Reveal a card, or touch the land. People near the edge can fall.");
+letBrowserZoom(false);
+byId("face").checked = true;
+byId("face").onchange();
 </script>
 </body>
 </html>

@@ -49,7 +49,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D39 | Page | When a marked square is outside the screen, the message says "More squares fit outside the screen: press All." | R4, R5 | By eye |
 | D40 | Controls | The checkbox "Face to face" in the menu switches it on and off at any time, and the game goes on. | R22 | By eye |
 | D41 | Page | Face to face is off when the app opens. The checkbox shows whether it is on. | R22 | By eye |
-| D42 | Page | When it is on, the panel with the scores, the zoom buttons and "What scores?" turn upside down on the turn of player 2, and the panel is on the side of that player: at the top or bottom of an upright screen, at the left or right of a wide one. | R23 | By eye |
+| D42 | Page | When it is on, the panel with the scores, the zoom buttons and "What scores?" turn upside down on the turn of player 2, and the panel is on the side of that player: at the top or bottom of an upright screen, at the left or right of a phone held sideways. For a tablet held sideways see D91. | R23 | By eye |
 | D43 | Page | The panel always has the same height, whatever its message says, so the map never moves because of a text. | R23 | By eye |
 | D44 | Page | The map is never turned. In the banner of player 2 the picture of the card is turned back, so it lies as it will lie on the map. | R24 | By eye |
 | D45 | Page | A second panel waits on the side of the other player. When the turn changes, the texts fade out and fade in on the other side, and nothing travels or spins. The second panel shows the waiting player both scores and what happened, and at the end the result. | R25 | By eye |
@@ -94,6 +94,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D84 | Controls | A tap on a marked square works in the same way when rock, water or a falling person is behind it. | R43 | By eye |
 | D85 | Page | Face to face, both panels have the same distance to the map, so the map stays in its place when they change. | R44 | By eye |
 | D86 | Controls | The menu and its checkboxes also work upside down, on the side of player 2. | R44 | By eye |
+| D87 | Controls | Two fingers that move apart or together change the size of the map, also when they start on a panel or a button. One finger moves the map only when it starts on the map. | R45 | By eye |
+| D88 | Controls | The browser does not enlarge the page after a pinch, a double tap, or a pinch on a trackpad. Two quick taps still count as two taps. | R45 | By eye |
+| D89 | Page | If the page is enlarged anyway, a note stands at the top of the part that one sees: "The page is enlarged. Pinch two fingers together, anywhere, to see everything again." It keeps its size, and it faces the player whose turn it is. | R46 | By eye |
+| D90 | Controls | While the page is enlarged, all touches belong to the browser, also on the map: two fingers make the page small, and one finger moves it. After that they belong to the map again. | R46 | By eye |
+| D91 | Page | Face to face, on a sideways screen at least 760 wide and 500 high, both panels are low and wide, 76 high, at the bottom and top edges. The zoom buttons stand beside the panel of the player whose turn it is, outside the map. | R47 | By eye |
+| D92 | Page | Which layout is used depends only on the size of the screen and on "Face to face". On an upright screen, and on a phone held sideways, the panels stay as they were. | R47 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -126,7 +132,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Falling | every third person at an open end | every sixth, every one | Mock-up, 12 people on 7 open roads: a fall about every 6 seconds with every third, every 13 with every sixth, every 2 with every one |
 | At the edge | 1.3 s of looking down, 1.7 s of falling, 3 s away | | Time to see it coming |
 | Running after a touch | 62 of 100 a second | | About seven times as fast as walking |
-| Panel | 122 pixels high on an upright screen; 180 by 330 beside the map | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
+| Panel | 122 pixels high on an upright screen; 180 by 330 beside the map; 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
 
 ## The 40 cards
 

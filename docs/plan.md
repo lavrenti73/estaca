@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1, 4, 5 and 6 are accepted. No step is open. Steps 2 and 3 are planned and not asked for yet
+**Now:** Step 7, Requirements: a mock-up is waiting for sign-off. Its architecture check and design are proposed together with it. Steps 1, 4, 5 and 6 are accepted. Steps 2 and 3 are planned and not asked for yet
 
 ## Steps
 
@@ -10,6 +10,7 @@
 | 4 | Sit face to face around a phone or tablet: the banner turns towards the player whose turn it is, as an option | accepted |
 | 5 | Play with newly drawn cards: cards with one land, meadows, roads that score, and animals and people that move | accepted |
 | 6 | Play on a flat earth in the sky, with a small quiet panel, where people can fall off the edge | accepted |
+| 7 | Never get stuck in an enlarged page, and sit at the long sides of a sideways tablet with a panel in front of each player | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
