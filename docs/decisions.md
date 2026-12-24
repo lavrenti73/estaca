@@ -72,5 +72,6 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation and Validation, step 9 | "Accept": one card asked for both | Change something | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
+| Requirements, Architecture and Design, step 10 | "Build it: add 12 cards, 72 in all" (R69 to R71, D1, D127 to D129) | Swap 12 cards and stay at 60; 60 cards with one for every three sides | Student, as Claude proposed, by pressing the card | "It is important to have at least one card for each possible sides" |
 
 When you go back to an earlier phase, the first cell says so: "Requirements, step 1. Back from Architecture". The reason says what you discovered.
