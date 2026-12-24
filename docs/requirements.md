@@ -32,6 +32,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N16 | "All the messages are not needed… too noisy." And: "The bar shouldn't change size.. only the points status and who is active.. lighter blue? And for who is active stack and turned tile." | (not asked: the first sentence says it) |
 | N17 | "Maybe we can make the points per card when something is finished, on each card?" | (not asked yet) |
 | N18 | "Do we need the +/-... we can pinch... it is a waste of space." | (not asked: the sentence says it) |
+| N19 | "Probably this one could need placed with a coin… but not a boat but something else… a bridge would work." And: "It would be a king of knight protecting it … none shall pass ;))" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -137,5 +138,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R94 | 14 | When something is finished, each card of it shows the points it gives, in the colour and with the flag of its owner, turned to that player. The extra points for finishing stand apart, with a star, on the last card. | N17, N8 | A card that gave points shows none, a player cannot tell whose points they are, or the numbers of one player on the cards are not together what the score went up by. |
 | R95 | 14 | The points on the cards go away by themselves, take no tap and never hide a marked square. | N17, N16 | They stay in the way of the next card, or a tap on a square does nothing because of them. |
 | R96 | 14 | There are no buttons + and − any more. Two fingers, the mouse wheel, the trackpad or the keys + and − change the size of the map, and "All" shows all of it again. | N18, N2 | A button + or − takes space, or somebody without a touch screen cannot change the size of the map. |
+| R97 | 15 | For one coin, a road can also cross a card that has a road of its own: on a bridge, straight over that road. It works only from meadow to meadow, and only if no card lies on the far side yet. The far side becomes a road side. | N19 | The square of the student's photo is not offered for a coin, a bridge starts or ends in a lake, a city, a grove or mountains, or it ends where a card lies. |
+| R98 | 15 | The bridge follows the rules of the ferryman (R84, R85, R87, R89): both ways round, whoever lays the card pays one of the same 3 coins, a card is crossed only once by either of them, and everybody can build the road on. | N19, N15 | A bridge costs nothing or two coins, or one card has both a boat and a bridge. |
+| R99 | 15 | The road on the bridge and the road below it stay two roads. Each is finished and gives points by itself, and the card counts for both. | N19, N1 | Finishing one road gives points for the other, or a road is not finished because the other one is open. |
+| R100 | 15 | One sees at once that one road goes over the other: people on the bridge walk over it, and people below disappear under it. | N19, N5 | A player takes it for a crossing where one can turn off, or somebody below walks across the bridge. |
+| R101 | 15 | A hoplite guards the bridge. None shall pass: he bars the way with his spear, and steps aside for who waits. A tap on him knocks off his helmet, and he puts it on again. He says nothing, and changes no points and no turn. | N19, N16 | The guard hides a marked square, blocks the people for good, or speaks in a bar. |
+| R102 | 15 | "What scores?" explains the bridge and its guard in words that a child understands. | N19 | A child who read it cannot say when there is a bridge and when a boat. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

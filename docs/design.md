@@ -183,6 +183,18 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D178 | Page | While the card is only shown on a square, the same numbers show, paler, what it would give there. Nothing counts yet. | R94 | By eye |
 | D179 | Controls | The keys + and − change the size of the map one step, like the buttons before. The wheel, two fingers and "All" stay as they were. | R96 | By eye |
 | D180 | Page | Only "All" and "⋯" stand beside a bar around the table, one above the other, in a strip 44 wide instead of 92. Face to face on a sideways tablet both panels are 102 longer. | R96 | By eye |
+| D181 | Board | A bridge can cross a card that has a road, if the side where the paid road comes and the opposite side are both meadow, and no card lies beyond the opposite side. That card is not crossed yet. | R97, R98 | Test |
+| D182 | Board | It offers the squares for a bridge together with those for the ferryman, both ways round, and remembers the crossing in the same way. The far side then counts as a road side. | R97, R98 | Test |
+| D183 | Game | A bridge costs one coin, like the ferryman. A coin can be taken when either of them helps. | R98 | Test |
+| D184 | Landscape | A card with a bridge has two roads: its own, and the one from side to side over it. Each one is followed and finished by itself. A card counts once in a road, also if that road crosses itself there. | R98, R99 | Test |
+| D185 | Score | A card with a bridge gives its owner a point in each of the two roads. If one card finishes both, both count. | R99 | Test |
+| D186 | Page | The bridge is of pale stone, 21 wide on a card of 100, with a wall and two round posts on each side. The road below goes into a dark arch on both sides. | R97, R100 | By eye |
+| D187 | Page | People on the road below are drawn under the bridge, those on the bridge over it. Nobody changes from one road to the other. | R100 | Test |
+| D188 | Page | The guard stands 13 from the side where the paid road comes. He has a round shield, a red plume, a bronze helmet and a spear, which he holds across the road. | R101 | By eye |
+| D189 | Page | Who comes to him waits. He stamps his foot, and after 1.6 seconds he steps aside and lifts the spear. When nobody has been near for a second, he stands in the way again. People who run after a touch do not wait. | R101 | Test |
+| D190 | Controls | A tap on the guard knocks off his helmet: it flies in a curve, lies beside him, and is on again after 4.2 seconds. A marked square always gets the tap first. With "Animals move" off nothing happens. | R101 | By eye |
+| D191 | Page | When a bridge is paid, the coin turns in the air and falls to the guard. | R101 | By eye |
+| D192 | Page | "What scores?" says: "Does that card have a road of its own? Then it needs a bridge, and meadow on both sides. None shall pass the guard, but for 1 coin he lets your road over. The two roads stay two roads." | R102 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -232,6 +244,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Flags 3 and 4 | gold #f2b21b, black #231d2b | purple, green, pink, orange, white | Distance to the nearest of the red and blue flags, at worst for normal and three kinds of colour-blind sight: gold 28, black 22, purple 5, green 5, pink 7. Under 10 they look alike. White and orange come too close to sand and gold |
 | Coins | 3 for each player, unused ones worth nothing | crossing cards that have a road too | The student: 3. Simulation of 200 games for each number, players who like to finish things. A coin can be used in about 16 of the 72 turns. Two players use 4.3 of their 6 coins in a game, three 4.6 of 9, four 4.3 of 12, so a player of four uses about one. Landscapes finished with two: 40 instead of 37. Almost every coin these players paid also closed a landscape, often a small one on a single card, worth 3 to 5 points. If such a small one gave nothing, two players would pay only 1 coin of 6 in a game. If he crosses roads too, four players use 11 of 12, but fewer roads (7 instead of 9) and only half as many big landscapes get finished |
 | Cards that the ferryman can cross | 8 of the 72: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP | | They have a meadow side and no road. All are from step 10 |
+| Cards that a bridge can cross | 20 of the 72: CPRP, LPRP, OPRP, MPRP (4 each), PPRP (3) and PRPR | 37 of the 72: also those with a lake, a city, a grove or mountains where the bridge starts | Simulation of 300 games for each rule, players who like to finish things. Two players pay 5.5 of their 6 coins (4.3 without bridges), four pay 7.1 of 12 (5.0). A coin can be used in 38 of 72 turns with two players (15 without), and in 51 with four (15). As many landscapes get finished as before: 41 a game. With the 37 cards, two players run out of coins in every game, and four finish twice as many landscapes of a single card (10.6 instead of 4.8), which is a cheap way to points |
 
 ## The 72 cards
 
