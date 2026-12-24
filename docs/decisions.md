@@ -73,6 +73,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, Architecture and Design, step 10 | "Build it: add 12 cards, 72 in all" (R69 to R71, D1, D127 to D129) | Swap 12 cards and stay at 60; 60 cards with one for every three sides | Student, as Claude proposed, by pressing the card | "It is important to have at least one card for each possible sides" |
 | Implementation, step 10 | "Sign off, I'll play it" | Review the code first | Student, as Claude proposed, by pressing the card | None given |
 | Validation, step 10 | "Accept" | Change something | Student, by pressing the card | None given |
+| All gates, step 11, a repair: Requirements, Architecture, Design, Implementation and Validation | "Accept": the temple stands at the far end of the road (R72, D130 to D132). One card asked for all of them, after the repair was built | Keep the temple in the middle, about half its size; change something else | Student, as Claude proposed, by pressing the card | "The temple is in the waterrrrrr" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
