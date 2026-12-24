@@ -1,0 +1,139 @@
+// Tests for the flat earth: its edge, the water that runs off it, and the people who fall.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { loadPageClass, loadRules } from "./load.mjs";
+
+const Page = loadPageClass();
+const { Board, Card, Landscape, Game } = loadRules();
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+// A map from rows of [edges, row, column].
+function boardOf(...cards) {
+  const board = new Board(new Card(cards[0][0]));
+  for (const [edges, row, column] of cards.slice(1)) board.put(new Card(edges), row, column, 1);
+  return board;
+}
+// A page without a screen: enough to let people walk.
+function pageWith(board) {
+  const page = Object.create(Page.prototype);
+  return Object.assign(page, { game: { board }, seeds: new Map(), living: [], fallers: [], moving: true, touched: null });
+}
+const roadOf = (board) => new Landscape(board, board.cards[0].row, board.cards[0].column, "R");
+const at = (board, row, column) => board.at(row, column);
+// Lets one person walk for some seconds, and counts how often they stop at an end and how often they fall.
+function watch(page, walker, seconds) {
+  let stops = 0, falls = 0;
+  for (let i = 0; i < seconds * 30; i++) {
+    const { wait, away } = walker;
+    page.stepWalker(walker, 1 / 30);
+    if (walker.wait > wait) stops++;
+    if (walker.away > away) falls++;
+  }
+  return { stops, falls };
+}
+
+test("D74: rock hangs only below a card without a card under it", () => {
+  const board = boardOf(["PPPP", 0, 0], ["PPPP", 1, 0], ["PPPP", 0, 1]);
+  assert.equal(Page.rockLine(board, at(board, 0, 0)).length, 0);
+  assert.ok(Page.rockLine(board, at(board, 1, 0)).length > 2);
+  assert.ok(Page.rockLine(board, at(board, 0, 1)).every(([, y]) => y > 100));
+});
+
+test("D74: the rock goes on from one card to the next without a step", () => {
+  const board = boardOf(["PPPP", 0, 0], ["PPPP", 0, 1]);
+  const left = Page.rockLine(board, at(board, 0, 0)), right = Page.rockLine(board, at(board, 0, 1));
+  assert.ok(Math.abs(left.at(-1)[1] - right[0][1]) < 0.01);
+});
+
+test("D75: water runs off where a lake is open at the bottom, left or right, and not where a card lies", () => {
+  const board = boardOf(["LLLL", 0, 0]);
+  assert.deepEqual(plain(Page.waterfalls(board, at(board, 0, 0))), [1, 2, 3]);
+  board.put(new Card("LPPP"), 1, 0, 1);
+  assert.deepEqual(plain(Page.waterfalls(board, at(board, 0, 0))), [1, 3]);
+  assert.deepEqual(plain(Page.waterfalls(board, at(board, 1, 0))), []);
+});
+
+test("D77: an end of a road is open only where no card lies", () => {
+  const both = boardOf(["PRPR", 0, 0]);
+  assert.deepEqual(plain(pageWith(both).routeOf(roadOf(both)).ends.map(({ side }) => side)).sort(), [1, 3]);
+  const one = boardOf(["PRPR", 0, 0], ["PPPR", 0, 1]);
+  assert.deepEqual(plain(pageWith(one).routeOf(roadOf(one)).ends.map(({ side }) => side)), [3]);
+  const none = boardOf(["PRPP", 0, 0], ["PPPR", 0, 1]);
+  assert.equal(pageWith(none).routeOf(roadOf(none)).ends.length, 0);
+});
+
+test("D77: the open ends lie on the edge of the earth", () => {
+  const board = boardOf(["PRPR", 0, 0], ["PRPR", 0, 1]);
+  const { route, ends } = pageWith(board).routeOf(roadOf(board));
+  const places = ends.map(({ far }) => Math.round(Page.placeOn(route, far).x)).sort((a, b) => a - b);
+  assert.deepEqual(plain(places), [0, 200]);
+});
+
+test("D77: somebody stops at an open end before anything else happens", () => {
+  const board = boardOf(["PRPR", 0, 0]), page = pageWith(board);
+  const [walker] = page.walkersOn(roadOf(board));
+  while (walker.wait === 0) page.stepWalker(walker, 1 / 30);
+  assert.ok(walker.ends.some(({ far }) => far === walker.far));
+  assert.equal(page.fallers.length, 0);
+});
+
+test("D78: every third person who comes to an open end falls", () => {
+  const board = boardOf(["PRPR", 0, 0]), page = pageWith(board);
+  const [walker] = page.walkersOn(roadOf(board));
+  walker.visits = 0;
+  const { stops, falls } = watch(page, walker, 400);
+  assert.ok(stops >= 12, `only ${stops} stops`);
+  assert.ok(Math.abs(falls - stops / 3) < 1, `${falls} falls after ${stops} stops`);
+});
+
+test("D78: nobody falls on a road without an open end", () => {
+  const board = boardOf(["PRPP", 0, 0], ["PPPR", 0, 1]), page = pageWith(board);
+  const [walker] = page.walkersOn(roadOf(board));
+  assert.deepEqual(watch(page, walker, 200), { stops: 0, falls: 0 });
+});
+
+test("D80: who fell walks again some seconds later, far from an open end", () => {
+  const board = boardOf(["PRPR", 0, 0], ["PPPR", 0, 1]), page = pageWith(board);
+  const [walker] = page.walkersOn(roadOf(board));
+  page.fallFrom(walker, walker.ends[0]);
+  assert.equal(page.fallers.length, 1);
+  assert.ok(walker.away > 2);
+  while (walker.away > 0) page.stepWalker(walker, 1 / 30);
+  assert.ok(Page.placeOn(walker.route, walker.far).x > 100, "back on the card that is far from the edge");
+});
+
+test("D82: a fall changes nothing in the game", () => {
+  const game = new Game();
+  const state = () => JSON.stringify([game.board.cards, game.score, game.player, game.pile, game.hand]);
+  const before = state();
+  const page = pageWith(game.board);
+  page.game = game;
+  const [walker] = page.walkersOn(roadOf(game.board));
+  assert.ok(watch(page, walker, 200).falls > 0);
+  assert.equal(state(), before);
+});
+
+test("D82: nobody walks or falls when nothing may move", () => {
+  const board = boardOf(["PRPR", 0, 0]), page = pageWith(board);
+  page.moving = false;
+  const [walker] = page.walkersOn(roadOf(board)), { far } = walker;
+  assert.deepEqual(watch(page, walker, 100), { stops: 0, falls: 0 });
+  assert.equal(walker.far, far);
+});
+
+// Drawing the map again happens at every turn of a card, and makes new walkers from the old ones.
+test("D77: who looks down at the edge still does so after the map is drawn again", () => {
+  const board = boardOf(["RPRP", 0, 0]), page = pageWith(board);
+  page.living = page.walkersOn(roadOf(board));
+  while (page.living[0].wait === 0) page.stepWalker(page.living[0], 1 / 30);
+  const { wait, visits } = page.living[0];
+  const [again] = page.walkersOn(roadOf(board));
+  assert.deepEqual([again.wait, again.visits], [wait, visits]);
+});
+
+test("D80: who has fallen is not on the road as well when the map is drawn again", () => {
+  const board = boardOf(["PPRP", 0, 0]), page = pageWith(board);
+  page.living = page.walkersOn(roadOf(board));
+  while (page.living[0].away === 0) page.stepWalker(page.living[0], 1 / 30);
+  assert.ok(page.walkersOn(roadOf(board))[0].away > 0);
+});

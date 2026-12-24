@@ -31,11 +31,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D21 | Game | A card that fits nowhere is put aside, and the same player reveals another. | R7 | Test |
 | D22 | Game | It ends when the pile is empty and no card is in the hand. Then a new game can start. | R8 | Test |
 | D23 | Game | The first choice of a square shows the card there. Only choosing the same square again places it. Turning the card cancels the choice. | R19 | Test |
-| D24 | Page | It marks every square where the card fits with a dashed line in the player's colour, and changes the marks when the card turns. | R4 | By eye |
+| D24 | Page | It marks every square where the card fits with a dashed line in the player's colour on a dark, nearly solid square, and changes the marks when the card turns. | R4 | By eye |
 | D25 | Page | After each card it shows the whole map, but never draws a card smaller than 56 pixels by itself. When the map is larger than that, it shows the newest card in the middle. The map never moves by itself between revealing and placing. | R5 | By eye |
 | D26 | Page | The name of the player whose turn it is has a filled background, and the message names the player. | R6 | By eye |
-| D27 | Page | At the end it names the winner or a draw, and offers "New game". | R8 | By eye |
-| D28 | Page | From a width of 760 pixels the pile and the card are beside the map, and below it on a narrower screen. On a phone held sideways they are beside the map too. The page never scrolls sideways. | R9 | By eye |
+| D27 | Page | At the end it names the winner or a draw, and a button "New game" stands in the place of the empty pile. | R8 | By eye |
+| D28 | Page | On a wide screen the panel is beside the map, and on an upright screen below it. On a phone held sideways it is beside the map too. The page never scrolls sideways. | R9 | By eye |
 | D29 | Page | Both scores are always visible. When something is finished, a message says what, with how many cards, and the points of each player. | R13 | By eye |
 | D30 | Page | Each card has a small flag in the corner: a red triangle for player 1, a blue square for player 2, none on the starting card. | R18 | By eye |
 | D31 | Page | The chosen square shows the card slightly pale until it is placed. | R19 | By eye |
@@ -47,16 +47,16 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D37 | Game | While the card is only shown on a square, the game tells what it would finish there and for how many points. Nothing counts yet. | R19 | Test |
 | D38 | Controls | During a game, "New game" asks "Stop this game?" and starts only at the second press. | R8 | By eye |
 | D39 | Page | When a marked square is outside the screen, the message says "More squares fit outside the screen: press All." | R4, R5 | By eye |
-| D40 | Controls | The checkbox "Face to face" in the banner switches it on and off at any time, and the game goes on. | R22 | By eye |
+| D40 | Controls | The checkbox "Face to face" in the menu switches it on and off at any time, and the game goes on. | R22 | By eye |
 | D41 | Page | Face to face is off when the app opens. The checkbox shows whether it is on. | R22 | By eye |
-| D42 | Page | When it is on, the banner, the scores, the zoom buttons and "What scores?" turn upside down on the turn of player 2, and the banner is on the side of that player: at the top or bottom of an upright screen, at the left or right of a wide one. | R23 | By eye |
-| D43 | Page | On a narrow or upright screen, face to face, the message is beside the cards and the buttons are in one row, so that the banner is lower and the map gets more room. | R23 | By eye |
+| D42 | Page | When it is on, the panel with the scores, the zoom buttons and "What scores?" turn upside down on the turn of player 2, and the panel is on the side of that player: at the top or bottom of an upright screen, at the left or right of a wide one. | R23 | By eye |
+| D43 | Page | The panel always has the same height, whatever its message says, so the map never moves because of a text. | R23 | By eye |
 | D44 | Page | The map is never turned. In the banner of player 2 the picture of the card is turned back, so it lies as it will lie on the map. | R24 | By eye |
-| D45 | Page | A pale panel waits on the side of the other player. When the turn changes, the two sides change colour slowly and nothing travels or spins. The panel tells the waiting player what happened, and at the end the result. | R25 | By eye |
-| D46 | Page | Face to face, the map keeps to the middle, which the banner never covers. It moves only when a card gets too close to the edge, only as far as needed, and slowly. | R25 | Test |
+| D45 | Page | A second panel waits on the side of the other player. When the turn changes, the texts fade out and fade in on the other side, and nothing travels or spins. The second panel shows the waiting player both scores and what happened, and at the end the result. | R25 | By eye |
+| D46 | Page | Face to face, the map keeps to the middle, which the panels never cover. It moves only when a card gets too close to the edge, only as far as needed, and slowly. | R25 | Test |
 | D47 | Page | If the device asks for less motion, nothing fades or glides. | R25 | By eye |
 | D48 | Page | The banner is on the side of the player whose turn it is, and on the side of player 1 at the end. | R23 | Test |
-| D49 | Page | Face to face, the message says first what to do and then what happened, because the lower banner on a phone shows fewer lines. | R23 | By eye |
+| D49 | Page | Face to face, and on an upright screen, the message says first what to do and then what happened, because the low panel shows fewer lines. | R23 | By eye |
 | D50 | Pile | Two cards of each of the four lands have only that land on all their edges. | R26 | Test |
 | D51 | Card | An edge can also be meadow, or a road across the meadow. Meadow fits only beside meadow, and a road only beside a road. | R27, R28 | Test |
 | D52 | Landscape | The meadow is never a landscape: it is never finished and never counted. | R27 | Test |
@@ -75,9 +75,25 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D65 | Page | Animals and people are drawn below the marked squares and never take a tap from them. They never move the map. | R31 | By eye |
 | D66 | Page | A touch frightens those who live in the landscape under the finger. City people run from the finger and come back. Walkers run along their road. The boar grows as it charges, shakes its head and goes back. The dolphin leaps at once. The buzzard climbs, and snow slides down the mountain and ends in a cloud. Trees shake and olives fall. An empty road gives only dust. A new touch ends the one before. | R37 | By eye |
 | D67 | Page | "What scores?" also explains roads and the meadow. | R27 | By eye |
-| D68 | Controls | The checkbox "Animals move" is in the banner. It is on when the app opens, unless the device asks for less motion. | R31 | By eye |
+| D68 | Controls | The checkbox "Animals move" is in the menu. It is on when the app opens, unless the device asks for less motion. | R31 | By eye |
 | D69 | Controls | "Face to face" is a checkbox. | R33 | By eye |
 | D70 | Controls | A tap on a marked square places or shows the card, as before. A tap on a placed card is a touch, and a drag is never one. This is only for fun, so it has no key. | R37 | By eye |
+| D71 | Page | The panel has the dark colour of the sky and is nearly solid, so that its text stays clear when the map lies below it. Only the name of the player whose turn it is, and the pile when it waits for a tap, have a strong colour. | R38 | By eye |
+| D72 | Page | The panel shows both scores, the message, the card and the pile with the number of cards left. | R38 | By eye |
+| D73 | Controls | The button "⋯" opens a menu with the two checkboxes, "What scores?" and "New game". A tap beside it or the key Escape closes it. | R38 | By eye |
+| D74 | Page | Below every card without a card under it hangs a piece of rock with a jagged end. It is the same earth from card to card. | R39 | Test |
+| D75 | Page | Where a lake is open at the bottom, left or right of the earth, water runs off and becomes mist. At the top it runs off behind the earth, out of sight. | R39 | Test |
+| D76 | Page | The sky is dark blue with a few pale clouds and stars. It belongs to the screen, not to the map: it stands still, also when the map is moved. | R40 | By eye |
+| D77 | Page | A person on a road stops for a moment at an open end, sways and looks down. An end is open only where no card lies. | R41 | Test |
+| D78 | Page | Every third person who comes to an open end falls. The others turn back. | R41 | Test |
+| D79 | Page | Who falls steps out, turns, gets smaller and ends in a small cloud. Rock, water and falling people are drawn below the cards, so nobody falls across a card. | R41 | By eye |
+| D80 | Page | Some seconds later the same person walks again, at the place on the road that is farthest from an open end. So the number of people stays the same. | R41 | Test |
+| D81 | Controls | After a touch, people who run over an open end of a road or an open side of a city fall. | R41 | By eye |
+| D82 | Page | A fall never changes the game. Nobody falls and no water moves when "Animals move" is off or the device asks for less motion. | R42 | Test |
+| D83 | Page | Marked squares are drawn above rock, water and falling people, and only they and the cards take a tap. | R43 | By eye |
+| D84 | Controls | A tap on a marked square works in the same way when rock, water or a falling person is behind it. | R43 | By eye |
+| D85 | Page | Face to face, both panels have the same distance to the map, so the map stays in its place when they change. | R44 | By eye |
+| D86 | Controls | The menu and its checkboxes also work upside down, on the side of player 2. | R44 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -105,6 +121,12 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Walkers | 9 of 100 a second | | About 11 seconds for one card |
 | Celebration | 3.6 s | | Long enough to see, short enough not to delay the next card |
 | Answer to a touch | 2.8 s | | Half a second to run away, about a second there, and slowly back |
+| Thickness of the rock | 30 of 100 | | Clearly thick, but it leaves most of the next square free |
+| Waterfall | 92 of 100 long | | It ends as mist before the next card but one |
+| Falling | every third person at an open end | every sixth, every one | Mock-up, 12 people on 7 open roads: a fall about every 6 seconds with every third, every 13 with every sixth, every 2 with every one |
+| At the edge | 1.3 s of looking down, 1.7 s of falling, 3 s away | | Time to see it coming |
+| Running after a touch | 62 of 100 a second | | About seven times as fast as walking |
+| Panel | 122 pixels high on an upright screen; 180 by 330 beside the map | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
 
 ## The 40 cards
 

@@ -15,8 +15,13 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 5 | Architecture | Requirements | R26 to R37 are covered by Controls, Page, Pile, Card, Landscape and Score. No new box and no new arrow | No gap found by the check. Page grows most, because animals are only pictures |
 | 5 | Design | Architecture | The six components are worked out in D50 to D70: 8 get a test, 13 are checked by eye | No gap found by the check. A closed lake on one card showed that no requirement forbade it, so we added R35 |
 | 5 | Implementation | Design | Pile, Card, Landscape, Score, Page and Controls do D50 to D70. 8 have tests: 11 tests failed first, and all 67 pass now. The other 13 were checked by eye in Chromium: full games of 40 cards at 1280x800, 1180x820, 820x1180, 844x390, 390x844 and 360x640, and face to face at the last four. Also a touch on each land, each celebration, keys, a drag, and less motion | On a phone the map moved a little between two taps, because the text under the pile changed the height of the banner. The width of the pile is now fixed, and the map stayed still in full games. The banner of a phone held sideways was too high face to face, and fits now. The drawings are those of the signed mock-up; the code around them is new |
+| 6 | Architecture | Requirements | R38 to R44 are covered by Page, and R38, R41, R43 and R44 also by Controls. No new box and no new arrow | No gap found by the check |
+| 6 | Design | Architecture | Page and Controls are worked out in D71 to D86: 6 get a test, 10 are checked by eye. D24, D27, D28, D40, D42, D43, D45, D46, D49 and D68 changed for the small panel | No gap found by the check. The mock-up showed that the panel must be nearly solid, because a large map lies below it |
+| 6 | Implementation | Design | Page and Controls do D71 to D86. 13 tests, which failed first, and all 82 tests pass. By eye and by script in Chromium: a full game at a computer width, part of a game at a phone width, on a phone held sideways, on a tablet upright and face to face, with taps, keys and less motion | Drawing the map again while somebody fell or looked down put them back on the road, because on the edge itself lies no card. Two tests that failed first, then the repair. On a low panel the message now says first what to do |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
+
+In step 6 Claude broke D78 (every third person falls): its test failed, and passed again after the repair.
 
 **Code review:** a separate Claude read the code and found five problems: a held Enter key placed the card and could wipe out the result; the map covered the buttons on a phone held sideways; "smaller" could make the map bigger; the keyboard could place a card outside the screen; the tests of D1 and D8 were too weak. All five are repaired and checked again.
 
@@ -34,3 +39,5 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 4 | R22 to R25 | Not reported | "yes.. it is excellent". A wish: "I would just do a checkbox.. no-one likes buttons" |
 | 5 | N5: new tiles, roads and animals | Not reported. The student gave no "Not met if" for this need | "I accept :)" |
 | 5 | R26 to R37 | Not reported | "I accept :)" |
+| 6 | N6: a quiet panel, a map that stands out, a flat earth | Not reported. The student gave no "Not met if" for this need | "Accept" |
+| 6 | R38 to R44 | Not reported | "Accept" |

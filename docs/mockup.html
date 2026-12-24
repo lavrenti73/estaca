@@ -3,101 +3,117 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. Two taps reveal the next card and lay it on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, with jagged coasts, like an old storybook map. Dolphins leap, a buzzard circles over every mountain range, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. Touching the land makes something happen, such as a splash. A checkbox makes them stand still. Below the map is a gallery of the new cards. The scores are false.">
+<meta name="claude:search" content="A clickable mock-up of a two-player card-laying game set in Greece, on a flat earth. The map floats in a night sky, its edge is rock, and lakes run off it as waterfalls. People walk to the end of an open road and sometimes fall off the edge. The banner is now a small quiet panel. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
-  :root { color-scheme: light dark; --ground: light-dark(#fff, #0f1d36); --ink: light-dark(#14233f, #eef3fb); --tray: light-dark(#1c4f9e, #17386f);
-          --player1: #b8371f; --player2: #1c4f9e; }
-  :root[data-theme=light] { color-scheme: light; }
-  :root[data-theme=dark] { color-scheme: dark; }
+  :root { color-scheme: dark; --player1: #c8472c; --player2: #2f6cc4; --ink: #e8eff5; --panel: #10243bee; --line: #e8eff533; --sky1: #0f2138; --sky2: #21506a;
+          --cloud: #6f9db0; --cloud-strength: .2; --mark1: #ff9a80; --mark2: #9cc3fa; --place: #1b3b56e6; }
   * { box-sizing: border-box; min-width: 0; }
-  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 Commissioner, system-ui, sans-serif; overflow-x: clip; }
-  h1, h2 { font: 32px/1.05 "GFS Didot", Didot, Georgia, serif; margin: 0; text-wrap: balance; }
-  #game { height: 100svh; min-height: 560px; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
-  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; }
-  h1 { margin-right: auto; font-size: 26px; }
-  .player { padding: 3px 12px; border: 2px solid var(--own); border-radius: 99px; white-space: nowrap; }
+  html, body { height: 100%; }
+  body { margin: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; color: var(--ink); font: 15px/1.3 Commissioner, system-ui, sans-serif; background: var(--sky1); }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  button:disabled { cursor: default; }
+  :is(button, input, summary):focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; border-radius: 6px; }
+
+  /* The strip that belongs to the mock-up, not to the game. */
+  #try { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; justify-content: center; padding: 3px 10px; background: #fff; color: #14233f; font-size: 14px; }
+  #try button { min-height: 40px; padding: 0 12px; border: 1px solid #14233f55; border-radius: 8px; }
+  #try button[aria-pressed=true] { background: #14233f; color: #fff; }
+
+  @media (max-width: 480px) { #try { gap: 4px; flex-wrap: nowrap; padding: 3px 4px; } #try button { padding: 0 8px; white-space: nowrap; } }
+
+  main { position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); --side: 0px; --below: 134px; --above: 0px; }
+  #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #map { position: absolute; inset: calc(var(--above) + 6px) calc(var(--side) + 6px) calc(var(--below) + 6px) calc(var(--left, 0px) + 6px);
+         width: calc(100% - var(--side) - var(--left, 0px) - 12px); height: calc(100% - var(--above) - var(--below) - 12px); overflow: visible; }
+
+  /* The quiet panel. Its height never depends on its text, so the map never moves. */
+  #panel, #other { position: absolute; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  #panel { left: 6px; right: 6px; bottom: 6px; height: 122px; padding: 6px 10px; display: grid; grid-template: "who who menu" 34px "hand pile message" 1fr / 62px 62px 1fr; gap: 4px 12px; align-items: center; }
+  .who { grid-area: who; display: flex; gap: 6px; }
+  #other .who { grid-area: auto; justify-content: center; }
+  .player { flex: none; padding: 3px 11px; border-radius: 99px; white-space: nowrap; border: 1px solid transparent; }
+  .player b { margin-left: 4px; font-size: 17px; }
   .player.now { background: var(--own); color: #fff; }
-  .player b { font-size: 19px; margin-left: 6px; }
-  #player1 { --own: var(--player1); }
-  #player2 { --own: var(--player2); }
-  #map { width: 100%; height: 100%; display: block; padding: 4px 10px 10px; }
-  aside { background: var(--tray); color: #fff; padding: 10px 12px; display: grid; grid-template-columns: auto auto auto; justify-content: space-between; justify-items: center;
-          align-items: center; gap: 6px 12px; }
-  #message { grid-column: 1 / -1; margin: 0; height: 4.2em; display: grid; align-content: center; text-align: center; max-width: 46ch; line-height: 1.3; }
-  aside svg { display: block; width: 84px; margin: auto; overflow: visible; }
-  #pile, #hand { border: 0; padding: 0; }
-  #pile span, #hand span { display: block; margin-top: 6px; white-space: nowrap; }
-  #more { display: grid; gap: 2px; }
-  #more button { min-height: 40px; font-size: 14px; padding: 4px 10px; }
-  label { min-height: 40px; display: flex; gap: 8px; align-items: center; font: 600 14px Commissioner, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
-  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
-  input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+  .player:not(.now) { border-color: var(--line); }
+  .p1 { --own: var(--player1); }
+  .p2 { --own: var(--player2); }
+  #message { grid-area: message; margin: 0; height: 74px; overflow-y: auto; display: grid; align-content: safe center; }
+  #hand { grid-area: hand; }
+  #pile { grid-area: pile; position: relative; }
+  #panel svg { display: block; width: 100%; overflow: visible; }
+  #pile span { position: absolute; inset: 0 7px 7px 0; display: grid; place-items: center; font-size: 20px; font-weight: 700; color: #14233f; }
+  #pile:not(:disabled) rect.top { stroke: var(--mark); stroke-width: 7; }
+  details { grid-area: menu; justify-self: end; position: relative; }
+  summary { list-style: none; min-width: 44px; height: 34px; display: grid; place-items: center; font-size: 22px; line-height: 1; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
+  #menu { position: absolute; right: 0; bottom: 42px; z-index: 2; width: 180px; padding: 8px 14px; border-radius: 12px; background: #fff; color: #14233f; box-shadow: 0 4px 18px #0005; display: grid; justify-items: start; }
+  #menu > * { min-height: 44px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  input { width: 22px; height: 22px; margin: 0; accent-color: #1f5f73; }
+  #other { display: none; left: 6px; right: 6px; top: 6px; height: 122px; padding: 8px 14px; text-align: center; align-content: center; gap: 8px; rotate: 180deg; }
+  .face #other { display: grid; }
+  main.face { --above: 134px; }
+  main.turned #panel { bottom: auto; top: 6px; rotate: 180deg; }
+  main.turned #other { top: auto; bottom: 6px; rotate: none; }
+
+  #zoom { position: absolute; right: 8px; bottom: 134px; display: flex; gap: 4px; }
+  #zoom button { min-width: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-weight: 600; }
+  main.turned #zoom { rotate: 180deg; inset: 134px auto auto 8px; }
+  #again { grid-area: pile; min-height: 58px; border-radius: 10px; background: #f6ecca; color: #14233f; font-weight: 700; line-height: 1.1; }
+
   .square { cursor: pointer; }
-  .square rect { fill: #e6effb; stroke: var(--mark); stroke-width: 2.5; stroke-dasharray: 7 5; }
+  .square rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
   .square:focus { outline: none; }
-  .square:focus-visible rect { stroke-width: 5; }
-  button { min-height: 44px; padding: 6px 16px; border: 2px solid #fff; border-radius: 8px; background: none; color: #fff;
-           font: 600 16px Commissioner, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
-  label { min-height: 44px; display: flex; gap: 8px; align-items: center; padding: 0 6px; font-weight: 600; cursor: pointer; }
-  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
-  input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
-  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
-  legend { float: left; padding: 0 6px 0 0; }
-  #next { background: #fff; color: #1c4f9e; }
-  button:disabled { opacity: .55; cursor: default; }
-  button:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
-  #gallery { max-width: 1100px; margin: auto; padding: 36px 16px 48px; }
-  #gallery section { margin-top: 30px; }
-  #gallery h3 { margin: 0 0 4px; font-size: 19px; }
-  #gallery p { margin: 0 0 12px; max-width: 65ch; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px; }
-  figure { margin: 0; }
-  figure svg { display: block; width: 100%; }
-  figcaption { margin-top: 4px; font-size: 15px; }
-  .party { display: block; width: 100%; padding: 0; border: 0; color: inherit; font: inherit; font-size: 15px; text-align: left; }
-  .party svg { margin-bottom: 4px; }
-  @media (min-width: 760px) and (min-height: 480px) {
-    #game { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px; }
-    header { grid-column: 1 / -1; }
-    aside { grid-template-columns: 1fr; align-content: center; gap: 14px; }
-    aside svg { width: min(130px, 17vh); }
-    #message { height: 5.2em; }
+  .square:focus-visible rect { stroke-width: 6; }
+
+  @media (min-width: 760px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+    main, main.face { --below: 0px; --above: 0px; --side: 196px; }
+    main.face { --left: 196px; }
+    #panel, main.turned #panel { left: auto; right: 10px; top: 50%; bottom: auto; translate: 0 -50%; width: 180px; height: min(330px, 100% - 12px);
+      grid-template: "who who" 34px "message message" 1fr "hand pile" 74px "menu menu" 34px / 1fr 1fr; gap: 8px 14px; padding: 12px; }
+    #message { height: 100%; text-align: center; }
+    #zoom, main.turned #zoom { inset: auto auto 10px 10px; }
+    main.face #zoom { inset: auto 204px 10px auto; }
+    main.face.turned #zoom { inset: 10px auto auto 204px; }
+    .who { justify-content: center; }
+    .player { padding: 3px 7px; font-size: 14px; }
+    .player b { margin-left: 2px; font-size: 16px; }
+    .who { gap: 4px; }
+    details { justify-self: center; }
+    #menu { right: -58px; }
+    #other { left: 10px; right: auto; top: 50%; translate: 0 -50%; width: 180px; height: 130px; padding: 10px; }
+    main.turned #panel { right: auto; left: 10px; }
+    main.turned #other { left: auto; right: 10px; top: 50%; bottom: auto; }
   }
 </style>
 </head>
 <body>
-<div id="game">
-  <header>
-    <h1>Estaca</h1>
-    <div class="player" id="player1">Player 1<b>0</b></div>
-    <div class="player" id="player2">Player 2<b>0</b></div>
-  </header>
-  <svg id="map" role="img" aria-label="The map with the new cards"></svg>
-  <aside>
+<div id="try">Falling: <button id="fall6">seldom</button><button id="fall3">sometimes</button><button id="fall1">always</button><button id="push">Fall now!</button></div>
+<main>
+  <svg id="sky" aria-hidden="true"></svg>
+  <svg id="map" role="group" aria-label="The map"></svg>
+  <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span>Player 1</span><b></b></div><div class="player p2"><span>Player 2</span><b></b></div></div><div id="waiting"></div></div>
+  <div id="zoom"><button aria-label="Bigger">+</button><button aria-label="Smaller">−</button><button aria-label="Show the whole map">All</button></div>
+  <aside id="panel">
+    <div class="who"><div class="player p1"><span>Player 1</span><b></b></div><div class="player p2"><span>Player 2</span><b></b></div></div>
     <p id="message" aria-live="polite"></p>
+    <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
-    <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span></button>
-    <div id="more">
+    <button id="again" hidden>New game</button>
+    <details><summary aria-label="Menu">⋯</summary><div id="menu">
       <label><input type="checkbox" id="face"> Face to face</label>
       <label><input type="checkbox" id="animals"> Animals move</label>
       <button id="help">What scores?</button>
       <button id="new">New game</button>
-    </div>
+    </div></details>
   </aside>
-</div>
-<div id="gallery">
-  <h2>The 40 cards</h2>
-  <p>A mock-up: the game above is a recording, and nothing is counted.</p>
-  <div id="cards"></div>
-</div>
+</main>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
-const SCENE = [{"e":"LMCL","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PRCR","row":1,"column":0,"p":2,"f":[]},{"e":"COMM","row":2,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[2,0],[1,0]]}]},{"e":"OOOO","row":2,"column":1,"p":2,"f":[]},{"e":"PRLR","row":-2,"column":0,"p":1,"f":[]},{"e":"RPRM","row":-1,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-1,1],[-1,0]]}]},{"e":"PRPC","row":-3,"column":0,"p":1,"f":[]},{"e":"MMMM","row":2,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":-1,"p":1,"f":[{"land":"L","size":3,"x":[8,0],"cells":[[-1,-1],[-1,0],[-2,0]]}]},{"e":"PPPR","row":-3,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-3,1],[-3,0]]}]},{"e":"PRPL","row":-1,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-1,-2],[-1,-1]]}]},{"e":"ROOR","row":0,"column":1,"p":2,"f":[]},{"e":"CCCC","row":-3,"column":-1,"p":1,"f":[]},{"e":"RPRO","row":0,"column":2,"p":2,"f":[]},{"e":"RLRP","row":-1,"column":-3,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-1,-3],[-1,-2]]}]},{"e":"RRCC","row":1,"column":2,"p":2,"f":[]},{"e":"OPRP","row":-2,"column":-3,"p":1,"f":[]},{"e":"RPCP","row":0,"column":-3,"p":2,"f":[{"land":"R","size":3,"x":[2,3],"cells":[[0,-3],[-1,-3],[-2,-3]]}]},{"e":"MRPR","row":-4,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-5,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-5,1],[-4,1]]}]},{"e":"RPOP","row":-3,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-3,-3],[-2,-3]]}]},{"e":"CCRR","row":1,"column":-3,"p":2,"f":[]},{"e":"OMCO","row":-4,"column":-1,"p":1,"f":[]},{"e":"PPRP","row":-4,"column":-3,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,-3],[-3,-3]]}]},{"e":"PPRP","row":-5,"column":0,"p":1,"f":[]},{"e":"PRPR","row":0,"column":-1,"p":2,"f":[]},{"e":"CRPR","row":-2,"column":-1,"p":1,"f":[]},{"e":"RLRP","row":-1,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[{"land":"C","size":5,"x":[22,0],"cells":[[-3,-2],[-3,-1],[-4,-1],[-3,0],[-2,-1]]}]},{"e":"RPRC","row":1,"column":-2,"p":2,"f":[{"land":"C","size":3,"x":[0,8],"cells":[[1,-2],[1,-3],[0,-3]]}]}];
-const CARDS = {"CCCC":2,"LLLL":2,"OOOO":2,"MMMM":2,"COMM":1,"CPRP":2,"CRPR":4,"PPRP":4,"OPRP":2,"CLLM":1,"OORR":1,"LRPR":3,"ORPR":3,"CCRR":2,"MRPR":2,"PRPR":2,"COOM":1,"LPRP":2,"LOMM":1,"MPPP":1};   // the pile: edges clockwise from the top, and how many
-const START_WITH = 14;   // cards on the map when the page opens
+const SCENE = [{"e":"LMCL","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PRCR","row":1,"column":0,"p":2,"f":[]},{"e":"CLLM","row":2,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[2,0],[1,0]]}]},{"e":"LLLL","row":2,"column":1,"p":2,"f":[]},{"e":"PRLR","row":-2,"column":0,"p":1,"f":[]},{"e":"RPRM","row":-1,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-1,1],[-1,0]]}]},{"e":"PRPC","row":-3,"column":0,"p":1,"f":[]},{"e":"MMMM","row":2,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":-1,"p":1,"f":[{"land":"L","size":3,"x":[8,0],"cells":[[-1,-1],[-1,0],[-2,0]]}]},{"e":"PPPR","row":-3,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-3,1],[-3,0]]}]},{"e":"PRPL","row":-1,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-1,-2],[-1,-1]]}]},{"e":"ROOR","row":0,"column":1,"p":2,"f":[]},{"e":"CCCC","row":-3,"column":-1,"p":1,"f":[]},{"e":"RPRO","row":0,"column":2,"p":2,"f":[]},{"e":"RLRP","row":-1,"column":-3,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-1,-3],[-1,-2]]}]},{"e":"RRCC","row":1,"column":2,"p":2,"f":[]},{"e":"OPRP","row":-2,"column":-3,"p":1,"f":[]},{"e":"RPCP","row":0,"column":-3,"p":2,"f":[{"land":"R","size":3,"x":[2,3],"cells":[[0,-3],[-1,-3],[-2,-3]]}]},{"e":"MRPR","row":-4,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-5,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-5,1],[-4,1]]}]},{"e":"RPOP","row":-3,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-3,-3],[-2,-3]]}]},{"e":"CCRR","row":1,"column":-3,"p":2,"f":[]},{"e":"OMCO","row":-4,"column":-1,"p":1,"f":[]},{"e":"PPRP","row":-4,"column":-3,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,-3],[-3,-3]]}]},{"e":"PPRP","row":-5,"column":0,"p":1,"f":[]},{"e":"PRPR","row":0,"column":-1,"p":2,"f":[]},{"e":"CRPR","row":-2,"column":-1,"p":1,"f":[]},{"e":"RLRP","row":-1,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[{"land":"C","size":5,"x":[22,0],"cells":[[-3,-2],[-3,-1],[-4,-1],[-3,0],[-2,-1]]}]},{"e":"RPRC","row":1,"column":-2,"p":2,"f":[{"land":"C","size":3,"x":[0,8],"cells":[[1,-2],[1,-3],[0,-3]]}]}];
+const START_WITH = 22;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
 
@@ -375,6 +391,12 @@ const ANIMALS = {
         const away = run > 0 ? Math.atan2(y - (scare.y - element.dataset.y) / element.dataset.scale, x - (scare.x - element.dataset.x) / element.dataset.scale) : 0;
         const px = between(x + 46 * run * Math.cos(away), 6, 94), py = between(y + 34 * run * Math.sin(away), 50, 90);
         const right = run > 0 ? (Math.cos(away) >= 0) === (scare.age < 1.5) : going;
+        if (run === 0) body.style.opacity = 1;
+        else if (scare.age < 1.5 && body.style.opacity !== "0") {
+          const [left, top, size] = [+element.dataset.x, +element.dataset.y, +element.dataset.scale];
+          const side = edgeCrossed([left + x * size, top + y * size], [left + (x + 46 * run * Math.cos(away)) * size, top + (y + 34 * run * Math.sin(away)) * size]);
+          if (side !== null) { body.style.opacity = 0; fall(PEOPLE[i], left + px * size, top + py * size, side); }
+        }
         body.setAttribute("transform", `translate(${px},${py - (run > 0 && run < 1 ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${right ? 1.15 : -1.15},1.15)`);
         swing(body, x * .7 + (run > 0 && run < 1 ? time * 18 : 0));
       });
@@ -398,7 +420,8 @@ function roadTours(cards) {
   const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
   const seen = new Set(), tours = [];
   const near = ([x, y], side) => { const [a, b] = turnPoint([50, 0], side); return Math.hypot(x - a, y - b) < 2; };
-  function visit(card, cameFrom, tour) {
+  const open = (card, side) => !at.has((card.row + STEP[side][0]) + "," + (card.column + STEP[side][1]));
+  function visit(card, cameFrom, tour, ends) {
     seen.add(card);
     const move = ([x, y]) => [card.column * 100 + x, card.row * 100 + y];
     const paths = roadPaths(card.e, seedOf(card)).map((path) => pointsOf(path, true));
@@ -409,24 +432,26 @@ function roadTours(cards) {
     const pathFrom = (side) => { const p = paths.find((q) => near(q[0], side) || near(q.at(-1), side)); return near(p[0], side) ? p : [...p].reverse(); };
     const onward = (side) => {
       const next = at.get((card.row + STEP[side][0]) + "," + (card.column + STEP[side][1]));
-      if (next && !seen.has(next)) visit(next, (side + 2) % 4, tour);
+      if (next && !seen.has(next)) visit(next, (side + 2) % 4, tour, ends);
     };
     const first = pathFrom(enter);
+    if (cameFrom === null && open(card, enter)) ends.push({ index: 0, side: enter });
     tour.push(...first.map(move));
-    if (through) onward(sides.find((side) => side !== enter));
+    const reached = (side) => { if (open(card, side)) ends.push({ index: tour.length - 1, side }); };
+    if (through) { const side = sides.find((side) => side !== enter); reached(side); onward(side); }
     else for (const side of sides.filter((side) => side !== enter)) {
       const out = [...pathFrom(side)].reverse();
-      tour.push(...out.map(move)); onward(side); tour.push(...[...out].reverse().map(move));
+      tour.push(...out.map(move)); reached(side); onward(side); tour.push(...[...out].reverse().map(move));
     }
     tour.push(...[...first].reverse().map(move));
     if (cameFrom === null) onward(enter);
   }
   for (const card of cards) if (card.e.includes("R") && !seen.has(card)) {
-    const before = seen.size, tour = [];
-    visit(card, null, tour);
+    const before = seen.size, tour = [], ends = [];
+    visit(card, null, tour, ends);
     const lengths = [0];
     for (let i = 1; i < tour.length; i++) lengths.push(lengths[i - 1] + Math.hypot(tour[i][0] - tour[i - 1][0], tour[i][1] - tour[i - 1][1]));
-    tours.push({ tour, lengths, cards: seen.size - before });
+    tours.push({ tour, lengths, cards: seen.size - before, ends: ends.map(({ index, side }) => ({ far: lengths[index], side })) });
   }
   return tours;
 }
@@ -513,7 +538,7 @@ function touch(land, x, y, things) {
   scare = { x, y, card, land, age: 0, things: [...things], leaping: dolphin && (time + +dolphin.dataset.offset) % 7 < 2.1 };
   // Walkers run along their road, in the direction that leads away.
   scare.walkers = new Map([...document.querySelectorAll(".walker")].flatMap((walker) => {
-    const tour = tours[walker.dataset.tour], now = +walker.dataset.start + time * 9;
+    const state = walkers.find(({ element }) => element === walker), { tour, far: now } = state;
     const far = (distance) => { const place = placeOnTour(tour, distance + tour.lengths.at(-1)); return Math.hypot(place.x - x, place.y - y); };
     return land === "R" && far(now) < 75 ? [[walker, far(now + 12) >= far(now - 12) ? 1 : -1]] : [];
   }));
@@ -563,6 +588,127 @@ const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((s
   return `<path transform="translate(${column * 100},${row * 100})" d="${toPath(turnAll([[0, 1], [100, 1]], side))}" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>`;
 }).join("")).join("");
 
+// ---------- The edge of the flat earth. It is drawn below the cards, so a card laid later covers it.
+const DEPTH = 30;            // how thick the earth is, on a card of 100
+const FALLS_LONG = 92;       // how far the water falls before it is mist
+const has = (cards, row, column) => cards.some((card) => card.row === row && card.column === column);
+const rockAt = (x) => DEPTH + 5 * Math.sin(x * .071) + 4 * Math.sin(x * .19 + 1) + 7 * (chance(Math.round(x / 7) + .3) - .5);
+function edgePicture(cards) {
+  const rock = [], water = [];
+  for (const { e, row, column } of cards) {
+    const x = column * 100, y = row * 100 + 100;
+    if (!has(cards, row + 1, column)) {
+      const ends = (at) => Math.min(1, (at < 50 && !(has(cards, row, column - 1) && !has(cards, row + 1, column - 1)) ? .35 + at / 22 : 1), (at > 50 && !(has(cards, row, column + 1) && !has(cards, row + 1, column + 1)) ? .35 + (100 - at) / 22 : 1));
+      const line = (part) => Array.from({ length: 15 }, (_, i) => { const at = i * 100 / 14; return [x + at, y + part * rockAt(x + at) * ends(at)]; });
+      const layer = (part, color) => `<path d="M${x},${y - 1}H${x + 100}${toPath(line(part).reverse()).replace("M", "L")}z" fill="${color}"/>`;
+      rock.push(layer(1, "#5f3d2b") + layer(.68, "#8a5a3a") + layer(.3, "#c08f55"));
+      if (e[2] === "L") water.push(fallPicture(`M${x + 15},${y - 1}H${x + 85}L${x + 81},${y + FALLS_LONG}H${x + 19}z`, [24, 36, 47, 60, 72].map((at) => `M${x + at},${y}v${FALLS_LONG}`), y));
+    }
+    for (const side of [1, 3]) if (e[side] === "L" && !has(cards, row, column + STEP[side][1])) {
+      const out = side === 1 ? 1 : -1, from = side === 1 ? x + 100 : x, top = y - 100;
+      const curve = (start, reach) => `M${from},${top + start}q${out * reach},2 ${out * (reach + 2)},${26}V${top + 86 + FALLS_LONG * .8}`;
+      water.push(fallPicture(`${curve(15, 13)}H${from}z`, [curve(22, 9), curve(40, 5)], top + 60));
+    }
+  }
+  return `<defs><linearGradient id="mist" gradientUnits="objectBoundingBox" x2="0" y2="1"><stop offset=".3" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+    <mask id="fade" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#mist)"/></mask></defs>
+    <g pointer-events="none">${rock.join("")}${water.join("")}</g>`;
+}
+const fallPicture = (sheet, streams) => `<g mask="url(#fade)"><path d="${sheet}" fill="#8fd6d2"/>${streams.map((path, i) =>
+  `<path class="stream" d="${path}" fill="none" stroke="${i % 2 ? "#d8f3f0" : "#fff"}" stroke-width="${i % 2 ? 2 : 3}" stroke-linecap="round" stroke-dasharray="${14 + i * 3} ${12 + i * 2} 6 9"/>`).join("")}</g>`;
+
+// ---------- People at the edge
+const LOOK_TIME = 1.3;       // seconds: they stop at the edge and look down
+const FALL_TIME = 1.7;
+const GONE_TIME = 3;         // then somebody is missing for a moment, and walks again far from the edge
+const ARMS = `<path class="arms" d="M-2,-3.4L-6,-8M2,-3.4L6,-8" stroke="#e3ab7f" stroke-width="1.6" stroke-linecap="round" fill="none"/>`;
+let walkers = [], fallers = [];
+function fall(picture, x, y, side) {
+  fallers.push({ picture, x, y, side, age: 0 });
+}
+function moveFallers(seconds) {
+  const layer = byId("fallers");
+  for (const faller of fallers) faller.age += seconds;
+  fallers = fallers.filter(({ age }) => age < FALL_TIME + .5);
+  layer.innerHTML = fallers.map(({ picture, x, y, side, age }) => {
+    const [down, right] = STEP[side], out = 17 * Math.min(1, age / .3), drop = Math.max(0, age - .15), low = 95 * drop * drop;
+    const px = x + right * out, py = y + down * out + low, size = 1.05 * (1 - .25 * age / FALL_TIME);
+    if (age > FALL_TIME) { const part = (age - FALL_TIME) / .5; return [-7, 0, 7].map((dx, i) => `<circle cx="${px + dx * (1 + part)}" cy="${py - (i === 1 ? 4 : 0)}" r="${5 + 3 * part}" fill="#fff" opacity="${.8 * (1 - part)}"/>`).join(""); }
+    return `<g transform="translate(${px},${py}) rotate(${(right || 1) * 230 * drop}) scale(${size})">${ARMS.replace("<path", `<path transform="scale(1,${1 + .3 * Math.sin(age * 30)})"`)}${picture}</g>`;
+  }).join("");
+}
+// From one point on the map to another: the side where the open edge of a city is crossed, or null.
+function edgeCrossed([x, y], [toX, toY]) {
+  const cards = [FIRST, ...SCENE.slice(0, shown)], row = Math.floor(y / 100), column = Math.floor(x / 100);
+  const side = toX > column * 100 + 100 ? 1 : toX < column * 100 ? 3 : toY > row * 100 + 100 ? 2 : null;
+  const card = cards.find((one) => one.row === row && one.column === column);
+  return side !== null && card?.e[side] === "C" && !has(cards, row + STEP[side][0], column + STEP[side][1]) ? side : null;
+}
+const wayTo = (tour, from, to) => { const long = tour.lengths.at(-1); return ((to - from) % long + long) % long; };
+function moveWalker(walker, seconds) {
+  const { tour } = walker, long = tour.lengths.at(-1);
+  if (walker.away > 0) {
+    walker.away -= seconds;
+    if (walker.away <= 0) {
+      const farFromEdge = (far) => Math.min(...tour.ends.map((end) => Math.min(wayTo(tour, far, end.far), wayTo(tour, end.far, far))));
+      const places = Array.from({ length: 24 }, (_, i) => i * long / 24);
+      walker.far = places.reduce((best, far) => farFromEdge(far) > farFromEdge(best) ? far : best);
+      walker.seen = 0;
+    }
+    return;
+  }
+  walker.seen = Math.min(1, walker.seen + seconds * 2);
+  if (walker.wait > 0) {
+    walker.wait -= seconds;
+    if (walker.wait > 0) return;
+    if (walker.falls) return leave(walker, walker.end);
+    walker.far += .5;
+    return;
+  }
+  const flee = scare?.walkers.get(walker.element) && scare.age < 1.5 ? scare.walkers.get(walker.element) : 0;
+  const step = seconds * (flee ? 62 * flee : walker.rush ? 60 : 9);
+  const end = tour.ends.find(({ far }) => step > 0 ? wayTo(tour, walker.far, far) <= step : wayTo(tour, far, walker.far) <= -step);
+  walker.far = (walker.far + step + long) % long;
+  if (!end) return;
+  walker.far = end.far;
+  if (flee || walker.rush) return leave(walker, end);
+  walker.end = end;
+  walker.wait = LOOK_TIME;
+  walker.falls = ++walker.visits % fallsEvery === 0;
+}
+function leave(walker, end) {
+  const { x, y } = placeOnTour(walker.tour, end.far);
+  fall(walker.element.innerHTML, x, y - 5, end.side);
+  Object.assign(walker, { away: FALL_TIME + GONE_TIME, rush: false, falls: false, wait: 0 });
+}
+function drawWalker({ element, tour, far, wait, away, seen, rush }) {
+  const { x, y, right } = placeOnTour(tour, far), back = scare?.walkers.get(element) < 0 && scare.age < 1.5;
+  element.setAttribute("opacity", away > 0 ? 0 : seen);
+  const lean = wait > 0 ? 13 * Math.sin((LOOK_TIME - wait) * 11) : 0;
+  element.setAttribute("transform", `translate(${x},${y - 5}) rotate(${lean}) scale(${right !== back ? 1.05 : -1.05},1.05)`);
+  swing(element, far * .55);
+}
+function pushSomebody() {
+  if (!moving) return setMessage("Switch on \"Animals move\" in the menu ⋯ first.");
+  const free = walkers.filter(({ tour, away, rush }) => tour.ends.length > 0 && away <= 0 && !rush);
+  const way = ({ tour, far }) => Math.min(...tour.ends.map((end) => wayTo(tour, far, end.far)));
+  const nearest = free.reduce((best, one) => !best || way(one) < way(best) ? one : best, null);
+  if (nearest) Object.assign(nearest, { rush: true, wait: 0 });
+}
+const setMessage = (text) => { byId("message").textContent = text; };
+
+// ---------- The sky: it stands still, so that nothing moves behind the map
+function skyPicture() {
+  const cloud = (x, y, size) => `<svg x="${x}%" y="${y}%" overflow="visible"><path transform="scale(${size})" d="M-70,8C-60,0 -48,2 -40,-6C-34,-18 -18,-16 -12,-22C0,-32 18,-26 22,-14C34,-18 42,-8 44,-2C56,-4 64,2 74,8z" fill="var(--cloud)" opacity="var(--cloud-strength)"/></svg>`;
+  const stars = Array.from({ length: 60 }, (_, i) => `<circle cx="${100 * chance(i)}%" cy="${72 * chance(i + .5)}%" r="${.7 + chance(i + .2)}" fill="#fff" opacity="${.3 + .6 * chance(i + .7)}"/>`).join("");
+  return `<g opacity=".7">${stars}</g>` + [[8, 14, .9], [88, 9, 1.1], [94, 62, .8], [4, 58, 1.2], [20, 88, 1.7], [58, 95, 2.2], [90, 90, 1.6]].map((one) => cloud(...one)).join("");
+}
+let fallsEvery = 3;   // of the people who come to an open end, one in so many falls
+function setFalls(every) {
+  fallsEvery = every;
+  for (const one of [6, 3, 1]) byId("fall" + one).setAttribute("aria-pressed", one === every);
+}
+
 // ---------- The recorded game
 const seedOf = (card) => SCENE.indexOf(card) * 7.3 + 5;   // a card keeps its own line, in the hand and on the map
 let time = 0, last = 0;
@@ -608,7 +754,7 @@ function draw() {
   const all = [{ row: 0, column: 0 }, ...SCENE];
   const rows = all.map((card) => card.row), columns = all.map((card) => card.column);
   const top = Math.min(...rows), left = Math.min(...columns);
-  byId("map").setAttribute("viewBox", `${left * 100 - 6} ${top * 100 - 6} ${(Math.max(...columns) - left + 1) * 100 + 12} ${(Math.max(...rows) - top + 1) * 100 + 12}`);
+  byId("map").setAttribute("viewBox", `${left * 100 - 6} ${top * 100 - 6} ${(Math.max(...columns) - left + 1) * 100 + 12} ${(Math.max(...rows) - top + 1) * 100 + 40}`);
   const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
   const place = ({ row, column }, what) => `<g transform="translate(${column * 100},${row * 100})">${what}</g>`;
   // The four corners of a card for one land, clockwise from the top left. A corner is filled when every card there agrees.
@@ -619,58 +765,42 @@ function draw() {
     }));
   const newest = cards.at(-1);
   tours = roadTours(cards);
-  const walkers = tours.flatMap(({ cards: size, lengths }, i) => {
+  walkers = [];
+  fallers = [];
+  const walkerPictures = tours.flatMap(({ cards: size, lengths }, i) => {
     const people = Math.min(4, Math.ceil(size / 2));
     return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
-  byId("map").innerHTML = GRAIN + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card)))).join("")
-    + walkers.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
+  byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card)))).join("")
+    + walkerPictures.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
     + `<rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="3.5"/>`;
   byId("map").insertAdjacentHTML("beforeend", newest.f.map((finished) => goldLine(finished)).join(""));
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
+  walkers = [...document.querySelectorAll(".walker")].map((element, i) => ({ element, tour: tours[element.dataset.tour], far: +element.dataset.start, visits: i, wait: 0, away: 0, seen: 1 }));
   const totals = [0, 0];
   cards.forEach(({ f }) => f.forEach(({ x }) => { totals[0] += x[0]; totals[1] += x[1]; }));
   const over = shown === SCENE.length, player = 3 - newest.p;
-  [1, 2].forEach((n) => { byId("player" + n).lastElementChild.textContent = totals[n - 1]; byId("player" + n).classList.toggle("now", !over && n === player); });
-  const finished = newest.f.map(({ land, size, x }) => `${NAMES[land]} with ${size} card${size > 1 ? "s" : ""} finished: Player 1 +${x[0]}, Player 2 +${x[1]}.`).join(" ");
+  [1, 2].forEach((n) => document.querySelectorAll(".p" + n).forEach((chip) => {
+    chip.lastElementChild.textContent = totals[n - 1];
+    chip.classList.toggle("now", !over && n === player && !chip.closest("#other"));
+  }));
+  document.querySelector("main").classList.toggle("turned", byId("face").checked && !over && player === 2);
+  byId("waiting").textContent = over ? "The recording ends here." : `Player ${3 - player}, your turn is next.`;
+  const finished = newest.f.map(({ land, size, x }) => `${NAMES[land]}, ${size} cards: Player 1 +${x[0]}, Player 2 +${x[1]}.`).join(" ");
   const next = SCENE[shown];
   byId("message").textContent = over ? `${finished} The recording ends here.` : inHand ? `Player ${player}, choose the marked square.` : `${finished} Player ${player}, reveal a card.`.trim();
   const waiting = 40 - shown;
+  byId("pile").hidden = over;
+  byId("again").hidden = !over;
   byId("pile").disabled = inHand || over;
-  byId("pile").firstElementChild.innerHTML = [6, 3, 0].map((shift) => `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="${INK}"/>`).join("")
-    + `<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>`;
-  byId("pile").lastElementChild.textContent = inHand || over ? `${waiting} left` : `Reveal, ${waiting} left`;
-  byId("hand").firstElementChild.innerHTML = inHand ? cardPicture(next.e, seedOf(next)) : `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>`;
-  byId("map").style.setProperty("--mark", `var(--player${player})`);
+  byId("pile").firstElementChild.innerHTML = [6, 3, 0].map((shift) => `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f6ecca" stroke="#7a6a3c" ${shift === 0 ? `class="top"` : ""}/>`).join("");
+  byId("pile").lastElementChild.textContent = waiting;
+  byId("pile").setAttribute("aria-label", `Reveal a card, ${waiting} left`);
+  byId("hand").firstElementChild.innerHTML = inHand ? cardPicture(next.e, seedOf(next)) : `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="currentColor" opacity=".4" stroke-dasharray="6 5"/>`;
+  document.querySelector("main").style.setProperty("--mark", `var(--mark${player})`);
   if (inHand) byId("map").insertAdjacentHTML("beforeend", place(next, `<g class="square" role="button" tabindex="0" aria-label="Place the card here"><rect x="4" y="4" width="92" height="92" rx="6"/></g>`));
   frame();
 }
-
-// ---------- The gallery
-const PARTS = [
-  ["One land only", "These have room for an animal.", (e) => new Set(e).size === 1],
-  ["Roads", "They cross the meadow, the land that does nothing.", (e) => e.includes("R")],
-  ["Other cards", "", () => true],
-];
-function pileCards() {
-  const done = new Set();
-  return PARTS.map(([title, text, belongs], part) => {
-    const mine = Object.keys(CARDS).filter((edges) => !done.has(edges) && belongs(edges));
-    mine.forEach((edges) => done.add(edges));
-    return `<section><h3>${title}: ${mine.reduce((sum, edges) => sum + CARDS[edges], 0)} cards</h3>${text ? `<p>${text}</p>` : ""}<div class="cards">${mine.map((edges, i) =>
-      `<figure><svg viewBox="-1 -1 102 102" aria-hidden="true">${cardPicture(edges, part * 31 + i + 1)}${animalLayer(edges, part + i * 1.7)}</svg><figcaption>${CARDS[edges]} of these</figcaption></figure>`).join("")}</div></section>`;
-  }).join("");
-}
-const PARTY_CARDS = [["C", "CCRR", "City: fireworks"], ["L", "LLPP", "Lake: the dolphins leap"], ["O", "OOPP", "Olive grove: the boar dances"], ["M", "MMPP", "Mountains: the buzzards climb"], ["R", "PRPR", "Road: hats in the air"]];
-function drawGallery() {
-byId("cards").innerHTML = pileCards();
-byId("cards").insertAdjacentHTML("afterbegin", `<section><h3>When a landscape is finished</h3><p>Every card of it joins in for three seconds. Tap a card to see it again.</p>
-  <div class="cards">${PARTY_CARDS.map(([land, edges, name]) => `<figure><button class="party" data-land="${land}" data-edges="${edges}"><svg viewBox="-1 -1 102 102" aria-hidden="true">${cardPicture(edges)}</svg>${name}</button></figure>`).join("")}</div></section>`);
-document.querySelectorAll(".party").forEach((button) => button.onclick = () => {
-  if (moving) startParty(button.firstElementChild, button.dataset.land, [{ e: button.dataset.edges, row: 0, column: 0 }]);
-});
-}
-drawGallery();
 
 // ---------- The clock
 function frame() {
@@ -678,18 +808,15 @@ function frame() {
     const animal = ANIMALS[element.dataset.land];
     animal.move(element, moving ? time + +element.dataset.offset : animal.still);
   }
-  for (const element of document.querySelectorAll(".walker")) {
-    const distance = +element.dataset.start + time * 9;
-    const tour = tours[element.dataset.tour], way = scare?.walkers.get(element) ?? 0, flee = way * alarm(scare?.age ?? 0);
-    const place = placeOnTour(tour, distance + 48 * flee + tour.lengths.at(-1)), { x, y } = place;
-    const right = way ? (way * (scare.age < 1.5 ? 1 : -1) > 0) === place.right : place.right;
-    element.setAttribute("transform", `translate(${x},${y - 5}) scale(${right ? 1.25 : -1.25},1.25)`);
-    swing(element, (distance + 48 * flee) * .55);
-  }
+  walkers.forEach(drawWalker);
+  document.querySelectorAll(".stream").forEach((stream) => stream.setAttribute("stroke-dashoffset", -time * 38));
 }
 function tick(now) {
+  if (!moving) return;
   time += Math.min(.1, (now - last) / 1000);
   moveParties(Math.min(.1, (now - last) / 1000));
+  walkers.forEach((walker) => moveWalker(walker, Math.min(.1, (now - last) / 1000)));
+  moveFallers(Math.min(.1, (now - last) / 1000));
   last = now;
   frame();
   if (moving) requestAnimationFrame(tick);
@@ -697,7 +824,7 @@ function tick(now) {
 function setMoving(on) {
   moving = on;
   byId("animals").checked = on;
-  if (!on) { calmDown(); moveParties(PARTY_TIME); }
+  if (!on) { calmDown(); moveParties(PARTY_TIME); draw(); }
   last = performance.now();
   if (on) requestAnimationFrame(tick); else frame();
 }
@@ -714,15 +841,22 @@ const lay = (event) => {
 };
 byId("map").onclick = lay;
 byId("map").onkeydown = (event) => { if (event.key === "Enter") lay(event); };
-byId("new").onclick = () => { shown = 0; inHand = false; draw(); };
+document.querySelectorAll("#zoom button").forEach((button) => { button.onclick = () => setMessage("In the game these buttons work as before."); });
+addEventListener("keydown", ({ key }) => { if (key === "Escape") document.querySelector("details").open = false; });
+byId("again").onclick = byId("new").onclick = () => { shown = 0; inHand = false; draw(); };
 const notHere = (text) => () => { byId("message").textContent = text; };
 byId("hand").onclick = notHere("In this mock-up the card is already turned the right way.");
 byId("help").onclick = notHere("New in the list: a road gives 1 point a card. The meadow gives nothing.");
 byId("animals").onchange = () => setMoving(byId("animals").checked);
-byId("face").onchange = () => { byId("message").textContent = "This only shows the checkbox. In the game the banner turns, as it does now."; };
+byId("face").onchange = () => { document.querySelector("main").classList.toggle("face", byId("face").checked); draw(); };
+for (const every of [6, 3, 1]) byId("fall" + every).onclick = () => setFalls(every);
+byId("push").onclick = pushSomebody;
+addEventListener("pointerdown", ({ target }) => { const menu = document.querySelector("details"); if (!menu.contains(target)) menu.open = false; });
+byId("sky").innerHTML = skyPicture();
+setFalls(3);
 draw();
-byId("message").textContent = `This recorded game starts after ${START_WITH} cards. Reveal the next one, or touch the land.`;
 setMoving(moving);
+setMessage("Reveal a card, or touch the land. People near the edge can fall.");
 </script>
 </body>
 </html>
