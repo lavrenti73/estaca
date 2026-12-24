@@ -80,6 +80,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation and Validation, step 13 | "Accept": one card asked for both. A coin can close a land of one card, told with the delivery | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements, Architecture and Design, step 14 | "Perfect", said after the mock-up and the open question: silent bars of one size, the points on the cards, no big total and no buttons + and − (R91 to R96, D168 to D180), and no new box | Keep the big total beside each bar too | Student, as Claude proposed | "All the messages are not needed… too noisy" |
 | Implementation and Validation, step 14 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
+| Requirements, Architecture and Design, step 15 | "Yes, build it": a bridge from meadow to meadow with a hoplite who guards it (R97 to R102, D181 to D192), and no new box | A bridge that starts at any land, 37 cards instead of 20 | Student, as Claude proposed, by pressing the card | "Not a boat but something else… a bridge would work." On the guard: "none shall pass ;))" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
