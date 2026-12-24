@@ -20,7 +20,7 @@ function mapOf(start, ...cards) {
 }
 
 // A pile that gives the cards in a known order.
-const pileOf = (...cards) => ({ get left() { return cards.length; }, next: () => new Card(cards.shift()) });
+const pileOf = (...cards) => Object.assign(new Pile(), { cards: cards.reverse() });  // a pile gives its last card first
 const gameOf = (start, ...cards) => new Game(pileOf(...cards), new Card(start));
 function play(game, row, column) {
   game.choose(row, column);

@@ -25,13 +25,18 @@
   body { margin: 0; overflow: hidden; background: #0f2138; color: var(--ink); font: 15px/1.3 Commissioner, system-ui, sans-serif; }
   button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; }
+  /* A pinch or a double tap never enlarges the page. "enlarged" means that the browser did it anyway: then every touch is for the browser. */
+  html { touch-action: pan-x pan-y; }
+  html.enlarged, .enlarged #map { touch-action: auto; }
   :is(button, input, summary):focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; border-radius: 8px; }
 
   /* The sky and the map fill the screen. The panels lie on top, and Page keeps the map in the part that is left. */
   main { position: relative; height: 100%; overflow: hidden; background: linear-gradient(#0f2138, #21506a); }
   #sky, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #map { touch-action: none; cursor: grab; }
+  html:not(.enlarged) #map { touch-action: none; }
+  #map { cursor: grab; }
   .square { cursor: pointer; }
+  .piece { transform-box: fill-box; transform-origin: center; }
   .square > rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
   .square:hover > rect, .square:focus-visible > rect { fill: color-mix(in srgb, var(--mark) 35%, #1b3b56); }
   .square.chosen > rect { fill: none; stroke-width: 5; }
@@ -91,6 +96,23 @@
   .beside.turned #other { left: auto; right: 10px; }
   .beside.turned #zoom { inset: 10px auto auto 204px; }
 
+  /* The class "low" means: a sideways tablet, face to face. The players sit at the long sides, each with a low panel in front. */
+  .low :is(#panel, #other) { height: 76px; padding: 6px 14px; gap: 14px; }
+  .low #panel, .low.turned #other { left: 6px; right: 164px; }
+  .low #other, .low.turned #panel { left: 164px; right: 6px; }
+  .low #panel { grid-template: "who message hand pile menu" 1fr / max-content 1fr 62px 62px 44px; }
+  .low #other { grid-template-columns: max-content 1fr; align-items: center; }
+  .low :is(#message, #waiting) { font-size: 17px; text-align: center; }
+  .low #message { height: 62px; }
+  .low #menu { bottom: 56px; }
+  .low #zoom { inset: auto 6px 22px auto; }
+  .low.turned #zoom { inset: 22px auto auto 6px; }
+
+  /* The way back when the page is enlarged. Page puts it at the top of the part that one sees. */
+  #wayback { display: none; position: fixed; z-index: 3; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
+             background: #fff; color: var(--dark); font-size: 17px; font-weight: 600; text-align: center; pointer-events: none; transform-origin: 0 0; }
+  .enlarged #wayback { display: block; }
+
   dialog { max-width: min(420px, 92vw); padding: 24px; border: 0; border-radius: 14px; background: #fff; color: var(--dark); font-size: 16px; }
   dialog::backdrop { background: #0009; }
   dialog li { margin: 6px 0; }
@@ -128,6 +150,7 @@
     </details>
   </aside>
 </main>
+<div id="wayback" role="status">The page is enlarged. Pinch two fingers together, anywhere, to see everything again.</div>
 <dialog id="rulebook">
   <h2>What scores?</h2>
   <p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p>
@@ -200,8 +223,13 @@ class Pile {
   get left() {
     return this.cards.length;
   }
-  next() {
-    return new Card(this.cards.pop());
+  // The first card that fits, for example somewhere on the map. The cards passed over keep their place.
+  next(fits = () => true) {
+    const at = this.cards.findLastIndex((edges) => fits(new Card(edges)));
+    return new Card(this.cards.splice(at, 1)[0]);
+  }
+  has(fits) {
+    return this.cards.some((edges) => fits(new Card(edges)));
   }
 }
 
@@ -341,21 +369,17 @@ class Game {
     this.player = 1;
     this.hand = null;      // the revealed card
     this.chosen = null;    // the square where the card is shown, but not yet placed
-    this.putAside = null;  // the card just revealed that fits nowhere
     this.newest = { row: 0, column: 0 };
   }
   get over() {
-    return this.pile.left === 0 && this.hand === null;
+    return this.hand === null && !this.pile.has((card) => this.board.fitsSomewhere(card));
   }
   get places() {
     return this.hand ? this.board.places(this.hand) : [];
   }
   reveal() {
-    if (this.hand || this.pile.left === 0) return;
-    const card = this.pile.next();
-    const fits = this.board.fitsSomewhere(card);
-    this.hand = fits ? card : null;
-    this.putAside = fits ? null : card;
+    if (this.hand || this.over) return;
+    this.hand = this.pile.next((card) => this.board.fitsSomewhere(card));
   }
   turn() {
     if (!this.hand) return;
@@ -396,6 +420,7 @@ const BIGGEST_CARD = 150;   // pixels: the same, for a map with few cards
 const BUTTONS_BELOW = 60;   // pixels at the bottom of the map that the zoom buttons cover
 const ZOOM_LIMITS = [30, 220];
 const ZOOM_STEP = 1.25;
+const DOUBLE_TAP = { time: 400, distance: 40 };  // milliseconds and pixels between two taps that Safari takes as one gesture
 const DRAG_STARTS_AT = 8;   // pixels: less than this is still a tap
 const ARROW_KEY_MOVES = 60; // pixels
 const BIGGEST_CARD_FACE_TO_FACE = 110;  // pixels: smaller than BIGGEST_CARD, so that the map needs to move less often
@@ -416,6 +441,12 @@ const TOUCH_TIME = 2.8;
 // The edge of the flat earth, in hundredths of a card.
 const ROCK_THICK = 30, WATERFALL_LONG = 92, WATER_SPEED = 38;
 // People at the edge: seconds, and hundredths of a card a second.
+// A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
+const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;
+const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H-1z", "M101,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H101z"];  // of a card and its rock
+// A tablet held sideways has at least this many pixels. A phone does not.
+const TABLET = { width: 760, height: 500 };
+const ENLARGED_FROM = 1.02; // the page counts as enlarged from this scale
 const FALLS_EVERY = 3;      // one in so many falls, of those who come to an open end
 const LOOK_DOWN_TIME = 1.3, FALL_TIME = 1.7, AWAY_TIME = 3;
 const RUNNING_SPEED = 62;
@@ -794,6 +825,8 @@ class Page {
   constructor(game) {
     this.faceToFace = false;
     this.moving = false;
+    this.crumbling = false;
+    this.enlarged = false;
     this.time = 0;
     this.effects = [];   // celebrations, and what a touch adds
     this.living = [];    // the animals and people on the map
@@ -827,16 +860,26 @@ class Page {
   static bannerSide({ player, over }, faceToFace) {
     return faceToFace && !over ? player : 1;
   }
+  // Where the panels are: "below" the map, "beside" it, or "low" along the long sides of a tablet held sideways.
+  static layoutFor({ width, height }, faceToFace) {
+    if (width <= height) return "below";
+    return faceToFace && width >= TABLET.width && height >= TABLET.height ? "low" : "beside";
+  }
   layOut() {
     const { classList } = document.body;
-    this.beside = innerWidth > innerHeight;
+    // Not innerWidth: in Safari it changes when the page is enlarged.
+    const { clientWidth, clientHeight } = document.documentElement;
+    const layout = Page.layoutFor({ width: clientWidth, height: clientHeight }, this.faceToFace);
+    this.beside = layout === "beside";
+    this.low = layout === "low";
     classList.toggle("beside", this.beside);
+    classList.toggle("low", this.low);
     classList.toggle("face", this.faceToFace);
     classList.toggle("turned", this.side === 2);
     byId("face").checked = this.faceToFace;
   }
   // The turn changed: the panels fade out, change sides while nobody sees them, and fade in.
-  // On an upright screen both have the same size, so only their texts fade.
+  // Below the map and in the low layout both have the same size, so only their texts fade.
   async changeSides() {
     const { game } = this;
     const panels = [byId("panel"), byId("other")];
@@ -865,7 +908,7 @@ class Page {
     this.stopGlide();
     const { newest, board } = this.game;
     const { x, y, columns, rows } = this.wholeMap();
-    const { width, height } = this.room(this.faceToFace ? 2 * BUTTONS_BELOW : BUTTONS_BELOW);
+    const { width, height } = this.room(this.coveredByButtons());
     const spare = this.faceToFace && smallest > 0 ? SPARE_SQUARES : 0;
     const biggest = this.faceToFace ? BIGGEST_CARD_FACE_TO_FACE : BIGGEST_CARD;
     const size = Math.min(biggest, width / (columns + spare), height / (rows + spare));
@@ -890,6 +933,11 @@ class Page {
     const inAll = this.faceToFace ? 2 * covered : covered, before = this.faceToFace ? covered : 0;
     return this.beside ? { left: before, top: 0, width: width - inAll, height } : { left: 0, top: before, width, height: height - inAll };
   }
+  // Face to face the zoom buttons can be at both ends of the map. In the low layout they are outside it.
+  coveredByButtons() {
+    if (this.low) return 0;
+    return this.faceToFace ? 2 * BUTTONS_BELOW : BUTTONS_BELOW;
+  }
   room(forButtons) {
     const { width, height } = this.freePart();
     return { width, height: height - forButtons };
@@ -905,7 +953,7 @@ class Page {
     const { row, column } = this.game.newest;
     const whole = this.wholeMap();
     const fits = ({ width, height }) => whole.columns * SMALLEST_CARD <= width && whole.rows * SMALLEST_CARD <= height;
-    const clear = this.room(2 * BUTTONS_BELOW), all = this.room(0);
+    const clear = this.room(this.coveredByButtons()), all = this.room(0);
     const need = fits(all) ? whole : { x: column * 100 + 50, y: row * 100 + 50, columns: 3, rows: 3 };
     this.glideTo(Page.calmView({ middle: this.middle, cardSize: this.cardSize }, need, fits(clear) ? clear : all));
   }
@@ -1073,7 +1121,7 @@ class Page {
     this.drawTray();
     this.writeMessage();
     const { game } = this;
-    const next = game.over ? "The pile is empty. " + this.result() : `Player ${3 - game.player}, your turn is next.`;
+    const next = game.over ? this.ending() : `Player ${3 - game.player}, your turn is next.`;
     byId("waiting").textContent = `${this.whatHappened()} ${next}`.trim();
   }
   // Screen readers read the text aloud when it changes, so it is written only when it is new.
@@ -1422,6 +1470,55 @@ class Page {
     this.effects = this.effects.filter(({ byTouch }) => !byTouch);
     for (const one of this.living) if (one.flees) this.turnBack(one);
   }
+  // The old world breaks into pieces that fall, first at its edge and last in the middle. The view stands still.
+  async crumble() {
+    if (!this.moving || this.lessMotion()) return;
+    this.crumbling = true;
+    this.stopGlide();
+    this.calmDown();
+    this.effects = [];
+    this.fallers = [];
+    this.living = [];
+    this.streams = [];
+    const pieces = this.piecesOfTheWorld();
+    byId("map").innerHTML = `${HALVES.map((path, i) => `<clipPath id="half${i}"><path d="${path}"/></clipPath>`).join("")}<g id="fallers"></g><g id="effects"></g>${
+      pieces.map(({ placed, picture }) => this.onSquare(placed, `<g class="piece">${picture}</g>`)).join("")}`;
+    const elements = [...byId("map").querySelectorAll(".piece")];
+    await Promise.all(elements.map((element, i) => Page.dropPiece(element, pieces[i])));
+    this.crumbling = false;
+  }
+  // Every card in two halves with its rock, and some crumbs. "side" says where a piece drifts: below 0 is left.
+  piecesOfTheWorld() {
+    const { board } = this.game, { x, y } = this.wholeMap();
+    const away = ({ row, column }) => Math.hypot(column * 100 + 50 - x, row * 100 + 50 - y);
+    const farthest = Math.max(1, ...board.cards.map(away));
+    return board.cards.flatMap((placed, i) => {
+      const start = (1 - away(placed) / farthest) * CRUMBLE_WAIT * 0.8;
+      const crumbs = ["#8a4f2c", "#b9743f", "#6d3a22"].map((color, n) => ({ placed, start, side: luck(i + n * 0.3) - 0.5,
+        picture: at(15 + 60 * luck(i * 3 + n), 88 + 8 * n, 1, fill(color, "M0,0l9,-4l7,6l-4,8l-9,1z")) }));
+      const halves = HALVES.map((_, n) => ({ placed, start: start + CRUMBLE_WAIT * 0.2 * luck(i + n * 0.5), side: n - 0.5,
+        picture: `<g clip-path="url(#half${n})">${rockPicture(Page.rockLine(board, placed))}${this.cardPicture(placed.card, (land) => this.cornersOf(placed, land))}</g>` }));
+      return [...crumbs, ...halves];
+    });
+  }
+  static dropPiece(element, { side, start }) {
+    return element.animate([
+      { transform: "none", opacity: 1 },
+      { transform: `translate(${side * 14}px, 6px) rotate(${side * 8}deg)`, opacity: 1, offset: 0.25, easing: "ease-in" },
+      { transform: `translate(${side * 70}px, 260px) rotate(${side * 130}deg) scale(0.45)`, opacity: 0 },
+    ], { delay: start, duration: CRUMBLE_FALL, fill: "both" }).finished;
+  }
+
+  // The browser enlarged the page: a note says how to go back, at the top of the part that one sees, always at the same size.
+  showWayBack({ scale, offsetLeft, offsetTop, width }) {
+    this.enlarged = scale > ENLARGED_FROM;
+    document.documentElement.classList.toggle("enlarged", this.enlarged);
+    if (!this.enlarged) return;
+    const note = byId("wayback");
+    const left = offsetLeft + (width - note.offsetWidth / scale) / 2, top = offsetTop + 12 / scale;
+    const turn = this.side === 2 ? " rotate(180deg) translate(-100%, -100%)" : "";
+    note.style.transform = `translate(${left}px, ${top}px) scale(${1 / scale})${turn}`;
+  }
   squarePicture({ row, column }, chosen) {
     const isChosen = chosen !== null && chosen.row === row && chosen.column === column;
     const card = isChosen
@@ -1449,7 +1546,7 @@ class Page {
   message() {
     const { game } = this;
     const name = `Player ${game.player}`;
-    if (game.over) return `${this.whatHappened()} The pile is empty. ${this.result()}`.trim();
+    if (game.over) return this.inOrder(this.whatHappened(), this.ending());
     if (!game.hand) return this.inOrder(this.whatHappened(), `${name}, reveal a card.`);
     if (game.chosen) return this.inOrder(this.finishedText(game.wouldFinish), "Choose the square again to place the card.");
     if (game.places.length === 0) return `${name}, the card fits nowhere this way. Tap your card to turn it.`;
@@ -1461,12 +1558,16 @@ class Page {
     return (this.faceToFace || !this.beside ? `${toDo} ${happened}` : `${happened} ${toDo}`).trim();
   }
   whatHappened() {
-    if (this.game.putAside) return "That card fits nowhere, so it is put aside.";
     return this.finishedText(this.game.score.lastFinished);
   }
   finishedText(finished) {
     return finished.map(({ land, size, points }) =>
       `${LAND_NAME[land]}, ${size} cards: Player 1 +${points[0]}, Player 2 +${points[1]}.`).join(" ");
+  }
+  ending() {
+    const { left } = this.game.pile;
+    const why = left === 0 ? "The pile is empty." : left === 1 ? "Sorry, the last card fits nowhere." : `Sorry, the last ${left} cards fit nowhere.`;
+    return `${why} ${this.result()}`;
   }
   result() {
     const { winner, totals } = this.game.score;
@@ -1483,6 +1584,7 @@ class Controls {
     this.dragged = false;
     this.readButtons();
     this.readMap();
+    this.keepPageSize();
     this.readKeys();
   }
 
@@ -1528,7 +1630,7 @@ class Controls {
     next.focus({ preventScroll: true });
   }
   // During a game the button asks once, so that a wrong tap does not end the game.
-  newGame() {
+  async newGame() {
     const { game } = this.page;
     const started = game.board.cards.length > 1 || game.hand !== null;
     if (started && !game.over && !this.sure) {
@@ -1538,6 +1640,11 @@ class Controls {
     }
     this.forgetNewGame();
     this.closeMenu();
+    // While the old world falls, no tap and no key counts.
+    const main = document.querySelector("main");
+    main.inert = true;
+    await this.page.crumble();
+    main.inert = false;
     this.page.start(new Game());
     byId("pile").focus();
   }
@@ -1548,13 +1655,16 @@ class Controls {
 
   readMap() {
     const map = byId("map");
-    map.addEventListener("pointerdown", (event) => {
+    // Fingers count everywhere, because two of them change the map also when they are on a panel.
+    addEventListener("pointerdown", ({ pointerId, clientX, clientY, target }) => {
       if (this.fingers.size === 0) this.dragged = false;
-      this.fingers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      this.fingers.set(pointerId, { x: clientX, y: clientY, onMap: map.contains(target) });
     });
     addEventListener("pointermove", (event) => this.moveFinger(event));
     for (const end of ["pointerup", "pointercancel"]) addEventListener(end, (event) => this.fingers.delete(event.pointerId));
-    map.addEventListener("wheel", (event) => {
+    // A trackpad sends a pinch as a wheel with the control key, and that counts everywhere too.
+    addEventListener("wheel", (event) => {
+      if (this.mapIsBusy() || !(event.ctrlKey || map.contains(event.target))) return;
       event.preventDefault();
       this.page.zoom(event.deltaY < 0 ? 1.1 : 1 / 1.1);
     }, { passive: false });
@@ -1564,18 +1674,44 @@ class Controls {
       if (target.matches(".square:focus-visible")) this.page.bringIntoView(this.squareOf(target));
     });
   }
+  // The map does not follow the fingers while the old world falls, while the rules are open, or while the browser has the page enlarged.
+  mapIsBusy() {
+    return this.page.crumbling || this.page.enlarged || byId("rulebook").open;
+  }
   moveFinger({ pointerId, clientX, clientY }) {
     const before = this.fingers.get(pointerId);
-    if (!before) return;
-    const right = clientX - before.x, down = clientY - before.y;
-    if (!this.dragged && this.fingers.size === 1 && Math.hypot(right, down) < DRAG_STARTS_AT) return;
-    this.dragged = true;
+    if (!before || this.mapIsBusy()) return;
     const other = [...this.fingers.entries()].find(([id]) => id !== pointerId)?.[1];
-    this.fingers.set(pointerId, { x: clientX, y: clientY });
+    if (!other && !before.onMap) return;
+    const right = clientX - before.x, down = clientY - before.y;
+    if (!this.dragged && !other && Math.hypot(right, down) < DRAG_STARTS_AT) return;
+    this.dragged = true;
+    this.fingers.set(pointerId, { ...before, x: clientX, y: clientY });
     if (!other) return this.page.move(right, down);
     const apart = (finger) => Math.max(1, Math.hypot(finger.x - other.x, finger.y - other.y));
     this.page.zoom(apart({ x: clientX, y: clientY }) / apart(before));
     this.page.move(right / 2, down / 2);
+  }
+  // Safari does not always obey "touch-action", so its own signals for a pinch and a double tap are stopped too.
+  keepPageSize() {
+    const stop = (event) => { if (!this.page.enlarged && event.cancelable) event.preventDefault(); };
+    const listen = (names, action) => names.forEach((name) => document.addEventListener(name, action, { passive: false }));
+    listen(["gesturestart", "gesturechange"], stop);
+    listen(["touchstart", "touchmove"], (event) => { if (event.touches.length > 1) stop(event); });
+    listen(["touchend"], (event) => { if (this.isSecondTap(event)) this.tapAgain(event, stop); });
+    for (const name of ["resize", "scroll"]) visualViewport.addEventListener(name, () => this.page.showWayBack(visualViewport));
+  }
+  isSecondTap({ changedTouches: [{ clientX: x, clientY: y }], touches, timeStamp: time }) {
+    const before = this.lastTap;
+    this.lastTap = { x, y, time };
+    return before !== undefined && touches.length === 0 && time - before.time < DOUBLE_TAP.time && Math.hypot(x - before.x, y - before.y) < DOUBLE_TAP.distance;
+  }
+  // Without the double tap the browser sends no click either, so the second tap is passed on here. Buttons do this by themselves.
+  tapAgain(event, stop) {
+    if (this.page.enlarged || event.target.closest("button, label, summary")) return;
+    stop(event);
+    const { clientX, clientY } = event.changedTouches[0];
+    if (!this.dragged) document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
   }
   // A tap on a marked square belongs to the game. A tap on a placed card is only for fun.
   tapMap({ target, clientX, clientY }) {
@@ -1597,7 +1733,7 @@ class Controls {
     addEventListener("keydown", (event) => {
       // A key that is held down repeats. Only the arrow keys may do that.
       if (event.repeat && !moves[event.key] && event.key !== "Tab") return event.preventDefault();
-      if (byId("rulebook").open || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (this.page.crumbling || byId("rulebook").open || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") return this.closeMenu();
       const move = moves[event.key];
       const onSquare = (event.key === "Enter" || event.key === " ") && event.target.closest(".square");

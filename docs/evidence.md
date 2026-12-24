@@ -20,10 +20,13 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 6 | Implementation | Design | Page and Controls do D71 to D86. 13 tests, which failed first, and all 82 tests pass. By eye and by script in Chromium: a full game at a computer width, part of a game at a phone width, on a phone held sideways, on a tablet upright and face to face, with taps, keys and less motion | Drawing the map again while somebody fell or looked down put them back on the road, because on the edge itself lies no card. Two tests that failed first, then the repair. On a low panel the message now says first what to do |
 | 7 | Architecture | Requirements | R45, R46 and R49 are covered by Controls, R46 to R49 by Page, R7 by Pile, Board and Game, and R48 also by Game. No new box and no new arrow | No gap found by the check |
 | 7 | Design | Architecture | Controls, Page, Pile and Game are worked out in D87 to D97: 3 get a test, 8 are checked by eye. D42 changed for the sideways tablet, and D21 and D22 for cards that fit nowhere | No gap found by the check. The first real use on an iPad showed two things no requirement said: what two fingers do outside the map, and where the players of a sideways tablet sit |
+| 7 | Implementation | Design | Page, Controls, Game and Pile do D87 to D97, and D21 changed. 6 tests failed first, and all 93 pass now. By script and by eye in Chromium with real touch points: full games of 40 cards at 1180x690, 820x1040, 390x700, 360x640, 844x340 and 1280x800; a pinch on the panel and on the map; an enlarged page and the way back; quick double taps; keys and taps while the world falls | In Safari the width of the window changes when the page is enlarged, so the layout now uses the size of the page itself. **Not checked:** Safari on a real iPad |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
 In step 6 Claude broke D78 (every third person falls): its test failed, and passed again after the repair.
+
+In step 7 Claude broke D21 (the pile gave its card without asking whether it fits): the tests of D21 and D93 failed, and passed again after the repair.
 
 **Code review:** a separate Claude read the code and found five problems: a held Enter key placed the card and could wipe out the result; the map covered the buttons on a phone held sideways; "smaller" could make the map bigger; the keyboard could place a card outside the screen; the tests of D1 and D8 were too weak. All five are repaired and checked again.
 
