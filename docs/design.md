@@ -83,7 +83,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D73 | Controls | The button "⋯" opens a menu with the two checkboxes, "What scores?" and "New game". A tap beside it or the key Escape closes it. | R38 | By eye |
 | D74 | Page | Below every card without a card under it hangs a piece of rock with a jagged end. It is the same earth from card to card. | R39 | Test |
 | D75 | Page | Where a lake is open at the bottom, left or right of the earth, water runs off and becomes mist. At the top it runs off behind the earth, out of sight. | R39 | Test |
-| D76 | Page | The sky is dark blue with a few pale clouds and stars. It belongs to the screen, not to the map: it stands still, also when the map is moved. Only the moon and a shooting star move in it (D115 to D118). | R40 | By eye |
+| D76 | Page | At night the sky is dark blue with (for the other hours see D115) a few pale clouds and stars. It belongs to the screen, not to the map: it stands still, also when the map is moved. Only the moon and a shooting star move in it (D117 to D119). | R40 | By eye |
 | D77 | Page | A person on a road stops for a moment at an open end, sways and looks down. An end is open only where no card lies. | R41 | Test |
 | D78 | Page | Every third person who comes to an open end falls. The others turn back. | R41 | Test |
 | D79 | Page | Who falls steps out, turns, gets smaller and ends in a small cloud. Rock, water and falling people are drawn below the cards, so nobody falls across a card. | R41 | By eye |
@@ -122,11 +122,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D112 | Page | When a card closes an end or joins two roads, everybody stays on the map. The nearest free worker walks to each new end, and who is not needed walks along the road. | R58 | Test |
 | D113 | Page | Everybody has their own speed (0.9 to 1.7 seconds for one stroke), number of strokes (4 to 7) and rest (1.5 to 4 seconds). | R59 | Test |
 | D114 | Page | There are four kinds of work, given out in turn: hammer, shovel, carry stones, and lean on the shovel and watch. Who carries stones walks a few steps to and fro. | R59 | Test |
-| D115 | Page | The cards that are laid say how far the moon should be: at the left with the first card, highest in the middle of the game, at the right with the last one. It creeps to that place at about 1 pixel a second at most, gets slower as it comes near, and never jumps. If nobody plays, it soon stands still. | R60 | Test |
-| D116 | Page | At a new game the moon fades out, and fades in where it rises. It never runs back. | R60 | By eye |
-| D117 | Page | A shooting star comes 1 to 2 minutes after the one before, by chance. It starts where the sky is empty, takes 1.3 seconds, and is less than half as bright as white. | R61 | Test |
-| D118 | Page | The moon and the shooting stars lie behind the map and take no tap. With "Animals move" off, or less motion, the moon stays where it is and no shooting star comes. | R62 | Test |
-| D119 | Page | They are pictures of their own, so nothing on the map is drawn again when they move. | R63 | By eye |
+| D115 | Page | The sky has three colours, top, middle and bottom, for each hour of the game: night until 16% of the cards, crimson dawn at 31%, day from 46% to 60%, crimson dusk at 75%, night from 90%. Between them the colours blend. Clouds take a paler tone of the same colours, and the stars fade out by day. | R60, R61 | Test |
+| D116 | Page | The cards that are laid give the hour. The sky creeps to it and gets slower as it comes near. A whole day never takes less than 1000 seconds. If nobody plays, the sky soon stands still. | R60 | Test |
+| D117 | Page | The moon follows the same hour: low at the left with the first card, highest in the middle, low at the right with the last one. That is about 1 pixel a second at most on a tablet. It fades out at dawn, is gone by day, and fades in again at dusk. | R62 | Test |
+| D118 | Page | A shooting star comes 1 to 2 minutes after the one before, by chance, and only while the stars are clear. It starts where the sky is empty, takes 1.3 seconds, and is less than half as bright as white. | R63 | Test |
+| D119 | Page | The sky lies behind the map and takes no tap. With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
+| D120 | Page | At a new game the moon fades out, the sky gets dark in less than two seconds, and the moon fades in where it rises. Time never runs back. | R60, R62 | By eye |
+| D121 | Page | The moon is a picture of its own, and new colours come twice a second, so nothing on the map is drawn again. | R65 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -162,8 +164,10 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Panel | 122 pixels high on an upright screen; 180 by 330 beside the map; 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
 | Big points | 46 pixels high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
-| Speed of the moon | about 1 pixel a second at most | 2 seconds for each step after a card | The student: "imperceptibly almost". In a very quick game it has not set yet at the end |
-| Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". About 10 to 20 in a game of 20 minutes |
+| Length of a day | 1000 s at least | moon in 2 seconds for each step after a card | The student: "imperceptibly almost". In a game quicker than about 17 minutes it is not night yet at the end |
+| Crimson | #33254f, #7e2c4b, #bb4244 | | The student: "nice crimson colours" |
+| Day | #3a6479, #557f8d, #7d9c98 | #2b6289, #3f7d9c, #5795a8, a clearer blue | Soft, like an old painted map, and darker than the land |
+| Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
 
 ## The 60 cards
