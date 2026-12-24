@@ -135,12 +135,12 @@
   /* A sideways tablet, face to face: the players sit at the long sides. So each has a low, wide panel in front, and the map keeps the height. */
   @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) {
     main.face { --side: 0px; --left: 0px; --above: 88px; --below: 88px; }
-    main.face #panel, main.face.turned #panel, main.face #other, main.face.turned #other { left: 6px; right: 164px; width: auto; height: 76px; translate: none; padding: 6px 14px; }
+    main.face #panel, main.face.turned #panel, main.face #other, main.face.turned #other { left: 6px; right: 62px; width: auto; height: 76px; translate: none; padding: 6px 14px; }
     main.face #panel { top: auto; bottom: 6px; grid-template: "who message hand pile menu" 1fr / max-content 1fr 62px 62px 44px; gap: 14px; }
     main.face #other { top: 6px; bottom: auto; grid-template-columns: max-content 1fr; align-items: center; gap: 14px; }
-    main.face.turned #panel { left: 164px; right: 6px; top: 6px; bottom: auto; }
-    main.face #other { left: 164px; right: 6px; }
-    main.face.turned #other { left: 6px; right: 164px; top: auto; bottom: 6px; }
+    main.face.turned #panel { left: 62px; right: 6px; top: 6px; bottom: auto; }
+    main.face #other { left: 62px; right: 6px; }
+    main.face.turned #other { left: 6px; right: 62px; top: auto; bottom: 6px; }
     main.face #panel .who, main.face #other .who { flex-direction: row; gap: 8px; }
     main.face .player { padding: 2px 13px 2px 3px; }
     main.face .player b { margin-left: 6px; }
@@ -189,12 +189,12 @@
   main.table #message small { font-size: 12px; margin-top: 1px; }
   main.table .bar p { grid-area: 2 / 1; margin: 0; align-self: center; text-align: center; font-size: 15px; }
   main.table #other { display: none; }
-  main.table #zoom { inset: 0 auto auto 0; rotate: none; display: grid; grid-template: 36px 36px / 44px 44px; gap: 4px; }
+  main.table #zoom { inset: 0 auto auto 0; rotate: none; display: grid; width: 44px; height: 76px; align-content: start; }
   main.table #zoom button { height: 36px; }
-  main.table details { position: absolute; left: calc(100% + 55px); bottom: -1px; }
+  main.table details { position: absolute; left: calc(100% + 7px); bottom: -1px; }
   main.table summary { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
   main.table #panel { z-index: 2; }
-  main.table #menu { right: 92px; bottom: 44px; }
+  main.table #menu { right: 0; bottom: 44px; }
   main.table { --above: 88px; --below: 88px; --left: 88px; --side: var(--tableRight); }
   main.table #gain { display: none; }
   main.table .sign { position: absolute; left: var(--sign); right: auto; top: auto; bottom: calc(100% + 10px); rotate: none; padding: 1px 16px 4px 12px; font-size: 42px; }
@@ -231,6 +231,48 @@
   main.table .bar { grid-template-columns: 1fr max-content; }
   main.table .bar .purse { grid-area: 1 / 2 / 3 / 3; opacity: .75; }
 
+  /* ---------- The quiet bars. During a game nothing in them is written, only at the end. Screen readers still hear the text. */
+  main:not(.over) :is(#message, #waiting) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  main:not(.over) #purse { position: static; grid-area: message; justify-self: end; }
+  @media (min-width: 760px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+    main:not(.over) #panel, main.turned:not(.over) #panel { height: min(242px, 100% - 12px); grid-template: "who who" 72px "hand pile" 74px "purse menu" 1fr / 1fr 1fr; }
+    main:not(.over) #purse { grid-area: purse; justify-self: start; }
+    main:not(.over) details { justify-self: end; }
+  }
+  @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) {
+    main.face:not(.over) #panel, main.face.turned:not(.over) #panel { height: 76px; grid-template: "who purse hand pile menu" 1fr / 1fr max-content 62px 62px 44px; }
+    main.face:not(.over) #other { grid-template-columns: 1fr max-content; }
+    main.face:not(.over) #purse { justify-self: end; }
+    main.face:not(.over) #other .who { justify-content: start; }
+  }
+  main.table:not(.over) #panel { height: 76px; grid-template: "who purse hand pile" 1fr / 1fr max-content 62px 62px; }
+  main.table:not(.over) #panel .purse, main.table:not(.over) #purse { grid-area: purse; }
+  main.table:not(.over) .bar { grid-template: 1fr / 1fr max-content 62px 62px; }
+  main.table:not(.over) .bar .who { justify-content: start; }
+  main.table:not(.over) .bar .purse { grid-area: 1 / 2; }
+  main.table:not(.over) :is(#panel, .bar) .who { align-items: center; gap: 8px; }
+  main.table:not(.over) :is(#panel, .bar) .purse svg { width: 28px; height: 28px; }
+  main.table:not(.over) .player { height: 42px; padding-right: 7px; }
+  main.table:not(.over) .player > .flag { width: 34px; height: 34px; margin-right: 4px; }
+  main.table:not(.over) .player b { font-size: 21px; }
+  main.table.tight:not(.over) :is(#panel, .bar) { column-gap: 8px; }
+  main.table.tight:not(.over) :is(#panel, .bar) .who { gap: 5px; }
+  main.table.tight:not(.over) .player { padding-right: 5px; }
+  main.table.tight:not(.over) .player > .flag { width: 28px; height: 28px; margin-right: 2px; }
+  main.table.tight:not(.over) .player b { font-size: 19px; }
+  main.table:not(.over) .player.mine .name { display: none; }
+  main.table:not(.over) .player.mine b { font-size: 27px; margin: 0 4px 0 3px; }
+  /* Whose turn it is: that bar is a lighter blue, and only there lie the pile and the card. */
+  :is(main.face, main.table):not(.over) #panel { background: #356a94f2; border-color: #a9cdea; }
+  /* The card in the hand says by itself that it can be turned. */
+  #hand { position: relative; }
+  #hand::after { content: "\21BB"; position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--mark); color: #14233f; font-size: 17px; font-weight: 700; line-height: 1; }
+  main:not(.holding) #hand::after { display: none; }
+  /* The points on the cards. */
+  .points text { font: 700 30px Commissioner, system-ui, sans-serif; text-anchor: middle; }
+  #toast { position: fixed; z-index: 8; left: 50%; top: 60px; translate: -50% 0; padding: 8px 16px; border-radius: 10px; background: #fff; color: #14233f; pointer-events: none; }
+  #toast:empty { display: none; }
+
   /* Who plays? */
   #players { width: min(430px, 92vw); text-align: center; }
   #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: #f6ecca; color: #14233f; font-size: 19px; text-align: left; }
@@ -240,14 +282,15 @@
 </style>
 </head>
 <body>
-<div id="try"><button id="tryCoin">a coin turn</button><button data-players="2">2 players</button><button data-players="3">3 players</button><button data-players="4">4 players</button><button id="sides">Around the table</button><button id="tryFinish">finish something</button></div>
+<div id="try"><button id="tryCoin">a coin turn</button><button data-players="2">2 players</button><button data-players="3">3 players</button><button data-players="4">4 players</button><button id="sides">Around the table</button><button id="tryFinish">finish something</button><button id="tryTotal" aria-pressed="false">with the big total</button></div>
+<div id="toast" role="status"></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <div id="effects" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
   <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
   <div id="gain" aria-hidden="true" hidden></div>
-  <div id="zoom"><button aria-label="Bigger">+</button><button aria-label="Smaller">−</button><button aria-label="Show the whole map">All</button></div>
+  <div id="zoom"><button aria-label="Show the whole map">All</button></div>
   <aside id="panel">
     <div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div>
     <p id="message" aria-live="polite"></p>
@@ -989,7 +1032,8 @@ function pushSomebody() {
   const nearest = free.reduce((best, one) => !best || way(one) < way(best) ? one : best, null);
   if (nearest) Object.assign(nearest, { rush: true, wait: 0 });
 }
-const setMessage = (text) => { byId("message").textContent = text; };
+let toastEnds;
+const setMessage = (text) => { byId("toast").textContent = text; clearTimeout(toastEnds); toastEnds = setTimeout(() => { byId("toast").textContent = ""; }, 3500); };
 
 // ---------- The sky: it stands still, so that nothing moves behind the map
 function skyPicture() {
@@ -1133,12 +1177,13 @@ function moveBy(right, down) {
   view.x -= right / scale; view.y -= down / scale; look();
 }
 // ---------- What each player won with this card, big beside their own bar, for 3 seconds.
+let bigTotal = false;   // only to compare: the big sign beside each bar, as in the game of today
 let gainEnds;
 function showGain(won, table, here) {
   const gain = byId("gain"), signs = () => document.querySelectorAll(".sign");
   clearTimeout(gainEnds);
   signs().forEach((sign) => sign.remove());
-  gain.hidden = inHand || !won.some((points) => points > 0);
+  gain.hidden = !bigTotal || inHand || !won.some((points) => points > 0);
   if (gain.hidden) return;
   won.forEach((points, i) => {
     const n = i + 1, home = !table ? gain : n === here ? byId("panel") : byId("bar" + n);
@@ -1146,6 +1191,45 @@ function showGain(won, table, here) {
   });
   gainEnds = setTimeout(() => { gain.hidden = true; signs().forEach((sign) => sign.remove()); }, 3000);
   if (moving) for (const sign of signs()) sign.animate([{ scale: .5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
+}
+// ---------- What each card gives when something is finished, on the card itself.
+// Together the numbers of one player are always exactly what is added to the score of that player.
+const POINTS_STAY = 3000;   // milliseconds
+const EACH_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1 };
+let pointsShown = { card: null, since: 0 };
+function pointsPicture(cards, last, won, seats, pale) {
+  const own = new Map();
+  for (const { land, size, cells } of last.f) for (const [row, column] of cells) {
+    const card = cards.find((one) => one.row === row && one.column === column);
+    own.set(card, (own.get(card) ?? 0) + EACH_CARD[land] * (size >= 5 ? 2 : 1));
+  }
+  const finisher = ownerOf(cards.indexOf(last));
+  let extra = won[finisher - 1];
+  own.forEach((points, card) => { if (ownerOf(cards.indexOf(card)) === finisher) extra -= points; });
+  const facing = (player) => seats[player]?.turn ?? (players === 2 && byId("face").checked && player === 2 ? 180 : 0);
+  const chip = (player, points, y, isExtra) => `<g transform="translate(0,${y})"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="${isExtra ? "#ffc93c" : "#fff"}" stroke-width="${isExtra ? 4 : 2.5}"/>${
+    isExtra ? `<path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(-19,0)" fill="#ffc93c" stroke="#14233f" stroke-width="1"/>`
+    : `<rect x="-32" y="-14" width="27" height="28" rx="6" fill="#f6ecca"/><g transform="translate(-28.5,-10)">${flagShape(player)}</g>`}<text x="15" y="10.500" fill="${player === 3 ? "#14233f" : "#fff"}">+${points}</text></g>`;
+  if (extra > 0 && !own.has(last)) own.set(last, 0);   // the ferryman can finish a land that the last card is not a part of
+  return [...own].map(([card, points]) => {
+    const player = ownerOf(cards.indexOf(card));
+    if (player === 0) return "";
+    const more = card === last && extra > 0, both = more && points > 0;
+    return `<g class="points" pointer-events="none" transform="translate(${card.column * 100 + 50},${card.row * 100 + 50}) rotate(${facing(player)})"><g class="pop" opacity="${pale ? .75 : 1}">${
+      points > 0 ? chip(player, points, both ? -23 : 0) : ""}${more ? chip(player, extra, both ? 23 : 0, true) : ""}</g></g>`;
+  }).join("");
+}
+let pointsEnd;
+function showPoints(picture, last) {
+  const isNew = pointsShown.card !== last;
+  if (isNew) pointsShown = { card: last, since: performance.now() };
+  const left = POINTS_STAY - (performance.now() - pointsShown.since);
+  if (!picture || left <= 0) return;
+  byId("map").insertAdjacentHTML("beforeend", picture);
+  const all = [...document.querySelectorAll(".points")];
+  if (isNew && moving) for (const one of all) one.firstElementChild.animate([{ transform: "scale(.4)", opacity: 0 }, { transform: "scale(1.1)", opacity: 1, offset: .6 }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+  clearTimeout(pointsEnd);
+  pointsEnd = setTimeout(() => all.forEach((one) => one.remove()), left);
 }
 // ---------- Who plays, and where they sit
 const everybody = () => Array.from({ length: players }, (_, i) => i + 1);
@@ -1168,14 +1252,20 @@ function roomForTable() {
   return Math.min(width, height) >= 600 && Math.max(width, height) >= 760;
 }
 // Clockwise round the table, so that the turn goes round like at a real one. The buttons are at the right hand of each player.
-const BAR = 76, GAP = 6, CORNER = 92;
+const BAR = 76, GAP = 6, CORNER = 44, BAR_LONG = 680;
 function placeSeats(main) {
   const { width: w, height: h } = main.getBoundingClientRect(), edge = BAR + 2 * GAP, wide = w > h, four = players === 4;
   const side = { from: wide ? GAP : edge, to: h - (wide ? GAP : edge) };                              // the bars at the left and the right
   const flat = { from: wide ? edge : GAP, to: w - (wide ? (four ? edge : GAP) : GAP) };              // the bars at the bottom and the top
   const near = GAP + BAR / 2, own = CORNER + GAP;
-  const make = ({ from, to }, forwards) => ({ long: to - from - own, middle: forwards ? (from + to - own) / 2 : (from + to + own) / 2, corner: forwards ? to - CORNER / 2 : from + CORNER / 2 });
+  // All bars have the same length, on every turn: that of what stands in them, in the middle of their edge. The buttons follow the end.
+  const same = Math.min(BAR_LONG, side.to - side.from - own, flat.to - flat.from - own);
+  const make = ({ from, to }, forwards) => {
+    const long = same, middle = (from + to - (forwards ? own : -own)) / 2, reach = long / 2 + GAP + CORNER / 2;
+    return { long, middle, corner: forwards ? middle + reach : middle - reach };
+  };
   const [bottom, left, top, right] = [make(flat, true), make(side, true), make(flat, false), make(side, false)];
+  main.classList.toggle("tight", same < 650);
   main.style.setProperty("--flatSign", (wide ? 4 : edge + 4) + "px");
   main.style.setProperty("--sideSign", (wide ? edge + 4 : 4) + "px");
   main.style.setProperty("--tableRight", (four ? edge : 0) + "px");
@@ -1232,16 +1322,18 @@ function draw() {
   const table = players > 2 && byId("face").checked && roomForTable();
   main.classList.toggle("many", players > 2);
   main.classList.toggle("table", table);
+  main.classList.toggle("over", over);
+  main.classList.toggle("holding", inHand);
   main.classList.toggle("face", players === 2 && byId("face").checked);
   main.classList.toggle("turned", players === 2 && byId("face").checked && !over && player === 2);
   byId("faceLabel").lastElementChild.textContent = players === 2 ? "Face to face" : "Around the table";
   byId("sides").textContent = players === 2 ? "Face to face" : "Around the table";
   byId("faceLabel").style.display = byId("sides").style.display = players > 2 && !roomForTable() ? "none" : "";
   document.querySelectorAll("#try [data-players]").forEach((button) => button.setAttribute("aria-pressed", +button.dataset.players === players));
-  const chips = (own) => everybody().map((n) => `<div class="player p${n}${n === own ? " mine" : ""}${!over && n === player && own === player ? " now" : ""}"><span class="flag">${flagOf(n)}</span><span class="name">Player ${n}</span><b>${totals[n - 1]}</b><i>${!inHand && won[n - 1] ? `+${won[n - 1]}` : ""}</i></div>`).join("");
+  const chips = (own) => everybody().map((n) => `<div class="player p${n}${n === own ? " mine" : ""}${!over && n === player ? " now" : ""}"><span class="flag">${flagOf(n)}</span><span class="name">Player ${n}</span><b>${totals[n - 1]}</b><i>${!inHand && won[n - 1] ? `+${won[n - 1]}` : ""}</i></div>`).join("");
   const here = over ? 1 : player;   // who has the bar with the cards
   document.querySelector("#panel .who").innerHTML = chips(here);
-  document.querySelector("#other .who").innerHTML = chips(3 - here).replace(" now", "");
+  document.querySelector("#other .who").innerHTML = chips(3 - here);
   const best = Math.max(...totals), first = everybody().filter((n) => totals[n - 1] === best), names = first.map((n) => `Player ${n}`).join(" and ");
   const result = players === 2 ? `Player ${first[0]} wins, ${best} to ${Math.min(...totals)}.` : first.length === 1 ? `Player ${first[0]} wins with ${best} points.` : `${names} win together with ${best} points.`;
   const sorry = `Sorry, the last card fits nowhere. ${result}`;
@@ -1249,15 +1341,14 @@ function draw() {
   document.querySelectorAll(".bar").forEach((bar) => bar.remove());
   const seats = table ? placeSeats(main) : {};
   if (table) for (const n of everybody()) if (n !== here) {
-    const before = n === 1 ? players : n - 1, wait = before === player ? "You are next!" : `You come after Player ${before}.`;
-    main.insertAdjacentHTML("beforeend", `<div class="bar" id="bar${n}" aria-hidden="true"><div class="who">${chips(n)}</div><p>${withFlags(over ? placeOf(totals, n) : `Player ${player} plays. ${wait}`)}</p></div>`);
+    main.insertAdjacentHTML("beforeend", `<div class="bar" id="bar${n}" aria-hidden="true"><div class="who">${chips(n)}</div>${over ? `<p>${withFlags(placeOf(totals, n))}</p>` : ""}</div>`);
     seat(byId("bar" + n), seats[n]);
   }
   for (const part of [byId("panel"), byId("zoom"), byId("hand").firstElementChild]) part.style.width = part.style.transform = "";
   if (table) {
     seat(byId("panel"), seats[here]);
     const { corner, turn } = seats[here];
-    byId("zoom").style.transform = `translate(${corner.x - 46}px, ${corner.y - 38}px) rotate(${turn}deg)`;
+    byId("zoom").style.transform = `translate(${corner.x - 22}px, ${corner.y - 38}px) rotate(${turn}deg)`;
     byId("hand").firstElementChild.style.transform = `rotate(${-turn}deg)`;   // the card lies as it will lie on the map
   }
   showGain(won, table, here);
@@ -1288,7 +1379,9 @@ function draw() {
   const square = (where, name, what = "") => byId("map").insertAdjacentHTML("beforeend", place(where, `<g class="square ${name}" role="button" tabindex="0" aria-label="Place the card here"><rect x="4" y="4" width="92" height="92" rx="6"/>${what}</g>`));
   if (inHand && !byCoin) square(next, "right");
   if (byCoin && !preview) next.n.filter(([row, column]) => row >= top && row <= Math.max(...rows) && column >= left && column <= Math.max(...columns)).forEach(([row, column]) => square({ row, column }, "other"));
+  if (!preview) showPoints(pointsPicture(cards, newest, won, seats), newest);
   if (byCoin && coinTaken) square(next, preview ? "coin right shown" : "coin", preview ? `<g opacity=".8">${cardPicture(next.e, seedOf(next), undefined, next.ferry)}</g>` : `<g transform="translate(50,50) scale(1.9)">${COIN}</g>`);
+  if (preview) byId("map").insertAdjacentHTML("beforeend", pointsPicture([...cards, next], next, everybody().map((n) => next.f.reduce((sum, one) => sum + sharesOf(one, [...cards, next], next)[n - 1], 0)), seats, true));
   frame();
 }
 
@@ -1349,9 +1442,9 @@ function tossCoin([row, column]) {
 }
 byId("map").onclick = lay;
 byId("map").onkeydown = (event) => { if (event.key === "Enter") lay(event); };
-const [bigger, smaller, everything] = document.querySelectorAll("#zoom button");
-bigger.onclick = () => zoomBy(1.25);
-smaller.onclick = () => zoomBy(1 / 1.25);
+const everything = document.querySelector("#zoom button");
+// Two fingers or the wheel change the size of the map. For who has neither, the keys + and − do.
+addEventListener("keydown", ({ key }) => { if ("+=".includes(key)) zoomBy(1.25); if ("-−".includes(key)) zoomBy(1 / 1.25); });
 everything.onclick = () => { view = { size: 1, x: 0, y: 0 }; look(); };
 
 // ---------- Fingers. Two of them always change the map, wherever they are, and never the page.
@@ -1448,7 +1541,7 @@ const askWho = () => {
   byId("players").showModal();
 };
 byId("again").onclick = byId("new").onclick = askWho;
-const notHere = (text) => () => { byId("message").textContent = text; };
+const notHere = (text) => () => setMessage(text);
 byId("hand").onclick = notHere("In this mock-up the card is already turned the right way.");
 byId("help").onclick = () => { document.querySelector("details").open = false; byId("rulebook").showModal(); };
 byId("close").onclick = () => byId("rulebook").close();
@@ -1460,6 +1553,7 @@ byId("sky").innerHTML = skyPicture();
 // The strip above the game: try each number of players, a card that finishes something, and the end.
 const play = (count) => { players = count; byId("face").checked = true; draw(); placeMoon(); };
 document.querySelectorAll("#try [data-players]").forEach((button) => { button.onclick = () => play(+button.dataset.players); });
+byId("tryTotal").onclick = () => { bigTotal = !bigTotal; byId("tryTotal").setAttribute("aria-pressed", bigTotal); pointsShown.card = null; inHand = false; draw(); };
 byId("tryFinish").onclick = () => {
   const next = SCENE.findIndex(({ f }, i) => i >= shown && f.some(({ size }) => size > 2));
   inHand = false; shown = next < 0 ? START_WITH : next + 1; draw();
