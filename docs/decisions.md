@@ -68,6 +68,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, Architecture and Design, step 8 | "Yes, build it": R60 to R65 and D115 to D121, with the colours and the speed of the mock-up, and no new box | A paler, more pink crimson | Student, as Claude proposed, by pressing the card | None given |
 | Implementation, step 8 | "Sign off, I'll play it" | Review the code first | Student, as Claude proposed, by pressing the card | None given |
 | Validation, step 8 | "Accept" | Change something | Student, by pressing the card | None given |
+| Requirements, Architecture and Design, step 9 | "Yes, build it": the flags stand in every bar, in the messages and in the big points (R66 to R68, D122 to D126), and no new box | Change something first, such as larger flags | Student, as Claude proposed, by pressing the card | "None knows who the flags are" |
+| Implementation and Validation, step 9 | "Accept": one card asked for both | Change something | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

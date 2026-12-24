@@ -25,6 +25,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N9 | "Before the road and cities are finished, we also have workers building?" | (not asked yet) |
 | N10 | "Not happy that some can get fewer points when finishing something than the other player. More cards. Also the deck doesn't allow for many finished patches." | "Some can get fewer points when finishing something than the other player." |
 | N11 | "The focus is the game.. the background is just cozy." In it: "just the shooting stars... a few.. not too bright.. and the moon moves slowly ... imperceptibly almost", and "day and night slowly .. with nice crimson colours" for daybreak. | (not asked: the first sentence says it) |
+| N12 | "Simple thing is missing: the flags next to the players. That is the main issue." | "None knows who the flags are." |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -99,5 +100,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R63 | 8 | At night, now and then, one faint shooting star passes behind the map, only a few in a game. | N11 | One comes by day or in front of the map, two pass together, or it is brighter than the brightest things on the map. |
 | R64 | 8 | The sky takes no tap and changes no points, no turn and no place of the map. With "Animals move" off, or when the device asks for less motion, the sky stays as it is: a game that starts so stays at night. | N11, N4 | A marked square cannot be tapped because of the sky, or something in the sky still moves after it was switched off. |
 | R65 | 8 | The game stays as smooth as before, also with 60 cards and all the workers on a tablet. | N11, N2 | The map or the people jerk while the sky changes. |
+| R66 | 9 | The flag of each player stands all the time in the bar, beside the name and the score. It has the same shape and colour as on the cards, and is larger than there. | N12 | At some moment a player's name in a bar has no flag, or the flag looks different from the one on the cards. |
+| R67 | 9 | Face to face, each player finds their own flag first in their own bar, the right way up, also while the other player has the turn. | N12, N4 | A player must look at the other side to learn which flag is theirs. |
+| R68 | 9 | Wherever else the game names a player, their flag stands before the name: whose turn it is, what a card would finish, the big points, and who wins. | N12 | A sentence names a player without a flag, or with the flag of the other one. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

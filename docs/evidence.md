@@ -26,10 +26,15 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 8 | Architecture | Requirements | R60 to R65 are covered by Page. No new box and no new arrow: Page already sees how many cards are laid and left | No gap found by the check |
 | 8 | Design | Architecture | Page is worked out in D115 to D121: 5 get a test, 2 are checked by eye. D76 changed | No gap found by the check. The first mock-up had too much in the sky; "the background is just cozy" became the need N11 |
 | 8 | Implementation | Design | Page does D115 to D121. 8 new tests failed first, and all 116 pass now. By script in Chromium: full games of 60 cards at 1180x690, 1280x800, 820x1040, 390x700, 360x640 and 844x340, and one with less motion; the map never moved between two taps. By eye: every colour behind the map, the marked squares and the panels, and a new game in the middle of dusk. One step of the sky takes about 0.1 ms, twice a second, with more than 120 people and animals on the map | D119 with "Animals move" off was checked by script in the browser, because a test without a page cannot switch it. **Not checked:** Safari, and a real iPad |
+| 9 | Architecture | Requirements | R66 to R68 are covered by Page. No new box and no new arrow | No gap found by the check |
+| 9 | Design | Architecture | Page is worked out in D122 to D126: 2 get a test, 3 are checked by eye | No gap found by the check |
+| 9 | Implementation | Design | Page does D122 to D126. 3 of the 4 new tests failed first, and all 121 pass now. By script in Chromium: full games of 60 cards at 1180x690, 1280x800, 820x1040, 390x700, 360x640 and 844x340, the last also face to face; at every step both flags were in every bar, the right colour and in the right order, and no message was cut off. By eye: the start, the end and the big points | The flags made the message too long for the panel beside the map, so that panel is a little higher, and on a phone held sideways its rows are closer. **Not checked:** Safari, and a real iPad |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
 In step 6 Claude broke D78 (every third person falls): its test failed, and passed again after the repair. In step 8 Claude did the same with D116 (a whole day takes at least 1000 seconds).
+
+In step 9 Claude swapped the two flags (D122): the tests of D122 and D125 failed, and passed again after the repair.
 
 In step 7 Claude also broke D110 (the player who finishes is not raised): the tests of D110 and others failed, and passed again after the repair.
 
@@ -58,3 +63,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 7 | N8 to N10, and R56 to R59 | Not reported | "Accept" |
 | 8 | N11: the focus is the game, the background is just cozy | Not reported. Accepted about two minutes after the sign-off of the build, so a whole slow day (17 minutes or more) may not have been seen yet | "Accept" |
 | 8 | R60 to R65 | Not reported | "Accept" |
+| 9 | N12: everyone knows whose flag is whose, and R66 to R68 | Not reported | "Accept" |
