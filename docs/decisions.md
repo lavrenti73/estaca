@@ -83,6 +83,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, Architecture and Design, step 15 | "Yes, build it": a bridge from meadow to meadow with a hoplite who guards it (R97 to R102, D181 to D192), and no new box | A bridge that starts at any land, 37 cards instead of 20 | Student, as Claude proposed, by pressing the card | "Not a boat but something else… a bridge would work." On the guard: "none shall pass ;))" |
 | Implementation and Validation, step 15 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements, Architecture and Design, step 16 | "Yes, build it": a sleeping moon, and a shell that flies into its eye after a tap (R103 to R107, D193 to D200), and no new box | A plain moon until the tap | Student, as Claude proposed, by pressing the card | "When someone clicks on the moon, can we land Jules Verne's rocket in the moon?" |
+| Implementation and Validation, step 16 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

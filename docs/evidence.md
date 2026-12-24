@@ -90,3 +90,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 13 | N15: 3 coins each for the ferryman, and R82 to R90 | Not reported. The student pressed the card about 10 minutes after the delivery | "Accept" |
 | 14 | N16 to N18: silent bars, points on the cards, no + and −, and R91 to R96 | Not reported. The student pressed the card about three minutes after the delivery | "Accept" |
 | 15 | N19: a bridge for a coin with a guard, and R97 to R102 | Not reported. The student pressed the card less than a minute after the delivery, so a whole game with bridges may not have been seen yet | "Accept" |
+| 16 | N20: a shell in the eye of the moon, and R103 to R107 | Not reported. The student pressed the card less than a minute after the delivery | "Accept" |
