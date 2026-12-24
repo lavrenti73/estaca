@@ -10,7 +10,7 @@
 | 4 | Sit face to face around a phone or tablet: the banner turns towards the player whose turn it is, as an option | accepted |
 | 5 | Play with newly drawn cards: cards with one land, meadows, roads that score, and animals and people that move | accepted |
 | 6 | Play on a flat earth in the sky, with a small quiet panel, where people can fall off the edge | accepted |
-| 7 | Never get stuck in an enlarged page, and sit at the long sides of a sideways tablet with a panel in front of each player | in requirements |
+| 7 | Never get stuck in an enlarged page, always get a card that fits, see the old world crumble at a new game, and sit at the long sides of a sideways tablet with a panel in front of each player | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 

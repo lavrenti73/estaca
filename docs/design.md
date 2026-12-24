@@ -28,8 +28,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D18 | Score | The most points win, equal points are a draw, and open landscapes give nothing. | R14 | Test |
 | D19 | Game | It reveals a card only when no card is in the hand. | R1 | Test |
 | D20 | Game | After a card is placed, it is the other player's turn. | R6 | Test |
-| D21 | Game | A card that fits nowhere is put aside, and the same player reveals another. | R7 | Test |
-| D22 | Game | It ends when the pile is empty and no card is in the hand. Then a new game can start. | R8 | Test |
+| D21 | Game | It reveals the first card of the pile that fits somewhere. No message tells that others were passed over. | R7 | Test |
+| D22 | Game | It ends when no card is in the hand and the pile is empty. Then a new game can start. For an end with cards left see D94. | R8 | Test |
 | D23 | Game | The first choice of a square shows the card there. Only choosing the same square again places it. Turning the card cancels the choice. | R19 | Test |
 | D24 | Page | It marks every square where the card fits with a dashed line in the player's colour on a dark, nearly solid square, and changes the marks when the card turns. | R4 | By eye |
 | D25 | Page | After each card it shows the whole map, but never draws a card smaller than 56 pixels by itself. When the map is larger than that, it shows the newest card in the middle. The map never moves by itself between revealing and placing. | R5 | By eye |
@@ -100,6 +100,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D90 | Controls | While the page is enlarged, all touches belong to the browser, also on the map: two fingers make the page small, and one finger moves it. After that they belong to the map again. | R46 | By eye |
 | D91 | Page | Face to face, on a sideways screen at least 760 wide and 500 high, both panels are low and wide, 76 high, at the bottom and top edges. The zoom buttons stand beside the panel of the player whose turn it is, outside the map. | R47 | By eye |
 | D92 | Page | Which layout is used depends only on the size of the screen and on "Face to face". On an upright screen, and on a phone held sideways, the panels stay as they were. | R47 | Test |
+| D93 | Pile | A card that was passed over stays in the pile and keeps its place, so it comes back as soon as it fits. The number on the pile drops by one for each revealed card. | R7 | Test |
+| D94 | Game | When a card was placed and none of the cards left fits anywhere, the game is over at once. | R48 | Test |
+| D95 | Page | At such an end the message says "Sorry, the last card fits nowhere." or "Sorry, the last 2 cards fit nowhere.", and then who wins, with both scores. | R48 | By eye |
+| D96 | Page | At a new game every card breaks in two along a jagged line, with some crumbs of rock. The pieces fall, turn and get smaller, first at the edge of the earth and last in the middle. Then the first card of the new game is there. | R49 | By eye |
+| D97 | Controls | While the world falls, no tap and no key does anything in the game. "New game" still asks "Stop this game?" first, so one wrong tap never destroys a running game. | R49 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -133,6 +138,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | At the edge | 1.3 s of looking down, 1.7 s of falling, 3 s away | | Time to see it coming |
 | Running after a touch | 62 of 100 a second | | About seven times as fast as walking |
 | Panel | 122 pixels high on an upright screen; 180 by 330 beside the map; 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
+| Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
 
 ## The 40 cards
 
@@ -140,4 +146,4 @@ Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, 
 
 CCCC 2, LLLL 2, OOOO 2, MMMM 2, COMM 1, CPRP 2, CRPR 4, PPRP 4, OPRP 2, CLLM 1, OORR 1, LRPR 3, ORPR 3, CCRR 2, MRPR 2, PRPR 2, COOM 1, LPRP 2, LOMM 1, MPPP 1.
 
-About 3 of the 40 cards fit nowhere when they are revealed, and are put aside (R7). With the old 36 cards it was almost none, because there were fewer lands.
+A card that fits nowhere goes back unseen (R7). In a simulation of 300 games with random moves, 94% of the games used all 40 cards, and never were more than 2 left over. With the old rule about 2 cards a game were lost.

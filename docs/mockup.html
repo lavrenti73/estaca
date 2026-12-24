@@ -28,7 +28,7 @@
   #try button { min-height: 40px; padding: 0 12px; border: 1px solid #14233f55; border-radius: 8px; }
   #try button[aria-pressed=true] { background: #14233f; color: #fff; }
 
-  @media (max-width: 480px) { #try { gap: 4px; flex-wrap: nowrap; padding: 3px 4px; } #try button { padding: 0 8px; white-space: nowrap; } }
+  @media (max-width: 480px) { #try { gap: 4px; padding: 3px 4px; } #try button { padding: 0 8px; white-space: nowrap; } }
 
   main { position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2)); --side: 0px; --below: 134px; --above: 0px; }
   #sky { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -70,6 +70,7 @@
   main.turned #zoom { rotate: 180deg; inset: 134px auto auto 8px; }
   #again { grid-area: pile; min-height: 58px; border-radius: 10px; background: #f6ecca; color: #14233f; font-weight: 700; line-height: 1.1; }
 
+  .piece { transform-box: fill-box; transform-origin: center; }
   .square { cursor: pointer; }
   .square rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
   .square:focus { outline: none; }
@@ -114,7 +115,7 @@
 </style>
 </head>
 <body>
-<div id="try">Two fingers: <button id="zoommap">zoom the map</button><button id="zoompage">zoom the page</button></div>
+<div id="try">Two fingers zoom: <button id="zoommap">the map</button><button id="zoompage">the page</button><button id="end">Show the end</button></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
@@ -816,16 +817,17 @@ function draw() {
   walkers = [...document.querySelectorAll(".walker")].map((element, i) => ({ element, tour: tours[element.dataset.tour], far: +element.dataset.start, visits: i, wait: 0, away: 0, seen: 1 }));
   const totals = [0, 0];
   cards.forEach(({ f }) => f.forEach(({ x }) => { totals[0] += x[0]; totals[1] += x[1]; }));
-  const over = shown === SCENE.length, player = 3 - newest.p;
+  const over = shown === SCENE.length, player = newest.p === 1 ? 2 : 1;
   [1, 2].forEach((n) => document.querySelectorAll(".p" + n).forEach((chip) => {
     chip.lastElementChild.textContent = totals[n - 1];
     chip.classList.toggle("now", !over && n === player && !chip.closest("#other"));
   }));
   document.querySelector("main").classList.toggle("turned", byId("face").checked && !over && player === 2);
-  byId("waiting").textContent = over ? "The recording ends here." : `Player ${3 - player}, your turn is next.`;
+  const sorry = `Sorry, the last card fits nowhere. Player ${totals[0] > totals[1] ? 1 : 2} wins, ${Math.max(...totals)} to ${Math.min(...totals)}.`;
+  byId("waiting").textContent = over ? sorry : `Player ${3 - player}, your turn is next.`;
   const finished = newest.f.map(({ land, size, x }) => `${NAMES[land]}, ${size} cards: Player 1 +${x[0]}, Player 2 +${x[1]}.`).join(" ");
   const next = SCENE[shown];
-  byId("message").textContent = over ? `${finished} The recording ends here.` : inHand ? `Player ${player}, choose the marked square.` : `${finished} Player ${player}, reveal a card.`.trim();
+  byId("message").textContent = over ? `${sorry} ${finished}`.trim() : inHand ? `Player ${player}, choose the marked square.` : `${finished} Player ${player}, reveal a card.`.trim();
   const waiting = 40 - shown;
   byId("pile").hidden = over;
   byId("again").hidden = !over;
@@ -940,10 +942,51 @@ function letBrowserZoom(on) {
   byId("zoompage").setAttribute("aria-pressed", on);
   byId("zoommap").setAttribute("aria-pressed", !on);
 }
+byId("end").onclick = () => { shown = SCENE.length; inHand = false; draw(); };
 byId("zoommap").onclick = () => letBrowserZoom(false);
 byId("zoompage").onclick = () => letBrowserZoom(true);
 addEventListener("keydown", ({ key }) => { if (key === "Escape") document.querySelector("details").open = false; });
-byId("again").onclick = byId("new").onclick = () => { shown = 0; inHand = false; draw(); };
+
+// ---------- A new game: the old world breaks into pieces that fall. The view stays still, and no tap counts meanwhile.
+const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;   // milliseconds: until the last piece starts, and how long each one falls
+const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,101H-1z", "M101,-1H48L56,18L44,34L57,52L43,70L54,86L49,101H101z"];
+async function crumble() {
+  const cards = [FIRST, ...SCENE.slice(0, shown)], at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
+  const heart = { row: cards.reduce((sum, { row }) => sum + row, 0) / cards.length, column: cards.reduce((sum, { column }) => sum + column, 0) / cards.length };
+  const away = ({ row, column }) => Math.hypot(row - heart.row, column - heart.column), farthest = Math.max(1, ...cards.map(away));
+  const pieces = cards.flatMap((card, i) => {
+    const picture = cardPicture(card.e, seedOf(card), () => undefined);
+    const start = CRUMBLE_WAIT * (1 - away(card) / farthest) * .8;   // from the edge to the middle
+    const crumbs = [0, 1, 2].map((n) => ({ start, side: chance(i + n * .3) - .5, picture: `<path d="M0,0l9,-4l7,6l-4,8l-9,1z" transform="translate(${15 + 60 * chance(i * 3 + n)},${88 + 8 * n})" fill="${["#8a4f2c", "#b9743f", "#6d3a22"][n]}"/>` }));
+    const halves = HALVES.map((_, n) => ({ start: start + 180 * chance(i + n * .5), side: n - .5, picture: `<g clip-path="url(#half${n})">${picture}</g>` }));
+    return [...crumbs, ...halves].map((piece) => ({ ...piece, card }));
+  });
+  byId("map").innerHTML = GRAIN + `<g id="fallers"></g>` + HALVES.map((path, n) => `<clipPath id="half${n}"><path d="${path}"/></clipPath>`).join("")
+    + pieces.map(({ card, picture }) => `<g transform="translate(${card.column * 100},${card.row * 100})"><g class="piece">${picture}</g></g>`).join("");
+  const falls = [...document.querySelectorAll(".piece")].map((element, i) => element.animate([
+    { transform: "none", opacity: 1 },
+    { transform: `translate(${pieces[i].side * 14}px, 6px) rotate(${pieces[i].side * 8}deg)`, opacity: 1, offset: .25, easing: "ease-in" },
+    { transform: `translate(${pieces[i].side * 70}px, 260px) rotate(${pieces[i].side * 130}deg) scale(.45)`, opacity: 0 },
+  ], { delay: pieces[i].start, duration: CRUMBLE_FALL, fill: "both" }).finished);
+  await Promise.all(falls);
+}
+async function startAgain() {
+  const main = document.querySelector("main");
+  document.querySelector("details").open = false;
+  calmDown();
+  walkers = []; fallers = []; tours = [];
+  if (moving) { main.inert = true; await crumble(); main.inert = false; }
+  shown = 0; inHand = false; draw();
+}
+byId("again").onclick = startAgain;
+let sure = false;   // during a game, "New game" asks once
+const forget = () => { sure = false; byId("new").textContent = "New game"; };
+byId("new").onblur = forget;
+byId("new").onclick = () => {
+  if (!sure && shown > 0 && shown < SCENE.length) { sure = true; byId("new").textContent = "Stop this game?"; return; }
+  forget();
+  startAgain();
+};
 const notHere = (text) => () => { byId("message").textContent = text; };
 byId("hand").onclick = notHere("In this mock-up the card is already turned the right way.");
 byId("help").onclick = notHere("New in the list: a road gives 1 point a card. The meadow gives nothing.");
