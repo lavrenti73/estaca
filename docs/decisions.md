@@ -44,6 +44,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 6 | "Sign off, night sky": R38 to R44, as in the mock-up | A day sky | Student, as Claude proposed | "I LOVE IT ALL" |
 | Architecture and Design, step 6 | "Build it, sometimes": no new box, D71 to D86 as in the mock-up, and every third person at an open end falls | Seldom (every sixth) or always | Student, as Claude proposed | (none given) |
 | Implementation, step 6 | "Yes, sign off" | A code review first, or a change | Student, as Claude proposed | (none given) |
+| Validation, step 6 | "Accept" | Change something. One wish for later: effects in the sky | Student | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

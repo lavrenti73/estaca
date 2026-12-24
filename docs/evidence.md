@@ -39,3 +39,5 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 4 | R22 to R25 | Not reported | "yes.. it is excellent". A wish: "I would just do a checkbox.. no-one likes buttons" |
 | 5 | N5: new tiles, roads and animals | Not reported. The student gave no "Not met if" for this need | "I accept :)" |
 | 5 | R26 to R37 | Not reported | "I accept :)" |
+| 6 | N6: a quiet panel, a map that stands out, a flat earth | Not reported. The student gave no "Not met if" for this need | "Accept" |
+| 6 | R38 to R44 | Not reported | "Accept" |
