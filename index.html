@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman or a guarded bridge that carries a road across a card. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. At night a tap on the sleeping moon sends a shell into its eye. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman or a guarded bridge that carries a road across a card. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -794,6 +794,12 @@ const SKY_EVERY = 0.5;      // seconds between two small steps of the sky
 const STAR_EVERY = [60, 120];  // seconds between two shooting stars: by chance, between these two
 const STAR_LIGHT = 0.45, STAR_TIME = 1300;  // 1 is white, and milliseconds
 const NIGHT_FALLS = 1600, MOON_RISES = 1500;  // milliseconds, at a new game
+// The shell that flies into the eye of the moon, in seconds after the tap: it starts, it hits, it gets loose, it is out of the eye,
+// the moon sleeps again, and the next one may fly.
+const SHELL = { starts: 0.35, hits: 1.9, loose: 4.4, off: 5, asleep: 7.4, over: 8.6 };
+const SHELL_FROM = 2.6;     // it starts behind the card that is nearest to so many moons away
+const CLEAR_MOON = 0.5;     // from this strength on one can hit the moon
+const MOON_FINGER = 28;     // pixels: a tap at most this far from its middle always hits it
 const CLEAR_STARS = 0.7;    // from this strength on it counts as night
 
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"];
@@ -1187,8 +1193,56 @@ const blendColors = (a, b, part) => "#" + lights(a).map((light, i) => Math.round
 const blendSkies = (a, b, part) => Object.fromEntries(Object.keys(a).map((name) =>
   [name, typeof a[name] === "number" ? blend(a[name], b[name], part) : blendColors(a[name], b[name], part)]));
 
-const MOON = `<svg id="moon" viewBox="0 0 100 100">${dot(50, 50, 49, 49, "#f7efcf", 0.05)}${dot(50, 50, 40, 40, "#f7efcf", 0.08)}${dot(50, 50, 32, 32, "#e9dfbd", 1)}
-  ${fill("#d3c69b", "M50,18a32,32 0 0 1 0,64c14,-10 20,-20 20,-32s-6,-22 -20,-32z")}${[[38, 40, 6], [52, 60, 8], [34, 62, 3.5], [55, 34, 3.5]].map(([x, y, size]) => dot(x, y, size, size, "#cfc297", 1)).join("")}</svg>`;
+// ---------- The moon and the shell. All of it is drawn in a square of 100 by 100, with the moon in the middle.
+const MOON_DISC = dot(50, 50, 49, 49, "#f7efcf", 0.05) + dot(50, 50, 40, 40, "#f7efcf", 0.08) + dot(50, 50, 32, 32, "#e9dfbd")
+  + fill("#d3c69b", "M50,18a32,32 0 0 1 0,64c14,-10 20,-20 20,-32s-6,-22 -20,-32z")
+  + [[31, 35, 4.5], [50, 26, 3], [66, 68, 4.5], [27, 59, 2.6], [73, 40, 2.6]].map(([x, y, size]) => dot(x, y, size, size, "#cfc297")).join("");
+const EYES = [[38, 46], [61, 46]], FACE = "#6f5a3a";
+const closedEye = ([x, y]) => stroke(FACE, 2.4, `M${x - 6},${y}Q${x},${y + 5} ${x + 6},${y}`);
+const SMILE = stroke(FACE, 2.4, "M42,64Q49.5,69 57,64");
+const SLEEPING_MOON = MOON_DISC + EYES.map(closedEye).join("") + SMILE;
+// "open" goes from 0 to 1. The eye looks at a point.
+function openEye([x, y], [lookX, lookY], open) {
+  if (open < 0.25) return closedEye([x, y]);
+  const far = Math.max(1, Math.hypot(lookX - x, lookY - y));
+  return `<ellipse cx="${x}" cy="${y}" rx="6" ry="${6.4 * open}" fill="#fffaf0" stroke="${FACE}" stroke-width="1.4"/>`
+    + dot(x + 2.8 * (lookX - x) / far, y + 2.8 * open * (lookY - y) / far, 2.7, 2.7 * Math.min(1, open + 0.15), "#33254f");
+}
+// The moon sees the shell come: large eyes and a mouth that opens.
+function watchingFace(shellAt, part, age) {
+  const open = limit(age / 0.3) * (1 + 0.15 * limit(age - 1));
+  return EYES.map((eye) => openEye(eye, shellAt, open)).join("")
+    + `<ellipse cx="49.5" cy="66" rx="${3 + 1.5 * part}" ry="${1 + 4.5 * part}" fill="#5b2f3a" stroke="${FACE}" stroke-width="1.4"/>`;
+}
+// The eye that was hit and the other one, the brow and the mouth. "relief" goes from 0 to 1 when the shell is out.
+function hurtFace(eye, age) {
+  const { off, asleep } = SHELL, [hurtX, hurtY] = eye, [x, y] = EYES.find((one) => one !== eye), isIn = age < off;
+  const relief = limit((age - off) / 0.5), blinks = Math.sin(age * 3.3) > 0.8;
+  const open = isIn ? (blinks ? 0.1 : 0.62) : 0.85 * limit((asleep - 0.1 - age) / 0.7);
+  const browAt = (end) => y - 9 - 2 * relief + (end === Math.sign(hurtX - x) ? 4 : -1) * (1 - relief);  // lower beside the hurt eye
+  const brow = stroke(FACE, 2, `M${x - 6},${browAt(-1)}Q${x},${y - 12 - 2 * relief} ${x + 6},${browAt(1)}`);
+  const bruise = dot(hurtX, hurtY, 9, 8.5, "#b9a878", 1 - 0.9 * limit((age - off) / (asleep - off)));
+  const folds = stroke(FACE, 1.6, `M${hurtX - 11},${hurtY - 6}l-4,-3M${hurtX - 12},${hurtY + 1}h-4M${hurtX + 11},${hurtY - 6}l4,-3M${hurtX + 12},${hurtY + 1}h4`);
+  const squeezed = stroke(FACE, 2.4, `M${hurtX - 5},${hurtY - 3.5}L${hurtX + 3},${hurtY}L${hurtX - 5},${hurtY + 3.5}`);
+  const hurtEye = isIn ? folds : age < off + 1.3 ? squeezed : closedEye(eye);
+  const mouth = isIn ? stroke(FACE, 2.8, "M39,68q2.7,-5 5.4,0q2.7,5 5.4,0q2.7,-5 5.4,0q2.7,5 5.4,0")
+    : stroke(FACE, 2.4, `M42,${66 - 2 * relief}Q49.5,${62 + 7 * relief} 57,${66 - 2 * relief}`);
+  return openEye([x, y], eye, open) + brow + bruise + hurtEye + mouth;
+}
+// A shell of clay with a painted band and a round window. Its nose points to the right. In the eye one does not see the nose.
+function shellPicture([x, y], turn, { stuck = false, opacity = 1, fire = "" } = {}) {
+  const body = stuck ? "M-15,-6.5H5V6.5H-15z" : "M-15,-6.5H1C8,-6 13,-3 16,0C13,3 8,6 1,6.5H-15z", dark = "#4b2a20";
+  return `<g class="shell${stuck ? " stuck" : ""}" opacity="${opacity}" transform="translate(${x},${y}) rotate(${turn})">${fire}
+    <path d="${body}" fill="#c9773f" stroke="${dark}" stroke-width="1.3"/><path d="M-15,-6.5V6.5h-2.6V-6.5z" fill="${GOLD}" stroke="${dark}"/>
+    ${stroke(dark, 1.1, "M-12,-6V6M-3.5,-6V6", FLAT_ENDS)}${stroke("#f6ecca", 5, "M-7.75,-5.9V5.9", FLAT_ENDS)}${stroke(RED, 2.2, "M-7.75,-5V5", `${FLAT_ENDS} stroke-dasharray="2 2"`)}
+    <circle cx="1" r="2.6" fill="#bfe6ee" stroke="${dark}" stroke-width="1.1"/></g>`;
+}
+const shellFire = (age) => fill(GOLD, `M-17,-4.5Q${-30 - 5 * Math.sin(age * 50)},0 -17,4.5z`) + fill("#fff", `M-17,-2.4Q${-24 - 3 * Math.sin(age * 41)},0 -17,2.4z`);
+// Dust flies out of the eye, back to where the shell came from. "part" goes from 0 to 1.
+const moonDust = ([x, y], turn, part) => part >= 1 ? "" : times(8, (i) => {
+  const way = (turn + 180 + (i - 3.5) * 20) * Math.PI / 180, far = 8 + 24 * part * (0.7 + 0.5 * luck(i)), size = 3.2 * (1 - part / 2);
+  return dot(x + far * Math.cos(way), y + far * Math.sin(way) + 10 * part ** 2, size, size, "#f7efcf", 1 - part);
+}).join("");
 
 // Three layers of rock, each less deep than the one below it.
 const rockPicture = (line) => line.length === 0 ? "" : [[1, "#5f3d2b"], [0.68, "#8a5a3a"], [0.3, "#c08f55"]].map(([part, color]) =>
@@ -1277,7 +1331,7 @@ class Page {
     this.touched = null;
     this.fallers = [];   // people who are falling off the edge now
     byId("sky").innerHTML = SKY;
-    byId("night").innerHTML = MOON;
+    byId("night").innerHTML = `<svg id="moon" viewBox="0 0 100 100" overflow="visible"></svg>`;
     this.start(game);
   }
   start(game) {
@@ -1287,6 +1341,7 @@ class Page {
     this.living = [];
     this.hired = 0;           // how many people have come to the roads
     this.fallers = [];
+    this.clearShot();
     clearTimeout(this.pointsEnd);
     this.hour = 0;            // of the day in the sky: 0 with the first card, 1 with the last one
     this.sinceSky = 0;
@@ -2037,6 +2092,7 @@ class Page {
   stopEverybody() {
     this.effects = [];
     this.fallers = [];
+    this.clearShot();
     byId("night").querySelectorAll(".shooting").forEach((star) => star.remove());
     for (const one of this.living) if (one.away > 0) this.walkAgain(one);
   }
@@ -2049,6 +2105,7 @@ class Page {
     this.effects = this.effects.filter(({ age, lasts }) => age < lasts);
     if (this.touched) this.touched.age += seconds;
     if (this.touched?.age > TOUCH_TIME) this.calmDown();
+    this.stepShot(seconds);
     this.stepGuards(seconds);
     for (const one of this.living) if (one.land === "R") this.stepWalker(one, seconds);
     for (const faller of this.fallers) faller.age += seconds;
@@ -2340,10 +2397,14 @@ class Page {
   showSky() {
     this.sinceSky = 0;
     this.paintSky(Page.skyAt(this.hour));
-    const room = this.freePart(), size = limit(Math.min(room.width, room.height) * 0.16, 68, 110);
-    const { x, y } = Page.moonPlace(this.hour, room, size), { style } = byId("moon");
+    const { x, y, size } = this.moonNow(), { style } = byId("moon");
     style.width = style.height = `${size}px`;
     style.transform = `translate(${x}px, ${y}px)`;
+  }
+  // The left and upper edge of the moon and its size, in pixels.
+  moonNow() {
+    const room = this.freePart(), size = limit(Math.min(room.width, room.height) * 0.16, 68, 110);
+    return { ...Page.moonPlace(this.hour, room, size), size };
   }
   paintSky(sky) {
     const { style } = document.querySelector("main");
@@ -2367,6 +2428,87 @@ class Page {
   }
   raiseMoon() {
     if (this.moving) this.animate([byId("moon")], [{ opacity: 0 }, { opacity: 1 }], MOON_RISES);
+  }
+  isOnMoon(tapX, tapY) {
+    const { x, y, size } = this.moonNow();
+    return Math.hypot(tapX - x - size / 2, tapY - y - size / 2) <= Math.max(MOON_FINGER, size * 0.4);
+  }
+  // Somebody touched the moon. This is only for fun, like a touch on a card.
+  shootAtMoon() {
+    if (this.shot || !this.moving || this.crumbling || Page.skyAt(this.hour).moon < CLEAR_MOON) return;
+    this.shot = { age: 0, ...this.flightToMoon() };
+    this.drawMoon();
+  }
+  // From behind a card to the eye on that side, and over which point. All in hundredths of the moon.
+  flightToMoon() {
+    const room = this.freePart(), moon = this.moonNow(), scale = this.cardSize / 100, far = ([x, y]) => Math.hypot(x - 50, y - 50);
+    const onMoon = ({ x, y }) => [(x - moon.x) * 100 / moon.size, (y - moon.y) * 100 / moon.size];
+    const cards = this.game.board.cards.map(({ row, column }) => ({ x: room.left + room.width / 2 + (column * 100 + 50 - this.middle.x) * scale,
+      y: room.top + room.height / 2 + (row * 100 + 50 - this.middle.y) * scale }));
+    const inRoom = cards.filter(({ x, y }) => x > room.left && x < room.left + room.width && y > room.top && y < room.top + room.height);
+    const below = { x: room.left + room.width / 2, y: room.top + room.height };  // when no card is on the screen
+    const missing = (place) => Math.abs(far(place) - SHELL_FROM * 100);
+    const from = (inRoom.length ? inRoom : [below]).map(onMoon).reduce((best, place) => missing(place) < missing(best) ? place : best);
+    const eye = EYES[from[0] < 50 ? 0 : 1], [, top] = onMoon({ x: 0, y: room.top });
+    return { from, eye, over: [blend(from[0], eye[0], 0.35), Math.max(top, Math.min(from[1], eye[1]) - 45)] };
+  }
+  stepShot(seconds) {
+    if (!this.shot) return;
+    this.shot.age += seconds;
+    if (this.shot.age > SHELL.over) this.shot = null;
+    this.drawMoon();
+  }
+  clearShot() {
+    this.shot = null;
+    this.drawMoon();
+  }
+  drawMoon() {
+    byId("moon").innerHTML = Page.moonPicture(this.shot);
+  }
+  // Where the shell is when "part" of its way is behind it, and how it is turned there.
+  static flightAt({ from, over, eye }, part) {
+    return [0, 1].map((axis) => blend(blend(from[axis], over[axis], part), blend(over[axis], eye[axis], part), part));
+  }
+  static flightTurn(shot, part) {
+    const [x, y] = Page.flightAt(shot, part - 0.01), [nextX, nextY] = Page.flightAt(shot, part + 0.01);
+    return Math.atan2(nextY - y, nextX - x) * 180 / Math.PI;
+  }
+  // It starts slowly and gets faster.
+  static flownAt(age) {
+    const part = limit((age - SHELL.starts) / (SHELL.hits - SHELL.starts));
+    return 0.25 * part + 0.75 * part ** 2;
+  }
+  static moonPicture(shot) {
+    if (!shot || shot.age >= SHELL.asleep) return SLEEPING_MOON;
+    return Page.smokePicture(shot) + (shot.age < SHELL.hits ? Page.moonBefore(shot) : Page.moonAfter(shot));
+  }
+  static moonBefore(shot) {
+    const { age } = shot, part = Page.flownAt(age), place = Page.flightAt(shot, part);
+    const shell = age < SHELL.starts ? "" : shellPicture(place, Page.flightTurn(shot, part), { fire: shellFire(age) });
+    return MOON_DISC + watchingFace(place, part, age) + shell;
+  }
+  static moonAfter(shot) {
+    const { eye, age } = shot, since = age - SHELL.hits, turn = Page.flightTurn(shot, 1);
+    const [right, down] = [Math.cos(turn * Math.PI / 180), Math.sin(turn * Math.PI / 180)];
+    const push = 5 * Math.exp(-since * 5) * Math.cos(since * 18);  // the hit pushes the moon, and it swings back
+    const shake = age < SHELL.off ? 5 * limit((since - 1.2) / 1.3) * Math.sin(age * 26) : 0;
+    const moon = `<g transform="translate(${push * right + 0.35 * shake},${push * down}) rotate(${0.6 * shake} 50 50)">${MOON_DISC}${hurtFace(eye, age)}</g>`;
+    return moonDust(eye, turn, since / 0.8) + moon + Page.shellAfter(eye, age, turn, [right, down], shake);
+  }
+  // In the eye, and then out of it: it turns over, falls and fades.
+  static shellAfter([x, y], age, turn, [right, down], shake) {
+    if (age < SHELL.loose) return shellPicture([x - 5 * right, y - 5 * down], turn + 2.5 * shake, { stuck: true });
+    const gone = age - SHELL.loose, opacity = 1 - limit((gone - 1.1) / 0.6);
+    if (opacity === 0) return "";
+    return shellPicture([x - right * (9 + 26 * gone), y - 9 * down - 22 * gone + 70 * gone ** 2], turn + 260 * gone * (right < 0 ? 1 : -1), { opacity });
+  }
+  // The smoke stays a moment behind the shell.
+  static smokePicture(shot) {
+    const puffs = times(17, (i) => 0.4 + 0.09 * i).filter((born) => born < Math.min(shot.age, SHELL.hits - 0.05) && shot.age - born < 1.5);
+    return puffs.map((born) => {
+      const old = shot.age - born, part = Page.flownAt(born), [x, y] = Page.flightAt(shot, part), way = Page.flightTurn(shot, part) * Math.PI / 180;
+      return dot(x - 20 * Math.cos(way), y - 20 * Math.sin(way) - 3 * old, 3 + 5 * old, 3 + 5 * old, "#e8eff5", 0.38 * (1 - old / 1.5));
+    }).join("");
   }
   // One faint shooting star behind the map, at a place where the sky is empty.
   sendStar() {
@@ -2691,11 +2833,12 @@ class Controls {
     const { clientX, clientY } = event.changedTouches[0];
     if (!this.dragged) document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
   }
-  // A tap on a marked square belongs to the game. A tap on a placed card is only for fun.
+  // A tap on a marked square belongs to the game. A tap on a placed card, or on the moon where nothing lies in front of it, is only for fun.
   tapMap({ target, clientX, clientY }) {
     if (this.dragged) return;
     if (target.closest(".square")) this.chooseSquare(target);
     else if (target.closest(".guard")) this.page.knockHelmet(target.closest(".guard"));
+    else if (target === byId("map") && this.page.isOnMoon(clientX, clientY)) this.page.shootAtMoon();
     else this.page.touch(target, clientX, clientY);
   }
   chooseSquare(target) {
