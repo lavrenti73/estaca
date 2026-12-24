@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 7, Implementation. Requirements, Architecture and Design are signed off. Steps 1, 4, 5 and 6 are accepted. Steps 2 and 3 are planned and not asked for yet
+**Now:** Step 7, Implementation. R7 and R45 to R49 are signed off and built. Back from Implementation: R50 and R51, the big points, wait for sign-off with the mock-up. Steps 1, 4, 5 and 6 are accepted. Steps 2 and 3 are planned and not asked for yet
 
 ## Steps
 

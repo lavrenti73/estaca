@@ -37,7 +37,7 @@ flowchart LR
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
 | Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37, R38, R41, R43, R44, R45, R46, R49 |
-| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49 |
+| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49, R50, R51 |
 | Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19, R48 |
 | Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R7, R8, R26 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3, R27, R28 |

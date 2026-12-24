@@ -105,6 +105,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D95 | Page | At such an end the message says "Sorry, the last card fits nowhere." or "Sorry, the last 2 cards fit nowhere.", and then who wins, with both scores. | R48 | By eye |
 | D96 | Page | At a new game every card breaks in two along a jagged line, with some crumbs of rock. The pieces fall, turn and get smaller, first at the edge of the earth and last in the middle. Then the first card of the new game is there. | R49 | By eye |
 | D97 | Controls | While the world falls, no tap and no key does anything in the game. "New game" still asks "Stop this game?" first, so one wrong tap never destroys a running game. | R49 | By eye |
+| D98 | Page | After a card that finishes something, a sign for each player who gained shows "+" and the sum of all points of this card, 40 pixels high, on the colour of the player and with the flag. It has the same size at every zoom, and stands over the middle of the finished cards, inside the part that no panel covers. | R50 | By eye |
+| D99 | Page | Face to face the signs are there twice, once for each side of the table. | R50 | By eye |
+| D100 | Page | The signs grow in half a second, or just appear when nothing moves. They take no tap, and go away when the next card is revealed, before any square is marked. | R50 | By eye |
+| D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point for each own card, 2 extra for finishing it.", or "Big city (5 cards): 4 points for each own card, 2 extra for finishing it." | R51 | Test |
+| D102 | Page | Until the next card is revealed, each score shows the gain beside the total, such as "17 +3". | R51 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

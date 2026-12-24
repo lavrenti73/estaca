@@ -70,6 +70,17 @@
   main.turned #zoom { rotate: 180deg; inset: 134px auto auto 8px; }
   #again { grid-area: pile; min-height: 58px; border-radius: 10px; background: #f6ecca; color: #14233f; font-weight: 700; line-height: 1.1; }
 
+  /* What was just won, big and above the map. Face to face it is there twice, once for each side of the table. */
+  #gain { position: absolute; left: 0; top: 0; display: grid; gap: 10px; pointer-events: none; translate: -50% -50%; }
+  #gain[hidden] { display: none; }
+  .won { display: flex; gap: 8px; justify-content: center; }
+  .won.across { display: none; rotate: 180deg; }
+  main.face .won.across { display: flex; }
+  .won span { display: flex; align-items: center; gap: 8px; padding: 2px 16px 4px 12px; border: 3px solid #fff; border-radius: 16px; background: var(--own); color: #fff; font-size: 40px; font-weight: 700; line-height: 1.15; box-shadow: 0 4px 14px #0007; }
+  .won svg { width: 22px; height: 26px; }
+  .player i { margin-left: 5px; font-style: normal; font-weight: 700; color: #ffd75e; }
+  .player i:empty { display: none; }
+  #message small, #waiting small { display: block; margin-top: 3px; font-size: 13px; opacity: .8; }
   .piece { transform-box: fill-box; transform-origin: center; }
   .square { cursor: pointer; }
   .square rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
@@ -83,6 +94,8 @@
       grid-template: "who who" 34px "message message" 1fr "hand pile" 74px "menu menu" 34px / 1fr 1fr; gap: 8px 14px; padding: 12px; }
     #message { height: 100%; text-align: center; }
     #zoom, main.turned #zoom { inset: auto auto 10px 10px; }
+    .player { position: relative; }
+    .player i { position: absolute; left: 0; right: 0; top: 100%; margin: 0; text-align: center; }
     main.face #zoom { inset: auto 204px 10px auto; }
     main.face.turned #zoom { inset: 10px auto auto 204px; }
     .who { justify-content: center; }
@@ -106,6 +119,7 @@
     main.face #other { left: 164px; right: 6px; }
     main.face.turned #other { left: 6px; right: 164px; top: auto; bottom: 6px; }
     main.face .player { padding: 3px 11px; font-size: 15px; }
+    main.face .player i { position: static; margin-left: 5px; }
     main.face #message { height: 62px; font-size: 17px; }
     main.face #waiting { font-size: 17px; }
     main.face #menu { right: 0; bottom: 56px; }
@@ -115,14 +129,15 @@
 </style>
 </head>
 <body>
-<div id="try">Two fingers zoom: <button id="zoommap">the map</button><button id="zoompage">the page</button><button id="end">Show the end</button></div>
+<div id="try">Two fingers zoom: <button id="zoommap">the map</button><button id="zoompage">the page</button><span>Show:</span><button id="small">a road</button><button id="big">a big city</button><button id="end">the end</button></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
-  <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span>Player 1</span><b></b></div><div class="player p2"><span>Player 2</span><b></b></div></div><div id="waiting"></div></div>
+  <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span>Player 1</span><b></b><i></i></div><div class="player p2"><span>Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
+  <div id="gain" aria-hidden="true" hidden></div>
   <div id="zoom"><button aria-label="Bigger">+</button><button aria-label="Smaller">−</button><button aria-label="Show the whole map">All</button></div>
   <aside id="panel">
-    <div class="who"><div class="player p1"><span>Player 1</span><b></b></div><div class="player p2"><span>Player 2</span><b></b></div></div>
+    <div class="who"><div class="player p1"><span>Player 1</span><b></b><i></i></div><div class="player p2"><span>Player 2</span><b></b><i></i></div></div>
     <p id="message" aria-live="polite"></p>
     <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
@@ -140,7 +155,7 @@
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
 const SCENE = [{"e":"LMCL","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PRCR","row":1,"column":0,"p":2,"f":[]},{"e":"CLLM","row":2,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[2,0],[1,0]]}]},{"e":"LLLL","row":2,"column":1,"p":2,"f":[]},{"e":"PRLR","row":-2,"column":0,"p":1,"f":[]},{"e":"RPRM","row":-1,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-1,1],[-1,0]]}]},{"e":"PRPC","row":-3,"column":0,"p":1,"f":[]},{"e":"MMMM","row":2,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":-1,"p":1,"f":[{"land":"L","size":3,"x":[8,0],"cells":[[-1,-1],[-1,0],[-2,0]]}]},{"e":"PPPR","row":-3,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-3,1],[-3,0]]}]},{"e":"PRPL","row":-1,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-1,-2],[-1,-1]]}]},{"e":"ROOR","row":0,"column":1,"p":2,"f":[]},{"e":"CCCC","row":-3,"column":-1,"p":1,"f":[]},{"e":"RPRO","row":0,"column":2,"p":2,"f":[]},{"e":"RLRP","row":-1,"column":-3,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-1,-3],[-1,-2]]}]},{"e":"RRCC","row":1,"column":2,"p":2,"f":[]},{"e":"OPRP","row":-2,"column":-3,"p":1,"f":[]},{"e":"RPCP","row":0,"column":-3,"p":2,"f":[{"land":"R","size":3,"x":[2,3],"cells":[[0,-3],[-1,-3],[-2,-3]]}]},{"e":"MRPR","row":-4,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-5,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-5,1],[-4,1]]}]},{"e":"RPOP","row":-3,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-3,-3],[-2,-3]]}]},{"e":"CCRR","row":1,"column":-3,"p":2,"f":[]},{"e":"OMCO","row":-4,"column":-1,"p":1,"f":[]},{"e":"PPRP","row":-4,"column":-3,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,-3],[-3,-3]]}]},{"e":"PPRP","row":-5,"column":0,"p":1,"f":[]},{"e":"PRPR","row":0,"column":-1,"p":2,"f":[]},{"e":"CRPR","row":-2,"column":-1,"p":1,"f":[]},{"e":"RLRP","row":-1,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[{"land":"C","size":5,"x":[22,0],"cells":[[-3,-2],[-3,-1],[-4,-1],[-3,0],[-2,-1]]}]},{"e":"RPRC","row":1,"column":-2,"p":2,"f":[{"land":"C","size":3,"x":[0,8],"cells":[[1,-2],[1,-3],[0,-3]]}]}];
-const START_WITH = 22;   // cards on the map when the page opens
+const START_WITH = 24;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
 
@@ -779,12 +794,36 @@ let whole = { x: 0, y: 0, width: 100, height: 100 }, view = { size: 1, x: 0, y: 
 function look() {
   const width = whole.width / view.size, height = whole.height / view.size;
   byId("map").setAttribute("viewBox", [whole.x + (whole.width - width) / 2 + view.x, whole.y + (whole.height - height) / 2 + view.y, width, height].join(" "));
+  placeGain();
 }
 function zoomBy(factor) { view.size = Math.min(4, Math.max(.6, view.size * factor)); look(); }
 function moveBy(right, down) {
   const scale = byId("map").getScreenCTM().a;
   view.x -= right / scale; view.y -= down / scale; look();
 }
+// ---------- What was won, big over the finished landscape, until the next card is revealed.
+let gainAt = null;   // the middle of the finished cards, on the map
+const FLAGS = ['<path d="M3 1v24M3 2l17 6L3 14z" fill="#fff" stroke="#fff" stroke-width="2"/>', '<path d="M3 1v24M3 2h16v12H3z" fill="#fff" stroke="#fff" stroke-width="2"/>'];
+function showGain({ f }, won) {
+  const gain = byId("gain"), cells = f.flatMap(({ cells }) => cells), some = !inHand && won.some((points) => points > 0);
+  gainAt = some ? [1, 0].map((axis) => cells.reduce((sum, cell) => sum + cell[axis] * 100 + 50, 0) / cells.length) : null;
+  gain.hidden = !some;
+  if (!some) return;
+  const row = won.map((points, n) => points ? `<span style="--own: var(--player${n + 1})"><svg viewBox="0 0 22 26">${FLAGS[n]}</svg>+${points}</span>` : "").join("");
+  gain.innerHTML = `<div class="won across">${row}</div><div class="won">${row}</div>`;
+  placeGain();
+  if (moving) gain.animate([{ scale: .5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
+}
+// It follows the map, and stays in the part that no panel covers.
+function placeGain() {
+  if (!gainAt) return;
+  const gain = byId("gain"), box = document.querySelector("main").getBoundingClientRect(), map = byId("map").getBoundingClientRect();
+  const { x, y } = new DOMPoint(...gainAt).matrixTransform(byId("map").getScreenCTM());
+  const inside = (value, from, to) => Math.min(to, Math.max(from, value));
+  gain.style.left = inside(x, map.left + gain.offsetWidth / 2, map.right - gain.offsetWidth / 2) - box.left + "px";
+  gain.style.top = inside(y, map.top + gain.offsetHeight / 2, map.bottom - gain.offsetHeight / 2) - box.top + "px";
+}
+addEventListener("resize", placeGain);
 function draw() {
   calmDown();
   const cards = [FIRST, ...SCENE.slice(0, shown)];
@@ -817,17 +856,24 @@ function draw() {
   walkers = [...document.querySelectorAll(".walker")].map((element, i) => ({ element, tour: tours[element.dataset.tour], far: +element.dataset.start, visits: i, wait: 0, away: 0, seen: 1 }));
   const totals = [0, 0];
   cards.forEach(({ f }) => f.forEach(({ x }) => { totals[0] += x[0]; totals[1] += x[1]; }));
+  const won = [0, 1].map((n) => newest.f.reduce((sum, { x }) => sum + x[n], 0));
+  showGain(newest, won);
   const over = shown === SCENE.length, player = newest.p === 1 ? 2 : 1;
   [1, 2].forEach((n) => document.querySelectorAll(".p" + n).forEach((chip) => {
-    chip.lastElementChild.textContent = totals[n - 1];
+    chip.querySelector("b").textContent = totals[n - 1];
+    chip.querySelector("i").textContent = !inHand && won[n - 1] ? `+${won[n - 1]}` : "";
     chip.classList.toggle("now", !over && n === player && !chip.closest("#other"));
   }));
   document.querySelector("main").classList.toggle("turned", byId("face").checked && !over && player === 2);
   const sorry = `Sorry, the last card fits nowhere. Player ${totals[0] > totals[1] ? 1 : 2} wins, ${Math.max(...totals)} to ${Math.min(...totals)}.`;
   byId("waiting").textContent = over ? sorry : `Player ${3 - player}, your turn is next.`;
-  const finished = newest.f.map(({ land, size, x }) => `${NAMES[land]}, ${size} cards: Player 1 +${x[0]}, Player 2 +${x[1]}.`).join(" ");
+  // The small print: why it gave so many points.
+  const EACH = { C: 2, L: 2, O: 3, M: 1, R: 1 };
+  const why = newest.f.map(({ land, size }) => { const each = EACH[land] * (size >= 5 ? 2 : 1);
+    return `${size >= 5 ? `Big ${NAMES[land].toLowerCase()} (${size} cards)` : NAMES[land]}: ${each} point${each > 1 ? "s" : ""} for each own card, 2 extra for finishing it.`; }).join(" ");
+  const small = why ? `<small>${why}</small>` : "";
   const next = SCENE[shown];
-  byId("message").textContent = over ? `${sorry} ${finished}`.trim() : inHand ? `Player ${player}, choose the marked square.` : `${finished} Player ${player}, reveal a card.`.trim();
+  byId("message").innerHTML = `<div>${over ? sorry : inHand ? `Player ${player}, tap the marked square.` : `Player ${player}, reveal a card.`}${inHand ? "" : small}</div>`;
   const waiting = 40 - shown;
   byId("pile").hidden = over;
   byId("again").hidden = !over;
@@ -942,6 +988,9 @@ function letBrowserZoom(on) {
   byId("zoompage").setAttribute("aria-pressed", on);
   byId("zoommap").setAttribute("aria-pressed", !on);
 }
+const showTurn = (count) => () => { shown = count; inHand = false; draw(); };
+byId("small").onclick = showTurn(24);
+byId("big").onclick = showTurn(29);
 byId("end").onclick = () => { shown = SCENE.length; inHand = false; draw(); };
 byId("zoommap").onclick = () => letBrowserZoom(false);
 byId("zoompage").onclick = () => letBrowserZoom(true);

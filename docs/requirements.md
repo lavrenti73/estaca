@@ -21,6 +21,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N5 | "Can we improve the tiles designs? I think we need tiles that are one type only. We also should have landscape, something that does nothing, because I want to add roads. And a crazy thing: some kind of animation. Dolphins in the water, buzzard in the mountains, wild boar in the olive groves, and people in the city and roads :)" | (asked three times, not given) |
 | N6 | "The blue panel, can we make it not the important element in the game :) The map should stand out, and some nice background. Maybe the earth is flat and people fall from the edge." | (asked once, not given) |
 | N7 | "That's a mess: when you accidentally zoom on the browser, there is no way back." | "There is no way back." |
+| N8 | "I like the points calculations, but it should be small. The total gained should be big, and maybe even on the screen so that everyone sees. It is not clear now." | "This is Chinese." |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -79,5 +80,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R46 | 7 | If the browser enlarges the page anyway, the screen says so where the player looks, and two fingers anywhere make it small again. The game goes on. | N7 | The page is enlarged and nothing tells how to go back, or only a reload helps. |
 | R47 | 7 | Face to face on a tablet held sideways, the players sit at the long sides. Each has a panel in front, at the bottom edge and at the top edge, and the one at the top is upside down. | N4 | A panel stands at the left or right end, or a player reads their own panel upside down. |
 | R49 | 7 | When a new game starts, the old world breaks into pieces that fall. It takes about two seconds, the view stands still, and no tap counts meanwhile. With "Animals move" off, or when the device asks for less motion, the new game starts at once. | N6, N4 | The old map just disappears, the whole picture moves, or a tap during the fall starts or places something. |
+| R50 | 7 | When something is finished, the points that each player gained with this card stand big on the map, over the finished landscape: with the colour and the flag of the player, and readable from both sides when face to face. They stay until the next card is revealed. | N8 | A player asks "how many points was that?", sees the number only upside down, does not know whose it is, or cannot tap a square because of it. |
+| R51 | 7 | The panel says in one clear line what to do next. How the points came about stands below it, small, with the 2 extra points for finishing. The scores show the gain beside the total. | N8 | The result and the next thing to do are in one sentence, or a player cannot find out why a road of 2 cards gave 4 points. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
