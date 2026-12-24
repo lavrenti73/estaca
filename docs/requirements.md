@@ -29,6 +29,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N13 | "Could these two holes be filled? It is important to have at least one card for each possible sides." | (not asked: the first sentence says it) |
 | N14 | "Up to 4 players: one at each edge of the iPad." | (not asked yet) |
 | N15 | "Each player has 3 pieces that allow to connect a road to a non road ... like a bridge but another device ... a passage taker (a coin for the ...). When a revealed card allows it, the joker becomes active, you can select it and now more options become available." | (not asked yet) |
+| N16 | "All the messages are not needed… too noisy." And: "The bar shouldn't change size.. only the points status and who is active.. lighter blue? And for who is active stack and turned tile." | (not asked: the first sentence says it) |
+| N17 | "Maybe we can make the points per card when something is finished, on each card?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -128,5 +130,10 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R88 | 13 | The ferryman is an old man with a boat on his own water, so one sees on every land that he crosses there. Who walks on the road waits for the boat and rides with him. | N15, N5 | A player asks "what is that?", somebody walks on the water, or a house or a tree stands in it. |
 | R89 | 13 | Nobody is ever forced to pay: a revealed card always fits somewhere without a coin (R7). Coins that are left are worth nothing. | N15, N3 | A player without coins gets a card that they cannot place. |
 | R90 | 13 | "What scores?" explains the ferryman in words that a child understands. | N15 | A child who read it cannot say when the ferryman helps. |
+| R91 | 14 | During a game no bar and no panel shows a sentence. They hold only flags, points and coins, and for the player whose turn it is also the pile and the card. Words come back at the end of the game, and in the menu. A screen reader still hears every message. (It replaces the visible texts of R51, R68 and R77.) | N16 | A sentence stands in a bar during a game, or nobody can see who won. |
+| R92 | 14 | Every bar keeps the same size on every turn. The bar of the player whose turn it is has a lighter blue. | N16 | A bar grows, shrinks or moves when the turn changes, or a player asks "whose turn is it?" |
+| R93 | 14 | What the sentences told is shown by the thing itself: the card shows that it can be turned, the button "All" shows that squares lie outside the screen, and the coins shine when the ferryman can help. | N16, N3 | A player does not know what to do next, and nothing on the screen shows it. |
+| R94 | 14 | When something is finished, each card of it shows the points it gives, in the colour and with the flag of its owner, turned to that player. The extra points for finishing stand apart, with a star, on the last card. (It replaces the big points beside the bars in R50, and the small print of R51.) | N17, N8 | A card that gave points shows none, a player cannot tell whose points they are, or the numbers of one player on the cards are not together what the score went up by. |
+| R95 | 14 | The points on the cards go away by themselves, take no tap and never hide a marked square. | N17, N16 | They stay in the way of the next card, or a tap on a square does nothing because of them. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

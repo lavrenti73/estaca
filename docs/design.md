@@ -175,6 +175,17 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D165 | Page | At the far side of a crossing that is still open lie stones and stands one worker, like at every open end of a road. | R85 | Test |
 | D166 | Page | When a coin is paid, it turns in the air and falls into the boat, in 1.5 seconds. With "Animals move" off, or less motion, it does not, and the boat stands still. | R88 | By eye |
 | D167 | Page | "What scores?" says: "Your road meets a card without a road? Pay him 1 coin, and he carries the road straight across. On the other side there must be meadow, and no card yet. There the road goes on, for everybody!" | R90 | By eye |
+| D168 | Page | During a game the message, its small print and the lines of the waiting bars are not visible, only for a screen reader. At the end they are visible as before. (This changes D26, D29, D39, D49, D101 and D141.) | R91 | By eye |
+| D169 | Page | Around the table a bar shows flags and points without names. The own ones come first and are larger. The player whose turn it is has a filled background in every bar. | R91, R92 | By eye |
+| D170 | Page | Around the table all bars have the same length, at most 680, in the middle of their edge, whoever has the turn. Where the pile and the card lie, the waiting bars keep the place free, so points and coins never move. When less than 650 is free, the flags are 28 instead of 34. | R92 | Test |
+| D171 | Page | The bar of the player whose turn it is has the lighter blue #356a94, the waiting ones the dark blue of before. In the one shared panel only the filled name shows whose turn it is. | R92 | By eye |
+| D172 | Page | A small round arrow on the card in the hand shows that a tap turns it. When the card fits nowhere as it is turned now, the arrow is gold and pulses. | R93 | By eye |
+| D173 | Page | When a marked square lies outside the screen, the button "All" gets a gold frame. | R93 | By eye |
+| D174 | Score | For what was finished last it tells the points of each card. A card in two finished landscapes gives one sum. Everything else that the finisher gets, the 2 extra (D14) and what raises them (D110), is one more number for the last card, also when that card is not a part of what the ferryman finished. | R94 | Test |
+| D175 | Page | Each card with points shows "+" and its number in the middle, on the colour of its owner and with the flag, 72 by 40 on a card of 100. Below it the last card shows the extra points, with a star and a gold line. | R94 | By eye |
+| D176 | Page | Around the table and face to face, each number is turned to the player who gets it. | R94 | By eye |
+| D177 | Page | The numbers stay for 3 seconds, also when the next card is revealed sooner. They take no tap and lie only on cards, never on a square. The gain beside the total stays as in D102. The big signs beside the bars (D98 to D100, D143) are gone. | R95 | By eye |
+| D178 | Page | While the card is only shown on a square, the same numbers show, paler, what it would give there. Nothing counts yet. | R94 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
