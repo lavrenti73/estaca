@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. Two taps reveal the next card and lay it on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, with jagged coasts, like an old storybook map. Dolphins leap, buzzards circle, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. Touching the land makes something happen, such as a splash. A checkbox makes them stand still. Below the map is a gallery of the new cards. The scores are false.">
+<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. Two taps reveal the next card and lay it on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, with jagged coasts, like an old storybook map. Dolphins leap, a buzzard circles over every mountain range, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. Touching the land makes something happen, such as a splash. A checkbox makes them stand still. Below the map is a gallery of the new cards. The scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -95,7 +95,7 @@
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
-const SCENE = [{"e":"PRCR","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"RRCC","row":0,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":1,"p":1,"f":[]},{"e":"RPRL","row":-1,"column":2,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[-1,2],[-1,1]]}]},{"e":"POPR","row":-2,"column":1,"p":1,"f":[]},{"e":"CCCC","row":1,"column":-1,"p":2,"f":[]},{"e":"RPRO","row":-2,"column":2,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-2,2],[-2,1]]}]},{"e":"RPRP","row":-1,"column":3,"p":2,"f":[]},{"e":"MRPR","row":-2,"column":0,"p":1,"f":[]},{"e":"PRLR","row":0,"column":1,"p":2,"f":[]},{"e":"PRPL","row":-2,"column":-1,"p":1,"f":[{"land":"R","size":3,"x":[5,0],"cells":[[-2,-1],[-2,0],[-2,1]]}]},{"e":"RPRO","row":0,"column":3,"p":2,"f":[]},{"e":"CCRR","row":-3,"column":2,"p":1,"f":[]},{"e":"LOMM","row":1,"column":1,"p":2,"f":[{"land":"L","size":2,"x":[0,6],"cells":[[1,1],[0,1]]}]},{"e":"PRPP","row":-3,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-3,"column":0,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-3,0],[-2,0]]}]},{"e":"PRPP","row":-4,"column":0,"p":1,"f":[]},{"e":"PPPR","row":-4,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,1],[-4,0]]}]},{"e":"RLRP","row":-2,"column":-2,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-2,-2],[-2,-1]]}]},{"e":"MMMM","row":2,"column":1,"p":2,"f":[]},{"e":"RPRC","row":-3,"column":3,"p":1,"f":[]},{"e":"RPRM","row":1,"column":3,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[]},{"e":"RPCP","row":2,"column":3,"p":2,"f":[]},{"e":"RPOP","row":-1,"column":-2,"p":1,"f":[]},{"e":"CRPR","row":3,"column":3,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[3,3],[2,3]]}]},{"e":"LMCL","row":2,"column":0,"p":1,"f":[]},{"e":"OMCO","row":1,"column":2,"p":2,"f":[{"land":"M","size":2,"x":[0,4],"cells":[[1,2],[1,3]]}]},{"e":"RPRP","row":-4,"column":-2,"p":1,"f":[]},{"e":"ROOR","row":0,"column":2,"p":2,"f":[{"land":"O","size":4,"x":[0,14],"cells":[[0,2],[0,3],[1,2],[1,1]]}]}];
+const SCENE = [{"e":"LMCL","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PRCR","row":1,"column":0,"p":2,"f":[]},{"e":"COMM","row":2,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[2,0],[1,0]]}]},{"e":"OOOO","row":2,"column":1,"p":2,"f":[]},{"e":"PRLR","row":-2,"column":0,"p":1,"f":[]},{"e":"RPRM","row":-1,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-1,1],[-1,0]]}]},{"e":"PRPC","row":-3,"column":0,"p":1,"f":[]},{"e":"MMMM","row":2,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":-1,"p":1,"f":[{"land":"L","size":3,"x":[8,0],"cells":[[-1,-1],[-1,0],[-2,0]]}]},{"e":"PPPR","row":-3,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-3,1],[-3,0]]}]},{"e":"PRPL","row":-1,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-1,-2],[-1,-1]]}]},{"e":"ROOR","row":0,"column":1,"p":2,"f":[]},{"e":"CCCC","row":-3,"column":-1,"p":1,"f":[]},{"e":"RPRO","row":0,"column":2,"p":2,"f":[]},{"e":"RLRP","row":-1,"column":-3,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-1,-3],[-1,-2]]}]},{"e":"RRCC","row":1,"column":2,"p":2,"f":[]},{"e":"OPRP","row":-2,"column":-3,"p":1,"f":[]},{"e":"RPCP","row":0,"column":-3,"p":2,"f":[{"land":"R","size":3,"x":[2,3],"cells":[[0,-3],[-1,-3],[-2,-3]]}]},{"e":"MRPR","row":-4,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-5,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-5,1],[-4,1]]}]},{"e":"RPOP","row":-3,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-3,-3],[-2,-3]]}]},{"e":"CCRR","row":1,"column":-3,"p":2,"f":[]},{"e":"OMCO","row":-4,"column":-1,"p":1,"f":[]},{"e":"PPRP","row":-4,"column":-3,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,-3],[-3,-3]]}]},{"e":"PPRP","row":-5,"column":0,"p":1,"f":[]},{"e":"PRPR","row":0,"column":-1,"p":2,"f":[]},{"e":"CRPR","row":-2,"column":-1,"p":1,"f":[]},{"e":"RLRP","row":-1,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[{"land":"C","size":5,"x":[22,0],"cells":[[-3,-2],[-3,-1],[-4,-1],[-3,0],[-2,-1]]}]},{"e":"RPRC","row":1,"column":-2,"p":2,"f":[{"land":"C","size":3,"x":[0,8],"cells":[[1,-2],[1,-3],[0,-3]]}]}];
 const CARDS = {"CCCC":2,"LLLL":2,"OOOO":2,"MMMM":2,"COMM":1,"CPRP":2,"CRPR":4,"PPRP":4,"OPRP":2,"CLLM":1,"OORR":1,"LRPR":3,"ORPR":3,"CCRR":2,"MRPR":2,"PRPR":2,"COOM":1,"LPRP":2,"LOMM":1,"MPPP":1};   // the pile: edges clockwise from the top, and how many
 const START_WITH = 14;   // cards on the map when the page opens
 const INK = "#14233f";
@@ -243,7 +243,7 @@ function landPicture(edges, land, seed, corners) {
     border.push(...lines.map((path) => `<path d="${path}" fill="none" stroke="${line[i]}" stroke-width="${line[i + 1]}" stroke-linejoin="round"/>`));
   if (more) border.push(...lines.map(more));
   const things = count === 4 ? FULL[land]
-    : spots.map(([x, y], i) => [x + 5 * chance(seed + i) - 2.5, y + 4 * chance(seed + i + .5) - 2, i]).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => thing(x, y, i)).join("");
+    : spots.map(([x, y], i) => [x + 5 * chance(seed + i) - 2.5, y + 4 * chance(seed + i + .5) - 2, i]).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => `<g class="thing">${thing(x, y, i)}</g>`).join("");
   return `<g data-land="${land}"><path d="${area}" fill="${color}"/>${border.join("")}${things}</g>`;
 }
 
@@ -299,8 +299,11 @@ function flagPicture(player) {
 // ---------- Animals and people. Each place is a function of the time, so a redrawn map never makes them jump.
 const DOLPHIN = `<path d="M-17,5C-12,-6 3,-10 13,-1L19,2.500L12.5,4.500C4,2 -6,2 -13,7z" fill="#5b7f95"/><path d="M13,1L19,2.500L12.5,4.500C5,2.4 -2,2 -10,5C-4,0 5,-.5 13,1z" fill="#eef4f0"/>
   <path d="M-3,-6L-6.5,-13L4,-6.600z" fill="#33566d"/><path d="M-13,5L-23,3L-19,8L-20,14z" fill="#33566d"/><path d="M-12,2C-6,-4 3,-5 9,-2" fill="none" stroke="#33566d" stroke-width="1.1"/><circle cx="11" cy="-1" r="1.1" fill="#17323f"/>`;
-const BIRD = (fill, tail) => `<path d="M0,-8C3,-7 13,-9 21,-3L24,3C16,0 9,3 3,4L4,12H-4L-3,4C-9,3 -16,0 -24,3L-21,-3C-13,-9 -3,-7 0,-8z" fill="${fill}" stroke="${tail ? "#fff3d6" : "none"}" stroke-width="1.5" stroke-linejoin="round"/>${tail}`;
-const BUZZARD = BIRD("#6b3a26", `<path d="M7,-4.4Q13,-5 18,-2.4L12,-.6z M-7,-4.4Q-13,-5 -18,-2.4L-12,-.6z" fill="#f0c98f"/><path d="M-3.6,10H3.6L4,12H-4z" fill="#e9d3ae"/><circle cy="-8.6" r="3.2" fill="#8a5c38"/><path d="M-1.7,-11L0,-15L1.7,-11z" fill="#f2b431"/>`);
+// The buzzard from above: brown, with paler patches on the wings and a striped tail. The light outline makes it easy to see.
+const WINGS = "M0,-7C5,-9 11,-10 17,-8L28,-1L26,2L29,3.5L25,5L26,8C18,4 9,5 4,6L6,14L2,13L0,15L-2,13L-6,14L-4,6C-9,5 -18,4 -26,8L-25,5L-29,3.5L-26,2L-28,-1L-17,-8C-11,-10 -5,-9 0,-7z";
+const BIRD = `<path d="${WINGS}" fill="#5a3422" stroke="#fff8e2" stroke-width="1.8" stroke-linejoin="round"/><path d="M8,-6C13,-7 17,-5 22,-1C17,-1 12,0 7,2z M-8,-6C-13,-7 -17,-5 -22,-1C-17,-1 -12,0 -7,2z" fill="#c99a63"/>
+  <path d="M-5.2,12L-4.6,9H4.6L5.2,12z" fill="#e9cfa2"/><circle cy="-8.5" r="3.6" fill="#8a5430"/><path d="M-1.9,-11.6L0,-16.5L1.9,-11.6z" fill="#ffd23f" stroke="#4f2c1e" stroke-width=".7"/>`;
+const BIRD_SHADOW = `<path d="${WINGS}" fill="#14233f"/>`;
 const BOAR = `<g class="leg"><path d="M-9,4v8M7,4v8" stroke="#4b2a20" stroke-width="2.8"/></g><g class="leg"><path d="M-6,4v8M4,4v8" stroke="#7c4029" stroke-width="2.8"/></g>
   <path d="M-14,1C-14,-8 -4,-10 3,-9C10,-8 13,-4 20,1L19,4.5C13,6 9,7 4,7H-8C-12,7 -14,5 -14,1z" fill="#9a5638"/>
   <path d="M-12,-5L-9,-10L-7,-7L-4,-11.5L-1,-8.6L3,-12L5,-7.6z" fill="#4b2a20"/><path d="M6,-7L8,-12L11,-5.4z" fill="#7c4029"/>
@@ -314,12 +317,27 @@ const smooth = (t) => t * t * (3 - 2 * t);
 const swing = (element, distance) => element.querySelectorAll(".leg").forEach((leg, i) =>
   leg.setAttribute("transform", `skewX(${(i ? 1 : -1) * 22 * Math.sin(distance)})`));
 
+// What somebody touched last: the place on the map, its card, and how long ago.
+const TOUCH_TIME = 2.8;
+let scare = null;
+// 0 is calm and 1 is frightened: quickly up, a moment there, and slowly back. Only on the card that was touched.
+const alarm = (age) => smooth(between(age / .55)) * (1 - smooth(between((age - 1.5) / 1.2)));
+const concerns = ({ dataset }) => scare && scare.land === dataset.land && dataset.group.split(" ").includes(scare.card);
+const fright = (element) => concerns(element) ? alarm(scare.age) : 0;
+// A touch makes the dolphin leap at once, unless it is in the air already.
+function leapTime(element, time) {
+  const now = time % 7;
+  if (!concerns(element) || scare.leaping) return now;
+  if (scare.age < 2.1) return scare.age;
+  return now < 2.1 ? 3 : now;
+}
+
 // One animal for each card with a single land. "offset" keeps two neighbours from moving together.
 const ANIMALS = {
   L: { markup: (clip) => `<clipPath id="${clip}"><rect x="0" y="0" width="100" height="61"/></clipPath><g clip-path="url(#${clip})"><g class="body">${DOLPHIN}</g></g>
       <ellipse class="ring" cx="27" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/><ellipse class="ring" cx="75" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/>`,
     move(element, time) {
-      const now = time % 7, leap = Math.min(1, now / 2.1);
+      const now = leapTime(element, time), leap = Math.min(1, now / 2.1);
       const angle = -105 + 210 * leap;
       element.querySelector(".body").setAttribute("transform", `translate(51,73) rotate(${angle}) translate(0,-34)`);
       element.querySelectorAll(".ring").forEach((ring, i) => {
@@ -329,33 +347,42 @@ const ANIMALS = {
         ring.setAttribute("opacity", on ? 1 - age : 0);
       });
     }, still: 1.05 },
-  M: { markup: () => `<g class="shadow" opacity=".22">${BIRD("#14233f", "")}</g><g class="body">${BUZZARD}</g>`,
+  M: { markup: () => `<g class="shadow" opacity=".25">${BIRD_SHADOW}</g><g class="body">${BIRD}</g>`,
     move(element, time) {
-      const angle = time * 360 / 13, tilt = 1 + .05 * Math.sin(time * 1.7);
-      element.querySelector(".body").setAttribute("transform", `translate(50,48) rotate(${angle}) translate(25,0) rotate(180) scale(${.86 * tilt},.86)`);
-      element.querySelector(".shadow").setAttribute("transform", `translate(56,62) rotate(${angle}) translate(25,0) rotate(180) scale(.72)`);
+      // It circles, and beats its wings now and then. A touch below makes it climb.
+      const angle = time * 360 / 13, up = fright(element), beat = up > .05 || time % 6 < 1.2 ? 1 - .22 * Math.abs(Math.sin(time * 7)) : 1;
+      element.querySelector(".body").setAttribute("transform", `translate(50,${48 - 6 * up}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${(1 + .3 * up) * beat},${1 + .3 * up})`);
+      element.querySelector(".shadow").setAttribute("transform", `translate(${57 + 5 * up},${64 + 6 * up}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${.8 * beat},.8)`);
     }, still: 11 },
   O: { markup: () => `<g class="body">${BOAR}</g>`,
     move(element, time) {
       const now = time % 14, going = now < 7, part = Math.min(1, (now % 7) / 5);  // five seconds of trot, two of rest
       const x = 23 + 52 * smooth(going ? part : 1 - part);
       const body = element.querySelector(".body");
-      body.setAttribute("transform", `translate(${x},${52 - Math.abs(Math.sin(x * .45))}) scale(${going ? 1 : -1},1)`);
-      swing(body, x * .45);
+      // After a touch it charges: it comes closer, stops just in time, shakes its head and goes back.
+      const near = fright(element), shake = near > .95 ? 6 * Math.sin(scare.age * 24) : 0;
+      const middle = x + (50 - x) * near, size = 1 + 1.7 * near;
+      body.setAttribute("transform", `translate(${middle},${52 - Math.abs(Math.sin(x * .45)) - 3 * near * (1 - near) * Math.abs(Math.sin(time * 18))}) rotate(${shake}) scale(${going ? size : -size},${size})`);
+      swing(body, x * .45 + (near > 0 && near < 1 ? time * 16 : 0));
     }, still: 2.5 },
   C: { markup: () => [0, 1, 2].map((i) => `<g class="body">${PEOPLE[i]}</g>`).join(""),
     move(element, time) {
       element.querySelectorAll(".body").forEach((body, i) => {
         const now = (time + i * 4.3) % 16, going = now < 8, part = Math.min(1, (now % 8) / 6);
         const x = [30, 24, 40][i] + [36, 50, 30][i] * smooth(going ? part : 1 - part);
-        body.setAttribute("transform", `translate(${x},${[60, 68, 75][i]}) scale(${going ? 1.15 : -1.15},1.15)`);
-        swing(body, x * .7);
+        // After a touch these same people run away from it, inside their city, and come back.
+        const y = [60, 68, 75][i], run = fright(element);
+        const away = run > 0 ? Math.atan2(y - (scare.y - element.dataset.y) / element.dataset.scale, x - (scare.x - element.dataset.x) / element.dataset.scale) : 0;
+        const px = between(x + 46 * run * Math.cos(away), 6, 94), py = between(y + 34 * run * Math.sin(away), 50, 90);
+        const right = run > 0 ? (Math.cos(away) >= 0) === (scare.age < 1.5) : going;
+        body.setAttribute("transform", `translate(${px},${py - (run > 0 && run < 1 ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${right ? 1.15 : -1.15},1.15)`);
+        swing(body, x * .7 + (run > 0 && run < 1 ? time * 18 : 0));
       });
     }, still: 3 },
 };
-const animalLayer = (edges, offset) => {
+const animalLayer = (edges, offset, card = { row: 0, column: 0 }) => {
   const land = new Set(edges).size === 1 && ANIMALS[edges[0]] ? edges[0] : null;
-  return land ? `<g class="animal" data-land="${land}" data-offset="${offset}">${ANIMALS[land].markup("water" + clipNumber++)}</g>` : "";
+  return land ? `<g class="animal" data-land="${land}" data-offset="${offset}" data-group="${card.row},${card.column}" data-x="${card.column * 100}" data-y="${card.row * 100}" data-scale="1">${ANIMALS[land].markup("water" + clipNumber++)}</g>` : "";
 };
 
 // ---------- The walkers follow each road from card to card, to its end and back.
@@ -448,41 +475,64 @@ const PARTY = {
   O: (x, y, age, i) => burst(x, y - 4, age - .2, ["#3f4f1c", "#6b3a5c"], 30, "drop") + burst(x, y - 4, age - 1.5, ["#3f4f1c", "#6b3a5c"], 30, "drop")
     + `<g opacity="${appear(age)}" transform="translate(${x},${y - 9 * hop(age + i * .2)}) rotate(${8 * Math.sin(age * 5)}) scale(${i % 2 ? -.85 : .85},.85)">${BOAR}</g>`,
   // A pair of buzzards climbs in a circle.
-  M: (x, y, age, i) => [0, 1].map((n) => `<g opacity="${appear(age)}" transform="translate(${x},${y - age * 4}) rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BUZZARD}</g>`).join(""),
+  M: (x, y, age, i) => [0, 1].map((n) => `<g opacity="${appear(age)}" transform="translate(${x},${y - age * 4}) rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BIRD}</g>`).join(""),
   // The people jump and throw their hats.
   R: (x, y, age, i) => burst(x, y - 12, age - .3, ["#d8412f", "#1c4f9e", "#ffc93c"], 24, "drop") + [-8, 8].map((dx, n) =>
     `<g opacity="${appear(age)}"><g transform="translate(${x + dx},${y - 4 - 8 * hop(age + n * .3)}) scale(1.35)">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g></g>`).join(""),
 };
-// What happens where somebody touches a card on the map. It changes nothing in the game.
-const TOUCH_TIME = 2.4;
-const run = (x, y, age, count, turn) => Array.from({ length: count }, (_, i) => {
-  const angle = turn + i * 6.28 / count, far = 6 + 34 * smooth(between(age / .9)) - 16 * smooth(between((age - 1.5) / .7)), right = (Math.cos(angle) >= 0) === (age < 1.4) ? 1 : -1;  // away, and carefully back
-  return `<g opacity="${between((TOUCH_TIME - age) * 2)}" transform="translate(${x + far * Math.cos(angle)},${y + far * .7 * Math.sin(angle) - 4 * Math.abs(Math.sin(age * 11 + i))}) scale(${right * 1.35},1.35) rotate(9)">
-    ${PEOPLE[i % PEOPLE.length].replace('class="leg"', `transform="skewX(${28 * Math.sin(age * 16)})"`).replace('class="leg"', `transform="skewX(${-28 * Math.sin(age * 16)})"`)}</g>`;
-}).join("");
+// What a touch adds to the picture for a moment: water, snow, dust, olives. Never a new person or animal.
+const lump = (x, y, size, shade) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${shade ? "#dbe9f2" : "#fff"}" stroke="#a9c3d4" stroke-width=".7"/>`;
 const TOUCH = {
-  C: (x, y, age) => run(x, y, age, 6, .4),                 // the people run away, and peek back
-  R: (x, y, age) => run(x, y, age, 2, 0),
-  // A splash, and rings that grow.
+  C: () => "",
+  // On a road that is empty here, only dust.
+  R: (x, y, age) => [-1, 0, 1].map((i) => `<circle cx="${x + i * (5 + age * 7)}" cy="${y - age * 5}" r="${3 + age * 4}" fill="#cfae78" opacity="${.6 * between(1 - age)}"/>`).join(""),
   L: (x, y, age) => [0, .25, .5].map((wait) => { const a = between((age - wait) / 1.2); return a > 0 && a < 1 ? `<ellipse cx="${x}" cy="${y}" rx="${30 * a}" ry="${13 * a}" fill="none" stroke="#fff" stroke-width="2.4" opacity="${1 - a}"/>` : ""; }).join("")
     + Array.from({ length: 9 }, (_, i) => { const a = age / .9; return a < 1 ? `<ellipse cx="${x + (i - 4) * 6 * a}" cy="${y - (34 - Math.abs(i - 4) * 4) * 4 * a * (1 - a)}" rx="2.6" ry="3.8" fill="${i % 2 ? "#fff" : "#4ea9ad"}"/>` : ""; }).join(""),
-  // The boar charges at you: it gets bigger, stops, and shakes its head.
-  O: (x, y, age) => { const a = between(age / .8), size = .5 + 2.1 * a * a, shake = age > .8 ? 7 * Math.sin(age * 22) * between((1.6 - age) * 2) : 0;
-    return burst(x, y + 12, age - .75, ["#a5a052", "#8b9450"], 30, "drop") + `<g opacity="${between((TOUCH_TIME - age) * 4)}" transform="translate(${x},${y - 3 * Math.abs(Math.sin(age * 14)) * (1 - a)}) rotate(${shake}) scale(${size})">${BOAR}</g>`; },
-  // Stones roll down.
-  M: (x, y, age) => Array.from({ length: 6 }, (_, i) => { const a = between(age - i * .09, 0, 1.4), far = 34 * a * a;
-    return `<path opacity="${between((TOUCH_TIME - age) * 2)}" transform="translate(${x + (i - 2.5) * (3 + 4 * a)},${y - 12 + far - 7 * Math.abs(Math.sin(a * 8 + i))}) rotate(${a * 400 * (i % 2 ? 1 : -1)})" d="M-3.6,1L-2,-3L2,-3.2L3.8,.6L1,3.4z" fill="${i % 2 ? "#8f4a2f" : "#c8733f"}" stroke="#fff3d6" stroke-width=".7"/>`; }).join(""),
+  O: (x, y, age) => burst(x, y - 6, age, ["#3f4f1c", "#6b3a5c"], 20, "drop"),
+  // The avalanche: snow breaks off above, gets wider and faster, and ends in a white cloud.
+  M: (x, y, age) => {
+    const top = Math.floor(y / 100) * 100 + 8, from = Math.max(top, y - 34), to = Math.min(top + 82, Math.max(from + 46, y + 24)), gone = between((TOUCH_TIME - age) * 1.6);
+    const cloud = between((age - .75) / .5), front = between(age / .95) ** 2;
+    const slide = `<path d="M${x - 3},${from}Q${x - 5 - 9 * front},${from + (to - from) * front * .6} ${x - 4 - 14 * front},${from + (to - from) * front}H${x + 4 + 14 * front}Q${x + 5 + 9 * front},${from + (to - from) * front * .6} ${x + 3},${from}z" fill="#fff" opacity=".85"/>`;
+    const lumps = Array.from({ length: 16 }, (_, i) => {
+      const t = between((age - i * .035) / .95) ** 2, wide = (chance(i * 3.7) - .5) * (8 + 36 * t);
+      return lump(x + wide, from + (to - from) * t - 5 * Math.abs(Math.sin(t * 9 + i)) * (1 - t), 2.4 + 3.4 * chance(i + .4) * (.5 + t), i % 3 === 0);
+    }).join("");
+    const dust = Array.from({ length: 7 }, (_, i) => cloud > 0 ? lump(x + (i - 3) * 7.5 * (.5 + .5 * cloud), to - (i % 2 ? 6 : 1) * cloud, (6 + 3 * chance(i * 5.3)) * cloud, i % 3 === 1) : "").join("");
+    return `<g opacity="${gone}">${slide}${lumps}${dust}</g>`;
+  },
   // Only the grass moves: this is the land that does nothing.
-  P: (x, y, age) => { const sway = 7 * Math.sin(age * 9) * between(TOUCH_TIME - age - .4);
+  P: (x, y, age) => { const sway = 7 * Math.sin(age * 9) * between(TOUCH_TIME - age - .8);
     return `<path opacity="${between(age * 6) * between((TOUCH_TIME - age) * 3)}" d="${[-15, -9, -4, 1, 6, 12].map((dx, i) => `M${x + dx},${y + 4 + i % 3 * 3}q0,-5 ${sway * (1 - i % 2 * .3)},-${9 + i % 3 * 2}`).join("")}" fill="none" stroke="#8b9450" stroke-width="1.7" stroke-linecap="round"/>`; },
 };
 let parties = [];
-function touch(land, x, y) {
+function touch(land, x, y, things) {
+  const card = `${Math.floor(y / 100)},${Math.floor(x / 100)}`;
+  calmDown();
+  const dolphin = document.querySelector(`#map .animal[data-land="L"][data-group~="${card}"]`);
+  scare = { x, y, card, land, age: 0, things: [...things], leaping: dolphin && (time + +dolphin.dataset.offset) % 7 < 2.1 };
+  // Walkers run along their road, in the direction that leads away.
+  scare.walkers = new Map([...document.querySelectorAll(".walker")].flatMap((walker) => {
+    const tour = tours[walker.dataset.tour], now = +walker.dataset.start + time * 9;
+    const far = (distance) => { const place = placeOnTour(tour, distance + tour.lengths.at(-1)); return Math.hypot(place.x - x, place.y - y); };
+    return land === "R" && far(now) < 75 ? [[walker, far(now + 12) >= far(now - 12) ? 1 : -1]] : [];
+  }));
+  if (land === "R" && scare.walkers.size > 0) return;
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
   layer.style.pointerEvents = "none";
   byId("map").append(layer);
-  parties = parties.filter((party) => !(party.show === TOUCH && (party.layer.remove(), true)));  // one at a time
   parties.push({ layer, land, spots: [[x, y]], age: 0, show: TOUCH, time: TOUCH_TIME });
+}
+function calmDown() {
+  parties = parties.filter((party) => { if (party.show === TOUCH) party.layer.remove(); return party.show !== TOUCH; });
+  scare?.things.forEach((thing) => thing.removeAttribute("transform"));
+  scare = null;
+}
+// Trees and mountains shake.
+function shakeThings() {
+  const calm = between((1.5 - scare.age) * 2);
+  scare.things.forEach((thing, i) => thing.setAttribute("transform",
+    "CL".includes(scare.land) ? "" : `translate(${(scare.land === "O" ? 1.6 : 1) * calm * Math.sin(scare.age * 38 + i)},0)`));
 }
 function startParty(into, land, cells) {
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
@@ -496,6 +546,10 @@ function startParty(into, land, cells) {
   parties.push({ layer, land, spots, age: 0, show: PARTY, time: PARTY_TIME });
 }
 function moveParties(seconds) {
+  if (scare) {
+    scare.age += seconds;
+    if (scare.age < TOUCH_TIME) shakeThings(); else calmDown();
+  }
   for (const party of parties) {
     party.age += seconds;
     party.layer.innerHTML = party.age < party.time ? party.spots.map(([x, y], i) => party.show[party.land](x, y, party.age, i)).join("") : "";
@@ -511,11 +565,45 @@ const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((s
 
 // ---------- The recorded game
 const seedOf = (card) => SCENE.indexOf(card) * 7.3 + 5;   // a card keeps its own line, in the hand and on the map
+let time = 0, last = 0;
 let shown = START_WITH, inHand = false, tours = [], moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
 
 const FIRST = { e: "CRPR", row: 0, column: 0, p: 0, f: [] };
+// The cards of each connected land, for example each mountain range.
+function groupsOf(cards, land) {
+  const at = new Map(cards.map((card) => [card.row + "," + card.column, card])), seen = new Set(), groups = [];
+  for (const start of cards) {
+    if (!start.e.includes(land) || seen.has(start)) continue;
+    const group = [start];
+    seen.add(start);
+    for (const card of group) STEP.forEach(([down, right], side) => {
+      const next = at.get((card.row + down) + "," + (card.column + right));
+      if (card.e[side] === land && next && !seen.has(next)) { seen.add(next); group.push(next); }
+    });
+    groups.push(group);
+  }
+  return groups;
+}
+// Somebody lives in every landscape. A card with one land has its own animal; elsewhere a smaller one lives on the
+// card with the most of that land. One bird circles over each mountain range.
+const HOME = { C: [50, 66], L: [51, 54], O: [50, 52], M: [50, 48] };
+function residents(cards) {
+  const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
+  return Object.keys(HOME).flatMap((land) => groupsOf(cards, land).map((group, i) => {
+    const count = ({ e }) => e.split(land).length;
+    const home = group.reduce((best, card) => count(card) > count(best) ? card : best);
+    if (land !== "M" && count(home) === 5) return "";
+    const side = home.e.indexOf(land), next = at.get((home.row + STEP[side][0]) + "," + (home.column + STEP[side][1]));
+    // On one side only: in the middle of the two cards, or a little inside while the next card is missing.
+    const [x, y] = count(home) === 2 ? turnPoint([50, next ? 1 : 21], side) : regionOf(home.e, land).spots[0] ?? [50, 50];
+    const scale = land === "M" ? 1 : .6, left = home.column * 100 + x - HOME[land][0] * scale, top = home.row * 100 + y - HOME[land][1] * scale;
+    return `<g transform="translate(${left},${top}) scale(${scale})"><g class="animal" pointer-events="none" data-land="${land}" data-offset="${i * 2.9 + 1}" data-x="${left}" data-y="${top}" data-scale="${scale}"
+      data-group="${group.map((card) => card.row + "," + card.column).join(" ")}">${ANIMALS[land].markup("water" + clipNumber++)}</g></g>`;
+  })).join("");
+}
 function draw() {
+  calmDown();
   const cards = [FIRST, ...SCENE.slice(0, shown)];
   const all = [{ row: 0, column: 0 }, ...SCENE];
   const rows = all.map((card) => card.row), columns = all.map((card) => card.column);
@@ -535,8 +623,8 @@ function draw() {
     const people = Math.min(4, Math.ceil(size / 2));
     return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
-  byId("map").innerHTML = GRAIN + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + animalLayer(card.e, i * 2.3))).join("")
-    + walkers.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("")
+  byId("map").innerHTML = GRAIN + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card)))).join("")
+    + walkers.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
     + `<rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="3.5"/>`;
   byId("map").insertAdjacentHTML("beforeend", newest.f.map((finished) => goldLine(finished)).join(""));
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
@@ -585,7 +673,6 @@ document.querySelectorAll(".party").forEach((button) => button.onclick = () => {
 drawGallery();
 
 // ---------- The clock
-let time = 0, last = 0;
 function frame() {
   for (const element of document.querySelectorAll(".animal")) {
     const animal = ANIMALS[element.dataset.land];
@@ -593,9 +680,11 @@ function frame() {
   }
   for (const element of document.querySelectorAll(".walker")) {
     const distance = +element.dataset.start + time * 9;
-    const { x, y, right } = placeOnTour(tours[element.dataset.tour], distance);
+    const tour = tours[element.dataset.tour], way = scare?.walkers.get(element) ?? 0, flee = way * alarm(scare?.age ?? 0);
+    const place = placeOnTour(tour, distance + 48 * flee + tour.lengths.at(-1)), { x, y } = place;
+    const right = way ? (way * (scare.age < 1.5 ? 1 : -1) > 0) === place.right : place.right;
     element.setAttribute("transform", `translate(${x},${y - 5}) scale(${right ? 1.25 : -1.25},1.25)`);
-    swing(element, distance * .55);
+    swing(element, (distance + 48 * flee) * .55);
   }
 }
 function tick(now) {
@@ -608,7 +697,7 @@ function tick(now) {
 function setMoving(on) {
   moving = on;
   byId("animals").checked = on;
-  if (!on) moveParties(PARTY_TIME);
+  if (!on) { calmDown(); moveParties(PARTY_TIME); }
   last = performance.now();
   if (on) requestAnimationFrame(tick); else frame();
 }
@@ -618,7 +707,7 @@ const lay = (event) => {
     const land = event.target.closest("[data-land]")?.dataset.land;
     if (!land || !moving || event.type !== "click") return;
     const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(byId("map").getScreenCTM().inverse());
-    touch(land, x, y);
+    touch(land, x, y, event.target.closest("g[data-land]")?.querySelectorAll(".thing") ?? []);
     return;
   }
   inHand = false; shown++; draw();

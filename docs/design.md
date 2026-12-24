@@ -67,13 +67,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D57 | Page | A land crosses the edge of a card between 14 and 86 of 100, and a road crosses it at 50. So every border meets the border of the next card. | R36 | Test |
 | D58 | Page | The border between is jagged, water the most and city walls the least. Every card has its own line and keeps it when it is turned or placed. | R36 | Test |
 | D59 | Page | A corner where four cards meet is filled only if all cards there have the same land. Otherwise it is meadow. | R36 | By eye |
-| D60 | Page | A card with one land has its animal: a leaping dolphin, a circling buzzard, a trotting boar, or three people. | R30 | By eye |
+| D60 | Page | A card with one land has its own large animal. Every other city, lake and grove has a smaller one, on the card with the most of that land. One buzzard circles over each mountain range, always at full size and with a light outline. | R30 | By eye |
 | D61 | Page | One person walks for every two cards of a road, at most four on a road. They go from card to card to the end and back. | R30 | By eye |
 | D62 | Page | When a landscape is finished, each of its cards celebrates as in the mock-up. The next player can go on at once, and that ends it. | R34 | By eye |
 | D63 | Page | A gold line goes around the finished landscape until the next card is placed. | R34 | By eye |
 | D64 | Page | Nothing moves if "Animals move" is off or the device asks for less motion: no walk, no celebration, no answer to a touch. The gold line and the message still tell what was finished. | R31 | By eye |
 | D65 | Page | Animals and people are drawn below the marked squares and never take a tap from them. They never move the map. | R31 | By eye |
-| D66 | Page | A touch on a placed card shows the answer of the land under the finger, at that place. A new touch ends the one before. | R37 | By eye |
+| D66 | Page | A touch frightens those who live in the landscape under the finger. City people run from the finger and come back. Walkers run along their road. The boar grows as it charges, shakes its head and goes back. The dolphin leaps at once. The buzzard climbs, and snow slides down the mountain and ends in a cloud. Trees shake and olives fall. An empty road gives only dust. A new touch ends the one before. | R37 | By eye |
 | D67 | Page | "What scores?" also explains roads and the meadow. | R27 | By eye |
 | D68 | Controls | The checkbox "Animals move" is in the banner. It is on when the app opens, unless the device asks for less motion. | R31 | By eye |
 | D69 | Controls | "Face to face" is a checkbox. | R33 | By eye |
@@ -99,11 +99,11 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Map glides | 1.2 s | an instant jump | Slow enough to follow with the eyes |
 | Jagged | 5.5 of 100 | 0 and 8.5 | How far a cape reaches. Water all of it, mountains 0.7, groves 0.5, city walls 0.28 |
 | Dolphin | leaps every 7 s | | Calm: most of the time the lake is still |
-| Buzzard | one circle in 13 s | | |
+| Buzzard | one circle in 13 s | half this size | The first one was too small and too brown to see on the mountains |
 | Wild boar | 5 s of trot, 2 s of rest | | |
 | Walkers | 9 of 100 a second | | About 11 seconds for one card |
 | Celebration | 3.6 s | | Long enough to see, short enough not to delay the next card |
-| Answer to a touch | 2.4 s | | |
+| Answer to a touch | 2.8 s | | Half a second to run away, about a second there, and slowly back |
 
 ## The 40 cards
 
