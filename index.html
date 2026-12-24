@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves and mountains, and score their own cards in every landscape that is finished. An option turns the controls towards the player whose turn it is, for two people who sit face to face. Bright white and blue look with a drawn map. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. An option turns the controls towards the player whose turn it is, for two people who sit face to face. Bright white and blue look with a illustrated map with animals and people that move. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -60,7 +60,9 @@
   #pile, #hand { border: 0; padding: 0; }
   #pile:disabled, #hand:disabled { opacity: .6; cursor: default; }
   #more button { font-size: 14px; padding: 4px 10px; }
-  #face[aria-pressed=true] { background: #fff; color: #1c4f9e; }
+  label { min-height: 44px; display: flex; gap: 8px; align-items: center; font-weight: 600; font-size: 14px; line-height: 1.1; cursor: pointer; }
+  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
+  input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
 
   dialog { border: 0; border-radius: 14px; padding: 24px; max-width: min(420px, 92vw); background: var(--ground); color: var(--ink); }
   dialog::backdrop { background: #0009; }
@@ -71,6 +73,13 @@
     h1 { font-size: 24px; }
     header { gap: 8px; padding: 8px 12px; }
     .player { gap: 6px; padding: 4px 10px; }
+    /* The width of the pile is fixed: if it changed with its text, the banner would change its height, and the map would move. */
+    #pile { width: 92px; }
+    #hand span, #pile span { font-size: 14px; }
+    aside svg { width: 84px; }
+    label { white-space: nowrap; }
+    #more { gap: 2px; }
+    .face:not(.beside) label { white-space: normal; }
   }
   /* The class "beside" means: the banner is beside the map, not below it. Page sets it, because face to face changes the rule. */
   .beside { grid-template: "head head" auto "map tray" minmax(0, 1fr) / minmax(0, 1fr) var(--tray-width); --tray-width: 270px; }
@@ -85,7 +94,8 @@
     .beside aside { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
     #message { font-size: 14px; }
     .beside aside svg { width: 60px; }
-    #more { grid-column: 1 / -1; }
+    #more, .beside #more { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+    #more button { padding: 2px 4px; }
   }
 
   /* Face to face: the banner is on one side and a quiet panel waits on the other. The map between them never changes size. */
@@ -126,7 +136,7 @@
   <p id="message" aria-live="polite" tabindex="-1"></p>
   <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
   <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span></button>
-  <div id="more"><button id="face" aria-pressed="false">Face to face</button><button id="help">What scores?</button><button id="new">New game</button></div>
+  <div id="more"><label><input type="checkbox" id="face"><span>Face to face</span></label><label><input type="checkbox" id="animals"><span>Animals move</span></label><button id="help">What scores?</button><button id="new">New game</button></div>
 </aside>
 <dialog id="rulebook">
   <h2>What scores?</h2>
@@ -136,6 +146,8 @@
     <li>Lake: 2 points a card</li>
     <li>Olive grove: 3 points a card</li>
     <li>Mountain range: 1 point a card</li>
+    <li>Road: 1 point a card, when both ends are closed</li>
+    <li>Meadow: nothing. It is never finished</li>
     <li>Five cards or more: double points a card</li>
     <li>The player of the last card gets 2 extra</li>
   </ul>
@@ -148,14 +160,15 @@
 // Each component of docs/architecture.md is one class with the same name.
 
 // Values worth tuning. Why they were chosen is in docs/design.md, under "Numbers".
-const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1 };  // city, lake, olive grove, mountain
+const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1 };  // city, lake, olive grove, mountain, road
 const BIG_LANDSCAPE = 5;                             // from this many cards, every card counts double
 const LAST_CARD_EXTRA = 2;
-const STARTING_CARD = "OCMO";
+const MEADOW = "P";                                  // the land that does nothing
+const STARTING_CARD = "CRPR";
 const CARDS_IN_PILE = {                              // edges clockwise from the top: how many cards
-  COMM: 3, CCMM: 3, CMCM: 2, CCCM: 2, CMMM: 2,
-  LLMM: 3, LMMM: 2, LMLM: 1, LOMM: 2,
-  MMOO: 6, MMMO: 5, COOM: 2, LOOM: 1, CLLM: 1, CCLM: 1,
+  CCCC: 2, LLLL: 2, OOOO: 2, MMMM: 2,
+  CRPR: 4, PPRP: 4, LRPR: 3, ORPR: 3, MRPR: 2, PRPR: 2, CPRP: 2, OPRP: 2, LPRP: 2, CCRR: 2, OORR: 1,
+  COMM: 1, CLLM: 1, COOM: 1, LOMM: 1, MPPP: 1,
 };
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
@@ -167,13 +180,15 @@ const SIDES = [
 ];
 const opposite = (side) => (side + 2) % 4;
 
-// One card: the land on its four edges.
+// One card: the land on its four edges, and how often it was turned.
 class Card {
   constructor(edges) {
     this.edges = edges;
+    this.turns = 0;
   }
   turn() {
     this.edges = this.edges[3] + this.edges.slice(0, 3);
+    this.turns++;
   }
   fitsBeside(neighbour, side) {
     return this.edges[side] === neighbour.edges[opposite(side)];
@@ -255,7 +270,7 @@ class Board {
   }
 }
 
-// One connected city, lake, olive grove or mountain range. It looks at the map again each time and remembers nothing.
+// One connected city, lake, olive grove, mountain range or road. It looks at the map again each time and remembers nothing.
 class Landscape {
   constructor(board, row, column, land) {
     this.land = land;
@@ -290,8 +305,8 @@ class Landscape {
   }
   // The landscapes that the card on this square finishes.
   static finishedAt(board, row, column) {
-    const lands = new Set(board.at(row, column).card.edges);
-    return [...lands].map((land) => new Landscape(board, row, column, land)).filter((landscape) => landscape.finished);
+    const lands = [...new Set(board.at(row, column).card.edges)].filter((land) => land !== MEADOW);
+    return lands.map((land) => new Landscape(board, row, column, land)).filter((landscape) => landscape.finished);
   }
 }
 
@@ -398,62 +413,346 @@ const SPARE_SQUARES = 2;    // face to face, the first view leaves this many mor
 const FADE_OUT = 350;       // milliseconds: the texts of the banner disappear
 const FADE_IN = 900;        // milliseconds: the two sides change colour, and the texts appear
 const GLIDE = 1200;         // milliseconds: the map moves to make room
+const JAGGED = 5.5;         // how far a cape or an inlet reaches, on a card of 100. 0 is smooth
+const JAGGED_LAND = { L: 1, M: 0.7, O: 0.5, C: 0.28 };  // so the kind of border also tells the lands apart
+// Seconds, and for the walkers a hundredth of a card a second.
+const LEAP_EVERY = 7, LEAP_TIME = 2.1;
+const CIRCLE_TIME = 13;
+const TROT_TIME = 5, REST_TIME = 2;
+const WALKING_SPEED = 9, WALKERS_AT_MOST = 4;
+const PERSON_SIZE = 1.05;   // the same for everybody: in cities, on roads and in celebrations
+const CELEBRATION_TIME = 3.6;
+const TOUCH_TIME = 2.8;
 
-const LAND_COLOR = { C: "#e9c9a0", L: "#2fa3bd", O: "#a9bd5b", M: "#b7a99b" };
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e"];
-const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range" };
-const INK = "#14233f", GOLD = "#ffc93c";
+const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
+const INK = "#14233f", GOLD = "#ffc93c", TEAL = "#1f5f73", RED = "#d5513f", SAND = "#efe2a6", WOOD = "#7a4a2c";
 const byId = (id) => document.getElementById(id);
+const ALL_SIDES = [0, 1, 2, 3];
+const limit = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+const softly = (part) => part * part * (3 - 2 * part);  // from 0 to 1, starting and ending slowly
+const remainder = (value, by) => ((value % by) + by) % by;
+const times = (count, make) => Array.from({ length: count }, (_, i) => make(i));
 
-// The pictures. A card is a square of 100 by 100.
-const CORNERS = [[0, 0], [100, 0], [100, 100], [0, 100]];
-// A point at some depth from one side of the card, and shifted along that side.
-const inside = (side, depth, shift) =>
-  [[50 + shift, depth], [100 - depth, 50 + shift], [50 + shift, 100 - depth], [depth, 50 + shift]][side];
+// ---------- Lines. A card is a square of 100 by 100. A line is a list of points.
 
-const SMALL_PICTURE = {
-  C: (x, y) => `<path d="M${x - 7},${y - 2}h14v9h-14z" fill="#fff"/><path d="M${x + 2},${y - 2}h5v9h-5z" fill="#d9dde6"/>
-    <path d="M${x - 9},${y - 2}l9,-6l9,6z" fill="#c4472b"/><path d="M${x - 4},${y + 2}h3v5h-3z" fill="#1c4f9e"/>`,
-  L: (x, y) => `<path d="M${x - 7},${y}q3.5,-4 7,0t7,0" fill="none" stroke="#c9edf3" stroke-width="1.8"/>`,
-  O: (x, y) => `<ellipse cx="${x + 2}" cy="${y + 6}" rx="7" ry="2" fill="#7f9340"/><path d="M${x - 1},${y + 6}q2,-4 0,-8h3q-1,4 1,8z" fill="#6b4c2c"/>
-    <ellipse cx="${x}" cy="${y - 3}" rx="7" ry="5" fill="#56713a"/><ellipse cx="${x - 2}" cy="${y - 5}" rx="3.5" ry="2" fill="#7d9950"/>`,
-  M: (x, y) => `<path d="M${x - 9},${y + 7}l9,-16l9,16z" fill="#8d7b6c"/><path d="M${x},${y - 9}l9,16h-7z" fill="#6c5c50"/>
-    <path d="M${x - 3.4},${y - 3}l3.4,-6l3.4,6l-3.4,-1.6z" fill="#fff"/>`,
+const quarterTurns = ([x, y], turns) => turns === 0 ? [x, y] : quarterTurns([100 - y, x], turns - 1);
+const turnLine = (line, turns) => line.map((point) => quarterTurns(point, turns));
+const pathOf = (line) => "M" + line.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join("L");
+// A number from 0 to 1 that looks random, but is always the same for the same seed.
+const luck = (seed) => remainder(Math.sin(seed * 127.1 + 11.7) * 43758.5453, 1);
+
+// Rounds the corners of a line: puts "steps" points on a curve between every two.
+function curve(points, steps) {
+  const bend = (a, b, c, d, t) =>
+    b + t / 2 * (c - a + t * (2 * a - 5 * b + 4 * c - d + t * (3 * b - a - 3 * c + d)));
+  const line = points.slice(1).flatMap((c, i) => {
+    const b = points[i], a = points[i - 1] ?? b, d = points[i + 2] ?? c;
+    return times(steps, (step) => [0, 1].map((axis) => bend(a[axis], b[axis], c[axis], d[axis], step / steps)));
+  });
+  return [...line, points.at(-1)];
+}
+// Moves every point sideways by "distance(i)". The two ends stay, so the line always meets the line of the next card.
+function pushSideways(line, distance) {
+  return line.map(([x, y], i) => {
+    if (i === 0 || i === line.length - 1) return [x, y];
+    const [ax, ay] = line[i - 1], [bx, by] = line[i + 1], long = Math.hypot(bx - ax, by - ay) || 1;
+    const away = distance(i);
+    return [x - (by - ay) / long * away, y + (bx - ax) / long * away];
+  });
+}
+// A curve that wanders a little to both sides, like a path that people made by walking.
+function wander(points, seed, reach, steps = 5) {
+  const line = curve(points, steps);
+  const start = [1, 2, 3].map((n) => luck(seed + n * 3.1) * 2 * Math.PI);
+  return pushSideways(line, (i) => {
+    const part = i / (line.length - 1);
+    const calmEnds = limit(Math.min(6 * part - 0.5, 5.5 - 6 * part));
+    const waves = 0.55 * Math.sin(9 * part + start[0]) + 0.4 * Math.sin(19 * part + start[1]) + 0.25 * Math.sin(33 * part + start[2]);
+    return reach * calmEnds * waves;
+  });
+}
+// A line with capes and inlets of unequal length, like the coast on an old map.
+function jaggedLine(points, seed, reach) {
+  const line = wander(points, seed, reach * 0.55, 24);
+  const corners = [line[0]];
+  let walked = 0, nextCorner = 3.5;
+  for (let i = 1; i < line.length - 1; i++) {
+    walked += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+    if (walked < nextCorner) continue;
+    corners.push(line[i]);
+    walked = 0;
+    nextCorner = 1.8 + 4.6 * luck(seed + corners.length * 5.1);
+  }
+  corners.push(line.at(-1));
+  let direction = luck(seed) < 0.5 ? 1 : -1;
+  return pushSideways(corners, (i) => {
+    const part = i / (corners.length - 1), chance = luck(seed + i * 2.3);
+    const cape = chance > 0.76 ? 1.35 : chance < 0.35 ? 0.15 : 0.75 * chance;
+    if (luck(seed + i * 7.7) < 0.7) direction = -direction;
+    return direction * reach * cape * limit(Math.min(part, 1 - part) * 5);
+  });
+}
+
+// A land crosses the side of a card between 14 and 86. From there a border goes around to the next side of the same land.
+// These are written for a land at the top. They are turned for the other sides.
+const BORDER = {
+  back: [[86, 0], [85, 6], [76, 23], [50, 34], [24, 23], [15, 6], [14, 0]],
+  corner: [[86, 0], [87, 7], [93, 13], [100, 14]],
+  across: [[86, 0], [84, 6], [67, 26], [61, 50], [67, 74], [84, 94], [86, 100]],
+  across3: [[86, 0], [84, 6], [68, 20], [58, 50], [68, 80], [84, 94], [86, 100]],
+  far: [[86, 0], [84, 6], [68, 20], [46, 44], [25, 66], [6, 84], [0, 86]],
+};
+// Where houses, trees or peaks stand, by the shape of the land. The first place is also where its animal lives.
+const PLACES = {
+  one: [[50, 15], [30, 10], [70, 10]],
+  corner: [[79, 24], [55, 16], [85, 50], [35, 9], [91, 69]],
+  band: [[50, 50], [32, 11], [68, 11], [32, 89], [68, 89], [50, 28], [50, 72]],
+  three: [[22, 22], [50, 17], [78, 22], [13, 50], [87, 50], [50, 42]],
+  all: [[50, 54]],
+};
+// The kind of shape, and the side from which it is turned.
+function placesOf(sides) {
+  const has = (side) => sides.includes(side % 4);
+  if (sides.length === 4) return { shape: "all", from: 0 };
+  if (sides.length === 3) return { shape: "three", from: ALL_SIDES.find((side) => !has(side)) + 2 };
+  if (sides.length === 1) return { shape: "one", from: sides[0] };
+  const from = sides.find((side) => has(side + 1));
+  return from === undefined ? { shape: "band", from: sides[0] } : { shape: "corner", from };
+}
+function borderFrom(side, sides) {
+  const steps = [1, 2, 3, 4].find((n) => sides.includes((side + n) % 4));
+  const guide = { 1: "corner", 2: sides.length === 3 ? "across3" : "across", 3: "far", 4: "back" }[steps];
+  return { guide: turnLine(BORDER[guide], side), aroundCorner: steps === 1 };
+}
+
+// ---------- Things on the land. Each is drawn around the point 0,0.
+
+const at = (x, y, size, drawing) => `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${size})">${drawing}</g>`;
+const fill = (color, path) => `<path d="${path}" fill="${color}"/>`;
+const stroke = (color, width, path, more = "") =>
+  `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
+const shade = (width, y = 8) => `<ellipse cx="1.5" cy="${y}" rx="${width}" ry="2.2" fill="#8d8347" opacity=".38"/>`;
+
+const HOUSE = shade(9, 7.5) + fill("#fff", "M-7,-2H7V7.5H-7z") + fill("#d8dcd6", "M1.5,-2H7V7.5H1.5z") + fill(RED, "M-8.5,-1.5L-4,-8H5L8.5,-1.5z")
+  + fill("#a83a33", "M1.5,-1.5L5,-8L8.5,-1.5z") + fill(TEAL, "M-4.5,7.5V3a1.6,1.6 0 0 1 3.2,0V7.5z");
+const TOWER = shade(9) + fill("#fff", "M-6.5,8V5.5H6.5V8z") + fill("#6f8c93", "M-5,5.5V-3H5V5.5z")
+  + fill("#fff", "M-5.5,5.5V-3h2.2v8.5zM-1.1,5.5V-3h2.2v8.5zM3.3,5.5V-3h2.2v8.5zM-6.5,-2.5V-4.5H6.5V-2.5z") + fill(RED, "M-5.5,-4.5a5.5,6 0 0 1 11,0z");
+const TEMPLE = `<ellipse cx="1" cy="16" rx="33" ry="4" fill="#8d8347" opacity=".35"/>` + fill("#fff", "M-30,16V13H30V16zM-27,13V10H27V13z")
+  + fill("#6f8c93", "M-23,-9H23V10H-23z") + fill("#fff", times(6, (i) => `M${(i * 8.3 - 23).toFixed(1)},-9h4.5v19h-4.5z`).join("") + "M-26,-9V-12H26V-9z")
+  + fill(RED, "M-26,-12L0,-23L26,-12z") + fill("#fff", "M-17,-13.5L0,-20.7L17,-13.5z");
+const OLIVE_TREE = shade(10) + fill(WOOD, "M-1.5,8C0,4 -1,2 0,-2H2C1.5,2 2,5 3,8z")
+  + fill("#75874a", "M-9,0C-11,-5 -6,-7 -5.5,-8C-4,-13 4,-13 5.5,-8.5C10,-8 11,-3 8.5,0C5,3 -5,3 -9,0z")
+  + fill("#56693a", "M-9,0C-5,3 5,3 8.5,0C10,-2 10,-5 8,-7C7,-2 -3,1 -9,0z") + stroke("#e3dca0", 0.9, "M1,2V-7M1,-1L-4,-5M1,-3L5,-6");
+const CYPRESS = shade(5) + stroke(WOOD, 1.8, "M0,8V2") + fill(TEAL, "M0,-13C5,-6 5.5,2 0,5C-5.5,2 -5,-6 0,-13z")
+  + stroke("#a9d5cf", 0.8, "M0,4V-8M0,1L-2.5,-1.5M0,1L2.5,-1.5M0,-3L-2,-5.2M0,-3L2,-5.2");
+const RED_TREE = shade(5) + stroke(WOOD, 1.8, "M0,8V2") + fill(RED, "M0,-11C7,-6 7,3 0,4C-7,3 -7,-6 0,-11z")
+  + stroke("#f8d9b8", 0.8, "M0,4V-6M0,1L-3,-2M0,1L3,-2");
+const PEAK = shade(15, 9) + fill("#c8733f", "M-14,9C-9,3 -5,-9 0,-13C5,-8 9,4 14,9z") + fill("#8f4a2f", "M0,-13C5,-8 9,4 14,9H1C5,3 3,-6 0,-13z")
+  + fill("#fff", "M-5.2,-6.5C-3,-10 -1.5,-12 0,-13C2,-11.5 3.5,-9 4.8,-6.2L2,-7.4L.5,-4L-2,-7z");
+const HILL = fill("#9a9c5c", "M-12,7C-10,-3 -4,-7 1,-7C7,-7 11,-1 13,7z") + fill("#7f8548", "M1,-7C7,-7 11,-1 13,7H-2C5,5 5,-3 1,-7z");
+const RIPPLE = stroke("#4ea9ad", 1.7, "M-5,0H2M0,3.5H5");
+const ISLET = `<path d="M-4,0l1.5,-2.4l2,.6l2,-1.6l2.6,1.8l-.6,2l-2.4,.4l-2,1.4z" fill="${SAND}" stroke="${TEAL}" stroke-width="1.3" stroke-linejoin="round"/>`;
+const BOAT = stroke("#5a3325", 1.2, "M0,-11V3") + fill("#e9a33b", "M-5.5,-9.5H6L4.5,-1H-6.5z") + fill(RED, "M-5.9,-6.5H5.5L5.1,-4H-6.3z")
+  + fill(WOOD, "M-10,1C-6,3 6,3 10,-1C9,5 6,7 0,7C-6,7 -9,5 -10,1z") + stroke("#cfeeea", 1.5, "M-9,8.5H10");
+const FIELD = fill("#d6d592", "M-50,-14C-20,-18 20,-10 50,-14V15C20,19 -20,11 -50,15z");
+
+// Each land: its colour, the lines of its border from the lowest to the highest, and its things as [drawing, size].
+// "coast" is drawn on the land only. "scene" is for a card with this land on all sides, and leaves room for its animal.
+const LAND = {
+  C: { color: "#f7e9cf", border: [["#a83a33", 6], ["#fff", 4], ["#a83a33", 4, `stroke-dasharray="1 4.5" style="stroke-linecap:butt"`]],
+    things: [[HOUSE, 1.05], [TOWER, 0.9], [HOUSE, 0.85], [HOUSE, 0.85], [TOWER, 0.9], [HOUSE, 0.85], [HOUSE, 0.85]],
+    scene: [[TEMPLE, 1, 50, 30], [TOWER, 1, 12, 27], [HOUSE, 1, 89, 28], [HOUSE, 0.9, 12, 54], [TOWER, 0.9, 90, 55], [HOUSE, 1, 14, 88],
+      [TOWER, 0.9, 37, 90], [HOUSE, 0.9, 63, 91], [HOUSE, 1, 87, 88]] },
+  L: { color: "#7fcdc9", border: [[TEAL, 2.6]], coast: [["#b5e4df", 21], ["#7fcdc9", 15.5], ["#b5e4df", 11]],
+    things: [[RIPPLE, 1.1], [ISLET, 1], ...times(5, () => [RIPPLE, 0.85])],
+    scene: [[RIPPLE, 1, 20, 40], [RIPPLE, 1, 82, 34], [RIPPLE, 1, 14, 80], [RIPPLE, 1, 84, 78], [RIPPLE, 1, 50, 90], [RIPPLE, 0.9, 36, 14], [BOAT, 1, 82, 17]] },
+  O: { color: "#c3c67c", border: [["#8b9450", 2.4]],
+    things: [[OLIVE_TREE, 1.05], [CYPRESS, 0.85], ...times(5, () => [OLIVE_TREE, 0.85])],
+    scene: [[FIELD, 1, 50, 52], [OLIVE_TREE, 1.15, 14, 22], [CYPRESS, 1.15, 35, 22], [OLIVE_TREE, 1.15, 58, 21], [OLIVE_TREE, 1.15, 86, 23],
+      [OLIVE_TREE, 1.15, 20, 87], [RED_TREE, 1.1, 43, 87], [OLIVE_TREE, 1.15, 68, 87], [CYPRESS, 1.1, 90, 86]] },
+  M: { color: "#e6bd83", border: [["#c1905a", 2.4]],
+    things: [[PEAK, 1.1], [HILL, 0.8], [HILL, 0.8], ...times(4, () => [PEAK, 0.75])],
+    scene: [[HILL, 1.2, 12, 44], [HILL, 1.2, 88, 48], [PEAK, 1.5, 25, 28], [PEAK, 1.3, 76, 25], [PEAK, 1.7, 51, 42], [HILL, 1.2, 48, 68],
+      [PEAK, 1.3, 18, 80], [PEAK, 1.6, 83, 77], [PEAK, 1.05, 50, 90]] },
 };
 
-// The coloured area of one edge. Alone it is a bow; edges of the same land meet in the middle of the card.
-function landPicture(edges, side) {
-  const land = edges[side];
-  const from = CORNERS[side], to = CORNERS[(side + 1) % 4];
-  const alone = edges.split(land).length === 2;
-  const border = alone ? `Q${inside(side, 64, 0)} ${to}` : `L50,50L${to}`;
-  let picture = `<path d="M${from}${border}Z" fill="${LAND_COLOR[land]}" stroke="${LAND_COLOR[land]}" stroke-width=".8"/>`;
-  if (land !== "C") return picture;
-  const wall = (path) => `<path d="${path}" fill="none" stroke="#fff" stroke-width="4"/>`;
-  if (alone) return picture + wall(`M${from}${border}`);
-  if (edges[(side + 3) % 4] !== "C") picture += wall(`M${from}L50,50`);
-  if (edges[(side + 1) % 4] !== "C") picture += wall(`M${to}L50,50`);
-  return picture;
+// ---------- Animals and people, around the point 0,0. Two groups "leg" swing against each other.
+
+const leg = (...lines) => `<g class="leg">${lines.join("")}</g>`;
+const DOLPHIN = fill("#5b7f95", "M-17,5C-12,-6 3,-10 13,-1L19,2.5L12.5,4.5C4,2 -6,2 -13,7z")
+  + fill("#eef4f0", "M13,1L19,2.5L12.5,4.5C5,2.4 -2,2 -10,5C-4,0 5,-.5 13,1z")
+  + fill("#33566d", "M-3,-6L-6.5,-13L4,-6.6zM-13,5L-23,3L-19,8L-20,14z") + stroke("#33566d", 1.1, "M-12,2C-6,-4 3,-5 9,-2")
+  + `<circle cx="11" cy="-1" r="1.1" fill="#17323f"/>`;
+const WINGS = "M0,-7C5,-9 11,-10 17,-8L28,-1L26,2L29,3.5L25,5L26,8C18,4 9,5 4,6L6,14L2,13L0,15L-2,13L-6,14L-4,6C-9,5 -18,4 -26,8L-25,5L-29,3.5L-26,2L-28,-1L-17,-8C-11,-10 -5,-9 0,-7z";
+const BUZZARD = `<path d="${WINGS}" fill="#5a3422" stroke="#fff8e2" stroke-width="1.8" stroke-linejoin="round"/>`
+  + fill("#c99a63", "M8,-6C13,-7 17,-5 22,-1C17,-1 12,0 7,2zM-8,-6C-13,-7 -17,-5 -22,-1C-17,-1 -12,0 -7,2z")
+  + fill("#e9cfa2", "M-5.2,12L-4.6,9H4.6L5.2,12z") + `<circle cy="-8.5" r="3.6" fill="#8a5430"/>`
+  + `<path d="M-1.9,-11.6L0,-16.5L1.9,-11.6z" fill="#ffd23f" stroke="#4f2c1e" stroke-width=".7"/>`;
+const BOAR = leg(stroke("#4b2a20", 2.8, "M-9,4v8M7,4v8")) + leg(stroke("#7c4029", 2.8, "M-6,4v8M4,4v8"))
+  + fill("#9a5638", "M-14,1C-14,-8 -4,-10 3,-9C10,-8 13,-4 20,1L19,4.5C13,6 9,7 4,7H-8C-12,7 -14,5 -14,1z")
+  + fill("#4b2a20", "M-12,-5L-9,-10L-7,-7L-4,-11.5L-1,-8.6L3,-12L5,-7.6z") + fill("#7c4029", "M6,-7L8,-12L11,-5.4z")
+  + stroke("#fff", 1.6, "M15,3.4Q18,2.4 17,-1") + `<circle cx="11.6" cy="-2.4" r="1" fill="#fff"/>` + stroke("#4b2a20", 1.5, "M-14,-1q-4,1 -3,5");
+const STRAW_HAT = fill("#e8b73a", "M-4.4,-7.6H4.4L2,-8.6Q0,-11.6 -2,-8.6z"), DARK_HAIR = fill("#3a2418", "M-2.7,-6.6a2.7,2.7 0 0 1 5.4,0q-2.7,-1.8 -5.4,0");
+const PEOPLE = [["#c2342a", STRAW_HAT], ["#1c4f9e", DARK_HAIR], ["#7a3f91", DARK_HAIR], ["#1f7a5a", STRAW_HAT], ["#e07b1f", DARK_HAIR]]
+  .map(([cloth, head]) => leg(stroke("#3a2c25", 2, "M0,1V7")).repeat(2) + fill(cloth, "M-3.2,2.6L-2,-4.4H2L3.2,2.6z")
+    + `<circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${head}`);
+
+const setPlace = (element, place) => element.setAttribute("transform", place);
+const swingLegs = (element, distance) => element.querySelectorAll(".leg").forEach((one, i) =>
+  setPlace(one, `skewX(${(i === 0 ? -22 : 22) * Math.sin(distance)})`));
+
+// How frightened somebody is after a touch: 0 is calm, 1 is frightened. Quickly up, a moment there, and slowly back.
+const fearAfter = (age) => softly(limit(age / 0.55)) * (1 - softly(limit((age - 1.5) / 1.2)));
+const runsAway = (age) => age < 1.5;  // and after that comes back
+const wayThere = (now, wait) => {     // there, a rest, back, a rest: the part of the way, and whether it goes there
+  const there = now < wait.move + wait.rest, part = limit((now % (wait.move + wait.rest)) / wait.move);
+  return { part: softly(there ? part : 1 - part), there };
+};
+
+// One animal for each land. "home" is the middle of its place. "pose" is a function of the time only, so a map that is
+// drawn again never makes it jump. "touch" is null, or the age and the place of a touch in this landscape.
+const ANIMAL = {
+  L: { home: [51, 54], stillAt: LEAP_TIME / 2,
+    picture: (id) => `<clipPath id="${id}"><rect width="100" height="61"/></clipPath><g clip-path="url(#${id})"><g class="body">${DOLPHIN}</g></g>`
+      + [27, 75].map((x) => `<ellipse class="ring" cx="${x}" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/>`).join(""),
+    pose(element, time) {
+      const now = remainder(time, LEAP_EVERY);
+      const angle = -105 + 210 * limit(now / LEAP_TIME);
+      setPlace(element.querySelector(".body"), `translate(51,73) rotate(${angle}) translate(0,-34)`);
+      element.querySelectorAll(".ring").forEach((ring, i) => {
+        const age = (now - (i === 0 ? 0.25 : 1.55)) / 1.6, visible = age > 0 && age < 1;
+        ring.setAttribute("rx", visible ? 4 + 13 * age : 0);
+        ring.setAttribute("ry", visible ? 1.4 + 4 * age : 0);
+        ring.setAttribute("opacity", visible ? 1 - age : 0);
+      });
+    } },
+  M: { home: [50, 48], stillAt: 11,
+    picture: () => `<g class="shadow" opacity=".25">${fill(INK, WINGS)}</g><g class="body">${BUZZARD}</g>`,
+    // It circles, and beats its wings now and then. A touch below makes it climb.
+    pose(element, time, touch) {
+      const up = touch ? fearAfter(touch.age) : 0, angle = time * 360 / CIRCLE_TIME;
+      const beat = up > 0.05 || remainder(time, 6) < 1.2 ? 1 - 0.22 * Math.abs(Math.sin(time * 7)) : 1;
+      const circle = (x, y, size) => `translate(${x},${y}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${size * beat},${size})`;
+      setPlace(element.querySelector(".body"), circle(50, 48 - 6 * up, 1 + 0.3 * up));
+      setPlace(element.querySelector(".shadow"), circle(57 + 5 * up, 64 + 6 * up, 0.8));
+    } },
+  O: { home: [50, 52], stillAt: 2.5,
+    picture: () => `<g class="body">${BOAR}</g>`,
+    // It trots there and back. After a touch it charges, stops just in time, shakes its head and goes back.
+    pose(element, time, touch) {
+      const near = touch ? fearAfter(touch.age) : 0, running = near > 0 && near < 1;
+      const { part, there } = wayThere(remainder(time, 2 * (TROT_TIME + REST_TIME)), { move: TROT_TIME, rest: REST_TIME });
+      const x = 23 + 52 * part, size = 1 + 1.7 * near;
+      const hop = Math.abs(Math.sin(x * 0.45)) + (running ? 12 * near * (1 - near) * Math.abs(Math.sin(time * 18)) : 0);
+      const shake = near > 0.95 ? 6 * Math.sin(touch.age * 24) : 0;
+      const body = element.querySelector(".body");
+      setPlace(body, `translate(${x + (50 - x) * near},${52 - hop}) rotate(${shake}) scale(${there ? size : -size},${size})`);
+      swingLegs(body, x * 0.45 + (running ? time * 16 : 0));
+    } },
+  C: { home: [50, 66], stillAt: 3,
+    picture: () => PEOPLE.slice(0, 3).map((person) => `<g class="body">${person}</g>`).join(""),
+    // Three people walk up and down. After a touch they run away from it, inside their city, and come back.
+    // "size" is that of their city: they stay as large as everybody else, also in a small one.
+    pose(element, time, touch, size) {
+      const large = PERSON_SIZE / size;
+      const fear = touch ? fearAfter(touch.age) : 0, running = fear > 0 && fear < 1;
+      element.querySelectorAll(".body").forEach((body, i) => {
+        const { part, there } = wayThere(remainder(time + i * 4.3, 16), { move: 6, rest: 2 });
+        const x = [30, 24, 40][i] + [36, 50, 30][i] * part, y = [60, 68, 75][i];
+        const away = fear > 0 ? Math.atan2(y - touch.y, x - touch.x) : 0;
+        const runX = limit(x + 46 * fear * Math.cos(away), 6, 94), runY = limit(y + 34 * fear * Math.sin(away), 50, 90);
+        const toTheRight = fear > 0 ? (Math.cos(away) >= 0) === runsAway(touch.age) : there;
+        setPlace(body, `translate(${runX},${runY - (running ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${toTheRight ? large : -large},${large})`);
+        swingLegs(body, x * 0.7 + (running ? time * 18 : 0));
+      });
+    } },
+};
+
+// ---------- Effects: drawings that depend on their age in seconds, and then disappear.
+
+const dot = (x, y, wide, high, color, opacity = 1) => `<ellipse cx="${x}" cy="${y}" rx="${wide}" ry="${high}" fill="${color}" opacity="${opacity}"/>`;
+const jump = (age) => Math.abs(Math.sin(age * 5)) * limit((3 - age) * 2);
+const visibleAt = (age) => limit(age * 4) * limit((CELEBRATION_TIME - age) * 2.5);
+// Twelve sparks or drops fly out from one point and fall a little.
+function burst(x, y, age, colors, reach, asRays = false) {
+  if (age < 0 || age > 1.3) return "";
+  const far = reach * (1 - (1 - age / 1.3) ** 3), opacity = limit((1.3 - age) * 2);
+  return times(12, (i) => {
+    const right = Math.cos(i * Math.PI / 6), down = Math.sin(i * Math.PI / 6), color = colors[i % colors.length];
+    const endX = x + far * right, endY = y + far * down + age * age * 7;
+    if (!asRays) return dot(endX, endY, 2.1, 2.8, color, opacity);
+    return stroke(color, 2.6, `M${endX},${endY}L${x + 0.6 * far * right},${y + 0.6 * far * down + age * age * 5}`, `opacity="${opacity}"`);
+  }).join("");
 }
 
-function cardPicture(edges) {
-  const sides = [0, 1, 2, 3];
-  const ground = edges.includes("O") ? "O" : "M";
-  const lands = sides.filter((side) => edges[side] !== ground).map((side) => landPicture(edges, side));
-  const details = sides.flatMap((side) =>
-    [[13, -19], [13, 17], [29, 0]].map(([depth, shift]) => SMALL_PICTURE[edges[side]](...inside(side, depth, shift))));
-  return `<rect width="100" height="100" rx="4" fill="${LAND_COLOR[ground]}"/>${lands.join("")}${details.join("")}
-    <rect width="100" height="100" rx="4" fill="none" stroke="${INK}" stroke-opacity=".55"/>`;
-}
+// What a finished landscape does, on each of its cards. "i" is the number of the card, so that they do not all do the same.
+const CELEBRATION = {
+  C: (x, y, age, i) => times(3, (n) => {  // three rockets, never a flash
+    const start = n * 0.75 + (i % 3) * 0.25, rise = limit((age - start) / 0.45);
+    const topX = x + [-17, 16, 0][n], topY = y - [16, 24, 32][n];
+    const rocket = rise > 0 && rise < 1 ? stroke(PLAYER_COLOR[1], 2.4, `M${topX},${y + (topY - y) * rise}v7`) : "";
+    return rocket + burst(topX, topY, age - start - 0.45, [["#d8412f", GOLD], ["#1c4f9e", "#fff"], ["#7a3f91", GOLD]][n], 20, true);
+  }).join(""),
+  L: (x, y, age, i) => times(2, (n) => {  // the dolphins leap, one card after the other
+    const leap = (age - n * 1.5 - (i % 4) * 0.18) / 1.3, way = n === 0 ? 1 : -1;
+    if (leap <= 0 || leap >= 1) return "";
+    return `<g opacity="${limit(leap * 7) * limit((1 - leap) * 7)}" transform="translate(${x},${y + 21}) rotate(${way * (140 * leap - 70)})
+      translate(0,-30) scale(${way * 0.8},.8)">${DOLPHIN}</g>` + burst(x - way * 9, y + 6, leap * 1.3, ["#fff", "#d4f1f5"], 10);
+  }).join(""),
+  O: (x, y, age, i) => [0.2, 1.5].map((start) => burst(x, y - 4, age - start, ["#3f4f1c", "#6b3a5c"], 30)).join("")
+    + `<g opacity="${visibleAt(age)}" transform="translate(${x},${y - 9 * jump(age + i * 0.2)}) rotate(${8 * Math.sin(age * 5)}) scale(${i % 2 ? -0.85 : 0.85},.85)">${BOAR}</g>`,
+  M: (x, y, age, i) => times(2, (n) => `<g opacity="${visibleAt(age)}" transform="translate(${x},${y - age * 4})
+    rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BUZZARD}</g>`).join(""),
+  R: (x, y, age, i) => burst(x, y - 12, age - 0.3, ["#d8412f", "#1c4f9e", GOLD], 24)
+    + [-8, 8].map((dx, n) => `<g opacity="${visibleAt(age)}" transform="translate(${x + dx},${y - 4 - 8 * jump(age + n * 0.3)}) scale(${PERSON_SIZE})">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g>`).join(""),
+};
+
+// What a touch adds for a moment: water, snow, dust, olives, grass. Never a person or an animal.
+const snowball = (x, y, size, i) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${i % 3 === 0 ? "#dbe9f2" : "#fff"}" stroke="#a9c3d4" stroke-width=".7"/>`;
+const TOUCHED = {
+  C: () => "",
+  R: (x, y, age) => [-1, 0, 1].map((i) => dot(x + i * (5 + age * 7), y - age * 5, 3 + age * 4, 3 + age * 4, "#cfae78", 0.6 * limit(1 - age))).join(""),
+  L(x, y, age) {
+    const rings = [0, 0.25, 0.5].map((wait) => (age - wait) / 1.2).filter((part) => part > 0 && part < 1).map((part) =>
+      `<ellipse cx="${x}" cy="${y}" rx="${30 * part}" ry="${13 * part}" fill="none" stroke="#fff" stroke-width="2.4" opacity="${1 - part}"/>`);
+    const part = age / 0.9;
+    const drops = part >= 1 ? [] : times(9, (i) =>
+      dot(x + (i - 4) * 6 * part, y - (34 - Math.abs(i - 4) * 4) * 4 * part * (1 - part), 2.6, 3.8, i % 2 ? "#fff" : "#4ea9ad"));
+    return rings.concat(drops).join("");
+  },
+  O: (x, y, age) => burst(x, y - 6, age, ["#3f4f1c", "#6b3a5c"], 20),
+  // Snow breaks off above the finger, gets wider and faster, and ends in a white cloud.
+  M(x, y, age) {
+    const cardTop = Math.floor(y / 100) * 100 + 8;
+    const top = Math.max(cardTop, y - 34), bottom = Math.min(cardTop + 82, Math.max(top + 46, y + 24)), high = bottom - top;
+    const front = limit(age / 0.95) ** 2, wide = 4 + 14 * front, end = top + high * front;
+    const slide = `<path d="M${x - 3},${top}L${x - wide},${end}H${x + wide}L${x + 3},${top}z" fill="#fff" opacity=".85"/>`;
+    const falling = times(16, (i) => {
+      const fallen = limit((age - i * 0.035) / 0.95) ** 2, bounce = 5 * Math.abs(Math.sin(fallen * 9 + i)) * (1 - fallen);
+      return snowball(x + (luck(i * 3.7) - 0.5) * (8 + 36 * fallen), top + high * fallen - bounce, 2.4 + 3.4 * luck(i + 0.4) * (0.5 + fallen), i);
+    });
+    const spread = limit((age - 0.75) / 0.5);
+    const cloud = spread === 0 ? [] : times(7, (i) =>
+      snowball(x + (i - 3) * 7.5 * (0.5 + 0.5 * spread), bottom - (i % 2 ? 6 : 1) * spread, (6 + 3 * luck(i * 5.3)) * spread, i));
+    return `<g opacity="${limit((TOUCH_TIME - age) * 1.6)}">${slide}${falling.join("")}${cloud.join("")}</g>`;
+  },
+  P(x, y, age) {
+    const sway = 7 * Math.sin(age * 9) * limit(TOUCH_TIME - age - 0.8);
+    const blades = [-15, -9, -4, 1, 6, 12].map((dx, i) => `M${x + dx},${y + 4 + i % 3 * 3}q0,-5 ${sway * (1 - i % 2 * 0.3)},${-9 - i % 3 * 2}`);
+    return stroke("#8b9450", 1.7, blades.join(""), `opacity="${limit(age * 6) * limit((TOUCH_TIME - age) * 3)}"`);
+  },
+};
+
+// ---------- Signs and places without a card
 
 // Player 1 has a red triangle, player 2 a blue square, and the starting card has no flag.
 function flagPicture(player) {
   if (player === 0) return "";
   const cloth = player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z";
-  return `<g transform="translate(6,6)"><path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>
+  return `<g transform="translate(6,5)"><path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>
     <path d="${cloth}" fill="${PLAYER_COLOR[player]}" stroke="#fff" stroke-width="1.5"/></g>`;
 }
-
 const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>`;
 const CARD_BACK = `<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/>
   <path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>`;
@@ -462,10 +761,17 @@ const CARD_BACK = `<rect x="9" y="9" width="82" height="82" fill="none" stroke="
 class Page {
   constructor(game) {
     this.faceToFace = false;
+    this.moving = false;
+    this.time = 0;
+    this.effects = [];   // celebrations, and what a touch adds
+    this.living = [];    // the animals and people on the map
+    this.touched = null;
     this.start(game);
   }
   start(game) {
     this.game = game;
+    this.seeds = new Map();   // one for each card, so that it keeps its own lines
+    this.starts = new Map();  // when each animal starts
     this.settle();
   }
   setFaceToFace(on) {
@@ -494,7 +800,7 @@ class Page {
     classList.toggle("beside", beside);
     classList.toggle("face", this.faceToFace);
     classList.toggle("turned", this.side === 2);
-    byId("face").setAttribute("aria-pressed", this.faceToFace);
+    byId("face").checked = this.faceToFace;
     // The banner on one side is as high as the scores and the quiet panel on the other. So the map stays where it is.
     const [banner, scores] = this.bannerParts().map((part) => part.offsetHeight);
     byId("other").style.height = this.faceToFace && !beside ? `${banner - scores}px` : "";
@@ -652,6 +958,86 @@ class Page {
     this.look();
   }
 
+  // The lines of the cards. Each card has its own seed, and its lines turn with it.
+  seedOf(card) {
+    if (!this.seeds.has(card)) this.seeds.set(card, this.seeds.size * 7.3 + 5);
+    return this.seeds.get(card);
+  }
+  // One land on one card: its borders, its area and the places on it. "corners" says which corners of the card it fills.
+  static landShape({ edges, turns }, land, seed, corners = [true, true, true, true]) {
+    const own = (side) => (side + turns) % 4;  // the lines are made for the card before it was turned
+    const sides = ALL_SIDES.filter((side) => edges[own(side)] === land);
+    const borders = [], area = [];
+    for (const side of sides) {
+      const { guide, aroundCorner } = borderFrom(side, sides);
+      area.push(quarterTurns([14, 0], side), quarterTurns([86, 0], side));
+      if (aroundCorner && corners[own(side + 1)]) {
+        area.push(quarterTurns([100, 0], side));
+        continue;
+      }
+      const line = jaggedLine(guide, seed + side * 1.7 + land.charCodeAt(0), JAGGED * JAGGED_LAND[land] * (aroundCorner ? 0.25 : 1));
+      borders.push(line);
+      area.push(...line);
+    }
+    const { shape, from } = placesOf(sides);
+    const places = turnLine(PLACES[shape], from % 4).map(([x, y], i) => [x + 5 * luck(seed + i) - 2.5, y + 4 * luck(seed + i + 0.5) - 2]);
+    return { shape, area: turnLine(area, turns), borders: borders.map((line) => turnLine(line, turns)), places: turnLine(places, turns) };
+  }
+  // A road from one side to the other, or from one side to where it ends.
+  static roadLine({ edges, turns }, seed) {
+    const own = (side) => edges[(side + turns) % 4];
+    const [first, second] = ALL_SIDES.filter((side) => own(side) === "R");
+    const end = own((first + 2) % 4) === "P" ? 52 : 74;  // a small building in the meadow, or the land on the other side
+    const [guide, from] = second === undefined ? [[[50, 0], [50, 8], [50, end / 2], [50, end]], first]
+      : second - first === 2 ? [[[50, 0], [50, 8], [46, 32], [54, 68], [50, 92], [50, 100]], first]
+      : [[[50, 0], [50, 8], [54, 32], [68, 46], [92, 50], [100, 50]], second - first === 3 ? second : first];
+    return turnLine(wander(guide, seed + 40, 3), from + turns);
+  }
+  // A corner where four cards meet is filled only if no card there has another land.
+  cornersOf({ row, column }, land) {
+    const { board } = this.game;
+    return [[0, 0], [0, 1], [1, 1], [1, 0]].map(([down, right]) =>
+      [[-1, -1, 1, 2], [-1, 0, 2, 3], [0, 0, 3, 0], [0, -1, 0, 1]].every(([up, left, one, two]) => {
+        const edges = board.at(row + down + up, column + right + left)?.card.edges;
+        return !edges || (edges[one] === land && edges[two] === land);
+      }));
+  }
+  landPicture(card, land, corners) {
+    const { border, coast = [], color, things, scene } = LAND[land];
+    const { shape, area, borders, places } = Page.landShape(card, land, this.seedOf(card), corners);
+    const ground = pathOf(area) + "Z", id = this.newId();
+    const lines = (layers) => layers.flatMap(([paint, width, more]) => borders.map((line) => stroke(paint, width, pathOf(line), more))).join("");
+    const water = coast.length === 0 ? "" : `<clipPath id="${id}"><path d="${ground}"/></clipPath><g clip-path="url(#${id})">${lines(coast)}</g>`;
+    const standing = shape === "all" ? scene : places.map(([x, y], i) => [...things[i], x, y]).sort((one, other) => one[3] - other[3]);
+    return `<g data-land="${land}">${fill(color, ground)}${water}${lines(border)}${
+      standing.map(([drawing, size, x, y]) => `<g class="thing">${at(x, y, size, drawing)}</g>`).join("")}</g>`;
+  }
+  roadPicture(card) {
+    const line = Page.roadLine(card, this.seedOf(card)), path = pathOf(line), [x, y] = line.at(-1);
+    const { edges } = card, endsInMeadow = edges.split("R").length === 2 && edges[(edges.indexOf("R") + 2) % 4] === "P";
+    return `<g data-land="R">${stroke("#b98a52", 14, path)}${stroke("#fff8e2", 11, path)}${stroke("#dcb98a", 1.7, path, `stroke-dasharray="4 6"`)}${
+      endsInMeadow ? at(x, y - 8, 1.7, TOWER) : ""}</g>`;
+  }
+  meadowPicture({ edges, turns }) {
+    const sides = ALL_SIDES.filter((side) => "PR".includes(edges[side]));
+    const blades = sides.flatMap((side) => turnLine([[16, 9], [30, 16], [24, 26], [70, 9], [84, 15], [72, 24]], side));
+    const hills = edges.includes("R") ? [] : sides.filter((side) => side % 2 === turns % 2).map((side) => at(...quarterTurns([52, 24], side), 0.75, HILL));
+    return stroke("#a5a052", 1.2, blades.map(([x, y]) => `M${x},${y}v4.2`).join("")) + hills.join("");
+  }
+  cardPicture(card, cornersOf = () => undefined) {
+    const lands = Object.keys(LAND).filter((land) => card.edges.includes(land));
+    const id = this.newId();
+    return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})">
+      <rect width="100" height="100" fill="${SAND}"/>${this.meadowPicture(card)}${card.edges.includes("R") ? this.roadPicture(card) : ""}${
+      lands.map((land) => this.landPicture(card, land, cornersOf(land))).join("")}</g>
+      <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
+  }
+  newId() {
+    this.lastId = (this.lastId ?? 0) + 1;
+    return "clip" + this.lastId;
+  }
+
+
   // The map shows a new card at once. When the turn changed, the banner follows calmly, and the caller can wait for it.
   async draw() {
     this.drawMap();
@@ -679,22 +1065,215 @@ class Page {
     }
     byId("map").style.setProperty("--mark", `var(--mark${this.game.player})`);
   }
+  onSquare({ row, column }, picture) {
+    return `<g transform="translate(${column * 100},${row * 100})">${picture}</g>`;
+  }
+  // From below to above: the cards, who walks there, the flags, the animals, the signs, and the marked squares.
   drawMap() {
-    const { board, newest, places, chosen, score } = this.game;
-    const cards = board.cards.map(({ card, row, column, player }) =>
-      `<g transform="translate(${column * 100},${row * 100})">${cardPicture(card.edges)}${flagPicture(player)}</g>`);
-    const newestFrame = board.cards.length > 1
-      ? `<rect x="${newest.column * 100 + 1}" y="${newest.row * 100 + 1}" width="98" height="98" rx="4" fill="none" stroke="${GOLD}" stroke-width="3"/>` : "";
-    const finishedSign = score.lastFinished.length > 0
-      ? `<g transform="translate(${newest.column * 100 + 82},${newest.row * 100 + 18})"><circle r="15" fill="${GOLD}" stroke="${INK}" stroke-width="2"/>
-          <path d="M-7,0l5,5l9,-11" fill="none" stroke="${INK}" stroke-width="4"/></g>` : "";
-    const squares = places.map((place) => this.squarePicture(place, chosen));
-    byId("map").innerHTML = cards.join("") + newestFrame + finishedSign + squares.join("");
+    const { board, newest, places, chosen } = this.game;
+    this.calmDown();
+    this.effects = [];
+    const landscapes = this.landscapes();
+    const walkers = landscapes.filter(({ land }) => land === "R").flatMap((road) => this.walkersOn(road));
+    const animals = landscapes.filter(({ land }) => land !== "R").flatMap((landscape) => this.animalsIn(landscape));
+    const finished = board.cards.length > 1 ? Landscape.finishedAt(board, newest.row, newest.column) : [];
+    const cards = board.cards.map((placed) => this.onSquare(placed,
+      `<g class="card">${this.cardPicture(placed.card, (land) => this.cornersOf(placed, land))}</g>`));
+    const flags = board.cards.map((placed) => this.onSquare(placed, flagPicture(placed.player)));
+    const newestFrame = board.cards.length === 1 ? ""
+      : this.onSquare(newest, `<rect x="1.5" y="1.5" width="97" height="97" rx="3" fill="none" stroke="${GOLD}" stroke-width="3.5"/>`);
+    const pictures = (living) => living.map(({ picture }) => picture).join("");
+    byId("map").innerHTML = `${cards.join("")}<g pointer-events="none">${pictures(walkers)}${flags.join("")}${pictures(animals)}
+      ${newestFrame}${finished.map((landscape) => this.goldLine(landscape)).join("")}<g id="effects"></g></g>
+      ${places.map((place) => this.squarePicture(place, chosen)).join("")}`;
+    const elements = byId("map").querySelectorAll(".living");
+    this.living = [...walkers, ...animals].map((one, i) => ({ ...one, element: elements[i] }));
+    if (this.moving && newest !== this.celebrated) finished.forEach((landscape) => this.celebrate(landscape));
+    this.celebrated = newest;
+    this.moveEverybody();
+  }
+  // Every city, lake, grove, mountain range and road on the map, open or finished.
+  landscapes() {
+    const { board } = this.game, found = [];
+    for (const placed of board.cards) for (const land of new Set(placed.card.edges)) {
+      if (land === "P" || found.some((known) => known.land === land && known.cards.has(placed))) continue;
+      found.push(new Landscape(board, placed.row, placed.column, land));
+    }
+    return found;
+  }
+  // It stays until the next card, also when nothing moves.
+  goldLine({ cards }) {
+    return [...cards].map((placed) => this.onSquare(placed, SIDES.map((side, i) => {
+      const next = this.game.board.at(placed.row + side.row, placed.column + side.column);
+      return cards.has(next) ? "" : stroke(GOLD, 4, pathOf(turnLine([[0, 1], [100, 1]], i)));
+    }).join(""))).join("");
+  }
+
+  // Each card with one land has its own animal. A landscape without such a card has a smaller one.
+  // Only the buzzard is always large, and alone over its mountains.
+  animalsIn({ land, cards }) {
+    const placed = [...cards], sides = ({ card }) => card.edges.split(land).length - 1;
+    const full = placed.filter((one) => sides(one) === 4);
+    if (full.length > 0 && land !== "M") return full.map((one) => this.animal(land, cards, one, [0, 0], 1));
+    const home = placed.reduce((best, one) => sides(one) > sides(best) ? one : best);
+    const [x, y] = this.homeOn(home, land, sides(home)), [middleX, middleY] = ANIMAL[land].home;
+    const size = land === "M" ? 1 : 0.6;
+    return [this.animal(land, cards, home, [x - middleX * size, y - middleY * size], size)];
+  }
+  homeOn({ card, row, column }, land, sides) {
+    if (sides > 1) return Page.landShape(card, land, this.seedOf(card)).places[0];
+    const side = card.edges.indexOf(land);
+    const next = this.game.board.at(row + SIDES[side].row, column + SIDES[side].column);
+    return quarterTurns([50, next ? 1 : 21], side);  // between the two cards, or inside while the next one is missing
+  }
+  animal(land, cards, { row, column }, [x, y], size) {
+    const left = column * 100 + x, top = row * 100 + y;
+    const place = `translate(${left},${top}) scale(${size})`;
+    return { land, cards, left, top, size, home: `${land} ${row},${column}`,
+      picture: `<g transform="${place}"><g class="living">${ANIMAL[land].picture(this.newId())}</g></g>` };
+  }
+  // Neighbours do not move together. A touched dolphin leaps at once, so it gets a new moment to start.
+  startOf({ home }) {
+    if (!this.starts.has(home)) this.starts.set(home, this.starts.size * 2.3);
+    return this.starts.get(home);
+  }
+
+  walkersOn(road) {
+    const route = this.routeOf(road), length = route.at(-1).far;
+    const count = Math.min(WALKERS_AT_MOST, Math.ceil(road.size / 2)), first = this.walkerNumber(road);
+    return times(count, (i) => ({ land: "R", cards: road.cards, route, start: 20 + length * i / count, flees: 0,
+      picture: `<g class="living">${PEOPLE[(first + i) % PEOPLE.length]}</g>` }));
+  }
+  walkerNumber({ cards }) {
+    const [{ row, column }] = cards;
+    return Math.abs(row * 2 + column * 3);
+  }
+  // The way along the whole road and back, as points on the map with their distance from the start.
+  routeOf({ cards }) {
+    const { board } = this.game;
+    const roadSides = ({ card }) => ALL_SIDES.filter((side) => card.edges[side] === "R");
+    const beside = ({ row, column }, side) => board.at(row + SIDES[side].row, column + SIDES[side].column);
+    const linked = (placed) => roadSides(placed).filter((side) => beside(placed, side));
+    const start = [...cards].find((placed) => linked(placed).length < 2) ?? [...cards][0];  // an end, or any card of a circle
+    let here = start, leave = linked(start)[0] ?? roadSides(start)[0];
+    const way = this.lineTo(start, leave);
+    for (let next = beside(here, leave); next && next !== start; next = leave === undefined ? null : beside(here, leave)) {
+      const enter = opposite(leave);
+      here = next;
+      leave = roadSides(here).find((side) => side !== enter);
+      way.push(...this.lineTo(here, enter).reverse());
+    }
+    let far = 0;
+    return [...way, ...way.toReversed()].map(([x, y], i, all) => {
+      if (i > 0) far += Math.hypot(x - all[i - 1][0], y - all[i - 1][1]);
+      return { x, y, far };
+    });
+  }
+  // The line of the road on one card, on the map, ending at this side.
+  lineTo({ card, row, column }, side) {
+    const line = Page.roadLine(card, this.seedOf(card)), [x, y] = quarterTurns([50, 0], side), [startX, startY] = line[0];
+    if (Math.hypot(startX - x, startY - y) < 1) line.reverse();
+    return line.map(([lineX, lineY]) => [column * 100 + lineX, row * 100 + lineY]);
+  }
+  static placeOn(route, distance) {
+    const far = remainder(distance, route.at(-1).far);
+    const next = Math.max(1, route.findIndex((point) => point.far >= far)), a = route[next - 1], b = route[next];
+    const long = b.far - a.far || 1, part = (far - a.far) / long, right = (b.x - a.x) / long, down = (b.y - a.y) / long;
+    // Everybody keeps to the right, so that people who meet do not walk through each other.
+    return { x: a.x + (b.x - a.x) * part - 2.4 * down, y: a.y + (b.y - a.y) * part + 2.4 * right, toTheRight: right >= 0 };
+  }
+
+  // The clock. All movements depend on this.time, in seconds.
+  setMoving(on) {
+    this.moving = on;
+    byId("animals").checked = on;
+    cancelAnimationFrame(this.clock);
+    this.lastTick = performance.now();
+    if (on) this.clock = requestAnimationFrame((now) => this.tick(now));
+    else this.effects = [];
+    this.calmDown();
+    this.moveEverybody();
+  }
+  tick(now) {
+    const seconds = limit((now - this.lastTick) / 1000, 0, 0.1);
+    this.lastTick = now;
+    this.time += seconds;
+    for (const effect of this.effects) effect.age += seconds;
+    this.effects = this.effects.filter(({ age, lasts }) => age < lasts);
+    if (this.touched) this.touched.age += seconds;
+    if (this.touched?.age > TOUCH_TIME) this.calmDown();
+    this.moveEverybody();
+    this.clock = requestAnimationFrame((next) => this.tick(next));
+  }
+  moveEverybody() {
+    for (const one of this.living) one.land === "R" ? this.moveWalker(one) : this.moveAnimal(one);
+    if (this.touched) this.shakeThings();
+    const effects = this.effects.map(({ draw, spots, age }) => spots.map(([x, y], i) => draw(x, y, age, i)).join("")).join("");
+    if (effects !== this.drawnEffects) byId("effects").innerHTML = effects;
+    this.drawnEffects = effects;
+  }
+  moveAnimal(animal) {
+    const { land, element, cards, left, top, size } = animal, { touched } = this;
+    const concerned = touched?.land === land && cards.has(touched.placed);
+    const touch = concerned ? { age: touched.age, x: (touched.x - left) / size, y: (touched.y - top) / size } : null;
+    ANIMAL[land].pose(element, this.moving ? this.time + this.startOf(animal) : ANIMAL[land].stillAt, touch, size);
+  }
+  moveWalker({ element, route, start, flees }) {
+    const age = this.touched?.age ?? 0;
+    const distance = start + this.time * WALKING_SPEED + 48 * flees * fearAfter(age);
+    const { x, y, toTheRight } = Page.placeOn(route, distance);
+    const backwards = flees === (runsAway(age) ? -1 : 1);
+    setPlace(element, `translate(${x},${y - 6 * PERSON_SIZE}) scale(${toTheRight === backwards ? -PERSON_SIZE : PERSON_SIZE},${PERSON_SIZE})`);
+    swingLegs(element, distance * 0.55);
+  }
+
+  celebrate({ land, cards }) {
+    const spots = [...cards].map(({ card, row, column }) => {
+      const { shape, places } = land === "R" ? { shape: "all" } : Page.landShape(card, land, this.seedOf(card));
+      const [x, y] = shape === "all" ? [50, land === "C" ? 62 : 54] : places[0];
+      return [column * 100 + x, row * 100 + y];
+    });
+    this.effects.push({ draw: CELEBRATION[land], spots, age: 0, lasts: CELEBRATION_TIME });
+  }
+  // Somebody touched a placed card. This is only for fun: it changes no rule, no turn and no place of the map.
+  touch(target, clientX, clientY) {
+    if (!this.moving || !target.closest(".card")) return;
+    const { x, y } = new DOMPoint(clientX, clientY).matrixTransform(byId("map").getScreenCTM().inverse());
+    const placed = this.game.board.at(Math.floor(y / 100), Math.floor(x / 100));
+    if (!placed) return;
+    const ground = target.closest("[data-land]"), land = ground?.dataset.land ?? "P";
+    this.calmDown();
+    this.touched = { land, placed, x, y, age: 0, things: "OM".includes(land) ? [...ground.querySelectorAll(".thing")] : [] };
+    const concerned = this.living.filter((one) => one.land === land && one.cards.has(placed));
+    if (land === "L") concerned.forEach((dolphin) => this.leapNow(dolphin));
+    if (land === "R") concerned.forEach((walker) => this.fleeFrom(walker, x, y));
+    if (concerned.some(({ flees }) => flees)) return;  // dust only where nobody walks
+    this.effects.push({ draw: TOUCHED[land], spots: [[x, y]], age: 0, lasts: TOUCH_TIME, byTouch: true });
+  }
+  leapNow(dolphin) {
+    const inTheAir = remainder(this.time + this.startOf(dolphin), LEAP_EVERY) < LEAP_TIME;
+    if (!inTheAir) this.starts.set(dolphin.home, -this.time);
+  }
+  // A walker near the finger runs along the road, in the direction that leads away.
+  fleeFrom(walker, x, y) {
+    const now = walker.start + this.time * WALKING_SPEED;
+    const farAt = (distance) => { const place = Page.placeOn(walker.route, distance); return Math.hypot(place.x - x, place.y - y); };
+    if (farAt(now) < 75) walker.flees = farAt(now + 12) >= farAt(now - 12) ? 1 : -1;
+  }
+  shakeThings() {
+    const { age, things } = this.touched, strength = 1.3 * limit((1.5 - age) * 2);
+    things.forEach((thing, i) => setPlace(thing, `translate(${strength * Math.sin(age * 38 + i)},0)`));
+  }
+  calmDown() {
+    this.touched?.things.forEach((thing) => thing.removeAttribute("transform"));
+    this.touched = null;
+    this.effects = this.effects.filter(({ byTouch }) => !byTouch);
+    for (const one of this.living) if (one.flees) one.flees = 0;
   }
   squarePicture({ row, column }, chosen) {
     const isChosen = chosen !== null && chosen.row === row && chosen.column === column;
     const card = isChosen
-      ? `<g transform="translate(${column * 100},${row * 100})" opacity=".8">${cardPicture(this.game.hand.edges)}</g>` : "";
+      ? `<g transform="translate(${column * 100},${row * 100})" opacity=".8">${this.cardPicture(this.game.hand)}</g>` : "";
     return `<g class="square${isChosen ? " chosen" : ""}" role="button" tabindex="0" data-row="${row}" data-column="${column}"
       aria-label="${isChosen ? "Place the card here" : "Show the card here"}: row ${row}, column ${column}">${card}
       <rect x="${column * 100 + 4}" y="${row * 100 + 4}" width="92" height="92" rx="6"/></g>`;
@@ -707,7 +1286,7 @@ class Page {
     byId("pile").disabled = hand !== null || over;
     byId("pile").firstElementChild.innerHTML = pile.left > 0 ? backs.join("") + CARD_BACK : EMPTY_PLACE;
     byId("pile").lastElementChild.textContent = hand || over ? `${pile.left} left` : `Reveal, ${pile.left} left`;
-    byId("hand").firstElementChild.innerHTML = hand ? cardPicture(hand.edges) : EMPTY_PLACE;
+    byId("hand").firstElementChild.innerHTML = hand ? this.cardPicture(hand) : EMPTY_PLACE;
     byId("hand").disabled = hand === null;
   }
 
@@ -757,7 +1336,12 @@ class Controls {
     byId("hand").onclick = () => this.turn();
     byId("new").onclick = () => this.newGame();
     byId("new").onblur = () => this.forgetNewGame();
-    byId("face").onclick = () => this.page.setFaceToFace(!this.page.faceToFace);
+    byId("face").onchange = () => this.page.setFaceToFace(byId("face").checked);
+    byId("animals").onchange = () => this.page.setMoving(byId("animals").checked);
+    // Nothing moves when the device asks for less motion, unless the players switch it on themselves.
+    const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    lessMotion.onchange = () => this.page.setMoving(!lessMotion.matches);
+    this.page.setMoving(!lessMotion.matches);
     byId("help").onclick = () => byId("rulebook").showModal();
     byId("close").onclick = () => byId("rulebook").close();
     byId("bigger").onclick = () => this.page.zoom(ZOOM_STEP);
@@ -813,7 +1397,7 @@ class Controls {
       event.preventDefault();
       this.page.zoom(event.deltaY < 0 ? 1.1 : 1 / 1.1);
     }, { passive: false });
-    map.addEventListener("click", (event) => this.chooseSquare(event.target));
+    map.addEventListener("click", (event) => this.tapMap(event));
     // The Tab key can reach a square outside the screen. Then the map moves there.
     map.addEventListener("focusin", ({ target }) => {
       if (target.matches(".square:focus-visible")) this.page.bringIntoView(this.squareOf(target));
@@ -832,9 +1416,14 @@ class Controls {
     this.page.zoom(apart({ x: clientX, y: clientY }) / apart(before));
     this.page.move(right / 2, down / 2);
   }
+  // A tap on a marked square belongs to the game. A tap on a placed card is only for fun.
+  tapMap({ target, clientX, clientY }) {
+    if (this.dragged) return;
+    if (target.closest(".square")) this.chooseSquare(target);
+    else this.page.touch(target, clientX, clientY);
+  }
   chooseSquare(target) {
     const square = target.closest(".square");
-    if (!square || this.dragged) return;
     const { row, column } = this.squareOf(square);
     this.choose(row, column);
   }
@@ -852,10 +1441,8 @@ class Controls {
       const onSquare = (event.key === "Enter" || event.key === " ") && event.target.closest(".square");
       if (move) this.page.move(move[0] * ARROW_KEY_MOVES, move[1] * ARROW_KEY_MOVES);
       else if (event.key.toLowerCase() === "r") this.turn();
-      else if (onSquare) {
-        this.dragged = false;
-        this.chooseSquare(event.target);
-      } else return;
+      else if (onSquare) this.chooseSquare(event.target);
+      else return;
       event.preventDefault();
     });
   }

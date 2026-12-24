@@ -29,6 +29,18 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation, step 4 | "Sign off" | Change something, or a code review first. No behaviour was chosen to break on purpose | Student | (none given) |
 | Implementation, step 4 | Cards on a phone stay at least 56 pixels | 44 pixels, so that the map moves less often | Claude, the student did not choose | A finger needs the size. The game with the children can show whether the map moves too much |
 | Validation, step 4 | Accept: "yes.. it is excellent" | Change something. One wish for later: a checkbox instead of the button | Student | "kids love it" |
+| Requirements, step 5 | "Yes": a finished road gives 1 point a card, like mountains | More points | Student, as Claude proposed | (none given) |
+| Requirements, step 5 | "Yes": fireworks, leaping dolphins, a dancing boar, climbing buzzards, cheering people | | Student, as Claude proposed | "Maybe a special effect when an element is claimed" |
+| Requirements, step 5 | "No tile can be something in itself" (R35) | A meadow that closes any land, which Claude had proposed | Student | "I don't like the closed lakes" |
+| Requirements, step 5 | Borders are "jagged", and they meet exactly at the side of a card: "yes, like before" (R36) | Straight lines and clean arcs | Student | "I don't like the straight lines / bended lines" |
+| Requirements, step 5 | "Sign off with Jagged". The empty meadow fits only beside a meadow, and one-land cards come beside the mixed ones | Gentle, or Wild (Claude's proposal) | Student | "Let's do this!!!!" |
+| Requirements, step 5 | "Yes... 100%": touching a placed card makes something happen (R37). It never changes the game or moves the map | No reaction | Student | "It would be fun if when you touch a placed tile something happens" |
+| Requirements, step 5. Back from Design | A touch adds nobody new: those who are there run away and come back. A mountain answers with an avalanche (R37) | New people who appear and run away, and rolling stones | Student | "Can we not add people but just make the existing ones run away?" |
+| Requirements, step 5. Back from Design | Somebody lives in every landscape, and each mountain range has a large buzzard (R30) | Animals only on the 8 cards with one land | Student, as Claude proposed | "Where is my eagle?" The bird stays a "buzzard :)" |
+| Architecture and Design, step 5 | "Sign off with 40 cards": no new box, animals belong to Page, and D50 to D70 as in the mock-up | 55 cards: more finished landscapes, but a game half as long again | Student, as Claude proposed | (none given) |
+| Design, step 5. Back from Implementation | All people have the same size (D61) | Four sizes, smaller in small cities and larger on roads | Student | "Can all the people be the same size?" |
+| Implementation, step 5 | "Sign off" | A code review first (Claude's proposal) | Student | (none given) |
+| Validation, step 5 | Accept: "I accept :)" | Change something | Student | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

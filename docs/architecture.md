@@ -36,14 +36,14 @@ flowchart LR
 
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
-| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22 |
-| Page | Draws the map, the marked squares, who placed each card, the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25 |
+| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37 |
+| Page | Draws the map, the animals and people, the marked squares, who placed each card, the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37 |
 | Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19 |
-| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R8 |
-| Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3 |
+| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R8, R26 |
+| Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3, R27, R28 |
 | Board | Knows which card lies on which square, who placed it, and where a card fits | Does not know points or whose turn it is | R3, R4, R5, R7, R18, R20 |
-| Landscape | One connected city, lake, olive grove or mountain range: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12, R21 |
-| Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21 |
+| Landscape | One connected city, lake, olive grove, mountain range or road: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12, R21, R27, R29, R35 |
+| Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21, R29 |
 
 The map of the game is called Board here, because "Map" already means something else in JavaScript.
 
@@ -56,6 +56,7 @@ The map of the game is called Board here, because "Map" already means something 
 | Map | Which card lies on which square, and who placed it | Board |
 | Landscape | Its land, its cards, and its open edges | Landscape |
 | Points | The points of each player | Score |
+| Animals and people | Where they are now, and whether they move. The rules never see them | Page |
 | Face to face | Whether it is on, and which side the banner is on | Page |
 | Turn | Whose turn it is, and whether the card is revealed | Game |
 
@@ -64,3 +65,7 @@ The map of the game is called Board here, because "Map" already means something 
 **Look again after every card.** After each card, the game starts at that card and follows each land from card to card until it finds an open edge, or none. Nothing is remembered between turns, so nothing remembered can be wrong. The cost is repeated work, which is small on a map of this size.
 
 Not chosen: remember every landscape and join two when a card connects them.
+
+**Animals belong to Page.** They only show what the map already holds, so no rule depends on them and no arrow changes.
+
+Not chosen: a tenth box "Animals". It would keep Page smaller, but the diagram is already full, and it would need to know everything Page knows about the map.

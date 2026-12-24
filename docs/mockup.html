@@ -1,264 +1,728 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of a two-player tile-laying game set in Greece. Players take turns to reveal a card from a pile, turn it and place it on a shared map of cities, lakes, olive groves and mountains. Bright white and blue look with a drawn map. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The data is false and only a few turns can be played.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. Two taps reveal the next card and lay it on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, with jagged coasts, like an old storybook map. Dolphins leap, a buzzard circles over every mountain range, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. Touching the land makes something happen, such as a splash. A checkbox makes them stand still. Below the map is a gallery of the new cards. The scores are false.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1d36);--ink:light-dark(#14233f,#eef3fb);--tray:light-dark(#1c4f9e,#17386f);--one:#b8371f;--two:#1c4f9e;--spot:light-dark(#e6effb,#223c68)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Commissioner,system-ui,sans-serif;display:grid;grid-template:'mock' auto 'head' auto 'map' minmax(0,1fr) 'tray' auto/minmax(0,1fr);overflow-x:clip}
-header{grid-area:head;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px}
-h1{font:32px/1.05 "GFS Didot",Georgia,serif;margin:0 auto 0 0}
-.p{display:flex;gap:10px;align-items:center;padding:6px 14px;border-radius:99px;border:2px solid var(--c);opacity:.65}
-.p b{font-size:20px}
-.p.on{background:var(--c);color:#fff;opacity:1}
-main{grid-area:map;position:relative;min-height:200px;overflow:hidden}
-#zoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}#zoom button{background:var(--tray);min-width:44px;padding:4px 10px}
-#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
-#map text{font-family:"GFS Didot",Georgia,serif}
-.spot{cursor:pointer}.spot>rect{fill:var(--spot);stroke:var(--on);stroke-width:2.5;stroke-dasharray:7 5}
-.spot:hover>rect,.spot:focus-visible>rect{fill:var(--on);fill-opacity:.35}.spot:focus{outline:none}
-aside{grid-area:tray;background:var(--tray);color:#fff;padding:14px 16px;display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;justify-items:center;align-items:start}
-#say{grid-column:1/-1;margin:0;min-height:3.6em;max-width:44ch;text-align:center;font-size:17px;line-height:1.3;justify-self:center}
-aside svg{width:min(118px,17vh);display:block;margin:auto;overflow:visible}
-button{font:600 16px Commissioner,system-ui,sans-serif;min-height:44px;border-radius:8px;border:2px solid #fff;background:none;color:#fff;padding:6px 14px;cursor:pointer}
-button:focus-visible{outline:3px solid #ffc93c;outline-offset:3px}
-#pile{border:0;padding:0}#pile:disabled{cursor:default;opacity:.6}
-#pile span,#hand span{display:block;margin-top:8px}
-#hand{text-align:center}#hand button{margin-top:6px}
-footer button{font-size:14px;padding:4px 10px}footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;font-size:14px}
-dialog{border:0;border-radius:14px;padding:24px;max-width:min(420px,92vw);background:var(--bg);color:var(--ink)}
-dialog::backdrop{background:#0009}dialog h2{font:28px "GFS Didot",Georgia,serif;margin:0 0 8px}dialog li{margin:6px 0}
-dialog button{background:#1c4f9e;border-color:#1c4f9e}
-#mock{grid-area:mock;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;padding:4px 16px;background:light-dark(#e3e6ec,#2b3240);font-size:14px}#mock span{flex:0 1 auto}#mock [aria-pressed=true]{background:var(--ink);color:var(--bg)}#mock button{color:inherit;border-color:currentColor;font-size:13px;padding:4px 8px}
-body:not(.wide) aside{grid-template-columns:auto auto auto;justify-content:space-evenly;gap:6px 12px;padding:10px 12px}
-body:not(.wide) aside svg{width:92px}body:not(.wide) footer{grid-column:auto;flex-direction:column}body:not(.wide) #say{height:5.2em;overflow-y:auto;display:grid;align-content:safe center}
-@media(max-width:480px){h1{font-size:24px}header{flex-wrap:nowrap;gap:8px;padding:8px 12px}.p{gap:6px;padding:4px 10px;white-space:nowrap}}
-body.wide{grid-template:'mock mock' auto 'head head' auto 'map tray' minmax(0,1fr)/minmax(0,1fr) 270px}
-.wide aside{grid-template-columns:1fr;grid-auto-rows:max-content;align-content:safe center;gap:14px;overflow-y:auto}.wide aside svg{width:min(130px,17vh)}
-/* Face to face: on the turn of player 2 the controls go to the other side and turn upside down. The map stays. */
-.turned aside,.turned #help,.turned header,.turned #zoom{rotate:180deg}
-.turned #zoom{inset:8px auto auto 8px}
-.turned #hand svg{rotate:180deg} /* turned back, so that the card lies as it will lie on the map */
-body.turned{grid-template:'mock' auto 'tray' auto 'map' minmax(0,1fr) 'head' auto/minmax(0,1fr)}
-body.wide.turned{grid-template:'mock mock' auto 'tray map' minmax(0,1fr) 'head head' auto/270px minmax(0,1fr)}
-/* A: a quiet panel waits on the other side, so nothing has to move. */
-#other{display:none;grid-area:other;background:color-mix(in srgb,var(--tray) 22%,var(--bg));place-items:center;font-size:17px;padding:12px;text-align:center}
-.two #other{display:grid}.two:not(.turned) #other{rotate:180deg}
-body.two{grid-template:'mock' auto 'head' auto 'other' auto 'map' minmax(0,1fr) 'tray' auto/minmax(0,1fr)}
-body.two.turned{grid-template:'mock' auto 'tray' auto 'map' minmax(0,1fr) 'other' auto 'head' auto/minmax(0,1fr)}
-body.wide.two{grid-template:'mock mock mock' auto 'head head head' auto 'other map tray' minmax(0,1fr)/270px minmax(0,1fr) 270px}
-body.wide.two.turned{grid-template:'mock mock mock' auto 'tray map other' minmax(0,1fr) 'head head head' auto/270px minmax(0,1fr) 270px}
-/* On a phone, face to face, the banner is lower: the text goes beside the cards and the buttons in one row. */
-body.facing:not(.wide) aside{grid-template-columns:auto auto minmax(0,1fr);gap:8px 14px;align-items:center}
-body.facing:not(.wide) aside svg{width:76px}
-body.facing:not(.wide) #say{grid-area:1/3;height:104px;font-size:15px}
-body.facing:not(.wide) footer{grid-column:1/-1;flex-flow:row;gap:6px}body.facing:not(.wide) footer button{padding:4px 8px;font-size:13px}
-#face[aria-pressed=true]{background:#fff;color:#1c4f9e}
-#hand button{border:0;padding:0;margin:0}
-</style></head><body>
-<div id="mock"><span>Swap:</span><button data-swap="two">A Both sides</button><button data-swap="fade">B Slow fade</button><button data-swap="pass">C You pass it</button></div>
-<header><h1>Estaca</h1><div class="p" id="p0" style="--c:var(--one)">Player 1 <b></b></div><div class="p" id="p1" style="--c:var(--two)">Player 2 <b></b></div></header>
-<main><svg id="map" role="group" aria-label="The map"></svg><div id="zoom"><button id="in" aria-label="Bigger">+</button><button id="out" aria-label="Smaller">−</button><button id="all">All</button></div></main>
-<div id="other"></div>
-<aside>
-<p id="say" aria-live="polite"></p>
-<button id="pile"></button>
-<div id="hand"></div>
-<footer><button id="face">Face to face</button><button id="points">What scores?</button><button id="again">New game</button></footer>
-</aside>
-<dialog id="help"><h2>What scores?</h2><p>When a landscape is closed on all sides, every player gets points for their own cards in it.</p><ul><li>City: 2 points a card</li><li>Lake: 2 points a card</li><li>Olive grove: 3 points a card</li><li>Mountain range: 1 point a card</li><li>Five cards or more: double points a card</li><li>The player of the last card gets 2 extra</li></ul><p>Edges that touch must show the same land.</p><button id="close">Back to the map</button></dialog>
+  :root { color-scheme: light dark; --ground: light-dark(#fff, #0f1d36); --ink: light-dark(#14233f, #eef3fb); --tray: light-dark(#1c4f9e, #17386f);
+          --player1: #b8371f; --player2: #1c4f9e; }
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] { color-scheme: dark; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 Commissioner, system-ui, sans-serif; overflow-x: clip; }
+  h1, h2 { font: 32px/1.05 "GFS Didot", Didot, Georgia, serif; margin: 0; text-wrap: balance; }
+  #game { height: 100svh; min-height: 560px; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+  header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 8px 14px; }
+  h1 { margin-right: auto; font-size: 26px; }
+  .player { padding: 3px 12px; border: 2px solid var(--own); border-radius: 99px; white-space: nowrap; }
+  .player.now { background: var(--own); color: #fff; }
+  .player b { font-size: 19px; margin-left: 6px; }
+  #player1 { --own: var(--player1); }
+  #player2 { --own: var(--player2); }
+  #map { width: 100%; height: 100%; display: block; padding: 4px 10px 10px; }
+  aside { background: var(--tray); color: #fff; padding: 10px 12px; display: grid; grid-template-columns: auto auto auto; justify-content: space-between; justify-items: center;
+          align-items: center; gap: 6px 12px; }
+  #message { grid-column: 1 / -1; margin: 0; height: 4.2em; display: grid; align-content: center; text-align: center; max-width: 46ch; line-height: 1.3; }
+  aside svg { display: block; width: 84px; margin: auto; overflow: visible; }
+  #pile, #hand { border: 0; padding: 0; }
+  #pile span, #hand span { display: block; margin-top: 6px; white-space: nowrap; }
+  #more { display: grid; gap: 2px; }
+  #more button { min-height: 40px; font-size: 14px; padding: 4px 10px; }
+  label { min-height: 40px; display: flex; gap: 8px; align-items: center; font: 600 14px Commissioner, system-ui, sans-serif; cursor: pointer; white-space: nowrap; }
+  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
+  input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+  .square { cursor: pointer; }
+  .square rect { fill: #e6effb; stroke: var(--mark); stroke-width: 2.5; stroke-dasharray: 7 5; }
+  .square:focus { outline: none; }
+  .square:focus-visible rect { stroke-width: 5; }
+  button { min-height: 44px; padding: 6px 16px; border: 2px solid #fff; border-radius: 8px; background: none; color: #fff;
+           font: 600 16px Commissioner, system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+  label { min-height: 44px; display: flex; gap: 8px; align-items: center; padding: 0 6px; font-weight: 600; cursor: pointer; }
+  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
+  input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+  legend { float: left; padding: 0 6px 0 0; }
+  #next { background: #fff; color: #1c4f9e; }
+  button:disabled { opacity: .55; cursor: default; }
+  button:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+  #gallery { max-width: 1100px; margin: auto; padding: 36px 16px 48px; }
+  #gallery section { margin-top: 30px; }
+  #gallery h3 { margin: 0 0 4px; font-size: 19px; }
+  #gallery p { margin: 0 0 12px; max-width: 65ch; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 14px; }
+  figure { margin: 0; }
+  figure svg { display: block; width: 100%; }
+  figcaption { margin-top: 4px; font-size: 15px; }
+  .party { display: block; width: 100%; padding: 0; border: 0; color: inherit; font: inherit; font-size: 15px; text-align: left; }
+  .party svg { margin-bottom: 4px; }
+  @media (min-width: 760px) and (min-height: 480px) {
+    #game { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 270px; }
+    header { grid-column: 1 / -1; }
+    aside { grid-template-columns: 1fr; align-content: center; gap: 14px; }
+    aside svg { width: min(130px, 17vh); }
+    #message { height: 5.2em; }
+  }
+</style>
+</head>
+<body>
+<div id="game">
+  <header>
+    <h1>Estaca</h1>
+    <div class="player" id="player1">Player 1<b>0</b></div>
+    <div class="player" id="player2">Player 2<b>0</b></div>
+  </header>
+  <svg id="map" role="img" aria-label="The map with the new cards"></svg>
+  <aside>
+    <p id="message" aria-live="polite"></p>
+    <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
+    <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Your card</span></button>
+    <div id="more">
+      <label><input type="checkbox" id="face"> Face to face</label>
+      <label><input type="checkbox" id="animals"> Animals move</label>
+      <button id="help">What scores?</button>
+      <button id="new">New game</button>
+    </div>
+  </aside>
+</div>
+<div id="gallery">
+  <h2>The 40 cards</h2>
+  <p>A mock-up: the game above is a recording, and nothing is counted.</p>
+  <div id="cards"></div>
+</div>
+
 <script>
-{
-// A mock-up: the eight cards always come in the same order. A quick throwaway check finds where a card fits. The app gets its own rules, with tests.
-const $=i=>document.getElementById(i);
-const LAND={O:'#a9bd5b',L:'#2fa3bd',M:'#b7a99b',C:'#e9c9a0'};
-const CORNER=[[0,0],[100,0],[100,100],[0,100]];
-const at=(i,d,o)=>[[50+o,d],[100-d,50+o],[50+o,100-d],[d,50+o]][i];
-const ART={
- O:(x,y)=>`<ellipse cx="${x+2}" cy="${y+6}" rx="7" ry="2" fill="#7f9340"/><path d="M${x-1},${y+6}q2,-4 0,-8h3q-1,4 1,8z" fill="#6b4c2c"/><ellipse cx="${x}" cy="${y-3}" rx="7" ry="5" fill="#56713a"/><ellipse cx="${x-2}" cy="${y-5}" rx="3.5" ry="2" fill="#7d9950"/>`,
- L:(x,y)=>`<path d="M${x-7},${y}q3.5,-4 7,0t7,0" fill="none" stroke="#c9edf3" stroke-width="1.8"/>`,
- M:(x,y)=>`<path d="M${x-9},${y+7}l9,-16l9,16z" fill="#8d7b6c"/><path d="M${x},${y-9}l9,16h-7z" fill="#6c5c50"/><path d="M${x-3.4},${y-3}l3.4,-6l3.4,6l-3.4,-1.6z" fill="#fff"/>`,
- C:(x,y)=>`<path d="M${x-7},${y-2}h14v9h-14z" fill="#fff"/><path d="M${x+2},${y-2}h5v9h-5z" fill="#d9dde6"/><path d="M${x-9},${y-2}l9,-6l9,6z" fill="#c4472b"/><path d="M${x-4},${y+2}h3v5h-3z" fill="#1c4f9e"/>`};
-function card(edges){
- let s=`<rect width="100" height="100" rx="4" fill="${edges.includes('O')?LAND.O:LAND.M}"/>`;
- [...edges].forEach((t,i)=>{if(t=='O')return;
-  const a=CORNER[i],b=CORNER[(i+1)%4],k=at(i,64,0),alone=edges.split(t).length==2;
-  s+=`<path d="M${a}${alone?`Q${k} ${b}`:`L50,50L${b}`}Z" fill="${LAND[t]}" stroke="${LAND[t]}" stroke-width=".8"/>`;
-  if(t!='C')return;
-  if(alone)s+=`<path d="M${a}Q${k} ${b}" fill="none" stroke="#fff" stroke-width="4"/>`;
-  else{if(edges[(i+3)%4]!='C')s+=`<path d="M${a}L50,50" stroke="#fff" stroke-width="4"/>`;if(edges[(i+1)%4]!='C')s+=`<path d="M${b}L50,50" stroke="#fff" stroke-width="4"/>`}});
- [...edges].forEach((t,i)=>[[13,-19],[13,17],[29,0]].forEach(([d,o])=>s+=ART[t](...at(i,d,o))));
- return s+'<rect width="100" height="100" rx="4" fill="none" stroke="#14233f" stroke-opacity=".55"/>';
-}
-const turned=(e,k)=>[0,1,2,3].map(i=>e[(i-k+4)%4]).join('');
-let g,view,style={mark:'flag',taps:2,facing:true,swap:'two'};
-const SIZE={least:56};            // a card is never drawn smaller than this, in pixels
-const COLOR=['#fff','#b8371f','#1c4f9e'];
-function start(){
- g={turn:0,score:[0,0],held:null,rot:0,side:0,pass:false,busy:false,last:null,burst:null,chosen:null,
-  map:[[0,0,'OCMO',0]],
-  say:'A new game. Player 1, reveal a card.'};
- fit();draw();
-}
-const CARDS=['CMCM','MMML','CMCM','MLLM','CMMC','COMM','LMMM','COMM'];
-const NEXT=[[-1,0],[0,1],[1,0],[0,-1]],EACH={C:2,L:2,O:3,M:1},CALLED={M:'A mountain range',C:'A city',L:'A lake',O:'An olive grove'};
-const cardAt=(r,c)=>g.map.find(m=>m[0]==r&&m[1]==c);
-// Follow one land from card to card: which cards are in it, and how many edges are open?
-function follow(r,c,land){
- const seen=new Set(),todo=[[r,c]],cards=[];let open=0;
- while(todo.length){const [r,c]=todo.pop();if(seen.has(r+','+c))continue;seen.add(r+','+c);const m=cardAt(r,c);cards.push(m);
-  NEXT.forEach(([dr,dc],i)=>{if(m[2][i]!=land)return;if(cardAt(r+dr,c+dc))todo.push([r+dr,c+dc]);else open++})}
- return {land,cards,open,owners:cards.map(m=>m[3]),sparta:land=='C'&&seen.has('0,0')};
-}
-const sparta=()=>follow(0,0,'C');
-function finished(r,c){return [...new Set(cardAt(r,c)[2])].map(l=>follow(r,c,l)).filter(f=>!f.open)}
-const who=()=>g.turn%2,name=()=>'Player '+(who()+1);
-function places(){
- if(!g.held)return [];
- const e=turned(g.held,g.rot),out=[];
- for(const [r,c] of g.map)for(const [dr,dc] of NEXT){const y=r+dr,x=c+dc;
-  if(cardAt(y,x)||out.some(p=>p[0]==y&&p[1]==x))continue;
-  if(NEXT.every(([a,b],i)=>{const n=cardAt(y+a,x+b);return !n||n[2][(i+2)%4]==e[i]}))out.push([y,x])}
- return out;
-}
-// Points of a finished landscape: 2 for each own card, double from five cards, and 2 extra for the last card.
-function points(owners,each=2){const n=[0,0];owners.forEach(o=>{if(o)n[o-1]+=each*(owners.length>=5?2:1)});n[who()]+=2;return n}
-function reveal(){if(g.busy)return;if(g.pass){g.pass=false;g.say=name()+', reveal a card.';return swap()}g.held=g.turn==7&&!sparta().open?'MMOO':CARDS[g.turn];g.rot=0;g.burst=g.chosen=null;hint();draw();$('turn').focus()}
-function hint(){
- g.say=!places().length?'It fits nowhere this way. Tap your card to turn it.':
- g.turn==4?'Make Sparta bigger, or build somewhere else?':'Choose a marked square, or tap your card to turn it.';
-}
-function turn(){if(!g.held)return;g.rot=(g.rot+1)%4;g.chosen=null;hint();draw();$('turn').focus()}
-function choose(p){
- if(style.taps==1||String(g.chosen)==String(p))return place(p);
- g.chosen=p;
- g.map.push([...p,turned(g.held,g.rot),who()+1]);const f=finished(...p);g.map.pop();
- g.say=(f.length?f.map(telling).join(' ')+' ':'')+'Choose the square again to place the card.';
- draw();$('put').focus();
-}
-const telling=f=>{const [a,b]=points(f.owners,EACH[f.land]);return `${f.sparta?'Sparta':CALLED[f.land]} with ${f.cards.length} cards is finished: Player 1 gets ${a}, Player 2 gets ${b}.`};
-function place([r,c]){
- g.map.push([r,c,turned(g.held,g.rot),who()+1]);g.last=[r,c];
- const f=finished(r,c),s=sparta();
- f.forEach(x=>{const [a,b]=points(x.owners,EACH[x.land]);g.score[0]+=a;g.score[1]+=b});
- g.burst=f.length?[c*100+82,r*100+18]:null;
- const t=f.length?f.map(telling).join(' '):s.owners.length>1&&s.cards.includes(cardAt(r,c))?`Sparta now has ${s.cards.length} cards.`:name()+' placed a card.';
- g.held=g.chosen=null;g.turn++;
- g.say=g.turn<CARDS.length?`${t} ${name()}, reveal a card.`:over(t);
- g.told=g.turn<CARDS.length?t:g.say;
- show(r,c);
- if(style.facing&&style.swap=='pass'&&g.turn<CARDS.length){g.pass=true;g.say=t+' Read it, then pass the turn.';draw();$('pile').focus()}else swap();
-}
-function over(t){const [a,b]=g.score;return `${t} The pile is empty. ${a==b?'It is a draw':`Player ${a>b?1:2} wins, ${Math.max(a,b)} to ${Math.min(a,b)}`}.`}
+// A mock-up: pictures and a recorded game. It holds no rules.
+const SCENE = [{"e":"LMCL","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PRCR","row":1,"column":0,"p":2,"f":[]},{"e":"COMM","row":2,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[2,0],[1,0]]}]},{"e":"OOOO","row":2,"column":1,"p":2,"f":[]},{"e":"PRLR","row":-2,"column":0,"p":1,"f":[]},{"e":"RPRM","row":-1,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-1,1],[-1,0]]}]},{"e":"PRPC","row":-3,"column":0,"p":1,"f":[]},{"e":"MMMM","row":2,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":-1,"p":1,"f":[{"land":"L","size":3,"x":[8,0],"cells":[[-1,-1],[-1,0],[-2,0]]}]},{"e":"PPPR","row":-3,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-3,1],[-3,0]]}]},{"e":"PRPL","row":-1,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-1,-2],[-1,-1]]}]},{"e":"ROOR","row":0,"column":1,"p":2,"f":[]},{"e":"CCCC","row":-3,"column":-1,"p":1,"f":[]},{"e":"RPRO","row":0,"column":2,"p":2,"f":[]},{"e":"RLRP","row":-1,"column":-3,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-1,-3],[-1,-2]]}]},{"e":"RRCC","row":1,"column":2,"p":2,"f":[]},{"e":"OPRP","row":-2,"column":-3,"p":1,"f":[]},{"e":"RPCP","row":0,"column":-3,"p":2,"f":[{"land":"R","size":3,"x":[2,3],"cells":[[0,-3],[-1,-3],[-2,-3]]}]},{"e":"MRPR","row":-4,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-5,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-5,1],[-4,1]]}]},{"e":"RPOP","row":-3,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-3,-3],[-2,-3]]}]},{"e":"CCRR","row":1,"column":-3,"p":2,"f":[]},{"e":"OMCO","row":-4,"column":-1,"p":1,"f":[]},{"e":"PPRP","row":-4,"column":-3,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,-3],[-3,-3]]}]},{"e":"PPRP","row":-5,"column":0,"p":1,"f":[]},{"e":"PRPR","row":0,"column":-1,"p":2,"f":[]},{"e":"CRPR","row":-2,"column":-1,"p":1,"f":[]},{"e":"RLRP","row":-1,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[{"land":"C","size":5,"x":[22,0],"cells":[[-3,-2],[-3,-1],[-4,-1],[-3,0],[-2,-1]]}]},{"e":"RPRC","row":1,"column":-2,"p":2,"f":[{"land":"C","size":3,"x":[0,8],"cells":[[1,-2],[1,-3],[0,-3]]}]}];
+const CARDS = {"CCCC":2,"LLLL":2,"OOOO":2,"MMMM":2,"COMM":1,"CPRP":2,"CRPR":4,"PPRP":4,"OPRP":2,"CLLM":1,"OORR":1,"LRPR":3,"ORPR":3,"CCRR":2,"MRPR":2,"PRPR":2,"COOM":1,"LPRP":2,"LOMM":1,"MPPP":1};   // the pile: edges clockwise from the top, and how many
+const START_WITH = 14;   // cards on the map when the page opens
+const INK = "#14233f";
+const byId = (id) => document.getElementById(id);
 
-// The part of the map on the screen: its middle and the size of one card in pixels.
-const box=()=>$('map').getBoundingClientRect();
-// Face to face, the map is held to the middle of the screen and uses the part that the banner never covers on either side.
-// So the cards stay where they are when the banner changes sides.
-function room(){
- const b=box(),t=document.querySelector('aside').getBoundingClientRect(),top=$('mock').offsetHeight,h=document.querySelector('header').offsetHeight;
- if(!style.facing)return {w:b.width,h:b.height,dx:0,dy:0};
- const wide=document.body.classList.contains('wide'),H=innerHeight-top;
- return {w:wide?innerWidth-2*t.width:b.width,h:H-2*(wide?h:t.height),dx:b.left+b.width/2-innerWidth/2,dy:b.top+b.height/2-top-H/2};
-}
-function best(){const all=[...g?.map??[],...places()],R=all.map(m=>m[0]),C=all.map(m=>m[1]),b=room();
- const w=Math.max(...C)-Math.min(...C)+3,h=Math.max(...R)-Math.min(...R)+3;
- const spare=style.facing?2:0; // face to face, room to grow, so that the map moves rarely
- return {x:(Math.max(...C)+Math.min(...C)+1)*50,y:(Math.max(...R)+Math.min(...R)+1)*50,size:Math.max(SIZE.least,Math.min(style.facing?110:150,b.w/(w+spare),b.h/(h+spare))),w,h}}
-let gliding=0;
-function fit(){cancelAnimationFrame(gliding);view=best()}
-// After a card: leave the map alone while there is room around every card. If not, glide slowly to a view that has room.
-function show(){
- if(!style.facing)return fit();
- sit();const to=best(),b=room();
- // The part that must be visible: every card and the squares around it, or, on a small screen, around the newest card.
- const [r,c]=g.last,fits=to.w*SIZE.least<=b.w&&to.h*SIZE.least<=b.h;
- const need=fits?to:{x:c*100+50,y:r*100+50,w:3,h:3};
- to.size=Math.min(view.size,Math.max(SIZE.least,Math.min(b.w/need.w,b.h/need.h)));
- // Move only as far as needed, and half a card more, so that the next cards need no move.
- const shift=(now,at,cards,pixels)=>{const free=Math.max(0,pixels*50/to.size-cards*50),off=at-now;return Math.abs(off)<=free+1?now:at-Math.sign(off)*Math.max(0,free-50)};
- to.x=shift(view.x,need.x,need.w,b.w);to.y=shift(view.y,need.y,need.h,b.h);
- if(to.x==view.x&&to.y==view.y&&to.size==view.size)return;
- if(calm())return fit();
- const from={...view},t0=performance.now();cancelAnimationFrame(gliding);
- (function step(){const t=Math.min(1,(performance.now()-t0)/1200),e=t*t*(3-2*t);
-  for(const i of ['x','y','size'])view[i]=from[i]+(to[i]-from[i])*e;look();if(t<1)gliding=requestAnimationFrame(step)})();
-}
-function look(){const b=box(),k=100/view.size,o=room();$('map').setAttribute('viewBox',`${view.x+o.dx*k-b.width*k/2} ${view.y+o.dy*k-b.height*k/2} ${b.width*k} ${b.height*k}`)}
-function zoom(f){cancelAnimationFrame(gliding);view.size=Math.min(200,Math.max(36,view.size*f));look()}
-function move(dx,dy){cancelAnimationFrame(gliding);view.x-=dx*100/view.size;view.y-=dy*100/view.size;look()}
+// ---------- Shapes. A card is 100 by 100. Side 0 is the top, then clockwise.
+const turnPoint = ([x, y], quarter) => { for (let i = 0; i < quarter; i++) [x, y] = [100 - y, x]; return [x, y]; };
+const turnAll = (points, quarter) => points.map((point) => turnPoint(point, quarter));
 
-// The mark of the player who placed a card: a colour and a shape.
-function mark(o){if(!o)return '';
- return style.mark=='flag'?`<g transform="translate(6,6)"><path d="M2,0V20" stroke="#14233f" stroke-width="2.5"/><path d="${o==1?'M3,0L19,6L3,12z':'M3,0H18V12H3z'}" fill="${COLOR[o]}" stroke="#fff" stroke-width="1.5"/></g>`
- :`<rect x="3.5" y="3.5" width="93" height="93" rx="3" fill="none" stroke="${COLOR[o]}" stroke-width="5" ${o==2?'stroke-dasharray="12 5"':''}/>`}
-function sit(){
- const c=document.body.classList;
- c.toggle('wide',innerWidth>=760&&!(style.facing&&innerHeight>innerWidth));
- c.toggle('facing',style.facing);
- c.toggle('two',style.facing&&style.swap=='two');
- c.toggle('turned',style.facing&&g.side==1);
- $('other').textContent=(g.told??'')+(g.turn<CARDS.length?` Player ${2-g.side}, your turn is next.`:'');
- $('other').style.height=c.contains('two')&&!c.contains('wide')?document.querySelector('aside').offsetHeight-document.querySelector('header').offsetHeight+'px':'';
- document.querySelectorAll('[data-swap]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.swap==style.swap));
- $('face').setAttribute('aria-pressed',style.facing);
+// How jagged the borders are. Every card gets its own line from its number, the "seed".
+const wildness = 5.5;   // how far a cape or an inlet can reach, about: 0 is smooth
+// Water is the most jagged, walls the least. So the kind of border also tells the lands apart.
+const JAGGED = { L: 1, M: .7, O: .5, C: .28 };
+const chance = (seed) => { const x = Math.sin(seed * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+
+// A smooth line through these points, as many small steps.
+function smoothLine(points, steps = 5) {
+  const line = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b, c, d] = [points[i - 1] ?? points[i], points[i], points[i + 1], points[i + 2] ?? points[i + 1]];
+    for (let j = 0; j < steps; j++) {
+      const t = j / steps, t2 = t * t, t3 = t2 * t;
+      line.push([0, 1].map((k) => (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3) / 2));
+    }
+  }
+  return [...line, points.at(-1)];
 }
-// The banner changes sides. The map is not touched.
-const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-async function swap(){
- const game=g,to=g.turn<CARDS.length?who():0;if(g.side==to)return draw();
- const parts=['aside','header'].map(q=>document.querySelector(q));
- const fade=(els,frames,ms)=>Promise.all(els.map(e=>e.animate(frames,{duration:calm()?0:ms,easing:'ease-in-out',fill:'backwards'}).finished));
- if(!style.facing){g.side=to;return draw()}
- g.busy=true;draw();
- const two=style.swap=='two';
- await fade(two?[...parts[0].children,...parts[1].children]:parts,[{opacity:1},{opacity:0}],two?350:700);
- if(g!=game)return;
- g.side=to;g.busy=false;draw();
- if(two){const cs=e=>getComputedStyle(e).backgroundColor,a=cs(parts[0]),o=cs($('other'));
-  fade([parts[0]],[{background:o},{background:a}],900);fade([$('other')],[{background:a},{background:o}],900);fade([...parts[0].children,...parts[1].children],[{opacity:0},{opacity:1}],900)}
- else fade(parts,[{opacity:0},{opacity:1}],900);
- $(g.turn<CARDS.length?'pile':'again').focus({preventScroll:true});
+// The same line, wandering. Its ends stay where they are, so it always meets the line of the next card.
+function wander(points, seed, amount, steps) {
+  const line = smoothLine(points, steps), last = line.length - 1;
+  const [p, q, s] = [1, 2, 3].map((i) => chance(seed + i * 3.1) * 6.28);
+  return line.map(([x, y], i) => {
+    const t = i / last, ends = Math.max(0, Math.min(1, 6 * t - .5, 5.5 - 6 * t));
+    const [ax, ay] = line[Math.max(0, i - 1)], [bx, by] = line[Math.min(last, i + 1)], long = Math.hypot(bx - ax, by - ay) || 1;
+    const away = amount * ends * (.55 * Math.sin(9 * t + p) + .4 * Math.sin(19 * t + q) + .25 * Math.sin(33 * t + s));
+    return [x - (by - ay) / long * away, y + (bx - ax) / long * away];
+  });
 }
-function draw(){
- const playing=g.turn<CARDS.length;sit();
- [0,1].forEach(i=>{$('p'+i).classList.toggle('on',playing&&(style.facing?g.side:who())==i);$('p'+i).lastElementChild.textContent=g.score[i]});
- $('map').style.setProperty('--on',who()?'light-dark(#1c4f9e,#8fb8f5)':'light-dark(#b8371f,#ff9a80)');
- const spots=places(),town=sparta();
- $('map').innerHTML=g.map.map(([r,c,e,o])=>`<g class="card" transform="translate(${c*100},${r*100})">${card(e)}${mark(o)}</g>`).join('')
- +(g.last?`<rect x="${g.last[1]*100+1}" y="${g.last[0]*100+1}" width="98" height="98" rx="4" fill="none" stroke="#ffc93c" stroke-width="3"/>`:'')
- +`<g transform="translate(100,50)" pointer-events="none"><rect x="-52" y="-11" width="104" height="22" rx="11" fill="${town.open?'#fff':'#ffc93c'}" stroke="#14233f"/><text y="5" text-anchor="middle" font-size="14" fill="#14233f">Sparta, ${town.cards.length} cards</text></g>`
- +(g.burst?`<g transform="translate(${g.burst})" pointer-events="none"><circle r="15" fill="#ffc93c" stroke="#14233f" stroke-width="2"/><path d="M-7,0l5,5l9,-11" fill="none" stroke="#14233f" stroke-width="4"/></g>`:'')
- +spots.map((p,i)=>{const on=String(g.chosen)==String(p);return `<g class="spot" role="button" tabindex="0" data-i="${i}" ${on?'id="put"':''} aria-label="${on?'Place the card here':'Try the card here'}: row ${p[0]+2}, column ${p[1]+2}">${on?`<g transform="translate(${p[1]*100},${p[0]*100})" opacity=".8">${card(turned(g.held,g.rot))}</g>`:''}<rect x="${p[1]*100+4}" y="${p[0]*100+4}" width="92" height="92" rx="6" ${on?'style="fill:none;stroke-width:5"':''}/></g>`}).join('');
- document.querySelectorAll('.spot').forEach(s=>{const go=()=>{if(!dragged)choose(spots[s.dataset.i])};s.onclick=go;s.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();dragged=false;go()}}});
- const left=CARDS.length-g.turn-(g.held?1:0);
- $('pile').disabled=!!g.held||!playing||g.busy;
- $('pile').innerHTML=`<svg viewBox="0 0 112 112" aria-hidden="true">${Array.from({length:left},(_,i)=>(left-1-i)*3).map(o=>`<rect x="${o}" y="${o}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="#14233f"/>`).join('')}${left?'<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>':'<rect x="2" y="2" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg><span>${g.pass?'Pass to '+name():g.held||!playing?left+(left==1?' card left':' cards left'):'Reveal, '+left+' left'}</span>`;
- const mine=`<svg viewBox="0 0 100 100" aria-hidden="true">${g.held?card(turned(g.held,g.rot)):'<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>'}</svg><span>Your card</span>`;
- $('hand').innerHTML=g.held?`<button id="turn" aria-label="Your card: turn it">${mine}</button>`:mine;
- if(g.held)$('turn').onclick=turn;
- $('say').textContent=g.say;
- look();
+const toPath = (line) => line.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+
+// The same line with capes and inlets of unequal length, like the coast on an old map.
+function jag(points, seed, amount) {
+  if (amount === 0) return wander(points, seed, 1.5);
+  const line = wander(points, seed, amount * .55, 24), result = [line[0]];
+  let sinceLast = 0, next = 3.5, out = chance(seed) < .5 ? 1 : -1;
+  for (let i = 1; i < line.length - 1; i++) {
+    const [ax, ay] = line[i - 1], [x, y] = line[i], [bx, by] = line[i + 1];
+    sinceLast += Math.hypot(x - ax, y - ay);
+    if (sinceLast < next) continue;
+    const n = result.length, luck = chance(seed + n * 2.3), long = Math.hypot(bx - ax, by - ay) || 1;
+    const ends = Math.min(1, i / line.length * 5, (1 - i / line.length) * 5);
+    const away = out * amount * ends * (luck > .76 ? 1.35 : luck < .35 ? .15 : .75 * luck);
+    result.push([x - (by - ay) / long * away, y + (bx - ax) / long * away]);
+    sinceLast = 0;
+    next = 1.8 + 4.6 * chance(seed + n * 5.1);
+    if (chance(seed + n * 7.7) < .7) out = -out;
+  }
+  return [...result, line.at(-1)];
 }
-// Moving the map: drag, wheel, buttons or arrow keys. A drag never places a card.
-let from=null,dragged=false;
-$('map').onpointerdown=e=>{from=[e.clientX,e.clientY];dragged=false};
-onpointermove=e=>{if(!from)return;const dx=e.clientX-from[0],dy=e.clientY-from[1];if(!dragged&&Math.hypot(dx,dy)<8)return;dragged=true;move(dx,dy);from=[e.clientX,e.clientY]};
-onpointerup=onpointercancel=()=>{from=null};
-$('map').addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.1:1/1.1)},{passive:false});
-$('in').onclick=()=>zoom(1.25);$('out').onclick=()=>zoom(.8);$('all').onclick=()=>{fit();look()};
-onkeydown=e=>{if($('help').open)return;const d={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];if(d){e.preventDefault();move(...d)}else if(e.key.toLowerCase()=='r'&&!e.ctrlKey&&!e.metaKey)turn()};
-const again=()=>{g.pass=g.busy=false;g.side=g.turn<CARDS.length?who():0;if(g.held)hint();else if(g.turn<CARDS.length)g.say=name()+', reveal a card.';sit();draw();fit();look()};
-$('face').onclick=()=>{style.facing=!style.facing;again()};
-document.querySelectorAll('[data-swap]').forEach(b=>b.onclick=()=>{style.swap=b.dataset.swap;style.facing=true;again()});
-$('pile').onclick=reveal;$('again').onclick=start;
-$('points').onclick=()=>$('help').showModal();$('close').onclick=()=>$('help').close();
-let seen='';
-const watch=new ResizeObserver(()=>{const now=innerWidth+'x'+innerHeight;sit();if(now!=seen){seen=now;fit()}look()});
-start();watch.observe($('map'));watch.observe(document.body);
+
+// A land always crosses the side of a card between 14 and 86, so two cards meet exactly. From the end of one side to the
+// next side of the same land there is a border. Each is written for the side at the top, and then turned.
+const GUIDES = {
+  back: [[86, 0], [85, 6], [76, 23], [50, 34], [24, 23], [15, 6], [14, 0]],          // one side only: around to where it began
+  corner: [[86, 0], [87, 7], [93, 13], [100, 14]],                                     // to the next side, around the corner
+  across: [[86, 0], [84, 6], [67, 26], [61, 50], [67, 74], [84, 94], [86, 100]],     // to the opposite side
+  far: [[86, 0], [84, 6], [68, 20], [46, 44], [25, 66], [6, 84], [0, 86]],          // to the side before it, past two others
+  farThree: [[86, 0], [84, 6], [68, 20], [58, 50], [68, 80], [84, 94], [86, 100]],     // the same, past one other, with three sides
+};
+const SPOTS = {
+  1: [[50, 15], [30, 10], [70, 10]],
+  2: [[79, 24], [55, 16], [85, 50], [35, 9], [91, 69]],
+  band: [[50, 50], [32, 11], [68, 11], [32, 89], [68, 89], [50, 28], [50, 72]],
+  3: [[22, 22], [50, 17], [78, 22], [13, 50], [87, 50], [50, 42]],
+};
+// "corners" says which corners of the card this land fills: only where every card that meets there has the same land.
+function regionOf(edges, land, seed = 0, corners = [0, 1, 2, 3].map(() => true)) {
+  const has = [0, 1, 2, 3].map((side) => edges[side] === land);
+  const sides = [0, 1, 2, 3].filter((side) => has[side]), count = sides.length;
+  const amount = wildness * JAGGED[land];
+  const borders = [], area = [];
+  for (const side of sides) {
+    const steps = [1, 2, 3, 4].find((n) => has[(side + n) % 4]);
+    area.push(turnPoint([14, 0], side), turnPoint([86, 0], side));
+    if (steps === 1 && corners[(side + 1) % 4]) { area.push(turnPoint([100, 0], side)); continue; }
+    const guide = { 1: GUIDES.corner, 2: count === 3 ? GUIDES.farThree : GUIDES.across, 3: GUIDES.far, 4: GUIDES.back }[steps];
+    const line = jag(turnAll(guide, side), seed + side * 1.7 + land.charCodeAt(0), steps === 1 ? amount * .25 : amount);
+    borders.push(toPath(line));
+    area.push(...line);
+  }
+  const quarter = count === 3 ? (has.indexOf(false) + 2) % 4 : count === 1 ? sides[0] : count === 2 && !(has[0] && has[2]) && !(has[1] && has[3])
+    ? sides.find((side) => has[(side + 1) % 4]) : has[0] ? 0 : 1;
+  const spots = SPOTS[count === 2 && has[quarter] && has[(quarter + 2) % 4] ? "band" : count] ?? [];
+  return { count, area: toPath(area) + "Z", borders, spots: turnAll(spots, quarter) };
 }
-</script></body></html>
+
+// ---------- Things that stand on the land. Flat shapes, one clear silhouette each, a little grain in the shadow.
+const TEAL = "#1f5f73", RED = "#d5513f", SAND = "#efe2a6";
+const put = (x, y, s, what) => `<g transform="translate(${x},${y}) scale(${s})">${what}</g>`;
+const shadow = (width, y = 8) => `<ellipse cx="1.5" cy="${y}" rx="${width}" ry="2.2" fill="#8d8347" opacity=".38"/>`;
+// A small round building with a red dome, and a house with a red roof.
+const tower = (x, y, s = 1) => put(x, y, s, shadow(9) + `<path d="M-6.5,8V5.5H6.5V8z" fill="#fff"/><path d="M-5,5.5V-3H5V5.500z" fill="#6f8c93"/>
+  <path d="M-5.5,5.5V-3h2.2v8.500zM-1.1,5.500V-3h2.2v8.500zM3.3,5.500V-3h2.200v8.500z" fill="#fff"/><path d="M-6.5,-2.500V-4.500H6.500V-2.500z" fill="#fff"/><path d="M-5.5,-4.500a5.5,6 0 0 1 11,0z" fill="${RED}"/>`);
+const house = (x, y, s = 1) => put(x, y, s, shadow(9, 7.5) + `<path d="M-7,-2H7V7.500H-7z" fill="#fff"/><path d="M1.5,-2H7V7.500H1.500z" fill="#d8dcd6"/><path d="M-8.5,-1.500L-4,-8H5L8.5,-1.500z" fill="${RED}"/>
+  <path d="M1.5,-1.500L5,-8L8.5,-1.500z" fill="#a83a33"/><path d="M-4.5,7.500V3a1.6,1.6 0 0 1 3.2,0V7.500z" fill="${TEAL}"/>`);
+const olive = (x, y, s = 1) => put(x, y, s, shadow(10) + `<path d="M-1.5,8C0,4 -1,2 0,-2H2C1.5,2 2,5 3,8z" fill="#7a4a2c"/>
+  <path d="M-9,0C-11,-5 -6,-7 -5.5,-8C-4,-13 4,-13 5.5,-8.500C10,-8 11,-3 8.5,0C5,3 -5,3 -9,0z" fill="#75874a"/><path d="M-9,0C-5,3 5,3 8.5,0C10,-2 10,-5 8,-7C7,-2 -3,1 -9,0z" fill="#56693a"/>
+  <path d="M1,2V-7M1,-1L-4,-5M1,-3L5,-6" stroke="#e3dca0" stroke-width=".9" fill="none" stroke-linecap="round"/>`);
+const cypress = (x, y, s = 1) => put(x, y, s, shadow(5) + `<path d="M0,8V2" stroke="#7a4a2c" stroke-width="1.8"/><path d="M0,-13C5,-6 5.5,2 0,5C-5.5,2 -5,-6 0,-13z" fill="${TEAL}"/>
+  <path d="M0,4V-8M0,1L-2.5,-1.500M0,1L2.5,-1.500M0,-3L-2,-5.200M0,-3L2,-5.2" stroke="#a9d5cf" stroke-width=".8" fill="none"/>`);
+const redTree = (x, y, s = 1) => put(x, y, s, shadow(5) + `<path d="M0,8V2" stroke="#7a4a2c" stroke-width="1.8"/><path d="M0,-11C7,-6 7,3 0,4C-7,3 -7,-6 0,-11z" fill="${RED}"/>
+  <path d="M0,4V-6M0,1L-3,-2M0,1L3,-2" stroke="#f8d9b8" stroke-width=".8" fill="none"/>`);
+const peak = (x, y, s = 1) => put(x, y, s, shadow(15, 9) + `<path d="M-14,9C-9,3 -5,-9 0,-13C5,-8 9,4 14,9z" fill="#c8733f"/><path d="M0,-13C5,-8 9,4 14,9H1C5,3 3,-6 0,-13z" fill="#8f4a2f"/>
+  <path d="M-5.2,-6.500C-3,-10 -1.5,-12 0,-13C2,-11.5 3.5,-9 4.8,-6.200L2,-7.400L.5,-4L-2,-7z" fill="#fff"/>`);
+const hill = (x, y, s = 1) => put(x, y, s, `<path d="M-12,7C-10,-3 -4,-7 1,-7C7,-7 11,-1 13,7z" fill="#9a9c5c"/><path d="M1,-7C7,-7 11,-1 13,7H-2C5,5 5,-3 1,-7z" fill="url(#grain)"/>`);
+const ripple = (x, y, s = 1) => `<path d="M${x - 5 * s},${y}h${7 * s}M${x},${y + 3.5 * s}h${5 * s}" stroke="#4ea9ad" stroke-width="${1.7 * s}" stroke-linecap="round"/>`;
+const islet = (x, y) => `<path d="M${x - 4},${y}l1.5,-2.4l2,.6l2,-1.6l2.6,1.8l-.6,2l-2.4,.4l-2,1.4z" fill="${SAND}" stroke="${TEAL}" stroke-width="1.3" stroke-linejoin="round"/>`;
+const boat = (x, y) => put(x, y, 1, `<path d="M0,-11V3" stroke="#5a3325" stroke-width="1.2"/><path d="M-5.5,-9.500H6L4.5,-1H-6.500z" fill="#e9a33b"/><path d="M-5.9,-6.500H5.500L5.1,-4H-6.300z" fill="${RED}"/>
+  <path d="M-10,1C-6,3 6,3 10,-1C9,5 6,7 0,7C-6,7 -9,5 -10,1z" fill="#7a4a2c"/><path d="M-9,8.500H10" stroke="#cfeeea" stroke-width="1.5" stroke-linecap="round"/>`);
+const temple = `<ellipse cx="51" cy="46" rx="33" ry="4" fill="#8d8347" opacity=".35"/><path d="M20,46V43H80V46zM23,43V40H77V43z" fill="#fff"/><path d="M27,21H73V40H27z" fill="#6f8c93"/>
+  ${[27, 35.3, 43.6, 51.9, 60.2, 68.5].map((x) => `<path d="M${x},21h4.500v19h-4.500z" fill="#fff"/>`).join("")}<path d="M24,21V18H76V21z" fill="#fff"/><path d="M24,18L50,7L76,18z" fill="${RED}"/><path d="M33,16.500L50,9.300L67,16.500z" fill="#fff"/>`;
+const grass = (points) => `<path d="${points.map(([x, y]) => `M${x},${y}v4.2`).join("")}" stroke="#a5a052" stroke-width="1.2" stroke-linecap="round"/>`;
+
+// "coast" lies on the water only. "line" is the border itself.
+const GRAIN = `<defs><pattern id="grain" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#7f8548"/><circle cx="1" cy="1" r=".8" fill="#9a9c5c"/><circle cx="3.6" cy="3.4" r=".8" fill="#9a9c5c"/></pattern></defs>`;
+const LANDS = {
+  C: { name: "City", color: "#f7e9cf", line: ["#a83a33", 6, "#fff", 4], more: (path) => `<path d="${path}" fill="none" stroke="#a83a33" stroke-width="4" stroke-dasharray="1 4.5"/>`,
+    thing: (x, y, i) => i % 3 === 1 ? tower(x, y, .9) : house(x, y, i ? .85 : 1.05) },
+  L: { name: "Lake", color: "#7fcdc9", line: [TEAL, 2.6], coast: ["#b5e4df", 21, "#7fcdc9", 15.5, "#b5e4df", 11], thing: (x, y, i) => i === 1 ? islet(x, y) : ripple(x, y, i ? .85 : 1.1) },
+  O: { name: "Olive grove", color: "#c3c67c", line: ["#8b9450", 2.4], thing: (x, y, i) => i === 1 ? cypress(x, y, .85) : olive(x, y, i ? .85 : 1.05) },
+  M: { name: "Mountains", color: "#e6bd83", line: ["#c1905a", 2.4], thing: (x, y, i) => i === 1 || i === 2 ? hill(x, y, .8) : peak(x, y, i ? .75 : 1.1) },
+  P: { name: "Meadow", color: SAND },
+};
+
+function landPicture(edges, land, seed, corners) {
+  const { count, area, borders: lines, spots } = regionOf(edges, land, seed, corners);
+  const { color, line, thing, coast = [], more } = LANDS[land];
+  const border = [];
+  if (coast.length > 0 && lines.length > 0) {
+    const clip = "coast" + clipNumber++;
+    const rings = lines.flatMap((path) => coast.map((value, i) => i % 2 ? "" : `<path d="${path}" fill="none" stroke="${value}" stroke-width="${coast[i + 1]}" stroke-linejoin="round"/>`));
+    border.push(`<clipPath id="${clip}"><path d="${area}"/></clipPath><g clip-path="url(#${clip})">${rings.join("")}</g>`);
+  }
+  for (let i = 0; i < line.length; i += 2)
+    border.push(...lines.map((path) => `<path d="${path}" fill="none" stroke="${line[i]}" stroke-width="${line[i + 1]}" stroke-linejoin="round"/>`));
+  if (more) border.push(...lines.map(more));
+  const things = count === 4 ? FULL[land]
+    : spots.map(([x, y], i) => [x + 5 * chance(seed + i) - 2.5, y + 4 * chance(seed + i + .5) - 2, i]).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => `<g class="thing">${thing(x, y, i)}</g>`).join("");
+  return `<g data-land="${land}"><path d="${area}" fill="${color}"/>${border.join("")}${things}</g>`;
+}
+
+// The cards with one land only. They leave room for their animal.
+const FULL = {
+  C: temple + tower(12, 27) + house(89, 28) + house(12, 54, .9) + tower(90, 55, .9) + house(14, 88) + tower(37, 90, .9) + house(63, 91, .9) + house(87, 88),
+  L: ripple(20, 40) + ripple(82, 34) + ripple(14, 80) + ripple(84, 78) + ripple(50, 90) + ripple(36, 14, .9) + boat(82, 17),
+  O: `<path d="M0,38C30,34 70,42 100,38V67C70,71 30,63 0,67z" fill="#d6d592"/>` + grass([[8, 46], [30, 58], [46, 43], [66, 57], [92, 46]])
+    + olive(14, 22, 1.15) + cypress(35, 22, 1.15) + olive(58, 21, 1.15) + olive(86, 23, 1.15) + olive(20, 87, 1.15) + redTree(43, 87, 1.1) + olive(68, 87, 1.15) + cypress(90, 86, 1.1),
+  M: hill(12, 44, 1.2) + hill(88, 48, 1.2) + peak(25, 28, 1.5) + peak(76, 25, 1.3) + peak(51, 42, 1.7) + hill(48, 68, 1.2) + peak(18, 80, 1.3) + peak(83, 77, 1.6) + peak(50, 90, 1.05),
+};
+
+// ---------- Roads
+// A road crosses the side of a card in the middle, and wanders in between.
+function roadPaths(edges, seed = 0) {
+  const sides = [0, 1, 2, 3].filter((side) => edges[side] === "R");
+  const road = (points, side, more = 0) => toPath(wander(turnAll(points, side), seed + 40 + more, wildness ? 3 : 1));
+  if (sides.length === 2 && sides[1] - sides[0] === 2) return [road([[50, 0], [50, 8], [46, 32], [54, 68], [50, 92], [50, 100]], sides[0])];
+  if (sides.length === 2) return [road([[50, 0], [50, 8], [54, 32], [68, 46], [92, 50], [100, 50]], sides[0] === 0 && sides[1] === 3 ? 3 : sides[0])];
+  const end = sides.length > 1 ? 50 : edges[(sides[0] + 2) % 4] === "P" ? 52 : 74;  // a crossing, a chapel, or the land on the other side
+  return sides.map((side) => road([[50, 0], [50, 8], [50, end / 2], [50, end]], side, side));
+}
+function roadPicture(edges, seed) {
+  const paths = roadPaths(edges, seed);
+  const stroke = (color, width, more = "") => paths.map((d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" ${more}/>`).join("");
+  return stroke("#b98a52", 14) + stroke("#fff8e2", 11) + stroke("#dcb98a", 1.7, `stroke-dasharray="4 6"`);
+}
+
+function meadowPicture(edges) {
+  return [0, 1, 2, 3].filter((side) => "PR".includes(edges[side])).map((side) => {
+    const at = (x, y) => turnPoint([x, y], side);
+    const plant = edges[side] === "P" && side % 2 === 0 && !edges.includes("R") ? hill(...at(52, 24), .75) : "";
+    return grass([at(16, 9), at(30, 16), at(24, 26), at(70, 9), at(84, 15), at(72, 24)]) + plant;
+  }).join("");
+}
+
+let clipNumber = 0;
+function cardPicture(edges, seed = 1, cornersOf = () => undefined) {
+  const lands = [...new Set(edges)].filter((land) => "CLOM".includes(land));
+  const clip = "card" + clipNumber++;
+  const chapelHere = [...edges].filter((e) => e === "R").length === 1 && edges[(edges.indexOf("R") + 2) % 4] === "P";
+  return `<clipPath id="${clip}"><rect width="100" height="100" /></clipPath><g clip-path="url(#${clip})">
+    <rect width="100" height="100" fill="${LANDS.P.color}" data-land="P"/>${meadowPicture(edges)}${edges.includes("R") ? `<g data-land="R">${roadPicture(edges, seed)}</g>` : ""}
+    ${lands.map((land) => landPicture(edges, land, seed, cornersOf(land))).join("")}${chapelHere ? tower(50, 44, 1.7) : ""}</g>
+    <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
+}
+function flagPicture(player) {
+  if (!player) return "";
+  return `<g transform="translate(6,5)" pointer-events="none"><path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/><path d="${player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z"}"
+    fill="${player === 1 ? "#b8371f" : "#1c4f9e"}" stroke="#fff" stroke-width="1.5"/></g>`;
+}
+
+// ---------- Animals and people. Each place is a function of the time, so a redrawn map never makes them jump.
+const DOLPHIN = `<path d="M-17,5C-12,-6 3,-10 13,-1L19,2.500L12.5,4.500C4,2 -6,2 -13,7z" fill="#5b7f95"/><path d="M13,1L19,2.500L12.5,4.500C5,2.4 -2,2 -10,5C-4,0 5,-.5 13,1z" fill="#eef4f0"/>
+  <path d="M-3,-6L-6.5,-13L4,-6.600z" fill="#33566d"/><path d="M-13,5L-23,3L-19,8L-20,14z" fill="#33566d"/><path d="M-12,2C-6,-4 3,-5 9,-2" fill="none" stroke="#33566d" stroke-width="1.1"/><circle cx="11" cy="-1" r="1.1" fill="#17323f"/>`;
+// The buzzard from above: brown, with paler patches on the wings and a striped tail. The light outline makes it easy to see.
+const WINGS = "M0,-7C5,-9 11,-10 17,-8L28,-1L26,2L29,3.5L25,5L26,8C18,4 9,5 4,6L6,14L2,13L0,15L-2,13L-6,14L-4,6C-9,5 -18,4 -26,8L-25,5L-29,3.5L-26,2L-28,-1L-17,-8C-11,-10 -5,-9 0,-7z";
+const BIRD = `<path d="${WINGS}" fill="#5a3422" stroke="#fff8e2" stroke-width="1.8" stroke-linejoin="round"/><path d="M8,-6C13,-7 17,-5 22,-1C17,-1 12,0 7,2z M-8,-6C-13,-7 -17,-5 -22,-1C-17,-1 -12,0 -7,2z" fill="#c99a63"/>
+  <path d="M-5.2,12L-4.6,9H4.6L5.2,12z" fill="#e9cfa2"/><circle cy="-8.5" r="3.6" fill="#8a5430"/><path d="M-1.9,-11.6L0,-16.5L1.9,-11.6z" fill="#ffd23f" stroke="#4f2c1e" stroke-width=".7"/>`;
+const BIRD_SHADOW = `<path d="${WINGS}" fill="#14233f"/>`;
+const BOAR = `<g class="leg"><path d="M-9,4v8M7,4v8" stroke="#4b2a20" stroke-width="2.8"/></g><g class="leg"><path d="M-6,4v8M4,4v8" stroke="#7c4029" stroke-width="2.8"/></g>
+  <path d="M-14,1C-14,-8 -4,-10 3,-9C10,-8 13,-4 20,1L19,4.5C13,6 9,7 4,7H-8C-12,7 -14,5 -14,1z" fill="#9a5638"/>
+  <path d="M-12,-5L-9,-10L-7,-7L-4,-11.5L-1,-8.6L3,-12L5,-7.6z" fill="#4b2a20"/><path d="M6,-7L8,-12L11,-5.4z" fill="#7c4029"/>
+  <path d="M15,3.4Q18,2.4 17,-1" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="11.6" cy="-2.4" r="1" fill="#fff"/><path d="M-14,-1q-4,1 -3,5" fill="none" stroke="#4b2a20" stroke-width="1.5"/>`;
+const person = (cloth, hat) => `<g class="leg"><path d="M0,1V7" stroke="#3a2c25" stroke-width="2"/></g><g class="leg"><path d="M0,1V7" stroke="#3a2c25" stroke-width="2"/></g>
+  <path d="M-3.2,2.6L-2,-4.4H2L3.2,2.6z" fill="${cloth}"/><circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${hat}`;
+const STRAW = `<path d="M-4.4,-7.6H4.4L2,-8.6Q0,-11.6 -2,-8.6z" fill="#e8b73a"/>`, HAIR = `<path d="M-2.7,-6.6a2.7,2.7 0 0 1 5.4,0q-2.7,-1.8 -5.4,0" fill="#3a2418"/>`;
+const PEOPLE = [person("#c2342a", STRAW), person("#1c4f9e", HAIR), person("#7a3f91", HAIR), person("#1f7a5a", STRAW), person("#e07b1f", HAIR)];
+
+const smooth = (t) => t * t * (3 - 2 * t);
+const swing = (element, distance) => element.querySelectorAll(".leg").forEach((leg, i) =>
+  leg.setAttribute("transform", `skewX(${(i ? 1 : -1) * 22 * Math.sin(distance)})`));
+
+// What somebody touched last: the place on the map, its card, and how long ago.
+const TOUCH_TIME = 2.8;
+let scare = null;
+// 0 is calm and 1 is frightened: quickly up, a moment there, and slowly back. Only on the card that was touched.
+const alarm = (age) => smooth(between(age / .55)) * (1 - smooth(between((age - 1.5) / 1.2)));
+const concerns = ({ dataset }) => scare && scare.land === dataset.land && dataset.group.split(" ").includes(scare.card);
+const fright = (element) => concerns(element) ? alarm(scare.age) : 0;
+// A touch makes the dolphin leap at once, unless it is in the air already.
+function leapTime(element, time) {
+  const now = time % 7;
+  if (!concerns(element) || scare.leaping) return now;
+  if (scare.age < 2.1) return scare.age;
+  return now < 2.1 ? 3 : now;
+}
+
+// One animal for each card with a single land. "offset" keeps two neighbours from moving together.
+const ANIMALS = {
+  L: { markup: (clip) => `<clipPath id="${clip}"><rect x="0" y="0" width="100" height="61"/></clipPath><g clip-path="url(#${clip})"><g class="body">${DOLPHIN}</g></g>
+      <ellipse class="ring" cx="27" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/><ellipse class="ring" cx="75" cy="61" fill="none" stroke="#fff" stroke-width="1.8"/>`,
+    move(element, time) {
+      const now = leapTime(element, time), leap = Math.min(1, now / 2.1);
+      const angle = -105 + 210 * leap;
+      element.querySelector(".body").setAttribute("transform", `translate(51,73) rotate(${angle}) translate(0,-34)`);
+      element.querySelectorAll(".ring").forEach((ring, i) => {
+        const age = (now - (i ? 1.55 : .25)) / 1.6, on = age > 0 && age < 1;
+        ring.setAttribute("rx", on ? 4 + 13 * age : 0);
+        ring.setAttribute("ry", on ? 1.4 + 4 * age : 0);
+        ring.setAttribute("opacity", on ? 1 - age : 0);
+      });
+    }, still: 1.05 },
+  M: { markup: () => `<g class="shadow" opacity=".25">${BIRD_SHADOW}</g><g class="body">${BIRD}</g>`,
+    move(element, time) {
+      // It circles, and beats its wings now and then. A touch below makes it climb.
+      const angle = time * 360 / 13, up = fright(element), beat = up > .05 || time % 6 < 1.2 ? 1 - .22 * Math.abs(Math.sin(time * 7)) : 1;
+      element.querySelector(".body").setAttribute("transform", `translate(50,${48 - 6 * up}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${(1 + .3 * up) * beat},${1 + .3 * up})`);
+      element.querySelector(".shadow").setAttribute("transform", `translate(${57 + 5 * up},${64 + 6 * up}) rotate(${angle}) translate(${21 + 9 * up},0) rotate(180) scale(${.8 * beat},.8)`);
+    }, still: 11 },
+  O: { markup: () => `<g class="body">${BOAR}</g>`,
+    move(element, time) {
+      const now = time % 14, going = now < 7, part = Math.min(1, (now % 7) / 5);  // five seconds of trot, two of rest
+      const x = 23 + 52 * smooth(going ? part : 1 - part);
+      const body = element.querySelector(".body");
+      // After a touch it charges: it comes closer, stops just in time, shakes its head and goes back.
+      const near = fright(element), shake = near > .95 ? 6 * Math.sin(scare.age * 24) : 0;
+      const middle = x + (50 - x) * near, size = 1 + 1.7 * near;
+      body.setAttribute("transform", `translate(${middle},${52 - Math.abs(Math.sin(x * .45)) - 3 * near * (1 - near) * Math.abs(Math.sin(time * 18))}) rotate(${shake}) scale(${going ? size : -size},${size})`);
+      swing(body, x * .45 + (near > 0 && near < 1 ? time * 16 : 0));
+    }, still: 2.5 },
+  C: { markup: () => [0, 1, 2].map((i) => `<g class="body">${PEOPLE[i]}</g>`).join(""),
+    move(element, time) {
+      element.querySelectorAll(".body").forEach((body, i) => {
+        const now = (time + i * 4.3) % 16, going = now < 8, part = Math.min(1, (now % 8) / 6);
+        const x = [30, 24, 40][i] + [36, 50, 30][i] * smooth(going ? part : 1 - part);
+        // After a touch these same people run away from it, inside their city, and come back.
+        const y = [60, 68, 75][i], run = fright(element);
+        const away = run > 0 ? Math.atan2(y - (scare.y - element.dataset.y) / element.dataset.scale, x - (scare.x - element.dataset.x) / element.dataset.scale) : 0;
+        const px = between(x + 46 * run * Math.cos(away), 6, 94), py = between(y + 34 * run * Math.sin(away), 50, 90);
+        const right = run > 0 ? (Math.cos(away) >= 0) === (scare.age < 1.5) : going;
+        body.setAttribute("transform", `translate(${px},${py - (run > 0 && run < 1 ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${right ? 1.15 : -1.15},1.15)`);
+        swing(body, x * .7 + (run > 0 && run < 1 ? time * 18 : 0));
+      });
+    }, still: 3 },
+};
+const animalLayer = (edges, offset, card = { row: 0, column: 0 }) => {
+  const land = new Set(edges).size === 1 && ANIMALS[edges[0]] ? edges[0] : null;
+  return land ? `<g class="animal" data-land="${land}" data-offset="${offset}" data-group="${card.row},${card.column}" data-x="${card.column * 100}" data-y="${card.row * 100}" data-scale="1">${ANIMALS[land].markup("water" + clipNumber++)}</g>` : "";
+};
+
+// ---------- The walkers follow each road from card to card, to its end and back.
+const measure = document.createElementNS("http://www.w3.org/2000/svg", "path");
+function pointsOf(path, fromStart) {
+  measure.setAttribute("d", path);
+  const length = measure.getTotalLength();
+  const points = Array.from({ length: 21 }, (_, i) => { const p = measure.getPointAtLength(length * i / 20); return [p.x, p.y]; });
+  return fromStart ? points : points.reverse();
+}
+const STEP = [[-1, 0], [0, 1], [1, 0], [0, -1]];
+function roadTours(cards) {
+  const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
+  const seen = new Set(), tours = [];
+  const near = ([x, y], side) => { const [a, b] = turnPoint([50, 0], side); return Math.hypot(x - a, y - b) < 2; };
+  function visit(card, cameFrom, tour) {
+    seen.add(card);
+    const move = ([x, y]) => [card.column * 100 + x, card.row * 100 + y];
+    const paths = roadPaths(card.e, seedOf(card)).map((path) => pointsOf(path, true));
+    const sides = [0, 1, 2, 3].filter((side) => card.e[side] === "R");
+    const through = paths.length === 1 && sides.length === 2;
+    // From where the walker enters to each other end, on with the next card, and back.
+    const enter = cameFrom ?? sides[0];
+    const pathFrom = (side) => { const p = paths.find((q) => near(q[0], side) || near(q.at(-1), side)); return near(p[0], side) ? p : [...p].reverse(); };
+    const onward = (side) => {
+      const next = at.get((card.row + STEP[side][0]) + "," + (card.column + STEP[side][1]));
+      if (next && !seen.has(next)) visit(next, (side + 2) % 4, tour);
+    };
+    const first = pathFrom(enter);
+    tour.push(...first.map(move));
+    if (through) onward(sides.find((side) => side !== enter));
+    else for (const side of sides.filter((side) => side !== enter)) {
+      const out = [...pathFrom(side)].reverse();
+      tour.push(...out.map(move)); onward(side); tour.push(...[...out].reverse().map(move));
+    }
+    tour.push(...[...first].reverse().map(move));
+    if (cameFrom === null) onward(enter);
+  }
+  for (const card of cards) if (card.e.includes("R") && !seen.has(card)) {
+    const before = seen.size, tour = [];
+    visit(card, null, tour);
+    const lengths = [0];
+    for (let i = 1; i < tour.length; i++) lengths.push(lengths[i - 1] + Math.hypot(tour[i][0] - tour[i - 1][0], tour[i][1] - tour[i - 1][1]));
+    tours.push({ tour, lengths, cards: seen.size - before });
+  }
+  return tours;
+}
+function placeOnTour({ tour, lengths }, distance) {
+  const d = distance % lengths.at(-1);
+  let i = 1;
+  while (lengths[i] < d) i++;
+  const part = (d - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1);
+  const [ax, ay] = tour[i - 1], [bx, by] = tour[i];
+  const long = Math.hypot(bx - ax, by - ay) || 1;
+  // Everybody keeps to the right, so that people who meet do not walk through each other.
+  return { x: ax + (bx - ax) * part - (by - ay) / long * 2.4, y: ay + (by - ay) * part + (bx - ax) / long * 2.4, right: bx >= ax };
+}
+
+// ---------- The party on every card of a landscape when it is finished. "age" is in seconds, "i" the number of the card.
+const PARTY_TIME = 3.6;
+const between = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
+const hop = (age) => Math.abs(Math.sin(age * 5)) * between((3 - age) * 2);
+const appear = (age) => between(age * 4) * between((PARTY_TIME - age) * 2.5);
+function burst(x, y, age, colors, reach, shape) {
+  if (age < 0 || age > 1.3) return "";
+  const far = reach * (1 - (1 - age / 1.3) ** 3), fade = between((1.3 - age) * 2);
+  return Array.from({ length: 12 }, (_, i) => {
+    const angle = i * Math.PI / 6, px = x + far * Math.cos(angle), py = y + far * Math.sin(angle) + age * age * 7;
+    return shape === "ray" ? `<path d="M${px},${py}L${x + far * .6 * Math.cos(angle)},${y + far * .6 * Math.sin(angle) + age * age * 5}" stroke="${colors[i % colors.length]}" stroke-width="2.6" stroke-linecap="round" opacity="${fade}"/>`
+      : `<ellipse cx="${px}" cy="${py}" rx="2.1" ry="2.8" fill="${colors[i % colors.length]}" opacity="${fade}"/>`;
+  }).join("");
+}
+const PARTY = {
+  // Fireworks: a rocket goes up and opens. Three a card, never a flash.
+  C: (x, y, age, i) => [0, 1, 2].map((n) => {
+    const start = n * .75 + (i % 3) * .25, up = between((age - start) / .45);
+    const fx = x + [-17, 16, 0][n], fy = y - [16, 24, 32][n];
+    const rocket = up > 0 && up < 1 ? `<path d="M${fx},${y + (fy - y) * up}v7" stroke="#b8371f" stroke-width="2.4" stroke-linecap="round"/>` : "";
+    return rocket + burst(fx, fy, age - start - .45, [["#d8412f", "#ffc93c"], ["#1c4f9e", "#fff"], ["#7a3f91", "#ffc93c"]][n], 20, "ray");
+  }).join(""),
+  // The dolphins leap, one card after the other.
+  L: (x, y, age, i) => [0, 1].map((n) => {
+    const leap = (age - n * 1.5 - (i % 4) * .18) / 1.3;
+    if (leap <= 0 || leap >= 1) return "";
+    const fade = between(leap * 7) * between((1 - leap) * 7);
+    return `<g opacity="${fade}" transform="translate(${x},${y + 21}) rotate(${(n ? -1 : 1) * (-70 + 140 * leap)}) translate(0,-30) scale(${n ? -.8 : .8},.8)">${DOLPHIN}</g>`
+      + burst(x + (n ? 9 : -9), y + 6, leap * 1.3, ["#fff", "#d4f1f5"], 10, "drop");
+  }).join(""),
+  // A wild boar dances, and the olives fly.
+  O: (x, y, age, i) => burst(x, y - 4, age - .2, ["#3f4f1c", "#6b3a5c"], 30, "drop") + burst(x, y - 4, age - 1.5, ["#3f4f1c", "#6b3a5c"], 30, "drop")
+    + `<g opacity="${appear(age)}" transform="translate(${x},${y - 9 * hop(age + i * .2)}) rotate(${8 * Math.sin(age * 5)}) scale(${i % 2 ? -.85 : .85},.85)">${BOAR}</g>`,
+  // A pair of buzzards climbs in a circle.
+  M: (x, y, age, i) => [0, 1].map((n) => `<g opacity="${appear(age)}" transform="translate(${x},${y - age * 4}) rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BIRD}</g>`).join(""),
+  // The people jump and throw their hats.
+  R: (x, y, age, i) => burst(x, y - 12, age - .3, ["#d8412f", "#1c4f9e", "#ffc93c"], 24, "drop") + [-8, 8].map((dx, n) =>
+    `<g opacity="${appear(age)}"><g transform="translate(${x + dx},${y - 4 - 8 * hop(age + n * .3)}) scale(1.35)">${PEOPLE[(i * 2 + n) % PEOPLE.length]}</g></g>`).join(""),
+};
+// What a touch adds to the picture for a moment: water, snow, dust, olives. Never a new person or animal.
+const lump = (x, y, size, shade) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${shade ? "#dbe9f2" : "#fff"}" stroke="#a9c3d4" stroke-width=".7"/>`;
+const TOUCH = {
+  C: () => "",
+  // On a road that is empty here, only dust.
+  R: (x, y, age) => [-1, 0, 1].map((i) => `<circle cx="${x + i * (5 + age * 7)}" cy="${y - age * 5}" r="${3 + age * 4}" fill="#cfae78" opacity="${.6 * between(1 - age)}"/>`).join(""),
+  L: (x, y, age) => [0, .25, .5].map((wait) => { const a = between((age - wait) / 1.2); return a > 0 && a < 1 ? `<ellipse cx="${x}" cy="${y}" rx="${30 * a}" ry="${13 * a}" fill="none" stroke="#fff" stroke-width="2.4" opacity="${1 - a}"/>` : ""; }).join("")
+    + Array.from({ length: 9 }, (_, i) => { const a = age / .9; return a < 1 ? `<ellipse cx="${x + (i - 4) * 6 * a}" cy="${y - (34 - Math.abs(i - 4) * 4) * 4 * a * (1 - a)}" rx="2.6" ry="3.8" fill="${i % 2 ? "#fff" : "#4ea9ad"}"/>` : ""; }).join(""),
+  O: (x, y, age) => burst(x, y - 6, age, ["#3f4f1c", "#6b3a5c"], 20, "drop"),
+  // The avalanche: snow breaks off above, gets wider and faster, and ends in a white cloud.
+  M: (x, y, age) => {
+    const top = Math.floor(y / 100) * 100 + 8, from = Math.max(top, y - 34), to = Math.min(top + 82, Math.max(from + 46, y + 24)), gone = between((TOUCH_TIME - age) * 1.6);
+    const cloud = between((age - .75) / .5), front = between(age / .95) ** 2;
+    const slide = `<path d="M${x - 3},${from}Q${x - 5 - 9 * front},${from + (to - from) * front * .6} ${x - 4 - 14 * front},${from + (to - from) * front}H${x + 4 + 14 * front}Q${x + 5 + 9 * front},${from + (to - from) * front * .6} ${x + 3},${from}z" fill="#fff" opacity=".85"/>`;
+    const lumps = Array.from({ length: 16 }, (_, i) => {
+      const t = between((age - i * .035) / .95) ** 2, wide = (chance(i * 3.7) - .5) * (8 + 36 * t);
+      return lump(x + wide, from + (to - from) * t - 5 * Math.abs(Math.sin(t * 9 + i)) * (1 - t), 2.4 + 3.4 * chance(i + .4) * (.5 + t), i % 3 === 0);
+    }).join("");
+    const dust = Array.from({ length: 7 }, (_, i) => cloud > 0 ? lump(x + (i - 3) * 7.5 * (.5 + .5 * cloud), to - (i % 2 ? 6 : 1) * cloud, (6 + 3 * chance(i * 5.3)) * cloud, i % 3 === 1) : "").join("");
+    return `<g opacity="${gone}">${slide}${lumps}${dust}</g>`;
+  },
+  // Only the grass moves: this is the land that does nothing.
+  P: (x, y, age) => { const sway = 7 * Math.sin(age * 9) * between(TOUCH_TIME - age - .8);
+    return `<path opacity="${between(age * 6) * between((TOUCH_TIME - age) * 3)}" d="${[-15, -9, -4, 1, 6, 12].map((dx, i) => `M${x + dx},${y + 4 + i % 3 * 3}q0,-5 ${sway * (1 - i % 2 * .3)},-${9 + i % 3 * 2}`).join("")}" fill="none" stroke="#8b9450" stroke-width="1.7" stroke-linecap="round"/>`; },
+};
+let parties = [];
+function touch(land, x, y, things) {
+  const card = `${Math.floor(y / 100)},${Math.floor(x / 100)}`;
+  calmDown();
+  const dolphin = document.querySelector(`#map .animal[data-land="L"][data-group~="${card}"]`);
+  scare = { x, y, card, land, age: 0, things: [...things], leaping: dolphin && (time + +dolphin.dataset.offset) % 7 < 2.1 };
+  // Walkers run along their road, in the direction that leads away.
+  scare.walkers = new Map([...document.querySelectorAll(".walker")].flatMap((walker) => {
+    const tour = tours[walker.dataset.tour], now = +walker.dataset.start + time * 9;
+    const far = (distance) => { const place = placeOnTour(tour, distance + tour.lengths.at(-1)); return Math.hypot(place.x - x, place.y - y); };
+    return land === "R" && far(now) < 75 ? [[walker, far(now + 12) >= far(now - 12) ? 1 : -1]] : [];
+  }));
+  if (land === "R" && scare.walkers.size > 0) return;
+  const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  layer.style.pointerEvents = "none";
+  byId("map").append(layer);
+  parties.push({ layer, land, spots: [[x, y]], age: 0, show: TOUCH, time: TOUCH_TIME });
+}
+function calmDown() {
+  parties = parties.filter((party) => { if (party.show === TOUCH) party.layer.remove(); return party.show !== TOUCH; });
+  scare?.things.forEach((thing) => thing.removeAttribute("transform"));
+  scare = null;
+}
+// Trees and mountains shake.
+function shakeThings() {
+  const calm = between((1.5 - scare.age) * 2);
+  scare.things.forEach((thing, i) => thing.setAttribute("transform",
+    "CL".includes(scare.land) ? "" : `translate(${(scare.land === "O" ? 1.6 : 1) * calm * Math.sin(scare.age * 38 + i)},0)`));
+}
+function startParty(into, land, cells) {
+  const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+  into.append(layer);
+  const spots = cells.map(({ e, row, column }) => {
+    const { spots, count } = land === "R" ? { count: 4 } : regionOf(e, land);
+    const [x, y] = count === 4 ? [50, land === "C" ? 62 : 54] : spots[0];
+    return [column * 100 + x, row * 100 + y];
+  });
+  layer.style.pointerEvents = "none";
+  parties.push({ layer, land, spots, age: 0, show: PARTY, time: PARTY_TIME });
+}
+function moveParties(seconds) {
+  if (scare) {
+    scare.age += seconds;
+    if (scare.age < TOUCH_TIME) shakeThings(); else calmDown();
+  }
+  for (const party of parties) {
+    party.age += seconds;
+    party.layer.innerHTML = party.age < party.time ? party.spots.map(([x, y], i) => party.show[party.land](x, y, party.age, i)).join("") : "";
+  }
+  parties = parties.filter(({ age, layer, time }) => age < time && layer.isConnected);
+}
+// A quiet gold line around a finished landscape. It stays until the next card, also when nothing moves.
+const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((side) => {
+  const next = [row + STEP[side][0], column + STEP[side][1]];
+  if (cells.some((cell) => cell[0] === next[0] && cell[1] === next[1])) return "";
+  return `<path transform="translate(${column * 100},${row * 100})" d="${toPath(turnAll([[0, 1], [100, 1]], side))}" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>`;
+}).join("")).join("");
+
+// ---------- The recorded game
+const seedOf = (card) => SCENE.indexOf(card) * 7.3 + 5;   // a card keeps its own line, in the hand and on the map
+let time = 0, last = 0;
+let shown = START_WITH, inHand = false, tours = [], moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
+
+const FIRST = { e: "CRPR", row: 0, column: 0, p: 0, f: [] };
+// The cards of each connected land, for example each mountain range.
+function groupsOf(cards, land) {
+  const at = new Map(cards.map((card) => [card.row + "," + card.column, card])), seen = new Set(), groups = [];
+  for (const start of cards) {
+    if (!start.e.includes(land) || seen.has(start)) continue;
+    const group = [start];
+    seen.add(start);
+    for (const card of group) STEP.forEach(([down, right], side) => {
+      const next = at.get((card.row + down) + "," + (card.column + right));
+      if (card.e[side] === land && next && !seen.has(next)) { seen.add(next); group.push(next); }
+    });
+    groups.push(group);
+  }
+  return groups;
+}
+// Somebody lives in every landscape. A card with one land has its own animal; elsewhere a smaller one lives on the
+// card with the most of that land. One bird circles over each mountain range.
+const HOME = { C: [50, 66], L: [51, 54], O: [50, 52], M: [50, 48] };
+function residents(cards) {
+  const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
+  return Object.keys(HOME).flatMap((land) => groupsOf(cards, land).map((group, i) => {
+    const count = ({ e }) => e.split(land).length;
+    const home = group.reduce((best, card) => count(card) > count(best) ? card : best);
+    if (land !== "M" && count(home) === 5) return "";
+    const side = home.e.indexOf(land), next = at.get((home.row + STEP[side][0]) + "," + (home.column + STEP[side][1]));
+    // On one side only: in the middle of the two cards, or a little inside while the next card is missing.
+    const [x, y] = count(home) === 2 ? turnPoint([50, next ? 1 : 21], side) : regionOf(home.e, land).spots[0] ?? [50, 50];
+    const scale = land === "M" ? 1 : .6, left = home.column * 100 + x - HOME[land][0] * scale, top = home.row * 100 + y - HOME[land][1] * scale;
+    return `<g transform="translate(${left},${top}) scale(${scale})"><g class="animal" pointer-events="none" data-land="${land}" data-offset="${i * 2.9 + 1}" data-x="${left}" data-y="${top}" data-scale="${scale}"
+      data-group="${group.map((card) => card.row + "," + card.column).join(" ")}">${ANIMALS[land].markup("water" + clipNumber++)}</g></g>`;
+  })).join("");
+}
+function draw() {
+  calmDown();
+  const cards = [FIRST, ...SCENE.slice(0, shown)];
+  const all = [{ row: 0, column: 0 }, ...SCENE];
+  const rows = all.map((card) => card.row), columns = all.map((card) => card.column);
+  const top = Math.min(...rows), left = Math.min(...columns);
+  byId("map").setAttribute("viewBox", `${left * 100 - 6} ${top * 100 - 6} ${(Math.max(...columns) - left + 1) * 100 + 12} ${(Math.max(...rows) - top + 1) * 100 + 12}`);
+  const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
+  const place = ({ row, column }, what) => `<g transform="translate(${column * 100},${row * 100})">${what}</g>`;
+  // The four corners of a card for one land, clockwise from the top left. A corner is filled when every card there agrees.
+  const cornersOf = (card) => (land) => [[0, 0], [0, 1], [1, 1], [1, 0]].map(([down, right]) =>
+    [[-1, -1, 1, 2], [-1, 0, 2, 3], [0, 0, 3, 0], [0, -1, 0, 1]].every(([r, c, one, two]) => {
+      const there = at.get((card.row + down + r) + "," + (card.column + right + c));
+      return !there || (there.e[one] === land && there.e[two] === land);
+    }));
+  const newest = cards.at(-1);
+  tours = roadTours(cards);
+  const walkers = tours.flatMap(({ cards: size, lengths }, i) => {
+    const people = Math.min(4, Math.ceil(size / 2));
+    return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
+  });
+  byId("map").innerHTML = GRAIN + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card)))).join("")
+    + walkers.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
+    + `<rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="3.5"/>`;
+  byId("map").insertAdjacentHTML("beforeend", newest.f.map((finished) => goldLine(finished)).join(""));
+  if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
+  const totals = [0, 0];
+  cards.forEach(({ f }) => f.forEach(({ x }) => { totals[0] += x[0]; totals[1] += x[1]; }));
+  const over = shown === SCENE.length, player = 3 - newest.p;
+  [1, 2].forEach((n) => { byId("player" + n).lastElementChild.textContent = totals[n - 1]; byId("player" + n).classList.toggle("now", !over && n === player); });
+  const finished = newest.f.map(({ land, size, x }) => `${NAMES[land]} with ${size} card${size > 1 ? "s" : ""} finished: Player 1 +${x[0]}, Player 2 +${x[1]}.`).join(" ");
+  const next = SCENE[shown];
+  byId("message").textContent = over ? `${finished} The recording ends here.` : inHand ? `Player ${player}, choose the marked square.` : `${finished} Player ${player}, reveal a card.`.trim();
+  const waiting = 40 - shown;
+  byId("pile").disabled = inHand || over;
+  byId("pile").firstElementChild.innerHTML = [6, 3, 0].map((shift) => `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f4f8ff" stroke="${INK}"/>`).join("")
+    + `<rect x="9" y="9" width="82" height="82" fill="none" stroke="#1c4f9e" stroke-width="3"/><path d="M28,72V28H72V72H42V44H58V58" fill="none" stroke="#1c4f9e" stroke-width="6"/>`;
+  byId("pile").lastElementChild.textContent = inHand || over ? `${waiting} left` : `Reveal, ${waiting} left`;
+  byId("hand").firstElementChild.innerHTML = inHand ? cardPicture(next.e, seedOf(next)) : `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#fff" stroke-dasharray="6 5"/>`;
+  byId("map").style.setProperty("--mark", `var(--player${player})`);
+  if (inHand) byId("map").insertAdjacentHTML("beforeend", place(next, `<g class="square" role="button" tabindex="0" aria-label="Place the card here"><rect x="4" y="4" width="92" height="92" rx="6"/></g>`));
+  frame();
+}
+
+// ---------- The gallery
+const PARTS = [
+  ["One land only", "These have room for an animal.", (e) => new Set(e).size === 1],
+  ["Roads", "They cross the meadow, the land that does nothing.", (e) => e.includes("R")],
+  ["Other cards", "", () => true],
+];
+function pileCards() {
+  const done = new Set();
+  return PARTS.map(([title, text, belongs], part) => {
+    const mine = Object.keys(CARDS).filter((edges) => !done.has(edges) && belongs(edges));
+    mine.forEach((edges) => done.add(edges));
+    return `<section><h3>${title}: ${mine.reduce((sum, edges) => sum + CARDS[edges], 0)} cards</h3>${text ? `<p>${text}</p>` : ""}<div class="cards">${mine.map((edges, i) =>
+      `<figure><svg viewBox="-1 -1 102 102" aria-hidden="true">${cardPicture(edges, part * 31 + i + 1)}${animalLayer(edges, part + i * 1.7)}</svg><figcaption>${CARDS[edges]} of these</figcaption></figure>`).join("")}</div></section>`;
+  }).join("");
+}
+const PARTY_CARDS = [["C", "CCRR", "City: fireworks"], ["L", "LLPP", "Lake: the dolphins leap"], ["O", "OOPP", "Olive grove: the boar dances"], ["M", "MMPP", "Mountains: the buzzards climb"], ["R", "PRPR", "Road: hats in the air"]];
+function drawGallery() {
+byId("cards").innerHTML = pileCards();
+byId("cards").insertAdjacentHTML("afterbegin", `<section><h3>When a landscape is finished</h3><p>Every card of it joins in for three seconds. Tap a card to see it again.</p>
+  <div class="cards">${PARTY_CARDS.map(([land, edges, name]) => `<figure><button class="party" data-land="${land}" data-edges="${edges}"><svg viewBox="-1 -1 102 102" aria-hidden="true">${cardPicture(edges)}</svg>${name}</button></figure>`).join("")}</div></section>`);
+document.querySelectorAll(".party").forEach((button) => button.onclick = () => {
+  if (moving) startParty(button.firstElementChild, button.dataset.land, [{ e: button.dataset.edges, row: 0, column: 0 }]);
+});
+}
+drawGallery();
+
+// ---------- The clock
+function frame() {
+  for (const element of document.querySelectorAll(".animal")) {
+    const animal = ANIMALS[element.dataset.land];
+    animal.move(element, moving ? time + +element.dataset.offset : animal.still);
+  }
+  for (const element of document.querySelectorAll(".walker")) {
+    const distance = +element.dataset.start + time * 9;
+    const tour = tours[element.dataset.tour], way = scare?.walkers.get(element) ?? 0, flee = way * alarm(scare?.age ?? 0);
+    const place = placeOnTour(tour, distance + 48 * flee + tour.lengths.at(-1)), { x, y } = place;
+    const right = way ? (way * (scare.age < 1.5 ? 1 : -1) > 0) === place.right : place.right;
+    element.setAttribute("transform", `translate(${x},${y - 5}) scale(${right ? 1.25 : -1.25},1.25)`);
+    swing(element, (distance + 48 * flee) * .55);
+  }
+}
+function tick(now) {
+  time += Math.min(.1, (now - last) / 1000);
+  moveParties(Math.min(.1, (now - last) / 1000));
+  last = now;
+  frame();
+  if (moving) requestAnimationFrame(tick);
+}
+function setMoving(on) {
+  moving = on;
+  byId("animals").checked = on;
+  if (!on) { calmDown(); moveParties(PARTY_TIME); }
+  last = performance.now();
+  if (on) requestAnimationFrame(tick); else frame();
+}
+byId("pile").onclick = () => { inHand = true; draw(); };
+const lay = (event) => {
+  if (!event.target.closest(".square")) {
+    const land = event.target.closest("[data-land]")?.dataset.land;
+    if (!land || !moving || event.type !== "click") return;
+    const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(byId("map").getScreenCTM().inverse());
+    touch(land, x, y, event.target.closest("g[data-land]")?.querySelectorAll(".thing") ?? []);
+    return;
+  }
+  inHand = false; shown++; draw();
+};
+byId("map").onclick = lay;
+byId("map").onkeydown = (event) => { if (event.key === "Enter") lay(event); };
+byId("new").onclick = () => { shown = 0; inHand = false; draw(); };
+const notHere = (text) => () => { byId("message").textContent = text; };
+byId("hand").onclick = notHere("In this mock-up the card is already turned the right way.");
+byId("help").onclick = notHere("New in the list: a road gives 1 point a card. The meadow gives nothing.");
+byId("animals").onchange = () => setMoving(byId("animals").checked);
+byId("face").onchange = () => { byId("message").textContent = "This only shows the checkbox. In the game the banner turns, as it does now."; };
+draw();
+byId("message").textContent = `This recorded game starts after ${START_WITH} cards. Reveal the next one, or touch the land.`;
+setMoving(moving);
+</script>
+</body>
+</html>
