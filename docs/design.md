@@ -155,6 +155,26 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D145 | Page | There are bars at the edges only if the shorter side of the screen has at least 600 pixels and the longer one 760. On other screens the flags and points of 3 or 4 players stand in the one panel, without the word "Player". | R80 | Test |
 | D146 | Controls | With 3 or 4 players the checkbox is called "Around the table". It is on when a game starts on a touch screen, and off with a mouse. On a phone it is hidden. | R80, R81 | By eye |
 | D147 | Page | With 2 players the bars, the panel and "Face to face" are as before. | R81 | By eye |
+| D148 | Game | Every player starts with 3 coins. Laying a card on a gold square takes one coin from that player. Nothing else does. | R82, R84 | Test |
+| D149 | Board | The ferryman can cross a card that has no road, from a side that meets a road to the opposite side, if that is meadow with an empty square beside it. | R83 | Test |
+| D150 | Board | It lists the squares where the card fits only with a coin, as it is turned now: exactly one side needs the ferryman, and all others fit. It finds both ways round. | R84 | Test |
+| D151 | Board | It remembers for each crossed card from which side the ferryman comes. A card is crossed only once. | R84 | Test |
+| D152 | Board | The far side of a crossed card counts as a road side: a road fits there without a coin, and meadow does not. | R85 | Test |
+| D153 | Landscape | A road goes on across a crossed card, which counts as one card of the road for its owner. The far side is an open end until a card lies there. | R85 | Test |
+| D154 | Landscape | The land on the near side of a crossed card is closed there by the landing stage. | R86 | Test |
+| D155 | Game | A coin can be taken when the card in the hand fits somewhere with a coin, in any of its four turns, and the player has one left. Taking it again puts it back. After each card none is taken. | R87 | Test |
+| D156 | Game | While a coin is taken, the gold squares can be chosen too. The first choice shows the card with the ferryman there, and only the second one places it and pays. | R87 | Test |
+| D157 | Game | A card is revealed only if it fits without a coin, for every player. | R89 | Test |
+| D158 | Page | Three coins stand in the own bar, 30 pixels each, and a dashed ring for each one that is spent. Around the table and face to face everybody sees their own all the time. On a phone they stand at the edge of the panel of the player whose turn it is. | R82 | By eye |
+| D159 | Controls | A tap on the coins takes one, and another tap puts it back. The keyboard works too. | R87 | By eye |
+| D160 | Page | When a coin can be used, the coins get a gold frame that glows softly, and the message says so. A coin that is taken stands higher and is larger. The gold squares have a full gold line and a coin in the middle. | R87 | By eye |
+| D161 | Page | The ferryman has his own water, a channel straight across the card with a landing stage at each end. In a lake it runs together with the lake. No house, tree or peak stands in it. | R88 | Test |
+| D162 | Page | The land on the near side gets its own shore, wall or hedge along the landing stage, so nothing is cut off at the side of the card. | R86, R88 | By eye |
+| D163 | Page | The boat waits 3 seconds at each end and needs 6.5 seconds to cross. The ferryman has a white beard, a pointed red cap and a pole, and the boat has an eye. | R88 | By eye |
+| D164 | Page | People on the road wait at the landing stage until the boat is there, and ride with it. Nobody walks on the water. | R88 | Test |
+| D165 | Page | At the far side of a crossing that is still open lie stones and stands one worker, like at every open end of a road. | R85 | Test |
+| D166 | Page | When a coin is paid, it turns in the air and falls into the boat, in 1.5 seconds. With "Animals move" off, or less motion, it does not, and the boat stands still. | R88 | By eye |
+| D167 | Page | "What scores?" says: "Your road meets a card without a road? Pay him 1 coin, and he carries the road straight across. On the other side there must be meadow, and no card yet. There the road goes on, for everybody!" | R90 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -202,6 +222,8 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Place at the table | player 1 starts | | In the same games the first to the last player win 52, 48% (two), 33, 35, 32% (three) and 26, 26, 25, 24% (four). Nobody needs a bonus for the place |
 | Last card, 3 and 4 players | at least as many points as the best other player, and 2 extra | 2 extra only | It raises somebody in 11% of the finished landscapes (5% with two in the same simulation), and gives each about 4 to 6 points a game more. The places stay equally good |
 | Flags 3 and 4 | gold #f2b21b, black #231d2b | purple, green, pink, orange, white | Distance to the nearest of the red and blue flags, at worst for normal and three kinds of colour-blind sight: gold 28, black 22, purple 5, green 5, pink 7. Under 10 they look alike. White and orange come too close to sand and gold |
+| Coins | 3 for each player, unused ones worth nothing | crossing cards that have a road too | The student: 3. Simulation of 200 games for each number, players who like to finish things. A coin can be used in about 16 of the 72 turns. Two players use 4.3 of their 6 coins in a game, three 4.6 of 9, four 4.3 of 12, so a player of four uses about one. Landscapes finished with two: 40 instead of 37. Almost every coin these players paid also closed a landscape. If he crosses roads too, four players use 11 of 12, but fewer roads (7 instead of 9) and only half as many big landscapes get finished |
+| Cards that the ferryman can cross | 8 of the 72: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP | | They have a meadow side and no road. All are from step 10 |
 
 ## The 72 cards
 

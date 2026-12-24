@@ -35,6 +35,7 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 11 | Architecture | Requirements | R72 is covered by Page. No new box and no new arrow | No gap found by the check |
 | 11 | Design | Architecture | Page is worked out in D130 to D132, each with a test | No gap found by the check. Making the temple smaller in the middle was not enough: two lands leave too little room there |
 | 11 | Implementation | Design | Page does D130 to D132. Tests of D130 and D132 failed first, and all 135 pass now. By script in Chromium: the pictures of all cards in four turns with 20 shorelines, 4 random games for the animals and people, and the start of a game seen at 1280x800 and 390x844 | Nobody stands in another land. Some people of a small city still walk a little outside their wall, on the meadow, as before. Not repaired |
+| 13 | Architecture, Design | Requirements, Architecture | `verify.mjs`: no gap for R82 to R90 and D148 to D167. In Chromium the mock-up let a coin be taken on seven screens, and be paid on three of them. In 7 minutes of mock-up time nobody crossed the water without the boat | The components need no new box. A coin also closes the land on the near side (R86), which nobody had asked about |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 

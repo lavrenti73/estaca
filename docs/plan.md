@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1, 4, 5, 6, 7, 8, 9, 10, 11 and 12 are accepted. No step is open. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Step 13, the ferryman's coins, is in Requirements. The mock-up shows it, and one question asks for Requirements, Architecture and Design together. Steps 1 and 4 to 12 are accepted. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -16,6 +16,7 @@
 | 10 | Fill holes that no card could fill before, with 12 new cards, and hold a button without the Copy menu | accepted |
 | 11 | See every temple, house and tree on dry land, never in the water or behind a wall | accepted |
 | 12 | Play with two, three or four people, one at each edge of a tablet, each with their own flag and bar | accepted |
+| 13 | Pay the ferryman with one of your 3 coins, so that he carries a road across a card without a road | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
@@ -24,4 +25,3 @@ State: next, in requirements, in architecture, in design, in implementation, in 
 ## Ideas for later
 
 - Play against each other, each on their own device. This needs a server, which this app does not have.
-- Three coins for each player, to pay the ferryman: a road may then meet a land without a road. Planned as the step after 12.

@@ -28,6 +28,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N12 | "Simple thing is missing: the flags next to the players. That is the main issue." | "None knows who the flags are." |
 | N13 | "Could these two holes be filled? It is important to have at least one card for each possible sides." | (not asked: the first sentence says it) |
 | N14 | "Up to 4 players: one at each edge of the iPad." | (not asked yet) |
+| N15 | "Each player has 3 pieces that allow to connect a road to a non road ... like a bridge but another device ... a passage taker (a coin for the ...). When a revealed card allows it, the joker becomes active, you can select it and now more options become available." | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -118,5 +119,14 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R79 | 12 | At the end each player reads in their own bar how they did. Players with the same points win together. | N14 | A tie names only one winner, or a player must look at another bar to know the result. |
 | R80 | 12 | On a phone, and on a computer when the players wish, three and four players share one panel, as two do. | N14, N2 | Four small bars cover the map of a phone, or three people cannot play on one. |
 | R81 | 12 | With two players everything stays as it was, "Face to face" included. With three or four the same checkbox is called "Around the table". | N14, N4 | A game of two looks or works differently, apart from the question who plays. |
+| R82 | 13 | Each player has 3 coins for the whole game. The own bar always shows how many are left. | N15 | A player asks "how many coins do I have?", or pays a fourth time. |
+| R83 | 13 | For one coin, a road may meet a side without a road. The ferryman carries the road straight across the card that has no road, and the opposite side of that card becomes a road side. It works only if the crossed card has no road at all, its opposite side is meadow, and no card lies there yet. | N15 | The ferryman crosses a card with a road, lands on something other than meadow, or lands where a card lies. |
+| R84 | 13 | It works both ways round: laying the road against the other card, or the other card against the road. Whoever lays the card pays. All other sides must fit as always, one card costs at most one coin, and a card is crossed only once. | N15 | One of the two ways is refused, the wrong player pays, or two lands touch that do not fit and nobody paid for a road there. |
+| R85 | 13 | From the opposite side everybody can build the road on. Until then it is an open end. The crossed card counts as a card of the road, for whoever laid it. | N15, N1 | The next road is refused there, or a road is finished while its far side is open. |
+| R86 | 13 | Where the road comes to the ferryman, the land of the crossed card ends at his landing stage. That side is closed, so a coin can also finish a lake, a city, a grove or mountains. | N15, N1 | A lake can never be finished any more because of the ferryman. |
+| R87 | 13 | When the revealed card can use the ferryman, the coins light up. The player takes one, and more squares are marked, in gold with a coin. The coin can be put back until the card is laid, and only a gold square costs it. | N15, N3 | A player does not notice that a coin would help, pays without wanting to, or cannot tell a gold square from the others. |
+| R88 | 13 | The ferryman is an old man with a boat on his own water, so one sees on every land that he crosses there. Who walks on the road waits for the boat and rides with him. | N15, N5 | A player asks "what is that?", somebody walks on the water, or a house or a tree stands in it. |
+| R89 | 13 | Nobody is ever forced to pay: a revealed card always fits somewhere without a coin (R7). Coins that are left are worth nothing. | N15, N3 | A player without coins gets a card that they cannot place. |
+| R90 | 13 | "What scores?" explains the ferryman in words that a child understands. | N15 | A child who read it cannot say when the ferryman helps. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
