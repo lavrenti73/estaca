@@ -40,6 +40,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Architecture and Design, step 5 | "Sign off with 40 cards": no new box, animals belong to Page, and D50 to D70 as in the mock-up | 55 cards: more finished landscapes, but a game half as long again | Student, as Claude proposed | (none given) |
 | Design, step 5. Back from Implementation | All people have the same size (D61) | Four sizes, smaller in small cities and larger on roads | Student | "Can all the people be the same size?" |
 | Implementation, step 5 | "Sign off" | A code review first (Claude's proposal) | Student | (none given) |
+| Validation, step 5 | Accept: "I accept :)" | Change something | Student | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

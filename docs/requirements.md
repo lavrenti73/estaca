@@ -18,7 +18,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N2 | "We will play on desktop and phone. Shared screen, yes." | We have to stop because the map or a button is too small to use on the phone. |
 | N3 | About the mock-up: "It is not clear that one cannot place at the bottom." | A player asks "why can't I put it there?" and the screen gives no answer. |
 | N4 | "An option to swap the blue banner when the player changes. It would be great for phone and iPad. The text needs to be upside down, as an option." | "While we play, someone gets motion sickness." |
-| N5 | "Can we improve the tiles designs? I think we need tiles that are one type only. We also should have landscape, something that does nothing, because I want to add roads. And a crazy thing: some kind of animation. Dolphins in the water, buzzard in the mountains, wild boar in the olive groves, and people in the city and roads :)" | (asked twice, not answered yet) |
+| N5 | "Can we improve the tiles designs? I think we need tiles that are one type only. We also should have landscape, something that does nothing, because I want to add roads. And a crazy thing: some kind of animation. Dolphins in the water, buzzard in the mountains, wild boar in the olive groves, and people in the city and roads :)" | (asked three times, not given) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
