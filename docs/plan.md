@@ -18,3 +18,4 @@ State: next, in requirements, in architecture, in design, in implementation, in 
 ## Ideas for later
 
 - Play against each other, each on their own device. This needs a server, which this app does not have.
+- Lavrenti, 24 December: "We will add some effects in the sky ... later :)" This touches R40, the sky stands still, which is there because of motion sickness (N4).
