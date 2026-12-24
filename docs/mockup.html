@@ -135,12 +135,12 @@
   /* A sideways tablet, face to face: the players sit at the long sides. So each has a low, wide panel in front, and the map keeps the height. */
   @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) {
     main.face { --side: 0px; --left: 0px; --above: 88px; --below: 88px; }
-    main.face #panel, main.face.turned #panel, main.face #other, main.face.turned #other { left: 6px; right: 164px; width: auto; height: 76px; translate: none; padding: 6px 14px; }
+    main.face #panel, main.face.turned #panel, main.face #other, main.face.turned #other { left: 6px; right: 62px; width: auto; height: 76px; translate: none; padding: 6px 14px; }
     main.face #panel { top: auto; bottom: 6px; grid-template: "who message hand pile menu" 1fr / max-content 1fr 62px 62px 44px; gap: 14px; }
     main.face #other { top: 6px; bottom: auto; grid-template-columns: max-content 1fr; align-items: center; gap: 14px; }
-    main.face.turned #panel { left: 164px; right: 6px; top: 6px; bottom: auto; }
-    main.face #other { left: 164px; right: 6px; }
-    main.face.turned #other { left: 6px; right: 164px; top: auto; bottom: 6px; }
+    main.face.turned #panel { left: 62px; right: 6px; top: 6px; bottom: auto; }
+    main.face #other { left: 62px; right: 6px; }
+    main.face.turned #other { left: 6px; right: 62px; top: auto; bottom: 6px; }
     main.face #panel .who, main.face #other .who { flex-direction: row; gap: 8px; }
     main.face .player { padding: 2px 13px 2px 3px; }
     main.face .player b { margin-left: 6px; }
@@ -189,12 +189,12 @@
   main.table #message small { font-size: 12px; margin-top: 1px; }
   main.table .bar p { grid-area: 2 / 1; margin: 0; align-self: center; text-align: center; font-size: 15px; }
   main.table #other { display: none; }
-  main.table #zoom { inset: 0 auto auto 0; rotate: none; display: grid; grid-template: 36px 36px / 44px 44px; gap: 4px; }
+  main.table #zoom { inset: 0 auto auto 0; rotate: none; display: grid; width: 44px; height: 76px; align-content: start; }
   main.table #zoom button { height: 36px; }
-  main.table details { position: absolute; left: calc(100% + 55px); bottom: -1px; }
+  main.table details { position: absolute; left: calc(100% + 7px); bottom: -1px; }
   main.table summary { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
   main.table #panel { z-index: 2; }
-  main.table #menu { right: 92px; bottom: 44px; }
+  main.table #menu { right: 0; bottom: 44px; }
   main.table { --above: 88px; --below: 88px; --left: 88px; --side: var(--tableRight); }
   main.table #gain { display: none; }
   main.table .sign { position: absolute; left: var(--sign); right: auto; top: auto; bottom: calc(100% + 10px); rotate: none; padding: 1px 16px 4px 12px; font-size: 42px; }
@@ -290,7 +290,7 @@
   <svg id="map" role="group" aria-label="The map"></svg>
   <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
   <div id="gain" aria-hidden="true" hidden></div>
-  <div id="zoom"><button aria-label="Bigger">+</button><button aria-label="Smaller">−</button><button aria-label="Show the whole map">All</button></div>
+  <div id="zoom"><button aria-label="Show the whole map">All</button></div>
   <aside id="panel">
     <div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div>
     <p id="message" aria-live="polite"></p>
@@ -1252,7 +1252,7 @@ function roomForTable() {
   return Math.min(width, height) >= 600 && Math.max(width, height) >= 760;
 }
 // Clockwise round the table, so that the turn goes round like at a real one. The buttons are at the right hand of each player.
-const BAR = 76, GAP = 6, CORNER = 92, BAR_LONG = 680;
+const BAR = 76, GAP = 6, CORNER = 44, BAR_LONG = 680;
 function placeSeats(main) {
   const { width: w, height: h } = main.getBoundingClientRect(), edge = BAR + 2 * GAP, wide = w > h, four = players === 4;
   const side = { from: wide ? GAP : edge, to: h - (wide ? GAP : edge) };                              // the bars at the left and the right
@@ -1348,7 +1348,7 @@ function draw() {
   if (table) {
     seat(byId("panel"), seats[here]);
     const { corner, turn } = seats[here];
-    byId("zoom").style.transform = `translate(${corner.x - 46}px, ${corner.y - 38}px) rotate(${turn}deg)`;
+    byId("zoom").style.transform = `translate(${corner.x - 22}px, ${corner.y - 38}px) rotate(${turn}deg)`;
     byId("hand").firstElementChild.style.transform = `rotate(${-turn}deg)`;   // the card lies as it will lie on the map
   }
   showGain(won, table, here);
@@ -1442,9 +1442,9 @@ function tossCoin([row, column]) {
 }
 byId("map").onclick = lay;
 byId("map").onkeydown = (event) => { if (event.key === "Enter") lay(event); };
-const [bigger, smaller, everything] = document.querySelectorAll("#zoom button");
-bigger.onclick = () => zoomBy(1.25);
-smaller.onclick = () => zoomBy(1 / 1.25);
+const everything = document.querySelector("#zoom button");
+// Two fingers or the wheel change the size of the map. For who has neither, the keys + and − do.
+addEventListener("keydown", ({ key }) => { if ("+=".includes(key)) zoomBy(1.25); if ("-−".includes(key)) zoomBy(1 / 1.25); });
 everything.onclick = () => { view = { size: 1, x: 0, y: 0 }; look(); };
 
 // ---------- Fingers. Two of them always change the map, wherever they are, and never the page.

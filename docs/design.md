@@ -186,6 +186,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D176 | Page | Around the table and face to face, each number is turned to the player who gets it. | R94 | By eye |
 | D177 | Page | The numbers stay for 3 seconds, also when the next card is revealed sooner. They take no tap and lie only on cards, never on a square. The gain beside the total stays as in D102. The big signs beside the bars (D98 to D100, D143) are gone. | R95 | By eye |
 | D178 | Page | While the card is only shown on a square, the same numbers show, paler, what it would give there. Nothing counts yet. | R94 | By eye |
+| D179 | Controls | The keys + and − change the size of the map one step, like the buttons before. The wheel, two fingers and "All" stay as they were. (This changes D33.) | R96 | By eye |
+| D180 | Page | Only "All" and "⋯" stand beside a bar around the table, one above the other, in a strip 44 wide instead of 92. Face to face on a sideways tablet both panels are 102 longer. (This changes D91 and D139.) | R96 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

@@ -31,6 +31,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N15 | "Each player has 3 pieces that allow to connect a road to a non road ... like a bridge but another device ... a passage taker (a coin for the ...). When a revealed card allows it, the joker becomes active, you can select it and now more options become available." | (not asked yet) |
 | N16 | "All the messages are not needed… too noisy." And: "The bar shouldn't change size.. only the points status and who is active.. lighter blue? And for who is active stack and turned tile." | (not asked: the first sentence says it) |
 | N17 | "Maybe we can make the points per card when something is finished, on each card?" | (not asked yet) |
+| N18 | "Do we need the +/-... we can pinch... it is a waste of space." | (not asked: the sentence says it) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -135,5 +136,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R93 | 14 | What the sentences told is shown by the thing itself: the card shows that it can be turned, the button "All" shows that squares lie outside the screen, and the coins shine when the ferryman can help. | N16, N3 | A player does not know what to do next, and nothing on the screen shows it. |
 | R94 | 14 | When something is finished, each card of it shows the points it gives, in the colour and with the flag of its owner, turned to that player. The extra points for finishing stand apart, with a star, on the last card. (It replaces the big points beside the bars in R50, and the small print of R51.) | N17, N8 | A card that gave points shows none, a player cannot tell whose points they are, or the numbers of one player on the cards are not together what the score went up by. |
 | R95 | 14 | The points on the cards go away by themselves, take no tap and never hide a marked square. | N17, N16 | They stay in the way of the next card, or a tap on a square does nothing because of them. |
+| R96 | 14 | There are no buttons + and − any more. Two fingers, the mouse wheel, the trackpad or the keys + and − change the size of the map, and "All" shows all of it again. | N18, N2 | A button + or − takes space, or somebody without a touch screen cannot change the size of the map. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
