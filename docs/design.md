@@ -129,6 +129,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D119 | Page | The sky lies behind the map and takes no tap. With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
 | D120 | Page | At a new game the moon fades out, the sky gets dark in less than two seconds, and the moon fades in where it rises. Time never runs back. | R60, R62 | By eye |
 | D121 | Page | The moon is a picture of its own, and new colours come twice a second, so nothing on the map is drawn again. | R65 | By eye |
+| D122 | Page | One drawing makes the flag on the cards, in the bars, in the sentences and in the big points: a red triangle for player 1, a blue square for player 2. | R66 | Test |
+| D123 | Page | In a bar the flag stands on a small light square before the name, so that the red flag is also clear while the name has a red background. It is there from the first moment to the end. | R66 | By eye |
+| D124 | Page | Face to face, the bar on the side of player 2 names player 2 first, and the bar on the side of player 1 names player 1 first. | R67 | By eye |
+| D125 | Page | In every sentence the flag stands before "Player 1" or "Player 2" and never on another line than the name. A screen reader hears only the name. | R68 | Test |
+| D126 | Page | Beside the map the two players stand one above the other, because two names with flags do not fit side by side. On a narrow phone the gain sits on the corner of the name. | R66 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -169,6 +174,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Day | #3a6479, #557f8d, #7d9c98 | #2b6289, #3f7d9c, #5795a8, a clearer blue | Soft, like an old painted map, and darker than the land |
 | Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
+| Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
 
 ## The 60 cards
 
