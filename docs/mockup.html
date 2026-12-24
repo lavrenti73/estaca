@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of Estaca, a two-player card-laying game set in Greece on a flat earth in a night sky. The sky goes once through night, a crimson dawn, day and a crimson dusk in every game, too slowly to see it change, with a creeping moon and now and then a faint shooting star. The game is a recording and the scores are false.">
+<meta name="claude:search" content="A clickable mock-up of Estaca, a card-laying game for two, three or four players around one tablet, set in Greece on a flat earth in a night sky. The sky goes once through night, a crimson dawn, day and a crimson dusk in every game, too slowly to see it change, with a creeping moon and now and then a faint shooting star. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
   :root { color-scheme: dark; --player1: #c8472c; --player2: #2f6cc4; --ink: #e8eff5; --panel: #10243bee; --line: #e8eff533; --sky1: #0f2138; --sky2: #183951; --sky3: #21506a;
-          --cloud: #6f9db0; --cloud-strength: .2; --mark1: #ff9a80; --mark2: #9cc3fa; --place: #1b3b56e6; }
+          --cloud: #6f9db0; --cloud-strength: .2; --player3: #f2b21b; --player4: #231d2b; --mark1: #ff9a80; --mark2: #9cc3fa; --mark3: #ffd75e; --mark4: #ffffff; --place: #1b3b56e6; }
   * { box-sizing: border-box; min-width: 0; }
   html, body { height: 100%; }
   body { margin: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; color: var(--ink); font: 15px/1.3 Commissioner, system-ui, sans-serif; background: var(--sky1); }
@@ -28,8 +28,6 @@
   #try button { min-height: 40px; padding: 0 12px; border: 1px solid #14233f55; border-radius: 8px; }
   #try button[aria-pressed=true] { background: #14233f; color: #fff; }
 
-  #clock { display: flex; align-items: center; gap: 8px; min-height: 40px; }
-  #clock input { width: 170px; height: 40px; }
   @media (max-width: 480px) { #try { gap: 4px; padding: 3px 4px; } #try button { padding: 0 8px; white-space: nowrap; } }
 
   main { position: relative; overflow: hidden; background: linear-gradient(var(--sky1), var(--sky2), var(--sky3)); --side: 0px; --below: 134px; --above: 0px; }
@@ -155,25 +153,78 @@
     main.face #zoom { inset: auto 6px 22px auto; }
     main.face.turned #zoom { inset: 22px auto auto 6px; }
   }
+
+  /* ---------- Three and four players */
+  .p3 { --own: var(--player3); }
+  .p4 { --own: var(--player4); }
+  .player.p3.now, .sign.p3 { color: #14233f; }
+  .player.p3.now i { color: #14233f; }
+  .player.p4.now { border-color: #fff; }
+  .bar { display: none; }
+  /* Many players: the flag says who it is, so only the own bar writes the name. */
+  .many .player .name { display: none; }
+  .many .player { padding: 1px 8px 1px 2px; }
+  .many .player > .flag { width: 28px; height: 28px; margin-right: 3px; }
+  .many .player b { margin-left: 2px; }
+  .many .player i { position: absolute; right: -5px; top: -9px; margin: 0; padding: 0 5px; border-radius: 9px; background: #14233f; color: #ffd75e !important; font-size: 12px; }
+  .many:not(.table) .sign { font-size: 34px; padding: 1px 14px 3px 10px; }
+  .many:not(.table) .sign .flag { width: 34px; height: 34px; }
+  .many:not(.table) #panel .who { grid-column: 1 / -1; padding-right: 48px; justify-content: space-between; max-width: 460px; }
+  @media (orientation: landscape) { .many:not(.table) #panel .who { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0; } }
+  .many:not(.table) #gain { flex-direction: column; align-items: start; }
+
+  /* Around the table: one bar at each edge, turned to its player. placeSeats() says where, and how long. */
+  main.table :is(#panel, .bar) { display: grid; left: 0; right: auto; top: 0; bottom: auto; translate: none; rotate: none; height: 76px; padding: 5px 12px; gap: 2px 12px; }
+  main.table #panel { grid-template: "who hand pile" 30px "message hand pile" 34px / 1fr 62px 62px; }
+  main.table .bar { position: absolute; grid-template: 30px 34px / 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; pointer-events: none; }
+  main.table :is(#panel, .bar) .who { display: flex; flex-flow: row; justify-content: flex-start; gap: 9px; }
+  main.table .bar .who { grid-area: 1 / 1; justify-content: center; }
+  main.table .player { height: 30px; }
+  main.table .player > .flag { width: 26px; height: 26px; }
+  main.table .player.mine { order: -1; }
+  main.table .player.mine .name { display: inline; margin-left: 3px; }
+  main.table .player.mine b { margin-left: 6px; }
+  main.table .player.mine:not(.now) { border-color: #e8eff599; }
+  main.table #message { height: 34px; font-size: 14px; line-height: 1.15; text-align: left; overflow: hidden; }
+  main.table #message small { font-size: 12px; margin-top: 1px; }
+  main.table .bar p { grid-area: 2 / 1; margin: 0; align-self: center; text-align: center; font-size: 15px; }
+  main.table #other { display: none; }
+  main.table #zoom { inset: 0 auto auto 0; rotate: none; display: grid; grid-template: 36px 36px / 44px 44px; gap: 4px; }
+  main.table #zoom button { height: 36px; }
+  main.table details { position: absolute; left: calc(100% + 55px); bottom: -1px; }
+  main.table summary { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  main.table #panel { z-index: 2; }
+  main.table #menu { right: 92px; bottom: 44px; }
+  main.table { --above: 88px; --below: 88px; --left: 88px; --side: var(--tableRight); }
+  main.table #gain { display: none; }
+  main.table .sign { position: absolute; left: var(--sign); right: auto; top: auto; bottom: calc(100% + 10px); rotate: none; padding: 1px 16px 4px 12px; font-size: 42px; }
+  main.table .sign .flag { width: 40px; height: 40px; }
+
+  /* Who plays? */
+  #players { width: min(430px, 92vw); text-align: center; }
+  #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: #f6ecca; color: #14233f; font-size: 19px; text-align: left; }
+  #players .count > span:first-child { flex: 1; }
+  #players .count .flag { width: 40px; height: 40px; margin: 0; padding: 1px; }
+  #players #keep { margin-top: 14px; background: none; color: #14233f; text-decoration: underline; }
 </style>
 </head>
 <body>
-<div id="try"><label id="clock">Time of day <input type="range" id="hour" min="0" max="1000"></label><button id="tryDay">one whole day, fast</button><button id="tryStar">a shooting star now</button><button id="sides">Face to face</button></div>
+<div id="try"><button data-players="2">2 players</button><button data-players="3">3 players</button><button data-players="4">4 players</button><button id="sides">Around the table</button><button id="tryFinish">finish something</button><button id="tryEnd">the end</button></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <div id="effects" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
-  <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span class="flag"></span><span>Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span>Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
+  <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
   <div id="gain" aria-hidden="true" hidden></div>
   <div id="zoom"><button aria-label="Bigger">+</button><button aria-label="Smaller">−</button><button aria-label="Show the whole map">All</button></div>
   <aside id="panel">
-    <div class="who"><div class="player p1"><span class="flag"></span><span>Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span>Player 2</span><b></b><i></i></div></div>
+    <div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div>
     <p id="message" aria-live="polite"></p>
     <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
     <button id="again" hidden>New game</button>
     <details><summary aria-label="Menu">⋯</summary><div id="menu">
-      <label><input type="checkbox" id="face"> Face to face</label>
+      <label id="faceLabel"><input type="checkbox" id="face"> <span>Face to face</span></label>
       <label><input type="checkbox" id="animals"> Animals move</label>
       <button id="help">What scores?</button>
       <button id="new">New game</button>
@@ -181,6 +232,14 @@
   </aside>
 </main>
 <div id="wayback" role="status">The page is enlarged. Pinch two fingers together, anywhere, to see everything again.</div>
+
+<dialog id="players">
+  <h2>Who plays?</h2>
+  <button class="count" data-players="2"><span>2 players</span></button>
+  <button class="count" data-players="3"><span>3 players</span></button>
+  <button class="count" data-players="4"><span>4 players</span></button>
+  <button id="keep">Go on with this game</button>
+</dialog>
 
 <dialog id="rulebook">
   <h2>How to win points</h2>
@@ -194,7 +253,7 @@
     <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
   </table>
   <p id="whose"></p>
-  <p>Who puts the <b>last card</b> never gets less than the other player, and always gets <b>2 extra</b>.</p>
+  <p>Who puts the <b>last card</b> never gets less than any other player, and always gets <b>2 extra</b>.</p>
   <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>double</b>!</p>
   <p>Cards can only touch where they show the same land.</p>
   <button id="close">Back to the game</button>
@@ -203,6 +262,7 @@
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
 const SCENE = [{"e":"LMCL","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PRCR","row":1,"column":0,"p":2,"f":[]},{"e":"CLLM","row":2,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[2,0],[1,0]]}]},{"e":"LLLL","row":2,"column":1,"p":2,"f":[]},{"e":"PRLR","row":-2,"column":0,"p":1,"f":[]},{"e":"RPRM","row":-1,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-1,1],[-1,0]]}]},{"e":"PRPC","row":-3,"column":0,"p":1,"f":[]},{"e":"MMMM","row":2,"column":-1,"p":2,"f":[]},{"e":"PLPR","row":-1,"column":-1,"p":1,"f":[{"land":"L","size":3,"x":[8,0],"cells":[[-1,-1],[-1,0],[-2,0]]}]},{"e":"PPPR","row":-3,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-3,1],[-3,0]]}]},{"e":"PRPL","row":-1,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-1,-2],[-1,-1]]}]},{"e":"ROOR","row":0,"column":1,"p":2,"f":[]},{"e":"CCCC","row":-3,"column":-1,"p":1,"f":[]},{"e":"RPRO","row":0,"column":2,"p":2,"f":[]},{"e":"RLRP","row":-1,"column":-3,"p":1,"f":[{"land":"L","size":2,"x":[6,0],"cells":[[-1,-3],[-1,-2]]}]},{"e":"RRCC","row":1,"column":2,"p":2,"f":[]},{"e":"OPRP","row":-2,"column":-3,"p":1,"f":[]},{"e":"RPCP","row":0,"column":-3,"p":2,"f":[{"land":"R","size":3,"x":[2,3],"cells":[[0,-3],[-1,-3],[-2,-3]]}]},{"e":"MRPR","row":-4,"column":1,"p":1,"f":[]},{"e":"PPMP","row":-5,"column":1,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-5,1],[-4,1]]}]},{"e":"RPOP","row":-3,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-3,-3],[-2,-3]]}]},{"e":"CCRR","row":1,"column":-3,"p":2,"f":[]},{"e":"OMCO","row":-4,"column":-1,"p":1,"f":[]},{"e":"PPRP","row":-4,"column":-3,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[-4,-3],[-3,-3]]}]},{"e":"PPRP","row":-5,"column":0,"p":1,"f":[]},{"e":"PRPR","row":0,"column":-1,"p":2,"f":[]},{"e":"CRPR","row":-2,"column":-1,"p":1,"f":[]},{"e":"RLRP","row":-1,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":-2,"p":1,"f":[{"land":"C","size":5,"x":[22,0],"cells":[[-3,-2],[-3,-1],[-4,-1],[-3,0],[-2,-1]]}]},{"e":"RPRC","row":1,"column":-2,"p":2,"f":[{"land":"C","size":3,"x":[0,8],"cells":[[1,-2],[1,-3],[0,-3]]}]}];
+let players = 4;         // how many play: 2, 3 or 4
 const START_WITH = 24;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
@@ -400,13 +460,14 @@ function flagPicture(player) {
   if (!player) return "";
   return `<g transform="translate(6,5)" pointer-events="none">${flagShape(player)}</g>`;
 }
+const CLOTH = ["", "M3,0L19,6L3,12z", "M3,0H18V12H3z", "M3,6.500a7.500,7.500 0 1 1 15,0a7.500,7.500 0 1 1 -15,0z", "M3,0H21L13,6.500L21,13H3z"];
+const CLOTH_COLOR = ["", "#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"];
 function flagShape(player) {
-  return `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/><path d="${player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z"}"
-    fill="${player === 1 ? "#b8371f" : "#1c4f9e"}" stroke="#fff" stroke-width="1.5"/>`;
+  return `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/><path d="${CLOTH[player]}" fill="${CLOTH_COLOR[player]}" stroke="${player === 3 ? INK : "#fff"}" stroke-width="1.5"/>`;
 }
 const flagOf = (player) => `<svg viewBox="-1 -2 22 24" aria-hidden="true">${flagShape(player)}</svg>`;
 // Wherever a sentence names a player, their flag stands before the name.
-const withFlags = (text) => text.replace(/Player ([12])/g, (name, player) => `<span class="named"><span class="flag">${flagOf(+player)}</span>${name}</span>`);
+const withFlags = (text) => text.replace(/Player ([1-4])/g, (name, player) => `<span class="named"><span class="flag">${flagOf(+player)}</span>${name}</span>`);
 
 // ---------- Animals and people. Each place is a function of the time, so a redrawn map never makes them jump.
 const DOLPHIN = `<path d="M-17,5C-12,-6 3,-10 13,-1L19,2.500L12.5,4.500C4,2 -6,2 -13,7z" fill="#5b7f95"/><path d="M13,1L19,2.500L12.5,4.500C5,2.4 -2,2 -10,5C-4,0 5,-.5 13,1z" fill="#eef4f0"/>
@@ -863,7 +924,7 @@ const METEOR_LIGHT = .45;        // 1 is white
 const METEOR_TIME = 1300;        // milliseconds
 const MOON = `<circle cx="50" cy="50" r="49" fill="#f7efcf" opacity=".05"/><circle cx="50" cy="50" r="40" fill="#f7efcf" opacity=".08"/><circle cx="50" cy="50" r="32" fill="#e9dfbd"/>
   <path d="M50,18a32,32 0 0 1 0,64c14,-10 20,-20 20,-32s-6,-22 -20,-32z" fill="#d3c69b"/><g fill="#cfc297"><circle cx="38" cy="40" r="6"/><circle cx="52" cy="60" r="8"/><circle cx="34" cy="62" r="3.5"/><circle cx="55" cy="34" r="3.5"/></g>`;
-let hour = START_WITH / SCENE.length, fast = false, held = false, painted = 0;   // "held": the slider of the mock-up set the hour
+let hour = START_WITH / SCENE.length, held = false, painted = 0;   // "held": the sky waits while a new night begins
 // The part of the screen between the panels, and how large the moon is there.
 function skyBox() {
   const main = document.querySelector("main").getBoundingClientRect(), box = byId("map").getBoundingClientRect();
@@ -889,14 +950,13 @@ function placeMoon() {
   moon.style.width = moon.style.height = size + "px";
   moon.style.transform = `translate(${x + hour * (width - size)}px, ${y + high * (2 * hour - 1) ** 2}px)`;
 }
-function showHour() { placeMoon(); paintSky(colorsAt(hour)); byId("hour").value = hour * 1000; }
+function showHour() { placeMoon(); paintSky(colorsAt(hour)); }
 // The cards that are laid say how late it is, and the sky creeps to that hour. When nobody plays, it soon stands still.
 function passTime(seconds) {
   const missing = shown / SCENE.length - hour;
-  if (fast) hour = Math.min(1, hour + seconds / 16);
-  else if (!held) hour += Math.sign(missing) * Math.min(Math.abs(missing) * seconds / 20, seconds / DAY_TIME);
+  if (!held) hour += Math.sign(missing) * Math.min(Math.abs(missing) * seconds / 20, seconds / DAY_TIME);
   painted += seconds;
-  if (fast || painted > .5) { painted = 0; showHour(); } else placeMoon();   // new colours twice a second are enough
+  if (painted > .5) { painted = 0; showHour(); } else placeMoon();   // new colours twice a second are enough
 }
 // A new game begins at night: the moon fades out, the sky gets dark, and the moon fades in where it rises. Time never runs back.
 async function newNight(at) {
@@ -910,12 +970,6 @@ async function newNight(at) {
   showHour();
   moon.getAnimations().forEach((one) => one.cancel());
   if (moving) moon.animate({ opacity: [0, colors[5]] }, 1500);
-}
-async function showDay() {
-  if (!moving || fast) return;
-  await newNight(0);
-  fast = true;
-  setTimeout(() => { fast = false; held = true; }, 16500);
 }
 // A shooting star starts at a place where the sky is empty.
 function shootStar() {
@@ -991,14 +1045,62 @@ function moveBy(right, down) {
 }
 // ---------- What each player won with this card, big beside their own bar, for 3 seconds.
 let gainEnds;
-function showGain(won) {
-  const gain = byId("gain");
+function showGain(won, table, here) {
+  const gain = byId("gain"), signs = () => document.querySelectorAll(".sign");
   clearTimeout(gainEnds);
+  signs().forEach((sign) => sign.remove());
   gain.hidden = inHand || !won.some((points) => points > 0);
   if (gain.hidden) return;
-  gain.innerHTML = won.map((points, n) => points ? `<div class="sign p${n + 1}"><span class="flag">${flagOf(n + 1)}</span>+${points}</div>` : "").join("");
-  gainEnds = setTimeout(() => { gain.hidden = true; }, 3000);
-  if (moving) for (const sign of gain.children) sign.animate([{ scale: .5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
+  won.forEach((points, i) => {
+    const n = i + 1, home = !table ? gain : n === here ? byId("panel") : byId("bar" + n);
+    if (points) home.insertAdjacentHTML("beforeend", `<div class="sign p${n}"><span class="flag">${flagOf(n)}</span>+${points}</div>`);
+  });
+  gainEnds = setTimeout(() => { gain.hidden = true; signs().forEach((sign) => sign.remove()); }, 3000);
+  if (moving) for (const sign of signs()) sign.animate([{ scale: .5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: .6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
+}
+// ---------- Who plays, and where they sit
+const everybody = () => Array.from({ length: players }, (_, i) => i + 1);
+const ownerOf = (i) => i === 0 ? 0 : (i - 1) % players + 1;
+function sharesOf({ land, size, cells, x }, cards, last) {
+  if (players === 2) return x;
+  const points = everybody().map(() => 0), each = { C: 2, L: 2, O: 3, M: 1, R: 1 }[land] * (size >= 5 ? 2 : 1);
+  cards.forEach((card, i) => { if (i > 0 && cells.some(([row, column]) => row === card.row && column === card.column)) points[ownerOf(i) - 1] += each; });
+  points[ownerOf(cards.indexOf(last)) - 1] = Math.max(...points) + 2;
+  return points;
+}
+const placeOf = (totals, n) => {
+  const better = totals.filter((points) => points > totals[n - 1]).length, same = totals.filter((points) => points === totals[n - 1]).length;
+  if (better === 0) return same > 1 ? "You win together!" : "You win!";
+  return `You are ${["", "second", "third", "fourth"][better]}.`;
+};
+// A phone has no room for four bars: there everybody shares one panel.
+function roomForTable() {
+  const { width, height } = document.querySelector("main").getBoundingClientRect();
+  return Math.min(width, height) >= 600 && Math.max(width, height) >= 760;
+}
+// Clockwise round the table, so that the turn goes round like at a real one. The buttons are at the right hand of each player.
+const BAR = 76, GAP = 6, CORNER = 92;
+function placeSeats(main) {
+  const { width: w, height: h } = main.getBoundingClientRect(), edge = BAR + 2 * GAP, wide = w > h, four = players === 4;
+  const side = { from: wide ? GAP : edge, to: h - (wide ? GAP : edge) };                              // the bars at the left and the right
+  const flat = { from: wide ? edge : GAP, to: w - (wide ? (four ? edge : GAP) : GAP) };              // the bars at the bottom and the top
+  const near = GAP + BAR / 2, own = CORNER + GAP;
+  const make = ({ from, to }, forwards) => ({ long: to - from - own, middle: forwards ? (from + to - own) / 2 : (from + to + own) / 2, corner: forwards ? to - CORNER / 2 : from + CORNER / 2 });
+  const [bottom, left, top, right] = [make(flat, true), make(side, true), make(flat, false), make(side, false)];
+  main.style.setProperty("--flatSign", (wide ? 4 : edge + 4) + "px");
+  main.style.setProperty("--sideSign", (wide ? edge + 4 : 4) + "px");
+  main.style.setProperty("--tableRight", (four ? edge : 0) + "px");
+  return {
+    1: { long: bottom.long, x: bottom.middle, y: h - near, turn: 0, corner: { x: bottom.corner, y: h - near } },
+    2: { long: left.long, x: near, y: left.middle, turn: 90, corner: { x: near, y: left.corner } },
+    3: { long: top.long, x: top.middle, y: near, turn: 180, corner: { x: top.corner, y: near } },
+    4: { long: right.long, x: w - near, y: right.middle, turn: -90, corner: { x: w - near, y: right.corner } },
+  };
+}
+function seat(bar, { long, x, y, turn }) {
+  bar.style.width = long + "px";
+  bar.style.setProperty("--sign", turn % 180 === 0 ? "var(--flatSign)" : "var(--sideSign)");
+  bar.style.transform = `translate(${x - long / 2}px, ${y - BAR / 2}px) rotate(${turn}deg)`;
 }
 function draw() {
   byId("sides").setAttribute("aria-pressed", byId("face").checked);
@@ -1026,30 +1128,53 @@ function draw() {
     return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${j === 0 && ends.length ? ends[0].far - 4 : 20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
   byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card, card.e === "CCCC" ? workOf(cards, groupsOf(cards, "C").find((group) => group.includes(card)), card.column * 100 + 50, card.row * 100 + 50) : "")))).join("")
-    + sitesPicture(cards) + walkerPictures.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
+    + sitesPicture(cards) + walkerPictures.join("") + cards.map((card, i) => place(card, flagPicture(ownerOf(i)))).join("") + residents(cards)
     + (inHand ? "" : `<g class="gold"><rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="2"/>${newest.f.map(goldLine).join("")}</g>`);
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
   walkers = [...document.querySelectorAll(".walker")].map((element, i) => ({ element, tour: tours[element.dataset.tour], far: +element.dataset.start, visits: i, wait: 0, away: 0, seen: 1 }));
-  const totals = [0, 0];
-  cards.forEach(({ f }) => f.forEach(({ x }) => { totals[0] += x[0]; totals[1] += x[1]; }));
-  const won = [0, 1].map((n) => newest.f.reduce((sum, { x }) => sum + x[n], 0));
-  showGain(won);
-  const over = shown === SCENE.length, player = newest.p === 1 ? 2 : 1;
-  [1, 2].forEach((n) => document.querySelectorAll(".player.p" + n).forEach((chip) => {
-    chip.querySelector("b").textContent = totals[n - 1];
-    chip.querySelector("i").textContent = !inHand && won[n - 1] ? `+${won[n - 1]}` : "";
-    chip.classList.toggle("now", !over && n === player && !chip.closest("#other"));
-  }));
-  document.querySelector("main").classList.toggle("turned", byId("face").checked && !over && player === 2);
-  const sorry = `Sorry, the last card fits nowhere. Player ${totals[0] > totals[1] ? 1 : 2} wins, ${Math.max(...totals)} to ${Math.min(...totals)}.`;
+  // False scores: with three or four players the recorded cards are dealt out again in turn.
+  const totals = everybody().map(() => 0), wonAt = (card) => everybody().map((n) => card.f.reduce((sum, one) => sum + sharesOf(one, cards, card)[n - 1], 0));
+  cards.forEach((card) => wonAt(card).forEach((points, i) => { totals[i] += points; }));
+  const won = wonAt(newest), over = shown === SCENE.length, player = shown % players + 1, main = document.querySelector("main");
+  const table = players > 2 && byId("face").checked && roomForTable();
+  main.classList.toggle("many", players > 2);
+  main.classList.toggle("table", table);
+  main.classList.toggle("face", players === 2 && byId("face").checked);
+  main.classList.toggle("turned", players === 2 && byId("face").checked && !over && player === 2);
+  byId("faceLabel").lastElementChild.textContent = players === 2 ? "Face to face" : "Around the table";
+  byId("sides").textContent = players === 2 ? "Face to face" : "Around the table";
+  byId("faceLabel").style.display = byId("sides").style.display = players > 2 && !roomForTable() ? "none" : "";
+  document.querySelectorAll("#try [data-players]").forEach((button) => button.setAttribute("aria-pressed", +button.dataset.players === players));
+  const chips = (own) => everybody().map((n) => `<div class="player p${n}${n === own ? " mine" : ""}${!over && n === player && own === player ? " now" : ""}"><span class="flag">${flagOf(n)}</span><span class="name">Player ${n}</span><b>${totals[n - 1]}</b><i>${!inHand && won[n - 1] ? `+${won[n - 1]}` : ""}</i></div>`).join("");
+  const here = over ? 1 : player;   // who has the bar with the cards
+  document.querySelector("#panel .who").innerHTML = chips(here);
+  document.querySelector("#other .who").innerHTML = chips(3 - here).replace(" now", "");
+  const best = Math.max(...totals), first = everybody().filter((n) => totals[n - 1] === best), names = first.map((n) => `Player ${n}`).join(" and ");
+  const result = players === 2 ? `Player ${first[0]} wins, ${best} to ${Math.min(...totals)}.` : first.length === 1 ? `Player ${first[0]} wins with ${best} points.` : `${names} win together with ${best} points.`;
+  const sorry = `Sorry, the last card fits nowhere. ${result}`;
   byId("waiting").innerHTML = withFlags(over ? sorry : `Player ${3 - player}, your turn is next.`);
+  document.querySelectorAll(".bar").forEach((bar) => bar.remove());
+  const seats = table ? placeSeats(main) : {};
+  if (table) for (const n of everybody()) if (n !== here) {
+    const before = n === 1 ? players : n - 1, wait = before === player ? "You are next!" : `You come after Player ${before}.`;
+    main.insertAdjacentHTML("beforeend", `<div class="bar" id="bar${n}" aria-hidden="true"><div class="who">${chips(n)}</div><p>${withFlags(over ? placeOf(totals, n) : `Player ${player} plays. ${wait}`)}</p></div>`);
+    seat(byId("bar" + n), seats[n]);
+  }
+  for (const part of [byId("panel"), byId("zoom"), byId("hand").firstElementChild]) part.style.width = part.style.transform = "";
+  if (table) {
+    seat(byId("panel"), seats[here]);
+    const { corner, turn } = seats[here];
+    byId("zoom").style.transform = `translate(${corner.x - 46}px, ${corner.y - 38}px) rotate(${turn}deg)`;
+    byId("hand").firstElementChild.style.transform = `rotate(${-turn}deg)`;   // the card lies as it will lie on the map
+  }
+  showGain(won, table, here);
   // The small print: why it gave so many points.
   const EACH = { C: 2, L: 2, O: 3, M: 1, R: 1 };
   const why = newest.f.map(({ land, size }) => { const each = EACH[land] * (size >= 5 ? 2 : 1);
     return `${size >= 5 ? "Big " + NAMES[land].toLowerCase() : NAMES[land]}: ${each} point${each > 1 ? "s" : ""} a card. Last card: 2 extra.`; }).join(" ");
   const small = why ? `<small>${why}</small>` : "";
   const next = SCENE[shown];
-  byId("message").innerHTML = `<div>${withFlags(over ? sorry : inHand ? `Player ${player}, tap the marked square.` : `Player ${player}, reveal a card.`)}${inHand ? "" : small}</div>`;
+  byId("message").innerHTML = `<div>${withFlags(over ? (table ? result : sorry) : inHand ? `Player ${player}, tap the marked square.` : `Player ${player}, reveal a card.`)}${inHand ? "" : small}</div>`;
   const waiting = 40 - shown;
   byId("pile").hidden = over;
   byId("again").hidden = !over;
@@ -1185,45 +1310,54 @@ async function crumble() {
   ], { delay: pieces[i].start, duration: CRUMBLE_FALL, fill: "both" }).finished);
   await Promise.all(falls);
 }
-async function startAgain() {
+async function startAgain(change = () => {}) {
   const main = document.querySelector("main");
   document.querySelector("details").open = false;
   calmDown();
   walkers = []; fallers = []; tours = [];
   if (moving) { main.inert = true; await crumble(); main.inert = false; }
+  change();
   shown = 0; inHand = false; draw();
   newNight(0);
 }
-byId("again").onclick = startAgain;
-let sure = false;   // during a game, "New game" asks once
-const forget = () => { sure = false; byId("new").textContent = "New game"; };
-byId("new").onblur = forget;
-byId("new").onclick = () => {
-  if (!sure && shown > 0 && shown < SCENE.length) { sure = true; byId("new").textContent = "Stop this game?"; return; }
-  forget();
-  startAgain();
+// "New game" asks who plays. The answer is also the yes to stop the game that runs.
+const askWho = () => {
+  document.querySelector("details").open = false;
+  byId("keep").hidden = shown === 0 || shown === SCENE.length;
+  byId("players").showModal();
 };
+byId("again").onclick = byId("new").onclick = askWho;
 const notHere = (text) => () => { byId("message").textContent = text; };
 byId("hand").onclick = notHere("In this mock-up the card is already turned the right way.");
 byId("help").onclick = () => { document.querySelector("details").open = false; byId("rulebook").showModal(); };
 byId("close").onclick = () => byId("rulebook").close();
 byId("sides").onclick = () => { byId("face").checked = !byId("face").checked; byId("face").onchange(); };
 byId("animals").onchange = () => setMoving(byId("animals").checked);
-byId("face").onchange = () => { document.querySelector("main").classList.toggle("face", byId("face").checked); draw(); placeMoon(); };
+byId("face").onchange = () => { draw(); placeMoon(); };
 addEventListener("pointerdown", ({ target }) => { const menu = document.querySelector("details"); if (!menu.contains(target)) menu.open = false; });
 byId("sky").innerHTML = skyPicture();
-byId("tryStar").onclick = () => { if (colors[4] < .7) { hour = .95; held = true; showHour(); } shootStar(); };
-byId("tryDay").onclick = showDay;
-byId("hour").oninput = () => { fast = false; held = true; hour = byId("hour").value / 1000; showHour(); };
+// The strip above the game: try each number of players, a card that finishes something, and the end.
+const play = (count) => { players = count; byId("face").checked = true; draw(); placeMoon(); };
+document.querySelectorAll("#try [data-players]").forEach((button) => { button.onclick = () => play(+button.dataset.players); });
+byId("tryFinish").onclick = () => {
+  const next = SCENE.findIndex(({ f }, i) => i >= shown && f.some(({ size }) => size > 2));
+  inHand = false; shown = next < 0 ? START_WITH : next + 1; draw();
+};
+byId("tryEnd").onclick = () => { inHand = false; shown = SCENE.length; draw(); };
+document.querySelectorAll("#players .count").forEach((button) => {
+  const count = +button.dataset.players;
+  button.insertAdjacentHTML("beforeend", Array.from({ length: count }, (_, i) => `<span class="flag">${flagOf(i + 1)}</span>`).join(""));
+  button.onclick = async () => { byId("players").close(); await startAgain(() => { players = count; byId("face").checked = true; }); };
+});
+byId("keep").onclick = () => byId("players").close();
 byId("effects").innerHTML = `<svg id="moon" viewBox="0 0 100 100">${MOON}</svg>`;
-addEventListener("resize", placeMoon);
+addEventListener("resize", () => { draw(); placeMoon(); });
 showHour();
 waitForMeteor();
 setFalls(3);
 draw();
 setMoving(moving);
-byId("whose").innerHTML = withFlags("Every card carries the flag of the player who laid it: Player 1 or Player 2.");
-document.querySelectorAll(".player .flag").forEach((flag) => { flag.innerHTML = flagOf(flag.parentElement.matches(".p1") ? 1 : 2); });
+byId("whose").innerHTML = withFlags("Every card carries the flag of the player who laid it: Player 1, Player 2, Player 3 or Player 4.");
 byId("face").checked = true;
 byId("face").onchange();
 </script>

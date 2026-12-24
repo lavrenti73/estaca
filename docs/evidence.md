@@ -48,6 +48,8 @@ In step 7 Claude broke D21 (the pile gave its card without asking whether it fit
 
 In step 11 the new tests ran first on the old code: D130 (the temple) and D132 (the road above the lands) failed, and pass after the repair. D131 (houses, trees and peaks) already passed: only the temple was wrong. All kinds of cards were checked in four turns with 40 shorelines each.
 
+In step 12 a program played a whole game in Chromium with 2, 3 and 4 players on eight screens: tablet sideways and upright, phone upright and sideways, and computer. Every card could be placed, no message was cut off, and no script error appeared. After 19 cards, a game of two looks the same to the pixel as before the step, on five layouts, also with the open menu. On a phone a panel or button covered a marked square once in each whole game, as before; moving the map frees it. Claude broke D133 (the turn went back to player 1 after player 2): its tests for 3 and 4 players failed, and passed again after the repair. Not checked: Safari, a real iPad, and four real people.
+
 **Code review:** a separate Claude read the code and found five problems: a held Enter key placed the card and could wipe out the result; the map covered the buttons on a phone held sideways; "smaller" could make the map bigger; the keyboard could place a card outside the screen; the tests of D1 and D8 were too weak. All five are repaired and checked again.
 
 **Not checked:** a real phone, Safari and Firefox, a screen reader, and a game between two people.
@@ -74,3 +76,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 9 | N12: everyone knows whose flag is whose, and R66 to R68 | Not reported | "Accept" |
 | 10 | N13: holes can be filled, and R69 to R71 | Not reported. Accepted less than a minute after the sign-off of the build, so a long press on a real iPhone and a whole game of 72 cards may not have been seen yet | "Accept" |
 | 11 | R72, for N5 and N3: what stands on the land stays there | Not reported. The student pressed the card about seven minutes after the delivery | "Accept" |
+| 12 | N14: up to 4 players, one at each edge, and R73 to R81 | Not reported. The student pressed the card about 25 minutes after the delivery | "Accept" |

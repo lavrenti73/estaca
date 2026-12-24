@@ -225,11 +225,11 @@ test("D17: both players start at 0, and the score remembers what was finished la
 
 test("D18: the most points win, and equal points are a draw", () => {
   const score = new Score();
-  assert.equal(score.winner, 0);
+  same(score.winners, [1, 2]);
   score.add([{ land: "C", owners: [2, 2], size: 2 }], 2);
-  assert.equal(score.winner, 2);
+  same(score.winners, [2]);
   score.add([{ land: "O", owners: [1, 1], size: 2 }], 1);
-  assert.equal(score.winner, 1);
+  same(score.winners, [1]);
 });
 
 test("D18: a landscape that is still open gives nothing", () => {

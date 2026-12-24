@@ -25,9 +25,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D15 | Score | From five cards, the points of every card are doubled. The 2 extra points are not. | R17 | Test |
 | D16 | Score | If one card finishes several landscapes, the points of all of them are added. | R12 | Test |
 | D17 | Score | Both players start with 0 points. It keeps both totals, and what was finished last and for how many points. | R13 | Test |
-| D18 | Score | The most points win, equal points are a draw, and open landscapes give nothing. | R14 | Test |
+| D18 | Score | The most points win, equal points are a draw (of 3 or 4 players: they win together, D135), and open landscapes give nothing. | R14 | Test |
 | D19 | Game | It reveals a card only when no card is in the hand. | R1 | Test |
-| D20 | Game | After a card is placed, it is the other player's turn. | R6 | Test |
+| D20 | Game | After a card is placed, it is the next player's turn (D133). | R6 | Test |
 | D21 | Game | It reveals the first card of the pile that fits somewhere. No message tells that others were passed over. | R7 | Test |
 | D22 | Game | It ends when no card is in the hand and the pile is empty. Then a new game can start. For an end with cards left see D94. | R8 | Test |
 | D23 | Game | The first choice of a square shows the card there. Only choosing the same square again places it. Turning the card cancels the choice. | R19 | Test |
@@ -37,7 +37,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D27 | Page | At the end it names the winner or a draw, and a button "New game" stands in the place of the empty pile. | R8 | By eye |
 | D28 | Page | On a wide screen the panel is beside the map, and on an upright screen below it. On a phone held sideways it is beside the map too. The page never scrolls sideways. | R9 | By eye |
 | D29 | Page | Both scores are always visible. When something is finished, the big points (D98), the small print (D101) and the gain beside the scores (D102) tell what each player got and why. | R13 | By eye |
-| D30 | Page | Each card has a small flag in the corner: a red triangle for player 1, a blue square for player 2, none on the starting card. | R18 | By eye |
+| D30 | Page | Each card has a small flag in the corner: a red triangle for player 1, a blue square for player 2, none on the starting card. For players 3 and 4 see D142. | R18 | By eye |
 | D31 | Page | The chosen square shows the card slightly pale until it is placed. | R19 | By eye |
 | D32 | Controls | A click or tap on the card in the hand turns it. So do the key R, and Enter when the card has the focus. The message tells the players to tap the card. | R2 | By eye |
 | D33 | Controls | Dragging or the arrow keys move the map. The wheel, two fingers or the buttons + and − change its size. "All" shows the whole map again. | R5 | By eye |
@@ -45,7 +45,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D35 | Controls | A drag never chooses a square. | R19 | By eye |
 | D36 | Board | A new game starts with only the starting card on the map. | R20 | Test |
 | D37 | Game | While the card is only shown on a square, the game tells what it would finish there and for how many points. Nothing counts yet. | R19 | Test |
-| D38 | Controls | During a game, "New game" asks "Stop this game?" and starts only at the second press. | R8 | By eye |
+| D38 | Controls | During a game, "New game" does not start at once: it first asks "Who plays?" (D137). (Before step 12 it asked "Stop this game?") | R8 | By eye |
 | D39 | Page | When a marked square is outside the screen, the message says "More squares fit outside the screen: press All." | R4, R5 | By eye |
 | D40 | Controls | The checkbox "Face to face" in the menu switches it on and off at any time, and the game goes on. | R22 | By eye |
 | D41 | Page | Face to face is off when the app opens. The checkbox shows whether it is on. | R22 | By eye |
@@ -104,7 +104,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D94 | Game | When a card was placed and none of the cards left fits anywhere, the game is over at once. | R48 | Test |
 | D95 | Page | At such an end the message says "Sorry, the last card fits nowhere." or "Sorry, the last 2 cards fit nowhere.", and then who wins, with both scores. | R48 | By eye |
 | D96 | Page | At a new game every card breaks in two along a jagged line, with some crumbs of rock. The pieces fall, turn and get smaller, first at the edge of the earth and last in the middle. Then the first card of the new game is there. | R49 | By eye |
-| D97 | Controls | While the world falls, no tap and no key does anything in the game. "New game" still asks "Stop this game?" first, so one wrong tap never destroys a running game. | R49 | By eye |
+| D97 | Controls | While the world falls, no tap and no key does anything in the game. "New game" still asks "Who plays?" first, so one wrong tap never destroys a running game. | R49 | By eye |
 | D98 | Page | After a card that finishes something, a sign for each player who gained shows "+" and the sum of all points of this card, 46 pixels high, on the colour of the player and with the flag. | R50 | Test |
 | D99 | Page | Face to face each player sees only their own sign, beside their own bar and turned to them. Otherwise both signs stand side by side beside the panel, or one above the other. | R50 | By eye |
 | D100 | Page | The signs grow in half a second and go after 3 seconds, or just appear and disappear when nothing moves. They take no tap. If the next card is revealed sooner, they go at once, before any square is marked. | R50 | By eye |
@@ -117,7 +117,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D107 | Page | Who comes to an open end of a road builds there for 10 seconds, with a hammer, before looking down (D77). Then some fall and the others turn back, as before (D78). | R54 | Test |
 | D108 | Page | In an open city, one of the three people stands at the nearest scaffold and builds. The other two go on walking. | R54 | By eye |
 | D109 | Page | Only the arms, the tool and a few steps move. After a touch a worker runs away like the others, and comes back. | R55 | By eye |
-| D110 | Score | If the own cards of the player who finishes give fewer points than those of the other, that player is raised to the same number first. Then the 2 extra come on top. | R56 | Test |
+| D110 | Score | If the own cards of the player who finishes give fewer points than those of another, that player is raised to the same number first. Then the 2 extra come on top. | R56 | Test |
 | D111 | Page | Each open end of a road has its own worker, 9 of 100 from the edge, who stays. From four cards a second one stands 32 from the edge. The people who walk come on top of that. | R58 | Test |
 | D112 | Page | When a card closes an end or joins two roads, everybody stays on the map. The nearest free worker walks to each new end, and who is not needed walks along the road. | R58 | Test |
 | D113 | Page | Everybody has their own speed (0.9 to 1.7 seconds for one stroke), number of strokes (4 to 7) and rest (1.5 to 4 seconds). | R59 | Test |
@@ -140,6 +140,21 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D130 | Page | A road that ends in the meadow crosses the card to a small round temple near the far side, 81 of 100 from where it comes in. There the temple has room between the lands beside it, however far their capes reach. | R72 | Test |
 | D131 | Page | The foot of every house, tree and peak is in its own land or on the meadow, never in another land, and no other land covers it. | R72 | Test |
 | D132 | Page | A road lies above the lands beside it. Only a road that ends in a land goes below that land. | R72 | Test |
+| D133 | Game | A game is made for 2, 3 or 4 players. After each card it is the turn of the next number, and after the last player that of player 1. | R73, R74 | Test |
+| D134 | Score | It keeps one total for each player. Whoever finishes is raised to the most points that any other player gets for it, and then gets the 2 extra. | R78 | Test |
+| D135 | Score | It names all players with the most points. Two or more of them win together. | R79 | Test |
+| D136 | Pile | The 72 cards can be shared equally by 2, 3 and 4. | R78 | Test |
+| D137 | Controls | "New game" opens "Who plays?": three large buttons with the flags of 2, 3 and 4 players, and "Go on with this game" (after the end: "Look at the map again"). The same screen opens when the app starts. It replaces the question "Stop this game?" (D38). | R73 | By eye |
+| D138 | Page | Around the table each bar is 76 high and turned to its edge. On a sideways screen the bars of players 2 and 4 take the whole side, and those of 1 and 3 lie between them. On an upright screen it is the other way round. | R74, R75 | Test |
+| D139 | Page | Beside each bar, at the right hand of its player, is room for the four buttons "+", "−", "All" and "⋯". They come with the turn, and never lie on the map. | R74, R75 | By eye |
+| D140 | Page | The first row of a bar holds the own flag, name and points, and then the flags and points of the others. Below it is the message. One half of the own bar stays free, for the coins of a later step. | R77 | By eye |
+| D141 | Page | A waiting bar says "Player 1 plays. You are next!" or "Player 1 plays. You come after Player 3." | R77 | Test |
+| D142 | Page | Flag 3 is a gold disc with a dark line around it, flag 4 a black cloth with two tails and a white line. Their marked squares are gold and white. | R76 | Test |
+| D143 | Page | The big points stand beside the bar of each player who gained, turned to that player. | R74 | By eye |
+| D144 | Page | At the end the own bar says "You win!", "You win together!", "You are second.", "third" or "fourth". | R79 | Test |
+| D145 | Page | There are bars at the edges only if the shorter side of the screen has at least 600 pixels and the longer one 760. On other screens the flags and points of 3 or 4 players stand in the one panel, without the word "Player". | R80 | Test |
+| D146 | Controls | With 3 or 4 players the checkbox is called "Around the table". It is on when a game starts on a touch screen, and off with a mouse. On a phone it is hidden. | R80, R81 | By eye |
+| D147 | Page | With 2 players the bars, the panel and "Face to face" are as before. | R81 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -183,6 +198,10 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
 | Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence, 26 in the bar of a phone held sideways | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
 | Temple at the end of a road | 81 of 100 from the side where the road comes in, size 1.5 | 52 (the middle) and size 1.7, before step 11; 77 and 79 | In the middle, a third of its places were partly covered. At 77 and 79 a cape still touched it in a few of 3200 tries, at 81 in none |
+| Cards for 3 and 4 players | 72, the same pile | 96 | Simulation of 4000 games for each number, players who like to finish things. Turns each: 36, 24, 18. Landscapes finished: 36, 37, 37. Average points each: 123, 85, 63. With 96 cards the map grows from 16 by 12 to 19 by 15 cards, too large for the height of a tablet |
+| Place at the table | player 1 starts | | In the same games the first to the last player win 52, 48% (two), 33, 35, 32% (three) and 26, 26, 25, 24% (four). Nobody needs a bonus for the place |
+| Last card, 3 and 4 players | at least as many points as the best other player, and 2 extra | 2 extra only | It raises somebody in 11% of the finished landscapes (5% with two in the same simulation), and gives each about 4 to 6 points a game more. The places stay equally good |
+| Flags 3 and 4 | gold #f2b21b, black #231d2b | purple, green, pink, orange, white | Distance to the nearest of the red and blue flags, at worst for normal and three kinds of colour-blind sight: gold 28, black 22, purple 5, green 5, pink 7. Under 10 they look alike. White and orange come too close to sand and gold |
 
 ## The 72 cards
 

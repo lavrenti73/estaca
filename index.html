@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A two-player card-laying game set in Greece, played on one shared screen. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -16,8 +16,12 @@
     --dark: #14233f;
     --player1: #c8472c;
     --player2: #2f6cc4;
+    --player3: #f2b21b;
+    --player4: #231d2b;
     --mark1: #ff9a80;
     --mark2: #9cc3fa;
+    --mark3: #ffd75e;
+    --mark4: #ffffff;
     --place: #1b3b56e6;
   }
   * { box-sizing: border-box; min-width: 0; }
@@ -69,6 +73,8 @@
   .player.now { border-color: transparent; color: #fff; }
   .player1.now { background: var(--player1); }
   .player2.now { background: var(--player2); }
+  .player3.now { background: var(--player3); color: var(--dark); }
+  .player4.now { background: var(--player4); border-color: #fff; }
   #message { grid-area: message; height: 74px; margin: 0; overflow-y: auto; display: grid; align-content: safe center; font-size: 14px; }
   #message small { margin-top: 3px; font-size: 13px; line-height: 1.2; opacity: .8; }
   #message small:empty { display: none; }
@@ -146,6 +152,8 @@
   .sign > span { display: flex; }
   .sign.of1 { background: var(--player1); }
   .sign.of2 { background: var(--player2); }
+  .sign.of3 { background: var(--player3); color: var(--dark); }
+  .sign.of4 { background: var(--player4); }
   @media (max-width: 600px) { #gain { flex-direction: column; align-items: start; } }
   .beside #gain { left: auto; right: 204px; bottom: 10px; flex-direction: column; align-items: end; }
   .face #gain { display: contents; }
@@ -157,6 +165,49 @@
   .beside.face .of1 { left: auto; right: 204px; top: 10px; bottom: auto; }
   .beside.face .of2 { left: 204px; right: auto; top: auto; bottom: 10px; }
 
+  /* The class "many" means: three or four players. There is less room, so the flag says who it is, and only the own bar writes the name. */
+  .many .player { padding: 1px 8px 1px 2px; }
+  .many .player > .flag { width: 28px; height: 28px; margin-right: 3px; }
+  .many .player > .name { display: none; }
+  .many .player b { margin-left: 2px; }
+  .many .player i { position: absolute; right: -5px; top: -9px; margin: 0; padding: 0 5px; border-radius: 9px; background: var(--dark); font-size: 12px; }
+  .many small .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .many:not(.table) #panel .who { grid-column: 1 / -1; justify-content: space-between; max-width: 460px; padding-right: 48px; }
+  .many.beside #panel .who { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 0; }
+  .many:not(.table) #gain { flex-direction: column; align-items: start; }
+  .many.beside #gain { align-items: end; }
+  .many:not(.table) .sign { padding: 1px 14px 3px 10px; font-size: 34px; }
+  .many:not(.table) .sign .flag { width: 34px; height: 34px; }
+
+  /* The class "table" means: three or four players around a tablet, each with a bar at their own edge.
+     Page.seatsFor says where each bar is and how it is turned. "--turn" is that of the player whose turn it is. */
+  .table :is(#panel, .bar) { display: grid; inset: 0 auto auto 0; height: 76px; padding: 5px 12px; gap: 2px 12px; }
+  .table #panel { z-index: 1; grid-template: "who hand pile" 30px "message hand pile" 34px / 1fr 62px 62px; }
+  .bar { position: absolute; grid-template: 30px 34px / 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .bar p { margin: 0; align-self: center; text-align: center; }
+  .table .who { flex-direction: row; gap: 9px; }
+  .bar .who { grid-area: auto; }
+  .table .player { height: 30px; }
+  .table .player > .flag { width: 26px; height: 26px; }
+  .table .player.mine { order: -1; }
+  .table .player.mine > .name { display: inline; margin-left: 3px; }
+  .table .player.mine b { margin-left: 6px; }
+  .table .player.mine:not(.now) { border-color: #e8eff599; }
+  .table #message { height: 34px; line-height: 1.15; }
+  .table #message small { margin-top: 1px; font-size: 12px; }
+  .table.over #hand { display: none; }
+  .table.over #message { grid-column: 1 / 3; }
+  .table #hand svg { rotate: calc(-1 * var(--turn)); }
+  .table :is(#rulebook, #players) { rotate: var(--turn); }
+  .table #zoom { inset: 0 auto auto 0; display: grid; grid-template: 36px 36px / 44px 44px; gap: 4px; }
+  .table #zoom button { height: 36px; }
+  .table details { position: absolute; left: calc(100% + 55px); bottom: -1px; }
+  .table summary { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .table #menu { right: 92px; bottom: 44px; }
+  .table #gain { display: contents; }
+  .spot { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .spot .sign { position: absolute; left: 0; bottom: 0; }
+
   /* The way back when the page is enlarged. Page puts it at the top of the part that one sees. */
   #wayback { display: none; position: fixed; z-index: 3; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
              background: #fff; color: var(--dark); font-size: 17px; font-weight: 600; text-align: center; pointer-events: none; transform-origin: 0 0; }
@@ -167,6 +218,11 @@
   dialog p { margin: 12px 0; }
   dialog td { padding: 3px 18px 3px 0; }
   @media (max-width: 480px) { dialog { padding: 14px 20px; font-size: 15px; } dialog p { margin: 8px 0; } }
+  #players { width: min(430px, 92vw); text-align: center; }
+  #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: var(--paper); color: var(--dark); font-size: 19px; text-align: left; }
+  .count > .number { flex: 1; }
+  .count .flag { width: 40px; height: 40px; margin: 0; padding: 1px; }
+  #players #keep { margin-top: 14px; background: none; color: var(--dark); text-decoration: underline; }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 600; }
 </style>
 </head>
@@ -182,11 +238,12 @@
     <button id="all" aria-label="Show the whole map">All</button>
   </div>
   <div id="other" aria-hidden="true">
-    <div class="who"><div class="player player1"><span class="flag"></span>Player 1 <b></b><i></i></div><div class="player player2"><span class="flag"></span>Player 2 <b></b><i></i></div></div>
+    <div class="who"></div>
     <div id="waiting"></div>
   </div>
+  <div id="bars" aria-hidden="true"></div>
   <aside id="panel">
-    <div class="who"><div class="player player1"><span class="flag"></span>Player 1 <b></b><i></i></div><div class="player player2"><span class="flag"></span>Player 2 <b></b><i></i></div></div>
+    <div class="who"></div>
     <p id="message" aria-live="polite" tabindex="-1"><span></span><small></small></p>
     <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
@@ -195,7 +252,7 @@
       <summary aria-label="Menu">⋯</summary>
       <div id="menu">
         <h1>Estaca</h1>
-        <label><input type="checkbox" id="face"> Face to face</label>
+        <label id="faceLabel"><input type="checkbox" id="face"> <span>Face to face</span></label>
         <label><input type="checkbox" id="animals"> Animals move</label>
         <button id="help">What scores?</button>
         <button id="new">New game</button>
@@ -204,6 +261,13 @@
   </aside>
 </main>
 <div id="wayback" role="status">The page is enlarged. Pinch two fingers together, anywhere, to see everything again.</div>
+<dialog id="players">
+  <h2>Who plays?</h2>
+  <button class="count" data-players="2"><span class="number">2 players</span></button>
+  <button class="count" data-players="3"><span class="number">3 players</span></button>
+  <button class="count" data-players="4"><span class="number">4 players</span></button>
+  <button id="keep"></button>
+</dialog>
 <dialog id="rulebook">
   <h2>How to win points</h2>
   <p>We build a land together, card by card. When something is <b>closed all around</b>, everyone gets points for <b>their own cards</b> in it.</p>
@@ -215,8 +279,8 @@
     <tr><td>Olive grove</td><td>3 points a card</td></tr>
     <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
   </table>
-  <p id="whose">Every card carries the flag of the player who laid it: Player 1 or Player 2.</p>
-  <p>Who puts the <b>last card</b> never gets less than the other player, and always gets <b>2 extra</b>.</p>
+  <p id="whose"></p>
+  <p>Who puts the <b>last card</b> never gets less than any other player, and always gets <b>2 extra</b>.</p>
   <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>double</b>!</p>
   <p>Cards can only touch where they show the same land.</p>
   <button id="close">Back to the game</button>
@@ -386,20 +450,20 @@ class Landscape {
   }
 }
 
-// The points of both players.
+// The points of all players.
 class Score {
-  constructor() {
-    this.totals = [0, 0];
+  constructor(players = 2) {
+    this.totals = Array(players).fill(0);
     this.lastFinished = [];
   }
   // The points for the own cards.
   ownPoints({ land, owners, size }) {
-    const points = [0, 0];
+    const points = this.totals.map(() => 0);
     const perCard = POINTS_PER_CARD[land] * (size >= BIG_LANDSCAPE ? 2 : 1);
     for (const owner of owners) if (owner !== 0) points[owner - 1] += perCard;
     return points;
   }
-  // Whoever finishes never gets less than the other player, and always something extra.
+  // Whoever finishes never gets less than any other player, and always something extra.
   pointsFor(landscape, lastPlayer) {
     const points = this.ownPoints(landscape);
     points[lastPlayer - 1] = Math.max(...points) + LAST_CARD_EXTRA;
@@ -414,28 +478,29 @@ class Score {
   }
   add(landscapes, lastPlayer) {
     this.lastFinished = this.describe(landscapes, lastPlayer);
-    for (const { points } of this.lastFinished) {
-      this.totals[0] += points[0];
-      this.totals[1] += points[1];
-    }
+    for (const { points } of this.lastFinished) this.totals = this.totals.map((total, i) => total + points[i]);
   }
-  // 1 or 2, or 0 for a draw.
-  get winner() {
-    const [one, two] = this.totals;
-    return one === two ? 0 : one > two ? 1 : 2;
+  // Everybody with the most points.
+  get winners() {
+    const most = Math.max(...this.totals);
+    return this.totals.flatMap((total, i) => total === most ? [i + 1] : []);
   }
 }
 
 // Leads the game: reveal, turn, choose a square, choose it again to place.
 class Game {
-  constructor(pile = new Pile(), startingCard = new Card(STARTING_CARD)) {
+  constructor(pile = new Pile(), startingCard = new Card(STARTING_CARD), players = 2) {
     this.pile = pile;
     this.board = new Board(startingCard);
-    this.score = new Score();
+    this.players = players;  // how many play: 2, 3 or 4
+    this.score = new Score(players);
     this.player = 1;
     this.hand = null;      // the revealed card
     this.chosen = null;    // the square where the card is shown, but not yet placed
     this.newest = { row: 0, column: 0 };
+  }
+  static for(players) {
+    return new Game(undefined, undefined, players);
   }
   get over() {
     return this.hand === null && !this.pile.has((card) => this.board.fitsSomewhere(card));
@@ -464,7 +529,7 @@ class Game {
     this.newest = { row, column };
     this.hand = null;
     this.chosen = null;
-    this.player = 3 - this.player;
+    this.player = this.player % this.players + 1;
   }
   // What the card would finish on the chosen square. The card is put there, looked at, and taken away again.
   get wouldFinish() {
@@ -515,6 +580,10 @@ const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;
 const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H-1z", "M101,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H101z"];  // of a card and its rock
 // A tablet held sideways has at least this many pixels. A phone does not.
 const TABLET = { width: 760, height: 500 };
+// Three or four players around a tablet need at least this many pixels, along the shorter and the longer side.
+const TABLE = { shorter: 600, longer: 760 };
+const BAR = 76, BAR_GAP = 6, BAR_EDGE = BAR + 2 * BAR_GAP;  // pixels: how deep a bar is, the space around it, and both together
+const BUTTONS_WIDE = 92;    // pixels: the four buttons at the right hand of a player
 const ENLARGED_FROM = 1.02; // the page counts as enlarged from this scale
 const FALLS_EVERY = 3;      // one in so many falls, of those who come to an open end
 const BUILD_TIME = 10;   // how long somebody who comes along helps at an open end
@@ -531,7 +600,7 @@ const STAR_LIGHT = 0.45, STAR_TIME = 1300;  // 1 is white, and milliseconds
 const NIGHT_FALLS = 1600, MOON_RISES = 1500;  // milliseconds, at a new game
 const CLEAR_STARS = 0.7;    // from this strength on it counts as night
 
-const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e"];
+const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"];
 const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
 const INK = "#14233f", GOLD = "#ffc93c", TEAL = "#1f5f73", RED = "#d5513f", SAND = "#efe2a6", WOOD = "#7a4a2c";
 const byId = (id) => document.getElementById(id);
@@ -954,22 +1023,23 @@ function fallerPicture({ person, x, y, side, age }) {
 
 // ---------- Signs and places without a card
 
-// Player 1 has a red triangle, player 2 a blue square, and the starting card has no flag.
+// Red triangle, blue square, gold disc, and black with two tails. The starting card has no flag.
+const PLAYER_CLOTH = ["", "M3,0L19,6L3,12z", "M3,0H18V12H3z", "M3,6.5a7.5,7.5 0 1 1 15,0a7.5,7.5 0 1 1 -15,0z", "M3,0H21L13,6.5L21,13H3z"];
 function flagPicture(player) {
   if (player === 0) return "";
   return `<g transform="translate(6,5)">${flagShape(player)}</g>`;
 }
 function flagShape(player) {
-  const cloth = player === 1 ? "M3,0L19,6L3,12z" : "M3,0H18V12H3z";
   return `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>`
-    + `<path d="${cloth}" fill="${PLAYER_COLOR[player]}" stroke="#fff" stroke-width="1.5"/>`;
+    + `<path d="${PLAYER_CLOTH[player]}" fill="${PLAYER_COLOR[player]}" stroke="${player === 3 ? INK : "#fff"}" stroke-width="1.5"/>`;
 }
 const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#e8eff5" stroke-opacity=".4" stroke-dasharray="6 5"/>`;
 
 // Draws the game on the screen.
 class Page {
   constructor(game) {
-    this.faceToFace = false;
+    // What the players wish: face to face for two, around the table for three and four.
+    this.wishes = { two: false, many: matchMedia("(pointer: coarse)").matches };
     this.moving = false;
     this.crumbling = false;
     this.enlarged = false;
@@ -993,18 +1063,17 @@ class Page {
     this.hour = 0;            // of the day in the sky: 0 with the first card, 1 with the last one
     this.sinceSky = 0;
     this.untilStar = Page.waitForStar();
-    this.plantFlags();
+    this.writeWhose();
     this.settle();
     this.raiseMoon();
   }
   setFaceToFace(on) {
-    this.faceToFace = on;
+    this.wishes[this.game.players === 2 ? "two" : "many"] = on;
     this.settle();
   }
   // Puts everything in its place at once, without fading.
   settle() {
     this.changing = false;
-    this.side = Page.bannerSide(this.game, this.faceToFace);
     this.layOut();
     this.draw();
     this.showWholeMap(SMALLEST_CARD);
@@ -1015,40 +1084,89 @@ class Page {
   static bannerSide({ player, over }, faceToFace) {
     return faceToFace && !over ? player : 1;
   }
-  // Where the panels are: "below" the map, "beside" it, or "low" along the long sides of a tablet held sideways.
-  static layoutFor({ width, height }, faceToFace) {
+  // Where the panels are: "below" the map, "beside" it, "low" along the long sides of a tablet held sideways,
+  // or, for three and four players, around the "table".
+  static layoutFor({ width, height }, faceToFace, players = 2) {
+    if (faceToFace && players > 2 && Page.hasRoomForTable({ width, height })) return "table";
     if (width <= height) return "below";
-    return faceToFace && width >= TABLET.width && height >= TABLET.height ? "low" : "beside";
+    return faceToFace && players === 2 && width >= TABLET.width && height >= TABLET.height ? "low" : "beside";
+  }
+  static hasRoomForTable({ width, height }) {
+    return Math.min(width, height) >= TABLE.shorter && Math.max(width, height) >= TABLE.longer;
+  }
+  // The bars around the table, clockwise from player 1 at the bottom: the middle of each, how long it is and how it is turned,
+  // and the middle of the place for the buttons, at the right hand of the player. The shorter sides of the screen get the corners.
+  static seatsFor({ width, height }, players) {
+    const wide = width > height, inside = BAR_EDGE, near = BAR_GAP + BAR / 2, buttons = BUTTONS_WIDE + BAR_GAP;
+    const upright = wide ? [BAR_GAP, height - BAR_GAP] : [inside, height - inside];
+    const level = wide ? [inside, width - (players === 4 ? inside : BAR_GAP)] : [BAR_GAP, width - BAR_GAP];
+    const along = ([from, to], buttonsAtEnd) => ({ long: to - from - buttons, middle: (from + to + (buttonsAtEnd ? -buttons : buttons)) / 2,
+      corner: buttonsAtEnd ? to - BUTTONS_WIDE / 2 : from + BUTTONS_WIDE / 2 });
+    const levelSeat = (line, y, turn) => ({ long: line.long, turn, x: line.middle, y, corner: { x: line.corner, y } });
+    const uprightSeat = (line, x, turn) => ({ long: line.long, turn, x, y: line.middle, corner: { x, y: line.corner } });
+    return [levelSeat(along(level, true), height - near, 0), uprightSeat(along(upright, true), near, 90),
+      levelSeat(along(level, false), near, 180), uprightSeat(along(upright, false), width - near, -90)].slice(0, players);
+  }
+  // The part of the screen that the bars around the table leave free.
+  static tableMiddle({ width, height }, players) {
+    return { left: BAR_EDGE, top: BAR_EDGE, width: width - (players === 4 ? 2 : 1) * BAR_EDGE, height: height - 2 * BAR_EDGE };
   }
   layOut() {
-    const { classList } = document.body;
+    const { classList, style } = document.body, { players } = this.game, many = players > 2;
     // Not innerWidth: in Safari it changes when the page is enlarged.
-    const { clientWidth, clientHeight } = document.documentElement;
-    const layout = Page.layoutFor({ width: clientWidth, height: clientHeight }, this.faceToFace);
+    const { clientWidth: width, clientHeight: height } = document.documentElement;
+    const wish = many ? this.wishes.many : this.wishes.two;
+    const layout = Page.layoutFor({ width, height }, wish, players);
     this.beside = layout === "beside";
     this.low = layout === "low";
+    this.table = layout === "table";
+    this.faceToFace = many ? this.table : wish;  // on a phone three and four players share one panel
+    this.side = Page.bannerSide(this.game, this.faceToFace);
     classList.toggle("beside", this.beside);
     classList.toggle("low", this.low);
-    classList.toggle("face", this.faceToFace);
-    classList.toggle("turned", this.side === 2);
-    byId("face").checked = this.faceToFace;
+    classList.toggle("many", many);
+    classList.toggle("table", this.table);
+    classList.toggle("face", this.faceToFace && !many);
+    classList.toggle("turned", this.side === 2 && !many);
+    byId("face").checked = wish;
+    byId("faceLabel").lastElementChild.textContent = many ? "Around the table" : "Face to face";
+    byId("faceLabel").style.display = many && !Page.hasRoomForTable({ width, height }) ? "none" : "";
+    this.seats = this.table ? Page.seatsFor({ width, height }, players) : [];
+    style.setProperty("--turn", `${this.table ? this.seats[this.side - 1].turn : 0}deg`);
+    this.takeSeats();
+  }
+  // Puts the panel, the buttons and the waiting bars at the edges of the table. Without a table the style sheet does it.
+  takeSeats() {
+    const panel = byId("panel"), zoom = byId("zoom"), seat = this.seats[this.side - 1];
+    panel.style.width = panel.style.transform = zoom.style.transform = "";
+    if (!seat) return;
+    Page.sit(panel, seat);
+    zoom.style.transform = `translate(${seat.corner.x - BUTTONS_WIDE / 2}px, ${seat.corner.y - BAR / 2}px) rotate(${seat.turn}deg)`;
+    for (const bar of byId("bars").children) Page.sit(bar, this.seats[bar.dataset.player - 1]);
+  }
+  static sit({ style }, { long, x, y, turn }) {
+    style.width = `${long}px`;
+    style.transform = `translate(${x - long / 2}px, ${y - BAR / 2}px) rotate(${turn}deg)`;
   }
   // The turn changed: the panels fade out, change sides while nobody sees them, and fade in.
-  // Below the map and in the low layout both have the same size, so only their texts fade.
   async changeSides() {
     const { game } = this;
-    const panels = [byId("panel"), byId("other")];
-    const fading = this.beside ? panels : panels.flatMap((panel) => [...panel.children]);
     this.changing = true;
     byId("pile").disabled = byId("hand").disabled = true;
-    await this.animate(fading, [{ opacity: 1 }, { opacity: 0 }], FADE_OUT);
+    await this.animate(this.fadingParts(), [{ opacity: 1 }, { opacity: 0 }], FADE_OUT);
     if (!this.changing || game !== this.game) return;  // a new game, or face to face was switched off
     this.changing = false;
-    this.side = Page.bannerSide(game, this.faceToFace);
     this.layOut();
     this.look();
     this.drawBanner();
-    this.animate(fading, [{ opacity: 0 }, { opacity: 1 }], FADE_IN);
+    this.animate(this.fadingParts(), [{ opacity: 0 }, { opacity: 1 }], FADE_IN);
+  }
+  // Below the map, in the low layout and around the table all panels have the same size, so only their texts fade.
+  fadingParts() {
+    const panels = [byId("panel"), byId("other")];
+    if (this.beside) return panels;
+    const waiting = this.table ? [byId("zoom"), ...byId("bars").children].flatMap((bar) => [...bar.children]) : [];
+    return [...panels.flatMap((panel) => [...panel.children]), ...waiting];
   }
   animate(elements, steps, time) {
     const options = { duration: this.lessMotion() ? 0 : time, easing: "ease-in-out" };
@@ -1084,13 +1202,14 @@ class Page {
   // The part of the screen that no panel covers. Face to face it is the same on the turn of either player.
   freePart() {
     const { width, height } = byId("map").getBoundingClientRect(), panel = byId("panel");
+    if (this.table) return Page.tableMiddle({ width, height }, this.game.players);
     const covered = this.beside ? panel.offsetWidth + 16 : panel.offsetHeight + 12;
     const inAll = this.faceToFace ? 2 * covered : covered, before = this.faceToFace ? covered : 0;
     return this.beside ? { left: before, top: 0, width: width - inAll, height } : { left: 0, top: before, width, height: height - inAll };
   }
-  // Face to face the zoom buttons can be at both ends of the map. In the low layout they are outside it.
+  // Face to face the zoom buttons can be at both ends of the map. In the low layout and around the table they are outside it.
   coveredByButtons() {
-    if (this.low) return 0;
+    if (this.low || this.table) return 0;
     return this.faceToFace ? 2 * BUTTONS_BELOW : BUTTONS_BELOW;
   }
   room(forButtons) {
@@ -1147,7 +1266,9 @@ class Page {
   }
   // A new window size keeps the view that the players chose.
   resized() {
+    const before = this.faceToFace;
     this.layOut();
+    if (this.faceToFace !== before) return this.settle();  // the bars around the table came or went
     if (this.game.board.cards.length === 1) this.showWholeMap(SMALLEST_CARD);
     else this.look();
     this.showSky();
@@ -1285,7 +1406,28 @@ class Page {
     this.writeMessage();
     const { game } = this;
     const next = game.over ? this.ending() : `Player ${3 - game.player}, your turn is next.`;
-    byId("waiting").innerHTML = Page.withFlags(next);
+    if (game.players === 2) byId("waiting").innerHTML = Page.withFlags(next);
+    this.drawBars();
+  }
+  // Around the table everybody who waits has a bar with all points, and whose turn it is.
+  drawBars() {
+    const { game } = this, waiting = this.table ? this.everybody().filter((player) => player !== this.side) : [];
+    byId("bars").innerHTML = waiting.map((player) => `<div class="bar" data-player="${player}"><div class="who">${this.chips(player)}</div><p>${
+      Page.withFlags(game.over ? Page.standing(game.score.totals, player) : Page.waitingFor(player, game))}</p></div>`).join("");
+    this.takeSeats();
+  }
+  everybody() {
+    return times(this.game.players, (i) => i + 1);
+  }
+  static waitingFor(waiting, { player, players }) {
+    const before = (waiting + players - 2) % players + 1;
+    return `Player ${player} plays. ${before === player ? "You are next!" : `You come after Player ${before}.`}`;
+  }
+  // How one player did at the end.
+  static standing(totals, player) {
+    const own = totals[player - 1], better = totals.filter((points) => points > own).length;
+    if (better > 0) return `You are ${["second", "third", "fourth"][better - 1]}.`;
+    return totals.filter((points) => points === own).length > 1 ? "You win together!" : "You win!";
   }
   // Screen readers read the text aloud when it changes, so it is written only when it is new.
   writeMessage() {
@@ -1300,25 +1442,25 @@ class Page {
   }
   // Wherever a sentence names a player, their flag stands before the name.
   static withFlags(sentence) {
-    return sentence.replace(/Player ([12])/g, (name, player) => `<span class="named">${Page.flag(Number(player))}${name}</span>`);
+    return sentence.replace(/Player ([1-4])/g, (name, player) => `<span class="named">${Page.flag(Number(player))}<span class="name">${name}</span></span>`);
   }
-  // The flags in the bars and in "What scores?" never change, so they are drawn once.
-  plantFlags() {
-    for (const player of [1, 2])
-      for (const flag of document.querySelectorAll(`.player${player} .flag`)) flag.outerHTML = Page.flag(player);
-    byId("whose").innerHTML = Page.withFlags(byId("whose").textContent);
+  // The sentence about the flags in "What scores?" names everybody who plays.
+  writeWhose() {
+    const names = this.everybody().map((player) => `Player ${player}`), last = names.pop();
+    byId("whose").innerHTML = Page.withFlags(`Every card carries the flag of the player who laid it: ${names.join(", ")} or ${last}.`);
   }
   drawPlayers() {
-    for (const player of [1, 2]) {
-      for (const chip of document.querySelectorAll(".player" + player)) {
-        const waiting = chip.closest("#other") !== null;
-        chip.classList.toggle("now", !waiting && !this.game.over && this.game.player === player);
-        const { totals, lastFinished } = this.game.score, gain = this.game.hand ? 0 : Page.gainOf(lastFinished)[player - 1];
-        chip.querySelector("b").textContent = totals[player - 1];
-        chip.querySelector("i").textContent = gain ? `+${gain}` : "";
-      }
-    }
-    document.body.style.setProperty("--mark", `var(--mark${this.game.player})`);
+    const { player, players, over } = this.game;
+    document.querySelector("#panel .who").innerHTML = this.chips(this.table ? this.side : 0, over ? 0 : player);
+    if (players === 2) document.querySelector("#other .who").innerHTML = this.chips(0);
+    document.body.classList.toggle("over", over);
+    document.body.style.setProperty("--mark", `var(--mark${player})`);
+  }
+  // The flag, name, points and gain of everybody. "mine" is whose bar it is, and "now" whose turn it shows. 0 is nobody.
+  chips(mine, now = 0) {
+    const { score: { totals, lastFinished }, hand, players } = this.game, gains = Page.gainOf(hand ? [] : lastFinished, players);
+    return this.everybody().map((player) => `<div class="player player${player}${player === mine ? " mine" : ""}${player === now ? " now" : ""}">${
+      Page.flag(player)}<span class="name">Player ${player}</span><b>${totals[player - 1]}</b><i>${gains[player - 1] ? `+${gains[player - 1]}` : ""}</i></div>`).join("");
   }
   onSquare({ row, column }, picture) {
     return `<g transform="translate(${column * 100},${row * 100})">${picture}</g>`;
@@ -1352,20 +1494,28 @@ class Page {
     this.celebrated = newest;
     this.moveEverybody();
   }
-  // The points of one card, for player 1 and player 2.
-  static gainOf(finished) {
-    return [0, 1].map((player) => finished.reduce((sum, { points }) => sum + points[player], 0));
+  // The points of one card, for each player.
+  static gainOf(finished, players = 2) {
+    return times(players, (player) => finished.reduce((sum, { points }) => sum + points[player], 0));
   }
   // The points stand big beside the bar of each player who got some, with the colour and the flag of that player.
   showGain() {
     const gain = byId("gain");
-    gain.innerHTML = Page.gainOf(this.game.score.lastFinished).map((points, i) => points === 0 ? ""
-      : `<div class="sign of${i + 1}"><span role="img" aria-label="Player ${i + 1}">${Page.flag(i + 1)}</span>+${points}</div>`).join("");
+    gain.innerHTML = Page.gainOf(this.game.score.lastFinished, this.game.players).map((points, i) => points === 0 ? ""
+      : this.atSeat(i, `<div class="sign of${i + 1}"><span role="img" aria-label="Player ${i + 1}">${Page.flag(i + 1)}</span>+${points}</div>`)).join("");
     gain.hidden = false;
-    if (this.moving && !this.lessMotion()) for (const sign of gain.children)
+    if (this.moving && !this.lessMotion()) for (const sign of gain.querySelectorAll(".sign"))
       sign.animate([{ scale: 0.5, opacity: 0 }, { scale: 1.12, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 500, easing: "ease-out" });
     clearTimeout(this.gainEnds);
     this.gainEnds = setTimeout(() => this.hideGain(), GAIN_STAYS);
+  }
+  // Around the table a sign stands above the left end of the bar of its player, turned like the bar, and clear of the bar at the corner.
+  atSeat(i, sign) {
+    if (!this.table) return sign;
+    const { long, x, y, turn } = this.seats[i], { left, top, width, height } = this.freePart();
+    const inside = (value, from, size) => limit(value, from + 8, from + size - 8), sideways = turn % 180 !== 0, back = turn === 180 || turn === -90 ? 1 : -1;
+    const start = back * long / 2, spot = { x: inside(sideways ? x : x + start, left, width), y: inside(sideways ? y + start : y, top, height) };
+    return `<div class="spot" style="transform: translate(${spot.x}px, ${spot.y}px) rotate(${turn}deg)">${sign}</div>`;
   }
   hideGain() {
     clearTimeout(this.gainEnds);
@@ -1873,8 +2023,9 @@ class Page {
     if (!this.enlarged) return;
     const note = byId("wayback");
     const left = offsetLeft + (width - note.offsetWidth / scale) / 2, top = offsetTop + 12 / scale;
-    const turn = this.side === 2 ? " rotate(180deg) translate(-100%, -100%)" : "";
-    note.style.transform = `translate(${left}px, ${top}px) scale(${1 / scale})${turn}`;
+    const turn = this.table ? this.seats[this.side - 1].turn : this.side === 2 ? 180 : 0;
+    const lower = turn % 180 === 0 ? 0 : (note.offsetWidth - note.offsetHeight) / 2;  // a note on its side needs more room above its middle
+    note.style.transform = `translate(${left}px, ${top + lower / scale}px) scale(${1 / scale}) translate(50%, 50%) rotate(${turn}deg) translate(-50%, -50%)`;
   }
   squarePicture({ row, column }, chosen) {
     const isChosen = chosen !== null && chosen.row === row && chosen.column === column;
@@ -1903,37 +2054,43 @@ class Page {
   message() {
     const { game } = this;
     const name = `Player ${game.player}`;
-    if (game.over) return { toDo: this.ending(), small: Page.smallPrint(game.score.lastFinished) };
-    if (!game.hand) return { toDo: `${name}, reveal a card.`, small: Page.smallPrint(game.score.lastFinished) };
+    const small = Page.smallPrint(game.score.lastFinished, this.table);
+    if (game.over && this.table) return { toDo: this.result(), small: `${this.whyOver()} ${Page.standing(game.score.totals, this.side)}` };
+    if (game.over) return { toDo: this.ending(), small };
+    if (!game.hand) return { toDo: `${name}, reveal a card.`, small };
     if (game.chosen) return { toDo: "Tap the square again to place the card.", small: Page.preview(game.wouldFinish) };
     if (game.places.length === 0) return { toDo: `${name}, the card fits nowhere this way. Tap your card to turn it.`, small: "" };
-    const hint = game.places.some((place) => this.isOutside(place)) ? " More squares fit outside the screen: press All." : "";
+    const hint = game.places.some((place) => this.isOutside(place)) ? this.table ? " Press All to see more squares." : " More squares fit outside the screen: press All." : "";
     return { toDo: `${name}, tap a marked square. Tap your card to turn it.${hint}`, small: "" };
   }
-  // Why something gave so many points.
-  static smallPrint(finished) {
+  // Why something gave so many points. The bars around the table have room only for the short form.
+  static smallPrint(finished, short = false) {
     if (finished.length === 0) return "";
     const each = finished.map(({ land, size }) => {
       const big = size >= BIG_LANDSCAPE, points = POINTS_PER_CARD[land] * (big ? 2 : 1);
-      return `${big ? `Big ${LAND_NAME[land].toLowerCase()}` : LAND_NAME[land]}: ${points} point${points > 1 ? "s" : ""} a card.`;
+      return `${big ? `Big ${LAND_NAME[land].toLowerCase()}` : LAND_NAME[land]}: ${points}${short ? "" : ` point${points > 1 ? "s" : ""}`} a card.`;
     });
     return `${each.join(" ")} Last card: ${finished.some(({ raised }) => raised) ? "never less, and " : ""}${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
   }
-  // Before the card is placed: what it would finish.
+  // Before the card is placed: what it would finish. Of three and four players only those who gain are named.
   static preview(finished) {
     if (finished.length === 0) return "";
-    const [one, two] = Page.gainOf(finished);
-    return `This finishes: ${finished.map(({ land }) => LAND_NAME[land].toLowerCase()).join(", ")}. Player 1 +${one}, Player 2 +${two}.`;
+    const { length } = finished[0].points, gains = Page.gainOf(finished, length);
+    const each = gains.flatMap((points, i) => length > 2 && points === 0 ? [] : [`Player ${i + 1} +${points}`]);
+    return `This finishes: ${finished.map(({ land }) => LAND_NAME[land].toLowerCase()).join(", ")}. ${each.join(", ")}.`;
   }
   ending() {
+    return `${this.whyOver()} ${this.result()}`;
+  }
+  whyOver() {
     const { left } = this.game.pile;
-    const why = left === 0 ? "The pile is empty." : left === 1 ? "Sorry, the last card fits nowhere." : `Sorry, the last ${left} cards fit nowhere.`;
-    return `${why} ${this.result()}`;
+    return left === 0 ? "The pile is empty." : left === 1 ? "Sorry, the last card fits nowhere." : `Sorry, the last ${left} cards fit nowhere.`;
   }
   result() {
-    const { winner, totals } = this.game.score;
-    if (winner === 0) return `It is a draw, ${totals[0]} to ${totals[1]}.`;
-    return `Player ${winner} wins, ${Math.max(...totals)} to ${Math.min(...totals)}.`;
+    const { winners, totals } = this.game.score, most = Math.max(...totals), names = winners.map((winner) => `Player ${winner}`);
+    if (totals.length > 2) return names.length === 1 ? `${names[0]} wins with ${most} points.` : `${names.slice(0, -1).join(", ")} and ${names.at(-1)} win together with ${most} points.`;
+    if (winners.length === 2) return `It is a draw, ${totals[0]} to ${totals[1]}.`;
+    return `${names[0]} wins, ${most} to ${Math.min(...totals)}.`;
   }
 }
 
@@ -1952,10 +2109,14 @@ class Controls {
   readButtons() {
     byId("pile").onclick = () => this.reveal();
     byId("hand").onclick = () => this.turn();
-    byId("new").onclick = () => this.newGame();
-    byId("again").onclick = () => this.newGame();
+    byId("new").onclick = byId("again").onclick = () => this.askWhoPlays();
+    byId("keep").onclick = () => byId("players").close();
+    for (const button of document.querySelectorAll(".count")) {
+      const players = Number(button.dataset.players);
+      button.insertAdjacentHTML("beforeend", times(players, (i) => Page.flag(i + 1)).join(""));
+      button.onclick = () => this.newGame(players);
+    }
     addEventListener("pointerdown", ({ target }) => { if (!byId("options").contains(target)) this.closeMenu(); });
-    byId("new").onblur = () => this.forgetNewGame();
     byId("face").onchange = () => this.page.setFaceToFace(byId("face").checked);
     byId("animals").onchange = () => this.page.setMoving(byId("animals").checked);
     // Nothing moves when the device asks for less motion, unless the players switch it on themselves.
@@ -1990,28 +2151,28 @@ class Controls {
     const next = game.over ? byId("message") : game.hand ? document.querySelector(".chosen") : byId("pile");
     next.focus({ preventScroll: true });
   }
-  // During a game the button asks once, so that a wrong tap does not end the game.
-  async newGame() {
+  // Before every game the players say how many they are. That tap is also the yes to stop a game that runs.
+  askWhoPlays() {
     const { game } = this.page;
-    const started = game.board.cards.length > 1 || game.hand !== null;
-    if (started && !game.over && !this.sure) {
-      this.sure = true;
-      byId("new").textContent = "Stop this game?";
-      return;
-    }
-    this.forgetNewGame();
     this.closeMenu();
-    // While the old world falls, no tap and no key counts.
-    const main = document.querySelector("main");
-    main.inert = true;
-    await this.page.crumble();
-    main.inert = false;
-    this.page.start(new Game());
-    byId("pile").focus();
+    byId("keep").textContent = game.over ? "Look at the map again" : "Go on with this game";
+    byId("keep").hidden = !this.hasStarted(game);
+    byId("players").showModal();
   }
-  forgetNewGame() {
-    this.sure = false;
-    byId("new").textContent = "New game";
+  hasStarted({ board, hand }) {
+    return board.cards.length > 1 || hand !== null;
+  }
+  async newGame(players) {
+    byId("players").close();
+    if (this.hasStarted(this.page.game)) {
+      // While the old world falls, no tap and no key counts.
+      const main = document.querySelector("main");
+      main.inert = true;
+      await this.page.crumble();
+      main.inert = false;
+    }
+    this.page.start(Game.for(players));
+    byId("pile").focus();
   }
 
   readMap() {
@@ -2037,7 +2198,7 @@ class Controls {
   }
   // The map does not follow the fingers while the old world falls, while the rules are open, or while the browser has the page enlarged.
   mapIsBusy() {
-    return this.page.crumbling || this.page.enlarged || byId("rulebook").open;
+    return this.page.crumbling || this.page.enlarged || document.querySelector("dialog[open]") !== null;
   }
   moveFinger({ pointerId, clientX, clientY }) {
     const before = this.fingers.get(pointerId);
@@ -2094,7 +2255,7 @@ class Controls {
     addEventListener("keydown", (event) => {
       // A key that is held down repeats. Only the arrow keys may do that.
       if (event.repeat && !moves[event.key] && event.key !== "Tab") return event.preventDefault();
-      if (this.page.crumbling || byId("rulebook").open || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (this.page.crumbling || document.querySelector("dialog[open]") || event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === "Escape") return this.closeMenu();
       const move = moves[event.key];
       const onSquare = (event.key === "Enter" || event.key === " ") && event.target.closest(".square");
@@ -2108,7 +2269,7 @@ class Controls {
 }
 
 const page = new Page(new Game());
-new Controls(page);
+new Controls(page).askWhoPlays();
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));
 watcher.observe(document.body);

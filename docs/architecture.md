@@ -8,7 +8,7 @@ Phase 2. Who and what is in the app, and what does each part do?
 
 ```mermaid
 flowchart LR
-  Players(["Two players (actor)"])
+  Players(["Two to four players (actor)"])
   subgraph App["The app: index.html"]
     Controls
     Page
@@ -36,14 +36,14 @@ flowchart LR
 
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
-| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37, R38, R41, R43, R44, R45, R46, R49, R71 |
-| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49, R50, R51, R52, R53, R54, R55, R58, R59, R60, R61, R62, R63, R64, R65, R66, R67, R68, R72 |
-| Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19, R48 |
-| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R7, R8, R26, R57, R69, R70 |
+| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37, R38, R41, R43, R44, R45, R46, R49, R71, R73, R80, R81 |
+| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49, R50, R51, R52, R53, R54, R55, R58, R59, R60, R61, R62, R63, R64, R65, R66, R67, R68, R72, R74, R75, R76, R77, R79, R80, R81 |
+| Game | Knows whose turn it is, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19, R48, R73, R74 |
+| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R7, R8, R26, R57, R69, R70, R78 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3, R27, R28 |
 | Board | Knows which card lies on which square, who placed it, and where a card fits | Does not know points or whose turn it is | R3, R4, R5, R7, R18, R20 |
 | Landscape | One connected city, lake, olive grove, mountain range or road: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12, R21, R27, R29, R35 |
-| Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21, R29, R56 |
+| Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21, R29, R56, R78, R79 |
 
 The map of the game is called Board here, because "Map" already means something else in JavaScript.
 
@@ -56,6 +56,7 @@ The map of the game is called Board here, because "Map" already means something 
 | Map | Which card lies on which square, and who placed it | Board |
 | Landscape | Its land, its cards, and its open edges | Landscape |
 | Points | The points of each player | Score |
+| Players | How many play: 2, 3 or 4. It never changes during a game | Game |
 | Animals and people | Where they are now, whether they move, and who has just fallen off the edge. The rules never see them | Page |
 | Face to face | Whether it is on, and which side the banner is on | Page |
 | Turn | Whose turn it is, and whether the card is revealed | Game |
