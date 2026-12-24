@@ -36,7 +36,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 5 | "Sign off with Jagged". The empty meadow fits only beside a meadow, and one-land cards come beside the mixed ones | Gentle, or Wild (Claude's proposal) | Student | "Let's do this!!!!" |
 | Requirements, step 5 | "Yes... 100%": touching a placed card makes something happen (R37). It never changes the game or moves the map | No reaction | Student | "It would be fun if when you touch a placed tile something happens" |
 | Requirements, step 5. Back from Design | A touch adds nobody new: those who are there run away and come back. A mountain answers with an avalanche (R37) | New people who appear and run away, and rolling stones | Student | "Can we not add people but just make the existing ones run away?" |
-| Requirements, step 5. Back from Design | Somebody lives in every landscape, and each mountain range has a large buzzard (R30) | Animals only on the 8 cards with one land | Claude, waiting for the student at the next gate | "Where is my eagle?" The bird stays a "buzzard :)" |
+| Requirements, step 5. Back from Design | Somebody lives in every landscape, and each mountain range has a large buzzard (R30) | Animals only on the 8 cards with one land | Student, as Claude proposed | "Where is my eagle?" The bird stays a "buzzard :)" |
+| Architecture and Design, step 5 | "Sign off with 40 cards": no new box, animals belong to Page, and D50 to D70 as in the mock-up | 55 cards: more finished landscapes, but a game half as long again | Student, as Claude proposed | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

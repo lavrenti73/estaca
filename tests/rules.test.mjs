@@ -1,5 +1,5 @@
 // Tests of the rules of Estaca. Each name starts with the behaviour of docs/design.md that it checks.
-// Four letters are the edges of a card, clockwise from the top: C city, L lake, O olive grove, M mountain.
+// Four letters are the edges of a card, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadRules } from "./load.mjs";
@@ -34,24 +34,24 @@ function cityOf(size, lastPlayer) {
   return mapOf("MCMM", ...middle, [0, size - 1, "MMMC", lastPlayer]);
 }
 
-test("D1: a new game has 36 cards in a random order", () => {
-  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 36 }, () => pile.next().edges); };
+test("D1: a new game has 40 cards in a random order", () => {
+  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 40 }, () => pile.next().edges); };
   const one = drawAll(), two = drawAll();
-  assert.equal(new Pile().left, 36);
+  assert.equal(new Pile().left, 40);
   assert.notDeepEqual(one, two);
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { // the table "The 36 cards" in docs/design.md
-    COMM: 3, CCMM: 3, CMCM: 2, CCCM: 2, CMMM: 2, LLMM: 3, LMMM: 2, LMLM: 1,
-    LOMM: 2, MMOO: 6, MMMO: 5, COOM: 2, LOOM: 1, CLLM: 1, CCLM: 1,
+  assert.deepEqual(count, { // the table "The 40 cards" in docs/design.md
+    CCCC: 2, LLLL: 2, OOOO: 2, MMMM: 2, COMM: 1, CPRP: 2, CRPR: 4, PPRP: 4, OPRP: 2, CLLM: 1,
+    OORR: 1, LRPR: 3, ORPR: 3, CCRR: 2, MRPR: 2, PRPR: 2, COOM: 1, LPRP: 2, LOMM: 1, MPPP: 1,
   });
 });
 
 test("D2: the pile gives one card at a time and knows how many are left", () => {
   const pile = new Pile();
   assert.equal(pile.next().edges.length, 4);
-  assert.equal(pile.left, 35);
-  for (let i = 0; i < 35; i++) pile.next();
+  assert.equal(pile.left, 39);
+  for (let i = 0; i < 39; i++) pile.next();
   assert.equal(pile.left, 0);
 });
 
@@ -289,8 +289,8 @@ test("D23: only the second choice of the same square places the card", () => {
 test("D36: a new game starts with only the starting card", () => {
   const game = new Game();
   assert.equal(game.board.cards.length, 1);
-  assert.equal(game.board.at(0, 0).card.edges, "OCMO");
-  assert.equal(game.pile.left, 36);
+  assert.equal(game.board.at(0, 0).card.edges, "CRPR");
+  assert.equal(game.pile.left, 40);
 });
 
 test("D37: a chosen square tells what the card would finish, and nothing counts yet", () => {
@@ -302,6 +302,71 @@ test("D37: a chosen square tells what the card would finish, and nothing counts 
   same(game.score.totals, [0, 0]);
   assert.equal(game.board.cards.length, 1);
 });
+
+test("D50: two cards of each land have only that land on all their edges", () => {
+  const pile = new Pile();
+  const all = Array.from({ length: 40 }, () => pile.next().edges);
+  for (const land of "CLOM") assert.equal(all.filter((edges) => edges === land.repeat(4)).length, 2, land);
+});
+
+test("D51: a meadow fits only beside a meadow, and a road only beside a road", () => {
+  for (const one of "PR") for (const other of "CLOMPR") {
+    const left = new Card(`P${one}PP`), right = new Card(`PPP${other}`);
+    assert.equal(left.fitsBeside(right, 1), one === other, `${one} beside ${other}`);
+  }
+});
+
+test("D52: a closed meadow is not finished and gives no points", () => {
+  const board = mapOf("CPCC", [0, 1, "CCCP", 1]);
+  same(finishedAt(board, 0, 1).map((l) => l.land), []);
+  const game = gameOf("CPCC", "CCCP");
+  game.reveal(); play(game, 0, 1);
+  same(game.score.lastFinished, []);
+  same(game.score.totals, [0, 0]);
+});
+
+test("D53: a road goes on through its road edges, and a card with one road edge ends it", () => {
+  const open = mapOf("PRPP", [0, 1, "PRPR", 1]);
+  same(finishedAt(open, 0, 1), []);
+  assert.ok(open.place(new Card("CPPR"), 0, 2, 2));
+  same(finishedAt(open, 0, 2).map((l) => [l.land, l.size]), [["R", 3]]);
+});
+
+test("D53: a road that comes back to its beginning is finished", () => {
+  const board = mapOf("PRRP", [0, 1, "PPRR", 1], [1, 0, "RRPP", 2], [1, 1, "RPPR", 1]);
+  same(finishedAt(board, 1, 1).map((l) => [l.land, l.size]), [["R", 4]]);
+});
+
+test("D55: a road gives 1 point a card, double from five cards, and 2 extra for the last card", () => {
+  const score = new Score();
+  same(score.pointsFor({ land: "R", owners: [0, 1, 2], size: 3 }, 2), [1, 3]);
+  same(score.pointsFor({ land: "R", owners: [1, 1, 1, 2, 2], size: 5 }, 1), [8, 4]);
+});
+
+test("D54: in whole games, every finished landscape has at least two cards", () => {
+  let seen = 0;
+  for (let n = 0; n < 30; n++) playAtRandom((game) => {
+    for (const { land, size } of game.score.lastFinished) {
+      assert.ok(size >= 2, `${land} with ${size}`);
+      assert.notEqual(land, "P");
+      seen++;
+    }
+  });
+  assert.ok(seen > 0, "nothing was finished");
+});
+
+// Plays one game with random choices, and calls "look" after every card.
+function playAtRandom(look) {
+  const game = new Game();
+  while (!game.over) {
+    game.reveal();
+    if (!game.hand) continue;
+    while (!game.places.length) game.turn();
+    const { row, column } = game.places[Math.floor(Math.random() * game.places.length)];
+    play(game, row, column);
+    look(game);
+  }
+}
 
 test("a whole game of random choices keeps every rule", () => {
   for (let n = 0; n < 20; n++) {
