@@ -71,7 +71,7 @@
   #again { grid-area: pile; min-height: 58px; border-radius: 10px; background: #f6ecca; color: #14233f; font-weight: 700; line-height: 1.1; }
 
   /* The yellow around a new card and what it finished: thin, and gone after a moment. */
-  .gold { animation: leave .4s 1s forwards; pointer-events: none; }
+  .gold { opacity: .55; animation: leave .4s 1s forwards; pointer-events: none; }
   @keyframes leave { to { opacity: 0; } }
   /* What each player just won, big on the map, beside the bar of that player. Face to face, each sign faces its own player. */
   #gain { position: absolute; left: 8px; bottom: 136px; display: flex; gap: 8px; pointer-events: none; }
@@ -671,7 +671,7 @@ function moveParties(seconds) {
 const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((side) => {
   const next = [row + STEP[side][0], column + STEP[side][1]];
   if (cells.some((cell) => cell[0] === next[0] && cell[1] === next[1])) return "";
-  return `<path transform="translate(${column * 100},${row * 100})" d="${toPath(turnAll([[0, 1], [100, 1]], side))}" stroke="#ffc93c" stroke-width="2.5" stroke-linecap="round"/>`;
+  return `<path transform="translate(${column * 100},${row * 100})" d="${toPath(turnAll([[0, 1], [100, 1]], side))}" stroke="#ffc93c" stroke-width="2" stroke-linecap="round"/>`;
 }).join("")).join("");
 
 // ---------- The edge of the flat earth. It is drawn below the cards, so a card laid later covers it.
@@ -887,7 +887,7 @@ function draw() {
   });
   byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card)))).join("")
     + walkerPictures.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("") + residents(cards)
-    + (inHand ? "" : `<g class="gold"><rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="2.5"/>${newest.f.map(goldLine).join("")}</g>`);
+    + (inHand ? "" : `<g class="gold"><rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="2"/>${newest.f.map(goldLine).join("")}</g>`);
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
   walkers = [...document.querySelectorAll(".walker")].map((element, i) => ({ element, tour: tours[element.dataset.tour], far: +element.dataset.start, visits: i, wait: 0, away: 0, seen: 1 }));
   const totals = [0, 0];

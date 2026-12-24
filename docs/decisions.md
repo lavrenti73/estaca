@@ -55,7 +55,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements and Design, step 7. Back from Implementation | "Build it, but they go after 3 seconds": R50, R51 and D98 to D102 | The big points stay until the next card (Claude's proposal) | Student | (none given) |
 | Requirements, step 7. Back from Implementation | The big points go "close to each player's bar" (R50) | Four boxes in the middle of the map | Student | "Not sure what it means" |
 | Requirements, step 7. Back from Implementation | "Yes, of course... and people and animals rejoice :)": R52, and the rules for a child (R53) | | Student. The rules as Claude proposed | "Explain for a child :)" |
-| Design, step 7. Back from Implementation | The yellow frame leaves faster: 1 second, and thinner (D63) | Until the next card | Student. The second and the width as Claude proposed | "I don't like it too much" |
+| Design, step 7. Back from Implementation | The yellow frame leaves faster: 1 second, thin and half see-through (D63) | Until the next card | Student. The numbers as Claude proposed | "More discreet ... the rejoice is better" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
