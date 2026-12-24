@@ -124,7 +124,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D116 | Page | The cards that are laid give the hour. The sky creeps to it and gets slower as it comes near. A whole day never takes less than 1000 seconds. If nobody plays, the sky soon stands still. | R60 | Test |
 | D117 | Page | The moon follows the same hour: low at the left with the first card, highest in the middle, low at the right with the last one. That is about 1 pixel a second at most on a tablet. It fades out at dawn, is gone by day, and fades in again at dusk. | R62 | Test |
 | D118 | Page | A shooting star comes 1 to 2 minutes after the one before, by chance, and only while the stars are clear. It starts where the sky is empty, takes 1.3 seconds, and is less than half as bright as white. | R63 | Test |
-| D119 | Page | The sky lies behind the map and takes no tap. With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
+| D119 | Page | The sky lies behind the map and takes no tap, except the moon (D193). With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
 | D120 | Page | At a new game the moon fades out, the sky gets dark in less than two seconds, and the moon fades in where it rises. Time never runs back. | R60, R62 | By eye |
 | D121 | Page | The moon is a picture of its own, and new colours come twice a second, so nothing on the map is drawn again. | R65 | By eye |
 | D122 | Page | One drawing makes the flag on the cards, in the bars, in the sentences and in the big points: a red triangle for player 1, a blue square for player 2. | R66 | Test |
@@ -195,6 +195,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D190 | Controls | A tap on the guard knocks off his helmet: it flies in a curve, lies beside him, and is on again after 4.2 seconds. A marked square always gets the tap first. With "Animals move" off nothing happens. | R101 | By eye |
 | D191 | Page | When a bridge is paid, the coin turns in the air and falls to the guard. | R101 | By eye |
 | D192 | Page | "What scores?" says: "Does that card have a road of its own? Then it needs a bridge, and meadow on both sides. None shall pass the guard, but for 1 coin he lets your road over. The two roads stay two roads." | R102 | By eye |
+| D193 | Controls | A tap that meets no card, no square and no panel, and is on the moon or at most 28 pixels from its middle, goes to the moon. Any other tap works as before. | R103, R105 | Test |
+| D194 | Page | After a tap the moon opens its eyes and looks at the shell. The shell starts behind a card of the map, climbs in an arc with a trail of smoke, and hits an eye after 1.9 seconds: the right one when it comes from the right, the left one when it comes from the left. | R103 | Test |
+| D195 | Page | The moon pulls a face with the shell in its eye, shakes it loose after 4.4 seconds, and the shell falls and fades. The moon closes its eyes, and after 8.6 seconds everything is as before. | R103, R104 | Test |
+| D196 | Page | While a shell flies, another tap on the moon does nothing. | R104 | Test |
+| D197 | Page | No shell flies when the moon is less than half clear, with "Animals move" off, with less motion, or while the old world falls. Switching off or a new game takes away a shell that flies. | R106 | Test |
+| D198 | Page | Shell and smoke lie in the sky, behind the map, and take no tap. | R105 | By eye |
+| D199 | Page | Without a tap the moon sleeps with closed eyes and a small smile, and does not move. | R104, R107 | By eye |
+| D200 | Page | The shell is a clay-coloured one with a painted band and one round window, like a Greek vase. The moon keeps its colours and craters. | R107 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -245,6 +253,8 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Coins | 3 for each player, unused ones worth nothing | crossing cards that have a road too | The student: 3. Simulation of 200 games for each number, players who like to finish things. A coin can be used in about 16 of the 72 turns. Two players use 4.3 of their 6 coins in a game, three 4.6 of 9, four 4.3 of 12, so a player of four uses about one. Landscapes finished with two: 40 instead of 37. Almost every coin these players paid also closed a landscape, often a small one on a single card, worth 3 to 5 points. If such a small one gave nothing, two players would pay only 1 coin of 6 in a game. If he crosses roads too, four players use 11 of 12, but fewer roads (7 instead of 9) and only half as many big landscapes get finished |
 | Cards that the ferryman can cross | 8 of the 72: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP | | They have a meadow side and no road. All are from step 10 |
 | Cards that a bridge can cross | 20 of the 72: CPRP, LPRP, OPRP, MPRP (4 each), PPRP (3) and PRPR | 37 of the 72: also those with a lake, a city, a grove or mountains where the bridge starts | Simulation of 300 games for each rule, players who like to finish things. Two players pay 5.5 of their 6 coins (4.3 without bridges), four pay 7.1 of 12 (5.0). A coin can be used in 38 of 72 turns with two players (15 without), and in 51 with four (15). As many landscapes get finished as before: 41 a game. With the 37 cards, two players run out of coins in every game, and four finish twice as many landscapes of a single card (10.6 instead of 4.8), which is a cheap way to points |
+| Times of the shell | hit 1.9 s, loose 4.4 s, asleep 7.4 s, over 8.6 s | | Long enough to laugh at the face, and over before the next turn |
+| Start of the shell | the card that is nearest to 2.6 moons away | the last card laid | The last card can be far away or outside the screen |
 
 ## The 72 cards
 

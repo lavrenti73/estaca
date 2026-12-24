@@ -33,6 +33,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N17 | "Maybe we can make the points per card when something is finished, on each card?" | (not asked yet) |
 | N18 | "Do we need the +/-... we can pinch... it is a waste of space." | (not asked: the sentence says it) |
 | N19 | "Probably this one could need placed with a coin… but not a boat but something else… a bridge would work." And: "It would be a king of knight protecting it … none shall pass ;))" | (not asked yet) |
+| N20 | "When someone clicks on the moon, can we land Jules Verne's rocket in the moon?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -105,7 +106,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R61 | 8 | In front of every colour of the sky the map stays the main thing, and the edge, the waterfalls, the marked squares and the panels stay clear. By day the sky is soft and never brighter than the map. | N11, N6, N3 | A player looks for a marked square or cannot read a panel at some time of the day, or the sky is the first thing one sees. |
 | R62 | 8 | A moon crosses the sky at night, so slowly that one almost cannot see it move. By day it is gone. | N11, N4 | A player sees the moon jump or hurry, or it is as clear by day as at night. |
 | R63 | 8 | At night, now and then, one faint shooting star passes behind the map, only a few in a game. | N11 | One comes by day or in front of the map, two pass together, or it is brighter than the brightest things on the map. |
-| R64 | 8 | The sky takes no tap and changes no points, no turn and no place of the map. With "Animals move" off, or when the device asks for less motion, the sky stays as it is: a game that starts so stays at night. | N11, N4 | A marked square cannot be tapped because of the sky, or something in the sky still moves after it was switched off. |
+| R64 | 8 | The sky takes no tap, except the moon (R103), and changes no points, no turn and no place of the map. With "Animals move" off, or when the device asks for less motion, the sky stays as it is: a game that starts so stays at night. | N11, N4 | A marked square cannot be tapped because of the sky, or something in the sky still moves after it was switched off. |
 | R65 | 8 | The game stays as smooth as before, also with all the cards and all the workers on a tablet. | N11, N2 | The map or the people jerk while the sky changes. |
 | R66 | 9 | The flag of each player stands all the time in the bar, beside the score. It has the same shape and colour as on the cards, and is larger than there. | N12 | At some moment a player's name in a bar has no flag, or the flag looks different from the one on the cards. |
 | R67 | 9 | Face to face, each player finds their own flag first in their own bar, the right way up, also while the other player has the turn. | N12, N4 | A player must look at the other side to learn which flag is theirs. |
@@ -144,5 +145,10 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R100 | 15 | One sees at once that one road goes over the other: people on the bridge walk over it, and people below disappear under it. | N19, N5 | A player takes it for a crossing where one can turn off, or somebody below walks across the bridge. |
 | R101 | 15 | A hoplite guards the bridge. None shall pass: he bars the way with his spear, and steps aside for who waits. A tap on him knocks off his helmet, and he puts it on again. He says nothing, and changes no points and no turn. | N19, N16 | The guard hides a marked square, blocks the people for good, or speaks in a bar. |
 | R102 | 15 | "What scores?" explains the bridge and its guard in words that a child understands. | N19 | A child who read it cannot say when there is a bridge and when a boat. |
+| R103 | 16 | A tap on the moon sends a shell up from behind the map. It flies in an arc and lands in the eye of the moon. The moon sees it come, pulls a face, shakes it off, and falls asleep again. | N20 | A tap on the clear moon does nothing, the shell misses the eye, or it stays there. |
+| R104 | 16 | It happens only after a tap, one shell at a time, and is over in less than ten seconds. Without a tap the moon just sleeps. | N20, N11 | A shell flies by itself, two fly together, or the moon draws the eye while nobody touched it. |
+| R105 | 16 | The shell flies behind the map. A card or a marked square in front of the moon gets the tap, not the moon. It changes no points and no turn, and nobody has to wait for it. | N20, N11, N3 | The shell hides a card or a square, a tap on a marked square goes to the moon, or a player cannot lay a card while it flies. |
+| R106 | 16 | By day there is no moon, so a tap there does nothing. With "Animals move" off, or when the device asks for less motion, no shell flies. | N20, N4 | A shell flies to an empty place in the sky, or something moves after it was switched off. |
+| R107 | 16 | The moon and the shell are drawn for this game, in the style of the map, and not copied from the film of 1902. | N20, N5 | They look like a photo, or like a frame of the film. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
