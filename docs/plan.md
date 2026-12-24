@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 8, a cozy sky, is in Implementation. Requirements, Architecture and Design are signed off. Steps 1, 4, 5, 6 and 7 are accepted. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Step 8, a cozy sky, is in Validation: it is built and signed off, and the student plays it. Steps 1, 4, 5, 6 and 7 are accepted. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -11,7 +11,7 @@
 | 5 | Play with newly drawn cards: cards with one land, meadows, roads that score, and animals and people that move | accepted |
 | 6 | Play on a flat earth in the sky, with a small quiet panel, where people can fall off the edge | accepted |
 | 7 | Never get stuck in an enlarged page, always get a card that fits, see the old world crumble at a new game, and sit at the long sides of a sideways tablet with a panel in front of each player | accepted |
-| 8 | See the sky go slowly through one whole day in every game, with a crimson dawn and dusk, a creeping moon, and now and then a faint shooting star | in implementation |
+| 8 | See the sky go slowly through one whole day in every game, with a crimson dawn and dusk, a creeping moon, and now and then a faint shooting star | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 

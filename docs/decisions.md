@@ -66,6 +66,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 8 | "Just the shooting stars... a few.. not too bright.. and the moon moves slowly" (R60, R61), "no pegasus" | Also star pictures that light up when something is finished, and Pegasus after a big landscape | Student | None given |
 | Requirements, step 8. Changes R40 and the night sky of step 6 | "Yes": one game is one whole day, from night to night (R60), with crimson at daybreak and a soft day | The night of step 6 for the whole game | Student. One game as one day as Claude proposed | "The focus is the game.. the background is just cozy" |
 | Requirements, Architecture and Design, step 8 | "Yes, build it": R60 to R65 and D115 to D121, with the colours and the speed of the mock-up, and no new box | A paler, more pink crimson | Student, as Claude proposed, by pressing the card | None given |
+| Implementation, step 8 | "Sign off, I'll play it" | Review the code first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
