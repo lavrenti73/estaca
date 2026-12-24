@@ -14,7 +14,7 @@
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
-State: next, in requirements, in architecture, in design, in validation, in validation, accepted or undone.
+State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
 
 ## Ideas for later
 
