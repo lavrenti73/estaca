@@ -29,6 +29,10 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation, step 4 | "Sign off" | Change something, or a code review first. No behaviour was chosen to break on purpose | Student | (none given) |
 | Implementation, step 4 | Cards on a phone stay at least 56 pixels | 44 pixels, so that the map moves less often | Claude, the student did not choose | A finger needs the size. The game with the children can show whether the map moves too much |
 | Validation, step 4 | Accept: "yes.. it is excellent" | Change something. One wish for later: a checkbox instead of the button | Student | "kids love it" |
+| Requirements, step 5 | "Yes": a finished road gives 1 point a card, like mountains | More points | Student, as Claude proposed | (none given) |
+| Requirements, step 5 | "Yes": fireworks, leaping dolphins, a dancing boar, climbing buzzards, cheering people | | Student, as Claude proposed | "Maybe a special effect when an element is claimed" |
+| Requirements, step 5 | "No tile can be something in itself" (R35) | A meadow that closes any land, which Claude had proposed | Student | "I don't like the closed lakes" |
+| Requirements, step 5 | Borders are "jagged", and they meet exactly at the side of a card: "yes, like before" (R36) | Straight lines and clean arcs | Student | "I don't like the straight lines / bended lines" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

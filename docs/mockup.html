@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. One button lays the next card on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, like a storybook map. Dolphins leap, buzzards circle, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. A checkbox makes them stand still. Below the map is a gallery of the new cards. The scores are false.">
+<meta name="claude:search" content="A clickable mock-up of new cards for a two-player card-laying game set in Greece. One button lays the next card on a drawn map of cities, lakes, olive groves, mountains, meadows and roads. Turquoise water, sandy land and small red-roofed buildings, with jagged coasts, like an old storybook map. Dolphins leap, buzzards circle, wild boar trot and people walk. When a landscape is finished its cards celebrate, with fireworks over a city. A checkbox makes them stand still, and three choices make the borders more or less jagged. Below the map is a gallery of the new cards. The scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -31,6 +31,8 @@
   label { min-height: 44px; display: flex; gap: 8px; align-items: center; padding: 0 6px; font-weight: 600; cursor: pointer; }
   input { width: 24px; height: 24px; margin: 0; accent-color: #ffc93c; }
   input:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; }
+  legend { float: left; padding: 0 6px 0 0; }
   #next { background: #fff; color: #1c4f9e; }
   button:disabled { opacity: .55; cursor: default; }
   button:focus-visible { outline: 3px solid #ffc93c; outline-offset: 3px; }
@@ -62,6 +64,11 @@
   </header>
   <svg id="map" role="img" aria-label="The map with the new cards"></svg>
   <aside>
+    <fieldset><legend>Borders</legend>
+      <label><input type="radio" name="borders" value="gentle"> Gentle</label>
+      <label><input type="radio" name="borders" value="jagged"> Jagged</label>
+      <label><input type="radio" name="borders" value="wild" checked> Wild</label>
+    </fieldset>
     <p id="message" aria-live="polite"></p>
     <div class="row">
       <button id="next">Lay the next card</button>
@@ -73,37 +80,106 @@
 <div id="gallery">
   <h2>The new cards</h2>
   <p>A mock-up: the game above is a recording, and nothing is counted.</p>
+  <div id="cards"></div>
 </div>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
-const SCENE = [{"e":"MMMM","row":1,"column":0,"p":1,"f":[]},{"e":"OMMO","row":1,"column":-1,"p":2,"f":[]},{"e":"MMLL","row":2,"column":0,"p":1,"f":[]},{"e":"RPRP","row":2,"column":1,"p":2,"f":[]},{"e":"LLLL","row":3,"column":0,"p":1,"f":[]},{"e":"CCCC","row":-1,"column":0,"p":2,"f":[]},{"e":"OMMO","row":2,"column":2,"p":1,"f":[]},{"e":"RPCP","row":3,"column":1,"p":2,"f":[]},{"e":"PPOP","row":1,"column":2,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[1,2],[2,2]]}]},{"e":"OMLO","row":0,"column":2,"p":2,"f":[{"land":"L","size":1,"x":[0,4],"cells":[[0,2]]}]},{"e":"PPCC","row":1,"column":3,"p":1,"f":[]},{"e":"RPRP","row":1,"column":1,"p":2,"f":[]},{"e":"PPMM","row":0,"column":3,"p":1,"f":[{"land":"M","size":2,"x":[3,1],"cells":[[0,3],[0,2]]}]},{"e":"PPRR","row":0,"column":1,"p":2,"f":[]},{"e":"LLLL","row":3,"column":-1,"p":1,"f":[]},{"e":"COOM","row":4,"column":1,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[4,1],[3,1]]}]},{"e":"COMM","row":2,"column":3,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[2,3],[1,3]]}]},{"e":"OOOO","row":-1,"column":2,"p":2,"f":[]},{"e":"RPLP","row":-1,"column":3,"p":1,"f":[{"land":"L","size":1,"x":[4,0],"cells":[[-1,3]]}]},{"e":"POOP","row":-1,"column":1,"p":2,"f":[]},{"e":"MMMM","row":3,"column":2,"p":1,"f":[]},{"e":"OOOO","row":-2,"column":2,"p":2,"f":[]},{"e":"OMMO","row":2,"column":4,"p":1,"f":[]},{"e":"MMMM","row":-1,"column":4,"p":2,"f":[]},{"e":"MMML","row":0,"column":4,"p":1,"f":[{"land":"L","size":1,"x":[4,0],"cells":[[0,4]]}]},{"e":"MMLL","row":3,"column":4,"p":2,"f":[]},{"e":"RPRP","row":-2,"column":3,"p":1,"f":[]},{"e":"LPPL","row":4,"column":4,"p":2,"f":[]},{"e":"MCOM","row":1,"column":4,"p":1,"f":[{"land":"O","size":3,"x":[11,0],"cells":[[1,4],[2,4],[2,3]]}]},{"e":"PRPC","row":0,"column":-1,"p":2,"f":[{"land":"R","size":6,"x":[0,12],"cells":[[0,-1],[0,0],[0,1],[1,1],[2,1],[3,1]]}]}];
+const SCENE = [{"e":"PRPL","row":0,"column":-1,"p":1,"f":[]},{"e":"POOP","row":1,"column":0,"p":2,"f":[]},{"e":"MMCO","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"PPPM","row":1,"column":-1,"p":2,"f":[]},{"e":"PCPR","row":0,"column":1,"p":1,"f":[{"land":"R","size":3,"x":[4,0],"cells":[[0,1],[0,0],[0,-1]]}]},{"e":"ORPR","row":2,"column":0,"p":2,"f":[]},{"e":"LLPP","row":0,"column":-2,"p":1,"f":[]},{"e":"PRPR","row":2,"column":1,"p":2,"f":[]},{"e":"LLLL","row":-1,"column":-2,"p":1,"f":[]},{"e":"LLMC","row":0,"column":2,"p":2,"f":[{"land":"C","size":2,"x":[2,4],"cells":[[0,2],[0,1]]}]},{"e":"MMOO","row":1,"column":2,"p":1,"f":[]},{"e":"OORR","row":2,"column":2,"p":2,"f":[]},{"e":"OOOO","row":2,"column":3,"p":1,"f":[]},{"e":"PRPP","row":2,"column":-1,"p":2,"f":[]},{"e":"PCPP","row":3,"column":-1,"p":1,"f":[]},{"e":"RPRL","row":3,"column":2,"p":2,"f":[]},{"e":"RPRC","row":3,"column":-2,"p":1,"f":[]},{"e":"RPCP","row":4,"column":2,"p":2,"f":[{"land":"R","size":6,"x":[0,14],"cells":[[4,2],[3,2],[2,2],[2,1],[2,0],[2,-1]]}]},{"e":"PMPP","row":1,"column":-2,"p":1,"f":[{"land":"M","size":2,"x":[3,1],"cells":[[1,-2],[1,-1]]}]},{"e":"RLLR","row":-1,"column":2,"p":2,"f":[]},{"e":"MMLO","row":-2,"column":-2,"p":1,"f":[]},{"e":"CRPR","row":5,"column":2,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[5,2],[4,2]]}]},{"e":"PRPC","row":3,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[3,0],[3,-1]]}]},{"e":"PPPL","row":0,"column":3,"p":2,"f":[]},{"e":"RPPP","row":4,"column":-2,"p":1,"f":[]},{"e":"PPRR","row":5,"column":3,"p":2,"f":[]},{"e":"PPRR","row":2,"column":-2,"p":1,"f":[]},{"e":"PRPR","row":5,"column":1,"p":2,"f":[]},{"e":"POPR","row":-2,"column":-3,"p":1,"f":[{"land":"O","size":2,"x":[8,0],"cells":[[-2,-3],[-2,-2]]}]},{"e":"MCOM","row":3,"column":-3,"p":2,"f":[{"land":"C","size":2,"x":[2,4],"cells":[[3,-3],[3,-2]]}]},{"e":"RRMM","row":2,"column":-3,"p":1,"f":[]},{"e":"PPPL","row":-1,"column":3,"p":2,"f":[{"land":"L","size":4,"x":[0,10],"cells":[[-1,3],[-1,2],[0,2],[0,3]]}]}];
 const START_WITH = 14;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
 
 // ---------- Shapes. A card is 100 by 100. Side 0 is the top, then clockwise.
 const turnPoint = ([x, y], quarter) => { for (let i = 0; i < quarter; i++) [x, y] = [100 - y, x]; return [x, y]; };
-// The numbers in a path, turned by some quarters around the middle of the card.
-const turnPath = (path, quarter) => path.replace(/(-?[\d.]+),(-?[\d.]+)/g, (_, x, y) => turnPoint([+x, +y], quarter).join(","));
+const turnAll = (points, quarter) => points.map((point) => turnPoint(point, quarter));
 
-// For each number of sides: the closed area, its inner border, and where things can stand.
-const SHAPES = {
-  one: { edge: "M0,0L100,0", border: "C84,40 16,40 0,0", spots: [[50, 15], [27, 9], [73, 9]] },
-  corner: { edge: "M0,0L100,0L100,100", border: "Q62,38 0,0", spots: [[79, 24], [52, 15], [86, 51], [28, 8], [92, 76]] },
-  band: { edge: null, area: "M0,0L100,0Q31,50 100,100L0,100Q69,50 0,0Z", lines: ["M100,0Q31,50 100,100", "M0,100Q69,50 0,0"],
-          spots: [[50, 50], [30, 11], [70, 11], [30, 89], [70, 89], [50, 28], [50, 72]] },
-  three: { edge: "M0,100L0,0L100,0L100,100", border: "C88,52 12,52 0,100", spots: [[22, 22], [50, 17], [78, 22], [13, 50], [87, 50], [50, 44]] },
-  full: { edge: null, area: "M0,0H100V100H0Z", lines: [], spots: [] },
+// How jagged the borders are. Every card gets its own line from its number, the "seed".
+const BORDERS = { gentle: 0, jagged: 5.5, wild: 8.5 };
+let wildness = BORDERS.wild;
+// Water is the most jagged, walls the least. So the kind of border also tells the lands apart.
+const JAGGED = { L: 1, M: .7, O: .5, C: .28 };
+const chance = (seed) => { const x = Math.sin(seed * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
+
+// A smooth line through these points, as many small steps.
+function smoothLine(points, steps = 5) {
+  const line = [];
+  for (let i = 0; i < points.length - 1; i++) {
+    const [a, b, c, d] = [points[i - 1] ?? points[i], points[i], points[i + 1], points[i + 2] ?? points[i + 1]];
+    for (let j = 0; j < steps; j++) {
+      const t = j / steps, t2 = t * t, t3 = t2 * t;
+      line.push([0, 1].map((k) => (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t2 + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t3) / 2));
+    }
+  }
+  return [...line, points.at(-1)];
+}
+// The same line, wandering. Its ends stay where they are, so it always meets the line of the next card.
+function wander(points, seed, amount, steps) {
+  const line = smoothLine(points, steps), last = line.length - 1;
+  const [p, q, s] = [1, 2, 3].map((i) => chance(seed + i * 3.1) * 6.28);
+  return line.map(([x, y], i) => {
+    const t = i / last, ends = Math.max(0, Math.min(1, 6 * t - .5, 5.5 - 6 * t));
+    const [ax, ay] = line[Math.max(0, i - 1)], [bx, by] = line[Math.min(last, i + 1)], long = Math.hypot(bx - ax, by - ay) || 1;
+    const away = amount * ends * (.55 * Math.sin(9 * t + p) + .4 * Math.sin(19 * t + q) + .25 * Math.sin(33 * t + s));
+    return [x - (by - ay) / long * away, y + (bx - ax) / long * away];
+  });
+}
+const toPath = (line) => line.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`).join("");
+
+// The same line with capes and inlets of unequal length, like the coast on an old map.
+function jag(points, seed, amount) {
+  if (amount === 0) return wander(points, seed, 1.5);
+  const line = wander(points, seed, amount * .55, 24), result = [line[0]];
+  let sinceLast = 0, next = 3.5, out = chance(seed) < .5 ? 1 : -1;
+  for (let i = 1; i < line.length - 1; i++) {
+    const [ax, ay] = line[i - 1], [x, y] = line[i], [bx, by] = line[i + 1];
+    sinceLast += Math.hypot(x - ax, y - ay);
+    if (sinceLast < next) continue;
+    const n = result.length, luck = chance(seed + n * 2.3), long = Math.hypot(bx - ax, by - ay) || 1;
+    const ends = Math.min(1, i / line.length * 5, (1 - i / line.length) * 5);
+    const away = out * amount * ends * (luck > .76 ? 1.35 : luck < .35 ? .15 : .75 * luck);
+    result.push([x - (by - ay) / long * away, y + (bx - ax) / long * away]);
+    sinceLast = 0;
+    next = 1.8 + 4.6 * chance(seed + n * 5.1);
+    if (chance(seed + n * 7.7) < .7) out = -out;
+  }
+  return [...result, line.at(-1)];
+}
+
+// A land always crosses the side of a card between 14 and 86, so two cards meet exactly. From the end of one side to the
+// next side of the same land there is a border. Each is written for the side at the top, and then turned.
+const GUIDES = {
+  back: [[86, 0], [85, 6], [76, 23], [50, 34], [24, 23], [15, 6], [14, 0]],          // one side only: around to where it began
+  corner: [[86, 0], [87, 7], [93, 13], [100, 14]],                                     // to the next side, around the corner
+  across: [[86, 0], [84, 6], [67, 26], [61, 50], [67, 74], [84, 94], [86, 100]],     // to the opposite side
+  far: [[86, 0], [84, 6], [68, 20], [46, 44], [25, 66], [6, 84], [0, 86]],          // to the side before it, past two others
+  farThree: [[86, 0], [84, 6], [68, 20], [58, 50], [68, 80], [84, 94], [86, 100]],     // the same, past one other, with three sides
 };
-function regionOf(edges, land) {
+const SPOTS = {
+  1: [[50, 15], [30, 10], [70, 10]],
+  2: [[79, 24], [55, 16], [85, 50], [35, 9], [91, 69]],
+  band: [[50, 50], [32, 11], [68, 11], [32, 89], [68, 89], [50, 28], [50, 72]],
+  3: [[22, 22], [50, 17], [78, 22], [13, 50], [87, 50], [50, 42]],
+};
+// "corners" says which corners of the card this land fills: only where every card that meets there has the same land.
+function regionOf(edges, land, seed = 0, corners = [0, 1, 2, 3].map(() => true)) {
   const has = [0, 1, 2, 3].map((side) => edges[side] === land);
-  const count = has.filter(Boolean).length;
-  if (count === 4) return { shape: SHAPES.full, quarter: 0, count };
-  if (count === 3) return { shape: SHAPES.three, quarter: (has.indexOf(false) + 2) % 4, count };
-  if (count === 1) return { shape: SHAPES.one, quarter: has.indexOf(true), count };
-  if (has[0] === has[2]) return { shape: SHAPES.band, quarter: has[0] ? 0 : 1, count };
-  return { shape: SHAPES.corner, quarter: [0, 1, 2, 3].find((side) => has[side] && has[(side + 1) % 4]), count };
+  const sides = [0, 1, 2, 3].filter((side) => has[side]), count = sides.length;
+  const amount = wildness * JAGGED[land];
+  const borders = [], area = [];
+  for (const side of sides) {
+    const steps = [1, 2, 3, 4].find((n) => has[(side + n) % 4]);
+    area.push(turnPoint([14, 0], side), turnPoint([86, 0], side));
+    if (steps === 1 && corners[(side + 1) % 4]) { area.push(turnPoint([100, 0], side)); continue; }
+    const guide = { 1: GUIDES.corner, 2: count === 3 ? GUIDES.farThree : GUIDES.across, 3: GUIDES.far, 4: GUIDES.back }[steps];
+    const line = jag(turnAll(guide, side), seed + side * 1.7 + land.charCodeAt(0), steps === 1 ? amount * .25 : amount);
+    borders.push(toPath(line));
+    area.push(...line);
+  }
+  const quarter = count === 3 ? (has.indexOf(false) + 2) % 4 : count === 1 ? sides[0] : count === 2 && !(has[0] && has[2]) && !(has[1] && has[3])
+    ? sides.find((side) => has[(side + 1) % 4]) : has[0] ? 0 : 1;
+  const spots = SPOTS[count === 2 && has[quarter] && has[(quarter + 2) % 4] ? "band" : count] ?? [];
+  return { count, area: toPath(area) + "Z", borders, spots: turnAll(spots, quarter) };
 }
 
 // ---------- Things that stand on the land. Flat shapes, one clear silhouette each, a little grain in the shadow.
@@ -126,6 +202,7 @@ const peak = (x, y, s = 1) => put(x, y, s, shadow(15, 9) + `<path d="M-14,9C-9,3
   <path d="M-5.2,-6.500C-3,-10 -1.5,-12 0,-13C2,-11.5 3.5,-9 4.8,-6.200L2,-7.400L.5,-4L-2,-7z" fill="#fff"/>`);
 const hill = (x, y, s = 1) => put(x, y, s, `<path d="M-12,7C-10,-3 -4,-7 1,-7C7,-7 11,-1 13,7z" fill="#9a9c5c"/><path d="M1,-7C7,-7 11,-1 13,7H-2C5,5 5,-3 1,-7z" fill="url(#grain)"/>`);
 const ripple = (x, y, s = 1) => `<path d="M${x - 5 * s},${y}h${7 * s}M${x},${y + 3.5 * s}h${5 * s}" stroke="#4ea9ad" stroke-width="${1.7 * s}" stroke-linecap="round"/>`;
+const islet = (x, y) => `<path d="M${x - 4},${y}l1.5,-2.4l2,.6l2,-1.6l2.6,1.8l-.6,2l-2.4,.4l-2,1.4z" fill="${SAND}" stroke="${TEAL}" stroke-width="1.3" stroke-linejoin="round"/>`;
 const boat = (x, y) => put(x, y, 1, `<path d="M0,-11V3" stroke="#5a3325" stroke-width="1.2"/><path d="M-5.5,-9.500H6L4.5,-1H-6.500z" fill="#e9a33b"/><path d="M-5.9,-6.500H5.500L5.1,-4H-6.300z" fill="${RED}"/>
   <path d="M-10,1C-6,3 6,3 10,-1C9,5 6,7 0,7C-6,7 -9,5 -10,1z" fill="#7a4a2c"/><path d="M-9,8.500H10" stroke="#cfeeea" stroke-width="1.5" stroke-linecap="round"/>`);
 const temple = `<ellipse cx="51" cy="46" rx="33" ry="4" fill="#8d8347" opacity=".35"/><path d="M20,46V43H80V46zM23,43V40H77V43z" fill="#fff"/><path d="M27,21H73V40H27z" fill="#6f8c93"/>
@@ -137,28 +214,26 @@ const GRAIN = `<defs><pattern id="grain" width="5" height="5" patternUnits="user
 const LANDS = {
   C: { name: "City", color: "#f7e9cf", line: ["#a83a33", 6, "#fff", 4], more: (path) => `<path d="${path}" fill="none" stroke="#a83a33" stroke-width="4" stroke-dasharray="1 4.5"/>`,
     thing: (x, y, i) => i % 3 === 1 ? tower(x, y, .9) : house(x, y, i ? .85 : 1.05) },
-  L: { name: "Lake", color: "#7fcdc9", line: [TEAL, 3.6], coast: ["#b5e4df", 27, "#7fcdc9", 21, "#b5e4df", 16], thing: (x, y, i) => ripple(x, y, i ? .85 : 1.1) },
+  L: { name: "Lake", color: "#7fcdc9", line: [TEAL, 2.6], coast: ["#b5e4df", 21, "#7fcdc9", 15.5, "#b5e4df", 11], thing: (x, y, i) => i === 1 ? islet(x, y) : ripple(x, y, i ? .85 : 1.1) },
   O: { name: "Olive grove", color: "#c3c67c", line: ["#8b9450", 2.4], thing: (x, y, i) => i === 1 ? cypress(x, y, .85) : olive(x, y, i ? .85 : 1.05) },
   M: { name: "Mountains", color: "#e6bd83", line: ["#c1905a", 2.4], thing: (x, y, i) => i === 1 || i === 2 ? hill(x, y, .8) : peak(x, y, i ? .75 : 1.1) },
   P: { name: "Meadow", color: SAND },
 };
 
-function landPicture(edges, land) {
-  const { shape, quarter, count } = regionOf(edges, land);
+function landPicture(edges, land, seed, corners) {
+  const { count, area, borders: lines, spots } = regionOf(edges, land, seed, corners);
   const { color, line, thing, coast = [], more } = LANDS[land];
-  const area = turnPath(shape.area ?? shape.edge + shape.border + "Z", quarter);
-  const lines = (shape.lines ?? ["M" + shape.edge.split("L").at(-1) + shape.border]).map((path) => turnPath(path, quarter));
   const border = [];
   if (coast.length > 0 && lines.length > 0) {
     const clip = "coast" + clipNumber++;
-    const rings = lines.flatMap((path) => coast.map((value, i) => i % 2 ? "" : `<path d="${path}" fill="none" stroke="${value}" stroke-width="${coast[i + 1]}"/>`));
+    const rings = lines.flatMap((path) => coast.map((value, i) => i % 2 ? "" : `<path d="${path}" fill="none" stroke="${value}" stroke-width="${coast[i + 1]}" stroke-linejoin="round"/>`));
     border.push(`<clipPath id="${clip}"><path d="${area}"/></clipPath><g clip-path="url(#${clip})">${rings.join("")}</g>`);
   }
   for (let i = 0; i < line.length; i += 2)
-    border.push(...lines.map((path) => `<path d="${path}" fill="none" stroke="${line[i]}" stroke-width="${line[i + 1]}"/>`));
+    border.push(...lines.map((path) => `<path d="${path}" fill="none" stroke="${line[i]}" stroke-width="${line[i + 1]}" stroke-linejoin="round"/>`));
   if (more) border.push(...lines.map(more));
   const things = count === 4 ? FULL[land]
-    : shape.spots.map((spot, i) => [...turnPoint(spot, quarter), i]).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => thing(x, y, i)).join("");
+    : spots.map(([x, y], i) => [x + 5 * chance(seed + i) - 2.5, y + 4 * chance(seed + i + .5) - 2, i]).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => thing(x, y, i)).join("");
   return `<path d="${area}" fill="${color}"/>${border.join("")}${things}`;
 }
 
@@ -172,19 +247,17 @@ const FULL = {
 };
 
 // ---------- Roads
-function roadPaths(edges) {
+// A road crosses the side of a card in the middle, and wanders in between.
+function roadPaths(edges, seed = 0) {
   const sides = [0, 1, 2, 3].filter((side) => edges[side] === "R");
-  if (sides.length === 2 && sides[1] - sides[0] === 2) return [turnPath("M50,0C44,30 56,70 50,100", sides[0])];
-  if (sides.length === 2) return [turnPath("M50,0C50,36 64,50 100,50", sides[0] === 0 && sides[1] === 3 ? 3 : sides[0])];
-  return sides.map((side) => turnPath(`M50,0L50,${sides.length > 1 ? 50 : roadLength(edges, side)}`, side));
+  const road = (points, side, more = 0) => toPath(wander(turnAll(points, side), seed + 40 + more, wildness ? 3 : 1));
+  if (sides.length === 2 && sides[1] - sides[0] === 2) return [road([[50, 0], [50, 8], [46, 32], [54, 68], [50, 92], [50, 100]], sides[0])];
+  if (sides.length === 2) return [road([[50, 0], [50, 8], [54, 32], [68, 46], [92, 50], [100, 50]], sides[0] === 0 && sides[1] === 3 ? 3 : sides[0])];
+  const end = sides.length > 1 ? 50 : edges[(sides[0] + 2) % 4] === "P" ? 52 : 74;  // a crossing, a chapel, or the land on the other side
+  return sides.map((side) => road([[50, 0], [50, 8], [50, end / 2], [50, end]], side, side));
 }
-// A road with one end leads to the land on the other side, or to a chapel in the middle.
-function roadLength(edges, side) {
-  const land = edges[(side + 2) % 4];
-  return land === "P" ? 52 : 72;
-}
-function roadPicture(edges) {
-  const paths = roadPaths(edges);
+function roadPicture(edges, seed) {
+  const paths = roadPaths(edges, seed);
   const stroke = (color, width, more = "") => paths.map((d) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" ${more}/>`).join("");
   return stroke("#b98a52", 14) + stroke("#fff8e2", 11) + stroke("#dcb98a", 1.7, `stroke-dasharray="4 6"`);
 }
@@ -198,21 +271,14 @@ function meadowPicture(edges) {
 }
 
 let clipNumber = 0;
-function cardPicture(edges) {
+function cardPicture(edges, seed = 1, cornersOf = () => undefined) {
   const lands = [...new Set(edges)].filter((land) => "CLOM".includes(land));
   const clip = "card" + clipNumber++;
   const chapelHere = [...edges].filter((e) => e === "R").length === 1 && edges[(edges.indexOf("R") + 2) % 4] === "P";
-  return `<clipPath id="${clip}"><rect width="100" height="100" rx="3"/></clipPath><g clip-path="url(#${clip})">
-    <rect width="100" height="100" fill="${LANDS.P.color}"/>${meadowPicture(edges)}${edges.includes("R") ? roadPicture(edges) : ""}
-    ${lands.map((land) => landPicture(edges, land)).join("")}${chapelHere ? tower(50, 44, 1.7) : ""}</g>
-    <rect width="100" height="100" rx="3" fill="none" stroke="${INK}" stroke-opacity=".3" stroke-width=".8"/>`;
-}
-// Where a land stops at a meadow card, it gets its wall, beach or hedge along that side.
-function closedSide(land, side) {
-  const { line } = LANDS[land];
-  let picture = land === "L" ? `<path d="${turnPath("M0,8L100,8", side)}" stroke="#b5e4df" stroke-width="5"/>` : "";
-  for (let i = 0; i < line.length; i += 2) picture += `<path d="${turnPath("M0,1.5L100,1.5", side)}" stroke="${line[i]}" stroke-width="${line[i + 1]}"/>`;
-  return picture;
+  return `<clipPath id="${clip}"><rect width="100" height="100" /></clipPath><g clip-path="url(#${clip})">
+    <rect width="100" height="100" fill="${LANDS.P.color}"/>${meadowPicture(edges)}${edges.includes("R") ? roadPicture(edges, seed) : ""}
+    ${lands.map((land) => landPicture(edges, land, seed, cornersOf(land))).join("")}${chapelHere ? tower(50, 44, 1.7) : ""}</g>
+    <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
 }
 function flagPicture(player) {
   if (!player) return "";
@@ -287,7 +353,7 @@ const measure = document.createElementNS("http://www.w3.org/2000/svg", "path");
 function pointsOf(path, fromStart) {
   measure.setAttribute("d", path);
   const length = measure.getTotalLength();
-  const points = Array.from({ length: 13 }, (_, i) => { const p = measure.getPointAtLength(length * i / 12); return [p.x, p.y]; });
+  const points = Array.from({ length: 21 }, (_, i) => { const p = measure.getPointAtLength(length * i / 20); return [p.x, p.y]; });
   return fromStart ? points : points.reverse();
 }
 const STEP = [[-1, 0], [0, 1], [1, 0], [0, -1]];
@@ -298,7 +364,7 @@ function roadTours(cards) {
   function visit(card, cameFrom, tour) {
     seen.add(card);
     const move = ([x, y]) => [card.column * 100 + x, card.row * 100 + y];
-    const paths = roadPaths(card.e).map((path) => pointsOf(path, true));
+    const paths = roadPaths(card.e, seedOf(card)).map((path) => pointsOf(path, true));
     const sides = [0, 1, 2, 3].filter((side) => card.e[side] === "R");
     const through = paths.length === 1 && sides.length === 2;
     // From where the walker enters to each other end, on with the next card, and back.
@@ -382,8 +448,8 @@ function startParty(into, land, cells) {
   const layer = document.createElementNS("http://www.w3.org/2000/svg", "g");
   into.append(layer);
   const spots = cells.map(({ e, row, column }) => {
-    const { shape, quarter, count } = land === "R" ? { count: 4 } : regionOf(e, land);
-    const [x, y] = count === 4 ? [50, land === "C" ? 62 : 54] : turnPoint(count === 1 ? [50, 20] : shape.spots[0], quarter);
+    const { spots, count } = land === "R" ? { count: 4 } : regionOf(e, land);
+    const [x, y] = count === 4 ? [50, land === "C" ? 62 : 54] : spots[0];
     return [column * 100 + x, row * 100 + y];
   });
   parties.push({ layer, land, spots, age: 0 });
@@ -399,10 +465,11 @@ function moveParties(seconds) {
 const goldLine = ({ cells }) => cells.map(([row, column]) => [0, 1, 2, 3].map((side) => {
   const next = [row + STEP[side][0], column + STEP[side][1]];
   if (cells.some((cell) => cell[0] === next[0] && cell[1] === next[1])) return "";
-  return `<path transform="translate(${column * 100},${row * 100})" d="${turnPath("M0,1L100,1", side)}" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>`;
+  return `<path transform="translate(${column * 100},${row * 100})" d="${toPath(turnAll([[0, 1], [100, 1]], side))}" stroke="#ffc93c" stroke-width="4" stroke-linecap="round"/>`;
 }).join("")).join("");
 
 // ---------- The recorded game
+const seedOf = ({ row, column }) => row * 7.3 + column * 13.7 + 5;
 let shown = START_WITH, tours = [], moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
 
@@ -414,17 +481,19 @@ function draw() {
   byId("map").setAttribute("viewBox", `${left * 100 - 6} ${top * 100 - 6} ${(Math.max(...columns) - left + 1) * 100 + 12} ${(Math.max(...rows) - top + 1) * 100 + 12}`);
   const at = new Map(cards.map((card) => [card.row + "," + card.column, card]));
   const place = ({ row, column }, what) => `<g transform="translate(${column * 100},${row * 100})">${what}</g>`;
-  const closed = (card) => [0, 1, 2, 3].map((side) => {
-    const next = at.get((card.row + STEP[side][0]) + "," + (card.column + STEP[side][1]));
-    return next && "CLOM".includes(card.e[side]) && next.e[(side + 2) % 4] === "P" ? closedSide(card.e[side], side) : "";
-  }).join("");
+  // The four corners of a card for one land, clockwise from the top left. A corner is filled when every card there agrees.
+  const cornersOf = (card) => (land) => [[0, 0], [0, 1], [1, 1], [1, 0]].map(([down, right]) =>
+    [[-1, -1, 1, 2], [-1, 0, 2, 3], [0, 0, 3, 0], [0, -1, 0, 1]].every(([r, c, one, two]) => {
+      const there = at.get((card.row + down + r) + "," + (card.column + right + c));
+      return !there || (there.e[one] === land && there.e[two] === land);
+    }));
   const newest = cards.at(-1);
   tours = roadTours(cards);
   const walkers = tours.flatMap(({ cards: size, lengths }, i) => {
     const people = Math.min(4, Math.ceil(size / 2));
     return Array.from({ length: people }, (_, j) => `<g class="walker" data-tour="${i}" data-start="${20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
-  byId("map").innerHTML = GRAIN + cards.map((card, i) => place(card, cardPicture(card.e) + closed(card) + animalLayer(card.e, i * 2.3))).join("")
+  byId("map").innerHTML = GRAIN + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card)) + animalLayer(card.e, i * 2.3))).join("")
     + walkers.join("") + cards.map((card) => place(card, flagPicture(card.p))).join("")
     + `<rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="3.5"/>`;
   byId("map").insertAdjacentHTML("beforeend", newest.f.map((finished) => goldLine(finished)).join(""));
@@ -446,15 +515,19 @@ const GALLERY = [
   ["Land beside meadow", "", [["LPPL", "Lake"], ["PMMP", "Mountains"], ["OPPO", "Olive grove"], ["CCPP", "City"]]],
   ["Today's mixed cards, drawn again", "The same edges as now.", [["COMM", "City, grove, mountains"], ["LLMM", "Lake, mountains"], ["CLLM", "City, lake, mountains"], ["MMOO", "Mountains, grove"], ["CCCM", "City, mountains"], ["LOOM", "Lake, grove, mountains"]]],
 ];
-byId("gallery").insertAdjacentHTML("beforeend", GALLERY.map(([title, text, cards], g) => `<section><h3>${title}</h3>${text ? `<p>${text}</p>` : ""}<div class="cards">${cards.map(([edges, name], i) =>
-  `<figure><svg viewBox="-1 -1 102 102" role="img" aria-label="${name}">${cardPicture(edges)}${animalLayer(edges, g + i * 1.7)}</svg><figcaption>${name}</figcaption></figure>`).join("")}</div></section>`).join(""));
-
 const PARTY_CARDS = [["C", "CCRR", "City: fireworks"], ["L", "LLPP", "Lake: the dolphins leap"], ["O", "OOPP", "Olive grove: the boar dances"], ["M", "MMPP", "Mountains: the buzzards climb"], ["R", "PRPR", "Road: hats in the air"]];
-byId("gallery").querySelector("section").insertAdjacentHTML("beforebegin", `<section><h3>When a landscape is finished</h3><p>Every card of it joins in for three seconds. Tap a card to see it again.</p>
+function drawGallery() {
+byId("cards").innerHTML = GALLERY.map(([title, text, cards], g) => `<section><h3>${title}</h3>${text ? `<p>${text}</p>` : ""}<div class="cards">${cards.map(([edges, name], i) =>
+  `<figure><svg viewBox="-1 -1 102 102" role="img" aria-label="${name}">${cardPicture(edges, g * 5 + i + 1)}${animalLayer(edges, g + i * 1.7)}</svg><figcaption>${name}</figcaption></figure>`).join("")}</div></section>`).join("");
+
+byId("cards").insertAdjacentHTML("afterbegin", `<section><h3>When a landscape is finished</h3><p>Every card of it joins in for three seconds. Tap a card to see it again.</p>
   <div class="cards">${PARTY_CARDS.map(([land, edges, name]) => `<figure><button class="party" data-land="${land}" data-edges="${edges}"><svg viewBox="-1 -1 102 102" aria-hidden="true">${cardPicture(edges)}</svg>${name}</button></figure>`).join("")}</div></section>`);
 document.querySelectorAll(".party").forEach((button) => button.onclick = () => {
   if (moving) startParty(button.firstElementChild, button.dataset.land, [{ e: button.dataset.edges, row: 0, column: 0 }]);
 });
+}
+document.querySelectorAll("[name=borders]").forEach((choice) => choice.onchange = () => { wildness = BORDERS[choice.value]; drawGallery(); draw(); });
+drawGallery();
 
 // ---------- The clock
 let time = 0, last = 0;
