@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1, 4, 5, 6, 7, 8 and 9 are accepted. No step is open. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Step 10 is in Requirements, with its Architecture and Design proposed together. Steps 1, 4, 5, 6, 7, 8 and 9 are accepted. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -13,6 +13,7 @@
 | 7 | Never get stuck in an enlarged page, always get a card that fits, see the old world crumble at a new game, and sit at the long sides of a sideways tablet with a panel in front of each player | accepted |
 | 8 | See the sky go slowly through one whole day in every game, with a crimson dawn and dusk, a creeping moon, and now and then a faint shooting star | accepted |
 | 9 | See at once whose flag is whose: each player's flag stands in their own bar, and wherever the game names them | accepted |
+| 10 | Fill holes that no card could fill before, with 12 new cards, and hold a button without the Copy menu | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 

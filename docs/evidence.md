@@ -29,6 +29,8 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 9 | Architecture | Requirements | R66 to R68 are covered by Page. No new box and no new arrow | No gap found by the check |
 | 9 | Design | Architecture | Page is worked out in D122 to D126: 2 get a test, 3 are checked by eye | No gap found by the check |
 | 9 | Implementation | Design | Page does D122 to D126. 3 of the 4 new tests failed first, and all 121 pass now. By script in Chromium: full games of 60 cards at 1180x690, 1280x800, 820x1040, 390x700, 360x640 and 844x340, the last also face to face; at every step both flags were in every bar, the right colour and in the right order, and no message was cut off. By eye: the start, the end and the big points | The flags made the message too long for the panel beside the map, so that panel is a little higher, and on a phone held sideways its rows are closer. **Not checked:** Safari, and a real iPad |
+| 10 | Architecture | Requirements | R69 and R70 are covered by Pile, R71 by Controls. No new box and no new arrow | No gap found by the check |
+| 10 | Design | Architecture | Pile and Controls are worked out in D1 and D127 to D129: 3 get a test, 1 is checked by eye | No gap found by the check. A rebuilt copy of the map in the student's picture: the two new cards fit, and both lakes get finished (6 cards and 4 cards) |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
