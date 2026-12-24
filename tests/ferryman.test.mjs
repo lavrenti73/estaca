@@ -139,7 +139,7 @@ test("D155: a coin can be taken when one of the four turns allows it, and put ba
 });
 
 test("D155: no coin lights up where it does not help, or before a card is revealed", () => {
-  const game = gameWith("PRPP", ["PRPR"]);
+  const game = gameWith("CRCC", ["CRCR"]);
   assert.equal(game.canPay, false);
   game.reveal();
   assert.equal(game.canPay, false);
@@ -202,12 +202,12 @@ test("D148: in whole games as many cards are crossed as coins are paid, and ever
   for (const players of [2, 3, 4]) for (let n = 0; n < 8; n++) {
     const game = playWithCoins(players, ({ board }) => {
       for (const { card, row, column } of crossed(board)) {
-        assert.equal(card.edges.includes("R"), false);
+        if (card.edges.includes("R")) assert.equal(card.edges[card.ferry], "P", "a card with a road has a bridge, from meadow to meadow");
         assert.equal(card.edges[(card.ferry + 2) % 4], "P");
         const next = [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([down, right]) => board.at(row + down, column + right));
-        assert.ok(next[card.ferry].card.roadSides.includes((card.ferry + 2) % 4), "a road comes to the ferryman");
+        assert.ok(next[card.ferry].card.sidesOf("R").includes((card.ferry + 2) % 4), "a road comes to the ferryman");
         const after = next[(card.ferry + 2) % 4];
-        assert.ok(!after || after.card.roadSides.includes(card.ferry), "a road goes on from there");
+        assert.ok(!after || after.card.sidesOf("R").includes(card.ferry), "a road goes on from there");
       }
     });
     assert.equal(crossed(game.board).length, players * 3 - game.coins.reduce((sum, left) => sum + left, 0));
