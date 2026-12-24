@@ -34,26 +34,27 @@ function cityOf(size, lastPlayer) {
   return mapOf("MCMM", ...middle, [0, size - 1, "MMMC", lastPlayer]);
 }
 
-test("D1: a new game has 60 cards in a random order", () => {
-  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 60 }, () => pile.next().edges); };
+test("D1: a new game has 72 cards in a random order", () => {
+  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 72 }, () => pile.next().edges); };
   const one = drawAll(), two = drawAll();
-  assert.equal(new Pile().left, 60);
+  assert.equal(new Pile().left, 72);
   assert.notDeepEqual(one, two);
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { // the table "The 60 cards" in docs/design.md
+  assert.deepEqual(count, { // the table "The 72 cards" in docs/design.md
     CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
     CPRP: 4, LPRP: 4, OPRP: 4, MPRP: 4, PPRP: 3, CCRR: 2, LLRR: 2, OORR: 2,
     MMRR: 1, CLLM: 1, COOM: 1, COMM: 1, LOMM: 1, CRLR: 1, ORMR: 1, CROR: 1,
     LRMR: 1, CCLL: 1, OOMM: 1, CCOO: 1, LLMM: 1, PRPR: 1, PPRR: 1,
+    CLLP: 1, OLLP: 1, CMPP: 1, MOPP: 1, COPP: 1, LCPP: 1, CMOP: 1, LMPP: 1, LROP: 1, MPPR: 1, CPOR: 1, MPCR: 1,
   });
 });
 
 test("D2: the pile gives one card at a time and knows how many are left", () => {
   const pile = new Pile();
   assert.equal(pile.next().edges.length, 4);
-  assert.equal(pile.left, 59);
-  for (let i = 0; i < 59; i++) pile.next();
+  assert.equal(pile.left, 71);
+  for (let i = 0; i < 71; i++) pile.next();
   assert.equal(pile.left, 0);
 });
 
@@ -286,7 +287,7 @@ test("D93: in whole games every revealed card fits, and no card is lost", () => 
       assert.equal(game.pile.left, before - 1);
       while (!game.places.length) game.turn();
       play(game, game.places[0].row, game.places[0].column);
-      assert.equal(game.board.cards.length + game.pile.left, 61);
+      assert.equal(game.board.cards.length + game.pile.left, 73);
     }
   }
 });
@@ -333,7 +334,7 @@ test("D36: a new game starts with only the starting card", () => {
   const game = new Game();
   assert.equal(game.board.cards.length, 1);
   assert.equal(game.board.at(0, 0).card.edges, "CRPR");
-  assert.equal(game.pile.left, 60);
+  assert.equal(game.pile.left, 72);
 });
 
 test("D37: a chosen square tells what the card would finish, and nothing counts yet", () => {
@@ -348,7 +349,7 @@ test("D37: a chosen square tells what the card would finish, and nothing counts 
 
 test("D50: one card of each land has only that land on all its edges", () => {
   const pile = new Pile();
-  const all = Array.from({ length: 60 }, () => pile.next().edges);
+  const all = Array.from({ length: 72 }, () => pile.next().edges);
   for (const land of "CLOM") assert.equal(all.filter((edges) => edges === land.repeat(4)).length, 1, land);
 });
 
@@ -429,4 +430,29 @@ test("a whole game of random choices keeps every rule", () => {
       if (below) assert.equal(card.edges[2], below.card.edges[0]);
     }
   }
+});
+
+// Whether a card of a new pile, turned in some way, shows these lands clockwise. A dot is a side that may be anything.
+function hasCardFor(hole) {
+  const matches = (edges) => [...hole].every((land, side) => land === "." || land === edges[side]);
+  return new Pile().has((card) => [0, 1, 2, 3].some(() => { card.turn(); return matches(card.edges); }));
+}
+const allLands = [..."CLOMPR"];
+
+test("D127: a card fits between every two lands, beside each other or opposite each other", () => {
+  for (const one of allLands) for (const other of allLands) {
+    assert.ok(hasCardFor(`${one}${other}..`), `${one} beside ${other}`);
+    assert.ok(hasCardFor(`${one}.${other}.`), `${one} opposite ${other}`);
+  }
+});
+
+test("D128: a card fits at least 118 of the 216 holes with three sides", () => {
+  const holes = allLands.flatMap((a) => allLands.flatMap((b) => allLands.map((c) => `${a}${b}${c}.`)));
+  const filled = holes.filter(hasCardFor).length;
+  assert.equal(holes.length, 216);
+  assert.ok(filled >= 118, `only ${filled}`);
+});
+
+test("D128: the two holes of the picture have a card each", () => {
+  for (const hole of ["OLLP", "CLLP"]) assert.ok(hasCardFor(hole), hole);
 });

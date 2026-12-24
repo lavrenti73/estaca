@@ -29,6 +29,9 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 9 | Architecture | Requirements | R66 to R68 are covered by Page. No new box and no new arrow | No gap found by the check |
 | 9 | Design | Architecture | Page is worked out in D122 to D126: 2 get a test, 3 are checked by eye | No gap found by the check |
 | 9 | Implementation | Design | Page does D122 to D126. 3 of the 4 new tests failed first, and all 121 pass now. By script in Chromium: full games of 60 cards at 1180x690, 1280x800, 820x1040, 390x700, 360x640 and 844x340, the last also face to face; at every step both flags were in every bar, the right colour and in the right order, and no message was cut off. By eye: the start, the end and the big points | The flags made the message too long for the panel beside the map, so that panel is a little higher, and on a phone held sideways its rows are closer. **Not checked:** Safari, and a real iPad |
+| 10 | Architecture | Requirements | R69 and R70 are covered by Pile, R71 by Controls. No new box and no new arrow | No gap found by the check |
+| 10 | Design | Architecture | Pile and Controls are worked out in D1 and D127 to D129: 3 get a test, 1 is checked by eye | No gap found by the check. A rebuilt copy of the map in the student's picture: the two new cards fit, and both lakes get finished (6 cards and 4 cards) |
+| 10 | Implementation | Design | Pile does D1, D127 and D128, Controls D129. 8 tests failed first, and all 131 pass now. By script in Chromium: a full game of 72 cards at 1280x800, 390x700, 360x640 and 844x340, and face to face at 1180x690 and 820x1040; all 72 cards were laid, without an error. A double click on a button, the panel and the pile selected nothing, and no part of the page allows a selection | D129 is a style and has no class of its own to test. Not checked: a long press in Safari on a real iPhone, and how smooth 72 cards are on a real iPad. When Claude took one new card (CMPP) out on purpose, the tests of D1 and D128 and five others that count the cards failed, and they passed again after the repair |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
@@ -64,3 +67,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 8 | N11: the focus is the game, the background is just cozy | Not reported. Accepted about two minutes after the sign-off of the build, so a whole slow day (17 minutes or more) may not have been seen yet | "Accept" |
 | 8 | R60 to R65 | Not reported | "Accept" |
 | 9 | N12: everyone knows whose flag is whose, and R66 to R68 | Not reported | "Accept" |
+| 10 | N13: holes can be filled, and R69 to R71 | Not reported. Accepted less than a minute after the sign-off of the build, so a long press on a real iPhone and a whole game of 72 cards may not have been seen yet | "Accept" |

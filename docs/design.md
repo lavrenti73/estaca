@@ -8,7 +8,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 
 | ID | Component | Behaviour | Answers for | Checked by |
 |---|---|---|---|---|
-| D1 | Pile | A new game has 60 cards in a random order. | R1, R57 | Test |
+| D1 | Pile | A new game has 72 cards in a random order. | R1, R57, R70 | Test |
 | D2 | Pile | It gives one card at a time and knows how many are left. | R1, R8 | Test |
 | D3 | Card | A quarter turn moves each edge to the next side, clockwise. After four turns the card is as before. | R2 | Test |
 | D4 | Card | Two cards fit side by side only if the edges that touch show the same land. | R3 | Test |
@@ -134,6 +134,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D124 | Page | Face to face, the bar on the side of player 2 names player 2 first, and the bar on the side of player 1 names player 1 first. | R67 | By eye |
 | D125 | Page | In every sentence the flag stands before "Player 1" or "Player 2" and never on another line than the name. A screen reader hears only the name. | R68 | Test |
 | D126 | Page | Beside the map the two players stand one above the other, because two names with flags do not fit side by side. On a narrow phone the gain sits on the corner of the name. | R66 | By eye |
+| D127 | Pile | For every two lands beside each other or opposite each other on a hole, a card of the pile fits. | R69 | Test |
+| D128 | Pile | Of the 216 ways in which three sides of a hole can look, a card of the pile fits at least 118 (83 before). One card fits grove, lake, lake, meadow, and one fits city, lake, lake, meadow, clockwise. | R69 | Test |
+| D129 | Controls | No text on the page can be selected, and a long press opens no menu of the browser. | R71 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -146,6 +149,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Value | Chosen | Tried and not chosen | Effect on the user |
 |---|---|---|---|
 | Cards in the pile | 60, and one starting card | 40, 46, 52, 55 | In a simulation of 1000 games of two players who like to finish things: 26 landscapes finished (12 with the 40 cards), 47% of all landscapes closed (38%), at most 6 turns without a finish (8), a map of 15 by 11 (12 by 9). The first player wins 53% |
+| Cards in the pile, step 10 | 72: the 60 of before and 12 new ones | swap 11 to 12 cards and stay at 60; 72 cards with 12 new ones and 12 swapped; 60 different cards for all holes with three sides | Simulation of 1000 games, before and after: 26 and 38 landscapes finished; holes with three or four sides that no card could ever fill, at the end, 54% and 41%; landscapes of five cards or more finished, 1.1 and 1.2 a game. Swapping instead of adding brings the 41% down to about 34%, but a third fewer big landscapes get finished (0.7 a game), and a card for all three sides leaves 0.3. The map gets about one card longer and wider |
 | Big landscape | 5 cards | 4 cards | From this size the points are doubled |
 | Points per card | city 2, lake 2, olive grove 3, mountain 1, road 1 | mountain 0, 2 and 3 | In a simulation mountains give about 8% of all points. Risk pays a little less than with 0 (42% of the games instead of 49%) |
 | Last card | at least as many points as the other player, and 2 extra | 2 extra only, all points, the full points for both, 1 extra for each card | In the simulation 7% of the finished landscapes raise somebody. All points for the last card stays refused (step 1) |
@@ -176,10 +180,12 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
 | Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence, 26 in the bar of a phone held sideways | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
 
-## The 60 cards
+## The 72 cards
 
 Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road. The starting card is CRPR.
 
 CCCC 1, LLLL 1, OOOO 1, MMMM 1, CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 4, LPRP 4, OPRP 4, MPRP 4, PPRP 3, CCRR 2, LLRR 2, OORR 2, MMRR 1, CLLM 1, COOM 1, COMM 1, LOMM 1, CRLR 1, ORMR 1, CROR 1, LRMR 1, CCLL 1, OOMM 1, CCOO 1, LLMM 1, PRPR 1, PPRR 1.
+
+New in step 10, one of each: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP, LROP, MPPR, CPOR, MPCR. Each of the four lands has the same number of edges in the pile: 32.
 
 A card that fits nowhere goes back unseen (R7). In a simulation of 1500 games fewer than 0.1 cards a game were left over on average.
