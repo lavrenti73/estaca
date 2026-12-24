@@ -32,6 +32,9 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 10 | Architecture | Requirements | R69 and R70 are covered by Pile, R71 by Controls. No new box and no new arrow | No gap found by the check |
 | 10 | Design | Architecture | Pile and Controls are worked out in D1 and D127 to D129: 3 get a test, 1 is checked by eye | No gap found by the check. A rebuilt copy of the map in the student's picture: the two new cards fit, and both lakes get finished (6 cards and 4 cards) |
 | 10 | Implementation | Design | Pile does D1, D127 and D128, Controls D129. 8 tests failed first, and all 131 pass now. By script in Chromium: a full game of 72 cards at 1280x800, 390x700, 360x640 and 844x340, and face to face at 1180x690 and 820x1040; all 72 cards were laid, without an error. A double click on a button, the panel and the pile selected nothing, and no part of the page allows a selection | D129 is a style and has no class of its own to test. Not checked: a long press in Safari on a real iPhone, and how smooth 72 cards are on a real iPad. When Claude took one new card (CMPP) out on purpose, the tests of D1 and D128 and five others that count the cards failed, and they passed again after the repair |
+| 11 | Architecture | Requirements | R72 is covered by Page. No new box and no new arrow | No gap found by the check |
+| 11 | Design | Architecture | Page is worked out in D130 to D132, each with a test | No gap found by the check. Making the temple smaller in the middle was not enough: two lands leave too little room there |
+| 11 | Implementation | Design | Page does D130 to D132. Tests of D130 and D132 failed first, and all 135 pass now. By script in Chromium: the pictures of all cards in four turns with 20 shorelines, 4 random games for the animals and people, and the start of a game seen at 1280x800 and 390x844 | Nobody stands in another land. Some people of a small city still walk a little outside their wall, on the meadow, as before. Not repaired |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
@@ -42,6 +45,8 @@ In step 9 Claude swapped the two flags (D122): the tests of D122 and D125 failed
 In step 7 Claude also broke D110 (the player who finishes is not raised): the tests of D110 and others failed, and passed again after the repair.
 
 In step 7 Claude broke D21 (the pile gave its card without asking whether it fits): the tests of D21 and D93 failed, and passed again after the repair.
+
+In step 11 the new tests ran first on the old code: D130 (the temple) and D132 (the road above the lands) failed, and pass after the repair. D131 (houses, trees and peaks) already passed: only the temple was wrong. All kinds of cards were checked in four turns with 40 shorelines each.
 
 **Code review:** a separate Claude read the code and found five problems: a held Enter key placed the card and could wipe out the result; the map covered the buttons on a phone held sideways; "smaller" could make the map bigger; the keyboard could place a card outside the screen; the tests of D1 and D8 were too weak. All five are repaired and checked again.
 

@@ -137,6 +137,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D127 | Pile | For every two lands beside each other or opposite each other on a hole, a card of the pile fits. | R69 | Test |
 | D128 | Pile | Of the 216 ways in which three sides of a hole can look, a card of the pile fits at least 118 (83 before). One card fits grove, lake, lake, meadow, and one fits city, lake, lake, meadow, clockwise. | R69 | Test |
 | D129 | Controls | No text on the page can be selected, and a long press opens no menu of the browser. | R71 | By eye |
+| D130 | Page | A road that ends in the meadow crosses the card to a small round temple near the far side, 81 of 100 from where it comes in. There the temple has room between the lands beside it, however far their capes reach. | R72 | Test |
+| D131 | Page | The foot of every house, tree and peak is in its own land or on the meadow, never in another land, and no other land covers it. | R72 | Test |
+| D132 | Page | A road lies above the lands beside it. Only a road that ends in a land goes below that land. | R72 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -179,6 +182,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
 | Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence, 26 in the bar of a phone held sideways | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
+| Temple at the end of a road | 81 of 100 from the side where the road comes in, size 1.5 | 52 (the middle) and size 1.7, before step 11; 77 and 79 | In the middle, a third of its places were partly covered. At 77 and 79 a cape still touched it in a few of 3200 tries, at 81 in none |
 
 ## The 72 cards
 

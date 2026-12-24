@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1, 4, 5, 6, 7, 8, 9 and 10 are accepted. No step is open. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Steps 1, 4, 5, 6, 7, 8, 9 and 10 are accepted. Step 11, a small repair, is built and waits for one answer from the student that covers all its gates. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -14,6 +14,7 @@
 | 8 | See the sky go slowly through one whole day in every game, with a crimson dawn and dusk, a creeping moon, and now and then a faint shooting star | accepted |
 | 9 | See at once whose flag is whose: each player's flag stands in their own bar, and wherever the game names them | accepted |
 | 10 | Fill holes that no card could fill before, with 12 new cards, and hold a button without the Copy menu | accepted |
+| 11 | See every temple, house and tree on dry land, never in the water or behind a wall | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 

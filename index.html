@@ -501,6 +501,7 @@ const LEAP_EVERY = 7, LEAP_TIME = 2.1;
 const CIRCLE_TIME = 13;
 const TROT_TIME = 5, REST_TIME = 2;
 const WALKING_SPEED = 9, WALKERS_AT_MOST = 4;
+const TEMPLE_AT = 81, TEMPLE_SIZE = 1.5;  // where a road in the meadow ends, from the side where it comes in
 const PERSON_SIZE = 1.05;   // the same for everybody: in cities, on roads and in celebrations
 const CELEBRATION_TIME = 3.6;
 const TOUCH_TIME = 2.8;
@@ -612,7 +613,7 @@ const BORDER = {
 // Where houses, trees or peaks stand, by the shape of the land. The first place is also where its animal lives.
 const PLACES = {
   one: [[50, 15], [30, 10], [70, 10]],
-  corner: [[79, 24], [55, 16], [85, 50], [35, 9], [91, 69]],
+  corner: [[76, 26], [55, 16], [84, 47], [37, 9], [91, 65]],
   band: [[50, 50], [32, 11], [68, 11], [32, 89], [68, 89], [50, 28], [50, 72]],
   three: [[22, 22], [50, 17], [78, 22], [13, 50], [87, 50], [50, 42]],
   all: [[50, 54]],
@@ -1214,7 +1215,9 @@ class Page {
   static roadLine({ edges, turns }, seed) {
     const own = (side) => edges[(side + turns) % 4];
     const [first, second] = ALL_SIDES.filter((side) => own(side) === "R");
-    const end = own((first + 2) % 4) === "P" ? 52 : 74;  // a small building in the meadow, or the land on the other side
+    // It ends in the land on the other side, or at the temple. The temple stands far across the card: in the middle there is
+    // no room for it between two lands.
+    const end = own((first + 2) % 4) === "P" ? TEMPLE_AT : 74;
     const [guide, from] = second === undefined ? [[[50, 0], [50, 8], [50, end / 2], [50, end]], first]
       : second - first === 2 ? [[[50, 0], [50, 8], [46, 32], [54, 68], [50, 92], [50, 100]], first]
       : [[[50, 0], [50, 8], [54, 32], [68, 46], [92, 50], [100, 50]], second - first === 3 ? second : first];
@@ -1239,11 +1242,14 @@ class Page {
     return `<g data-land="${land}">${fill(color, ground)}${water}${lines(border)}${
       standing.map(([drawing, size, x, y]) => `<g class="thing">${at(x, y, size, drawing)}</g>`).join("")}</g>`;
   }
+  // A road with one end on this card ends in a land, or in the meadow at a temple.
+  static roadEnd({ edges }) {
+    return edges.split("R").length === 2 ? edges[(edges.indexOf("R") + 2) % 4] : null;
+  }
   roadPicture(card) {
     const line = Page.roadLine(card, this.seedOf(card)), path = pathOf(line), [x, y] = line.at(-1);
-    const { edges } = card, endsInMeadow = edges.split("R").length === 2 && edges[(edges.indexOf("R") + 2) % 4] === "P";
     return `<g data-land="R">${stroke("#b98a52", 14, path)}${stroke("#fff8e2", 11, path)}${stroke("#dcb98a", 1.7, path, `stroke-dasharray="4 6"`)}${
-      endsInMeadow ? at(x, y - 8, 1.7, TOWER) : ""}</g>`;
+      Page.roadEnd(card) === "P" ? `<g class="thing">${at(x, y, TEMPLE_SIZE, TOWER)}</g>` : ""}</g>`;
   }
   meadowPicture({ edges, turns }) {
     const sides = ALL_SIDES.filter((side) => "PR".includes(edges[side]));
@@ -1251,12 +1257,14 @@ class Page {
     const hills = edges.includes("R") ? [] : sides.filter((side) => side % 2 === turns % 2).map((side) => at(...quarterTurns([52, 24], side), 0.75, HILL));
     return stroke("#a5a052", 1.2, blades.map(([x, y]) => `M${x},${y}v4.2`).join("")) + hills.join("");
   }
+  // A road that ends in a land goes below it. Every other road lies above the lands, so no water runs over it.
   cardPicture(card, cornersOf = () => undefined) {
     const lands = Object.keys(LAND).filter((land) => card.edges.includes(land));
-    const id = this.newId();
+    const id = this.newId(), road = card.edges.includes("R") ? this.roadPicture(card) : "";
+    const ground = lands.map((land) => this.landPicture(card, land, cornersOf(land))).join("");
+    const roadBelow = lands.includes(Page.roadEnd(card));
     return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})">
-      <rect width="100" height="100" fill="${SAND}"/>${this.meadowPicture(card)}${card.edges.includes("R") ? this.roadPicture(card) : ""}${
-      lands.map((land) => this.landPicture(card, land, cornersOf(land))).join("")}</g>
+      <rect width="100" height="100" fill="${SAND}"/>${this.meadowPicture(card)}${roadBelow ? road + ground : ground + road}</g>
       <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
   }
   newId() {
