@@ -27,3 +27,5 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 |---|---|---|---|
 | 1 | N1: taking risks is rewarded | No. Asked "did a risk ever pay off when you played?", the student said "yes :)" | "Accept" |
 | 1 | N2, N3 and all requirements of step 1 | Not reported | "Accept" |
+| 4 | N4: nobody gets motion sickness | Not reported. The student played it with their children: "kids love it" | "yes.. it is excellent" |
+| 4 | R22 to R25 | Not reported | "yes.. it is excellent". A wish: "I would just do a checkbox.. no-one likes buttons" |
