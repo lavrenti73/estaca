@@ -50,6 +50,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 7. Changes R7 of step 1 | A card that fits nowhere is replaced "behind the scenes" (R7) | Put it aside with a message | Student | "Something annoying if the card isn't placeable" |
 | Requirements, step 7 | If the last one cannot be placed, the game ends with "sorry, can't place this one or something like that" (R48) | | Student | (none given) |
 | Requirements, step 7 | A new game makes the old world crumble (R49) | The old map just disappears | Student | "New game should crumble the world :)" |
+| Requirements, Architecture and Design, step 7 | "Build it: two fingers zoom the map only": R7, R45 to R49 and D87 to D97 as in the mock-up, and no new box | The page can still be enlarged, with a note that shows the way back | Student, as Claude proposed | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

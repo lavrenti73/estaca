@@ -247,15 +247,49 @@ test("D20: after a card is placed it is the other player's turn", () => {
   assert.equal(game.player, 1);
 });
 
-test("D21: a card that fits nowhere is put aside, and the same player reveals another", () => {
-  const game = gameOf("MMMM", "CCCC", "MMMM");
-  game.reveal();
-  assert.equal(game.hand, null);
-  assert.equal(game.putAside.edges, "CCCC");
-  assert.equal(game.player, 1);
+test("D21: a card that fits nowhere is passed over, and the player gets one that fits", () => {
+  const game = gameOf("MMMM", "CCCC", "LLLL", "MMMM");
   game.reveal();
   assert.equal(game.hand.edges, "MMMM");
-  assert.equal(game.putAside, null);
+  assert.equal(game.player, 1);
+});
+
+test("D93: a card that was passed over stays in the pile and comes back as soon as it fits", () => {
+  const game = gameOf("MMMM", "CCCC", "MMMC", "MMMM");
+  game.reveal();
+  assert.equal(game.hand.edges, "MMMC");
+  assert.equal(game.pile.left, 2, "the pile drops by one");
+  play(game, 1, 0);   // its city edge, on the left, is open now
+  game.reveal();
+  assert.equal(game.hand.edges, "CCCC", "it kept its place, before MMMM");
+  assert.equal(game.pile.left, 1);
+});
+
+test("D93: in whole games every revealed card fits, and no card is lost", () => {
+  for (let n = 0; n < 20; n++) {
+    const game = new Game();
+    while (!game.over) {
+      const before = game.pile.left;
+      game.reveal();
+      assert.ok(game.board.fitsSomewhere(game.hand));
+      assert.equal(game.pile.left, before - 1);
+      while (!game.places.length) game.turn();
+      play(game, game.places[0].row, game.places[0].column);
+      assert.equal(game.board.cards.length + game.pile.left, 41);
+    }
+  }
+});
+
+test("D94: the game is over at once when none of the cards left fits anywhere", () => {
+  const game = gameOf("MMMM", "MMMM", "CCCC", "LLLL");
+  assert.equal(game.over, false);
+  game.reveal();
+  assert.equal(game.over, false, "the card in the hand can still be placed");
+  play(game, 0, 1);
+  assert.equal(game.over, true);
+  assert.equal(game.pile.left, 2);
+  game.reveal();
+  assert.equal(game.hand, null, "nothing can be revealed any more");
 });
 
 test("D22: the game ends when the pile is empty and no card is in the hand", () => {
@@ -264,9 +298,7 @@ test("D22: the game ends when the pile is empty and no card is in the hand", () 
   assert.equal(game.over, false, "the last card is still in the hand");
   play(game, 0, 1);
   assert.equal(game.over, true);
-  const last = gameOf("MMMM", "CCCC");
-  last.reveal();
-  assert.equal(last.over, true, "the last card fits nowhere");
+  assert.equal(game.pile.left, 0);
 });
 
 test("D23: only the second choice of the same square places the card", () => {

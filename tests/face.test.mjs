@@ -49,3 +49,17 @@ test("D46: the cards never become smaller than a finger needs", () => {
 test("D46: after \"All\" made the cards tiny, the next card brings them back to a size for a finger", () => {
   assert.equal(Page.calmView({ middle: { x: 50, y: 50 }, cardSize: 18 }, need(50, 50, 3, 3), room).cardSize, 56);
 });
+
+test("D92: face to face on a sideways tablet, the panels are low, along the long sides", () => {
+  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, true), "low");
+  assert.equal(Page.layoutFor({ width: 760, height: 500 }, true), "low");
+});
+
+test("D92: every other screen keeps the layout it had", () => {
+  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, false), "beside");
+  assert.equal(Page.layoutFor({ width: 844, height: 340 }, true), "beside", "a phone held sideways");
+  for (const faceToFace of [true, false]) {
+    assert.equal(Page.layoutFor({ width: 820, height: 1040 }, faceToFace), "below");
+    assert.equal(Page.layoutFor({ width: 390, height: 700 }, faceToFace), "below");
+  }
+});
