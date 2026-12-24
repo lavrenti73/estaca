@@ -192,7 +192,7 @@
     <tr><td>Olive grove</td><td>3 points a card</td></tr>
     <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
   </table>
-  <p>Who puts the <b>last card</b> gets <b>2 extra</b>.</p>
+  <p>Who puts the <b>last card</b> never gets less than the other player, and always gets <b>2 extra</b>.</p>
   <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>double</b>!</p>
   <p>Cards can only touch where they show the same land.</p>
   <button id="close">Back to the game</button>
@@ -209,9 +209,10 @@ const LAST_CARD_EXTRA = 2;
 const MEADOW = "P";                                  // the land that does nothing
 const STARTING_CARD = "CRPR";
 const CARDS_IN_PILE = {                              // edges clockwise from the top: how many cards
-  CCCC: 2, LLLL: 2, OOOO: 2, MMMM: 2,
-  CRPR: 4, PPRP: 4, LRPR: 3, ORPR: 3, MRPR: 2, PRPR: 2, CPRP: 2, OPRP: 2, LPRP: 2, CCRR: 2, OORR: 1,
-  COMM: 1, CLLM: 1, COOM: 1, LOMM: 1, MPPP: 1,
+  CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
+  CPRP: 4, LPRP: 4, OPRP: 4, MPRP: 4, PPRP: 3, CCRR: 2, LLRR: 2, OORR: 2,
+  MMRR: 1, CLLM: 1, COOM: 1, COMM: 1, LOMM: 1, CRLR: 1, ORMR: 1, CROR: 1,
+  LRMR: 1, CCLL: 1, OOMM: 1, CCOO: 1, LLMM: 1, PRPR: 1, PPRR: 1,
 };
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
@@ -364,17 +365,25 @@ class Score {
     this.totals = [0, 0];
     this.lastFinished = [];
   }
-  pointsFor({ land, owners, size }, lastPlayer) {
+  // The points for the own cards.
+  ownPoints({ land, owners, size }) {
     const points = [0, 0];
     const perCard = POINTS_PER_CARD[land] * (size >= BIG_LANDSCAPE ? 2 : 1);
     for (const owner of owners) if (owner !== 0) points[owner - 1] += perCard;
-    points[lastPlayer - 1] += LAST_CARD_EXTRA;
+    return points;
+  }
+  // Whoever finishes never gets less than the other player, and always something extra.
+  pointsFor(landscape, lastPlayer) {
+    const points = this.ownPoints(landscape);
+    points[lastPlayer - 1] = Math.max(...points) + LAST_CARD_EXTRA;
     return points;
   }
   // What was finished, and the points of each player for it.
   describe(landscapes, lastPlayer) {
-    return landscapes.map((landscape) =>
-      ({ land: landscape.land, size: landscape.size, points: this.pointsFor(landscape, lastPlayer) }));
+    return landscapes.map((landscape) => {
+      const own = this.ownPoints(landscape), raised = own[lastPlayer - 1] < Math.max(...own);
+      return { land: landscape.land, size: landscape.size, points: this.pointsFor(landscape, lastPlayer), raised };
+    });
   }
   add(landscapes, lastPlayer) {
     this.lastFinished = this.describe(landscapes, lastPlayer);
@@ -480,8 +489,10 @@ const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H-1z", "M101,-1H4
 const TABLET = { width: 760, height: 500 };
 const ENLARGED_FROM = 1.02; // the page counts as enlarged from this scale
 const FALLS_EVERY = 3;      // one in so many falls, of those who come to an open end
-const BUILD_TIME = 10, STROKE_TIME = 1.2;   // work at an open end, and one stroke of the hammer
+const BUILD_TIME = 10;   // how long somebody who comes along helps at an open end
+const JOBS = ["hammer", "shovel", "carry", "watch", "hammer", "carry", "shovel"];   // who starts first gets the first
 const LOOK_DOWN_TIME = 1.3, FALL_TIME = 1.7, AWAY_TIME = 3;
+const POSTS = [9, 32], TWO_WORKERS = 4;   // how far from an open end its workers stand, and from how many cards there are two
 const RUNNING_SPEED = 62;
 
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e"];
@@ -654,10 +665,24 @@ const BOAR = leg(stroke("#4b2a20", 2.8, "M-9,4v8M7,4v8")) + leg(stroke("#7c4029"
   + fill("#4b2a20", "M-12,-5L-9,-10L-7,-7L-4,-11.5L-1,-8.6L3,-12L5,-7.6z") + fill("#7c4029", "M6,-7L8,-12L11,-5.4z")
   + stroke("#fff", 1.6, "M15,3.4Q18,2.4 17,-1") + `<circle cx="11.6" cy="-2.4" r="1" fill="#fff"/>` + stroke("#4b2a20", 1.5, "M-14,-1q-4,1 -3,5");
 const STRAW_HAT = fill("#e8b73a", "M-4.4,-7.6H4.4L2,-8.6Q0,-11.6 -2,-8.6z"), DARK_HAIR = fill("#3a2418", "M-2.7,-6.6a2.7,2.7 0 0 1 5.4,0q-2.7,-1.8 -5.4,0");
-const PEOPLE = [["#c2342a", STRAW_HAT], ["#1c4f9e", DARK_HAIR], ["#7a3f91", DARK_HAIR], ["#1f7a5a", STRAW_HAT], ["#e07b1f", DARK_HAIR]]
-  .map(([cloth, head]) => leg(stroke("#3a2c25", 2, "M0,1V7")).repeat(2) + fill(cloth, "M-3.2,2.6L-2,-4.4H2L3.2,2.6z")
-    + `<circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${head}<g class="arms" opacity="0">${stroke(cloth, 2, "M-2.2,-3L-6.4,-9M2.2,-3L6.4,-9")}</g>`
-    + `<g class="tool" opacity="0">${stroke(cloth, 2, "M1.5,-2.5L7,-6.5") + stroke("#7a4a22", 1.5, "M5.5,-3L10,-12") + stroke("#4a5560", 3.6, "M6.6,-13.6L13,-10.6")}</g>`);
+const NO_TOOL = `<g class="tool" opacity="0"></g>`;
+const CLOTHES = [["#c2342a", STRAW_HAT], ["#1c4f9e", DARK_HAIR], ["#7a3f91", DARK_HAIR], ["#1f7a5a", STRAW_HAT], ["#e07b1f", DARK_HAIR]];
+const PEOPLE = CLOTHES.map(([cloth, head]) => leg(stroke("#3a2c25", 2, "M0,1V7")).repeat(2) + fill(cloth, "M-3.2,2.6L-2,-4.4H2L3.2,2.6z")
+    + `<circle cy="-6.6" r="2.7" fill="#e3ab7f"/>${head}<g class="arms" opacity="0">${stroke(cloth, 2, "M-2.2,-3L-6.4,-9M2.2,-3L6.4,-9")}</g>` + NO_TOOL);
+
+// The four kinds of work: what one holds, with the arms, and how it moves. "part" is the part of one stroke, 0 while resting.
+const HANDLE = "#7a4a22", IRON = "#4a5560";
+const TOOLS = {
+  hammer: { hold: (cloth) => stroke(cloth, 2, "M1.5,-2.5L7,-6.5") + stroke(HANDLE, 1.5, "M5.5,-3L10,-12") + stroke(IRON, 3.6, "M6.6,-13.6L13,-10.6"),
+    move: (part) => `rotate(${part < 0.7 ? -28 * softly(part / 0.7) : -28 + 78 * Math.sin((part - 0.7) / 0.3 * Math.PI)} 1.5 -2.5)` },
+  shovel: { hold: (cloth) => stroke(HANDLE, 1.5, "M2.5,-7L9.5,5") + fill(IRON, "M7.6,4.4L10.6,2.6L14,7.6L11,9.6z") + stroke(cloth, 2, "M-1.5,-3L4,-4.4M1.5,-2.5L6.4,-0.4"),
+    move: (part) => `translate(${2 * Math.sin(part * Math.PI)},${-3 * Math.sin(part * Math.PI)}) rotate(${-52 * Math.sin(part * Math.PI) ** 2} 4 -3)` },
+  carry: { hold: (cloth) => `<ellipse cx="8" cy="-4.4" rx="4.6" ry="3.6" fill="#d9d2c0" stroke="#8d8370" stroke-width=".9"/>` + stroke(cloth, 2, "M-1.5,-3L5,-1.4M1.5,-2.5L8,-0.8"),
+    move: () => "" },
+  watch: { hold: (cloth) => stroke(HANDLE, 1.5, "M6.5,-6V6") + fill(IRON, "M4.4,3.6H8.6V8L6.5,10L4.4,8z") + stroke(cloth, 2, "M-1.5,-3L6,-5.6M1.5,-2.5L6.8,-5"),
+    move: () => "" },
+};
+const withTool = (person, job) => person.replace(NO_TOOL, NO_TOOL.replace("><", `>${TOOLS[job].hold(CLOTHES[PEOPLE.indexOf(person)][0])}<`));
 
 // Where something is still open, somebody builds. Stones lie at the road and a scaffold stands at the wall, also when nothing moves.
 const STONES = [[-5, 2, 3.2], [1, 3, 3.6], [6.5, 2.4, 2.8], [-1.6, -1.6, 3]].map(([x, y, wide]) =>
@@ -675,11 +700,20 @@ const fearAfter = (age) => softly(limit(age / 0.55)) * (1 - softly(limit((age - 
 // How glad somebody is after "age" seconds of a celebration, from 0 to 1, and how high that makes them jump.
 const NO_JOY = { age: 0, glad: 0 };
 const jumpFor = ({ age, glad }, i = 0) => 9 * glad * Math.abs(Math.sin(age * 6 + i));
-// A slow swing back, and a quick stroke.
-function useHammer(person, builds, time) {
-  const tool = person.querySelector(".tool"), part = remainder(time, STROKE_TIME) / STROKE_TIME;
-  tool.setAttribute("opacity", builds ? 1 : 0);
-  if (builds) setPlace(tool, `rotate(${part < 0.7 ? -28 * softly(part / 0.7) : -28 + 78 * Math.sin((part - 0.7) / 0.3 * Math.PI)} 1.5 -2.5)`);
+// Shows the tool of somebody who works, and moves it. "beat" is their own number: it gives the rhythm.
+// The result says how far back from the work somebody is who carries stones, from 0 to 1, whether they walk back, and how far one leans.
+const AT_WORK = { back: 0, returns: false, leans: 0 };
+function useTool(person, works, { job, beat }, time) {
+  const tool = person.querySelector(".tool");
+  tool.setAttribute("opacity", works ? 1 : 0);
+  if (!works) return AT_WORK;
+  setPlace(tool, TOOLS[job].move(Page.strokeAt(beat, time)));
+  if (job === "watch") return { ...AT_WORK, leans: 4 * Math.sin(time * 0.6 + beat) };
+  if (job !== "carry") return AT_WORK;
+  const wait = { move: 1.8 + luck(beat), rest: 0.5 + 1.5 * luck(beat + 0.4) };
+  const { part, there } = wayThere(remainder(time + 7 * luck(beat + 0.7), 2 * (wait.move + wait.rest)), wait);
+  tool.setAttribute("opacity", there ? 1 : 0);
+  return { back: 1 - part, returns: !there, leans: 0 };
 }
 const raiseArms = (person, { glad }) => person.querySelector(".arms").setAttribute("opacity", glad);
 const runsAway = (age) => age < 1.5;  // and after that comes back
@@ -731,7 +765,7 @@ const ANIMAL = {
       swingLegs(body, x * 0.45 + (running ? time * 16 : 0));
     } },
   C: { home: [50, 66], stillAt: 3,
-    picture: () => PEOPLE.slice(0, 3).map((person) => `<g class="body">${person}</g>`).join(""),
+    picture: (id, job) => PEOPLE.slice(0, 3).map((person, i) => `<g class="body">${i === 0 ? withTool(person, job) : person}</g>`).join(""),
     // Three people walk up and down. After a touch they run away from it, inside their city, and come back.
     // "size" is that of their city: they stay as large as everybody else, also in a small one.
     // While their city is open the first of them builds at "site". When it is finished they jump and wave.
@@ -746,11 +780,11 @@ const ANIMAL = {
         const runX = limit(farX, Math.min(6, x), Math.max(94, x)), runY = limit(farY, Math.min(50, y), Math.max(90, y));
         const fallen = touch !== null && touch.runsOff(PEOPLE[i], [x, y], [farX, farY], [runX, runY]);
         body.setAttribute("opacity", fallen ? 0 : 1);
-        const toTheRight = fear > 0 ? (Math.cos(away) >= 0) === runsAway(touch.age) : works ? site.toTheRight : there;
-        useHammer(body, works && fear === 0, time);
-        setPlace(body, `translate(${runX},${runY - jumpFor(joy, i) / size - (running ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) scale(${toTheRight ? large : -large},${large})`);
+        const { back, returns, leans } = useTool(body, works && fear === 0, site ?? {}, time), step = works ? (site.toTheRight ? -12 : 12) * back / size : 0;
+        const toTheRight = fear > 0 ? (Math.cos(away) >= 0) === runsAway(touch.age) : works ? site.toTheRight !== returns : there;
+        setPlace(body, `translate(${runX + step},${runY - jumpFor(joy, i) / size - (running ? 2 * Math.abs(Math.sin(time * 14)) : 0)}) rotate(${leans}) scale(${toTheRight ? large : -large},${large})`);
         raiseArms(body, joy);
-        swingLegs(body, x * 0.7 + (running ? time * 18 : 0));
+        swingLegs(body, (x + step) * 0.7 + (running ? time * 18 : 0));
       });
     } },
 };
@@ -895,6 +929,7 @@ class Page {
     this.seeds = new Map();   // one for each card, so that it keeps its own lines
     this.starts = new Map();  // when each animal starts
     this.living = [];
+    this.hired = 0;           // how many people have come to the roads
     this.fallers = [];
     this.hideGain();
     this.settle();
@@ -1322,8 +1357,10 @@ class Page {
     const left = column * 100 + x, top = row * 100 + y;
     const place = `translate(${left},${top}) scale(${size})`;
     const site = land === "C" ? this.siteFor(cards, left, top, size) : null;
+    const beat = Math.abs(row * 3 + column * 5), job = JOBS[beat % JOBS.length];
+    if (site) Object.assign(site, { job, beat });
     return { land, cards, left, top, size, site, home: `${land} ${row},${column}`,
-      picture: `<g transform="${place}"><g class="living">${ANIMAL[land].picture(this.newId())}</g></g>` };
+      picture: `<g transform="${place}"><g class="living">${ANIMAL[land].picture(this.newId(), job)}</g></g>` };
   }
   // The open side of this city that is nearest to its people. Whoever builds there stands on the inner side of the scaffold.
   siteFor(cards, left, top, size) {
@@ -1343,14 +1380,36 @@ class Page {
   walkersOn(road) {
     const { route, ends } = this.routeOf(road), length = route.at(-1).far;
     const count = Math.min(WALKERS_AT_MOST, Math.ceil(road.size / 2)), first = this.walkerNumber(road);
-    const known = this.living.filter((one) => one.land === "R" && road.cards.has(one.on));
-    return times(count, (i) => {
-      const { person = PEOPLE[(first + i) % PEOPLE.length], visits = first + i, wait = 0, away = 0, seen = 1, end } = known[i] ?? {};
-      const far = known[i] ? Page.nearestOn(route, known[i]) : remainder(20 + length * i / count, length);
+    const known = this.living.filter((one) => one.land === "R" && road.cards.has(one.on))
+      .map((one) => ({ ...one, far: Page.nearestOn(route, one) }));
+    const posts = ends.flatMap((end) => POSTS.slice(0, road.size >= TWO_WORKERS ? 2 : 1).map((inside) => end.far + inside));
+    const builders = Page.sharePosts(posts, known, count, length).map(({ post, one }) => ({ far: post, seen: this.moving ? 0 : 1, ...one, post }));
+    const free = known.filter((one) => !builders.some(({ element }) => element && element === one.element));
+    const walkers = times(Math.max(count, free.length), (i) => ({ far: remainder(20 + length * i / count, length), ...free[i], post: null }));
+    return [...walkers, ...builders].map(({ far, post, on, person, job, beat, visits, wait = 0, away = 0, seen = 1, end }, i) => {
+      person ??= PEOPLE[(first + i) % PEOPLE.length];
+      visits ??= first + i;
+      beat ??= this.hired++;
+      job ??= JOBS[beat % JOBS.length];
       const sameEnd = end && ends.find(({ side, far: at }) => side === end.side && Math.abs(at - far) < 2);
-      return { land: "R", cards: road.cards, route, ends, person, far, visits, wait: sameEnd ? wait : 0, end: sameEnd, away, seen, flees: 0,
-        on: this.cardUnder(route, far) ?? known[i]?.on ?? [...road.cards][0], picture: `<g class="living">${person}</g>` };
+      return { land: "R", cards: road.cards, route, ends, person, job, beat, far, post, visits, wait: sameEnd ? wait : 0, end: sameEnd, away, seen, flees: 0,
+        on: this.cardUnder(route, far) ?? on ?? [...road.cards][0], picture: `<g class="living">${withTool(person, job)}</g>` };
     });
+  }
+  // Each post at an open end gets the nearest worker, or else a walker that the road can spare, or somebody new.
+  static sharePosts(posts, people, walkers, length) {
+    const workers = people.filter(({ post }) => post !== null), spare = people.filter(({ post }) => post === null).slice(walkers);
+    return posts.map((post) => {
+      const from = workers.length > 0 ? workers : spare, way = ({ far }) => Math.abs(Page.shortWay(far, post, length));
+      const one = from.reduce((best, next) => best && way(best) <= way(next) ? best : next, undefined);
+      if (one) from.splice(from.indexOf(one), 1);
+      return { post, one };
+    });
+  }
+  // The shorter way round a route, forwards or backwards.
+  static shortWay(from, to, length) {
+    const ahead = remainder(to - from, length);
+    return ahead > length / 2 ? ahead - length : ahead;
   }
   // The card on which somebody walks. At the edge of the earth that can be none.
   cardUnder(route, far) {
@@ -1492,6 +1551,7 @@ class Page {
     const runs = flees !== 0 && runsAway(this.touched?.age ?? Infinity);
     if (flees !== 0 && !runs) this.turnBack(walker);
     if (!runs && this.joyOf(walker).glad > 0) return;  // stands still to rejoice
+    if (walker.post !== null && !runs) return this.goToPost(walker, seconds * WALKING_SPEED * 1.5);
     if (walker.wait > 0 && !runs) {
       walker.wait = Math.max(0, walker.wait - seconds);
       if (walker.wait > 0) return;
@@ -1510,6 +1570,12 @@ class Page {
     walker.wait = BUILD_TIME + LOOK_DOWN_TIME;
     walker.visits++;
   }
+  goToPost(walker, step) {
+    const { route, far, post } = walker, length = route.at(-1).far, way = Page.shortWay(far, post, length);
+    walker.wait = 0;
+    walker.far = Math.abs(way) <= step ? post : remainder(far + Math.sign(way) * step, length);
+    walker.on = this.cardUnder(route, walker.far) ?? walker.on;
+  }
   fallFrom(walker, end) {
     const { x, y } = Page.placeOn(walker.route, end.far);
     this.fallers.push({ person: walker.person, x, y: y - 6 * PERSON_SIZE, side: end.side, age: 0 });
@@ -1525,21 +1591,27 @@ class Page {
     walker.away = 0;
     walker.seen = this.moving ? 0 : 1;
   }
-  // At an open end of a road one first builds, and then looks down.
-  static builds({ wait, away }) {
-    return away <= 0 && wait > LOOK_DOWN_TIME;
+  // The part of a stroke, from 0 to 1. Everybody has their own speed, number of strokes and rest, during which it is 0.
+  static strokeAt(beat, time) {
+    const long = 0.9 + 0.8 * luck(beat), strokes = 4 + Math.floor(4 * luck(beat + 0.3)), rest = 1.5 + 2.5 * luck(beat + 0.6);
+    const round = strokes * long + rest, now = remainder(time + round * luck(beat + 0.9), round);
+    return now < strokes * long ? remainder(now, long) / long : 0;
+  }
+  // Each open end has its workers. Who comes along helps them, and then looks down.
+  static builds({ wait, away, far, post }) {
+    return away <= 0 && (wait > LOOK_DOWN_TIME || far === post);
   }
   drawWalker(walker) {
     const { element, route, far, wait, away, seen, flees } = walker, joy = this.joyOf(walker);
-    const { x, y, toTheRight } = Page.placeOn(route, far);
-    const backwards = flees === -1 && runsAway(this.touched?.age ?? Infinity);
     const builds = Page.builds(walker) && flees === 0;
-    useHammer(element, builds, this.time);
-    const sway = wait > 0 && !builds ? 13 * Math.sin((LOOK_DOWN_TIME - wait) * 11) : 0;
+    const { back, returns, leans } = useTool(element, builds, walker, this.time), place = far + 14 * back;  // forwards on the route leads away from the end
+    const { x, y, toTheRight } = Page.placeOn(route, place);
+    const backwards = builds ? !returns : flees === -1 && runsAway(this.touched?.age ?? Infinity);
+    const sway = wait > 0 && !builds ? 13 * Math.sin((LOOK_DOWN_TIME - wait) * 11) : leans;
     element.setAttribute("opacity", away > 0 ? 0 : seen);
     setPlace(element, `translate(${x},${y - 6 * PERSON_SIZE - jumpFor(joy, far)}) rotate(${sway}) scale(${toTheRight === backwards ? -PERSON_SIZE : PERSON_SIZE},${PERSON_SIZE})`);
     raiseArms(element, joy);
-    swingLegs(element, far * 0.55);
+    swingLegs(element, place * 0.55);
   }
 
   celebrate({ land, cards }) {
@@ -1684,7 +1756,7 @@ class Page {
       const big = size >= BIG_LANDSCAPE, points = POINTS_PER_CARD[land] * (big ? 2 : 1);
       return `${big ? `Big ${LAND_NAME[land].toLowerCase()}` : LAND_NAME[land]}: ${points} point${points > 1 ? "s" : ""} a card.`;
     });
-    return `${each.join(" ")} Last card: ${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
+    return `${each.join(" ")} Last card: ${finished.some(({ raised }) => raised) ? "never less, and " : ""}${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
   }
   // Before the card is placed: what it would finish.
   static preview(finished) {

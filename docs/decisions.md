@@ -60,6 +60,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 7. Back from Implementation | The workers come in this step (N9) | In a step of their own | Student | "OK now the workers?" |
 | Requirements and Design, step 7. Back from Implementation | Build the workers as in the mock-up; some still fall (D107, D78) | Workers never fall by themselves | Student, by pressing the card | None given |
 | Implementation, step 7 | "Sign off, I'll test on the iPad" | Review the code first | Student, by pressing the card | None given |
+| Requirements, step 7. Back from Validation | "Yes, 60 cards and the new rule" (R56, R57) | 52 cards; 60 cards and the full points for everybody who helped | Student, as Claude proposed | "Some can get fewer points when finishing something than the other player" |
+| Requirements, step 7. Back from Validation | More road workers (R58), each with their own rhythm and four kinds of work (R59) | One worker who comes and goes, all in step | Student | "Can the workers not be synchronized and maybe different type of workers?" On the one who only watches: "Yes we need one of those :)" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

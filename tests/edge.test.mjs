@@ -16,7 +16,7 @@ function boardOf(...cards) {
 // A page without a screen: enough to let people walk.
 function pageWith(board) {
   const page = Object.create(Page.prototype);
-  return Object.assign(page, { game: { board }, seeds: new Map(), living: [], fallers: [], effects: [], moving: true, touched: null });
+  return Object.assign(page, { game: { board }, seeds: new Map(), living: [], fallers: [], effects: [], hired: 0, moving: true, touched: null });
 }
 const roadOf = (board) => new Landscape(board, board.cards[0].row, board.cards[0].column, "R");
 const at = (board, row, column) => board.at(row, column);
@@ -169,4 +169,50 @@ test("D107: who comes to an open end builds there for 10 seconds, and then looks
   for (; Page.builds(walker); seconds += 0.1) page.stepWalker(walker, 0.1);
   assert.ok(Math.abs(seconds - 10) < 0.2, `${seconds} seconds`);
   assert.ok(walker.wait > 1, "still there, to look down");
+});
+
+const builders = (people) => people.filter(({ post }) => post !== null);
+
+test("D111: every open end of a road has its own worker, who stays there, and two from four cards", () => {
+  const board = boardOf(["PRPR", 0, 0]), page = pageWith(board);
+  page.living = page.walkersOn(roadOf(board));
+  assert.equal(builders(page.living).length, 2);
+  for (let i = 0; i < 3000; i++) page.living.forEach((one) => page.stepWalker(one, 1 / 30));
+  assert.ok(builders(page.living).every(Page.builds), "still at work after 100 seconds");
+  for (const column of [1, 2, 3]) board.put(new Card("PRPR"), 0, column, 1);
+  assert.equal(builders(page.walkersOn(roadOf(board))).length, 4);
+});
+
+test("D112: when a card closes an end, nobody vanishes: its worker goes to another end, or walks", () => {
+  const board = boardOf(["PRPR", 0, 0]), page = pageWith(board);
+  page.living = page.walkersOn(roadOf(board));
+  const before = page.living.length;
+  board.put(new Card("PRPR"), 0, 1, 1);
+  page.living = page.walkersOn(roadOf(board));
+  assert.equal(builders(page.living).length, 2);
+  for (let i = 0; i < 900; i++) page.living.forEach((one) => page.stepWalker(one, 1 / 30));
+  assert.ok(builders(page.living).every(Page.builds), "the worker has walked to the new end");
+  board.put(new Card("PPPR"), 0, 2, 1);
+  board.put(new Card("PRPP"), 0, -1, 1);
+  page.living = page.walkersOn(roadOf(board));
+  assert.equal(builders(page.living).length, 0);
+  assert.ok(page.living.length >= before);
+});
+
+test("D113: every worker has their own rhythm and rests now and then", () => {
+  const seconds = Array.from({ length: 600 }, (_, i) => i / 10);
+  const works = (beat) => seconds.map((time) => Page.strokeAt(beat, time));
+  for (const beat of [1, 2, 3, 4, 5]) {
+    const strokes = works(beat);
+    assert.ok(strokes.every((part) => part >= 0 && part < 1));
+    assert.ok(strokes.filter((part) => part === 0).length > 60, "rests more than a tenth of the time");
+    const same = works(beat + 1).filter((part, i) => part > 0 && Math.abs(part - strokes[i]) < 0.05).length;
+    assert.ok(same < 200, `${same} of 600 moments in step`);
+  }
+});
+
+test("D114: workers who start one after the other have different work", () => {
+  const board = boardOf(["PRPR", 0, 0], ["PRPR", 0, 1], ["PRPR", 0, 2], ["PRPR", 0, 3]), page = pageWith(board);
+  const jobs = page.walkersOn(roadOf(board)).map(({ job }) => job);
+  assert.deepEqual([...new Set(jobs)].sort(), ["carry", "hammer", "shovel", "watch"]);
 });

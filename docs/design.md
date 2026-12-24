@@ -8,7 +8,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 
 | ID | Component | Behaviour | Answers for | Checked by |
 |---|---|---|---|---|
-| D1 | Pile | A new game has 40 cards in a random order. | R1 | Test |
+| D1 | Pile | A new game has 60 cards in a random order. | R1, R57 | Test |
 | D2 | Pile | It gives one card at a time and knows how many are left. | R1, R8 | Test |
 | D3 | Card | A quarter turn moves each edge to the next side, clockwise. After four turns the card is as before. | R2 | Test |
 | D4 | Card | Two cards fit side by side only if the edges that touch show the same land. | R3 | Test |
@@ -21,7 +21,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D11 | Landscape | It is finished when none of its edges is beside an empty square. | R10, R11, R21 | Test |
 | D12 | Landscape | One card can belong to several landscapes, and it counts once in each. | R12 | Test |
 | D13 | Score | In a finished landscape each player gets 2 points for each own card of a city or lake, 3 for an olive grove, and 1 for a mountain range. | R10, R11, R21 | Test |
-| D14 | Score | The player of the last card gets 2 points extra for each landscape it finishes. | R10, R11, R21 | Test |
+| D14 | Score | The player of the last card gets 2 points extra for each landscape it finishes. | R56 | Test |
 | D15 | Score | From five cards, the points of every card are doubled. The 2 extra points are not. | R17 | Test |
 | D16 | Score | If one card finishes several landscapes, the points of all of them are added. | R12 | Test |
 | D17 | Score | Both players start with 0 points. It keeps both totals, and what was finished last and for how many points. | R13 | Test |
@@ -57,7 +57,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D47 | Page | If the device asks for less motion, nothing fades or glides. | R25 | By eye |
 | D48 | Page | The banner is on the side of the player whose turn it is, and on the side of player 1 at the end. | R23 | Test |
 | D49 | Page | The message always starts with what to do. Everything else stands below it, small. | R23 | By eye |
-| D50 | Pile | Two cards of each of the four lands have only that land on all their edges. | R26 | Test |
+| D50 | Pile | One card of each of the four lands has only that land on all its edges. | R26 | Test |
 | D51 | Card | An edge can also be meadow, or a road across the meadow. Meadow fits only beside meadow, and a road only beside a road. | R27, R28 | Test |
 | D52 | Landscape | The meadow is never a landscape: it is never finished and never counted. | R27 | Test |
 | D53 | Landscape | A road goes from card to card through its road edges, and is finished when none of them is open. On a card with one road edge it ends there, at a city, a lake, a grove, a mountain or a small round building. | R29 | Test |
@@ -108,15 +108,20 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D98 | Page | After a card that finishes something, a sign for each player who gained shows "+" and the sum of all points of this card, 46 pixels high, on the colour of the player and with the flag. | R50 | Test |
 | D99 | Page | Face to face each player sees only their own sign, beside their own bar and turned to them. Otherwise both signs stand side by side beside the panel, or one above the other. | R50 | By eye |
 | D100 | Page | The signs grow in half a second and go after 3 seconds, or just appear and disappear when nothing moves. They take no tap. If the next card is revealed sooner, they go at once, before any square is marked. | R50 | By eye |
-| D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point a card. Last card: 2 extra.", or "Big city: 4 points a card. Last card: 2 extra." Before a card is placed, the small line says what it would finish, and the points for each player. | R51 | Test |
+| D101 | Page | The message has one line for what to do. Below it, small: "Road: 1 point a card. Last card: 2 extra.", or "Big city: 4 points a card. Last card: 2 extra." If the player who finishes was raised (D110), it says "Last card: never less, and 2 extra." Before a card is placed, the small line says what it would finish, and the points for each player. | R51 | Test |
 | D102 | Page | Until the next card is revealed, each score shows the gain beside the total, such as "17 +3". | R51 | By eye |
 | D103 | Page | For 3.6 seconds the people of a finished city, and those who are on a finished road, stand still or go slowly, jump and wave their arms. The boar hops and shakes, the dolphin leaps again and again, and the buzzard climbs and beats its wings. Nobody rejoices when nothing moves. | R52 | Test |
 | D104 | Page | A finished road throws confetti twice. The two extra people of step 5 are gone. The other lands celebrate on each card as before (D62). | R52 | By eye |
-| D105 | Page | "What scores?" has the title "How to win points" and the words of the mock-up. | R53 | By eye |
+| D105 | Page | "What scores?" has the title "How to win points" and simple words. For the last card: "Who puts the last card never gets less than the other player, and always gets 2 extra." | R53 | By eye |
 | D106 | Page | Four stones lie beside each open end of a road, and a small scaffold stands at each open side of a city. They are there also when nothing moves, and are gone as soon as a card closes that side. | R54 | Test |
 | D107 | Page | Who comes to an open end of a road builds there for 10 seconds, with a hammer, before looking down (D77). Then some fall and the others turn back, as before (D78). | R54 | Test |
 | D108 | Page | In an open city, one of the three people stands at the nearest scaffold and builds. The other two go on walking. | R54 | By eye |
-| D109 | Page | A worker strikes once in 1.2 seconds, and only the arm and the hammer move. After a touch a worker runs away like the others. | R55 | By eye |
+| D109 | Page | Only the arms, the tool and a few steps move. After a touch a worker runs away like the others, and comes back. | R55 | By eye |
+| D110 | Score | If the own cards of the player who finishes give fewer points than those of the other, that player is raised to the same number first. Then the 2 extra come on top. | R56 | Test |
+| D111 | Page | Each open end of a road has its own worker, 9 of 100 from the edge, who stays. From four cards a second one stands 32 from the edge. The people who walk come on top of that. | R58 | Test |
+| D112 | Page | When a card closes an end or joins two roads, everybody stays on the map. The nearest free worker walks to each new end, and who is not needed walks along the road. | R58 | Test |
+| D113 | Page | Everybody has their own speed (0.9 to 1.7 seconds for one stroke), number of strokes (4 to 7) and rest (1.5 to 4 seconds). | R59 | Test |
+| D114 | Page | There are four kinds of work, given out in turn: hammer, shovel, carry stones, and lean on the shovel and watch. Who carries stones walks a few steps to and fro. | R59 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -128,10 +133,10 @@ The mock-up you signed off is `mockup.html`, in this folder.
 
 | Value | Chosen | Tried and not chosen | Effect on the user |
 |---|---|---|---|
-| Cards in the pile | 40, and one starting card | 36 (before step 5), 46, 55 | In a simulation of 250 games: about 12 landscapes finished, 0.7 of them big, on a map of about 11 by 11 squares. With 55 cards 16 finished, on 13 by 13 |
+| Cards in the pile | 60, and one starting card | 40, 46, 52, 55 | In a simulation of 1000 games of two players who like to finish things: 26 landscapes finished (12 with the 40 cards), 47% of all landscapes closed (38%), at most 6 turns without a finish (8), a map of 15 by 11 (12 by 9). The first player wins 53% |
 | Big landscape | 5 cards | 4 cards | From this size the points are doubled |
 | Points per card | city 2, lake 2, olive grove 3, mountain 1, road 1 | mountain 0, 2 and 3 | In a simulation mountains give about 8% of all points. Risk pays a little less than with 0 (42% of the games instead of 49%) |
-| Last card | 2 extra points | all points (the old rule) | A reason to finish, but not to steal everything |
+| Last card | at least as many points as the other player, and 2 extra | 2 extra only, all points, the full points for both, 1 extra for each card | In the simulation 7% of the finished landscapes raise somebody. All points for the last card stays refused (step 1) |
 | Smallest card | 56 pixels | 41 pixels, where the whole map fits on a phone | Large enough for a finger. On a phone the players move the map late in the game |
 | A drag starts at | 8 pixels | | A finger that shakes still counts as a tap |
 | Banner changes colour | 0.35 s out, 0.9 s in | an instant jump | Calm, but the next player can go on after about a third of a second |
@@ -153,10 +158,10 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Big points | 46 pixels high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
 
-## The 40 cards
+## The 60 cards
 
 Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road. The starting card is CRPR.
 
-CCCC 2, LLLL 2, OOOO 2, MMMM 2, COMM 1, CPRP 2, CRPR 4, PPRP 4, OPRP 2, CLLM 1, OORR 1, LRPR 3, ORPR 3, CCRR 2, MRPR 2, PRPR 2, COOM 1, LPRP 2, LOMM 1, MPPP 1.
+CCCC 1, LLLL 1, OOOO 1, MMMM 1, CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 4, LPRP 4, OPRP 4, MPRP 4, PPRP 3, CCRR 2, LLRR 2, OORR 2, MMRR 1, CLLM 1, COOM 1, COMM 1, LOMM 1, CRLR 1, ORMR 1, CROR 1, LRMR 1, CCLL 1, OOMM 1, CCOO 1, LLMM 1, PRPR 1, PPRR 1.
 
-A card that fits nowhere goes back unseen (R7). In a simulation of 300 games with random moves, 94% of the games used all 40 cards, and never were more than 2 left over. With the old rule about 2 cards a game were lost.
+A card that fits nowhere goes back unseen (R7). In a simulation of 1500 games fewer than 0.1 cards a game were left over on average.

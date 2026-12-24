@@ -72,6 +72,7 @@ test("D98: the big number is the sum of all points that a player gained with one
 test("D101: the small print says the points a card, and the 2 extra", () => {
   assert.equal(Page.smallPrint([{ land: "R", size: 2 }]), "Road: 1 point a card. Last card: 2 extra.");
   assert.equal(Page.smallPrint([{ land: "O", size: 3 }]), "Olive grove: 3 points a card. Last card: 2 extra.");
+  assert.equal(Page.smallPrint([{ land: "R", size: 3, raised: true }]), "Road: 1 point a card. Last card: never less, and 2 extra.");
   assert.equal(Page.smallPrint([]), "");
 });
 

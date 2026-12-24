@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 7, Validation. The student tests on a real iPad. Requirements, Architecture, Design and Implementation are signed off. The points beside each bar, the joy and the rules for a child (R50 to R53) are signed off and built. The workers (N9, R54, R55) are signed off and built too. Steps 1, 4, 5 and 6 are accepted. Steps 2 and 3 are planned and not asked for yet
+**Now:** Step 7, Validation. The student played on a real iPad: the zoom is fine and "everything else is great". Back to Requirements for fairer points, 60 cards and more workers (N10, R56 to R59), which are built and wait for the student to play. Requirements, Architecture, Design and Implementation are signed off. The points beside each bar, the joy and the rules for a child (R50 to R53) are signed off and built. The workers (N9, R54, R55) are signed off and built too. Steps 1, 4, 5 and 6 are accepted. Steps 2 and 3 are planned and not asked for yet
 
 ## Steps
 

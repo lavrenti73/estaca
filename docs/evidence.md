@@ -22,10 +22,13 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 7 | Design | Architecture | Controls, Page, Pile and Game are worked out in D87 to D97: 3 get a test, 8 are checked by eye. D42 changed for the sideways tablet, and D21 and D22 for cards that fit nowhere | No gap found by the check. The first real use on an iPad showed two things no requirement said: what two fingers do outside the map, and where the players of a sideways tablet sit |
 | 7 | Implementation | Design | Page, Controls, Game and Pile do D87 to D97, and D21 changed. 6 tests failed first, and all 93 pass now. By script and by eye in Chromium with real touch points: full games of 40 cards at 1180x690, 820x1040, 390x700, 360x640, 844x340 and 1280x800; a pinch on the panel and on the map; an enlarged page and the way back; quick double taps; keys and taps while the world falls | In Safari the width of the window changes when the page is enlarged, so the layout now uses the size of the page itself. **Not checked:** Safari on a real iPad |
 | 7 | Implementation, after going back | Design | Points beside each bar, joy, rules for a child, soft line and workers (D63, D98 to D109). The tests of D101, D106 and D107 failed first; that of D103 was written after its code. All 99 pass now. Full games of 40 cards again at the seven sizes; the map never moved between two taps | No gap found by the check. A zoom button or a panel can cover a marked square, seen in a game on a sideways phone and on an upright tablet; moving the map frees it |
+| 7 | Implementation, after Validation | Design | The new points, 60 cards and the workers (D1, D14, D50, D101, D110 to D114). The tests of D1, D50, D101, D110, D111 and D112 failed first; those of D113 and D114 were written together with the code. All 105 pass. Full games of 60 cards at the seven sizes ended; the map never moved between two taps. In one full game 69 people were on the roads, and drawing one moment took 1.4 ms | No gap found by the check. On phones and on an upright tablet a zoom button or a panel sometimes covers a marked square |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
 In step 6 Claude broke D78 (every third person falls): its test failed, and passed again after the repair.
+
+In step 7 Claude also broke D110 (the player who finishes is not raised): the tests of D110 and others failed, and passed again after the repair.
 
 In step 7 Claude broke D21 (the pile gave its card without asking whether it fits): the tests of D21 and D93 failed, and passed again after the repair.
 
@@ -47,3 +50,5 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 5 | R26 to R37 | Not reported | "I accept :)" |
 | 6 | N6: a quiet panel, a map that stands out, a flat earth | Not reported. The student gave no "Not met if" for this need | "Accept" |
 | 6 | R38 to R44 | Not reported | "Accept" |
+| 7 | N7: never stuck in an enlarged page, and R45, R46 | No, played on a real iPad in Safari: "Yes all fine with the zoom" | Not accepted yet |
+| 7 | The other requirements | "Everything else is great", but the points and the deck were not balanced (N10) | "Change" |
