@@ -458,6 +458,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D454 | Page | Alone, when the last card won goods for the player, the bar stays theirs: their plate keeps its border, and their chest stays. The goods that still fly are not counted yet. Each number goes up when its good lands. | R227 | Test |
 | D455 | Controls | The computer waits until the goods have landed (2.4 seconds) and 0.8 seconds more. Then the bar changes to the computer, and it begins after half a second. When nothing was won it waits 1.1 seconds, as before. | R227 | Test |
 | D456 | Page | When nothing moves, the new numbers are there at once and stay for 0.8 seconds before the bar changes. A new game ends the waiting. | R227 | Test |
+| D457 | Page | Alone, the panel beside the map is 218 pixels wide instead of 190, and each plate is as wide as it needs. Flag 24, head 28 and points of 19 pixels fit side by side with three digits. | R228 | Test |
+| D458 | Page | A poke at the unfinished Athena shows a plate below her for 5 seconds. Each line has pictures and a number of stones: missing; any 3 different goods +3; a building +1; and in the Archaic Age, until Scylla is a nymph again, Scylla +1. Medusa is not on it: she comes when Athena is finished already. | R229 | Test |
+| D459 | Page | The stonemason shakes his fist for 5 seconds now, not 2.6, so that one can read the plate, and both go together. When nothing moves, the plate comes alone, for the same time. (It changes D358.) | R229 | Test |
+| D460 | Page | A touch on the lighthouse, at most 34 hundredths of a card beside its tower, lights its lamp for 4.5 seconds. Two beams go round once and a half, and fade in and out. A lighthouse that Medusa has turned to stone, or a page where nothing moves, stays dark. | R230 | Test |
+| D461 | Civilisation | The choices at a place are its wonders if the player can build one there now, and otherwise its buildings. In the price list a building has a place only if one is left where no wonder is possible for this player. | R231 | Test |
+| D462 | Page | The chest is as wide as three quarters of the treasury and hides its door. It is open, with coins above its edge, and always stands upright. | R232 | By eye |
+| D463 | Page | The good of a treasury rises out of its chest. All other goods rise from the land that was finished, also when the card has a treasury. | R232 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

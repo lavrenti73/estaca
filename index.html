@@ -285,6 +285,13 @@
   .beside:not(.over) .who { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; }
   .beside:not(.over) .player.plate { padding: 4px 8px 4px 5px; }
   .beside:not(.over) #panel #purse { grid-area: purse; justify-self: center; }
+  /* Alone, the head of the computer needs more room than a flag, also beside points of three digits. */
+  .solo.beside:not(.over) #panel { width: 218px; }
+  .solo.beside:not(.over) .who { grid-template-columns: max-content max-content; justify-content: space-between; gap: 9px 10px; }
+  .solo.beside:not(.over) .player { gap: 4px; }
+  .solo.beside:not(.over) .player.plate { padding: 4px 7px 4px 5px; }
+  .solo.beside:not(.over) .player > .flag { width: 24px; height: 24px; }
+  .solo.beside:not(.over) .player > .head { width: 28px; height: 28px; margin: -2px 0; }
   /* Whose turn it is: that bar is a lighter blue. */
   :is(.face, .table):not(.over) #panel { background: var(--panel-now); border-color: #a9cdea; }
   /* The card in the hand shows that a tap turns it, and more clearly when it fits nowhere this way. */
@@ -396,7 +403,7 @@
   #statue.small { width: 112px; height: 204px; margin: -1px 0 0 -14px; }
   body:not(.civ) #statue { display: none; }
   #statue .poke { pointer-events: auto; cursor: pointer; }
-  #statue .thanks, #statue .mason { pointer-events: none; }
+  #statue .thanks, #statue .mason, #statue .how { pointer-events: none; }
   .owl .wings { visibility: hidden; }
   .dusk { position: fixed; z-index: 2; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
   .flyingOwl { left: -38px; top: -38px; width: 76px; height: 76px; }
@@ -559,7 +566,7 @@
   <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>6 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
   <p><b>The Archaic Age:</b> ships sail. Every harbour has a ship, and so has every new card. Each brings its owner <b>1 point</b> every evening.</p>
   <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. No ship brings points, nobody builds a harbour, and she snatches the fish of every lake that you close, but only as many as she still needs. She is just hungry! <b>Tap her</b> and throw her a fish instead of building: <b>2 points</b>. With her <b>third fish</b> she is a <b>nymph</b> again, and the last fish brings <b>5</b>.</span></p>
-  <p><b>The Classical Age:</b> any <b>3 different goods</b> now pay for a <b>wonder</b> on closed land with a card of yours, where nothing stands yet: a <b>lighthouse</b> in a lake, an <b>oracle</b> in the mountains, a <b>stadium</b> in a grove. Each gives <b>12 points</b> and can stand only once. New cards have a treasury: it gives you the good that you have least of.</p>
+  <p><b>The Classical Age:</b> any <b>3 different goods</b> now pay for a <b>wonder</b> on closed land with a card of yours, where nothing stands yet: a <b>lighthouse</b> in a lake, an <b>oracle</b> in the mountains, a <b>stadium</b> in a grove. Each gives <b>12 points</b> and can stand only once. Where you can build one, nothing cheaper is offered. New cards have a treasury with a big <b>chest of gold</b>: out of it comes one good, the one that you have least of.</p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. What stands on her land is <b>stone</b> and brings nothing, and nobody builds beside her. She needs a <b>mirror</b>: lay a card with a <b>lake</b> in her row, in her column or beside her. Then she is a <b>girl</b> again, and you get <b>5 points</b>.</span></p>
   <p>There is <b>never more than one</b> of them: Minotaur, Scylla or Medusa. Whoever turns Scylla or Medusa back also gives Athena <b>1</b> white stone.</p>
   </div><!-- the end of the extension -->
@@ -1326,7 +1333,7 @@ class Civilisation {
       for (const good of BRINGS[land] ?? "")
         if (good === FISH && this.snatched.length < this.scourges.hunger) this.snatched.push({ good, player, ...square });
         else this.bring(good, player, square);
-    if (card?.hasTreasury) this.bring(this.rarestGood(player), player, square);
+    if (card?.hasTreasury) this.bring(this.rarestGood(player), player, square, true);
     if (card?.hasShip) this.newShips.push({ player, ...square });
     if (card?.canGrowTemple) this.addSite(GROWING, new Set([{ row, column, card, player }]), [player]);
     if (card?.hasVillage) this.addSite(VILLAGE, new Set([{ row, column, card, player }]), [player]);
@@ -1347,8 +1354,9 @@ class Civilisation {
   addSite(land, cards, owners) {
     this.sites.push({ land, cards, owners, building: null, wonder: null });
   }
-  bring(good, player, square) {
-    this.brought.push({ good, player, ...square });
+  // "isTreasure" tells the page that it comes out of a treasury, and not from a finished land.
+  bring(good, player, square, isTreasure = false) {
+    this.brought.push({ good, player, ...square, isTreasure });
     this.goods[player - 1][good]++;
   }
   // The good that this player has least of.
@@ -1464,16 +1472,17 @@ class Civilisation {
     if (this.ages.missing > 0 || !this.hasOffering(player) || this.scourges.forbids(site)) return [];
     return this.wondersLeft.filter((kind) => WONDERS[kind] === site.land && Civilisation.isFree(site));
   }
-  // What this player can build at this place now.
+  // What this player can build at this place now: a wonder, and only where none is possible a building.
   choicesFor(site, player) {
     if (!site.owners.includes(player)) return [];
-    return [...this.buildingsFor(site, player), ...this.wondersFor(site, player)];
+    const wonders = this.wondersFor(site, player);
+    return wonders.length > 0 ? wonders : this.buildingsFor(site, player);
   }
   // What everything costs, for the price list: the buildings, and then a gift, or in the last age the wonders that are left.
   pricesFor(player) {
     const buildings = Object.keys(BUILDINGS).map((kind) => {
       const { land, cost } = BUILDINGS[kind];
-      const site = this.siteFor(player, (one) => Civilisation.hasRoom(one, kind));
+      const site = this.siteFor(player, (one) => Civilisation.hasRoom(one, kind) && this.wondersFor(one, player).length === 0);
       return this.priceOf({ kind, land, site, isReady: site !== null && this.canPay(cost, player) }, player, cost);
     });
     const canOffer = this.hasOffering(player);
@@ -2274,6 +2283,10 @@ const TEMPLE_SIZE = 1.5; // where a road in the meadow ends, from the side where
 const PERSON_SIZE = 1.05; // the same for everybody: in cities, on roads and in celebrations
 const CELEBRATION_TIME = 3.6;
 const TOUCH_TIME = 2.8;
+// The lighthouse, in seconds and hundredths of a card: how long it shines, where its lamp is above its middle, and how near a finger must be to its tower.
+const SHINES = 4.5;
+const LAMP = 46;
+const NEAR_TOWER = 34;
 // The edge of the flat earth, in hundredths of a card.
 const ROCK_THICK = 30;
 const WATERFALL_LONG = 92;
@@ -2325,18 +2338,19 @@ const COIN_FALLS = 1500; // milliseconds
 // The extension: how long a good flies to its owner, and how long a building grows, in milliseconds.
 const GOOD_FLIES = 2400;
 const GOODS_SEEN = 800; // alone: so long the own chest stays after the goods have landed in it
+const CHEST_BELOW = 8; // the gold of a treasury, below its middle
 const GOODS_APART = 26; // hundredths of a card between two goods from one land
-const BROUGHT_BY = { W: /[OP]/, O: /[OP]/, L: /[LP]/, M: /[MP]/ }; // the land where a good rises, or the meadow with a treasury
+const BROUGHT_BY = { W: "O", O: "O", L: "L", M: "M" }; // the land where a good rises
 const BUILDING_GROWS = 900;
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
-const MASON_TIME = 2600;
+const MASON_TIME = 5000; // also of the plate that says how to finish her
 const OWL_TIME = 5200;
 const OWL_STEPS = 9; // of its round over the map
 const AGES = {
   2: { name: "the Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> has a ship now, and so has each new card. <b>Three of the six new cards</b> have an olive grove, for wood and oil. Each evening every ship brings its owner <b>1 point</b>. But <b>Scylla</b> wakes up in the newest lake. She is hungry: throw her <b>3 fish</b>!" },
-  3: { name: "the Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Any 3 different goods pay for <b>a wonder</b>: <b>12 points</b>, each only once! Each <b>treasury</b> gives you a good. But <b>Medusa</b> wakes up in the mountains and turns buildings to stone. Only a <b>lake</b> can be her mirror!" },
+  3: { name: "the Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Any 3 different goods pay for <b>a wonder</b>: <b>12 points</b>, each only once! Each <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains and turns buildings to stone. Only a <b>lake</b> can be her mirror!" },
 };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
 const SCENE_STAYS = 3; // seconds: the smoke, the hearts and the beam, when a scourge comes or is turned back
@@ -3171,6 +3185,17 @@ const hearts = (x, y, age) =>
 // What a touch adds for a moment: water, snow, dust, olives, grass. Never a person or an animal.
 const snowball = (x, y, size, i) =>
   `<circle cx="${x}" cy="${y}" r="${size}" fill="${i % 3 === 0 ? "#dbe9f2" : "#fff"}" stroke="#a9c3d4" stroke-width=".7"/>`;
+// The light of the lighthouse: two beams that go round, seen from the side, and a glow around the lamp.
+function lighthouseBeams(x, y, age) {
+  const strength = softly(limit(age / 0.4)) * softly(limit((SHINES - age) / 0.8));
+  const beams = [0, Math.PI].map((start) => {
+    const turn = start + (age / SHINES) * 3 * Math.PI;
+    const [endX, endY] = [x + 280 * Math.cos(turn), y + 95 * Math.sin(turn)];
+    const wide = 34 + 18 * Math.sin(turn); // wider when it comes towards us
+    return `<path d="M${x},${y - 2}L${endX},${endY - wide}V${endY + wide}L${x},${y + 2}z" fill="#ffe88f" opacity="${(0.6 + 0.15 * Math.sin(turn)) * strength}"/>`;
+  });
+  return `${beams.join("")}${dot(x, y, 16, 16, "#fff3b0", 0.55 * strength)}${dot(x, y, 8, 8, "#fff", 0.9 * strength)}`;
+}
 const TOUCHED = {
   C: () => "",
   R: (x, y, age) =>
@@ -3847,7 +3872,12 @@ const BUILDING_PICTURE = {
     <g fill="none" stroke="#7a3f22" stroke-width="2.200" stroke-linecap="round"><path d="M1,6L-1,11L-6,13M-1,11L4,16M1,7L6,9M1,7L-4,6"/></g><circle cx="2.500" cy="2.500" r="2.500" fill="#7a3f22"/>`,
 };
 const SIZE_ON_MAP = { theatre: 1, agora: 0.78, harbour: 0.95, taverna: 0.95, temple: 1, lighthouse: 1.2, oracle: 1.2, stadium: 1.2 };
-const TREASURY_PICTURE = `${GROUND}<path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/>`;
+// A big open chest full of gold. It stands before the treasury, so that nobody takes that one for a temple.
+const CHEST_OF_GOLD =
+  `<ellipse cy="13" rx="24" ry="4.500" fill="#3a2418" opacity=".35"/><path d="M-20,-7L-17,-18Q0,-24 17,-18L20,-7z" fill="#8a4f2c" stroke="#4b2a20" stroke-width="1.600"/><path d="M-15,-8L-13,-15Q0,-19 13,-15L15,-8z" fill="#4b2a20"/>` +
+  `<path d="M-18,-3Q-14,-12 -7,-11Q0,-17 7,-11Q14,-12 18,-3z" fill="${GOLD}" stroke="#c78f22" stroke-width="1.400"/><g fill="#ffe38a" stroke="#c78f22"><circle cx="-8" cy="-6.500" r="3.200"/><circle cx="1" cy="-10" r="3.200"/><circle cx="9" cy="-6" r="3.200"/></g>` +
+  `<path d="M-20,-4H20L18,13H-18z" fill="#a8622f" stroke="#4b2a20" stroke-width="1.600"/><path d="M-20,-4H20V0H-20z" fill="${GOLD}" stroke="#c78f22"/><path d="M-13,0L-12,13M13,0L12,13" stroke="${GOLD}" stroke-width="3"/><path d="M-4,-1H4V6Q0,9 -4,6z" fill="${GOLD}" stroke="#8a5a2b"/><path d="M0,2V5" stroke="#4b2a20" stroke-width="1.600"/>`;
+const TREASURY_PICTURE = `${GROUND}<path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/>${at(0, 17, 0.95, CHEST_OF_GOLD)}`;
 const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g class="leg"><path d="M-6,1V8M5,1V8" stroke="#5b5560" stroke-width="2"/></g><g class="leg"><path d="M-4,1V8M7,1V8" stroke="#7d7683" stroke-width="2"/></g><path d="M-9,-6Q0,-3 7,-6L11,-13L14.500,-12L16,-8L12,-6.500L9,1.500H-8Q-11,-1 -9,-6z" fill="#8f8895" stroke="#4b4650" stroke-width=".8"/><path d="M10.500,-12L9,-18L12.500,-13z" fill="#5b5560"/><path d="M-9.500,-5q-4,3 -2.500,7" fill="none" stroke="#4b4650" stroke-width="1.300"/>
   <path d="M-5,-7Q-1,-9 3,-7V-2H-5z" fill="${RED}"/><path d="M-4,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500zM1,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500z" fill="#c9582f" stroke="#5a2a18" stroke-width=".7"/><g class="arms"></g><g class="tool"></g>`;
 // The sun that sets in the evening before the points of the day come.
@@ -4799,6 +4829,7 @@ class View {
     this.table = layout === "table";
     this.faceToFace = many ? this.table : wish; // on a phone three and four players share one panel
     this.side = View.bannerSide(this.game, this.faceToFace);
+    classList.toggle("solo", alone);
     classList.toggle("beside", this.beside);
     classList.toggle("low", this.low);
     classList.toggle("many", many);
@@ -5721,8 +5752,9 @@ class Life {
   }
   // Somebody touched a placed card. This is only for fun: it changes no rule, no turn and no place of the map.
   touch(target, clientX, clientY) {
-    if (!this.page.moving || !target.closest(".card")) return;
+    if (!this.page.moving) return;
     const { x, y } = new DOMPoint(clientX, clientY).matrixTransform(byId("map").getScreenCTM().inverse());
+    if (this.lightUp(x, y) || !target.closest(".card")) return;
     const placed = this.view.cardAt(x, y);
     if (!placed) return;
     const ground = target.closest("[data-land]");
@@ -5742,6 +5774,18 @@ class Life {
     if (land === "R") concerned.forEach((walker) => this.fleeFrom(walker, x, y));
     if (concerned.some(({ flees }) => flees)) return; // dust only where nobody walks
     this.effects.push({ draw: TOUCHED[land], spots: [[x, y]], age: 0, lasts: TOUCH_TIME, byTouch: true });
+  }
+  // Is there a lighthouse under the finger? Then it shines.
+  lightUp(x, y) {
+    const { civilisation, scourges } = this.game;
+    const site = civilisation?.sites.find(({ wonder }) => wonder?.kind === "lighthouse");
+    if (!site || scourges.turnsToStone(site)) return false;
+    const foot = Painter.middleOf(site, "lighthouse");
+    const isNear = Math.abs(x - foot.x) <= NEAR_TOWER && y >= foot.y - LAMP - 14 && y <= foot.y + NEAR_TOWER;
+    if (!isNear) return false;
+    this.calmDown();
+    this.effects.push({ draw: lighthouseBeams, spots: [[foot.x, foot.y - LAMP]], age: 0, lasts: SHINES, byTouch: true });
+    return true;
   }
   leapNow(dolphin) {
     const inTheAir = remainder(this.time + this.startOf(dolphin), LEAP_EVERY) < LEAP_TIME;
@@ -7248,6 +7292,7 @@ class Statue {
     this.isAsked = false; // somebody looks at the price of a gift
     this.thanks = null; // the points for gifts, and until when they stand below her
     this.drawn = "";
+    this.isPoked = false; // she answers one poke at a time
   }
   get box() {
     return byId("statue");
@@ -7336,29 +7381,70 @@ class Statue {
     if (left > 0) this.page.timers.thanks = setTimeout(() => { group.innerHTML = ""; }, left);
   }
 
-  // Somebody taps her when she does not shine. This is only for fun, and says nothing to the rules.
+  // What brings her stones, and how many. Medusa is not here: she comes when Athena is finished already.
+  static waysToFinish({ ages, scourges }) {
+    const scyllaHelps = ages.age >= SCOURGES.scylla.age && (scourges.out === "scylla" || scourges.awaited.includes("scylla"));
+    const goods = Object.values(GOOD_PICTURE).map((picture, i) => at(-8 + i * 18, 0, 0.54, picture)).join("");
+    return [
+      { way: "missing", number: ages.missing, picture: "" },
+      { way: "gift", number: `+${GIFT.stones}`, picture: `<text x="-47" y="5" font-size="14" font-weight="700" fill="${INK}">${GIFT.kinds} of</text>${goods}` },
+      { way: "building", number: "+1", picture: at(0, 1, 0.42, BUILDING_PICTURE.theatre) },
+      ...(scyllaHelps ? [{ way: "scylla", number: "+1", picture: at(0, 0, 0.55, SCOURGE_PICTURE.scylla) }] : []),
+    ];
+  }
+  // One line for each way, around the middle: its picture, the number, and a stone. The missing stones have a dashed one.
+  static howToFinish(civilisation) {
+    const ways = Statue.waysToFinish(civilisation);
+    const high = 32;
+    const lines = ways.map(({ way, number, picture }, i) => {
+      const isMissing = way === "missing";
+      const stone = `<path d="M${isMissing ? 6 : 58},-6h15v12h-15z" fill="${isMissing ? "#3a527333" : "#fff"}" stroke="${INK}"${isMissing ? ` stroke-dasharray="3 2"` : ""}/>`;
+      const text = `<text x="${isMissing ? -2 : 55}" y="7" text-anchor="end" font-size="20" font-weight="700" fill="${INK}">${number}</text>`;
+      return `<g data-way="${way}" transform="translate(0,${(i - (ways.length - 1) / 2) * high})">${at(-26, 0, 1, picture)}${text}${stone}</g>`;
+    });
+    const half = (ways.length * high) / 2 + 3;
+    return `<rect x="-78" y="${-half}" width="156" height="${2 * half}" rx="14" fill="#fff8e2" stroke="${INK}"/>${lines.join("")}`;
+  }
+  howPicture() {
+    const { civilisation, player } = this.page.game;
+    return `<g class="how" transform="translate(64,208) rotate(${this.view.turnOf(player)})">${Statue.howToFinish(civilisation)}</g>`;
+  }
+  // Somebody taps her when she does not shine. It says nothing to the rules.
   poke() {
-    if (!this.canMove || this.isPoked) return;
-    this.isPoked = true;
+    if (this.isPoked) return;
     const isFinished = this.page.game.civilisation.ages.missing === 0;
+    if (!this.canMove && isFinished) return;
+    this.isPoked = true;
+    if (!this.canMove) return this.showHow();
     const done = isFinished ? this.flyOwl() : this.wobble();
     done.catch(() => {}).finally(() => { this.isPoked = false; });
   }
-  // The upper stone wobbles, and the stonemason comes out and shakes his fist.
+  // When nothing moves, only the plate comes.
+  showHow() {
+    this.box.insertAdjacentHTML("beforeend", this.howPicture());
+    const plate = this.box.lastElementChild;
+    this.page.timers.how = setTimeout(() => {
+      plate.remove();
+      this.isPoked = false;
+    }, MASON_TIME);
+  }
+  // The upper stone wobbles, and the stonemason comes out and shakes his fist. With him comes the plate.
   wobble() {
     const stone = [...this.box.querySelectorAll(".stone")].at(-1) ?? this.box.querySelector(".poke");
     const tilts = [0, -5, 5, -4, 3, -1, 0].map((turn) => ({ transform: `rotate(${turn}deg)` }));
     stone.style.transformBox = "fill-box";
     stone.style.transformOrigin = "50% 100%";
     stone.animate(tilts, { duration: 900, easing: "ease-in-out" });
-    this.box.insertAdjacentHTML("beforeend", `<g class="mason"><g transform="translate(94,107)">${STONEMASON}</g></g>`);
-    const mason = this.box.lastElementChild;
+    this.box.insertAdjacentHTML("beforeend", `<g><g class="mason"><g transform="translate(94,107)">${STONEMASON}</g></g>${this.howPicture()}</g>`);
+    const both = this.box.lastElementChild;
+    const mason = both.querySelector(".mason");
     const fist = mason.querySelector(".fist");
-    const shakes = times(13, (i) => ({ transform: `rotate(${i % 2 === 0 ? -9 : 12}deg)` }));
+    const shakes = times(25, (i) => ({ transform: `rotate(${i % 2 === 0 ? -9 : 12}deg)` }));
     fist.style.transformOrigin = "4px -18px";
     fist.animate(shakes, { duration: MASON_TIME, easing: "ease-in-out" });
     const comes = [{ transform: "translateY(26px)", opacity: 0 }, { transform: "none", opacity: 1, offset: 0.12 }, { transform: "none", opacity: 1, offset: 0.86 }, { transform: "translateY(26px)", opacity: 0 }];
-    return mason.animate(comes, { duration: MASON_TIME, easing: "ease-out" }).finished.finally(() => mason.remove());
+    both.querySelector(".how").animate(comes.map(({ opacity, offset }) => ({ opacity, offset })), { duration: MASON_TIME });
+    return mason.animate(comes, { duration: MASON_TIME, easing: "ease-out" }).finished.finally(() => both.remove());
   }
   // She raises an eyebrow. Her owl leaves her hand, flies a round over the map and lands again.
   flyOwl() {
@@ -7957,9 +8043,17 @@ class Page {
     brought.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, i), this.banner.placeInChest(one.player, one.good)));
     snatched.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, brought.length + i), scylla));
   }
+  // Where a good comes from on its card: from its land, or out of the chest of the treasury.
+  static sourceOf({ good, isTreasure }, { edges }) {
+    const side = Math.max(0, edges.indexOf(isTreasure ? MEADOW : BROUGHT_BY[good]));
+    if (!isTreasure) return quarterTurns([50, 24], side);
+    const [x, y] = quarterTurns([50, 24], side);
+    return [x, y + CHEST_BELOW];
+  }
   // Where a good rises, in pixels of the screen.
-  riseOf({ good, row, column }, i) {
-    const [inX, inY] = quarterTurns([50, 24], Math.max(0, this.game.board.at(row, column).card.edges.search(BROUGHT_BY[good])));
+  riseOf(one, i) {
+    const { row, column } = one;
+    const [inX, inY] = Page.sourceOf(one, this.game.board.at(row, column).card);
     return new DOMPoint(column * 100 + inX + GOODS_APART * i, row * 100 + inY).matrixTransform(byId("map").getScreenCTM());
   }
   static middleOfBox({ left, top, width, height }) {

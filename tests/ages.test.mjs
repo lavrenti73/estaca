@@ -167,7 +167,7 @@ test("D320: a wonder needs a place without a building, and comes once in a game"
   const [site] = civilisation.sites, other = { ...site };
   civilisation.sites.push(other);
   civilisation.build(site, "harbour", 1);
-  same([civilisation.choicesFor(site, 1), civilisation.choicesFor(other, 1)], [[], ["harbour", "lighthouse"]]);
+  same([civilisation.choicesFor(site, 1), civilisation.choicesFor(other, 1)], [[], ["lighthouse"]]);
   civilisation.build(other, "lighthouse", 1);
   civilisation.sites.push({ ...site, building: null });
   same([civilisation.wondersLeft, civilisation.choicesFor(other, 1), civilisation.choicesFor(civilisation.sites.at(-1), 1)], [["oracle", "stadium"], [], ["harbour"]]);

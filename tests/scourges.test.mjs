@@ -224,7 +224,7 @@ test("D427: nobody builds on her land or on the eight squares around her", () =>
   Object.assign(civilisation.goods[0], { W: 5, O: 5, L: 5, M: 5 });
   same(civilisation.sites.map((site) => civilisation.choicesFor(site, 1)), [["theatre"], [], []]);
   civilisation.scourges.transform();
-  same(civilisation.sites.map((site) => civilisation.choicesFor(site, 1)), [["theatre"], ["theatre"], ["taverna", "stadium"]]);
+  same(civilisation.sites.map((site) => civilisation.choicesFor(site, 1)), [["theatre"], ["theatre"], ["stadium"]]);
 });
 
 test("D429: a new card with a lake in her row, in her column or beside her is her mirror, and no other card", () => {

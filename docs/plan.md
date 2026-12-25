@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1 and 4 to 28 are accepted. Step 29 is open: Requirements, Architecture and Design are proposed together and wait for the student. index.html is not changed yet. Step 2 is planned and not asked for yet.
+**Now:** Steps 1 and 4 to 28 are accepted. Step 29 is open: it is built and in the game link, and waits for the student to play it and accept it. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -32,7 +32,7 @@
 | 26 | See the head of the bull only on the eight squares around the Minotaur, and finish a land anywhere else, even the one where he stands | accepted |
 | 27 | Give to Athena with one sure tap on the offering, also in Safari on an iPad, keep the fish that Scylla does not need, and see the sun set before the evening pays | accepted |
 | 28 | Win enough wood and oil to go on in the second age, and sit face to face on an iPad without switching it on | accepted |
-| 29 | Playing alone, see your new goods arrive in your own chest before the Owl or the Fox plays | in implementation |
+| 29 | Playing alone, see your new goods arrive in your own chest before the Owl or the Fox plays, and read its points when they have three digits. Poke Athena to see how to finish her, touch the lighthouse to make it shine, be offered only the wonder where one is possible, and see that a treasury is full of gold | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
