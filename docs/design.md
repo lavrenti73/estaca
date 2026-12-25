@@ -222,6 +222,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D217 | Page | A tapped balloon needs 3.4 s to rise, at most 2.6 cards high, while it shrinks to a tenth. It is a star for 2.6 s, and floats back in 4 s to where it was. A tap in between does nothing, nor does one when nothing moves. | R117 | Test |
 | D218 | Page | While a balloon is in space its time stands still. Who rides stays in it and flies along, and nobody gets on or off. | R117 | Test |
 | D219 | Controls | A tap on a balloon goes to it, but a marked square in front of it gets the tap first. | R117 | Test |
+| D220 | Pile | 5 cards have a land on just two sides that touch: CCRR, OORR, MMRR, CLLP and OLLP. 8 have a land on two opposite sides, 12 on three sides, and 4 on all four. | R118 | Test |
+| D221 | Pile | The pile has 84 cards. At least 150 of the 216 holes with three sides have a card, and so has every hole of the student's pictures. | R119 | Test |
+| D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -288,3 +291,19 @@ From step 10, one of each: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP, LROP,
 From step 17: RRRP 2, and one of each: CRRR, LRRR, ORRR, MRRR (three roads); CCCP, LLLP, OOOP, MMMP (three sides); CPCP, LPLP, OPOP, MPMP (side to side); MCPP, LPPO, LPMR, CPLO (holes). For them CPRP, LPRP, OPRP, MPRP, PPRP and LLRR have one card fewer than before. The four lands have 39, 38, 39 and 39 edges in the pile.
 
 A card that fits nowhere goes back unseen (R7).
+
+### Step 18, proposed: another mix of the 84 cards
+
+- Out, 12 cards: LLRR, CLLM, COOM, COMM, LOMM, CCLL, OOMM, CCOO, LLMM (the only one of its kind), and one of two of CCRR, OORR and PPRP.
+- In, 12 cards, one of each: CCCM, LLLC, OOOL, MMMO (three sides, another land on the fourth); CCCR, LLLR, OOOR, MMMR (three sides, and a road into it); CLCO, LOLM, OMOC, MCML (side to side, between two others).
+- The lands then have 41, 40, 40 and 40 edges in the pile (39, 38, 39 and 39 before).
+
+Simulation without coins, 1800 games each, two players who like to finish things. It is another simulation than the one of step 17, so compare only within this table.
+
+| Mix | Sides that touch, opposite, three | Landscapes finished | Of five cards or more | Games without a big one | Holes that no card fits, at the end |
+|---|---|---|---|---|---|
+| Today | 16, 4, 4 | 46.3 | 1.8 | 13% | 4.9 |
+| Proposed | 5, 8, 12 | 48.5 | 1.4 | 21% | 5.2 |
+| Half way | 8, 8, 8 | 45.4 | 1.5 | 19% | 5.1 |
+
+Why fewer big ones: two sides that touch are how a border turns a corner and closes. Without them a land runs on straight. Of the length of all land borders, about 65% runs diagonally today and 60% with the new mix (60 games each). The rest is the round shape of the lands themselves.
