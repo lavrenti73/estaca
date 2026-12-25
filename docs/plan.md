@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 18 are accepted. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Step 19 is in Requirements. The mock-up shows the sun, Icarus, three days and playing alone, and Requirements, Architecture and Design wait for the student's decision. Steps 1 and 4 to 18 are accepted. Step 2 is planned and not asked for yet. Step 3, playing against the computer, is now part of step 19.
 
 ## Steps
 
@@ -22,12 +22,12 @@
 | 16 | Tap the moon at night, and a shell in the style of Jules Verne lands in its eye | accepted |
 | 17 | Lay cards where three roads meet, where one land has three sides or goes from side to side, and cross mountains in a balloon for a coin | accepted |
 | 18 | Play on a map that is less diagonal: more cards with a land straight across or on three sides, fewer with a land on two sides that touch | accepted |
+| 19 | See the sun by day and tap it to call Icarus, live through three days in one game, and play alone against the Owl or the Fox | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
-| 3 | Play against the computer | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
 
 ## Ideas for later
 
-- See the sun by day, and something happens at a tap on it, perhaps with Icarus. The student asked for it on 2026-12-25; it is the next step.
+- A third animal to play against: the Boar, who lays cards almost anywhere, for small children.
 - Play against each other, each on their own device. This needs a server, which this app does not have.

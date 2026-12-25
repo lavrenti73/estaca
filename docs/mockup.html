@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of Estaca, a card-laying game for two, three or four players around one tablet, set in Greece on a flat earth in the sky. By day a sun with a face crosses the sky, and a tap on it brings Icarus, who flies too close, loses his feathers, falls into the sea and swims home. By night there is a moon. Buttons above the game go to dawn, day, dusk and night and change how many days one game has. The game is a recording and the scores are false.">
+<meta name="claude:search" content="A clickable mock-up of Estaca, a card-laying game for two, three or four players around one tablet, set in Greece on a flat earth in the sky. By day a sun with a face crosses the sky, and a tap on it brings Icarus, who flies too close, loses his feathers, falls into the sea and swims home. By night there is a moon. One can also play alone against an owl or a fox. Buttons above the game go to dawn, day, dusk and night and change how many days one game has. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -279,13 +279,20 @@
   #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: #f6ecca; color: #14233f; font-size: 19px; text-align: left; }
   #players .count > span:first-child { flex: 1; }
   #players .count .flag { width: 40px; height: 40px; margin: 0; padding: 1px; }
+  #players .alone { margin: 16px 0 0; font-size: 19px; font-weight: 600; }
+  #foes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  #foes button { padding: 10px 8px; background: #f6ecca; color: #14233f; font-size: 19px; }
+  #foes small { display: block; font-size: 14px; font-weight: 400; }
+  #foes .head { display: block; width: 84px; height: 84px; margin: 0 auto 4px; }
+  .head svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .player .head { flex: none; width: 36px; height: 36px; margin: -4px 7px -4px 0; }
   #players #keep { margin-top: 14px; background: none; color: #14233f; text-decoration: underline; }
 </style>
 </head>
 <body>
 <div id="try"><span>Go to</span><button data-hour="1.25">dawn</button><button data-hour="1.5">day</button><button data-hour="1.75">dusk</button><button data-hour="2">night</button>
   <span>Days in one game</span><button data-days="1">1</button><button data-days="3">3</button><button data-days="5">5</button>
-  <span>Players</span><button data-players="2">2</button><button data-players="3">3</button><button data-players="4">4</button><button id="sides">Around the table</button></div>
+  <span>Players</span><button data-players="2">2</button><button data-players="3">3</button><button data-players="4">4</button><button data-foe="owl">Owl</button><button data-foe="fox">Fox</button><button id="sides">Around the table</button></div>
 <div id="toast" role="status"></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
@@ -316,6 +323,8 @@
   <button class="count" data-players="2"><span>2 players</span></button>
   <button class="count" data-players="3"><span>3 players</span></button>
   <button class="count" data-players="4"><span>4 players</span></button>
+  <p class="alone">Or play alone</p>
+  <div id="foes"><button data-foe="owl"><span class="head"></span>The Owl<small>A relaxed game</small></button><button data-foe="fox"><span class="head"></span>The Fox<small>Thinks ahead, and is sly</small></button></div>
   <button id="keep">Go on with this game</button>
 </dialog>
 
@@ -1664,14 +1673,15 @@ function draw() {
   main.classList.toggle("turned", players === 2 && byId("face").checked && !over && player === 2);
   byId("faceLabel").lastElementChild.textContent = players === 2 ? "Face to face" : "Around the table";
   byId("sides").textContent = players === 2 ? "Face to face" : "Around the table";
-  byId("faceLabel").style.display = byId("sides").style.display = players > 2 && !roomForTable() ? "none" : "";
-  document.querySelectorAll("#try [data-players]").forEach((button) => button.setAttribute("aria-pressed", +button.dataset.players === players));
-  const chips = (own) => everybody().map((n) => `<div class="player p${n}${n === own ? " mine" : ""}${!over && n === player ? " now" : ""}"><span class="flag">${flagOf(n)}</span><span class="name">Player ${n}</span><b>${totals[n - 1]}</b><i>${!inHand && won[n - 1] ? `+${won[n - 1]}` : ""}</i></div>`).join("");
+  byId("faceLabel").style.display = byId("sides").style.display = foe || players > 2 && !roomForTable() ? "none" : "";
+  document.querySelectorAll("#try [data-players]").forEach((button) => button.setAttribute("aria-pressed", !foe && +button.dataset.players === players));
+  document.querySelectorAll("#try [data-foe]").forEach((button) => button.setAttribute("aria-pressed", button.dataset.foe === foe));
+  const chips = (own) => everybody().map((n) => `<div class="player p${n}${n === own ? " mine" : ""}${!over && n === player ? " now" : ""}"><span class="flag">${flagOf(n)}</span>${foe && n === 2 ? `<span class="head">${headOf(foe, won[1] && !inHand ? "glad" : player === 2 ? "thinking" : "calm")}</span>` : ""}${foe && n === 2 ? "" : `<span class="name">${nameOf(n)}</span>`}<b>${totals[n - 1]}</b><i>${!inHand && won[n - 1] ? `+${won[n - 1]}` : ""}</i></div>`).join("");
   const here = over ? 1 : player;   // who has the bar with the cards
   document.querySelector("#panel .who").innerHTML = chips(here);
   document.querySelector("#other .who").innerHTML = chips(3 - here);
   const best = Math.max(...totals), first = everybody().filter((n) => totals[n - 1] === best), names = first.map((n) => `Player ${n}`).join(" and ");
-  const result = players === 2 ? `Player ${first[0]} wins, ${best} to ${Math.min(...totals)}.` : first.length === 1 ? `Player ${first[0]} wins with ${best} points.` : `${names} win together with ${best} points.`;
+  const result = foe ? `${first[0] === 1 ? "You win" : FOES[foe] + " wins"}, ${best} to ${Math.min(...totals)}.` : players === 2 ? `Player ${first[0]} wins, ${best} to ${Math.min(...totals)}.` : first.length === 1 ? `Player ${first[0]} wins with ${best} points.` : `${names} win together with ${best} points.`;
   const sorry = `Sorry, the last card fits nowhere. ${result}`;
   byId("waiting").innerHTML = withFlags(over ? sorry : `Player ${3 - player}, your turn is next.`);
   document.querySelectorAll(".bar").forEach((bar) => bar.remove());
@@ -1706,7 +1716,7 @@ function draw() {
   const waiting = 40 - shown;
   byId("pile").hidden = over;
   byId("again").hidden = !over;
-  byId("pile").disabled = inHand || over;
+  byId("pile").disabled = inHand || over || isFoesTurn();
   byId("pile").firstElementChild.innerHTML = [6, 3, 0].map((shift) => `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f6ecca" stroke="#7a6a3c" ${shift === 0 ? `class="top"` : ""}/>`).join("");
   byId("pile").lastElementChild.textContent = waiting;
   byId("pile").setAttribute("aria-label", `Reveal a card, ${waiting} left`);
@@ -1714,13 +1724,44 @@ function draw() {
   document.querySelector("main").style.setProperty("--mark", `var(--mark${player})`);
   const square = (where, name, what = "") => byId("map").insertAdjacentHTML("beforeend", place(where, `<g class="square ${name}" role="button" tabindex="0" aria-label="Place the card here"><rect x="4" y="4" width="92" height="92" rx="6"/>${what}</g>`));
   if (inHand && !byCoin) square(next, "right");
-  if (byCoin && !preview) next.n.filter(([row, column]) => row >= top && row <= Math.max(...rows) && column >= left && column <= Math.max(...columns)).forEach(([row, column]) => square({ row, column }, "other"));
+  if (byCoin && !preview && !isFoesTurn()) next.n.filter(([row, column]) => row >= top && row <= Math.max(...rows) && column >= left && column <= Math.max(...columns)).forEach(([row, column]) => square({ row, column }, "other"));
+  // Playing alone: a blue line shows which card the computer has just laid, until the next one is revealed.
+  if (foe && !inHand && shown > 0 && shown % 2 === 0) byId("map").insertAdjacentHTML("beforeend", place(newest, `<rect x="3" y="3" width="94" height="94" rx="5" fill="none" stroke="#2f6cc4" stroke-width="4" pointer-events="none"/>`));
   if (!preview) showPoints(pointsPicture(cards, newest, won, seats), newest);
   // The guard of a bridge that is only shown stands over the square, and takes no tap.
   if (byCoin && coinTaken) square(next, preview ? "coin right shown" : "coin", preview ? `<g opacity=".8">${cardPicture(next.e, seedOf(next), undefined, next.ferry)}</g>` : `<g transform="translate(50,50) scale(1.9)">${COIN}</g>`);
   if (preview) byId("map").insertAdjacentHTML("beforeend", "" + pointsPicture([...cards, next], next, everybody().map((n) => next.f.reduce((sum, one) => sum + sharesOf(one, [...cards, next], next)[n - 1], 0)), seats, true));
   frame();
+  if (isFoesTurn() && !inHand) playFoe();
 }
+
+// ---------- Playing alone against the Owl or the Fox. "mood": calm, thinking or glad.
+let foe = null, foeTurns = 0;
+const FOES = { owl: "The Owl", fox: "The Fox" };
+const eyeOf = (x, y, r, color, mood) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${color}"/><circle cx="${x + (mood === "thinking" ? r * .3 : 0)}" cy="${y - (mood === "thinking" ? r * .35 : 0)}" r="${r * .55}" fill="#231d2b"/><circle cx="${x + r * .25}" cy="${y - r * .4}" r="${r * .18}" fill="#fff"/>`;
+const smileEye = (x, y, r) => `<path d="M${x - r},${y + r * .4}Q${x},${y - r} ${x + r},${y + r * .4}" fill="none" stroke="#231d2b" stroke-width="2.2" stroke-linecap="round"/>`;
+const HEADS = {
+  owl: (mood) => `<path d="M4,3Q12,9 20,7Q28,9 36,3Q38,12 36.500,22Q34,37 20,38Q6,37 3.500,22Q2,12 4,3z" fill="#8a5f3c"/><path d="M4,3Q12,9 20,7Q28,9 36,3Q33,13 20,14Q7,13 4,3z" fill="#6b452b"/><g fill="#f6e3bd"><circle cx="12.500" cy="19" r="8.600"/><circle cx="27.500" cy="19" r="8.600"/></g>
+    ${mood === "glad" ? smileEye(12.5, 19, 4.6) + smileEye(27.5, 19, 4.6) : eyeOf(12.5, 19, 5.6, "#f2b21b", mood) + eyeOf(27.5, 19, 5.6, "#f2b21b", mood)}<path d="M17,23.500Q20,21.500 23,23.500L20,29.500z" fill="#e5823a"/><path d="M12,32q2,2 4,0q2,2 4,0q2,2 4,0q2,2 4,0" fill="none" stroke="#f6e3bd" stroke-width="1.500" stroke-linecap="round"/>`,
+  fox: (mood) => `<path d="M3,2L15,9Q20,7.500 25,9L37,2Q39,14 35,22Q30,31 20,38Q10,31 5,22Q1,14 3,2z" fill="#dd7331"/><path d="M5.500,5.500L12,10L7,15zM34.500,5.500L28,10L33,15z" fill="#4b2a20"/><path d="M4.300,19Q13,20 20,30Q27,20 35.700,19Q31,30 20,38Q9,30 4.300,19z" fill="#fff6e4"/>
+    ${mood === "glad" ? smileEye(13, 19, 3.6) + smileEye(27, 19, 3.6) : `<path d="M8.500,16.500Q13.500,14.500 17,20.500Q12,22.500 8.500,16.500zM31.500,16.500Q26.500,14.500 23,20.500Q28,22.500 31.500,16.500z" fill="#ffd75e"/><circle cx="${mood === "thinking" ? 14.2 : 13}" cy="${mood === "thinking" ? 17.6 : 18.6}" r="1.900" fill="#231d2b"/><circle cx="${mood === "thinking" ? 28.2 : 27}" cy="${mood === "thinking" ? 17.6 : 18.6}" r="1.900" fill="#231d2b"/>`}
+    <ellipse cx="20" cy="35.500" rx="3.200" ry="2.500" fill="#231d2b"/>`,
+};
+const headOf = (who, mood = "calm") => `<svg viewBox="0 0 40 40" aria-hidden="true">${HEADS[who](mood)}</svg>`;
+const nameOf = (n) => !foe ? `Player ${n}` : n === 1 ? "You" : FOES[foe];
+const isFoesTurn = () => foe !== null && shown % 2 === 1 && shown < SCENE.length;
+// The computer reveals a card, thinks for a moment, shows the square, and lays the card. Nobody has to tap.
+async function playFoe() {
+  const mine = ++foeTurns, wait = (time) => new Promise((done) => setTimeout(done, time)), goesOn = () => mine === foeTurns && isFoesTurn();
+  await wait(1100); if (!goesOn()) return;
+  inHand = true; coinTaken = false; draw();
+  await wait(foe === "fox" ? 1500 : 1000); if (!goesOn()) return;
+  if (SCENE[shown].pay) { coinTaken = true; draw(); await wait(900); if (!goesOn()) return; }
+  const { pay } = SCENE[shown];
+  inHand = coinTaken = shownThere = false; shown++; draw();
+  if (pay && moving) tossCoin(pay);
+}
+function playAlone(who) { foe = who; players = 2; byId("face").checked = false; }
 
 // ---------- The clock
 function frame() {
@@ -1763,8 +1804,9 @@ function setMoving(on) {
   if (on) requestAnimationFrame(tick); else frame();
 }
 byId("pile").onclick = () => { inHand = true; coinTaken = shownThere = false; draw(); };
-byId("purse").onclick = () => { if (!byId("purse").className) return; coinTaken = !coinTaken; shownThere = false; draw(); };
+byId("purse").onclick = () => { if (isFoesTurn() || !byId("purse").className) return; coinTaken = !coinTaken; shownThere = false; draw(); };
 const lay = (event) => {
+  if (isFoesTurn() && event.target.closest(".square")) return;
   const guard = event.target.closest(".guard");
   if (guard && moving) { const his = guardOf([FIRST, ...SCENE][guard.dataset.card]); if (his.hit > HELMET_TIME) his.hit = 0; return; }
   if (!event.target.closest(".square")) {
@@ -1900,16 +1942,21 @@ byId("face").onchange = () => { draw(); placeMoon(); };
 addEventListener("pointerdown", ({ target }) => { const menu = document.querySelector("details"); if (!menu.contains(target)) menu.open = false; });
 byId("sky").innerHTML = skyPicture();
 // The strip above the game: try each number of players, a card that finishes something, and the end.
-const play = (count) => { players = count; byId("face").checked = true; draw(); placeMoon(); };
+const play = (count) => { foe = null; players = count; byId("face").checked = true; draw(); placeMoon(); };
 document.querySelectorAll("#try [data-hour]").forEach((button) => { button.onclick = () => goTo(+button.dataset.hour); });
 const showDays = () => document.querySelectorAll("#try [data-days]").forEach((button) => { button.setAttribute("aria-pressed", +button.dataset.days === days); });
 document.querySelectorAll("#try [data-days]").forEach((button) => { button.onclick = () => { days = +button.dataset.days; showDays(); }; });
 showDays();
+document.querySelectorAll("#try [data-foe]").forEach((button) => { button.onclick = () => { playAlone(button.dataset.foe); inHand = false; shown = START_WITH; draw(); placeMoon(); }; });
+document.querySelectorAll("#foes button").forEach((button) => {
+  button.firstElementChild.innerHTML = headOf(button.dataset.foe);
+  button.onclick = async () => { byId("players").close(); await startAgain(() => playAlone(button.dataset.foe)); };
+});
 document.querySelectorAll("#try [data-players]").forEach((button) => { button.onclick = () => play(+button.dataset.players); });
 document.querySelectorAll("#players .count").forEach((button) => {
   const count = +button.dataset.players;
   button.insertAdjacentHTML("beforeend", Array.from({ length: count }, (_, i) => `<span class="flag">${flagOf(i + 1)}</span>`).join(""));
-  button.onclick = async () => { byId("players").close(); await startAgain(() => { players = count; byId("face").checked = true; }); };
+  button.onclick = async () => { byId("players").close(); await startAgain(() => { foe = null; players = count; byId("face").checked = true; }); };
 });
 byId("keep").onclick = () => byId("players").close();
 byId("ferryRule").firstElementChild.innerHTML = COIN;

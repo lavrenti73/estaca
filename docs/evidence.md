@@ -48,6 +48,8 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 18 | Architecture | Requirements | R118 and R119 are covered by Pile, R120 by Page. No new box and no new arrow | No gap found by the check |
 | 18 | Design | Architecture | Pile and Page are worked out in D220 to D223: 3 get a test, 1 is checked by eye | No gap found by the check. Two cards that the student asked for in step 10, CLLP and OLLP, had to stay |
 | 18 | Implementation | Design | Pile does D220 and D221, Page D222 and D223. 5 tests failed first, and all pass now. By script in Chromium: whole games of 84 cards at 1280x800, 390x844 and 1180x820 without an error, and the 12 new cards by eye | A lake covered a corner of a house on CLCO: D223. With 200 shorelines instead of 40, some older cards for holes show the same very rarely. Not checked: Safari, a real iPad |
+| 19 | Architecture | Requirements | R121 to R125 are covered by Page and Controls. R16 and R126 to R130 need a new box, Rival, with two new arrows from and to Game | No gap found by the check. The diagram has ten boxes with the actor, one more than our rule: the student decides |
+| 19 | Design | Architecture | Page, Controls, Game, Pile and Rival are worked out in D224 to D247, and D115 to D117 are changed | No gap found by the check. The look of the sun, Icarus and the animals is in the mock-up. The Owl and the Fox played in a simulation outside the mock-up, not yet in the game |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
