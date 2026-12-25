@@ -455,6 +455,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D451 | Page | With two players and before anybody chose, "Face to face" is on when the main pointer is a finger and the screen is at least 600 wide on its shorter side and 760 on its longer side. | R226 | Test |
 | D452 | Controls | A tap on the checkbox is a choice. It holds until the page is loaded again, also after a new game or a turn of the tablet. | R226 | Test |
 | D453 | Rival | The Fox counts a grove with three goods, so it values one more than before. | R225 | Test |
+| D454 | Page | Alone, when the last card won goods for the player, the bar stays theirs: their plate keeps its border, and their chest stays. The goods that still fly are not counted yet. Each number goes up when its good lands. | R227 | Test |
+| D455 | Controls | The computer waits until the goods have landed (2.4 seconds) and 0.8 seconds more. Then the bar changes to the computer, and it begins after half a second. When nothing was won it waits 1.1 seconds, as before. | R227 | Test |
+| D456 | Page | When nothing moves, the new numbers are there at once and stay for 0.8 seconds before the bar changes. A new game ends the waiting. | R227 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

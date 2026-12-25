@@ -75,6 +75,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N59 | After laying an olive grove: "suddenly pointes appeared on the 2 left tiles… why ?" It was the evening: "it was confusing" | (not asked yet) |
 | N60 | "How do we produce wood? We don't produce enough." "Not enough groves because in the 2nd age, we can't produce wood and oil.., so we are going nowhere" | (not asked yet) |
 | N61 | "Can we make face to face option automatic on iPads? (viewport size)" | (not asked yet) |
+| N62 | Playing alone: "when I get some items (name?), I don't see my list updated before switching to the fox/owl.. I would like to see the update before." | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -310,5 +311,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R224 | 28 | Three of the six new cards of the Archaic Age have an olive grove. They still have a lake with a ship. (It changes R167.) | N60, N39 | The Archaic Age brings no new grove, or a new card of this age has no ship. |
 | R225 | 28 | In the second age players are stuck less often, and more games reach the third age, but it still depends on the players. In simulated games of two who mix their ways, at least 80 of 100 reach the Classical Age; if nobody gives, clearly fewer do, at most 70. For this Athena needs 7 stones and then 15, and a gift brings 3 points now and 6 when the age begins. (It changes R161, R163 and R170; R169, R171 and R177 stay.) | N60, N40, N38 | In simulated games the third age comes as seldom as before, or just as often without gifts, or always giving or always building wins more than 60 of 100 against any other way. |
 | R226 | 28 | With two players "Face to face" is on by itself on a touch screen of the size of a tablet. It is off on phones, on computers, and alone against the Owl or the Fox. Once somebody switches it by hand, their choice stays. (It changes R22.) | N61, N4 | On an iPad somebody must switch it on, it is on in a laptop window of the same size, or it comes back after somebody switched it off. |
+| R227 | 29 | Alone against the Owl or the Fox, whoever wins goods sees them arrive in their own chest, and its numbers go up, before the bar changes to the computer and before the computer plays. When a card wins nothing, the computer starts as quickly as before. (It adds to R150 and R157.) | N62, N37 | After a finished land the bar shows the chest of the Owl or the Fox before the player has seen their own new numbers, or every turn has become slower. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
