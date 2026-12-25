@@ -284,6 +284,34 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D279 | Page | The numbers in "What scores?" are those of the rules: points a card, how many cards are big, the 2 extra, the coins and the reward for a temple. | R145 | Test |
 | D280 | Page | Page is made of six classes with one job each: Page, View, Painter, Life, Sky and Banner. No function has more than 50 lines. | R145 | By eye |
 | D281 | Page | Recorded games on eight kinds of screens show the same after every step as before the clean-up. | R146 | By eye: a program compares them, and it is not part of the repository |
+| D282 | Civilisation | It is there only when a game starts with the extension, and stays until the game ends. Without it nothing in the rules asks for it. | R149 | Test |
+| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 1 oil, for a lake 1 fish, for mountains 1 marble. One card that finishes two gives two. A city, a road and a labyrinth give nothing. | R150 | Test |
+| D284 | Civilisation | A finished city has one building place, also a city that the ferryman closes. A player can build there if one of its cards is theirs and nothing stands there yet. | R151 | Test |
+| D285 | Civilisation | Oil and fish make a sports ground, oil and marble a theatre, fish and marble a harbour. Building takes the two pieces away. | R152 | Test |
+| D286 | Civilisation | It says what a player can build in a city: up to three buildings, and none without two different goods. | R153 | Test |
+| D287 | Civilisation | A finished road is a trade road if its cards show a city and a grove, a lake or mountains. A card that the road crosses for a coin counts too. A labyrinth does not. | R154 | Test |
+| D288 | Civilisation | In the evening each trade road gives 2 points to every player with a card in it, once for each road. It gives 4 if one of its cards belongs to a city with a building, whoever built it. | R155 | Test |
+| D289 | Civilisation | In 300 simulated games of two it gives between a sixth and a third of all points, and who leads after half the cards wins at most 5 in 100 games more often than without it. | R156 | By eye: a simulation, because it takes too long for a test |
+| D290 | Game | It starts with or without the extension, for two, three and four players and against the computer. | R149, R158 | Test |
+| D291 | Game | A player builds before they reveal a card, and at most once a turn. Building does not end the turn, and whoever reveals a card builds no more in this turn. | R151, R153 | Test |
+| D292 | Game | Evening comes three times: when a quarter of a day is left, with 96 cards after card 24, 56 and 88. First the card counts, then the trade roads, also a road that this card has just finished. | R155 | Test |
+| D293 | Score | A building adds 6 points for its owner. | R152 | Test |
+| D294 | Score | The points of an evening are added for each player, apart from those of the last card. | R155 | Test |
+| D295 | Rival | The Owl builds as soon as it can, with the goods it has most of. | R158 | Test |
+| D296 | Rival | The Fox builds first in a city that the other player can also use, or on the best trade road. When it lays a card it also counts goods, building places and trade roads, for itself and for the other. It still wins at least 70 of 100 games against the Owl. | R158 | Test |
+| D297 | Page | "Who plays?" has a checkbox "Civilisation: goods, buildings and trade". It is off at first, and remembers the last choice on this device. | R149 | Test |
+| D298 | Page | A new good rises from its land, waits a moment and flies to its place in its owner's chest in about 2.4 seconds. The next player can go on at once. Where all share one panel, it flies to the flag of its owner. | R150 | By eye |
+| D299 | Page | The chest is one line in the bar: a coin, oil, fish and marble, each with its number behind it. A 0 is grey, and a coin that is spent is a dashed ring. When a coin helps, only the coin glows, and a coin that is taken stands higher. Without the extension the three coins stay as they were. Where all share one panel, it shows the goods of the player whose turn it is. | R150, R157 | By eye |
+| D300 | Page | A finished city shows a small building place. On the turn of a player who can build there it is larger, with a ring in their colour that swells and shrinks. | R151, R153 | By eye |
+| D301 | Page | After a tap on the place, the buildings that one can pay for stand in a fan over the city, turned to the player, each with its two goods. | R153 | By eye |
+| D302 | Page | The new building grows out of the ground in about a second, with the flag of its owner and +6. It stays until the end of the game. | R152 | By eye |
+| D303 | Page | On every trade road a donkey with two jars walks up and down. With "Animals move" off it stands still. | R154 | By eye |
+| D304 | Page | In the evening the points of the trade roads stand on the cards of the roads for 4 seconds, turned to their owners, with a gold line around the road. The points of the last card come first, for their 3 seconds. | R155 | By eye |
+| D305 | Page | The bars have the same size on every turn, with and without goods, on all layouts. The panel at the side of a wide screen is 40 pixels higher in a game with the extension, because the chest needs its whole width. | R157 | By eye |
+| D306 | Page | The head of the Owl or the Fox stays as it is. One sees its city shine for a moment before it builds. | R158 | By eye |
+| D307 | Page | "What scores?" has a part "Civilisation" with goods, buildings and trade roads, only when the extension is on. Its numbers are those of the rules. | R159 | Test |
+| D308 | Controls | The checkbox works with a mouse, a finger and the keyboard. | R149 | Test |
+| D309 | Controls | A tap on a shining place opens the fan, and a tap on a building builds it. A tap anywhere else, or on the pile, closes the fan and builds nothing. The keys Tab, Enter and Escape do the same. | R153 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -344,6 +372,11 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | The way of the Minotaur | to the next land that is nearly finished, one card a turn | by chance; to the newest card; to the most valuable land; staying at the nearest land | By chance and to the newest card he was hardly ever in the way. Staying was more in the way, but he moved only once or twice a game |
 | What he refuses | the eight squares around him, and finishing where he stands | only finishing where he stands | The best square of a player is refused 0.8 times a game instead of 0.3. A person who uses him on purpose will do it more often |
 | Circe | two cards a turn, 5 points | one card a turn | With one card he can keep away from her for long |
+| Price and worth of a building | two different goods, 6 points | 8 points | With 6 a building is worth as much as a finished grove of two cards. With 8 buildings gave twice as much as trade, and trade seemed not worth the way |
+| Buildings in a city | one | one for each player with a card | 300 and 150 simulated games of two: 8.7 and 9.8 buildings a game. With one place, waiting is a risk in every third city |
+| What makes a trade road | it passes a city and a grove, a lake or mountains | it must end in both | 7 roads a game instead of 1.3 |
+| When trade pays | in the evening, 3 times a game | at dawn and dusk, 6 times; every round | Fewer interruptions. At dawn the first time comes before there is a road. Every round would reward the first road most |
+| What a trade road pays | 2, and 4 with a building | 1, and 2 with a building | With 2 and 4 trade gives about 33 points and buildings 26 to each of two players, of 221 in all. The leader after half the cards wins 70% of the games with and without the extension. It changes the winner in 11% of the games of two, 18% of three and 24% of four |
 
 ## The 96 cards
 

@@ -298,15 +298,29 @@
   .site:focus-visible .glow { stroke-width: 9; }
   @media (prefers-reduced-motion: reduce) { .site .glow { animation: none; stroke-width: 6; } }
   /* What a player has: the coins, and below them the goods with their number. The place is always the same, also for none. */
-  .store { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; justify-content: center; }
+  .store { display: flex; gap: 3px; align-items: center; justify-content: center; }
   .over #store { display: none; }
   #store { grid-area: message; justify-self: end; }
   .store #purse { position: static; height: 32px !important; }
-  .store #purse svg, .store .purse svg { width: 26px !important; height: 26px !important; }
+  .store #purse svg, .store .purse svg { width: 25px !important; height: 25px !important; }
+  /* With the extension everything that a player owns stands in one line: coins, oil, fish and marble, each with its number. */
+  .chest #purse { padding: 0 !important; border-color: transparent; background: none; }
+  .chest #purse.taken .chestCoin { transform: translateY(-7px) scale(1.15); }
+  .chestCoin { transition: transform .25s; }
+  .chest #purse.ready { border-color: #ffc93c; }
+  .chest .purse svg, .chest #purse svg { opacity: 1; }
+  main.table .chest, main.table .chest .goods { gap: 2px; }
+  main.table .chest :is(.goods span, .chestCoin) { padding: 0 3px 0 1px; font-size: 14px; }
+  main.table .chest :is(#purse, .purse, .goods) svg { width: 20px !important; height: 20px !important; }
+  @media (min-aspect-ratio: 1/1) {
+    main:not(.face):not(.table) .chest, main:not(.face):not(.table) .chest .goods { gap: 2px; }
+    main:not(.face):not(.table) .chest :is(.goods span, .chestCoin) { padding: 0 3px 0 1px; font-size: 15px; }
+    main:not(.face):not(.table) .chest :is(#purse, .goods) svg { width: 21px !important; height: 21px !important; }
+  }
   .goods { display: flex; gap: 3px; }
   .goods:empty { display: none; }
-  .goods span { display: flex; align-items: center; gap: 1px; height: 30px; padding: 0 5px 0 2px; border-radius: 8px; background: #fff8e2; color: #14233f; font-size: 17px; font-weight: 700; line-height: 1; }
-  .goods span.none { background: #fff8e222; color: #e8eff599; }
+  .goods span, .chestCoin { display: flex; align-items: center; gap: 1px; height: 30px; padding: 0 5px 0 2px; border-radius: 8px; background: #fff8e2; color: #14233f; font-size: 17px; font-weight: 700; line-height: 1; }
+  .goods span.none, .chestCoin.none { background: #fff8e222; color: #e8eff599; }
   .goods span.none svg { opacity: .4; }
   .goods svg, #panel .goods svg { display: block; width: 25px; height: 25px; }
   .flying { position: fixed; z-index: 7; left: -26px; top: -26px; width: 52px; height: 52px; pointer-events: none; }
@@ -621,7 +635,7 @@ const WATER = [22, 78];   // from where to where the boat goes, on a card of 100
 const COIN = `<circle r="14" fill="#ffc93c" stroke="#8f6212" stroke-width="1.8"/><circle r="10.6" fill="none" stroke="#c78f22" stroke-width="1.1"/>
   <path d="M-7.5,1.5H7.5Q5.500,6.500 2.500,6.500H-3Q-6.500,6 -7.5,1.500zM-.8,.6V-7.5L5.5,-.6z" fill="#8f6212"/>`;
 const SPENT = `<circle r="13" fill="none" stroke="#e8eff5" stroke-opacity=".4" stroke-width="1.6" stroke-dasharray="4 4"/>`;
-const purseOf = (left) => [0, 1, 2].map((i) => `<svg viewBox="-17 -17 34 34" aria-hidden="true" class="${i === left - 1 ? "next" : ""}">${i < left ? COIN : SPENT}</svg>`).join("");
+const purseOf = (left) => civOn ? `<span class="chestCoin${left ? "" : " none"}"><svg viewBox="-17 -17 34 34" aria-hidden="true">${left ? COIN : SPENT}</svg>${left}</span>` : [0, 1, 2].map((i) => `<svg viewBox="-17 -17 34 34" aria-hidden="true" class="${i === left - 1 ? "next" : ""}">${i < left ? COIN : SPENT}</svg>`).join("");
 // An old man with a white beard, a pointed cap and a long pole, and a boat with an eye, as the Greeks painted them.
 const FERRYMAN = `<path d="M6.500,-10L-1,9" stroke="#7a4a2c" stroke-width="1.5" stroke-linecap="round"/><path d="M-3.8,4L-2.4,-5H2.4L3.8,4z" fill="#3f6fa3"/><path d="M1,-3L4.500,-4.500" stroke="#3f6fa3" stroke-width="2.4" stroke-linecap="round"/>
   <circle cy="-7.2" r="2.900" fill="#e3ab7f"/><path d="M-2.9,-7Q-2.6,-1 0,-.5Q2.6,-1 2.9,-7Q0,-4.4 -2.9,-7z" fill="#fff"/><path d="M-3.6,-8.4Q-1.5,-13.500 .6,-14Q2,-12 3.6,-8.4z" fill="${RED}"/>`;
@@ -1931,6 +1945,7 @@ function draw() {
   document.querySelectorAll("#other .store").forEach((old) => old.remove());
   byId("other").insertAdjacentHTML("beforeend", `<div class="store"><div class="purse">${purseOf(3 - spent(3 - here))}</div><div class="goods">${goodsOf(land, 3 - here)}</div></div>`);
   document.querySelector("#store .goods").innerHTML = goodsOf(land, here);
+  document.querySelectorAll(".store").forEach((store) => store.classList.toggle("chest", civOn));
   purse.innerHTML = purseOf(3 - spent(here));
   purse.className = byCoin ? (coinTaken ? "taken" : "ready") : "";
   purse.hidden = over;
