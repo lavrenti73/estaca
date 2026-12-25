@@ -107,6 +107,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 22 | All that a player owns stands in one line: coins, oil, fish and marble, each with its number. "it is the 'my chest' line :)" | The goods in a second line below the coins, as Claude had drawn it | Student | "everything in a line ?" |
 | Architecture, step 22 | One new box, Civilisation, for goods, building places and trade roads. That makes 12 boxes, three more than the rule says | The new things spread over Landscape, Score and Game | Claude | The student said "ok let's build it" without looking at the diagram. In one box the extension can be left out, and the game without it stays as it was |
 | Design, step 22 | "ok let's build it": D282 to D309 | None offered | Student | None given |
+| Implementation and Validation, step 22 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
