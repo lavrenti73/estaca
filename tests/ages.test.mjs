@@ -108,30 +108,30 @@ test("D317: ages exist only with the extension, and hear of every building and e
   same(civilisation.ages.stones, [0, 1, 1, 1]);
 });
 
-test("D318: a gift takes stone, oil and wood from whoever has the turn, also without a place to build", () => {
+test("D318: a gift takes three different goods from whoever has the turn, also without a place to build", () => {
   const game = new Game(pileOf("PPPP", "PPPP"), new Card("PPPP"), 2, null, true);
-  give(game, 1, { W: 2, O: 1, L: 1, M: 1 });
+  give(game, 1, { W: 2, O: 0, L: 1, M: 1 });
   give(game, 2, ALL);
   assert.equal(game.canGive, true);
   game.give();
-  same([goodsOf(game, 1), goodsOf(game, 2)], [[1, 0, 1, 0], [1, 1, 0, 1]]);
+  same([goodsOf(game, 1), goodsOf(game, 2)], [[1, 0, 0, 0], [1, 1, 0, 1]]);
 });
 
 test("D318: without the goods, and in the Classical Age, a gift changes nothing", () => {
-  const poor = gameWithLand("C", { W: 3, O: 3, L: 3 });
+  const poor = gameWithLand("C", { W: 3, O: 3 });
   poor.give();
   const late = gameWithLand("C", ALL, { age: 3 });
   late.give();
-  same([poor.canGive, goodsOf(poor, 1), poor.score.totals], [false, [3, 3, 3, 0], [0, 0]]);
+  same([poor.canGive, goodsOf(poor, 1), poor.score.totals], [false, [3, 3, 0, 0], [0, 0]]);
   same([late.canGive, goodsOf(late, 1), late.score.totals], [false, [1, 1, 0, 1], [0, 0]]);
 });
 
-test("D319: the ship of a harbour and one on a new card pay their owners 2 points in the evening", () => {
+test("D319: the ship of a harbour and one on a new card pay their owners 1 point each in the evening", () => {
   const { civilisation } = gameWithLand("L", { W: 1, L: 1 }, { age: 2 });
   civilisation.build(civilisation.sites[0], "harbour", 1);
-  same(civilisation.payToday(), []);
+  same(civilisation.payToday().map(({ player, points }) => [player, points]), [[1, 1]]);
   civilisation.cardLaid([], placed("PLPL", 2, "ship", 5), 2);
-  same(civilisation.payToday().map(({ player, points, column }) => [player, points, column]), [[1, 2, 0], [2, 2, 5]]);
+  same(civilisation.payToday().map(({ player, points, column }) => [player, points, column]), [[1, 1, 0], [2, 1, 5]]);
 });
 
 test("D319: in the Bronze Age ships pay nothing", () => {
@@ -142,24 +142,25 @@ test("D319: in the Bronze Age ships pay nothing", () => {
   assert.equal(civilisation.payToday().length, 2);
 });
 
-test("D320: each wonder has its own land, and takes stone, oil and wood", () => {
+test("D320: each wonder has its own land, and takes three different goods", () => {
   for (const [land, wonders] of [["L", ["lighthouse"]], ["M", ["oracle"]], ["O", ["stadium"]], ["C", []], ["H", []]]) {
     const game = gameWithLand(land, { W: 2, O: 2, M: 2 }, { age: 3 }), { civilisation } = game;
-    same(civilisation.sites.flatMap((site) => civilisation.choicesFor(site, 1)).filter((kind) => !["theatre", "harbour"].includes(kind)), wonders, land);
+    same(civilisation.sites.flatMap((site) => civilisation.choicesFor(site, 1)).filter((kind) => !["theatre", "harbour", "taverna"].includes(kind)), wonders, land);
     if (wonders.length === 0) continue;
     civilisation.build(civilisation.sites[0], wonders[0], 1);
     same([civilisation.sites[0].wonder, goodsOf(game, 1)], [{ kind: wonders[0], player: 1 }, [1, 1, 0, 1]]);
   }
 });
 
-test("D320: the lighthouse stands also beside a harbour, and each wonder once in a game", () => {
+test("D320: a wonder needs a place without a building, and comes once in a game", () => {
   const { civilisation } = gameWithLand("L", { W: 5, O: 5, L: 5, M: 5 }, { age: 3 });
   const [site] = civilisation.sites, other = { ...site };
   civilisation.sites.push(other);
   civilisation.build(site, "harbour", 1);
-  same(civilisation.choicesFor(site, 1), ["lighthouse"]);
-  civilisation.build(site, "lighthouse", 1);
-  same([civilisation.wondersLeft, civilisation.choicesFor(site, 1), civilisation.choicesFor(other, 1)], [["oracle", "stadium"], [], ["harbour"]]);
+  same([civilisation.choicesFor(site, 1), civilisation.choicesFor(other, 1)], [[], ["harbour", "lighthouse"]]);
+  civilisation.build(other, "lighthouse", 1);
+  civilisation.sites.push({ ...site, building: null });
+  same([civilisation.wondersLeft, civilisation.choicesFor(other, 1), civilisation.choicesFor(civilisation.sites.at(-1), 1)], [["oracle", "stadium"], [], ["harbour"]]);
 });
 
 test("D320: no wonder before the Classical Age, without the three goods, or without an own card", () => {
@@ -169,7 +170,7 @@ test("D320: no wonder before the Classical Age, without the three goods, or with
     civilisation.goods[1] = { ...ALL, L: 0 };
     return civilisation.choicesFor(civilisation.sites[0], player).length;
   };
-  same([wonders(ALL, { age: 2 }), wonders({ W: 5, O: 5, L: 5 }, { age: 3 }), wonders(ALL, { age: 3 }, 2), wonders(ALL, { age: 3 })], [0, 0, 0, 1]);
+  same([wonders(ALL, { age: 2 }), wonders({ W: 5, O: 5 }, { age: 3 }), wonders(ALL, { age: 3 }, 2), wonders(ALL, { age: 3 })], [0, 0, 0, 1]);
 });
 
 test("D321: a treasury gives the good one has least of: wood before oil before fish before stone", () => {
@@ -183,28 +184,33 @@ test("D321: a treasury gives the good one has least of: wood before oil before f
   same([goodFrom(0, 0, 0, 0), goodFrom(2, 1, 1, 1), goodFrom(2, 2, 1, 1), goodFrom(2, 2, 2, 1)], ["W", "O", "L", "M"]);
 });
 
-test("D349: every evening an agora gives its owner 2 points, in every age", () => {
+test("D349: every evening an agora gives its owner 1 point, in every age", () => {
   for (const age of [1, 2, 3]) {
-    const { civilisation } = gameWithLand("C", { L: 1, M: 1 }, { age });
+    const { civilisation } = gameWithVillage({ L: 1, M: 1 }, { age });
     same(civilisation.payToday(), []);
-    civilisation.build(civilisation.sites[0], "agora", 1);
-    same(civilisation.payToday().map(({ player, points }) => [player, points]), [[1, 2]]);
+    civilisation.build(civilisation.sites.at(-1), "agora", 1);
+    same(civilisation.payToday().map(({ player, points }) => [player, points]), [[1, 1]]);
   }
 });
 
 // A game in which player 1 has a card with a small temple.
+function gameWithVillage(goods, more) {
+  const game = gameWithLand("C", goods, more);
+  game.civilisation.cardLaid([], placed("RRRP", 1, null, 9), 1);
+  return game;
+}
 function gameWithTemple(goods, more) {
   const game = gameWithLand("C", goods, more);
   game.civilisation.cardLaid([], placed("PPRP", 1, null, 7), 1);
   return game;
 }
 
-test("D350: a small temple grows twice, for stone and oil each time, and only for whoever laid its card", () => {
+test("D350: a small temple grows once, for stone and oil, and only for whoever laid its card", () => {
   const game = gameWithTemple({ O: 3, M: 3 }), { civilisation } = game;
   const temple = civilisation.sites.at(-1);
   same([civilisation.choicesFor(temple, 1), civilisation.choicesFor(temple, 2)], [["temple"], []]);
-  const sizes = [1, 2].map(() => { civilisation.build(temple, "temple", 1); return temple.building.size; });
-  same([sizes, civilisation.choicesFor(temple, 1), goodsOf(game, 1)], [[1, 2], [], [0, 1, 0, 1]]);
+  civilisation.build(temple, "temple", 1);
+  same([temple.building, civilisation.choicesFor(temple, 1), goodsOf(game, 1)], [{ kind: "temple", player: 1 }, [], [0, 2, 0, 2]]);
 });
 
 test("D350: only a road that ends in the meadow has a temple that can grow", () => {
@@ -227,36 +233,37 @@ test("D357: a growing temple is the one deed of the turn", () => {
   same([game.sitesToBuild, game.canGive, game.player], [[], false, 1]);
 });
 
-test("D352: each growth of a temple gives 4 points", () => {
+test("D352: a temple that grows gives 6 points", () => {
   const game = gameWithTemple({ O: 2, M: 2 }), temple = game.civilisation.sites.at(-1);
-  for (const points of [4, 8]) { game.build(temple, "temple"); same(game.score.totals, [points, 0]); game.hasActed = false; }
+  game.build(temple, "temple");
+  same(game.score.totals, [6, 0]);
 });
 
-test("D353: with a larger temple on the map Circe goes three cards a turn", () => {
-  const stepsWith = (size) => {
+test("D353: with a great temple on the map Circe goes three cards a turn", () => {
+  const stepsWith = (grows) => {
     const game = gameWithTemple({ W: 0, O: 2, M: 2 }), { board } = game, { minotaur } = board;
     for (let column = 1; column < 9; column++) board.put(new Card("PPPP"), 0, column, 2);
     minotaur.place = { row: 0, column: 8 };
     minotaur.circe = { row: 0, column: 0 };
     const temple = game.civilisation.sites.at(-1);
-    for (let i = 0; i < size; i++) { game.build(temple, "temple"); game.hasActed = false; }
+    if (grows) game.build(temple, "temple");
     minotaur.follow(board);
     return minotaur.circe.column;
   };
-  same([0, 1, 2].map(stepsWith), [2, 3, 3]);
+  same([false, true].map(stepsWith), [2, 3]);
 });
 
 test("D354: around a great temple the Minotaur stops nobody", () => {
-  const refusedWith = (size) => {
+  const refusedWith = (grows) => {
     const game = gameWithLand("C", { O: 2, M: 2 }), { board } = game;
     for (let column = 1; column < 5; column++) board.put(new Card(column === 3 ? "PPRP" : "PPPP"), 0, column, 1);
     game.civilisation.cardLaid([], board.at(0, 3), 1);
     board.minotaur.place = { row: 0, column: 4 };
     const temple = game.civilisation.sites.at(-1);
-    for (let i = 0; i < size; i++) { game.build(temple, "temple"); game.hasActed = false; }
+    if (grows) game.build(temple, "temple");
     return [[-1, 4], [0, 5]].map(([row, column]) => board.minotaur.refuses(board, new Card("PPPP"), { row, column }));
   };
-  same([0, 1, 2].map(refusedWith), [[true, true], [true, true], [false, true]]);
+  same([false, true].map(refusedWith), [[true, true], [false, true]]);
 });
 
 // ---------- Game, Pile, Card and Score
@@ -405,14 +412,14 @@ test("D331: a gift brings 3 points at once, and 8 more before anybody reveals th
 });
 
 test("D332: ships and agoras are paid in the evening, together with the trade roads", () => {
-  const game = gameWithLand("C", { L: 1, M: 1 }, { age: 2, cards: ["PPPP", "PPPP"] });
+  const game = gameWithVillage({ L: 1, M: 1 }, { age: 2, cards: ["PPPP", "PPPP"] });
   for (const column of [5, 6]) game.civilisation.cardLaid([], placed("PLPL", 2, "ship", column), 2);
-  game.civilisation.build(game.civilisation.sites[0], "agora", 1);
+  game.civilisation.build(game.civilisation.sites.at(-1), "agora", 1);
   game.civilisation.evenings = [game.civilisation.laid + 1];
   game.reveal();
   const [{ row, column }] = game.places;
   game.choose(row, column); game.choose(row, column);
-  same([game.score.totals, game.score.lastExtras.length], [[2, 4], 3]);
+  same([game.score.totals, game.score.lastExtras.length], [[1, 2], 3]);
 });
 
 test("D333: a wonder gives 12 points", () => {
@@ -445,19 +452,22 @@ test("D335: the Fox gives early while the other keeps up, and later only when At
   same(archaic({ left: 6, stones: 3 }), "theatre");
 });
 
-test("D336: in the Classical Age both keep stone, oil and wood for a wonder", () => {
+test("D336: in the Classical Age both keep three different goods for a wonder", () => {
   for (const name of ["Owl", "Fox"]) {
     const late = (goods, left = 40, land = "C") => deedOf(name, { age: 3, goods, left, land });
     assert.equal(late(SOME, 40, "O"), "stadium");
-    same([late({ W: 1, M: 1 }), late({ W: 1, M: 1 }, 7), late({ W: 2, M: 2 })], [null, "theatre", "theatre"]);
-    same(late({ W: 2, L: 1 }, 40, "L"), "harbour");
+    same([late({ W: 1, M: 1 }), late({ W: 1, M: 1 }, 7), late({ W: 2, O: 1, M: 2 })], [null, "theatre", "theatre"]);
+    same(late({ W: 1, L: 1 }, 7, "L"), "harbour");
   }
 });
 
 test("D348: both choose what still gives them most: early the agora, late the theatre", () => {
   for (const name of ["Owl", "Fox"]) {
-    const { civilisation } = gameWithLand("C", {});
+    const { civilisation } = gameWithLand("C", {}, { age: 2 });
+    civilisation.sites[0].owners = [2]; // nobody else can take it
+    civilisation.cardLaid([], placed("RRRP", 2, null, 9), 2);
     civilisation.goods[1] = { W: 1, O: 0, L: 1, M: 1 };
+    civilisation.ages.gifts[1] = 1; // this rival has just given
     const kindNow = () => new Rival(name).chooseDeed(civilisation, 2, 80).kind;
     const early = kindNow();
     civilisation.evenings = [];
@@ -527,7 +537,7 @@ test("D345: \"What scores?\" explains Athena, gifts, ships and wonders with the 
   const game = gameThatOpens([]);
   const [now, later] = [3, 8];
   same(game.score.totals, [now + later, 0]);
-  for (const text of ["stone, oil and wood", "by 3 stones", `You get ${now} points`, `brings ${later} points more`, "gives her 1 white stone", "its owner 2 points every evening", "Each gives 12 points", "lighthouse in a lake", "oracle in the mountains", "stadium in a grove"]) assert.ok(part.includes(text), text);
+  for (const text of ["any 3 different goods", "by 3 stones", `You get ${now} points`, `brings ${later} points more`, "gives her 1 white stone", "its owner 1 point every evening", "Each gives 12 points", "lighthouse in a lake", "oracle in the mountains", "stadium in a grove"]) assert.ok(part.includes(text), text);
 });
 
 test("D346: a tap on Athena when she shines shows the price, and a tap on the price gives", () => {
@@ -582,13 +592,8 @@ test("D347: the round arrow turns the welcome to the next player, and \"Enter th
   screen.elements = {};
 });
 
-test("D356: the agora takes a card with a road, and no building stands on the card of a small temple", () => {
-  const cards = ["CRPP", "CCPP", "CPPR"].map((edges, column) => ({ card: new Card(edges), row: 0, column, player: 1 }));
-  const columnOf = (kind, ...columns) => Painter.homeOf({ land: "C", cards: new Set(columns.map((i) => cards[i])), building: null }, kind).column;
-  same([columnOf("theatre", 0, 1, 2), columnOf("agora", 0, 1, 2)], [1, 1]);
-  const road = { card: new Card("CROR"), row: 0, column: 4, player: 1 };
-  const site = { land: "C", cards: new Set([cards[0], cards[1], road]), building: null };
-  same([Painter.homeOf(site, "agora").column, Painter.homeOf(site, "theatre").column, columnOf("theatre", 0)], [4, 1, 0]);
-  const lake = { land: "L", cards: new Set(["LLPP", "LPPP"].map((edges, column) => ({ card: new Card(edges), row: 0, column, player: 1 }))), building: { kind: "harbour", player: 1 } };
-  same([Painter.homeOf(lake, "harbour").column, Painter.homeOf(lake, "lighthouse").column], [0, 1]);
+test("D356: no wonder or harbour covers a small temple, if its land has another card", () => {
+  const cards = ["LRPP", "LLPP", "LPPR"].map((edges, column) => ({ card: new Card(edges), row: 0, column, player: 1 }));
+  const columnOf = (...columns) => Painter.homeOf({ land: "L", cards: new Set(columns.map((i) => cards[i])), building: null }).column;
+  same([columnOf(0, 1, 2), columnOf(0), columnOf(2, 0)], [1, 0, 2]);
 });

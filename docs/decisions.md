@@ -133,6 +133,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 25 | One place has one upgrade: city theatre, village agora, lake harbour, grove taverna, small temple great temple (R205 to R208) | Two buildings in a city; a temple that grows twice | Student, as Claude proposed | "one place = one upgrade ... that should be the rule". On the taverna: "I love the idea", "yes.. because the olive press is already there (imaginary)" |
 | Requirements, step 25 | Athena takes any three different goods (R209) | Stone, oil and wood | Student | "Athena should be any 3 different", "Athena doesn't care .. she just wants goods" |
 | Requirements, step 25 | More scourges for each age, always one at a time (R211). Who they are and what helps is a proposal by Claude (R212 to R215) | Two at a time | Student | "we will add more "fléaux" per age :)", "yes.. always one at the time.. but yet :)" |
+| Requirements, Architecture and Design, step 25 | "Yes, build it with bar B, Nameplate": the bars, the colours, six days, one upgrade for each place, Scylla and Medusa, as in the mock-up (R196 to R218, D387 to D435) | Bar A or bar C; change something first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

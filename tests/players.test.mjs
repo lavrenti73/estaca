@@ -103,8 +103,8 @@ test("D142: four flags with four shapes and four colours", () => {
   const flags = [1, 2, 3, 4].map((player) => Banner.flag(player));
   const cloths = flags.map((flag) => flag.match(/<path d="([^"]+)" fill="([^"]+)"/));
   assert.equal(new Set(cloths.map(([, shape]) => shape)).size, 4);
-  same(cloths.map(([, , color]) => color), ["#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"]);
-  assert.match(Banner.withFlags("Player 4, reveal a card."), /#231d2b/);
+  same(cloths.map(([, , color]) => color), ["#d62f1f", "#1f5fd0", "#f7b500", "#00915a"]);
+  assert.match(Banner.withFlags("Player 4, reveal a card."), /#00915a/);
 });
 
 test("D144: each player reads how they did", () => {

@@ -170,13 +170,15 @@ test("D107: who comes to an open end builds there for 10 seconds, and then looks
 
 const builders = (people) => people.filter(({ post }) => post !== null);
 
-test("D111: every open end of a road has its own worker, who stays there, and two from four cards", () => {
+test("D111: every open end of a road has its own worker, who stays there, and two from nine cards", () => {
   const board = boardOf(["PRPR", 0, 0]), life = lifeOn(board);
   life.living = life.walkersOn(roadOf(board));
   assert.equal(builders(life.living).length, 2);
   for (let i = 0; i < 3000; i++) life.living.forEach((one) => life.stepWalker(one, 1 / 30));
   assert.ok(builders(life.living).every(Life.builds), "still at work after 100 seconds");
-  for (const column of [1, 2, 3]) board.put(new Card("PRPR"), 0, column, 1);
+  for (const column of [1, 2, 3, 4, 5, 6, 7]) board.put(new Card("PRPR"), 0, column, 1);
+  assert.equal(builders(life.walkersOn(roadOf(board))).length, 2);
+  board.put(new Card("PRPR"), 0, 8, 1);
   assert.equal(builders(life.walkersOn(roadOf(board))).length, 4);
 });
 
@@ -209,7 +211,7 @@ test("D113: every worker has their own rhythm and rests now and then", () => {
 });
 
 test("D114: workers who start one after the other have different work", () => {
-  const board = boardOf(["PRPR", 0, 0], ["PRPR", 0, 1], ["PRPR", 0, 2], ["PRPR", 0, 3]), life = lifeOn(board);
+  const board = boardOf(...Array.from({ length: 9 }, (_, column) => ["PRPR", 0, column])), life = lifeOn(board);
   const jobs = life.walkersOn(roadOf(board)).map(({ job }) => job);
   assert.deepEqual([...new Set(jobs)].sort(), ["carry", "hammer", "shovel", "watch"]);
 });

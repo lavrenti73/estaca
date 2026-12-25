@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 25, new bars, scourges and one upgrade for each place, waits at the gates of Requirements, Architecture and Design. The mock-up shows it; `index.html` is not changed yet. Steps 1 and 4 to 24 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 25, new bars, scourges and one upgrade for each place, is in Implementation. Requirements, Architecture and Design are signed off, with bar B, the nameplate. Steps 1 and 4 to 24 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -28,7 +28,7 @@
 | 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | accepted |
 | 23 | Build a statue of Athena together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders. Each building has its own land, temples grow, and the Owl and the Fox are easier | accepted |
 | 24 | Watch Ariadne and the hiding Minotaur in the labyrinth and tap them, tap your chest to see what each building costs, and pay a coin only where a road crosses empty land. Labyrinths stay small, and after each princess a new Minotaur can come | accepted |
-| 25 | Play with calm bars in strong colours, through six short days, with one upgrade for each place, and meet a scourge in every age: the Minotaur, then Scylla, then Medusa. Each one can be turned back | in requirements |
+| 25 | Play with calm bars in strong colours, through six short days, with one upgrade for each place, and meet a scourge in every age: the Minotaur, then Scylla, then Medusa. Each one can be turned back | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

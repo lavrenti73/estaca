@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { loadPage, scripts } from "./load.mjs";
 
 const { Banner } = loadPage();
-const RED_TRIANGLE = /d="M3,0L19,6L3,12z" fill="#b8371f"/, BLUE_SQUARE = /d="M3,0H18V12H3z" fill="#1c4f9e"/;
+const RED_TRIANGLE = /d="M3,0L19,6L3,12z" fill="#d62f1f"/, BLUE_SQUARE = /d="M3,0H18V12H3z" fill="#1f5fd0"/;
 
 test("D122: player 1 has a red triangle and player 2 a blue square", () => {
   assert.match(Banner.flag(1), RED_TRIANGLE);
