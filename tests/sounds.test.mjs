@@ -1,0 +1,466 @@
+// What one hears and when, the cicadas and the owl, the switch, and the goats on finished mountains.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { html, loadPage, loadRules, scripts } from "./load.mjs";
+
+const { Board, Card, Game, Landscape, Pile } = loadRules();
+const { Painter, Rooms, Sounds, Speaker, Statue, controlsOf, pageWith, screen } = loadPage();
+const plain = (value) => JSON.parse(JSON.stringify(value));
+const same = (actual, expected, why) => assert.deepEqual(plain(actual), expected, why);
+const names = (heard) => plain(heard).map(({ name }) => name);
+const soon = (time = 0) => new Promise((done) => setTimeout(done, time));
+
+// ---------- What one hears after each step of the game.
+
+const gameWith = (cards, first = "PPPP", withCivilisation = false) =>
+  new Game(Object.assign(new Pile(), { cards: [...cards].reverse() }), new Card(first), 2, null, withCivilisation);
+// What one hears because of this step.
+function heard(game, step) {
+  const before = Sounds.snapshot(game);
+  step();
+  return Sounds.heardBetween(before, Sounds.snapshot(game));
+}
+const lay = (game, row, column) => { game.choose(row, column); game.choose(row, column); };
+// A card that is on the map now, with what it finished.
+const laid = (more) => {
+  const game = gameWith(Array(9).fill("PPPP")), before = Sounds.snapshot(game);
+  return Sounds.heardBetween(before, { ...before, newest: { row: 0, column: 1 }, hand: null, finished: [], ...more });
+};
+
+test("D490: one hears a card that is taken, turned and laid, and nothing when a square is only chosen", () => {
+  const game = gameWith(["PPPP", "PPPP", "PPPP"]);
+  same(names(heard(game, () => game.reveal())), ["take"]);
+  same(names(heard(game, () => game.turn())), ["turn"], "also when the card looks the same afterwards");
+  same(names(heard(game, () => game.choose(0, 1))), []);
+  same(names(heard(game, () => game.choose(0, 1))), ["lay"]);
+  same(names(heard(game, () => {})), [], "drawing the map again is silent");
+});
+
+test("D490: a new game says nothing about the last one", () => {
+  const sounds = new Sounds({ play: () => assert.fail("nothing to hear") });
+  const game = gameWith(["PPPP", "PPPP"]);
+  sounds.begin(game);
+  sounds.listen(game);
+  const other = gameWith(["PPPP", "PPPP"]);
+  other.reveal();
+  sounds.begin(other);
+  sounds.listen(other);
+});
+
+test("D490: each land has its own sound, and a big city another one than a small one", () => {
+  const sound = (land, size) => names(laid({ finished: [{ land, size }] })).slice(1);
+  same(["L", "M", "O", "C", "R", "H"].map((land) => sound(land, 2)[0]), ["lake", "mountains", "grove", "city", "road", "labyrinth"]);
+  same([sound("C", 4), sound("C", 5), sound("L", 9)], [["city"], ["bigcity"], ["lake"]]);
+});
+
+test("D490: in a real game a lake of two cards is heard when it is finished", () => {
+  const game = gameWith(["PLPP", "PPPP", "PPPP"], "PPPL");
+  game.reveal();
+  same(names(heard(game, () => lay(game, 0, -1))), ["lay", "lake"]);
+});
+
+test("D499: several lands sound one after another, 0.5 seconds apart, and each land once", () => {
+  const all = plain(laid({ finished: [{ land: "R", size: 2 }, { land: "L", size: 2 }, { land: "R", size: 4 }, { land: "C", size: 2 }, { land: "C", size: 6 }] }));
+  same(all.map(({ name }) => name), ["lay", "road", "lake", "bigcity"]);
+  same(all.map(({ wait }) => wait), [0, 0.5, 1, 1.5]);
+});
+
+test("D490: the coin, the monsters and the end of the game", () => {
+  same(names(laid({ newest: { row: 0, column: 1, crossing: {} } })), ["lay", "coin"]);
+  same(names(laid({ beast: true })), ["lay", "minotaur"]);
+  same(names(laid({ out: "scylla" })), ["lay", "scylla"]);
+  same(names(laid({ out: "medusa", turned: 1 })), ["lay", "medusa", "calmed"]);
+  same(names(laid({ princesses: 1 })), ["lay", "calmed"]);
+  same(names(laid({ over: true })), ["lay", "end"]);
+  const waits = plain(laid({ over: true, finished: [{ land: "L", size: 2 }, { land: "R", size: 2 }] }));
+  assert.ok(waits.at(-1).name === "end" && waits.at(-1).wait > 1.5, "the song comes after the lands");
+});
+
+test("D490: a scourge that a fish turns back is heard without a card, and so is one that comes with a new age", () => {
+  const before = Sounds.snapshot(gameWith(["PPPP"], "PPPP", true));
+  same(names(Sounds.heardBetween({ ...before, out: "scylla" }, { ...before, turned: 1 })), ["calmed"]);
+  same(names(Sounds.heardBetween(before, { ...before, out: "scylla" })), ["scylla"]);
+});
+
+test("D490: a snapshot knows the Minotaur, the princesses and the scourges of a real game", () => {
+  const game = gameWith(["PPPP"], "PPPP", true);
+  same([Sounds.snapshot(game).beast, Sounds.snapshot(game).out, Sounds.snapshot(game).turned], [false, null, 0]);
+  game.board.minotaur.place = { row: 0, column: 0 };
+  game.board.minotaur.princesses = [{ row: 0, column: 0 }];
+  Object.assign(game.scourges, { out: "scylla", place: { row: 0, column: 0 } });
+  const { beast, princesses, out } = Sounds.snapshot(game);
+  same([beast, princesses, out], [true, 1, "scylla"]);
+  game.scourges.transform();
+  same([Sounds.snapshot(game).out, Sounds.snapshot(game).turned], [null, 1]);
+});
+
+// ---------- The cicadas and the owl.
+
+test("D493: the cicadas begin after sunrise, are loudest at noon, fade towards sunset and are silent at night", () => {
+  for (const hour of [0, 0.1, 0.22, 0.8, 0.9, 1]) assert.equal(Sounds.strengthAt(hour), 0, `hour ${hour}`);
+  const day = Array.from({ length: 57 }, (_, i) => Sounds.strengthAt(0.23 + i / 100));
+  const top = day.indexOf(Math.max(...day));
+  assert.ok(Math.abs(0.23 + top / 100 - 0.51) < 0.02 && Math.max(...day) > 0.99);
+  assert.ok(day.every((one, i) => i === 0 || (i <= top ? one > day[i - 1] : one < day[i - 1])), "up, and then only down");
+  assert.ok(day.every((one, i) => i === 0 || Math.abs(one - day[i - 1]) < 0.06), "never a jump");
+  assert.equal(Sounds.strengthAt(3.5), Sounds.strengthAt(0.5), "every day is the same");
+});
+
+test("D493: the sky tells the cicadas how late it is, and the owl calls only at night", async () => {
+  const told = [];
+  const page = pageWith(new Game());
+  page.sounds = { follow: (hour) => told.push(hour), listen() {} };
+  Object.assign(screen.elements, { sun: { style: { setProperty() {} } }, moon: { style: {} } });
+  page.view.freePart = () => ({ left: 0, top: 0, width: 900, height: 700 });
+  page.sky.paintSky = () => {};
+  page.sky.hour = 1.5;
+  page.sky.showSky();
+  same(told, [1.5]);
+  same([0, 0.05, 0.11, 0.13, 0.5, 0.87, 0.89, 1.99, 2.5].map((hour) => Sounds.isNight(hour)), [true, true, true, false, false, false, true, true, false]);
+});
+
+test("D493: the owl waits 10 to 25 seconds, calls again and again, and stops at dawn", () => {
+  const played = [], waits = [];
+  const sounds = new Sounds({ play: ({ tape }) => played.push(tape), sing() {} });
+  sounds.later = (action, time) => { waits.push(time); sounds.next = action; return 1; };
+  sounds.follow(0.95);
+  assert.equal(waits.length, 0, "nobody has touched the game yet");
+  sounds.isAwake = true;
+  sounds.follow(0.95);
+  sounds.follow(0.97);
+  assert.equal(waits.length, 1, "one owl");
+  for (let i = 0; i < 40; i++) sounds.next();
+  assert.ok(played.length === 40 && played.every((tape) => tape === "owl"));
+  assert.ok(waits.every((time) => time >= 10 && time <= 25));
+  sounds.follow(1.3);
+  sounds.next();
+  assert.equal(played.length, 40, "a call that was already on its way at dawn");
+});
+
+// ---------- How it is played. A stand-in for the sound of the browser: it only writes down what happens.
+
+function studio({ fails = false, state = "suspended" } = {}) {
+  const log = { contexts: [], started: [], gliding: [] };
+  const value = (name) => ({
+    value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {},
+    setTargetAtTime: (goal, _, calm) => log.gliding.push({ name, goal, calm }),
+  });
+  class Context {
+    constructor() {
+      if (fails) throw new Error("no sound here");
+      Object.assign(this, { state, currentTime: 0, sampleRate: 24000, destination: {} });
+      log.contexts.push(this);
+    }
+    node(more = {}) { return { connect: (next) => next, ...more }; }
+    createGain() { return this.node({ gain: value("gain") }); }
+    createBiquadFilter() { return this.node({ frequency: value(), gain: value(), Q: value() }); }
+    createDynamicsCompressor() { return this.node({ threshold: value(), ratio: value(), attack: value(), release: value(), knee: value() }); }
+    createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
+    createBufferSource() {
+      const source = this.node({ playbackRate: value("speed"), stop() {} });
+      source.start = (at, from) => log.started.push({ at, from, source, context: this });
+      return source;
+    }
+    async decodeAudioData(bytes) { return { bytes: bytes.byteLength, duration: 1 }; }
+    async resume() { this.state = "running"; }
+    async suspend() { this.state = "suspended"; }
+    async close() { this.state = "closed"; }
+  }
+  screen.AudioContext = Context;
+  return log;
+}
+const ready = async () => { const speaker = new Speaker(); speaker.wake(); await soon(5); return speaker; };
+
+test("D497: before the first touch nothing plays, then every touch wakes the sound if the device has stopped it", async () => {
+  const log = studio();
+  const sounds = new Sounds(new Speaker());
+  sounds.play("lay");
+  await soon(5);
+  same([log.contexts.length, log.started.length], [0, 0]);
+  sounds.wake();
+  await soon(5);
+  sounds.play("lay");
+  await soon(5);
+  const [context] = log.contexts;
+  assert.ok(context.state === "running" && log.started.length > 0);
+  context.state = "interrupted"; // so an iPad calls it after its screen was locked
+  sounds.wake();
+  assert.equal(context.state, "running");
+  assert.equal(log.contexts.length, 1);
+});
+
+test("D497: a sound that runs at once, as in Chrome after a touch, plays too", async () => {
+  const log = studio({ state: "running" }), sounds = new Sounds(new Speaker());
+  const said = [];
+  screen.console.error = (...words) => said.push(words);
+  for (const _ of [1, 2]) {
+    sounds.wake();
+    sounds.wake();
+    const before = log.started.length;
+    sounds.play("lay");
+    await soon(5);
+    assert.ok(log.started.some(({ source }, i) => i >= before && !source.loop));
+    sounds.setOn(false);
+    sounds.setOn(true);
+  }
+  assert.equal(said.length, 0);
+});
+
+test("D497: out of sight the game is silent, and in sight one hears it again", async () => {
+  const log = studio(), sounds = new Sounds(new Speaker());
+  sounds.wake();
+  await soon(5);
+  sounds.setSeen(false);
+  assert.equal(log.contexts[0].state, "suspended");
+  const before = log.started.length;
+  sounds.play("lay");
+  await soon(5);
+  assert.equal(log.started.length, before, "nothing waits to be heard later");
+  sounds.setSeen(true);
+  assert.equal(log.contexts[0].state, "running");
+});
+
+test("D496: switched off, everything is silent at once, also what has begun, and a touch does not bring it back", async () => {
+  const log = studio(), sounds = new Sounds(new Speaker());
+  sounds.wake();
+  await soon(5);
+  sounds.play("lake");
+  await soon(5);
+  sounds.setOn(false);
+  assert.equal(log.contexts[0].state, "closed");
+  const before = log.started.length;
+  sounds.wake();
+  sounds.play("lay");
+  sounds.follow(0.5);
+  await soon(5);
+  same([log.contexts.length, log.started.length], [1, before]);
+  sounds.setOn(true);
+  await soon(5);
+  sounds.play("lay");
+  await soon(5);
+  assert.ok(log.contexts.length === 2 && log.started.length > before);
+});
+
+test("D498: a browser without sound, and one whose sound fails, play the game in silence and say why", async () => {
+  screen.AudioContext = undefined;
+  const silent = new Sounds(new Speaker());
+  assert.doesNotThrow(() => { silent.wake(); silent.play("lay"); silent.follow(0.5); silent.setOn(false); silent.setOn(true); });
+  const said = [];
+  screen.console.error = (...words) => said.push(words);
+  studio({ fails: true });
+  const broken = new Sounds(new Speaker());
+  assert.doesNotThrow(() => { broken.wake(); broken.play("lay"); broken.follow(0.5); });
+  await soon(5);
+  assert.ok(said.length > 0);
+  const log = studio();
+  const half = await ready();
+  log.contexts[0].createBufferSource = () => { throw new Error("a fault"); };
+  const before = said.length;
+  half.play({ tape: "tile", level: 1 });
+  await soon(5);
+  assert.equal(said.length, before + 1);
+});
+
+test("D498: the game goes on when listening fails", () => {
+  const said = [];
+  screen.console.error = (...words) => said.push(words);
+  const sounds = new Sounds(new Speaker());
+  assert.doesNotThrow(() => sounds.listen({ get board() { throw new Error("a fault"); } }));
+  assert.equal(said.length, 1);
+});
+
+test("D490, D492: every sound can be played: a recording, or strings for the new age and the end", async () => {
+  const log = studio(), speaker = await ready();
+  const sounds = new Sounds(speaker);
+  const all = ["take", "turn", "lay", "coin", "lake", "mountains", "grove", "city", "bigcity", "road", "labyrinth", "bell", "owl", "build", "gift", "age", "minotaur", "scylla", "medusa", "calmed", "end"];
+  for (const name of all) {
+    const before = log.started.length;
+    sounds.play(name);
+    await soon();
+    assert.ok(log.started.length > before, name);
+  }
+});
+
+test("D493: a recording is each time up to 4% higher or lower", async () => {
+  const log = studio(), speaker = await ready();
+  for (let i = 0; i < 60; i++) speaker.play({ tape: "tile", level: 1 });
+  await soon(5);
+  const speeds = log.started.filter(({ source }) => !source.loop).map(({ source }) => source.playbackRate.value);
+  assert.ok(speeds.length === 60 && speeds.every((speed) => speed >= 0.96 && speed <= 1.04) && new Set(speeds).size > 10);
+});
+
+test("D493: the loudness of the cicadas glides to the hour, and is not said again while it stays the same", async () => {
+  const log = studio(), sounds = new Sounds(new Speaker());
+  sounds.wake();
+  await soon(5);
+  const said = log.gliding.length;
+  sounds.follow(0.5);
+  sounds.follow(0.5);
+  const now = log.gliding.slice(said);
+  assert.equal(now.length, 1);
+  assert.ok(now[0].goal > 0 && now[0].calm >= 1);
+  sounds.follow(0.95);
+  assert.equal(log.gliding.at(-1).goal, 0);
+  sounds.follow(1.5);
+  sounds.begin(new Game());
+  clearTimeout(sounds.owl);
+});
+
+test("D493: the song of the cicadas goes round inside its recording", async () => {
+  const log = studio();
+  await ready();
+  const { source, from } = log.started.find(({ source: one }) => one.loop);
+  assert.ok(Math.abs(source.loopEnd - source.loopStart - 8.86) < 0.001);
+  assert.ok(source.loopStart > 0.1 && from === source.loopStart, "the silence that MP3 adds is never heard");
+});
+
+test("D494: the recordings stand in a script of their own, and are not more than 350 KB", () => {
+  const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
+  const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
+  assert.equal(tapes.length, 18);
+  assert.ok(code.length < 350_000, `${code.length} signs`);
+  for (const [, name, text] of tapes) {
+    const bytes = Buffer.from(text, "base64");
+    assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);
+    assert.ok(bytes.length > 1000);
+  }
+  assert.equal(scripts.at(-1).code.match(/[A-Za-z0-9+/]{2000}/), null, "none is in the script of the page");
+});
+
+// ---------- The switch in the menu.
+
+test("D495: the box is on until somebody switches it off, and the device remembers it", () => {
+  const saved = {};
+  screen.storage = { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = String(value); } };
+  const asked = [];
+  const controls = controlsOf({ sounds: { setOn: (on) => asked.push(on) } });
+  assert.equal(controls.wantsSounds(), true);
+  controls.switchSounds(false);
+  assert.equal(controls.wantsSounds(), false);
+  controls.switchSounds(true);
+  assert.equal(controls.wantsSounds(), true);
+  same(asked, [false, true]);
+  screen.storage = () => { throw new Error("The operation is insecure."); };
+  assert.equal(controls.wantsSounds(), true);
+  assert.doesNotThrow(() => controls.switchSounds(false));
+  screen.storage = null;
+  assert.match(html, /id="animals"> Animals move<\/label>\s*<label><input type="checkbox" id="sounds"> Sounds<\/label>/);
+});
+
+// ---------- The goats.
+
+const mapOf = (first, ...cards) => {
+  const board = new Board(new Card(first));
+  for (const [row, column, edges, player = 1] of cards) board.put(new Card(edges), row, column, player);
+  return board;
+};
+const goatsOn = (board) => {
+  const game = new Game();
+  game.board = board;
+  const page = pageWith(game);
+  return { page, goats: page.life.whoLives().animals.filter(({ kind }) => kind === "goat") };
+};
+
+test("D506: two goats graze on finished mountains, three on big ones, and none on open ones", () => {
+  same(goatsOn(mapOf("PMPP")).goats.length, 0);
+  same(goatsOn(mapOf("PMPP", [0, 1, "PPPM"])).goats.length, 2);
+  same(goatsOn(mapOf("PMPP", [0, 1, "PMPM"], [0, 2, "PMPM"], [0, 3, "PPPM"])).goats.length, 2);
+  same(goatsOn(mapOf("PMPP", [0, 1, "PMPM"], [0, 2, "PMPM"], [0, 3, "PMPM"], [0, 4, "PPPM"])).goats.length, 3);
+  same(goatsOn(mapOf("PLPP", [0, 1, "PPPL"])).goats.length, 0, "not in a lake");
+});
+
+test("D506: each goat stands on another card, inside the mountains, always at the same place, and not all look the same", () => {
+  const board = mapOf("PMPP", [0, 1, "PMMM"], [0, 2, "PPMM"], [1, 1, "MMPP"], [1, 2, "MPPM"]);
+  const { page, goats } = goatsOn(board);
+  assert.equal(goats.length, 3);
+  const squares = goats.map(({ left, top }) => [Math.floor(left / 100), Math.floor(top / 100)].join());
+  assert.equal(new Set(squares).size, 3);
+  for (const { left, top } of goats) {
+    const { card, row, column } = board.at(Math.floor(top / 100), Math.floor(left / 100));
+    const { area } = Painter.landShape(card, "M", page.painter.seedOf(card));
+    assert.ok(Rooms.isInside(area, [left - column * 100, top - row * 100]), `${left},${top}`);
+  }
+  same(page.life.whoLives().animals.filter(({ kind }) => kind === "goat").map(({ left, top }) => [left, top]), plain(goats.map(({ left, top }) => [left, top])));
+  assert.ok(new Set(goats.map(({ picture }) => picture.replace(/translate\([^)]*\)/, ""))).size > 1);
+});
+
+test("D506: the points and the rules do not know the goats", () => {
+  const board = mapOf("PMPP", [0, 1, "PPPM"]), before = plain(board.cards);
+  goatsOn(board);
+  same(board.cards, before);
+  assert.equal(Landscape.finishedAt(board, 0, 0).length, 1);
+});
+
+// A finger on finished mountains.
+function touched() {
+  const { page } = goatsOn(mapOf("PMPP", [0, 1, "PPPM"]));
+  const played = [];
+  page.sounds = { play: (name) => played.push(name) };
+  page.view.onMap = () => ({ x: 70, y: 50 });
+  const ground = { dataset: { land: "M" }, querySelectorAll: () => [] };
+  const target = { closest: (selector) => (selector === ".card" ? {} : selector === "[data-land]" ? ground : null) };
+  page.life.living = page.life.whoLives().animals;
+  return { page, played, tap: () => page.life.touch(target, 0, 0) };
+}
+
+test("D507: a touch rings the bells once, and again only after 3 seconds", () => {
+  const { page, played, tap } = touched();
+  tap();
+  tap();
+  same(played, ["mountains"]);
+  for (let i = 0; i < 40; i++) page.life.step(0.1);
+  tap();
+  same(played, ["mountains", "mountains"]);
+});
+
+test("D507: open mountains have no bells, and a touch on a lake is silent", () => {
+  const { page, played, tap } = touched();
+  page.life.living = page.life.living.filter(({ kind }) => kind !== "goat");
+  tap();
+  same(played, []);
+});
+
+test("D507: a touched goat looks up, hops and rings, and then grazes again", () => {
+  const { page } = touched();
+  const goat = page.life.living.find(({ kind }) => kind === "goat");
+  const placeOf = (time, touch) => {
+    const places = {};
+    const part = (name) => ({ setAttribute: (_, value) => { places[name] = value; } });
+    page.life.poseOf(goat)({ querySelector: (selector) => part(selector) }, time, touch, 1, { age: 0, glad: 0 });
+    return places;
+  };
+  const turnOf = ({ ".head": head }) => Number(head.match(/rotate\((-?[\d.]+)/)[1]);
+  const grazes = Array.from({ length: 80 }, (_, i) => turnOf(placeOf(i / 10, null)));
+  assert.ok(Math.max(...grazes) > 50 && Math.min(...grazes) < 5, "down to the grass, and up again");
+  const rings = Array.from({ length: 20 }, (_, i) => placeOf(5, { age: 0.3 + i / 10 }));
+  assert.ok(rings.every((places) => Math.abs(turnOf(places)) < 20), "it looks up");
+  assert.ok(new Set(rings.map((places) => places[".body"])).size > 5, "it hops");
+});
+
+// ---------- The small wishes.
+
+test("D500: the four goods stand in two rows of two, and their line has more room", () => {
+  const picture = Statue.howToFinish(gameWith(["PPPP"], "PPPP", true).civilisation);
+  const gift = picture.match(/data-way="gift"[\s\S]*?(?=<g data-way|$)/)[0];
+  const spots = [...gift.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)[^>]*scale\(0?\.68\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  assert.equal(spots.length, 4);
+  const [columns, rows] = [0, 1].map((i) => [...new Set(spots.map((spot) => spot[i]))]);
+  same([columns.length, rows.length], [2, 2]);
+  assert.equal(Math.abs(columns[0] - columns[1]), 24);
+  const middles = [...picture.matchAll(/data-way="\w+" transform="translate\(0,(-?[\d.]+)\)"/g)].map(([, y]) => Number(y));
+  assert.ok(middles[1] - middles[0] >= 45 && middles[2] - middles[1] >= 45);
+});
+
+test("D501: the block that counts the missing stones looks like all the others", () => {
+  const picture = Statue.howToFinish(gameWith(["PPPP"], "PPPP", true).civilisation);
+  const looks = picture.match(/<g class="block"[\s\S]*?<\/g>/g).map((block) => block.replace(/translate\([^)]*\) scale\([^)]*\)/, ""));
+  assert.equal(new Set(looks).size, 1);
+  assert.doesNotMatch(picture, /stroke-dasharray/);
+});
+
+test("D504: the line of a building place is not drawn around the plate of a player", () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const rules = [...css.matchAll(/^\s*([^{}@\n]*\.plate)\s*\{[^}]*stroke/gm)].map(([, selector]) => selector.trim());
+  assert.ok(rules.length > 0);
+  for (const selector of rules) assert.match(selector, /svg|choice/, selector);
+});

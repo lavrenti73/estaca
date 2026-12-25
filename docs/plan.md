@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1 and 4 to 31 are accepted. Step 32, sounds, with goats and small wishes for the picture, is being built. Step 2 is planned and not asked for yet.
+**Now:** Steps 1 and 4 to 31 are accepted. Step 32, sounds, with goats and small wishes for the picture, is built and waits for the student at Implementation and Validation. Step 2 is planned and not asked for yet.
 
 ## Steps
 

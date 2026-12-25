@@ -115,7 +115,7 @@ test("D211: a coin lets a road cross from meadow to meadow, if no card lies on t
   }
 });
 
-test("D212: over mountains there is a balloon, elsewhere the boat, and over a road the bridge", () => {
+test("D502: over mountains and cities there is a balloon (D212), elsewhere the boat, and over a road the bridge", () => {
   const kind = (edges, ferry) => {
     const { hasBalloon, hasBoat, hasBridge } = Object.assign(new Card(edges), { ferry });
     same([hasBalloon, hasBoat, hasBridge].filter(Boolean).length, 1);
@@ -124,8 +124,11 @@ test("D212: over mountains there is a balloon, elsewhere the boat, and over a ro
   assert.equal(kind("MPMP", 1), "balloon");
   assert.equal(kind("MPMP", 3), "balloon");
   assert.equal(kind("CMPP", 0), "boat", "mountains on one side only");
-  for (const land of "CLO") assert.equal(kind(land + "P" + land + "P", 1), "boat");
+  for (const land of "LO") assert.equal(kind(land + "P" + land + "P", 1), "boat");
   assert.equal(kind("MPRP", 1), "bridge");
+  for (const edges of ["CPCP", "CPMP", "MPCP"]) for (const ferry of [1, 3]) assert.equal(kind(edges, ferry), "balloon", edges);
+  for (const edges of ["CPPP", "CPLP", "OPMP", "HPHP", "PPPP"]) assert.equal(kind(edges, 1), "boat", edges);
+  assert.equal(kind("CPRP", 1), "bridge");
   const card = new Card("MPMP");
   same([card.hasBalloon, card.hasBoat, card.hasFerry], [false, false, false], "nobody paid");
 });
