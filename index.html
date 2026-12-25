@@ -48,6 +48,7 @@
   /* The moon and the shooting stars, behind the map. No finger ever touches them. */
   #night { overflow: hidden; pointer-events: none; }
   #night > * { position: absolute; left: 0; top: 0; }
+  #moon, #sun { will-change: transform; }  /* then they can also move by a part of a pixel */
   .shooting { width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #dcecff); }
   #sky, #night, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
   html:not(.enlarged) #map { touch-action: none; }
@@ -1209,6 +1210,8 @@ const ROCK_THICK = 30, WATERFALL_LONG = 92, WATER_SPEED = 38;
 // People at the edge: seconds, and hundredths of a card a second.
 const GOLD_STAYS = 1000;  // the line around a new card, in milliseconds
 const POINTS_STAY = 3000;  // milliseconds: how long the points stand on the cards
+const POINTS_SIZE = 0.65;  // of the sign with the points, which is drawn 72 by 40 on a card of 100
+const POINTS_APART = 15;   // from the middle of the card to the points above it and to the extra points below it
 // A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
 const CRUMBLE_WAIT = 900, CRUMBLE_FALL = 1100;
 const HALVES = ["M-1,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H-1z", "M101,-1H48L56,18L44,34L57,52L43,70L54,86L49,145H101z"];  // of a card and its rock
@@ -1244,7 +1247,7 @@ const HELMET_LIES = 3.2, HELMET_TIME = 4.2;  // when he picks up his helmet, and
 const DAYS = 3;             // in one game
 const DAY_TIME = 400;       // seconds: a whole day never takes less, so sun and moon move slowly
 const SKY_CALM = 20;        // seconds: the larger, the softer the sky comes to a stop
-const SKY_EVERY = 0.5;      // seconds between two small steps of the sky
+const SKY_EVERY = 0.5;      // seconds between two changes of its colours. Moon and sun move with every picture
 const STAR_EVERY = [60, 120];  // seconds between two shooting stars: by chance, between these two
 const STAR_LIGHT = 0.45, STAR_TIME = 1300;  // 1 is white, and milliseconds
 const NIGHT_FALLS = 1600, MOON_RISES = 1500;  // milliseconds, at a new game
@@ -1826,7 +1829,7 @@ function flagPicture(player) {
 function pointsSign(player, points, y, isExtra = false) {
   const mark = isExtra ? `<path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(-19,0)" fill="${GOLD}" stroke="#14233f"/>`
     : `<rect x="-32" y="-14" width="27" height="28" rx="6" fill="#f6ecca"/><g transform="translate(-28.5,-10)">${flagShape(player)}</g>`;
-  return `<g transform="translate(0,${y})"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="${isExtra ? GOLD : "#fff"}" stroke-width="${isExtra ? 4 : 2.5}"/>${mark}<text x="15" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
+  return `<g transform="translate(0,${y}) scale(${POINTS_SIZE})"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="${isExtra ? GOLD : "#fff"}" stroke-width="${isExtra ? 4 : 2.5}"/>${mark}<text x="15" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
 }
 function flagShape(player) {
   return `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>`
@@ -2543,7 +2546,7 @@ class Page {
   // Turned to the player who gets them. The extra points have a star and stand below.
   pointsPicture({ row, column, player, points, extra }, pale) {
     const both = points > 0 && extra > 0;
-    const signs = [points > 0 ? pointsSign(player, points, both ? -23 : 0) : "", extra > 0 ? pointsSign(player, extra, both ? 23 : 0, true) : ""];
+    const signs = [points > 0 ? pointsSign(player, points, both ? -POINTS_APART : 0) : "", extra > 0 ? pointsSign(player, extra, both ? POINTS_APART : 0, true) : ""];
     return `<g transform="translate(${column * 100 + 50},${row * 100 + 50}) rotate(${this.turnOf(player)})" pointer-events="none"><g class="points"${pale ? ` opacity=".75"` : ""}>${signs.join("")}</g></g>`;
   }
   // How the bar of a player is turned.
@@ -3209,6 +3212,7 @@ class Page {
     this.hour += Math.sign(missing) * Math.min(Math.abs(missing) * seconds / SKY_CALM, seconds / DAY_TIME);
     this.sinceSky += seconds;
     if (this.sinceSky >= SKY_EVERY) this.showSky();
+    else this.moveSky();
     this.untilStar -= seconds;
     if (this.untilStar > 0) return;
     this.untilStar = Page.waitForStar();
@@ -3216,12 +3220,17 @@ class Page {
   }
   showSky() {
     this.sinceSky = 0;
+    this.skyRoom = this.freePart();
     this.paintSky(Page.skyAt(this.hour));
-    Page.putInSky("moon", this.moonNow());
-    Page.putInSky("sun", this.sunNow());
+    this.moveSky();
     const { disc, rays } = Page.sunColors(this.hour), { style } = byId("sun");
     style.setProperty("--sun", disc);
     style.setProperty("--ray", rays);
+  }
+  // With every picture, so that they glide. The room is measured only with the colours, because measuring the screen takes time.
+  moveSky() {
+    Page.putInSky("moon", this.moonNow(this.skyRoom));
+    Page.putInSky("sun", this.sunNow(this.skyRoom));
   }
   static putInSky(id, { x, y, size }) {
     const { style } = byId(id);
@@ -3229,13 +3238,13 @@ class Page {
     style.transform = `translate(${x}px, ${y}px)`;
   }
   // The left and upper edge of the moon or the sun, and its size, in pixels.
-  moonNow() {
-    const room = this.freePart(), size = limit(Math.min(room.width, room.height) * 0.16, 68, 110);
+  moonNow(room = this.freePart()) {
+    const size = limit(Math.min(room.width, room.height) * 0.16, 68, 110);
     return { ...Page.moonPlace(this.hour, room, size), size };
   }
-  sunNow() {
-    const size = this.moonNow().size * SUN_SIZE;
-    return { ...Page.sunPlace(this.hour, this.freePart(), size), size };
+  sunNow(room = this.freePart()) {
+    const size = this.moonNow(room).size * SUN_SIZE;
+    return { ...Page.sunPlace(this.hour, room, size), size };
   }
   // Golden by day, and red when it is low.
   static sunColors(clock) {

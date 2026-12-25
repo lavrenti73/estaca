@@ -77,3 +77,13 @@ test("D170: all bars around the table have one length, on every screen", () => {
     assert.ok([...lengths][0] <= 680);
   }
 });
+
+test("D277: the points on a card are small, and those of the finisher do not cover each other", () => {
+  const page = Object.assign(Object.create(Page.prototype), { table: false, faceToFace: false });
+  const both = page.pointsPicture({ row: 0, column: 0, player: 1, points: 4, extra: 8 }, false);
+  const signs = [...both.matchAll(/translate\(0,(-?[\d.]+)\) scale\(([\d.]+)\)/g)].map(([, y, size]) => [Number(y), Number(size)]);
+  assert.equal(signs.length, 2);
+  for (const [, size] of signs) assert.ok(72 * size <= 50, `${72 * size} wide on a card of 100`);
+  const [[above, size], [below]] = signs;
+  assert.ok(below - above >= 40 * size + 2);
+});

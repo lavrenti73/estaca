@@ -13,7 +13,7 @@ const hours = Array.from({ length: 1001 }, (_, i) => i / 1000);
 function pageAt(laid, hour) {
   const game = { board: { cards: Array(laid + 1) }, pile: { left: 60 - laid }, hand: null, over: laid === 60 };
   const page = Object.assign(Object.create(Page.prototype), { game, hour, moving: true, crumbling: false, sinceSky: 0, untilStar: 0, sent: 0 });
-  return Object.assign(page, { showSky() {}, sendStar() { this.sent++; } });
+  return Object.assign(page, { showSky() {}, moveSky() {}, sendStar() { this.sent++; } });
 }
 const pass = (page, seconds) => { for (let i = 0; i < seconds * 10; i++) page.passTime(0.1); };
 
@@ -108,4 +108,24 @@ test("D119: nothing in the sky goes on while the old world falls", () => {
   pass(page, 200);
   assert.equal(page.hour, 0.2);
   assert.equal(page.sent, 0);
+});
+
+test("D276: the moon and the sun glide with every picture, and only the colours wait for half a second", () => {
+  const page = pageAt(60, 0), places = { moon: [], sun: [] }, putInSky = Page.putInSky;
+  let painted = 0;
+  Object.assign(page, { skyRoom: { left: 0, top: 88, width: 1180, height: 644 }, moveSky: Page.prototype.moveSky, showSky() { painted++; this.sinceSky = 0; this.moveSky(); } });
+  Page.putInSky = (id, { x }) => places[id].push(x);
+  try {
+    page.hour = 0.8;  // the moon rises
+    for (let picture = 0; picture < 120; picture++) page.passTime(1 / 60);
+    page.hour = 1.3;  // the sun climbs
+    for (let picture = 0; picture < 120; picture++) page.passTime(1 / 60);
+  } finally {
+    Page.putInSky = putInSky;
+  }
+  for (const xs of [places.moon.slice(0, 120), places.sun.slice(120)]) {
+    assert.equal(xs.length, 120);
+    xs.slice(1).forEach((x, i) => assert.ok(x > xs[i] && x - xs[i] < 0.3, `a step of ${x - xs[i]} pixels`));
+  }
+  assert.ok(painted >= 7 && painted <= 8, `${painted} times new colours in 4 seconds`);
 });
