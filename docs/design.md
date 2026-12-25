@@ -324,7 +324,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D319 | Civilisation | Ships are those of the harbours that somebody built and those on new cards, which belong to whoever laid the card. From the Archaic Age on, every evening each one gives its owner 2 points if there are at least two on the map. | R167 | Test |
 | D320 | Civilisation | In the Classical Age a player with stone, oil and wood can build a wonder on finished land with a card of their own: the lighthouse in a lake, the oracle in mountains, the stadium in a grove, also beside a harbour. It takes one of each. Each wonder comes once in a game. | R168 | Test |
 | D321 | Civilisation | A treasury gives whoever lays its card one good: the one they have least of. Of two that are equal it is wood before oil before fish before stone. | R168 | Test |
-| D322 | Civilisation | In 300 simulated games of two it gives at most two fifths of all points, and who leads after half the cards wins at most 5 in 100 games more often than without the ages. | R171 | By eye: a simulation |
+| D322 | Civilisation | In 300 simulated games of two it gives at most 45 of 100 points, and who leads after half the cards wins at most 5 in 100 games more often than without the ages. | R171 | By eye: a simulation |
 | D323 | Game | Before they reveal a card, a player can do one thing: build, give or build a wonder. None of them ends the turn. | R162 | Test |
 | D324 | Game | When an age begins it brings the new cards into the pile. Whoever gave most reveals one of them on their next turn, also if that is this one, if one fits anywhere. | R164 | Test |
 | D325 | Game | The evening comes after the same cards as before, also with new cards in the pile. | R167 | Test |

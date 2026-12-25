@@ -114,6 +114,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 23. Back from Implementation | The Owl and the Fox become easier | Keep them as they were | Student | "One remark fox and owl are two strong" |
 | Requirements, Architecture and Design, step 23. Back from Implementation | "Yes, build it": the new rules and Athena as the mock-up shows them (R174 to R178, D348 to D357), with an easier Owl and Fox | A forest that gives wood or oil by choice; change something first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements and Design, step 23. Back from Implementation | One can poke Athena: a stonemason shakes his fist, or her owl flies a round. When she shines, a tap still means giving (R179) | No poke | Student. Proposal of Claude for what happens | "Can we poke her.? :)" and "Perfect" |
+| Requirements, step 23. Back from Implementation | The extension may give up to 45 of 100 points (R171). It gives about 41 | Lower points for buildings, ships or wonders | Student, as Claude proposed, by pressing the card | None given |
+| Implementation and Validation, step 23 | "Accept" | Change something first; a code review first | Student, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
