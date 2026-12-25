@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts } from "./load.mjs";
 
 const { Card, Civilisation, Game, Pile, Rival } = loadRules();
-const { Banner, Life, Painter, PriceList, ScourgeScene, Statue, View, controlsOf, pageWith, screen } = loadPage();
+const { Banner, Life, Page, Painter, PriceList, ScourgeScene, Statue, View, controlsOf, pageWith, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const code = scripts.at(-1).code;
@@ -124,6 +124,42 @@ test("D401: the price list has one line for each building, with its place, and t
 });
 
 // ---------- Any three different goods
+
+test("D443: in the evening a small sun sets first, after the points of the last card, and then come the points of the day", () => {
+  const stage = (age) => { const { name, left } = Page.eveningStage(age); return [name, left]; };
+  same([-500, 0, 1199, 1200, 5199, 5200].map(stage), [["before", 500], ["sun", 1200], ["sun", 1], ["points", 4000], ["points", 1], ["over", 0]]);
+});
+
+test("D444: every number of the evening has a little setting sun, and the points of a card have none", () => {
+  const { painter } = pageWith(gameWith()), [row, column] = [0, 0];
+  painter.shipSpot = () => ({ x: 50, y: 50 }); // where a ship is on its lake does not matter here
+  const suns = (picture) => picture.match(/class="day"/g)?.length ?? 0;
+  const evening = painter.eveningPicture([{ row, column, player: 1, points: 1 }, { row, column, player: 2, points: 1, isShip: true }]);
+  same([suns(evening), evening.match(/\+1</g).length], [2, 2]);
+  assert.equal(suns(painter.pointsPicture({ row, column, player: 1, points: 3, extra: 2 })), 0);
+});
+
+test("D438: everything that one taps for a gift lies inside the box of the statue, however it is turned", () => {
+  // Safari takes no tap outside the box of a picture, also when one can see something there.
+  const [left, top, width, height] = html.match(/<svg id="statue" viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  for (const goods of [GOODS(1, 1, 1, 0), GOODS(1, 1, 1, 1)]) for (const turn of [0, 90, 180, 270]) {
+    const page = pageWith(gameWith({ goods }));
+    page.view.turnOf = () => turn;
+    const picture = page.statue.pricePicture(1), [middleX, middleY] = picture.match(/translate\(([\d.]+),([\d.]+)\) rotate/).slice(1).map(Number);
+    const spots = [...picture.matchAll(/class="offered[^>]*translate\((-?[\d.]+),(-?[\d.]+)\)"><circle r="([\d.]+)"/g)].map(([, ...numbers]) => numbers.map(Number));
+    spots.push([0, 0, Number(picture.match(/class="reach" r="([\d.]+)"/)?.[1] ?? 54)]);
+    for (const [x, y, r] of spots) {
+      const [turnedX, turnedY] = { 0: [x, y], 90: [-y, x], 180: [-x, -y], 270: [y, -x] }[turn];
+      const inside = middleX + turnedX - r >= left && middleX + turnedX + r <= left + width && middleY + turnedY - r >= top && middleY + turnedY + r <= top + height;
+      assert.ok(inside, `turned by ${turn}: a circle at ${x},${y} is outside`);
+    }
+  }
+});
+
+test("D439: the offering takes a tap a little outside its round plate too", () => {
+  const picture = pageWith(gameWith({ goods: GOODS(1, 1, 1, 0) })).statue.pricePicture(1);
+  assert.ok(Number(picture.match(/class="reach" r="(\d+)" fill="transparent"/)?.[1]) >= 62);
+});
 
 test("D411: who has all four kinds sees three bright goods and a pale one, and who has three sees three", () => {
   const price = (goods) => pageWith(gameWith({ goods })).statue.pricePicture(1);

@@ -75,6 +75,9 @@ One row at the end of each phase. The result is compared with the phase just bef
 | 26 | Architecture | Requirements | R219 is covered by Minotaur and Page. No new box and no new arrow | No gap found by the check |
 | 26 | Design | Architecture | Minotaur and Page are worked out in D436 and D437. D258 and D354 changed | No gap found by the check |
 | 26 | Implementation | Design `verify.mjs`: no gap. All 541 tests pass. The tests of D436 and D437 failed on the code of step 25 first. The kind of square in the photo was rebuilt in Chromium: closed before, free now, and the squares beside him are still closed. Two whole games in Chromium, 23 turns with him on the map, and no script error. | Simulated, 60 games on the old code: in 7 of them he closed a square further away, 14 squares against 407 beside him. Not checked: Safari, a real iPad |
+| 27 | Architecture | Requirements | R220 to R222 are covered by Controls, Page, Civilisation and Scourges. No new box and no new arrow | No gap found by the check |
+| 27 | Design | Architecture | The four components are worked out in D438 to D445. D417 changed | No gap found by the check |
+| 27 | Implementation | Design | `verify.mjs`: no gap. All 553 tests pass. The tests of D438 to D440, D443 and D444 failed on the code of step 26 first. In WebKit, the engine of Safari, on Linux: before, a tap on the offering was lost over its whole plate with bars around the table, and over 97 of 100 face to face. Now every spot gives, on two sizes, for 2 to 4 players and 3 or 4 goods. Real clicks: 0 of 6 gave before, 6 of 6 now. Three whole games in Chromium without a script error: the sun and its numbers came in each of 17 evenings, and Scylla never took more than she needed | Not checked: a real iPad, a tap with a finger |
 
 **Broken on purpose:** the student chose D5 in step 1. Without the check of the edges, both D5 tests failed, and six other tests too. Repaired, and all tests passed again.
 
@@ -133,3 +136,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 24 | N44 to N50: Ariadne and the hiding Minotaur, the price list, coins only over meadow, small labyrinths, one Minotaur after the other, and R180 to R195 | Not reported. The student pressed the card about 35 minutes after the delivery | "Accept" |
 | 25 | N51 to N56: calm bars in strong colours, a scourge in each age, a calmer map, real places for the theatre and the temple, one upgrade for each place, six short days, and R196 to R218 | Not reported. The student pressed the card about 17 minutes after the delivery | "Accept" |
 | 26 | N57: only the squares around the Minotaur, and R219 | Not reported. The student pressed the card about 4 minutes after the delivery | "Accept" |
+| 27 | N58 and N59: sure gifts to Athena, the last fish of Scylla, the evening that pays, and R220 to R222 | Not reported. The student pressed the card about 5 minutes after the delivery | "Accept" |

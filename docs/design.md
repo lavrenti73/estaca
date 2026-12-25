@@ -418,7 +418,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D414 | Game | After every card, and when an age begins, the scourges get their turn: first the Minotaur, then Scylla or Medusa. | R211 | Test |
 | D415 | Minotaur | He gets out only if no other scourge is out. | R211 | Test |
 | D416 | Scourges | From the Archaic Age on Scylla comes once, from the Classical Age on Medusa comes once, as soon as nobody is out and there is a finished lake or finished mountains. If both could come, Scylla comes first. | R211 | Test |
-| D417 | Scourges | Scylla sits in the lake that was finished last. She takes the fish of every lake that is finished while she is out. | R212 | Test |
+| D417 | Scourges | Scylla sits in the lake that was finished last. She takes the fish of a lake that is finished while she is out, as many as she still needs (D440). | R212 | Test |
 | D418 | Civilisation | While Scylla is out no ship pays and no harbour can be built. | R212 | Test |
 | D419 | Page | Scylla: a woman with sea-green scales and four dogs' heads on long necks, which snap. Ships near her stand still, and their sails are down. | R212 | By eye |
 | D420 | Scourges | With the third fish she becomes a nymph, who stays on her lake. | R213 | Test |
@@ -439,6 +439,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D435 | Page | A new game takes away the bars of the last one before it gives out the seats. | R218 | Test |
 | D436 | Minotaur | The land he stands in can be finished on any square that is not one of the eight around him. | R219 | Test |
 | D437 | Page | The line about the Minotaur in "What scores?" says that nobody builds on the 8 squares around him, and that everywhere else one can. | R219 | Test |
+| D438 | Page | The box of the statue also holds the whole offering, for three or four goods and turned to any edge, because Safari takes no tap outside the box of a picture. | R220 | Test |
+| D439 | Controls | A tap up to 8 beyond the edge of the round plate still gives. The plate itself looks the same. | R220 | Test |
+| D440 | Civilisation | A finished lake gives Scylla as many fish as she still needs to have three, and the rest to whoever finished it. | R221 | Test |
+| D441 | Scourges | It says how many fish Scylla still needs, and none when she is not out. | R221 | Test |
+| D442 | Page | "What scores?" says that she takes only as many fish as she still needs. When one lake feeds both, one fish flies to her and one to the chest. | R221 | Test |
+| D443 | Page | If the evening brings points: after those of the last card a small round picture of a setting sun stands in the middle of the map for 1.2 seconds. Then the points of the day stand there for 4 seconds. | R222 | Test |
+| D444 | Page | A little sun sets behind the upper edge of every number of the evening, at ships, agoras and trade roads. The points of a card or a building have none. | R222 | Test |
+| D445 | Page | The sun sinks behind the sea. With "Animals move" off it stands still. It takes no tap, and the game does not wait for it. | R222 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

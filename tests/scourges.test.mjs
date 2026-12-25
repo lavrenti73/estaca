@@ -1,7 +1,7 @@
 // Scylla and Medusa: when they come, what they do, and what turns them back.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadRules } from "./load.mjs";
+import { html, loadRules } from "./load.mjs";
 
 const { Card, Civilisation, Game, Pile, Rival, Scourges } = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -85,12 +85,41 @@ test("D417: she sits in the lake that was finished last", () => {
   same(all.place, { row: 4, column: 4 });
 });
 
-test("D417: she takes the fish of every lake that is finished while she is out", () => {
+test("D417: she takes the fish of a lake that is finished while she is out", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, cards: ["LPPP"] });
   game.board.remove(0, 3);
   game.board.put(new Card("PPLP"), -1, 3, 1);
   lay(game, 0, 3);
   same([game.civilisation.goods[0].L, scourgesOf(game).eaten, scourgesOf(game).out], [0, 2, "scylla"]);
+});
+
+test("D440: she takes only the fish that she still needs, and the others go to whoever finished the lake", () => {
+  const afterLake = (eaten) => {
+    const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, eaten, awaited: [], cards: ["LPPP"] });
+    game.board.remove(0, 3);
+    game.board.put(new Card("PPLP"), -1, 3, 1);
+    lay(game, 0, 3);
+    return [game.civilisation.goods[0].L, game.civilisation.snatched.length, scourgesOf(game).out];
+  };
+  same([0, 1, 2].map(afterLake), [[0, 2, "scylla"], [0, 2, null], [1, 1, null]]);
+});
+
+test("D440: one card that finishes two lakes gives her what she needs, and the rest to the player", () => {
+  const { civilisation } = gameWith({ out: "scylla", place: { row: 0, column: 9 } });
+  const two = [0, 1].map((column) => ({ land: "L", cards: new Set([placed("LPPP", 0, column)]), owners: [1] }));
+  civilisation.cardLaid(two, placed("LPLP", 0, 0), 1);
+  same([civilisation.goods[0].L, civilisation.snatched.length], [1, 3]);
+});
+
+test("D441: she needs three fish, one less after each, and none when she is not out", () => {
+  const all = Object.assign(new Scourges(), { out: "scylla" }), needs = [all.hunger];
+  for (let i = 0; i < 3; i++) { all.eat(1); needs.push(all.hunger); }
+  same(needs, [3, 2, 1, 0]);
+  same([new Scourges().hunger, Object.assign(new Scourges(), { out: "medusa" }).hunger], [0, 0]);
+});
+
+test("D442: \"What scores?\" says that she takes only as many as she still needs", () => {
+  assert.match(html.replace(/<[^>]*>/g, ""), /Scylla wakes up.*but only as many as she still needs/);
 });
 
 test("D418: while she is out no ship pays and no harbour can be built", () => {

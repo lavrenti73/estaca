@@ -137,6 +137,9 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation and Validation, step 25 | "Accept": one card asked for both | Change something first; a code review first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements and Design, step 26. Back to step 20, from playing step 25 | The Minotaur stops cards only on the eight squares around him (R219, D436, D437). The land where he stands can be finished from further away | Keep the rule of step 20, where that land could not be finished anywhere | Student | "the one next to the grove is to far!! only the ones around" |
 | Implementation and Validation, step 26 | "Accept": one card asked for both | Change something first | Student, as Claude proposed, by pressing the card | None given |
+| Requirements and Design, step 27. Back to steps 23 and 25, from playing | A tap anywhere on the offering gives it, also in Safari (R220, D438, D439). Scylla takes only the fish that she still needs (R221, D440 to D442) | Only a larger plate: Safari would still lose the taps. Scylla takes all fish of a lake, as in step 25 | Student: both wishes. Claude: the 8 beyond the edge | "clicking makes the offering go away but in many cases it is not given", "2 went to the monster instead of 1 to me and 1 to the v monster… no ?" |
+| Requirements and Design, step 27. Back to step 22, from playing | A small setting sun before the points of the evening, and a little sun at each number (R222, D443 to D445). The sun sits behind the upper edge, because two ships in a small lake leave no room beside the number | Leave the evening as it is, a second shorter | Student, as Claude proposed | "yes… because it was confusing" |
+| Implementation and Validation, step 27 | "Accept": one card asked for both | Change something first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
