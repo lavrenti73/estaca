@@ -379,6 +379,8 @@ const CIRCE_STEPS = 2;                               // cards she walks in a tur
 const MINOTAUR_REMEMBERS = 4;                        // turns: where he was in these he does not go again, if he has another goal
 const REWARD = 5;                                    // for the temple of Circe, when she reaches him
 const MEADOW = "P";                                  // the land that does nothing
+const ROAD = "R";
+const LABYRINTH = "H";                               // the first one that is finished lets the Minotaur out
 const STARTING_CARD = "CRPR";
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
 const OWL = { luck: 6, open: 0.3, coin: 3 };         // "open": how much an own card in an open landscape counts. A coin must bring this many points more.
@@ -412,7 +414,29 @@ const SIDES = [
   { row: 1, column: 0 },
   { row: 0, column: -1 },
 ];
+const ALL_SIDES = [0, 1, 2, 3];
 const opposite = (side) => (side + 2) % 4;
+
+// ---------- Small helpers for all classes, also for those of the page.
+
+const squareKey = ({ row, column }) => row + "," + column;
+const isSameSquare = (one, other) => one.row === other.row && one.column === other.column;
+// The one that costs least. Of two that cost the same it is the first.
+function leastBy(list, costOf) {
+  let [best] = list, least = costOf(best);
+  for (const one of list.slice(1)) {
+    const cost = costOf(one);
+    if (cost < least) [best, least] = [one, cost];
+  }
+  return best;
+}
+// Puts the cards in a random order. "chance" gives a number from 0 to 1.
+function shuffle(cards, chance) {
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = Math.floor(chance() * (i + 1));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+}
 
 // One card: the land on its four edges, and how often it was turned. When a road crosses it for a coin,
 // "ferry" is the side where that road comes. The opposite side is then a road side.
@@ -422,27 +446,38 @@ class Card {
     this.edges = edges;
     this.turns = 0;
   }
+  copy() {
+    return Object.assign(new Card(this.edges), this);
+  }
   turn() {
     this.edges = this.edges[3] + this.edges.slice(0, 3);
     this.turns++;
   }
   // What the next card must show on this side.
   landOn(side) {
-    return this.ferry !== undefined && side === opposite(this.ferry) ? "R" : this.edges[side];
+    return this.ferry !== undefined && side === opposite(this.ferry) ? ROAD : this.edges[side];
   }
   fitsBeside(neighbour, side) {
     return this.landOn(side) === neighbour.landOn(opposite(side));
   }
   // The sides where this land goes on. For a road that is also where the ferryman comes and goes.
   sidesOf(land) {
-    return [0, 1, 2, 3].filter((side) => this.edges[side] === land || (land === "R" && this.ferry !== undefined && side % 2 === this.ferry % 2));
+    return ALL_SIDES.filter((side) => this.edges[side] === land || (land === ROAD && this.isOnCrossing(side)));
+  }
+  // Does the road that was paid with a coin use this side?
+  isOnCrossing(side) {
+    return this.ferry !== undefined && side % 2 === this.ferry % 2;
+  }
+  // The sides with a road of its own.
+  get ownRoads() {
+    return ALL_SIDES.filter((side) => this.edges[side] === ROAD);
   }
   get hasBridge() {
-    return this.ferry !== undefined && this.edges.includes("R");
+    return this.ferry !== undefined && this.ownRoads.length > 0;
   }
   // The boat or the balloon: a card without a road that somebody crosses.
   get hasFerry() {
-    return this.ferry !== undefined && !this.edges.includes("R");
+    return this.ferry !== undefined && this.ownRoads.length === 0;
   }
   // It starts at mountains, or has them on both sides of its way.
   get hasBalloon() {
@@ -454,22 +489,28 @@ class Card {
   }
   // Where three roads meet they all end, at a market.
   get hasMarket() {
-    return this.edges.split("R").length > 3;
+    return this.ownRoads.length > 2;
+  }
+  // A road with one end on this card ends in the land on the other side. Otherwise null.
+  get roadEnd() {
+    return this.ownRoads.length === 1 ? this.edges[opposite(this.ownRoads[0])] : null;
   }
   // The end of a road in a meadow, or the middle of a card that is all city.
   get hasTemple() {
-    const road = this.edges.indexOf("R");
-    return this.edges === "CCCC" || (this.edges.split("R").length === 2 && this.edges[opposite(road)] === MEADOW);
+    return this.edges === "CCCC" || this.roadEnd === MEADOW;
   }
   // The parts of one land that do not touch each other on this card: the three roads at a market, or the road on a bridge and the one below it.
   partsOf(land) {
-    const over = (side) => land === "R" && this.hasBridge && side % 2 === this.ferry % 2, sides = this.sidesOf(land);
-    if (land === "R" && this.hasMarket) return sides.map((side) => ({ onBridge: false, sides: [side] }));
-    return [false, true].map((onBridge) => ({ onBridge, sides: sides.filter((side) => over(side) === onBridge) })).filter((part) => part.sides.length > 0);
+    const sides = this.sidesOf(land);
+    if (land === ROAD && this.hasMarket) return sides.map((side) => ({ onBridge: false, sides: [side] }));
+    const isOver = (side) => land === ROAD && this.hasBridge && this.isOnCrossing(side);
+    return [false, true]
+      .map((onBridge) => ({ onBridge, sides: sides.filter((side) => isOver(side) === onBridge) }))
+      .filter((part) => part.sides.length > 0);
   }
   // Every land on this card that can be finished.
   get lands() {
-    return [...new Set(this.ferry === undefined ? this.edges : this.edges + "R")].filter((land) => land !== MEADOW);
+    return [...new Set(this.ferry === undefined ? this.edges : this.edges + ROAD)].filter((land) => land !== MEADOW);
   }
 }
 
@@ -477,13 +518,7 @@ class Card {
 class Pile {
   constructor() {
     this.cards = Object.entries(CARDS_IN_PILE).flatMap(([edges, count]) => Array(count).fill(edges));
-    this.shuffle();
-  }
-  shuffle() {
-    for (let i = this.cards.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [this.cards[i], this.cards[j]] = [this.cards[j], this.cards[i]];
-    }
+    shuffle(this.cards, Math.random);
   }
   get left() {
     return this.cards.length;
@@ -498,9 +533,9 @@ class Pile {
   }
   // How many of each kind are left, in the order of the alphabet, so that nobody learns the order of the cards.
   get kinds() {
-    const kinds = {};
-    for (const edges of this.cards.toSorted()) kinds[edges] = (kinds[edges] ?? 0) + 1;
-    return kinds;
+    const counts = {};
+    for (const edges of this.cards.toSorted()) counts[edges] = (counts[edges] ?? 0) + 1;
+    return counts;
   }
 }
 
@@ -516,18 +551,18 @@ class Board {
   copy() {
     const copy = new Board(null);
     copy.squares.clear();
-    for (const { card, row, column, player } of this.cards) copy.put(Object.assign(new Card(card.edges), card), row, column, player);
+    for (const { card, row, column, player } of this.cards) copy.put(card.copy(), row, column, player);
     copy.minotaur = this.minotaur.copy();
     return copy;
   }
   put(card, row, column, player) {
-    this.squares.set(row + "," + column, { card, row, column, player });
+    this.squares.set(squareKey({ row, column }), { card, row, column, player });
   }
   remove(row, column) {
-    this.squares.delete(row + "," + column);
+    this.squares.delete(squareKey({ row, column }));
   }
   at(row, column) {
-    return this.squares.get(row + "," + column);
+    return this.squares.get(squareKey({ row, column }));
   }
   get cards() {
     return [...this.squares.values()];
@@ -538,8 +573,9 @@ class Board {
   // The sides where the card does not fit its neighbours, or null where it cannot lie at all.
   misfits(card, row, column) {
     if (this.at(row, column)) return null;
-    const sides = [0, 1, 2, 3].filter((side) => this.beside({ row, column }, side));
-    return sides.length === 0 ? null : sides.filter((side) => !card.fitsBeside(this.beside({ row, column }, side).card, side));
+    const neighbours = ALL_SIDES.map((side) => this.beside({ row, column }, side));
+    const sides = ALL_SIDES.filter((side) => neighbours[side]);
+    return sides.length === 0 ? null : sides.filter((side) => !card.fitsBeside(neighbours[side].card, side));
   }
   fits(card, row, column) {
     return this.matches(card, row, column) && !this.minotaur.refuses(this, card, { row, column });
@@ -558,14 +594,17 @@ class Board {
     const misfits = this.misfits(card, row, column);
     if (misfits?.length !== 1) return null;
     const [side] = misfits, here = { card, row, column }, next = this.beside(here, side);
-    const [crossed, from] = card.edges[side] === "R" ? [next, opposite(side)] : [here, side];
-    const comesByRoad = card.edges[side] === "R" || next.card.landOn(opposite(side)) === "R";
+    const bringsRoad = card.edges[side] === ROAD;
+    const [crossed, from] = bringsRoad ? [next, opposite(side)] : [here, side];
+    const comesByRoad = bringsRoad || next.card.landOn(opposite(side)) === ROAD;
     return comesByRoad && this.canCross(crossed, from) ? { row: crossed.row, column: crossed.column, side: from } : null;
   }
   // The ferryman starts at any land, and a bridge only at a meadow. Both lead to a meadow where no card lies yet.
   canCross(placed, from) {
     const { edges, ferry } = placed.card;
-    return ferry === undefined && (!edges.includes("R") || edges[from] === MEADOW) && edges[opposite(from)] === MEADOW && !this.beside(placed, opposite(from));
+    const canStart = !edges.includes(ROAD) || edges[from] === MEADOW;
+    const canLand = edges[opposite(from)] === MEADOW && !this.beside(placed, opposite(from));
+    return ferry === undefined && canStart && canLand;
   }
   // Every square where the card fits as it is turned now.
   places(card) {
@@ -587,7 +626,7 @@ class Board {
     for (const { row, column } of this.cards) {
       for (const side of SIDES) {
         const place = { row: row + side.row, column: column + side.column };
-        if (works(place.row, place.column)) found.set(place.row + "," + place.column, place);
+        if (works(place.row, place.column)) found.set(squareKey(place), place);
       }
     }
     return [...found.values()];
@@ -611,11 +650,27 @@ class Board {
     this.put(card, row, column, player);
     return true;
   }
-  // Lays a card that needs a coin, and lets the road cross from now on.
+  // Lays a card that needs a coin, and lets the road cross from now on. Where no road can cross, nothing changes.
   layAcross(card, row, column, player) {
     const crossing = this.matchingCrossing(card, row, column);
+    if (!crossing) return false;
     this.put(card, row, column, player);
     this.at(crossing.row, crossing.column).card.ferry = crossing.side;
+    return true;
+  }
+  // Lays a card without asking whether it fits. "crossing" is where a road crosses for a coin, or null.
+  lay(card, { row, column }, player, crossing) {
+    if (crossing) this.layAcross(card, row, column, player);
+    else this.put(card, row, column, player);
+  }
+  // Lays a card, gives "look" what it finishes and the card itself, and always takes it away again.
+  tryOut(card, { row, column }, player, crossing, look) {
+    this.lay(card, { row, column }, player, crossing);
+    try {
+      return look(Landscape.finishedAt(this, row, column, crossing), this.at(row, column));
+    } finally {
+      this.takeBack(row, column, crossing);
+    }
   }
   takeBack(row, column, crossing) {
     if (crossing) delete this.at(crossing.row, crossing.column).card.ferry;
@@ -623,7 +678,7 @@ class Board {
   }
 }
 
-// One connected city, lake, olive grove, mountain range or road. It looks at the map again each time and remembers nothing.
+// One connected city, lake, olive grove, mountain range, road or labyrinth. It looks at the map again each time and remembers nothing.
 class Landscape {
   // "part" is needed only for a road where a card has two (see Card.partsOf).
   constructor(board, row, column, land, part = board.at(row, column).card.partsOf(land)[0]) {
@@ -642,18 +697,17 @@ class Landscape {
       for (const side of here.sides) {
         const next = this.nextPart(board, here, side);
         if (next === null) this.addHole(here.placed, side);
-        // Beside a landing stage lies a road, and there the other land ends.
-        else if (next !== undefined && !this.has(next.placed, next.sides[0])) {
-          this.add(next);
-          toVisit.push(next);
-        }
+        // undefined: beside a landing stage lies a road, and there the other land ends.
+        if (!next || this.has(next.placed, next.sides[0])) continue;
+        this.add(next);
+        toVisit.push(next);
       }
     }
   }
   addHole({ row, column }, side) {
     this.openEdges++;
     const hole = { row: row + SIDES[side].row, column: column + SIDES[side].column };
-    this.holes.set(hole.row + "," + hole.column, hole);
+    this.holes.set(squareKey(hole), hole);
   }
   add(part) {
     this.parts.push(part);
@@ -681,9 +735,13 @@ class Landscape {
   }
   // Every landscape on the map that can still grow.
   static open(board) {
+    return Landscape.all(board).filter((landscape) => !landscape.finished);
+  }
+  // Every landscape on the map, open or finished.
+  static all(board) {
     const found = [];
     for (const placed of board.cards) Landscape.addFrom(board, placed, found);
-    return found.filter((landscape) => !landscape.finished);
+    return found;
   }
   // The landscapes that the card on this square finishes. The ferryman can also finish the land where he starts.
   static finishedAt(board, row, column, crossing = null) {
@@ -724,40 +782,34 @@ class Minotaur {
   copy() {
     return Object.assign(new Minotaur(), this);
   }
-  static key({ row, column }) {
-    return row + "," + column;
-  }
-  static isSame(one, other) {
-    return one.row === other.row && one.column === other.column;
-  }
 
   // Does nobody dare to lay this card here? It is beside him, or it would finish a land that lies on his card.
   refuses(board, card, square, crossing = null) {
     if (!this.place || this.isMild) return false;
     const isBeside = Math.max(Math.abs(square.row - this.place.row), Math.abs(square.column - this.place.column)) === 1;
-    return isBeside || (this.closing.has(Minotaur.key(square)) && this.wouldFinish(board, card, square, crossing));
+    return isBeside || (this.closing.has(squareKey(square)) && this.wouldFinish(board, card, square, crossing));
   }
-  wouldFinish(board, card, { row, column }, crossing) {
-    if (crossing) board.layAcross(card, row, column, 0);
-    else board.put(card, row, column, 0);
-    const finished = Landscape.finishedAt(board, row, column, crossing);
-    board.takeBack(row, column, crossing);
-    return finished.some((landscape) => this.standsIn(landscape));
+  wouldFinish(board, card, square, crossing) {
+    return board.tryOut(card, square, 0, crossing, (finished) => finished.some((landscape) => this.standsIn(landscape)));
   }
   standsIn({ cards }) {
-    return [...cards].some((placed) => Minotaur.isSame(placed, this.place));
+    return [...cards].some((placed) => isSameSquare(placed, this.place));
   }
 
   // After every card. First he goes, then she goes. "cardsLeft" are the cards that can still come.
   turnIsOver(board, newest, finished, cardsLeft) {
     this.story = {};
-    if (this.princess) return this.stroll(board);
+    if (this.princess) {
+      this.stroll(board);
+      return;
+    }
+    const labyrinth = finished.find(({ land }) => land === LABYRINTH);
+    if (!this.place && !labyrinth) return;
     if (this.place) this.walk(board, newest);
-    else if (finished.some(({ land }) => land === "H")) this.getOut(newest, finished.find(({ land }) => land === "H"));
-    else return;
+    else this.getOut(newest, labyrinth);
     if (this.circe) this.follow(board);
     else this.bringCirce(board, newest, cardsLeft);
-    if (this.circe && Minotaur.isSame(this.circe, this.place)) this.becomePrincess();
+    if (this.circe && isSameSquare(this.circe, this.place)) this.becomePrincess();
     else this.lookAround(board, cardsLeft);
   }
   // On the last card of the labyrinth. A road that crosses can finish it from outside, and then he is on the card inside.
@@ -776,37 +828,42 @@ class Minotaur {
   // The nearest card of a land that is nearly finished and that he does not stand in. He keeps his goal as long as it is one.
   chooseGoal(board) {
     const lands = Landscape.open(board).filter(({ holes }) => holes.size === 1);
-    const isIn = ({ cards }, square) => [...cards].some((placed) => Minotaur.isSame(placed, square));
-    if (this.goal && !Minotaur.isSame(this.goal, this.place) && lands.some((land) => isIn(land, this.goal))) return this.goal;
+    const isIn = ({ cards }, square) => [...cards].some((placed) => isSameSquare(placed, square));
+    const keepsGoal = this.goal && !isSameSquare(this.goal, this.place) && lands.some((land) => isIn(land, this.goal));
+    if (keepsGoal) return this.goal;
     const far = Minotaur.distancesTo(board, this.place), others = lands.filter((land) => !this.standsIn(land));
     const fresh = others.filter((land) => !this.trail.some((square) => isIn(land, square)));
     const cards = (fresh.length > 0 ? fresh : others).flatMap((land) => [...land.cards]);
     if (cards.length === 0) return null;
-    const { row, column } = cards.reduce((best, one) => far.get(Minotaur.key(one)) < far.get(Minotaur.key(best)) ? one : best);
+    const { row, column } = leastBy(cards, (one) => far.get(squareKey(one)));
     return { row, column };
   }
   // How many cards one walks from each card to this square.
   static distancesTo(board, square) {
-    const far = new Map([[Minotaur.key(square), 0]]), toVisit = [square];
+    const far = new Map([[squareKey(square), 0]]), toVisit = [square];
     for (const here of toVisit) for (const next of Minotaur.neighbours(board, here)) {
-      if (far.has(Minotaur.key(next))) continue;
-      far.set(Minotaur.key(next), far.get(Minotaur.key(here)) + 1);
+      if (far.has(squareKey(next))) continue;
+      far.set(squareKey(next), far.get(squareKey(here)) + 1);
       toVisit.push(next);
     }
     return far;
   }
   static neighbours(board, square) {
-    return [0, 1, 2, 3].map((side) => board.beside(square, side)).filter(Boolean).map(({ row, column }) => ({ row, column }));
+    return ALL_SIDES.map((side) => board.beside(square, side)).filter(Boolean).map(({ row, column }) => ({ row, column }));
   }
   // One card further on the shortest way.
   static nextStep(board, from, to) {
-    const far = Minotaur.distancesTo(board, to), farFrom = (square) => far.get(Minotaur.key(square));
-    return Minotaur.neighbours(board, from).reduce((best, next) => farFrom(next) < farFrom(best) ? next : best, from);
+    const far = Minotaur.distancesTo(board, to);
+    return leastBy([from, ...Minotaur.neighbours(board, from)], (square) => far.get(squareKey(square)));
   }
   // A new temple brings Circe. If no other one can come, she takes the last temple on the map.
-  bringCirce(board, newest, cardsLeft) {
+  findTemple(board, newest, cardsLeft) {
+    if (newest.card.hasTemple) return newest;
     const isLastChance = !this.story.isOut && !cardsLeft.some((edges) => new Card(edges).hasTemple);
-    const temple = newest.card.hasTemple ? newest : isLastChance ? board.cards.findLast(({ card, player }) => card.hasTemple && player !== 0) : undefined;
+    return isLastChance ? board.cards.findLast(({ card, player }) => card.hasTemple && player !== 0) : undefined;
+  }
+  bringCirce(board, newest, cardsLeft) {
+    const temple = this.findTemple(board, newest, cardsLeft);
     if (!temple) return;
     const { row, column, player } = temple;
     this.temple = { row, column, player };
@@ -815,14 +872,15 @@ class Minotaur {
   }
   follow(board) {
     const way = [this.circe];
-    while (way.length <= CIRCE_STEPS && !Minotaur.isSame(way.at(-1), this.place)) way.push(Minotaur.nextStep(board, way.at(-1), this.place));
+    while (way.length <= CIRCE_STEPS && !isSameSquare(way.at(-1), this.place)) way.push(Minotaur.nextStep(board, way.at(-1), this.place));
     this.circe = way.at(-1);
     this.story = { ...this.story, circe: way };
   }
   becomePrincess() {
     this.princess = this.place;
     this.story = { ...this.story, hasMet: true, princess: [this.princess], reward: this.temple };
-    this.place = this.circe = null;
+    this.place = null;
+    this.circe = null;
   }
   stroll(board) {
     const from = this.princess, ways = Minotaur.neighbours(board, from);
@@ -833,7 +891,7 @@ class Minotaur {
   lookAround(board, cardsLeft) {
     const around = Landscape.open(board).filter((landscape) => landscape.holes.size === 1 && this.standsIn(landscape));
     this.closing = new Set(around.flatMap(({ holes }) => [...holes.keys()]));
-    this.isMild = false;
+    this.isMild = false;  // the next line asks him with his full strength
     this.isMild = !cardsLeft.some((edges) => board.fitsSomewhere(new Card(edges)));
   }
 }
@@ -855,8 +913,12 @@ class Score {
   // Whoever finishes never gets less than any other player, and always something extra.
   pointsFor(landscape, lastPlayer) {
     const points = this.ownPoints(landscape);
-    points[lastPlayer - 1] = Math.max(...points) + LAST_CARD_EXTRA;
+    points[lastPlayer - 1] = Score.finisherGets(points);
     return points;
+  }
+  // "points" are what the own cards give to each player.
+  static finisherGets(points) {
+    return Math.max(...points) + LAST_CARD_EXTRA;
   }
   // What was finished, and the points of each player for it.
   describe(landscapes, lastPlayer) {
@@ -869,16 +931,20 @@ class Score {
   // So the numbers of a player are together always what is added to the total.
   perCard(landscapes, last) {
     const own = new Map();
-    for (const { land, cards, size } of landscapes)
+    for (const { land, cards, size } of landscapes) {
       for (const placed of cards) own.set(placed, (own.get(placed) ?? 0) + Score.eachCard(land, size));
+    }
     const all = landscapes.reduce((sum, landscape) => sum + this.pointsFor(landscape, last.player)[last.player - 1], 0);
     const extra = [...own].reduce((left, [{ player }, points]) => player === last.player ? left - points : left, all);
     if (extra > 0 && !own.has(last)) own.set(last, 0);  // the ferryman can finish a land that the last card is not a part of
     return [...own].filter(([{ player }]) => player !== 0)
       .map(([placed, points]) => ({ row: placed.row, column: placed.column, player: placed.player, points, extra: placed === last ? extra : 0 }));
   }
+  static isBig(size) {
+    return size >= BIG_LANDSCAPE;
+  }
   static eachCard(land, size) {
-    return POINTS_PER_CARD[land] * (size >= BIG_LANDSCAPE ? 2 : 1);
+    return POINTS_PER_CARD[land] * (Score.isBig(size) ? 2 : 1);
   }
   add(landscapes, lastPlayer) {
     this.lastFinished = this.describe(landscapes, lastPlayer);
@@ -932,11 +998,11 @@ class Rival {
   // Lays a card on the copy, and says how many points each player gets. Then it is the other player's turn.
   static lay(table, { edges, row, column, crossing }) {
     const { board, coins, player } = table, card = new Card(edges), score = new Score(2);
-    if (crossing) board.layAcross(card, row, column, player);
-    else board.put(card, row, column, player);
+    board.lay(card, { row, column }, player, crossing);
     if (crossing) coins[player - 1]--;
     const finished = Landscape.finishedAt(board, row, column, crossing).map((landscape) => score.pointsFor(landscape, player));
-    if (table.countsCirce && card.hasTemple && board.minotaur.place && !board.minotaur.circe) finished.push([0, 1].map((i) => i === player - 1 ? REWARD : 0));
+    const bringsCirce = card.hasTemple && board.minotaur.place && !board.minotaur.circe;
+    if (table.countsCirce && bringsCirce) finished.push([0, 1].map((i) => i === player - 1 ? REWARD : 0));
     table.player = 3 - player;
     return [0, 1].map((i) => finished.reduce((sum, points) => sum + points[i], 0));
   }
@@ -991,7 +1057,7 @@ class Rival {
     const sums = best.map(() => 0);
     let bestSoFar = best[0].move;
     for (let i = 0; i < FOX.orders; i++) {
-      this.shuffle(hidden);
+      shuffle(hidden, this.chance);
       for (const [n, { move, points }] of best.entries()) {
         Rival.play(table, move);
         sums[n] += Rival.lead(points, me) + this.playOn(table, hidden, outlook);
@@ -1004,12 +1070,6 @@ class Rival {
   }
   static lead(points, me) {
     return points[me - 1] - points[2 - me];
-  }
-  shuffle(cards) {
-    for (let i = cards.length - 1; i > 0; i--) {
-      const j = Math.floor(this.chance() * (i + 1));
-      [cards[i], cards[j]] = [cards[j], cards[i]];
-    }
   }
   // Plays the next turns with these cards, looks at the map then, and takes everything back.
   playOn(table, cards, outlook) {
@@ -1045,14 +1105,14 @@ class Rival {
     // With one hole left, the other player has the first chance to fill it.
     const byOther = chances.length === 1 ? chances[0] / (1 - (1 - chances[0]) ** 2) : 0.5;
     const each = Score.eachCard(land, size + holes.size), ofPlayer = (player) => each * owners.filter((owner) => owner === player).length;
-    const mine = ofPlayer(me), theirs = ofPlayer(3 - me), finisher = Math.max(mine, theirs) + LAST_CARD_EXTRA;
+    const mine = ofPlayer(me), theirs = ofPlayer(3 - me), finisher = Score.finisherGets([mine, theirs]);
     return likely * ((1 - byOther) * (finisher - theirs) + byOther * (mine - finisher));
   }
   // Makes the function that says which part of the hidden cards fits into a hole. It remembers what it has counted.
   static fittingIn(board, hidden) {
-    const known = new Map(), turned = hidden.map((edges) => [0, 1, 2, 3].map((turns) => edges.slice(turns) + edges.slice(0, turns)));
+    const known = new Map(), turned = hidden.map((edges) => ALL_SIDES.map((turns) => edges.slice(turns) + edges.slice(0, turns)));
     return (hole) => {
-      const asked = [0, 1, 2, 3].map((side) => board.beside(hole, side)?.card.landOn(opposite(side)) ?? "any");
+      const asked = ALL_SIDES.map((side) => board.beside(hole, side)?.card.landOn(opposite(side)) ?? "any");
       const key = asked.join();
       if (!known.has(key)) {
         const fits = (edges) => asked.every((land, side) => land === "any" || land === edges[side]);
@@ -1138,20 +1198,21 @@ class Game {
   }
   choose(row, column) {
     if (!this.hand || !(this.board.fits(this.hand, row, column) || this.crossingAt({ row, column }))) return;
-    const again = this.chosen && this.chosen.row === row && this.chosen.column === column;
+    const again = this.chosen !== null && isSameSquare(this.chosen, { row, column });
     if (again) this.place(row, column);
     else this.chosen = { row, column };
   }
+  // Where the card does not fit, nothing changes.
   place(row, column) {
     const crossing = this.crossingAt({ row, column });
-    if (crossing) {
-      this.board.layAcross(this.hand, row, column, this.player);
-      this.coins[this.player - 1]--;
-    } else this.board.place(this.hand, row, column, this.player);
+    if (!crossing && !this.board.fits(this.hand, row, column)) return;
+    this.board.lay(this.hand, { row, column }, this.player, crossing);
+    if (crossing) this.coins[this.player - 1]--;
     const finished = Landscape.finishedAt(this.board, row, column, crossing), { minotaur } = this.board;
     this.score.add(finished, this.player);
     minotaur.turnIsOver(this.board, this.board.at(row, column), finished, this.pile.cards);
-    if (minotaur.story.reward) this.score.reward(minotaur.story.reward.player);
+    const { reward } = minotaur.story;
+    if (reward) this.score.reward(reward.player);
     this.newest = crossing ? { row, column, crossing } : { row, column };
     this.coinTaken = false;
     this.hand = null;
@@ -1168,12 +1229,7 @@ class Game {
   // The card is put on the chosen square, looked at, and taken away again.
   tryOut(look) {
     if (!this.chosen) return [];
-    const { row, column } = this.chosen, crossing = this.crossingAt(this.chosen);
-    if (crossing) this.board.layAcross(this.hand, row, column, this.player);
-    else this.board.put(this.hand, row, column, this.player);
-    const seen = look(Landscape.finishedAt(this.board, row, column, crossing), this.board.at(row, column));
-    this.board.takeBack(row, column, crossing);
-    return seen;
+    return this.board.tryOut(this.hand, this.chosen, this.player, this.crossingAt(this.chosen), look);
   }
 }
 </script>
@@ -1279,7 +1335,6 @@ const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"];
 const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road", H: "Labyrinth" };
 const INK = "#14233f", GOLD = "#ffc93c", TEAL = "#1f5f73", RED = "#d5513f", SAND = "#efe2a6", WOOD = "#7a4a2c";
 const byId = (id) => document.getElementById(id);
-const ALL_SIDES = [0, 1, 2, 3];
 const limit = (value, low = 0, high = 1) => Math.min(high, Math.max(low, value));
 const softly = (part) => part * part * (3 - 2 * part);  // from 0 to 1, starting and ending slowly
 const remainder = (value, by) => ((value % by) + by) % by;
