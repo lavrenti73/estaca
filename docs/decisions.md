@@ -89,6 +89,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation and Validation, step 17 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements, Architecture and Design, step 18 | The new mix of 84 cards: 5 with two touching sides, 8 straight across, 12 with three sides (R118 to R120, D220 to D222), and no new box | Half way, with 8 of each shape; change something first | Student, as Claude proposed. No option was named: "much much better.." was read as yes | "The latter make everything diagonal :)" |
 | Design, step 18. Back from Implementation | Other lands reach less far into a card with a land from side to side (D223) | Move the houses instead: it did not help | Claude. A test showed a lake over a house, in 6 of thousands of pictures | |
+| Implementation and Validation, step 18 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

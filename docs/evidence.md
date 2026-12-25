@@ -97,3 +97,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 15 | N19: a bridge for a coin with a guard, and R97 to R102 | Not reported. The student pressed the card less than a minute after the delivery, so a whole game with bridges may not have been seen yet | "Accept" |
 | 16 | N20: a shell in the eye of the moon, and R103 to R107 | Not reported. The student pressed the card less than a minute after the delivery | "Accept" |
 | 17 | N21 to N24: three roads end at a market, one land on three sides or from side to side, a balloon over the mountains and into space, and R108 to R117 | Not reported. The student pressed the card the next morning, about nine hours after the delivery | "Accept" |
+| 18 | N25: a less diagonal map, and R118 to R120 | Not reported. The student pressed the card about 13 minutes after the delivery | "Accept" |
