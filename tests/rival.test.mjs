@@ -82,19 +82,31 @@ test("D237: every move it knows is allowed, and it knows a move with a coin only
   assert.ok(free.some((move) => JSON.stringify(move) === withoutCoin));
 });
 
-test("D238: the Owl finishes what gives it many points", () => {
-  // Three sides of a grove with four of its own cards are closed. The last card is worth far more than chance can add.
+// Chance that is always 0: such a rival notices every square, and nothing is added to a move.
+const seesAll = () => 0;
+
+test("D238: the Owl finishes what gives it many points, when it notices it", () => {
+  // Three sides of a grove with four of its own cards are closed.
   const placed = [["OOOP", 0, 0, 2], ["PPOP", -1, 0, 2], ["PPPO", 0, 1, 2]];
-  for (let seed = 1; seed < 20; seed++) {
-    const move = new Rival("Owl", chanceFrom(seed)).chooseMove(viewOf(placed, "PPPO"));
-    assert.deepEqual([move.row, move.column, move.edges], [1, 0, "OPPP"]);
-  }
+  const move = new Rival("Owl", seesAll).chooseMove(viewOf(placed, "PPPO"));
+  assert.deepEqual([move.row, move.column, move.edges], [1, 0, "OPPP"]);
 });
 
-test("D239: the Fox does not leave a big landscape for the player to finish", () => {
+test("D238, D239: both overlook squares, the Fox more, but it has bright moments. At least one square is left", () => {
+  const squares = Array.from({ length: 1000 }, (_, row) => ({ row, column: 0 }));
+  const part = (name) => { const rival = new Rival(name, chanceFrom(5)); return Array.from({ length: 200 }, () => rival.notice(squares, rival.sharpness()).length / 1000); };
+  const mean = (list) => list.reduce((sum, one) => sum + one, 0) / list.length;
+  const fox = part("Fox"), bright = fox.filter((one) => one === 1);
+  assert.ok(Math.abs(mean(part("Owl")) - 0.4) < 0.02);
+  assert.ok(Math.abs(mean(fox.filter((one) => one < 1)) - 0.2) < 0.02);
+  assert.ok(Math.abs(bright.length / 200 - 0.25) < 0.1, `${bright.length}`);
+  assert.equal(new Rival("Owl", () => 0.99).notice(squares, 0.4).length > 0, true);
+});
+
+test("D239: the Fox does not leave a big landscape for the player to finish, when it notices it", () => {
   // The grove of the player has one hole. The Fox can close it now and take the points, or leave it.
   const placed = [["OOOP", 0, 0, 1], ["PPOP", -1, 0, 1], ["PPPO", 0, 1, 1]];
-  const move = new Rival("Fox", chanceFrom(3)).chooseMove(viewOf(placed, "PPPO", { kinds: { OPPP: 3, CCCC: 1, PPPP: 4 } }));
+  const move = new Rival("Fox", seesAll).chooseMove(viewOf(placed, "PPPO", { kinds: { OPPP: 3, CCCC: 1, PPPP: 4 } }));
   assert.deepEqual([move.row, move.column, move.edges], [1, 0, "OPPP"]);
 });
 

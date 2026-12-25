@@ -297,7 +297,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D292 | Game | Evening comes three times: when a quarter of a day is left, with 96 cards after card 24, 56 and 88. First the card counts, then the trade roads, also a road that this card has just finished. | R155 | Test |
 | D293 | Score | A theatre adds 6 points for its owner, an agora 3 and a harbour 4. | R152 | Test |
 | D294 | Score | The points of an evening are added for each player, apart from those of the last card. | R155 | Test |
-| D295 | Rival | The Owl builds as soon as it can, with the goods it has most of. | R158 | Test |
+| D295 | Rival | The Owl builds as soon as it can, when it does not give: what brings it most points. | R158 | Test |
 | D296 | Rival | The Fox builds first in a city that the other player can also use, or on the best trade road. When it lays a card it also counts goods, building places and trade roads, for itself and for the other. It still wins at least 60 of 100 games against the Owl. | R158 | Test |
 | D297 | Page | "Who plays?" has a checkbox "Civilisation: goods, buildings and trade". It is off at first, and remembers the last choice on this device. | R149 | Test |
 | D298 | Page | A new good rises from its land, waits a moment and flies to its place in its owner's chest in about 2.4 seconds. The next player can go on at once. Where all share one panel, it flies to the flag of its owner. | R150 | By eye |

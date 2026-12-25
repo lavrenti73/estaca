@@ -1,4 +1,4 @@
-// The three ages: the statue of Athena that everybody builds, gifts, new cards, ships and wonders.
+// The three ages: the statue of Athena that everybody builds, gifts, new cards, ships, temples that grow and wonders.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
@@ -21,12 +21,14 @@ function agesAt(age, players = 2) {
   while (ages.age < age) ages.addBuilding();
   return ages;
 }
-// A game in which a finished city of player 1 and player 2 lies, in this age.
-function gameWithCity(goods, { age = 1, cards = times(30, () => "PPPP"), ...more } = {}) {
-  const game = Object.assign(new Game(pileOf(...cards), new Card("PPCP"), 2, null, true), more);
-  game.board.put(new Card("CPPP"), 1, 0, 2);
+const ALL = { W: 1, O: 1, M: 1 }; // what Athena and a wonder cost
+// A game in which a finished land of player 1 and player 2 lies, in this age.
+function gameWithLand(land, goods, { age = 1, cards = times(30, () => "PPPP"), ...more } = {}) {
+  const game = Object.assign(new Game(pileOf(...cards), new Card(`PP${land}P`), 2, null, true), more);
+  game.board.put(new Card(`${land}PPP`), 1, 0, 2);
   game.board.at(0, 0).player = 1;
   game.civilisation.cardLaid(Landscape.finishedAt(game.board, 1, 0), game.board.at(1, 0), 2);
+  for (const own of game.civilisation.goods) for (const good in own) own[good] = 0;
   game.civilisation.ages = agesAt(age);
   give(game, 1, goods);
   return game;
@@ -43,170 +45,244 @@ test("D310: the three ages follow each other, for everybody, and never go back",
   same(seen, [1, 2, 3]);
 });
 
-test("D311: the first statue needs 6 stones, the second one 8, and then there is no other", () => {
+test("D311: Athena needs 6 stones for the second age, 12 for the third one, and then nothing more", () => {
   const ages = new Ages(2), needed = [];
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addBuilding(); if (ages.age > age) needed.push(count); }
-  same([needed, ages.missing], [[6, 14], 0]);
+  same([needed, ages.missing], [[6, 18], 0]);
 });
 
-test("D311: a stone that is too many does not count for the next temple", () => {
+test("D311: a stone that is too many does not count for the next age", () => {
   const ages = new Ages(2);
   for (let i = 0; i < 5; i++) ages.addBuilding();
   ages.addGift(1);
-  same([ages.age, ages.stones, ages.missing], [2, [], 8]);
+  same([ages.age, ages.stones, ages.missing], [2, [], 12]);
 });
 
-test("D312: a building puts up a white stone, and a gift two in the colour of the giver", () => {
+test("D312: a building adds a white stone, and a gift three in the colour of the giver", () => {
   const ages = new Ages(2);
   ages.addBuilding();
   ages.addGift(2);
-  same(ages.stones, [0, 2, 2]);
+  same(ages.stones, [0, 2, 2, 2]);
 });
 
-test("D312: a wonder puts up no stone", () => {
-  const game = gameWithCity({ O: 1, L: 1, M: 1 }, { age: 3 });
-  game.build(game.sitesToBuild[0], "temple");
-  same([game.civilisation.ages.stones, game.civilisation.ages.age], [[], 3]);
+test("D312: a wonder adds no stone", () => {
+  const game = gameWithLand("L", ALL, { age: 3 });
+  game.build(game.sitesToBuild[0], "lighthouse");
+  same([game.civilisation.sites[0].wonder.kind, game.civilisation.ages.stones, game.civilisation.ages.age], ["lighthouse", [], 3]);
 });
 
-test("D313: when the age begins, each gift for it brings 5 points", () => {
+test("D313: when the age begins, each gift for it brings 8 points", () => {
   const ages = new Ages(3);
-  ages.addGift(1); ages.addGift(3);
-  assert.equal(ages.opening, null);
   ages.addGift(1);
-  same(ages.opening.shares, [{ player: 1, points: 10 }, { player: 3, points: 5 }]);
+  assert.equal(ages.opening, null);
+  ages.addGift(3);
+  same(ages.opening.shares, [{ player: 1, points: 8 }, { player: 3, points: 8 }]);
+  for (const giver of [1, 1, 2, 2]) ages.addGift(giver);
+  same(ages.opening.shares, [{ player: 1, points: 16 }, { player: 2, points: 16 }]);
 });
 
 test("D314: it names whoever gave most, and nobody when two gave the same or nobody gave", () => {
   const openingAfter = (...givers) => { const ages = new Ages(3); for (const giver of givers) if (giver) ages.addGift(giver); else ages.addBuilding(); return ages.opening; };
-  same(openingAfter(1, 2, 2).first, 2);
-  same(openingAfter(1, 2, 3).first, null);
+  same(openingAfter(0, 2, 0, 0).first, 2);
+  same(openingAfter(1, 2).first, null);
   same(openingAfter(0, 0, 0, 0, 0, 0).first, null);
 });
 
 test("D314: for the next age the gifts are counted again from 0", () => {
   const ages = new Ages(2);
-  for (const giver of [1, 1, 1, 2]) ages.addGift(giver);
-  same(ages.gifts, [0, 1]);
-  for (const giver of [2, 2, 2]) ages.addGift(giver);
-  same(ages.opening, { age: 3, shares: [{ player: 2, points: 20 }], first: 2 });
+  for (const giver of [1, 1]) ages.addGift(giver);
+  same(ages.gifts, [0, 0]);
+  for (const giver of [2, 1, 2, 2]) ages.addGift(giver);
+  same(ages.opening, { age: 3, shares: [{ player: 1, points: 8 }, { player: 2, points: 24 }], first: 2 });
 });
 
 // ---------- Civilisation
 
 test("D317: ages exist only with the extension, and hear of every building and every gift", () => {
   assert.equal(new Game().civilisation, null);
-  const game = gameWithCity({ O: 2, L: 2 });
+  const game = gameWithLand("C", { W: 2, O: 1, M: 2 });
   const { civilisation } = game;
   assert.equal(civilisation.ages.age, 1);
-  civilisation.build(civilisation.sites[0], "LO", 1);
-  civilisation.give("LO", 1);
-  same(civilisation.ages.stones, [0, 1, 1]);
+  civilisation.build(civilisation.sites[0], "theatre", 1);
+  civilisation.give(1);
+  same(civilisation.ages.stones, [0, 1, 1, 1]);
 });
 
-test("D318: a gift takes two different goods from whoever has the turn, also without a place in a city", () => {
+test("D318: a gift takes stone, oil and wood from whoever has the turn, also without a place to build", () => {
   const game = new Game(pileOf("PPPP", "PPPP"), new Card("PPPP"), 2, null, true);
-  give(game, 1, { O: 2, L: 1 });
-  give(game, 2, { O: 1, L: 1 });
-  same(game.gifts, ["LO"]);
-  game.give("LO");
-  same([goodsOf(game, 1), goodsOf(game, 2)], [[1, 0, 0], [1, 1, 0]]);
+  give(game, 1, { W: 2, O: 1, L: 1, M: 1 });
+  give(game, 2, ALL);
+  assert.equal(game.canGive, true);
+  game.give();
+  same([goodsOf(game, 1), goodsOf(game, 2)], [[1, 0, 1, 0], [1, 1, 0, 1]]);
 });
 
 test("D318: without the goods, and in the Classical Age, a gift changes nothing", () => {
-  const poor = gameWithCity({ O: 3 });
-  poor.give("LO");
-  const late = gameWithCity({ O: 1, L: 1 }, { age: 3 });
-  late.give("LO");
-  same([poor.gifts, goodsOf(poor, 1), poor.score.totals], [[], [3, 0, 0], [0, 0]]);
-  same([late.gifts, goodsOf(late, 1), late.score.totals], [[], [1, 1, 0], [0, 0]]);
+  const poor = gameWithLand("C", { W: 3, O: 3, L: 3 });
+  poor.give();
+  const late = gameWithLand("C", ALL, { age: 3 });
+  late.give();
+  same([poor.canGive, goodsOf(poor, 1), poor.score.totals], [false, [3, 3, 3, 0], [0, 0]]);
+  same([late.canGive, goodsOf(late, 1), late.score.totals], [false, [1, 1, 0, 1], [0, 0]]);
 });
 
-test("D319: a harbour that was built and one on a new card pay their owners 2 points in the evening", () => {
-  const { civilisation } = gameWithCity({ L: 1, M: 1 }, { age: 2 });
-  civilisation.build(civilisation.sites[0], "LM", 1);
+test("D319: the ship of a harbour and one on a new card pay their owners 2 points in the evening", () => {
+  const { civilisation } = gameWithLand("L", { W: 1, L: 1 }, { age: 2 });
+  civilisation.build(civilisation.sites[0], "harbour", 1);
   same(civilisation.payToday(), []);
-  civilisation.cardLaid([], placed("PLPL", 2, "harbour", 5), 2);
+  civilisation.cardLaid([], placed("PLPL", 2, "ship", 5), 2);
   same(civilisation.payToday().map(({ player, points, column }) => [player, points, column]), [[1, 2, 0], [2, 2, 5]]);
 });
 
-test("D319: in the Bronze Age harbours pay nothing", () => {
-  const { civilisation } = gameWithCity({});
-  for (const column of [5, 6]) civilisation.cardLaid([], placed("PLPL", 2, "harbour", column), 2);
+test("D319: in the Bronze Age ships pay nothing", () => {
+  const { civilisation } = gameWithLand("C", {});
+  for (const column of [5, 6]) civilisation.cardLaid([], placed("PLPL", 2, "ship", column), 2);
   same(civilisation.payToday(), []);
   civilisation.ages = agesAt(2);
   assert.equal(civilisation.payToday().length, 2);
 });
 
-test("D320: a wonder takes one of each good, also beside a building, and only one in a city", () => {
-  const game = gameWithCity({ O: 3, L: 3, M: 3 }, { age: 3 });
-  const { civilisation } = game, [site] = civilisation.sites;
-  civilisation.build(site, "LO", 1);
-  same(civilisation.choicesFor(site, 1), ["temple", "oracle", "giant"]);
-  civilisation.build(site, "oracle", 1);
-  same([site.building, site.wonder, goodsOf(game, 1)], [{ kind: "LO", player: 1 }, { kind: "oracle", player: 1 }, [1, 1, 2]]);
-  same([civilisation.choicesFor(site, 1), civilisation.placesFor(1)], [[], []]);
+test("D320: each wonder has its own land, and takes stone, oil and wood", () => {
+  for (const [land, wonders] of [["L", ["lighthouse"]], ["M", ["oracle"]], ["O", ["stadium"]], ["C", []], ["H", []]]) {
+    const game = gameWithLand(land, { W: 2, O: 2, M: 2 }, { age: 3 }), { civilisation } = game;
+    same(civilisation.sites.flatMap((site) => civilisation.choicesFor(site, 1)).filter((kind) => !["theatre", "harbour"].includes(kind)), wonders, land);
+    if (wonders.length === 0) continue;
+    civilisation.build(civilisation.sites[0], wonders[0], 1);
+    same([civilisation.sites[0].wonder, goodsOf(game, 1)], [{ kind: wonders[0], player: 1 }, [1, 1, 0, 1]]);
+  }
 });
 
-test("D320: each wonder stands once in a game", () => {
-  const { civilisation } = gameWithCity({ O: 3, L: 3, M: 3 }, { age: 3 });
+test("D320: the lighthouse stands also beside a harbour, and each wonder once in a game", () => {
+  const { civilisation } = gameWithLand("L", { W: 5, O: 5, L: 5, M: 5 }, { age: 3 });
   const [site] = civilisation.sites, other = { ...site };
   civilisation.sites.push(other);
-  civilisation.build(site, "temple", 1);
-  same(civilisation.wondersLeft, ["oracle", "giant"]);
-  assert.equal(civilisation.choicesFor(other, 1).includes("temple"), false);
+  civilisation.build(site, "harbour", 1);
+  same(civilisation.choicesFor(site, 1), ["lighthouse"]);
+  civilisation.build(site, "lighthouse", 1);
+  same([civilisation.wondersLeft, civilisation.choicesFor(site, 1), civilisation.choicesFor(other, 1)], [["oracle", "stadium"], [], ["harbour"]]);
 });
 
-test("D320: no wonder before the Classical Age, without all three goods, or without an own card", () => {
+test("D320: no wonder before the Classical Age, without the three goods, or without an own card", () => {
   const wonders = (goods, more, player = 1) => {
-    const { civilisation } = gameWithCity(goods, more);
+    const { civilisation } = gameWithLand("M", goods, more);
     civilisation.sites[0].owners = [1];
-    civilisation.goods[1] = { O: 1, L: 1, M: 1 };
-    return civilisation.choicesFor(civilisation.sites[0], player).filter((kind) => kind.length > 2).length;
+    civilisation.goods[1] = { ...ALL, L: 0 };
+    return civilisation.choicesFor(civilisation.sites[0], player).length;
   };
-  const all = { O: 1, L: 1, M: 1 };
-  same([wonders(all, { age: 2 }), wonders({ O: 5, L: 5 }, { age: 3 }), wonders(all, { age: 3 }, 2), wonders(all, { age: 3 })], [0, 0, 0, 3]);
+  same([wonders(ALL, { age: 2 }), wonders({ W: 5, O: 5, L: 5 }, { age: 3 }), wonders(ALL, { age: 3 }, 2), wonders(ALL, { age: 3 })], [0, 0, 0, 1]);
 });
 
-test("D321: a treasury gives the good one has least of: oil before fish before marble", () => {
-  const goodFrom = (goods) => {
-    const civilisation = new Civilisation(2, 96);
-    civilisation.goods[1] = { ...goods };
+test("D321: a treasury gives the good one has least of: wood before oil before fish before stone", () => {
+  const goodFrom = (...counts) => {
+    const civilisation = new Civilisation(2, 96), before = Object.fromEntries(["W", "O", "L", "M"].map((good, i) => [good, counts[i]]));
+    civilisation.goods[1] = { ...before };
     civilisation.cardLaid([], placed("PCPR", 2, "treasury"), 2);
     same(civilisation.brought.map(({ player }) => player), [2]);
-    return Object.keys(goods).filter((good) => civilisation.goods[1][good] > goods[good]);
+    return Object.keys(before).filter((good) => civilisation.goods[1][good] > before[good]).join();
   };
-  same([goodFrom({ O: 0, L: 0, M: 0 }), goodFrom({ O: 2, L: 1, M: 1 }), goodFrom({ O: 2, L: 2, M: 1 })], [["O"], ["L"], ["M"]]);
+  same([goodFrom(0, 0, 0, 0), goodFrom(2, 1, 1, 1), goodFrom(2, 2, 1, 1), goodFrom(2, 2, 2, 1)], ["W", "O", "L", "M"]);
+});
+
+test("D349: every evening an agora gives its owner 2 points, in every age", () => {
+  for (const age of [1, 2, 3]) {
+    const { civilisation } = gameWithLand("C", { L: 1, M: 1 }, { age });
+    same(civilisation.payToday(), []);
+    civilisation.build(civilisation.sites[0], "agora", 1);
+    same(civilisation.payToday().map(({ player, points }) => [player, points]), [[1, 2]]);
+  }
+});
+
+// A game in which player 1 has a card with a small temple.
+function gameWithTemple(goods, more) {
+  const game = gameWithLand("C", goods, more);
+  game.civilisation.cardLaid([], placed("PPRP", 1, null, 7), 1);
+  return game;
+}
+
+test("D350: a small temple grows twice, for stone and oil each time, and only for whoever laid its card", () => {
+  const game = gameWithTemple({ O: 3, M: 3 }), { civilisation } = game;
+  const temple = civilisation.sites.at(-1);
+  same([civilisation.choicesFor(temple, 1), civilisation.choicesFor(temple, 2)], [["temple"], []]);
+  const sizes = [1, 2].map(() => { civilisation.build(temple, "temple", 1); return temple.building.size; });
+  same([sizes, civilisation.choicesFor(temple, 1), goodsOf(game, 1)], [[1, 2], [], [0, 1, 0, 1]]);
+});
+
+test("D350: only a road that ends in the meadow has a temple that can grow", () => {
+  const lands = (edges) => { const civilisation = new Civilisation(2, 96); civilisation.cardLaid([], placed(edges, 1), 1); return civilisation.sites.length; };
+  same(["PPRP", "RPPP", "CCCC", "CRPR", "MPRP", "PPPP"].map(lands), [1, 1, 0, 0, 0, 0]);
+});
+
+test("D351: theatre, agora, harbour and a temple that grows each add a white stone", () => {
+  for (const [land, kind] of [["C", "theatre"], ["C", "agora"], ["L", "harbour"], ["C", "temple"]]) {
+    const { civilisation } = gameWithTemple({ W: 1, O: 1, L: 1, M: 1 }), city = gameWithLand(land, { W: 1, O: 1, L: 1, M: 1 }).civilisation;
+    const here = kind === "temple" ? civilisation : city;
+    here.build(here.sites.at(-1), kind, 1);
+    same(here.ages.stones, [0], kind);
+  }
+});
+
+test("D357, D352: a growing temple is the one deed of the turn, and gives 4 points", () => {
+  const game = gameWithTemple({ W: 3, O: 3, L: 3, M: 3 }), temple = game.civilisation.sites.at(-1);
+  game.build(temple, "temple");
+  same([game.score.totals, game.sitesToBuild, game.canGive, game.player], [[4, 0], [], false, 1]);
+});
+
+test("D353: with a larger temple on the map Circe goes three cards a turn", () => {
+  const stepsWith = (size) => {
+    const game = gameWithTemple({ W: 0, O: 2, M: 2 }), { board } = game, { minotaur } = board;
+    for (let column = 1; column < 9; column++) board.put(new Card("PPPP"), 0, column, 2);
+    minotaur.place = { row: 0, column: 8 };
+    minotaur.circe = { row: 0, column: 0 };
+    const temple = game.civilisation.sites.at(-1);
+    for (let i = 0; i < size; i++) { game.build(temple, "temple"); game.hasActed = false; }
+    minotaur.follow(board);
+    return minotaur.circe.column;
+  };
+  same([0, 1, 2].map(stepsWith), [2, 3, 3]);
+});
+
+test("D354: around a great temple the Minotaur stops nobody", () => {
+  const refusedWith = (size) => {
+    const game = gameWithLand("C", { O: 2, M: 2 }), { board } = game;
+    for (let column = 1; column < 5; column++) board.put(new Card(column === 3 ? "PPRP" : "PPPP"), 0, column, 1);
+    game.civilisation.cardLaid([], board.at(0, 3), 1);
+    board.minotaur.place = { row: 0, column: 4 };
+    const temple = game.civilisation.sites.at(-1);
+    for (let i = 0; i < size; i++) { game.build(temple, "temple"); game.hasActed = false; }
+    return [[-1, 4], [0, 5]].map(([row, column]) => board.minotaur.refuses(board, new Card("PPPP"), { row, column }));
+  };
+  same([0, 1, 2].map(refusedWith), [[true, true], [true, true], [false, true]]);
 });
 
 // ---------- Game, Pile, Card and Score
 
 test("D323: one deed a turn, before the card, and then the turn goes on", () => {
-  const deeds = [[1, (game) => game.build(game.sitesToBuild[0], "LO")], [1, (game) => game.give("LO")], [3, (game) => game.build(game.sitesToBuild[0], "giant")]];
-  for (const [age, act] of deeds) {
-    const game = gameWithCity({ O: 4, L: 4, M: 4 }, { age });
+  const deeds = [["C", 1, (game) => game.build(game.sitesToBuild[0], "theatre")], ["C", 1, (game) => game.give()], ["M", 3, (game) => game.build(game.sitesToBuild[0], "oracle")]];
+  for (const [land, age, act] of deeds) {
+    const game = gameWithLand(land, { W: 4, O: 4, L: 4, M: 4 }, { age });
     act(game);
-    const { totals } = game.score;
-    game.give("LO");
-    same([game.gifts, game.sitesToBuild, game.player, game.score.totals], [[], [], 1, plain(totals)]);
+    const totals = plain(game.score.totals);
+    assert.ok(totals[0] > 0);
+    game.give();
+    same([game.canGive, game.sitesToBuild, game.player, game.score.totals], [false, [], 1, totals]);
     game.reveal();
     assert.ok(game.hand);
   }
 });
 
 test("D323: with a card in the hand nobody gives", () => {
-  const game = gameWithCity({ O: 1, L: 1 });
+  const game = gameWithLand("C", ALL);
   game.reveal();
-  game.give("LO");
-  same([game.gifts, goodsOf(game, 1), game.score.totals], [[], [1, 1, 0], [0, 0]]);
+  game.give();
+  same([game.canGive, goodsOf(game, 1), game.score.totals], [false, [1, 1, 0, 1], [0, 0]]);
 });
 
 // Player 1 gives the last stones. Before that, "givers" gave.
 function gameThatOpens(givers, more) {
-  const game = gameWithCity({ O: 1, L: 1 }, more), { ages } = game.civilisation;
+  const game = gameWithLand("C", ALL, more), { ages } = game.civilisation;
   for (const giver of givers) ages.addGift(giver);
-  while (ages.missing > 2) ages.addBuilding();
-  game.give("LO");
+  while (ages.missing > 3) ages.addBuilding();
+  game.give();
   return game;
 }
 const isNew = (edges) => new Card(edges).edges !== "PPPP";
@@ -222,8 +298,8 @@ test("D324: whoever gave most reveals a new card on their next turn, also if tha
   for (let i = 0; i < 20; i++) {
     const now = gameThatOpens([]);
     now.reveal();
-    assert.equal(now.hand.hasHarbour, true);
-    const later = gameThatOpens([2, 2]);
+    assert.equal(now.hand.hasShip, true);
+    const later = gameThatOpens([2, 2], { age: 2 });
     later.reveal();
     while (later.hand && later.places.length === 0) later.turn();
     const [{ row, column }] = later.places;
@@ -231,7 +307,7 @@ test("D324: whoever gave most reveals a new card on their next turn, also if tha
     assert.equal(later.player, 2);
     if (later.pile.cards.filter(isNew).length < 1) continue;
     later.reveal();
-    assert.equal(later.hand.hasHarbour, true);
+    assert.equal(later.hand.hasTreasury, true);
   }
 });
 
@@ -248,8 +324,8 @@ test("D325: the evening comes after the same cards as before", () => {
   const game = new Game(undefined, undefined, 2, null, true), before = plain(game.civilisation.evenings);
   game.civilisation.ages = agesAt(1);
   for (let i = 0; i < 4; i++) game.civilisation.ages.addBuilding();
-  give(game, 1, { O: 1, L: 1 });
-  game.give("LO");
+  give(game, 1, ALL);
+  game.give();
   same([game.civilisation.ages.age, game.pile.left, game.civilisation.evenings], [2, 96, before]);
 });
 
@@ -277,9 +353,9 @@ test("D327: the pile can give the next new card that fits, before the others", (
   const pile = pileOf(...times(20, () => "PPPP"));
   pile.bringIn(2);
   const hasLake = (card) => card.edges.includes("L");
-  assert.equal(pile.next(() => true, true).hasHarbour, true);
+  assert.equal(pile.next(() => true, true).hasShip, true);
   assert.equal(pile.next((card) => !hasLake(card), true).edges, "PPPP");
-  assert.equal(pile.next(hasLake, true).hasHarbour, true);
+  assert.equal(pile.next(hasLake, true).hasShip, true);
 });
 
 const newCards = (age) => { const pile = pileOf(...times(12, () => "PPPP")); pile.bringIn(age); return times(12, () => pile.next()).filter(({ edges }) => edges !== "PPPP"); };
@@ -297,14 +373,14 @@ test("D328: no card that was in the pile from the start looks like a new one", (
   for (const { edges } of [...newCards(2), ...newCards(3)]) assert.equal(old.has(edges), false, edges);
 });
 
-test("D329: the 6 cards of the Archaic Age have a lake and a harbour, also when they are turned", () => {
+test("D329: the 6 cards of the Archaic Age have a lake and a ship, also when they are turned", () => {
   const cards = newCards(2);
   same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["LRCR", "LPCP", "LRPR", "LPRP", "LCPP", "LPLP"].map(shapeOf).sort());
   for (const card of cards) {
     card.turn();
-    same([card.hasHarbour, card.hasTreasury, card.copy().hasHarbour, card.edges.includes("L")], [true, false, true, true]);
+    same([card.hasShip, card.hasTreasury, card.copy().hasShip, card.edges.includes("L")], [true, false, true, true]);
   }
-  assert.equal(new Card("LPLP").hasHarbour, false);
+  assert.equal(new Card("LPLP").hasShip, false);
 });
 
 test("D330: the 6 cards of the Classical Age have a meadow and a treasury, also when they are turned", () => {
@@ -312,69 +388,87 @@ test("D330: the 6 cards of the Classical Age have a meadow and a treasury, also 
   same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["CRPR", "CPRP", "ORPR", "OPRP", "MRPR", "MPRP"].map(shapeOf).sort());
   for (const card of cards) {
     card.turn();
-    same([card.hasTreasury, card.hasHarbour, card.edges.includes("P")], [true, false, true]);
+    same([card.hasTreasury, card.hasShip, card.edges.includes("P")], [true, false, true]);
   }
 });
 
-test("D331: a gift brings 2 points at once, and 5 more before anybody reveals the next card", () => {
-  const game = gameWithCity({ O: 1, L: 1 });
-  game.give("LO");
-  same(game.score.totals, [2, 0]);
-  same(gameThatOpens([2]).score.totals, [7, 5]);
+test("D331: a gift brings 3 points at once, and 8 more before anybody reveals the next card", () => {
+  const game = gameWithLand("C", ALL);
+  game.give();
+  same(game.score.totals, [3, 0]);
+  same(gameThatOpens([2]).score.totals, [11, 8]);
 });
 
-test("D332: the harbours are paid in the evening, together with the trade roads", () => {
-  const game = gameWithCity({}, { age: 2, cards: ["PPPP", "PPPP"] });
-  for (const column of [5, 6]) game.civilisation.cardLaid([], placed("PLPL", 2, "harbour", column), 2);
+test("D332: ships and agoras are paid in the evening, together with the trade roads", () => {
+  const game = gameWithLand("C", { L: 1, M: 1 }, { age: 2, cards: ["PPPP", "PPPP"] });
+  for (const column of [5, 6]) game.civilisation.cardLaid([], placed("PLPL", 2, "ship", column), 2);
+  game.civilisation.build(game.civilisation.sites[0], "agora", 1);
   game.civilisation.evenings = [game.civilisation.laid + 1];
   game.reveal();
   const [{ row, column }] = game.places;
   game.choose(row, column); game.choose(row, column);
-  same([game.score.totals, game.score.lastExtras.length], [[0, 4], 2]);
+  same([game.score.totals, game.score.lastExtras.length], [[2, 4], 3]);
 });
 
-test("D333: a wonder gives 12 points, and a building 6 as before", () => {
-  const pointsFor = (kind) => { const game = gameWithCity({ O: 1, L: 1, M: 1 }, { age: 3 }); game.build(game.sitesToBuild[0], kind); return game.score.totals; };
-  same([pointsFor("temple"), pointsFor("LO")], [[12, 0], [6, 0]]);
+test("D333: a wonder gives 12 points", () => {
+  const game = gameWithLand("O", ALL, { age: 3 });
+  game.build(game.sitesToBuild[0], "stadium");
+  same(game.score.totals, [12, 0]);
 });
 
 // ---------- The Owl and the Fox
 
+const SOME = { W: 1, O: 1, L: 0, M: 1 };
 // What this rival does as player 2, when both have given so often.
-function deedOf(name, { gifts = [0, 0], goods = { O: 1, L: 1, M: 0 }, age = 1, stones = 0, left = 80 } = {}) {
-  const { civilisation } = gameWithCity({}, { age });
+function deedOf(name, { land = "C", gifts = [0, 0], goods = SOME, age = 1, stones = 0, left = 80 } = {}) {
+  const { civilisation } = gameWithLand(land, {}, { age });
   Object.assign(civilisation.goods[1], goods);
   gifts.forEach((count, i) => { civilisation.ages.gifts[i] = count; });
   for (let i = 0; i < stones; i++) civilisation.ages.addBuilding();
   const deed = new Rival(name).chooseDeed(civilisation, 2, left);
-  return deed && (deed.site ? deed.kind : `gives ${deed.kind}`);
+  return deed && (deed.site ? deed.kind : "gives");
 }
 
 test("D334: the Owl gives as long as it has not given more than the other player, and otherwise builds", () => {
-  same([[0, 0], [1, 0], [1, 1], [0, 1], [2, 3]].map((gifts) => deedOf("Owl", { gifts })), ["gives LO", "gives LO", "gives LO", "LO", "LO"]);
+  same([[0, 0], [1, 0], [1, 1], [0, 1], [2, 3]].map((gifts) => deedOf("Owl", { gifts })), ["gives", "gives", "gives", "theatre", "theatre"]);
 });
 
-test("D335: the Fox gives early while the other keeps up, and later only when the statue is nearly finished", () => {
+test("D335: the Fox gives early while the other keeps up, and later only when Athena is nearly finished", () => {
   const archaic = (more) => deedOf("Fox", { age: 2, ...more });
-  same([archaic({ gifts: [1, 1] }), archaic({ gifts: [0, 1] })], ["gives LO", "LO"]);
-  same([archaic({ left: 40 }), archaic({ left: 40, stones: 2 })], ["LO", "gives LO"]);
-  same(archaic({ left: 6, stones: 2 }), "LO");
+  same([archaic({ gifts: [1, 1] }), archaic({ gifts: [0, 1] })], ["gives", "theatre"]);
+  same([archaic({ left: 40 }), archaic({ left: 40, stones: 3 })], ["theatre", "gives"]);
+  same(archaic({ left: 6, stones: 3 }), "theatre");
 });
 
-test("D336: in the Classical Age both keep one good of each kind for a wonder", () => {
+test("D336: in the Classical Age both keep stone, oil and wood for a wonder", () => {
   for (const name of ["Owl", "Fox"]) {
-    const late = (goods, left = 40) => deedOf(name, { age: 3, goods, left });
-    assert.ok(["temple", "oracle", "giant"].includes(late({ O: 1, L: 1, M: 1 })));
-    same([late({ O: 1, L: 1, M: 0 }), late({ O: 1, L: 1, M: 0 }, 7), late({ O: 2, L: 2, M: 0 })], [null, "LO", "LO"]);
+    const late = (goods, left = 40, land = "C") => deedOf(name, { age: 3, goods, left, land });
+    assert.equal(late(SOME, 40, "O"), "stadium");
+    same([late({ W: 1, M: 1 }), late({ W: 1, M: 1 }, 7), late({ W: 2, M: 2 })], [null, "theatre", "theatre"]);
+    same(late({ W: 2, L: 1 }, 40, "L"), "harbour");
+  }
+});
+
+test("D348: both choose what still gives them most: early the agora, late the theatre", () => {
+  for (const name of ["Owl", "Fox"]) {
+    const { civilisation } = gameWithLand("C", {});
+    civilisation.goods[1] = { W: 1, O: 0, L: 1, M: 1 };
+    const kindNow = () => new Rival(name).chooseDeed(civilisation, 2, 80).kind;
+    const early = kindNow();
+    civilisation.evenings = [];
+    same([early, kindNow()], ["agora", "theatre"]);
+    civilisation.goods[1] = { W: 0, O: 1, L: 0, M: 1 };
+    civilisation.cardLaid([], placed("PPRP", 2, null, 7), 2);
+    assert.equal(kindNow(), "temple");
   }
 });
 
 test("D334, D335: the rival gives in a real game, by the same rules", () => {
   for (const name of ["Owl", "Fox"]) {
-    const game = gameWithCity({}, { rival: new Rival(name, chanceFrom(3)), player: 2 });
-    give(game, 2, { O: 1, L: 1 });
+    const game = gameWithLand("C", {}, { rival: new Rival(name, chanceFrom(3)), player: 2 });
+    give(game, 2, ALL);
     game.playRival();
-    same([game.civilisation.ages.gifts, goodsOf(game, 2), game.score.totals[1], game.player], [[0, 1], [0, 0, 0], 2, 1]);
+    same([game.civilisation.ages.gifts, goodsOf(game, 2), game.score.totals[1], game.player], [[0, 1], [0, 0, 0, 0], 3, 1]);
   }
 });
 
@@ -382,8 +476,8 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
   for (const players of [2, 3, 4]) {
     const chance = chanceFrom(players + 4), game = Game.for(players, null, true);
     while (!game.over) {
-      const { gifts, sitesToBuild, player } = game;
-      if (gifts.length > 0 && chance() < 0.6) game.give(gifts[0]);
+      const { canGive, sitesToBuild, player } = game;
+      if (canGive && chance() < 0.6) game.give();
       else if (sitesToBuild.length > 0) game.build(sitesToBuild[0], game.civilisation.choicesFor(sitesToBuild[0], player)[0]);
       if (game.over) break;
       game.reveal();
@@ -393,7 +487,7 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
     }
     const { goods, ages } = game.civilisation;
     assert.ok(goods.every((own) => Object.values(own).every((count) => count >= 0)));
-    assert.ok(ages.stones.length < 8 && [1, 2, 3].includes(ages.age));
+    assert.ok(ages.stones.length < 12 && [1, 2, 3].includes(ages.age));
     assert.equal(game.board.cards.length - 1 + game.pile.left, 96);
   }
 });

@@ -421,7 +421,7 @@ const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1, H: 3 }; // city, lake, o
 const BIG_LANDSCAPE = 5; // from this many cards, every card counts double
 const LAST_CARD_EXTRA = 2;
 const COINS = 3; // for the ferryman and for bridges: each player, for the whole game
-const CIRCE_STEPS = 2; // cards she walks in a turn. The Minotaur walks one
+const CIRCE_STEPS = { alone: 2, withTemple: 3 }; // cards she walks in a turn, and with a larger temple on the map. The Minotaur walks one
 const MINOTAUR_REMEMBERS = 4; // turns: where he was in these he does not go again, if he has another goal
 const REWARD = 5; // for the temple of Circe, when she reaches him
 const MEADOW = "P"; // the land that does nothing
@@ -431,22 +431,28 @@ const LABYRINTH = "H"; // the first one that is finished lets the Minotaur out
 const STARTING_CARD = "CRPR";
 const DAYS = 3; // in one game
 // The extension "Civilisation".
-const GOODS = { O: "oil", L: "fish", M: "marble" }; // what a finished land gives to whoever finishes it
-const BUILDINGS = { LM: "harbour", MO: "theatre", LO: "sports ground" }; // each costs one of these two goods
-const BUILDING_POINTS = 6;
+const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone" };
+const BRINGS = { O: "WO", L: "L", M: "MM" }; // the goods that a finished grove, lake or range gives to whoever finishes it
+const GROWING = "T"; // the place of a small temple, which can grow. It is no land of the cards
+// Each building belongs to one kind of land. "every" is what it gives its owner every evening, "sizes" how often it can be built or grow.
+const BUILDINGS = {
+  theatre: { land: "C", cost: "MW", points: 6, every: 0, sizes: 1 },
+  agora: { land: "C", cost: "ML", points: 3, every: 2, sizes: 1 },
+  harbour: { land: "L", cost: "WL", points: 4, every: 0, sizes: 1 },
+  temple: { land: GROWING, cost: "MO", points: 4, every: 0, sizes: 2 },
+};
 const TRADE = { alone: 2, withBuilding: 4 }; // what a trade road gives in the evening to each player with a card in it
 const EVENING = 0.75; // when it comes, as a part of a day
 // The three ages. Everybody builds one great statue of Athena, and when it is finished, the next age begins.
-const STATUE = [6, 8]; // that the statue needs for the second age, and then for the third one
-const GIFT = { stones: 2, now: 2, later: 5 }; // two goods for the statue: the points at once, and those when the age begins
+const STATUE = [6, 12]; // the stones that she needs for the second age, and then for the third one
+const GIFT = { cost: "MOW", stones: 3, now: 3, later: 8 }; // for Athena: the points at once, and those when the age begins
 const NEW_CARDS_AMONG = 12; // half of the next so many cards are new ones when an age begins
-const HARBOUR = { points: 2, from: 2 }; // each evening for each harbour, if there are at least so many
-const WONDERS = { temple: "great temple", oracle: "oracle", giant: "seated giant" }; // each once in a game
-const WONDER_COST = "OLM";
+const SHIP = { points: 2, from: 2 }; // each evening for each ship, if there are at least so many
+const WONDERS = { lighthouse: "L", oracle: "M", stadium: "O" }; // each once in a game, and on which land
 const WONDER_POINTS = 12;
 // The new cards of each age, and what stands on them. They are turned as no card in the pile is, so that nobody takes one for the other.
 const NEW_CARDS = {
-  2: { holds: "harbour", cards: ["LRCR", "LPCP", "PRLR", "RPLP", "CPPL", "PLPL"] },
+  2: { holds: "ship", cards: ["LRCR", "LPCP", "PRLR", "RPLP", "CPPL", "PLPL"] },
   3: { holds: "treasury", cards: ["PRCR", "RPCP", "PROR", "RPOP", "PRMR", "RPMP"] },
 };
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
@@ -458,6 +464,7 @@ const FOX_TRADES = { good: 2.5, place: 2, road: 1.4, lastTurns: 12 }; // in the 
 // When they give goods for the statue, and until when they save for a wonder. "early" and "late" are how many cards are hidden, "near" is how many stones are missing.
 const RIVAL_GIVES = { early: 56, late: 12, near: 3 * GIFT.stones };
 const SAVES_UNTIL = 8;
+const WORTH_OF_RACE = 3; // points: what it is worth to the Fox that the other player cannot build there any more
 const CARDS_IN_PILE = {
   // edges clockwise from the top: how many cards
   CCCC: 1,
@@ -575,7 +582,7 @@ function shuffle(cards, chance) {
 // One card: the land on its four edges, and how often it was turned. When a road crosses it for a coin,
 // "ferry" is the side where that road comes. The opposite side is then a road side.
 // A card with a road of its own has a bridge over that road. Over mountains there is a balloon, and any other card has the ferryman with his boat.
-// A card of a new age holds a harbour or a treasury.
+// A card of a new age holds a ship or a treasury.
 class Card {
   constructor(edges, holds = null) {
     this.edges = edges;
@@ -631,12 +638,16 @@ class Card {
   get roadEnd() {
     return this.ownRoads.length === 1 ? this.edges[opposite(this.ownRoads[0])] : null;
   }
+  // The small temple at the end of a road in a meadow. It can grow.
+  get canGrowTemple() {
+    return this.roadEnd === MEADOW;
+  }
   // The end of a road in a meadow, or the middle of a card that is all city.
   get hasTemple() {
-    return this.edges === "CCCC" || this.roadEnd === MEADOW;
+    return this.edges === "CCCC" || this.canGrowTemple;
   }
-  get hasHarbour() {
-    return this.holds === "harbour";
+  get hasShip() {
+    return this.holds === "ship";
   }
   get hasTreasury() {
     return this.holds === "treasury";
@@ -945,6 +956,7 @@ class Minotaur {
     this.trail = []; // the cards where he was, the last one first
     this.closing = new Set(); // the squares where a card could finish a land on his card
     this.isMild = false; // then he refuses nothing
+    this.temples = []; // the temples that have grown: their squares, and whether they are great ones
     this.story = {};
   }
   // Another one in the same place, to try things out. Nothing in here is ever changed, only replaced.
@@ -955,11 +967,17 @@ class Minotaur {
   // Does nobody dare to lay this card here? It is beside him, or it would finish a land that lies on his card.
   refuses(board, card, square, crossing = null) {
     if (!this.place || this.isMild) return false;
-    const isBeside = Math.max(Math.abs(square.row - this.place.row), Math.abs(square.column - this.place.column)) === 1;
     return (
-      isBeside ||
+      (Minotaur.isBeside(square, this.place) && !this.isProtected(square)) ||
       (this.closing.has(squareKey(square.row, square.column)) && this.wouldFinish(board, card, square, crossing))
     );
+  }
+  static isBeside(one, other) {
+    return Math.max(Math.abs(one.row - other.row), Math.abs(one.column - other.column)) === 1;
+  }
+  // Around a great temple he stops nobody.
+  isProtected(square) {
+    return this.temples.some((temple) => temple.isGreat && Minotaur.isBeside(square, temple));
   }
   wouldFinish(board, card, square, crossing) {
     return board.tryOut(card, square, 0, crossing, (finished) =>
@@ -1053,7 +1071,8 @@ class Minotaur {
   }
   follow(board) {
     const way = [this.circe];
-    while (way.length <= CIRCE_STEPS && !isSameSquare(way.at(-1), this.place))
+    const steps = this.temples.length > 0 ? CIRCE_STEPS.withTemple : CIRCE_STEPS.alone;
+    while (way.length <= steps && !isSameSquare(way.at(-1), this.place))
       way.push(Minotaur.nextStep(board, way.at(-1), this.place));
     this.circe = way.at(-1);
     this.story = { ...this.story, circe: way };
@@ -1083,11 +1102,11 @@ class Minotaur {
 class Ages {
   constructor(players) {
     this.age = 1;
-    this.stones = []; // of the statue: who gave each one, and 0 for those that a building brought
-    this.gifts = Array(players).fill(0); // of each player, for this statue
+    this.stones = []; // of Athena: who gave each one, and 0 for those that a building brought
+    this.gifts = Array(players).fill(0); // of each player, for this age
     this.opening = null; // how the last age began: which one, the points for the gifts, and who gave most
   }
-  // How many stones the statue still needs. In the last age it is finished.
+  // How many stones she still needs. In the last age she is finished.
   get missing() {
     return this.age > STATUE.length ? 0 : STATUE[this.age - 1] - this.stones.length;
   }
@@ -1119,13 +1138,13 @@ class Ages {
   }
 }
 
-// The extension: the goods of each player, one building place in each finished city, and the trade roads that pay in the evening.
+// The extension: the goods of each player, the building place of each finished land and each small temple, ships, and trade roads.
 class Civilisation {
   constructor(players, cardsInPile) {
-    this.goods = Array.from({ length: players }, () => ({ O: 0, L: 0, M: 0 }));
+    this.goods = Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0 }));
     this.ages = new Ages(players);
-    this.sites = []; // the finished cities: their cards, who has one in it, the building and the wonder
-    this.newHarbours = []; // the harbours on new cards: whose they are, and their square
+    this.sites = []; // where one can build: the kind of land, its cards, who has one in it, the building and the wonder
+    this.newShips = []; // the ships on new cards: whose they are, and their square
     this.roads = []; // the trade roads: their cards, and who has one in it
     this.laid = 0;
     // After how many cards evening comes.
@@ -1137,7 +1156,7 @@ class Civilisation {
   static isTradeRoad({ land, cards }) {
     if (land !== ROAD) return false;
     const passed = [...cards].map(({ card }) => card.edges).join("");
-    return passed.includes("C") && Object.keys(GOODS).some((one) => passed.includes(one));
+    return passed.includes("C") && Object.keys(BRINGS).some((one) => passed.includes(one));
   }
   static ownersOf({ owners }) {
     return [...new Set(owners)].filter((player) => player !== 0).toSorted();
@@ -1147,20 +1166,28 @@ class Civilisation {
   cardLaid(finished, { row, column, card }, player) {
     this.laid++;
     this.brought = [];
-    for (const { land } of finished) if (land in GOODS) this.bring(land, player, { row, column });
-    if (card?.hasTreasury) this.bring(this.rarestGood(player), player, { row, column });
-    if (card?.hasHarbour) this.newHarbours.push({ player, row, column });
+    const square = { row, column };
+    for (const { land } of finished) for (const good of BRINGS[land] ?? "") this.bring(good, player, square);
+    if (card?.hasTreasury) this.bring(this.rarestGood(player), player, square);
+    if (card?.hasShip) this.newShips.push({ player, ...square });
+    if (card?.canGrowTemple) this.addSite(GROWING, new Set([{ row, column, card, player }]), [player]);
     for (const landscape of finished) {
-      const { cards } = landscape;
+      const { land, cards } = landscape;
       const owners = Civilisation.ownersOf(landscape);
-      if (landscape.land === CITY) this.sites.push({ cards, owners, building: null, wonder: null });
+      if (Civilisation.landsToBuildOn.has(land)) this.addSite(land, cards, owners);
       if (Civilisation.isTradeRoad(landscape)) this.roads.push({ cards, owners });
     }
     this.paid = this.isEvening ? this.payToday() : [];
   }
-  bring(land, player, square) {
-    this.brought.push({ land, player, ...square });
-    this.goods[player - 1][land]++;
+  static get landsToBuildOn() {
+    return new Set([...Object.values(BUILDINGS).map(({ land }) => land), ...Object.values(WONDERS)]);
+  }
+  addSite(land, cards, owners) {
+    this.sites.push({ land, cards, owners, building: null, wonder: null });
+  }
+  bring(good, player, square) {
+    this.brought.push({ good, player, ...square });
+    this.goods[player - 1][good]++;
   }
   // The good that this player has least of.
   rarestGood(player) {
@@ -1174,19 +1201,29 @@ class Civilisation {
   }
   // The square is where the page shows the points.
   payToday() {
-    return [...this.payOfRoads(), ...this.payOfHarbours()];
+    return [...this.payOfRoads(), ...this.payOfBuildings(), ...this.payOfShips()];
   }
-  // From the second age on, and only if a ship can sail from one to another.
-  payOfHarbours() {
-    const { harbours } = this;
-    if (this.ages.age < 2 || harbours.length < HARBOUR.from) return [];
-    return harbours.map(({ player, row, column }) => ({ player, points: HARBOUR.points, row, column }));
+  payOfBuildings() {
+    const paying = this.sites.filter(({ building }) => building && BUILDINGS[building.kind].every > 0);
+    return paying.map(({ building, cards }) => ({
+      ...Civilisation.squareOf(building.player, cards),
+      points: BUILDINGS[building.kind].every,
+    }));
   }
-  // Those that somebody built, on an own card in their city, and those on new cards.
-  get harbours() {
-    const built = this.sites.filter(({ building }) => building?.kind === "LM");
-    const inCities = built.map((site) => ({ ...Civilisation.squareOf(site.building.player, site.cards), site }));
-    return [...inCities, ...this.newHarbours];
+  // From the second age on, and only if a ship can sail from one place to another.
+  payOfShips() {
+    const { ships } = this;
+    if (!this.shipsSail) return [];
+    return ships.map(({ player, row, column }) => ({ player, points: SHIP.points, row, column }));
+  }
+  get shipsSail() {
+    return this.ages.age > 1 && this.ships.length >= SHIP.from;
+  }
+  // Those of the harbours that somebody built, on an own card, and those on new cards.
+  get ships() {
+    const harbours = this.sites.filter(({ building }) => building?.kind === "harbour");
+    const built = harbours.map((site) => ({ ...Civilisation.squareOf(site.building.player, site.cards), site }));
+    return [...built, ...this.newShips];
   }
   // The first of these cards that belongs to this player.
   static squareOf(player, cards) {
@@ -1200,56 +1237,73 @@ class Civilisation {
       return owners.map((player) => ({ ...Civilisation.squareOf(player, cards), points, cards }));
     });
   }
+  // Does a building stand in a city on these cards?
   hasBuilding(cards) {
-    return this.sites.some((site) => site.building && Civilisation.touches(site, cards));
+    return this.sites.some((site) => site.land === CITY && site.building && Civilisation.touches(site, cards));
   }
   static touches(site, cards) {
     return [...site.cards].some((placed) => cards.has(placed));
   }
 
-  // The kinds of building that this player can pay for, whether there is a place or not.
-  optionsFor(player) {
+  // Does this player have these goods, and at least "keep" more of those that a wonder costs?
+  canPay(cost, player, keep = 0) {
     const own = this.goods[player - 1];
-    return Object.keys(BUILDINGS).filter((kind) => [...kind].every((good) => own[good] > 0));
+    return [...cost].every((good) => own[good] > (GIFT.cost.includes(good) ? keep : 0));
   }
-  // The pairs of goods that this player can give for the statue.
-  giftsFor(player) {
-    return this.ages.missing > 0 ? this.optionsFor(player) : [];
+  canGive(player) {
+    return this.ages.missing > 0 && this.canPay(GIFT.cost, player);
   }
-  give(kind, player) {
-    this.pay(kind, player);
+  give(player) {
+    this.pay(GIFT.cost, player);
     this.ages.addGift(player);
+  }
+  // The buildings that this player can pay for and that belong here. A temple can grow again, and any other place has room for one.
+  buildingsFor({ land, building }, player, keep = 0) {
+    return Object.keys(BUILDINGS).filter((kind) => {
+      const { land: itsLand, cost, sizes } = BUILDINGS[kind];
+      const hasRoom = building === null || (building.kind === kind && building.size < sizes);
+      return itsLand === land && hasRoom && this.canPay(cost, player, keep);
+    });
   }
   // The wonders that nobody has built yet.
   get wondersLeft() {
     return Object.keys(WONDERS).filter((kind) => !this.sites.some(({ wonder }) => wonder?.kind === kind));
   }
-  // The wonders that this player can pay for, in the last age.
-  wondersFor(player) {
-    const canPay = [...WONDER_COST].every((good) => this.goods[player - 1][good] > 0);
-    return this.ages.age > STATUE.length && canPay ? this.wondersLeft : [];
+  // The wonder that belongs on this land, in the last age, for whoever can pay for it. It costs the same as a gift.
+  wondersFor({ land }, player) {
+    if (this.ages.missing > 0 || !this.canPay(GIFT.cost, player)) return [];
+    return this.wondersLeft.filter((kind) => WONDERS[kind] === land);
   }
-  // What this player can build in this city now: each city has room for one building and one wonder.
-  choicesFor({ building, wonder, owners }, player) {
-    if (!owners.includes(player)) return [];
-    return [...(building ? [] : this.optionsFor(player)), ...(wonder ? [] : this.wondersFor(player))];
+  // What this player can build at this place now.
+  choicesFor(site, player, keep = 0) {
+    if (!site.owners.includes(player)) return [];
+    return [...this.buildingsFor(site, player, keep), ...this.wondersFor(site, player)];
   }
-  // The cities where this player can build now.
+  // The places where this player can build now.
   placesFor(player) {
     return this.sites.filter((site) => this.choicesFor(site, player).length > 0);
   }
   build(site, kind, player) {
     if (kind in WONDERS) {
-      this.pay(WONDER_COST, player);
+      this.pay(GIFT.cost, player);
       site.wonder = { kind, player };
       return;
     }
-    this.pay(kind, player);
-    site.building = { kind, player };
+    this.pay(BUILDINGS[kind].cost, player);
+    site.building = { kind, player, size: (site.building?.size ?? 0) + 1 };
     this.ages.addBuilding();
   }
   pay(goods, player) {
     for (const good of goods) this.goods[player - 1][good]--;
+  }
+  // The temples that have grown, for the Minotaur.
+  get largeTemples() {
+    return this.sites
+      .filter(({ building }) => building?.kind === "temple")
+      .map(({ cards, building }) => {
+        const [{ row, column }] = cards;
+        return { row, column, isGreat: building.size === BUILDINGS.temple.sizes };
+      });
   }
 }
 
@@ -1259,7 +1313,7 @@ class Score {
     this.totals = Array(players).fill(0);
     this.lastFinished = [];
     this.lastReward = null; // the player and the points, for the temple of Circe
-    this.lastExtras = []; // the same for each deed, each trade road and each harbour since the last card
+    this.lastExtras = []; // the same for each deed, each trade road, each agora and each ship since the last card
   }
   // The points for the own cards.
   ownPoints({ land, owners, size }) {
@@ -1321,9 +1375,9 @@ class Score {
   give(player, points) {
     this.totals = this.totals.map((total, i) => (i === player - 1 ? total + points : total));
   }
-  // For whoever builds something in a city, or gives something for the statue.
-  addBuilding(player) {
-    this.addExtras([{ player, points: BUILDING_POINTS }]);
+  // For whoever builds something, or gives something for Athena.
+  addBuilding(player, kind) {
+    this.addExtras([{ player, points: BUILDINGS[kind].points }]);
   }
   addWonder(player) {
     this.addExtras([{ player, points: WONDER_POINTS }]);
@@ -1432,27 +1486,28 @@ class Rival {
   // What a land brings to both players through the extension, when this player finishes it.
   static worthOf(landscape, finisher, { good, place, trade }) {
     const { land, owners } = landscape;
-    if (land in GOODS) return [1, 2].map((player) => (player === finisher ? good : 0));
-    const each = land === CITY ? place : Civilisation.isTradeRoad(landscape) ? trade : 0;
-    return [1, 2].map((player) => (owners.includes(player) ? each : 0));
+    const goods = good * (BRINGS[land]?.length ?? 0);
+    const canBuild = Object.values(BUILDINGS).some((building) => building.land === land);
+    const each = canBuild ? place : Civilisation.isTradeRoad(landscape) ? trade : 0;
+    return [1, 2].map((player) => (player === finisher ? goods : 0) + (owners.includes(player) ? each : 0));
   }
   // What it does before the card, or null: a wonder if it can, then perhaps a gift, and otherwise a building.
   chooseDeed(civilisation, player, cardsLeft) {
     const wonder = this.chooseWonder(civilisation, player);
     if (wonder) return wonder;
-    const gifts = civilisation.giftsFor(player);
-    if (gifts.length > 0 && this.wantsToGive(civilisation.ages, player, cardsLeft))
-      return { kind: Rival.cheapest(gifts, civilisation, player) };
+    if (civilisation.canGive(player) && this.wantsToGive(civilisation.ages, player, cardsLeft)) return { isGift: true };
     const isSaving = civilisation.ages.missing === 0 && civilisation.wondersLeft.length > 0 && cardsLeft >= SAVES_UNTIL;
     return this.chooseBuilding(civilisation, player, isSaving ? 1 : 0);
   }
   chooseWonder(civilisation, player) {
-    const [kind] = civilisation.wondersFor(player);
-    const site = civilisation.sites.find((one) => civilisation.choicesFor(one, player).includes(kind));
-    return site ? { site, kind } : null;
+    for (const site of civilisation.sites) {
+      const kind = civilisation.choicesFor(site, player).find((one) => one in WONDERS);
+      if (kind) return { site, kind };
+    }
+    return null;
   }
   // The Owl gives until it has given more than the other player. The Fox does that only early in the game,
-  // and later it gives when the statue is nearly finished, so that the gift pays.
+  // and later it gives when Athena is nearly finished, so that the gift pays.
   wantsToGive({ gifts, missing }, player, cardsLeft) {
     const keepsUp = gifts[player - 1] <= gifts[2 - player];
     if (this.name === "Owl") return keepsUp;
@@ -1460,23 +1515,26 @@ class Rival {
     const isNear = missing <= RIVAL_GIVES.near && cardsLeft >= RIVAL_GIVES.late;
     return (isEarly && keepsUp) || isNear;
   }
-  // The pair of goods they have most of.
-  static cheapest(kinds, { goods }, player) {
-    const own = goods[player - 1];
-    return leastBy(kinds, ([one, other]) => -own[one] - own[other]);
-  }
-  // Where and what to build, or null, so that at least "keep" of each good stay. Both take the goods they have most of.
-  // The Owl takes the first city. The Fox takes one that the other player could take, or that makes its own roads pay more.
+  // Where and what to build, or null, so that at least "keep" of the goods for a wonder stay. Both take what brings them most points.
+  // The Fox also thinks of the other player, who could take the place, and of its own roads, which pay more with a building.
   chooseBuilding(civilisation, player, keep = 0) {
-    const places = civilisation.sites.filter(({ building, owners }) => !building && owners.includes(player));
-    const own = civilisation.goods[player - 1];
-    const kinds = civilisation.optionsFor(player).filter((pair) => [...pair].every((good) => own[good] > keep));
-    if (places.length === 0 || kinds.length === 0) return null;
-    const site = this.name === "Fox" ? leastBy(places, (one) => -Rival.valueOf(one, civilisation, player)) : places[0];
-    return { site, kind: Rival.cheapest(kinds, civilisation, player) };
+    const deeds = civilisation.sites
+      .filter(({ owners }) => owners.includes(player))
+      .flatMap((site) => civilisation.buildingsFor(site, player, keep).map((kind) => ({ site, kind })));
+    if (deeds.length === 0) return null;
+    const more = ({ site }) => (this.name === "Fox" ? Rival.valueOf(site, civilisation, player) : 0);
+    return leastBy(deeds, (deed) => -Rival.pointsOf(deed.kind, civilisation) - more(deed));
+  }
+  // The points of a building until the end of the game.
+  static pointsOf(kind, { ages, eveningsLeft }) {
+    const { points, every } = BUILDINGS[kind];
+    const ship = kind === "harbour" && ages.age > 1 ? SHIP.points : 0;
+    return points + (every + ship) * eveningsLeft;
   }
   static valueOf(site, civilisation, player) {
     const other = 3 - player;
+    const race = site.land !== GROWING && site.owners.includes(other) ? WORTH_OF_RACE : 0;
+    if (site.land !== CITY) return race;
     const better = civilisation.roads.filter(
       ({ cards }) => Civilisation.touches(site, cards) && !civilisation.hasBuilding(cards),
     );
@@ -1485,7 +1543,7 @@ class Rival {
       0,
     );
     const more = (TRADE.withBuilding - TRADE.alone) * civilisation.eveningsLeft;
-    return lead * more + (site.owners.includes(other) ? BUILDING_POINTS / 2 : 0);
+    return lead * more + race;
   }
   // Lays a card to play on from there: the Minotaur and Circe go on too.
   static play(table, move) {
@@ -1695,47 +1753,47 @@ class Game {
   get mayAct() {
     return this.civilisation !== null && !this.hand && !this.hasActed && !this.over;
   }
-  // The cities where whoever has the turn can build now.
+  // The places where whoever has the turn can build now.
   get sitesToBuild() {
     return this.mayAct ? this.civilisation.placesFor(this.player) : [];
   }
-  // The pairs of goods that they can give now.
-  get gifts() {
-    return this.mayAct ? this.civilisation.giftsFor(this.player) : [];
+  get canGive() {
+    return this.mayAct && this.civilisation.canGive(this.player);
   }
-  // A deed with a site is a building or a wonder, and any other one is a gift.
+  // A deed is a gift, or a building or a wonder at a place.
   act({ site, kind }) {
     if (site) this.build(site, kind);
-    else this.give(kind);
+    else this.give();
   }
   // What one cannot do changes nothing.
   build(site, kind) {
     const { civilisation, player, score } = this;
     if (!this.sitesToBuild.includes(site) || !civilisation.choicesFor(site, player).includes(kind)) return;
     if (kind in WONDERS) score.addWonder(player);
-    else score.addBuilding(player);
+    else score.addBuilding(player, kind);
     this.finishDeed(() => civilisation.build(site, kind, player));
   }
-  give(kind) {
+  give() {
     const { civilisation, player, score } = this;
-    if (!this.gifts.includes(kind)) return;
+    if (!this.canGive) return;
     score.addGift(player);
-    this.finishDeed(() => civilisation.give(kind, player));
+    this.finishDeed(() => civilisation.give(player));
   }
+  // The Minotaur looks around again, because a temple can have grown, or other cards can come now.
   finishDeed(deed) {
     const { ages } = this.civilisation;
+    const { minotaur } = this.board;
     const before = ages.age;
     deed();
     this.hasActed = true;
+    minotaur.temples = this.civilisation.largeTemples;
     if (ages.age > before) this.beginAge(ages.opening);
+    if (minotaur.place) minotaur.lookAround(this.board, this.pile.cards);
   }
-  // The Minotaur looks around again, because other cards can come now.
   beginAge({ age, shares, first }) {
-    const { minotaur } = this.board;
     this.score.addExtras(shares);
     this.pile.bringIn(age);
     this.firstNewCard = first;
-    if (minotaur.place) minotaur.lookAround(this.board, this.pile.cards);
   }
   get places() {
     return this.hand ? this.board.places(this.hand) : [];
