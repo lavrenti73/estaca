@@ -45,17 +45,24 @@ test("D310: the three ages follow each other, for everybody, and never go back",
   same(seen, [1, 2, 3]);
 });
 
-test("D311: Athena needs 6 stones for the second age, 12 for the third one, and then nothing more", () => {
+test("D311: Athena needs 7 stones for the second age, 15 for the third one, and then nothing more", () => {
   const ages = new Ages(2), needed = [];
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addBuilding(); if (ages.age > age) needed.push(count); }
-  same([needed, ages.missing], [[6, 18], 0]);
+  same([needed, ages.missing], [[7, 22], 0]);
 });
 
 test("D311: a stone that is too many does not count for the next age", () => {
   const ages = new Ages(2);
-  for (let i = 0; i < 5; i++) ages.addBuilding();
+  for (let i = 0; i < 6; i++) ages.addBuilding();
   ages.addGift(1);
-  same([ages.age, ages.stones, ages.missing], [2, [], 12]);
+  same([ages.age, ages.stones, ages.missing], [2, [], 15]);
+});
+
+test("D449: with 7 and 15 stones two gifts and a building open the second age, and five gifts the third", () => {
+  const ages = new Ages(2), given = [];
+  ages.addBuilding();
+  for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addGift(1); if (ages.age > age) given.push([count, ages.opening.shares[0].points]); }
+  same(given, [[2, 12], [7, 30]]);
 });
 
 test("D312: a building adds a white stone, and a gift three in the colour of the giver", () => {
@@ -71,29 +78,32 @@ test("D312: a wonder adds no stone", () => {
   same([game.civilisation.sites[0].wonder.kind, game.civilisation.ages.stones, game.civilisation.ages.age], ["lighthouse", [], 3]);
 });
 
-test("D313: when the age begins, each gift for it brings 8 points", () => {
+test("D313: when the age begins, each gift for it brings 6 points", () => {
   const ages = new Ages(3);
+  ages.addBuilding();
   ages.addGift(1);
   assert.equal(ages.opening, null);
   ages.addGift(3);
-  same(ages.opening.shares, [{ player: 1, points: 8 }, { player: 3, points: 8 }]);
+  same(ages.opening.shares, [{ player: 1, points: 6 }, { player: 3, points: 6 }]);
   for (const giver of [1, 1, 2, 2]) ages.addGift(giver);
-  same(ages.opening.shares, [{ player: 1, points: 16 }, { player: 2, points: 16 }]);
+  for (let i = 0; i < 3; i++) ages.addBuilding();
+  same(ages.opening.shares, [{ player: 1, points: 12 }, { player: 2, points: 12 }]);
 });
 
 test("D314: it names whoever gave most, and nobody when two gave the same or nobody gave", () => {
   const openingAfter = (...givers) => { const ages = new Ages(3); for (const giver of givers) if (giver) ages.addGift(giver); else ages.addBuilding(); return ages.opening; };
-  same(openingAfter(0, 2, 0, 0).first, 2);
-  same(openingAfter(1, 2).first, null);
-  same(openingAfter(0, 0, 0, 0, 0, 0).first, null);
+  same(openingAfter(0, 2, 0, 0, 0).first, 2);
+  same(openingAfter(0, 1, 2).first, null);
+  same(openingAfter(0, 0, 0, 0, 0, 0, 0).first, null);
 });
 
 test("D314: for the next age the gifts are counted again from 0", () => {
   const ages = new Ages(2);
+  ages.addBuilding();
   for (const giver of [1, 1]) ages.addGift(giver);
   same(ages.gifts, [0, 0]);
-  for (const giver of [2, 1, 2, 2]) ages.addGift(giver);
-  same(ages.opening, { age: 3, shares: [{ player: 1, points: 8 }, { player: 2, points: 24 }], first: 2 });
+  for (const giver of [2, 1, 2, 2, 2]) ages.addGift(giver);
+  same(ages.opening, { age: 3, shares: [{ player: 1, points: 6 }, { player: 2, points: 24 }], first: 2 });
 });
 
 // ---------- Civilisation
@@ -385,9 +395,16 @@ test("D328: no card that was in the pile from the start looks like a new one", (
   for (const { edges } of [...newCards(2), ...newCards(3)]) assert.equal(old.has(edges), false, edges);
 });
 
+test("D448: three of the 6 cards of the Archaic Age have an olive grove, and the welcome shows these three first", () => {
+  const inOrder = html.match(/2: \{ holds: "ship", cards: (\[.*?\])/)[1];
+  same(JSON.parse(inOrder).map((edges) => edges.includes("O")), [true, true, true, false, false, false]);
+  same(newCards(2).filter(({ edges }) => edges.includes("O")).length, 3);
+  assert.match(html.match(/const AGES = \{[\s\S]*?\n\};/)[0], /Three of the six new cards/);
+});
+
 test("D329: the 6 cards of the Archaic Age have a lake and a ship, also when they are turned", () => {
   const cards = newCards(2);
-  same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["LRCR", "LPCP", "LRPR", "LPRP", "LCPP", "LPLP"].map(shapeOf).sort());
+  same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["LROR", "LPOP", "OPPL", "LRPR", "LPRP", "LPLP"].map(shapeOf).sort());
   for (const card of cards) {
     card.turn();
     same([card.hasShip, card.hasTreasury, card.copy().hasShip, card.edges.includes("L")], [true, false, true, true]);
@@ -404,11 +421,11 @@ test("D330: the 6 cards of the Classical Age have a meadow and a treasury, also 
   }
 });
 
-test("D331: a gift brings 3 points at once, and 8 more before anybody reveals the next card", () => {
+test("D331: a gift brings 3 points at once, and 6 more before anybody reveals the next card", () => {
   const game = gameWithLand("C", ALL);
   game.give();
   same(game.score.totals, [3, 0]);
-  same(gameThatOpens([2]).score.totals, [11, 8]);
+  same(gameThatOpens([2]).score.totals, [9, 6]);
 });
 
 test("D332: ships and agoras are paid in the evening, together with the trade roads", () => {
@@ -448,8 +465,8 @@ test("D334: the Owl gives as long as it has not given more than the other player
 test("D335: the Fox gives early while the other keeps up, and later only when Athena is nearly finished", () => {
   const archaic = (more) => deedOf("Fox", { age: 2, ...more });
   same([archaic({ gifts: [1, 1] }), archaic({ gifts: [0, 1] })], ["gives", "theatre"]);
-  same([archaic({ left: 40 }), archaic({ left: 40, stones: 3 })], ["theatre", "gives"]);
-  same(archaic({ left: 6, stones: 3 }), "theatre");
+  same([archaic({ left: 40 }), archaic({ left: 40, stones: 6 })], ["theatre", "gives"]);
+  same(archaic({ left: 6, stones: 6 }), "theatre");
 });
 
 test("D336: in the Classical Age both keep three different goods for a wonder", () => {
@@ -535,7 +552,7 @@ test("D341: while the welcome is coming or open the game waits, also the Owl and
 test("D345: \"What scores?\" explains Athena, gifts, ships and wonders with the numbers of the rules", () => {
   const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");
   const game = gameThatOpens([]);
-  const [now, later] = [3, 8];
+  const [now, later] = [3, 6];
   same(game.score.totals, [now + later, 0]);
   for (const text of ["any 3 different goods", "by 3 stones", `You get ${now} points`, `brings ${later} points more`, "gives her 1 white stone", "its owner 1 point every evening", "Each gives 12 points", "lighthouse in a lake", "oracle in the mountains", "stadium in a grove"]) assert.ok(part.includes(text), text);
 });
@@ -588,7 +605,7 @@ test("D347: the round arrow turns the welcome to the next player, and \"Enter th
   const thanked = [], page = { game: gameThatOpens([]), statue: { thank: (shares) => thanked.push(...shares) }, draw() {} };
   const welcome = Object.assign(new Welcome(page), { isComing: true });
   welcome.enter();
-  same([box.open, welcome.isComing, thanked], [false, false, [{ player: 1, points: 8 }]]);
+  same([box.open, welcome.isComing, thanked], [false, false, [{ player: 1, points: 6 }]]);
   screen.elements = {};
 });
 

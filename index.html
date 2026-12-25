@@ -543,7 +543,7 @@
   <p>The card that is crossed counts as a card of your road.</p>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>wood and oil</b>. A <b>lake</b> gives <b>2 fish</b>, and <b>mountains</b> give <b>2 stones</b>. They fly into your chest, and the numbers say how many you have.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>2 fish</b>, and <b>mountains</b> give <b>2 stones</b>. They fly into your chest, and the numbers say how many you have.</span></p>
   <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>Before you reveal a card you may <b>build</b>, on closed land where one of the cards is yours, and in your own village. <b>One place, one building!</b> Tap your chest to see what everything costs.</span></p>
   <table>
     <tr><td>City: <b>theatre</b></td><td>stone + wood</td><td>6 points</td></tr>
@@ -556,7 +556,7 @@
   <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>1 point</b> to everyone with a card in it, and <b>2 points</b> if there is a theatre in the city. A game has <b>six evenings</b>.</span></p>
   <h2>The three ages</h2>
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one great <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she grows by <b>3 stones</b> in your colour. You get <b>3 points</b>. Everything that somebody builds gives her <b>1</b> white stone.</span></p>
-  <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>8 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
+  <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>6 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
   <p><b>The Archaic Age:</b> ships sail. Every harbour has a ship, and so has every new card. Each brings its owner <b>1 point</b> every evening.</p>
   <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. No ship brings points, nobody builds a harbour, and she snatches the fish of every lake that you close, but only as many as she still needs. She is just hungry! <b>Tap her</b> and throw her a fish instead of building: <b>2 points</b>. With her <b>third fish</b> she is a <b>nymph</b> again, and the last fish brings <b>5</b>.</span></p>
   <p><b>The Classical Age:</b> any <b>3 different goods</b> now pay for a <b>wonder</b> on closed land with a card of yours, where nothing stands yet: a <b>lighthouse</b> in a lake, an <b>oracle</b> in the mountains, a <b>stadium</b> in a grove. Each gives <b>12 points</b> and can stand only once. New cards have a treasury: it gives you the good that you have least of.</p>
@@ -586,7 +586,7 @@ const STARTING_CARD = "CRPR";
 const DAYS = 6; // in one game
 // The extension "Civilisation".
 const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone" };
-const BRINGS = { O: "WO", L: "LL", M: "MM" }; // the goods that a finished grove, lake or range gives to whoever finishes it
+const BRINGS = { O: "WWO", L: "LL", M: "MM" }; // the goods that a finished grove, lake or range gives to whoever finishes it
 const FISH = "L";
 const LAKE = "L";
 const MOUNTAINS = "M";
@@ -604,9 +604,9 @@ const BUILDINGS = {
 const TRADE = { alone: 1, withBuilding: 2 }; // what a trade road gives in the evening to each player with a card in it
 const EVENING = 0.75; // when it comes, as a part of a day
 // The three ages. Everybody builds one great statue of Athena, and when it is finished, the next age begins.
-const STATUE = [6, 12]; // the stones that she needs for the second age, and then for the third one
+const STATUE = [7, 15]; // the stones that she needs for the second age, and then for the third one
 // For Athena: how many different goods, whichever they are, the points at once, and those when the age begins. A wonder costs the same goods.
-const GIFT = { kinds: 3, stones: 3, now: 3, later: 8 };
+const GIFT = { kinds: 3, stones: 3, now: 3, later: 6 };
 const NEW_CARDS_AMONG = 12; // half of the next so many cards are new ones when an age begins
 const SHIP = { points: 1 }; // each evening for each ship, from the second age on
 const WONDERS = { lighthouse: "L", oracle: "M", stadium: "O" }; // each once in a game, and on which land
@@ -615,9 +615,9 @@ const WONDER_POINTS = 12;
 const SCOURGES = { scylla: { age: 2, land: LAKE }, medusa: { age: 3, land: MOUNTAINS } };
 const HUNGER = { fish: 3, each: 2, last: 5 }; // of Scylla: how many fish, and the points for one from a chest and for the last one
 const MIRROR_POINTS = 5; // for the lake in which Medusa sees herself
-// The new cards of each age, and what stands on them. They are turned as no card in the pile is, so that nobody takes one for the other.
+// The new cards of each age, and what stands on them. The welcome shows the first three. They are turned as no card in the pile is, so that nobody takes one for the other.
 const NEW_CARDS = {
-  2: { holds: "ship", cards: ["LRCR", "LPCP", "PRLR", "RPLP", "CPPL", "PLPL"] },
+  2: { holds: "ship", cards: ["LROR", "LPOP", "OPPL", "PRLR", "RPLP", "PLPL"] },
   3: { holds: "treasury", cards: ["PRCR", "RPCP", "PROR", "RPOP", "PRMR", "RPMP"] },
 };
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
@@ -2293,7 +2293,7 @@ const HALVES = [
 ]; // of a card and its rock
 // A tablet held sideways has at least this many pixels. A phone does not.
 const TABLET = { width: 760, height: 500 };
-// Three or four players around a tablet need at least this many pixels, along the shorter and the longer side.
+// A tablet has at least this many pixels along its shorter and its longer side. Three or four players need them around the table.
 const TABLE = { shorter: 600, longer: 760 };
 const BAR = 76;
 const BAR_GAP = 6;
@@ -2334,7 +2334,7 @@ const MASON_TIME = 2600;
 const OWL_TIME = 5200;
 const OWL_STEPS = 9; // of its round over the map
 const AGES = {
-  2: { name: "the Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> has a ship now, and so has each of these cards. Each evening every ship brings its owner <b>1 point</b>. But <b>Scylla</b> wakes up in the newest lake. She is hungry: throw her <b>3 fish</b>!" },
+  2: { name: "the Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> has a ship now, and so has each new card. <b>Three of the six new cards</b> have an olive grove, for wood and oil. Each evening every ship brings its owner <b>1 point</b>. But <b>Scylla</b> wakes up in the newest lake. She is hungry: throw her <b>3 fish</b>!" },
   3: { name: "the Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Any 3 different goods pay for <b>a wonder</b>: <b>12 points</b>, each only once! Each <b>treasury</b> gives you a good. But <b>Medusa</b> wakes up in the mountains and turns buildings to stone. Only a <b>lake</b> can be her mirror!" },
 };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
@@ -4715,8 +4715,9 @@ class Painter {
 class View {
   constructor(page) {
     this.page = page;
-    // What the players wish: face to face for two, around the table for three and four.
-    this.wishes = { two: false, many: matchMedia("(pointer: coarse)").matches };
+    this.isTouch = matchMedia("(pointer: coarse)").matches;
+    // What the players wish: face to face for two, around the table for three and four. "null": nobody has chosen yet.
+    this.wishes = { two: null, many: this.isTouch };
     this.enlarged = false;
   }
   get game() {
@@ -4777,6 +4778,12 @@ class View {
       height: height - 2 * BAR_EDGE,
     };
   }
+  // Is it on, on a screen of this size? Two players at a tablet sit face to face, until somebody chooses.
+  wishOn(size) {
+    if (this.game.players > 2) return this.wishes.many;
+    if (this.game.rival !== null) return false;
+    return this.wishes.two ?? (this.isTouch && View.hasRoomForTable(size));
+  }
   layOut() {
     const { classList, style } = document.body;
     const { players } = this.game;
@@ -4784,7 +4791,7 @@ class View {
     // Not innerWidth: in Safari it changes when the page is enlarged.
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     const alone = this.game.rival !== null;
-    const wish = many ? this.wishes.many : this.wishes.two && !alone;
+    const wish = this.wishOn({ width, height });
     const layout = View.layoutFor({ width, height }, wish, players);
     this.beside = layout === "beside";
     this.low = layout === "low";

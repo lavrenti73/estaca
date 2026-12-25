@@ -137,14 +137,14 @@ test("D409: the game hands on which good is kept", () => {
   same(game.civilisation.goods[0], goodsFrom([0, 0, 1, 0]));
 });
 
-test("D410: whatever the goods are, a gift is 3 stones, 3 points now and 8 when the age begins", () => {
+test("D410: whatever the goods are, a gift is 3 stones, 3 points now and 6 when the age begins", () => {
   for (const goods of [[1, 1, 1, 0], [0, 1, 1, 1]]) {
     const game = new Game(undefined, undefined, 2, null, true), { ages } = game.civilisation;
     game.civilisation.goods[0] = goodsFrom(goods);
     game.give();
     same([ages.stones, game.score.totals], [[1, 1, 1], [3, 0]]);
-    for (let i = 0; i < 3; i++) ages.addBuilding();
-    same(ages.opening.shares, [{ player: 1, points: 8 }]);
+    for (let i = 0; i < 4; i++) ages.addBuilding();
+    same(ages.opening.shares, [{ player: 1, points: 6 }]);
   }
 });
 

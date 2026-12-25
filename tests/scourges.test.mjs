@@ -41,7 +41,7 @@ test("D414: after a card the scourges get their turn", () => {
 test("D414: they also get it when an age begins, before any card", () => {
   const game = gameWith({ age: 1, sites: [lake()] });
   Object.assign(game.civilisation.goods[0], { W: 2, O: 2, L: 2, M: 2 });
-  for (let i = 0; i < 3; i++) game.civilisation.ages.addBuilding();
+  for (let i = 0; i < 4; i++) game.civilisation.ages.addBuilding();
   game.give();
   same([game.civilisation.ages.age, scourgesOf(game).out], [2, "scylla"]);
 });
@@ -186,7 +186,7 @@ test("D423: a scourge that is transformed adds a white stone, and an age that be
   same(ages.stones, [0]);
   const late = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 2, awaited: ["medusa"], sites: [range(0, 4)] });
   fish(late, 1, 1);
-  for (let i = 0; i < 11; i++) late.civilisation.ages.addBuilding();
+  for (let i = 0; i < 14; i++) late.civilisation.ages.addBuilding();
   late.feed();
   same([late.civilisation.ages.age, late.coins, scourgesOf(late).out], [3, [3, 3], "medusa"]);
 });

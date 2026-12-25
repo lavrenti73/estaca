@@ -50,11 +50,17 @@ test("D282: without the extension there is none, and the game knows no goods and
   assert.equal(new Game(undefined, undefined, 2, null, true).civilisation instanceof Civilisation, true);
 });
 
-test("D283: whoever finishes a grove, a lake or mountains gets wood and oil, two fish, or two stones. Other lands give nothing", () => {
-  for (const [land, goods] of [["O", [1, 1, 0, 0]], ["L", [0, 0, 2, 0]], ["M", [0, 0, 0, 2]], ["C", [0, 0, 0, 0]], ["H", [0, 0, 0, 0]]]) {
+test("D283: whoever finishes a grove, a lake or mountains gets two wood and one oil, two fish, or two stones. Other lands give nothing", () => {
+  for (const [land, goods] of [["O", [2, 1, 0, 0]], ["L", [0, 0, 2, 0]], ["M", [0, 0, 0, 2]], ["C", [0, 0, 0, 0]], ["H", [0, 0, 0, 0]]]) {
     const { goods: [first, second] } = civOf(halves(land, 2), 2);
     same([Object.values(first), Object.values(second)], [[0, 0, 0, 0], goods]);
   }
+});
+
+test("D446: after a taverna one wood of the grove is left, for a theatre or a harbour", () => {
+  const civ = civOf(halves("O", 2), 2);
+  civ.build(civ.sites[0], "taverna", 2);
+  same(civ.goods[1], { W: 1, O: 0, L: 0, M: 0 });
 });
 
 test("D283: what is not finished gives nothing", () => {
@@ -315,4 +321,13 @@ test("D309: Enter does the same as a tap", () => {
   press(thing(".site", { site: "0" }));
   press(thing(".choice", { kind: "theatre" }));
   assert.equal(page.game.civilisation.sites[0].building.kind, "theatre");
+});
+
+test("D447: \"What scores?\" says that a grove gives 2 wood and 1 oil", () => {
+  assert.ok(html.replace(/<[^>]*>/g, "").includes("Close an olive grove and you get 2 wood and 1 oil"));
+});
+
+test("D453: a grove is worth three goods to the Fox, and a lake two", () => {
+  const worth = { good: 1, place: 0, trade: 0 };
+  same(["O", "L"].map((land) => Rival.worthOf({ land, owners: [1, 2] }, 1, worth)), [[3, 0], [2, 0]]);
 });
