@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
-const { Card, Game, Pile } = loadRules();
+const { Card, Game, Landscape, Pile } = loadRules();
 const { Explainer, controlsOf, pageWith, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
@@ -165,8 +165,78 @@ test("D520: Medusa answers a tap with her plate, and Scylla only with pictures",
     page.explainer.show = (words) => shown.push(plain(words));
     page.view.onScreen = (x, y) => ({ x, y });
     page.scourgeScene.showHint = () => {};
-    page.scourgeScene.snap({ querySelectorAll: () => [] });
+    page.scourgeScene.snap({ classList: { contains: () => false }, querySelectorAll: () => [] });
   }
   assert.equal(shown.length, 1);
   assert.match(shown[0], /Medusa/);
+});
+
+test("D526: a tap on the nymph explains the nymph, also while Medusa is out", () => {
+  const game = gameWith([], { out: "medusa", place: { row: 0, column: 0 } });
+  game.scourges.turned.scylla = { row: 0, column: 0 };
+  const page = pageWith(game);
+  const shown = [];
+  page.explainer.show = (words) => shown.push(plain(words));
+  page.view.onScreen = (x, y) => ({ x, y });
+  page.scourgeScene.snap({ classList: { contains: (name) => name === "nymph" }, querySelectorAll: () => assert.fail("she does not snap") });
+  assert.equal(shown.length, 1);
+  assert.match(shown[0], /nymph/i);
+  assert.doesNotMatch(shown[0], /Close a lake/);
+  assert.equal(page.scourgeScene.hint, null);
+});
+
+test("D527: the nymph swims away from a lighthouse, inside the same lake, and stays where she was without one", () => {
+  const { Painter } = loadPage();
+  for (const cards of [[["PLPP", 0, 1], ["PPPL", 0, 2]], [["PLLP", 0, 1], ["PPPL", 0, 2], ["LPPP", 1, 1]]]) {
+    const game = gameWith(cards), { scourgeScene } = pageWith(game), square = { row: 0, column: 1 };
+    const usual = scourgeScene.spotOf(square, "L");
+    const { civilisation, board } = game;
+    for (const land of Landscape.all(board)) if (land.finished) civilisation.addLand(land);
+    same(scourgeScene.spotOfScourge("scylla", square), { ...usual });
+    const site = civilisation.sites.find(({ land }) => land === "L");
+    site.wonder = { kind: "lighthouse", player: 1 };
+    const tower = Painter.middleOf(site, "lighthouse"), spot = scourgeScene.spotOfScourge("scylla", square);
+    assert.ok(Math.hypot(spot.x - tower.x, spot.y - tower.y) >= 45, JSON.stringify([tower, spot]));
+    const on = board.at(Math.floor(spot.y / 100), Math.floor(spot.x / 100));
+    assert.ok(on && on.card.edges.includes("L"));
+  }
+});
+
+test("D530: the map gets a new picture at most about 30 times a second, and time does not get lost", () => {
+  const page = pageWith(gameWith()), steps = [];
+  Object.assign(page, { lastTick: 0, showNextPicture(now) { steps.push(now - this.lastTick); this.lastTick = now; } });
+  for (let i = 1; i <= 60; i++) page.tick((i * 1000) / 60);
+  assert.equal(steps.length, 30);
+  assert.ok(Math.abs(steps.reduce((sum, one) => sum + one, 0) - 1000) < 1);
+});
+
+test("D531: a treasury, a ship and Circe's temple are explained where they stand, however the card is turned", () => {
+  const { Painter } = loadPage();
+  const turned = (edges, turns) => { const card = new Card(edges, Pile.whatStandsOn(edges)); for (let i = 0; i < turns; i++) card.turn(); return card; };
+  const cases = [["PROR", /Treasury.*1 good/], ["LROR", /Ship.*every evening/], ["RPPP", /Circe's temple/]];
+  for (const [edges, expected] of cases)
+    for (const turns of [0, 1, 2, 3]) {
+      const game = gameWith(), card = turned(edges, turns);
+      game.board.put(card, 0, 1, 1);
+      const [x, y] = middleOnCard(card, Painter);
+      assert.match(wordsAt(game, 100 + x, y), expected, `${edges} turned ${turns} times`);
+    }
+});
+// Where the picture of the special thing stands: its body, not its foot.
+function middleOnCard(card, Painter) {
+  if (card.hasShip) return Painter.quayOf(card);
+  const { edges } = card, side = edges.indexOf(card.hasTreasury ? "P" : "R");
+  const point = card.hasTreasury ? [50, 24] : [50, 81];
+  const [x, y] = point.map((one) => one - 50);
+  const [right, down] = [[x, y], [-y, x], [-x, -y], [y, -x]][side];
+  return [50 + right, 50 + down];
+}
+
+test("D531: a gold star or a hammer says what one can build there", () => {
+  const game = gameWith([["PLPP", 0, 1], ["PPPL", 0, 2]]), { civilisation } = game;
+  for (const land of Landscape.all(game.board)) if (land.finished) civilisation.addLand(land);
+  const target = { closest: (selector) => (selector === ".site" ? { dataset: { site: "0" } } : null) };
+  const says = (kinds) => { civilisation.choicesFor = () => kinds; return plain(explainerOf(game).wordsFor(target, { x: 176, y: 50 }, "L")); };
+  assert.match(says(["lighthouse"]), /Room for a lighthouse.*12 points.*3 different goods.*Tap it to build/);
+  assert.match(says(["harbour"]), /Room to build.*harbour.*wood \+ fish.*4 points/i);
 });

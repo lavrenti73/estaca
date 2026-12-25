@@ -527,6 +527,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D523 | Page | The fire of the lighthouse flickers. A touch still lights the beams of D460. | R264, R265 | By eye |
 | D524 | Page | Wonders of stone, or with "Animals move" off, stand still. The plate of a held wonder comes also then. | R264, R262 | Test |
 | D525 | Page | Circe leaves small gold and white stars on her way: 12 on each card, spread by chance over 9 to each side, that twinkle, each at its own time. They appear as she passes, and stay until the next card. The nearer to her, the larger. Without moving things they lie still. | R266 | Test |
+| D526 | Page | A tap on the nymph or the girl opens her own plate, whoever else is out, and nothing snaps. | R268 | Test |
+| D527 | Page | Scylla and the nymph stand in the water of their card. If the foot of a building is nearer than 60, they take the place of the same lake that is farthest from all buildings. | R268 | Test |
+| D528 | Page | When the page opens, before any touch, the recordings are read, and the tiles and the two songs of the lyre are calculated and kept as finished sounds. Each sound waits only for its own recording, and begins without the silence that MP3 puts before it. (It changes D497.) | R267 | Test |
+| D529 | Page | When a sound is over, nothing of it stays connected. The cicadas play only while one can hear them, and their loudness changes in 40 steps, at most 80 times a day instead of twice a second. The sound asks the device for a middle reserve ("balanced"). | R267 | Test |
+| D530 | Page | The map gets about 30 new pictures a second and not 60, and what sways by itself takes its steps with them. This leaves the device time for the sound. Moving and zooming the map stay as smooth as before. | R267 | Test |
+| D531 | Page | Treasuries, ships, and the hammers and gold stars where one can build have plates of their own. Circe's temple is found where it stands, at the end of its road, however the card is turned. (It adds to D518.) | R262, R268 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

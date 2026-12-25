@@ -60,7 +60,7 @@ function tapped(game, moving = true) {
   page.view.onScreen = (x, y) => ({ x, y });
   page.explainer.show = (words) => { page.explainer.shown = words; };
   let snaps = 0;
-  page.scourgeScene.snap({ querySelectorAll: () => [{ animate: () => { snaps++; } }] });
+  page.scourgeScene.snap({ classList: { contains: () => false }, querySelectorAll: () => [{ animate: () => { snaps++; } }] });
   return { page, parts, snaps };
 }
 const texts = ({ markup }) => [...markup.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(([, text]) => text);
@@ -72,7 +72,7 @@ test("D465: a tap on Medusa lights the squares that help, and the plate with wor
   assert.equal(parts[0].markup.match(/class="mirror"/g).length, 1);
   assert.match(page.explainer.shown, /Medusa/);
   assert.equal(snaps, 1);
-  page.scourgeScene.snap({ querySelectorAll: () => [] });
+  page.scourgeScene.snap({ classList: { contains: () => false }, querySelectorAll: () => [] });
   assert.equal(parts.length, 1, "a second tap adds nothing");
 });
 

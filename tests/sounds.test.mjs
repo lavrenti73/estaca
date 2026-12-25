@@ -140,7 +140,7 @@ test("D493: the owl waits 10 to 25 seconds, calls again and again, and stops at 
 // ---------- How it is played. A stand-in for the sound of the browser: it only writes down what happens.
 
 function studio({ fails = false, state = "suspended" } = {}) {
-  const log = { contexts: [], started: [], gliding: [] };
+  const log = { contexts: [], started: [], gliding: [], offline: 0, decoded: 0, freed: 0 };
   const value = (name) => ({
     value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {},
     setTargetAtTime: (goal, _, calm) => log.gliding.push({ name, goal, calm }),
@@ -151,14 +151,14 @@ function studio({ fails = false, state = "suspended" } = {}) {
       Object.assign(this, { state, currentTime: 0, sampleRate: 24000, destination: {} });
       log.contexts.push(this);
     }
-    node(more = {}) { return { connect: (next) => next, ...more }; }
+    node(more = {}) { return { connect: (next) => next, disconnect() { log.freed++; }, ...more }; }
     createGain() { return this.node({ gain: value("gain") }); }
     createBiquadFilter() { return this.node({ frequency: value(), gain: value(), Q: value() }); }
     createDynamicsCompressor() { return this.node({ threshold: value(), ratio: value(), attack: value(), release: value(), knee: value() }); }
     createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBufferSource() {
       const source = this.node({ playbackRate: value("speed"), stop() {} });
-      source.start = (at, from) => log.started.push({ at, from, source, context: this });
+      source.start = (at, from) => { if (this === log.contexts.at(-1)) log.started.push({ at, from, source, context: this }); };
       return source;
     }
     async decodeAudioData(bytes) { return { bytes: bytes.byteLength, duration: 1 }; }
@@ -166,7 +166,13 @@ function studio({ fails = false, state = "suspended" } = {}) {
     async suspend() { this.state = "suspended"; }
     async close() { this.state = "closed"; }
   }
-  screen.AudioContext = Context;
+  // What needs no touch: it reads the recordings and calculates.
+  class Offline extends Context {
+    constructor(channels, length, sampleRate) { super(); log.contexts.pop(); log.offline++; Object.assign(this, { length, sampleRate }); }
+    async decodeAudioData(bytes) { log.decoded++; return { bytes: bytes.byteLength, duration: 1, sampleRate: 1000, getChannelData: () => [...Array(50).fill(0.001), 0.5, 0] }; }
+    async startRendering() { return { made: true, sampleRate: 1000, getChannelData: () => [0.5], length: this.length, duration: this.length / this.sampleRate }; }
+  }
+  Object.assign(screen, { AudioContext: Context, OfflineAudioContext: Offline });
   return log;
 }
 const ready = async () => { const speaker = new Speaker(); speaker.wake(); await soon(5); return speaker; };
@@ -242,7 +248,7 @@ test("D496: switched off, everything is silent at once, also what has begun, and
 });
 
 test("D498: a browser without sound, and one whose sound fails, play the game in silence and say why", async () => {
-  screen.AudioContext = undefined;
+  Object.assign(screen, { AudioContext: undefined, OfflineAudioContext: undefined });
   const silent = new Sounds(new Speaker());
   assert.doesNotThrow(() => { silent.wake(); silent.play("lay"); silent.follow(0.5); silent.setOn(false); silent.setOn(true); });
   const said = [];
@@ -293,10 +299,12 @@ test("D493: the loudness of the cicadas glides to the hour, and is not said agai
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.wake();
   await soon(5);
-  const said = log.gliding.length;
+  assert.equal(log.started.length, 0, "at night nothing plays");
   sounds.follow(0.5);
+  await soon(5);
   sounds.follow(0.5);
-  const now = log.gliding.slice(said);
+  sounds.follow(0.5001);
+  const now = log.gliding;
   assert.equal(now.length, 1);
   assert.ok(now[0].goal > 0 && now[0].calm >= 1);
   sounds.follow(0.95);
@@ -308,10 +316,68 @@ test("D493: the loudness of the cicadas glides to the hour, and is not said agai
 
 test("D493: the song of the cicadas goes round inside its recording", async () => {
   const log = studio();
-  await ready();
+  const speaker = await ready();
+  speaker.sing(1);
+  await soon(5);
   const { source, from } = log.started.find(({ source: one }) => one.loop);
   assert.ok(Math.abs(source.loopEnd - source.loopStart - 8.86) < 0.001);
   assert.ok(source.loopStart > 0.1 && from === source.loopStart, "the silence that MP3 adds is never heard");
+});
+
+test("D528: the sounds are read and calculated before anybody touches the game, once", async () => {
+  const log = studio(), sounds = new Sounds(new Speaker());
+  sounds.prepare();
+  await soon(5);
+  same([log.contexts.length, log.decoded], [0, 18]);
+  const { offline } = log;
+  sounds.wake();
+  await soon(5);
+  sounds.play("lay");
+  sounds.play("age");
+  await soon(5);
+  sounds.play("coin");
+  await soon(5);
+  assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
+  same([log.decoded, log.offline, log.contexts.length], [18, offline, 1], "nothing is calculated any more while one plays");
+  assert.ok(log.started.length === 2 && log.started.every(({ source }) => source.buffer.made));
+  const off = new Sounds(new Speaker());
+  off.isOn = false;
+  off.prepare();
+  assert.equal(log.decoded, 18, "who has switched them off needs none");
+});
+
+test("D528: a sound waits only for its own recording", async () => {
+  const log = studio(), speaker = new Speaker();
+  speaker.prepare();
+  speaker.tapes.lake = new Promise(() => {}); // it never comes
+  speaker.wake();
+  await soon(5);
+  speaker.play({ tape: "coin", level: 1 });
+  speaker.play({ tape: "lake", level: 1 });
+  await soon(5);
+  assert.equal(log.started.length, 1);
+});
+
+test("D529: when a sound is over nothing of it stays, and the cicadas stop at night", async () => {
+  const log = studio(), speaker = await ready();
+  speaker.play({ tape: "coin", level: 1 });
+  await soon(5);
+  const before = log.freed;
+  log.started[0].source.onended();
+  assert.equal(log.freed, before + 1);
+  speaker.sing(1);
+  await soon(5);
+  let stopped = 0;
+  speaker.song.source.stop = () => { stopped++; };
+  speaker.sing(0);
+  same([stopped, speaker.song], [1, null]);
+});
+
+test("D529: the cicadas get at most 80 orders in a day", () => {
+  let orders = 0;
+  const sounds = new Sounds({ play() {}, sing: () => { orders++; } });
+  for (let i = 0; i <= 4000; i++) sounds.follow(i / 4000);
+  assert.ok(orders > 40 && orders <= 80, `${orders}`);
 });
 
 test("D494: the recordings stand in a script of their own, and are not more than 350 KB", () => {

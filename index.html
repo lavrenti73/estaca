@@ -2428,6 +2428,7 @@ const SOUND_KEY = "estaca-sounds"; // the same for the sounds
 // The sounds, in seconds and hours of a day.
 const LANDS_SOUND = { after: 0.5, every: 0.5 }; // the finished lands, after the card and one after another
 const SONG_WAITS = 1; // the song of the end, after the last land
+const TAPE_SPEED = 48000; // numbers in a second of sound, as most tablets and phones play it
 const TOO_LATE = 1; // a sound that comes so much later is left out
 const HIGHER = 0.04; // each time a recording sounds up to this part higher or lower
 const CICADAS = { from: 0.22, to: 0.8, loud: 0.12, glide: 4 }; // their hours, how loud they are at noon, and how slowly they get louder
@@ -2466,7 +2467,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 33, made: "25 Dec 2026, 22:43" };
+const VERSION = { step: 33, made: "25 Dec 2026, 23:22" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
@@ -2500,6 +2501,7 @@ const GUARD_ASIDE = 19; // how far he steps
 const HELMET_LIES = 3.2;
 const HELMET_TIME = 4.2; // when he picks up his helmet, and when it is on again
 // The sky.
+const PICTURE_EVERY = 28; // milliseconds: at least so long one picture of the map stays, which gives 30 in a second and leaves room for the sound
 const DAY_TIME = 200; // seconds: a whole day never takes less, so sun and moon move slowly
 const SKY_CALM = 20; // seconds: the larger, the softer the sky comes to a stop
 const SKY_EVERY = 0.5; // seconds between two changes of its colours. Moon and sun move with every picture
@@ -4011,6 +4013,7 @@ const SCOURGE_PICTURE = {
   girl: `${dot(0, 16, 10, 2.4, "#3a2418", 0.3)}${fill("#7a4526", "M-6,-14Q-10,-4 -7,1L7,1Q10,-4 6,-14z")}${fill("#8f6fd0", "M-4,-6H4L10,15Q0,19 -10,15z")}${stroke("#fff", 1.300, "M-8,12Q0,15.500 8.500,12")}${stroke(GOLD, 1.600, "M-4.500,0H4.500")}${stroke("#e3ab7f", 2.200, "M-3.500,-4L-8.500,2M3.500,-4L10,-7")}<g transform="translate(12,-12)"><path d="M-1,3L-2.500,8" stroke="${GOLD}" stroke-width="1.700"/><circle r="4" fill="#bfe6f2" stroke="${GOLD}" stroke-width="1.300"/><path d="M-1.700,1L1.300,-2" stroke="#fff"/></g>${dot(0, -12, 5, 5, "#e3ab7f")}${fill("#7a4526", "M-5.500,-9Q-8,-19 0,-19Q8,-19 5.500,-9Q4,-14.500 0,-15Q-4,-14.500 -5.500,-9z")}${dot(-5.5, -15, 2, 2, "#7a4526")}${dot(5.5, -15, 2, 2, "#7a4526")}${dot(-3, -18.500, 2, 2, "#7a4526")}${dot(3, -18.500, 2, 2, "#7a4526")}<path d="M2,-18q1,-2.500 3.500,-2q1,2 -1,3q-2,.6 -2.500,-1z" fill="#5fae4c"/>${HUMAN_EYES}${stroke("#a83a33", 0.9, "M-1.600,-9.500q1.600,1.600 3.200,0")}`,
 };
 const SCOURGE_SIZE = { scylla: 1.35, nymph: 1.25, medusa: 1.9, girl: 1.25 };
+const ROOM_FOR_HER = 60; // so far from the foot of a building Scylla or the nymph swims, where the lake has room
 const TURNS_INTO = { scylla: "nymph", medusa: "girl" };
 const MAGIC_COLORS = ["#f6b6c9", "#fff", "#c9b9d6", "#ffe38a"];
 // On every card of stone.
@@ -8000,7 +8003,23 @@ class ScourgeScene {
     return { x: square.column * 100 + x, y: square.row * 100 + y };
   }
   spotOfScourge(name, square) {
-    return name === "scylla" ? this.spotOf(square, LAKE) : middleOf(square);
+    return name === "scylla" ? this.freeInLake(square) : middleOf(square);
+  }
+  // Her place in the lake. If a building stands there, she swims to the place of the same lake that is farthest from all of them.
+  freeInLake(square) {
+    const { board, civilisation } = this.page.game;
+    const usual = this.spotOf(square, LAKE);
+    const placed = board.at(square.row, square.column);
+    const built = civilisation.sites.flatMap((site) => [site.building, site.wonder].filter(Boolean).map(({ kind }) => Painter.middleOf(site, kind)));
+    const room = (spot) => Math.min(...built.map(({ x, y }) => Math.hypot(spot.x - x, spot.y - y)));
+    if (room(usual) >= ROOM_FOR_HER) return usual;
+    const lake = Landscape.all(board).find(({ land, cards }) => land === LAKE && cards.has(placed));
+    const places = [...(lake?.cards ?? [])].flatMap((one) => {
+      const onMap = ([x, y]) => ({ x: one.column * 100 + x, y: one.row * 100 + y });
+      const sides = ALL_SIDES.filter((side) => one.card.edges[side] === LAKE);
+      return [this.spotOf(one, LAKE), ...sides.map((side) => onMap(quarterTurns([50, 16], side)))];
+    });
+    return leastBy([usual, ...places], (spot) => -room(spot));
   }
   picture() {
     const { scourges } = this;
@@ -8033,7 +8052,7 @@ class ScourgeScene {
   }
   // The points for a fish stand above her for a while.
   thank(player, points, square) {
-    this.gain = { player, points, spot: this.spotOf(square, LAKE), start: performance.now(), isNew: true };
+    this.gain = { player, points, spot: this.freeInLake(square), start: performance.now(), isNew: true };
   }
   // After the map was drawn: what the last card or the last deed changed is shown once, and goes on when the map is drawn again.
   show() {
@@ -8116,22 +8135,25 @@ class ScourgeScene {
     this.gain.isNew = false;
   }
   // Somebody taps one of them: the dogs or the snakes snap, and a plate says how to turn her back.
+  // Who was turned back is only friendly, and says who she is, also while the other one is out.
   snap(element) {
-    const { out } = this.scourges;
+    const { out, turned } = this.scourges;
+    const calm = Object.keys(turned).find((name) => element.classList.contains(TURNS_INTO[name]));
+    if (calm) return this.explain(TURNS_INTO[calm], this.spotOfScourge(calm, turned[calm]));
     if (out && !this.hint) {
       this.hint = { name: out, places: this.page.game.mirrorPlaces, until: performance.now() + HINT_STAYS };
       this.showHint();
     }
-    if (out === "medusa") this.explainMedusa();
-    if (!this.page.canMove) return;
+    if (out === "medusa") this.explain("medusa", this.spotOfScourge("medusa", this.scourges.place));
+    if (!this.page.canMove) return undefined;
     const steps = [{ transform: "none" }, { transform: "translateY(-6px) scale(1.12)", offset: 0.13 }, { transform: "none", offset: 0.26 }, { transform: "none" }];
     for (const part of element.querySelectorAll(".snaps")) part.animate(steps, { duration: 1000, iterations: HINT_STAYS / 1000 });
+    return undefined;
   }
   // The same plate as after a long press, above her head.
-  explainMedusa() {
-    const { x, y } = this.spotOfScourge("medusa", this.scourges.place);
+  explain(name, { x, y }) {
     const spot = this.view.onScreen(x, y);
-    this.page.explainer.show(this.page.explainer.creature("medusa"), spot.x, spot.y);
+    this.page.explainer.show(this.page.explainer.creature(name), spot.x, spot.y);
   }
   // It goes on when the map is drawn again, and ends when she is turned back.
   showHint() {
@@ -8404,6 +8426,8 @@ class Explainer {
   wordsFor(target, { x, y }, land = MEADOW) {
     const name = Object.keys(CREATURES).find((one) => target.closest(`.${one}`));
     if (name) return this.creature(name);
+    const sign = target.closest(".site");
+    if (sign) return this.placeToBuild(this.game.civilisation.sites[Number(sign.dataset.site)]);
     const site = this.game.civilisation?.sites.find((one) => {
       const built = one.wonder ?? one.building;
       return built && Wonders.isUnder(one, built.kind, x, y);
@@ -8436,14 +8460,30 @@ class Explainer {
   static nameOf(kind) {
     return kind === "temple" ? "Great temple" : kind[0].toUpperCase() + kind.slice(1);
   }
-  // A village, a small temple or a chest of gold on this card, if the finger is there.
+  // The gold star or the hammer over a place where the player at turn can build now.
+  placeToBuild(site) {
+    const kinds = this.game.civilisation.choicesFor(site, this.game.player);
+    const wonder = kinds.find((kind) => kind in WONDERS);
+    const tap = `Tap it to <b>build</b>, before you reveal a card.`;
+    if (!wonder) {
+      const all = kinds.map((kind) => `<b>${kind}</b> (${Explainer.costOf(kind)}): ${Explainer.count(pointsOf(kind), "point")}`);
+      return Explainer.plate(HAMMER, "-20 -20 40 40", "Room to build", all.join("<br>"), tap);
+    }
+    const points = `A <b>wonder</b>, worth <b>${Explainer.count(pointsOf(wonder), "point")}</b>. It costs any ${GIFT.kinds} different goods, and there is only one of each. ${HOUSE_DOES[wonder]}`;
+    return Explainer.plate(BUILDING_PICTURE[wonder], "-44 -50 88 78", `Room for ${wonder === "oracle" ? "an" : "a"} ${wonder}`, points, tap);
+  }
+  // A village, a small temple, a treasury or a ship on this card, if the finger is there.
   special(card, [x, y]) {
-    const isNear = ([right, down]) => Math.hypot(x - right, y - down) < 20;
+    const isNear = ([right, down], far = 20) => Math.hypot(x - right, y - down) < far;
     const picture = this.painter.cardPicture(card);
     if (card.hasVillage && isNear(Painter.squareOf(card.edges)))
       return Explainer.plate(picture, "0 0 100 100", "Village", "Three roads end here. It belongs to whoever laid it.", this.game.civilisation && `Its owner can build an <b>agora</b> here (${Explainer.costOf("agora")}).`);
-    if (card.canGrowTemple && isNear(quarterTurns([50, 62], card.edges.indexOf(ROAD))))
+    if (card.canGrowTemple && isNear(quarterTurns([50, 74], card.edges.indexOf(ROAD)), 26))
       return Explainer.plate(picture, "0 0 100 100", "Circe's temple", "When the Minotaur is out, this card brings <b>Circe</b>, who turns him into a princess.", this.game.civilisation && `It can grow into a <b>great temple</b> (${Explainer.costOf("temple")}).`);
+    if (card.hasTreasury && isNear(quarterTurns([50, 26], card.edges.indexOf(MEADOW)), 26))
+      return Explainer.plate(TREASURY_PICTURE, "-26 -28 52 56", "Treasury", "A small house full of <b>gold</b>. Whoever laid this card got <b>1 good</b> out of the chest at once: the one they had the fewest of.", "It has given its good, and gives nothing more.");
+    if (card.hasShip && isNear(Painter.quayOf(card), 26))
+      return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It sails for whoever laid this card, and brings them <b>${Explainer.count(SHIP.points, "point")}</b> every evening.`, "While <b>Scylla</b> is out, or when it is stone, it brings nothing.");
     return null;
   }
   static costOf(kind) {
@@ -8663,23 +8703,46 @@ SOUND.end = { notes: [...FIRST_LINE, ...LAST_LINE], beat: 0.29, level: 0.47 };
 class Speaker {
   constructor() {
     this.context = null; // the sound of the browser. It may begin only after a touch
-    this.tapes = null; // the recordings, once the browser has read them
-    this.ready = null; // done when the sound runs and the recordings are read
-    this.song = null; // the loudness of the cicadas
+    this.tapes = null; // each recording, as soon as the browser has read it
+    this.made = new Map(); // for the tiles and the songs: what was calculated before
+    this.runs = null; // done when the sound runs
+    this.song = null; // the cicadas: their source and their loudness, while one can hear them
     this.isBroken = false;
     this.strength = 0; // how loud the cicadas are now, from 0 to 1
   }
   static tell(error) {
     console.error("A sound cannot be played. The game goes on.", error);
   }
+  // Reads all recordings and calculates what is made by code. This needs no touch, so it is done before the game begins.
+  // While one plays, the device then only mixes finished sounds, and a sound waits for nothing but itself.
+  prepare() {
+    if (this.tapes || typeof OfflineAudioContext === "undefined") return;
+    const reader = new OfflineAudioContext(1, 1, TAPE_SPEED);
+    this.tapes = Object.fromEntries(Object.entries(RECORDING).map(([name, text]) => [name, Speaker.read(reader, text)]));
+    for (const sound of Object.values(SOUND)) {
+      if (sound.isFuller) this.made.set(sound, Speaker.makeFuller(this.tapes[sound.tape], sound.level));
+      if (sound.notes) this.made.set(sound, Lyre.record(sound));
+    }
+    for (const tape of [...Object.values(this.tapes), ...this.made.values()]) tape.catch(Speaker.tell);
+  }
+  static async read(reader, text) {
+    const bytes = Uint8Array.from(atob(text), (sign) => sign.charCodeAt(0));
+    return reader.decodeAudioData(bytes.buffer);
+  }
+  // Safari keeps the silence that MP3 puts before a recording, up to 0.1 seconds. So a sound begins where one hears something.
+  static silenceBefore(tape) {
+    const data = tape.getChannelData(0);
+    const first = data.findIndex((one) => Math.abs(one) > 0.01);
+    return Math.max(0, first / tape.sampleRate - 0.003);
+  }
   // Every touch may call this. Usually there is nothing to do.
   wake() {
     if (this.isBroken || typeof AudioContext === "undefined") return;
     try {
       if (!this.context) this.open();
-      if (this.ready && this.context.state === "running") return;
-      this.ready = Promise.all([this.tapes, this.context.resume()]);
-      this.ready.catch(Speaker.tell);
+      if (this.runs && this.context.state === "running") return;
+      this.runs = this.context.resume();
+      this.runs.catch(Speaker.tell);
     } catch (error) {
       this.isBroken = true;
       Speaker.tell(error);
@@ -8692,29 +8755,23 @@ class Speaker {
   close() {
     this.context?.close().catch(Speaker.tell);
     this.context = null;
-    this.ready = null;
+    this.runs = null;
     this.song = null;
   }
   open() {
-    const context = new AudioContext();
+    this.prepare();
+    const context = new AudioContext({ latencyHint: "balanced" }); // a little more in reserve, for a device that is busy
     this.context = context;
     this.out = context.createDynamicsCompressor(); // so that many sounds together are not too loud
     this.out.threshold.value = -10;
     this.out.ratio.value = 8;
     this.out.connect(context.destination);
-    this.fuller = this.makeFuller();
-    this.tapes ??= Speaker.read(context);
-    this.tapes.then((tapes) => this.beginSong(context, tapes)).catch(Speaker.tell);
+    this.sing(this.strength);
   }
-  static async read(context) {
-    const read = async ([name, text]) => {
-      const bytes = Uint8Array.from(atob(text), (sign) => sign.charCodeAt(0));
-      return [name, await context.decodeAudioData(bytes.buffer)];
-    };
-    return Object.fromEntries(await Promise.all(Object.entries(RECORDING).map(read)));
-  }
-  makeFuller() {
-    const { context } = this;
+  // A tile with stronger low tones, and loud and soft pressed together.
+  static async makeFuller(tape, level) {
+    const { duration } = await tape;
+    const context = new OfflineAudioContext(1, Math.ceil((duration + 0.2) * TAPE_SPEED), TAPE_SPEED);
     const low = context.createBiquadFilter();
     low.type = "lowshelf";
     low.frequency.value = 260;
@@ -8724,68 +8781,84 @@ class Speaker {
     press.ratio.value = 4;
     press.attack.value = 0.002;
     press.release.value = 0.09;
-    const even = this.gain(0.76, this.out); // pressing makes it louder
-    low.connect(press).connect(even);
-    return low;
+    const source = context.createBufferSource();
+    source.buffer = await tape;
+    source.connect(Speaker.gain(context, level, low));
+    low.connect(press).connect(Speaker.gain(context, 0.76, context.destination)); // pressing makes it louder
+    source.start(0, Speaker.silenceBefore(source.buffer));
+    return context.startRendering();
   }
-  gain(level, to) {
-    const gain = this.context.createGain();
+  static gain(context, level, to) {
+    const gain = context.createGain();
     gain.gain.value = level;
     gain.connect(to);
     return gain;
   }
-  // The cicadas sing all the time, and mostly nobody hears them.
-  beginSong(context, tapes) {
-    if (context !== this.context) return; // the sounds were switched off meanwhile
-    this.song = this.gain(0, this.out);
-    this.cicadas(tapes).connect(this.song);
+  // They glide to this loudness. While they are silent, nothing plays.
+  sing(strength) {
+    this.strength = strength;
+    if (!this.context || !this.tapes) return;
+    if (!this.song) {
+      if (strength > 0) this.beginSong().catch(Speaker.tell);
+      return;
+    }
+    const { currentTime } = this.context;
+    const { source, loudness } = this.song;
+    loudness.gain.cancelScheduledValues(currentTime);
+    loudness.gain.setTargetAtTime(strength * CICADAS.loud, currentTime, CICADAS.glide / 3);
+    if (strength > 0) return;
+    source.stop(currentTime + 3 * CICADAS.glide);
+    this.song = null;
+  }
+  async beginSong() {
+    const { context } = this;
+    const tape = await this.tapes.cicadas;
+    if (context !== this.context || this.song || this.strength === 0) return; // it has changed meanwhile
+    const loudness = Speaker.gain(context, 0, this.out);
+    this.song = { source: Speaker.cicadas(context, tape, loudness), loudness };
     this.sing(this.strength);
   }
-  cicadas(tapes, at = 0) {
+  static cicadas(context, tape, out, at = 0) {
     const { from, long } = CICADAS_TAPE;
-    const source = this.context.createBufferSource();
-    source.buffer = tapes.cicadas;
+    const source = Speaker.sourceOf(context, tape, out);
     source.loop = true;
     source.loopStart = from;
     source.loopEnd = from + long;
     source.start(at, from);
     return source;
   }
-  // They glide to this loudness.
-  sing(strength) {
-    this.strength = strength;
-    if (!this.song) return;
-    const { currentTime } = this.context;
-    this.song.gain.cancelScheduledValues(currentTime);
-    this.song.gain.setTargetAtTime(strength * CICADAS.loud, currentTime, CICADAS.glide / 3);
+  // Something to play. When it is over, nothing of it stays behind.
+  static sourceOf(context, tape, out) {
+    const source = context.createBufferSource();
+    source.buffer = tape;
+    source.connect(out);
+    source.onended = () => out.disconnect();
+    return source;
   }
   async play(sound, wait = 0) {
-    const { context, ready } = this;
-    if (!context) return;
+    const { context, runs } = this;
+    if (!context || !this.tapes) return;
     const asked = performance.now();
+    const made = this.made.get(sound);
     try {
-      const [tapes] = await ready;
+      const [tape] = await Promise.all([made ?? this.tapes[sound.swells ? "cicadas" : sound.tape], runs]);
       const isLate = performance.now() - asked > TOO_LATE * 1000;
       if (isLate || context !== this.context || context.state !== "running") return;
-      const out = this.gain(sound.level, sound.isFuller ? this.fuller : this.out);
-      const at = context.currentTime + wait + 0.02;
-      if (sound.notes) Lyre.play(context, out, at, sound);
-      else if (sound.swells) this.swell(tapes, out, at, sound.level);
-      else Speaker.replay(context, tapes[sound.tape], out, at);
+      const out = Speaker.gain(context, made ? 1 : sound.level, this.out);
+      const at = wait > 0 ? context.currentTime + wait : 0; // 0 is at once
+      if (sound.swells) Speaker.swell(context, tape, out, at || context.currentTime, sound.level);
+      else Speaker.replay(context, tape, out, at, sound.notes ? 0 : HIGHER);
     } catch (error) {
       Speaker.tell(error);
     }
   }
-  static replay(context, tape, out, at) {
-    const source = context.createBufferSource();
-    source.buffer = tape;
-    source.playbackRate.value = blend(1 - HIGHER, 1 + HIGHER, Math.random());
-    source.connect(out);
-    source.start(at);
+  static replay(context, tape, out, at, higher) {
+    const source = Speaker.sourceOf(context, tape, out);
+    source.playbackRate.value = blend(1 - higher, 1 + higher, Math.random());
+    source.start(at, Speaker.silenceBefore(tape));
   }
-  swell(tapes, out, at, level) {
-    const source = this.cicadas(tapes, at);
-    source.connect(out);
+  static swell(context, tape, out, at, level) {
+    const source = Speaker.cicadas(context, tape, out, at);
     source.stop(at + 4);
     out.gain.setValueAtTime(0, at);
     for (const [time, part] of [[0.9, 1.4], [2.4, 1.4], [4, 0]]) out.gain.linearRampToValueAtTime(part * level, at + time);
@@ -8794,6 +8867,13 @@ class Speaker {
 
 // A lyre: each string is noise that runs round in a circle and gets softer with each round.
 class Lyre {
+  // The whole song as a recording, so that nobody has to calculate strings while the game goes on.
+  static async record(sound) {
+    const beats = sound.notes.reduce((sum, [, long]) => sum + long, 0);
+    const context = new OfflineAudioContext(1, Math.ceil((beats * sound.beat + 3) * TAPE_SPEED), TAPE_SPEED);
+    Lyre.play(context, Speaker.gain(context, sound.level, context.destination), 0, sound);
+    return context.startRendering();
+  }
   static play(context, out, at, { notes, beat }) {
     let now = at;
     for (const [half, beats] of notes) {
@@ -8839,6 +8919,10 @@ class Sounds {
     this.before = null; // the game as it was when somebody listened last
     this.hour = 0;
     this.owl = null; // its timer
+  }
+  // When the page opens. Whoever has switched the sounds off needs none.
+  prepare() {
+    if (this.isOn) this.speaker.prepare();
   }
   begin(game) {
     this.before = Sounds.snapshot(game);
@@ -8896,8 +8980,8 @@ class Sounds {
   }
   // The sky says how late it is.
   follow(hour) {
-    const strength = Sounds.strengthAt(hour);
-    if (strength !== Sounds.strengthAt(this.hour)) this.speaker.sing(strength);
+    const strength = Sounds.stepAt(hour);
+    if (strength !== Sounds.stepAt(this.hour)) this.speaker.sing(strength);
     this.hour = hour;
     if (this.isAwake && this.owl === null && Sounds.isNight(hour)) this.waitForOwl();
   }
@@ -8906,6 +8990,10 @@ class Sounds {
     const { from, to } = CICADAS;
     const part = ((hour % 1) - from) / (to - from);
     return part <= 0 || part >= 1 ? 0 : Math.sin(Math.PI * part);
+  }
+  // The same in 40 steps, so that the device gets a few new orders in a day and not thousands.
+  static stepAt(hour) {
+    return Math.round(Sounds.strengthAt(hour) * 40) / 40;
   }
   static isNight(hour) {
     return hour % 1 > OWL_HOURS.from || hour % 1 < OWL_HOURS.to;
@@ -9215,6 +9303,7 @@ class Flights {
 class Page {
   constructor() {
     this.moving = false;
+    this.swaying = []; // see holdSwaying
     this.crumbling = false;
     this.changing = false; // the panels change sides now
     this.openSite = null; // the place where somebody chooses a building
@@ -9342,6 +9431,7 @@ class Page {
     this.life.moveEverybody();
     this.maze.look();
     this.maze.draw();
+    this.holdSwaying();
   }
   // From below to above: the edge of the earth, who falls, the cards, who lives in the labyrinth, who walks below a bridge, the bridges, who walks elsewhere,
   // the flags, the animals, the guards, the buildings, what moves at the wonders, the ships, the squares that the Minotaur refuses, he and the others, the places where one can
@@ -9427,8 +9517,13 @@ class Page {
     this.life.calmDown();
     this.life.moveEverybody();
     this.maze.draw();
+    this.holdSwaying();
   }
   tick(now) {
+    if (now - this.lastTick >= PICTURE_EVERY) this.showNextPicture(now);
+    this.clock = requestAnimationFrame((next) => this.tick(next));
+  }
+  showNextPicture(now) {
     const seconds = limit((now - this.lastTick) / 1000, 0, 0.1);
     this.lastTick = now;
     this.sky.step(seconds);
@@ -9437,7 +9532,14 @@ class Page {
     this.wonders.draw();
     this.maze.step(seconds);
     this.maze.draw();
-    this.clock = requestAnimationFrame((next) => this.tick(next));
+    for (const one of this.swaying) one.currentTime += seconds * 1000;
+  }
+  // What sways on the map all the time, such as a hammer or the snakes, takes its steps with the other pictures.
+  // By itself the browser would draw the whole map for it 60 times a second.
+  holdSwaying() {
+    const all = this.moving ? byId("map").getAnimations?.({ subtree: true }) ?? [] : [];
+    this.swaying = all.filter(({ effect }) => effect.getTiming().iterations === Infinity);
+    for (const one of this.swaying) one.pause();
   }
   // The old world breaks into pieces that fall, first at its edge and last in the middle. The view stands still.
   async crumble() {
@@ -9574,6 +9676,7 @@ class Controls {
     const { sounds } = this.page;
     byId("sounds").checked = this.wantsSounds();
     sounds.setOn(byId("sounds").checked);
+    sounds.prepare();
     byId("sounds").onchange = () => this.switchSounds(byId("sounds").checked);
     for (const name of ["pointerdown", "pointerup", "touchend", "click", "keydown"])
       addEventListener(name, () => sounds.wake(), { capture: true, passive: true });
