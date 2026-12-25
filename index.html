@@ -536,7 +536,7 @@
   <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does that card have <b>a road of its own</b>? Then it needs a <b>bridge</b>, and <b>meadow on both sides</b>. None shall pass the guard, but for <b>1 coin</b> he lets your road over. The two roads stay two roads.</span></p>
   <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>mountains</b> in the way? Then your road takes the <b>balloon</b> instead of the boat. It costs <b>1 coin</b> too.</span></p>
   <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>village</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
-  <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>. Before that he hides in there. Do you see his <b>eyes</b>? Tap him, but do not frighten <b>Ariadne</b> too much!</span></p>
+  <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds on the 8 squares around him</b>. Everywhere else you can. Before that he hides in there. Do you see his <b>eyes</b>? Tap him, but do not frighten <b>Ariadne</b> too much!</span></p>
   <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>. Then the next closed labyrinth lets a <b>new Minotaur</b> out, but there is <b>never more than one</b>.</span></p>
   <p>The card that is crossed counts as a card of your road.</p>
   <div id="civRules" hidden>
@@ -911,7 +911,7 @@ class Board {
     return sides.length === 0 ? null : sides.filter((side) => !card.fitsBeside(neighbours[side].card, side));
   }
   fits(card, row, column) {
-    return this.matches(card, row, column) && !this.minotaur.refuses(this, card, { row, column });
+    return this.matches(card, row, column) && !this.minotaur.refuses({ row, column });
   }
   // The same without the Minotaur.
   matches(card, row, column) {
@@ -920,7 +920,7 @@ class Board {
   // Where a road would cross for a coin if the card were laid here: the square of the crossed card, and the side where the road comes. Otherwise null.
   crossingAt(card, row, column) {
     const crossing = this.matchingCrossing(card, row, column);
-    return crossing && !this.minotaur.refuses(this, card, { row, column }, crossing) ? crossing : null;
+    return crossing && !this.minotaur.refuses({ row, column }) ? crossing : null;
   }
   // The same without the Minotaur.
   matchingCrossing(card, row, column) {
@@ -953,11 +953,8 @@ class Board {
   // Every square where only the Minotaur is in the way of this card, as it is turned now.
   refusedPlaces(card, hasCoin = false) {
     return this.squaresWhere((row, column) => {
-      const crossing = hasCoin ? this.matchingCrossing(card, row, column) : null;
-      return (
-        (crossing !== null || this.matches(card, row, column)) &&
-        this.minotaur.refuses(this, card, { row, column }, crossing)
-      );
+      if (!this.minotaur.refuses({ row, column })) return false;
+      return this.matches(card, row, column) || (hasCoin && this.matchingCrossing(card, row, column) !== null);
     });
   }
   squaresWhere(works) {
@@ -1109,7 +1106,6 @@ class Minotaur {
     this.temple = null; // the card that brought Circe: its square and its player
     this.goal = null; // the card he walks to
     this.trail = []; // the cards where he was, the last one first
-    this.closing = new Set(); // the squares where a card could finish a land on his card
     this.isMild = false; // then he refuses nothing
     this.temples = []; // the squares of the great temples
     this.staysInside = false; // while another scourge is out
@@ -1120,13 +1116,10 @@ class Minotaur {
     return Object.assign(new Minotaur(), this);
   }
 
-  // Does nobody dare to lay this card here? It is beside him, or it would finish a land that lies on his card.
-  refuses(board, card, square, crossing = null) {
+  // Does nobody dare to lay a card here? Only on the eight squares around him.
+  refuses(square) {
     if (!this.place || this.isMild) return false;
-    return (
-      (Minotaur.isBeside(square, this.place) && !this.isProtected(square)) ||
-      (this.closing.has(squareKey(square.row, square.column)) && this.wouldFinish(board, card, square, crossing))
-    );
+    return Minotaur.isBeside(square, this.place) && !this.isProtected(square);
   }
   static isBeside(one, other) {
     return Math.max(Math.abs(one.row - other.row), Math.abs(one.column - other.column)) === 1;
@@ -1134,11 +1127,6 @@ class Minotaur {
   // Around a great temple he stops nobody.
   isProtected(square) {
     return this.temples.some((temple) => Minotaur.isBeside(square, temple));
-  }
-  wouldFinish(board, card, square, crossing) {
-    return board.tryOut(card, square, 0, crossing, (finished) =>
-      finished.some((landscape) => this.standsIn(landscape)),
-    );
   }
   standsIn({ cards }) {
     return [...cards].some((placed) => isSameSquare(placed, this.place));
@@ -1248,10 +1236,8 @@ class Minotaur {
     this.princesses = ways.map(([, to]) => to);
     this.story = { ...this.story, princesses: ways };
   }
-  // Which squares are dangerous now? If then no card fits anywhere, he lets them build.
+  // If no card fits anywhere but beside him, he lets them build.
   lookAround(board, cardsLeft) {
-    const around = Landscape.open(board).filter((landscape) => landscape.holes.size === 1 && this.standsIn(landscape));
-    this.closing = new Set(around.flatMap(({ holes }) => [...holes.keys()]));
     this.isMild = false; // the next line asks him with his full strength
     this.isMild = !cardsLeft.some((edges) => board.fitsSomewhere(new Card(edges)));
   }

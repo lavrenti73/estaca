@@ -103,9 +103,9 @@ test("D407: with a great temple Circe goes three cards, and beside it he stops n
   for (let column = 1; column < 9; column++) board.put(new Card("PPPP"), 0, column, 1);
   minotaur.place = { row: 0, column: 8 };
   minotaur.circe = { row: 0, column: 0 };
-  assert.equal(minotaur.refuses(board, new Card("PPPP"), { row: 1, column: 8 }), true);
+  assert.equal(minotaur.refuses({ row: 1, column: 8 }), true);
   minotaur.temples = [{ row: 0, column: 7 }];
-  assert.equal(minotaur.refuses(board, new Card("PPPP"), { row: 1, column: 8 }), false);
+  assert.equal(minotaur.refuses({ row: 1, column: 8 }), false);
   minotaur.follow(board);
   assert.equal(minotaur.circe.column, 3);
 });

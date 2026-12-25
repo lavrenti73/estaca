@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1 and 4 to 25 are accepted. No step is open. Step 2 is planned and not asked for yet.
+**Now:** Steps 1 and 4 to 26 are accepted. No step is open. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -29,6 +29,7 @@
 | 23 | Build a statue of Athena together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders. Each building has its own land, temples grow, and the Owl and the Fox are easier | accepted |
 | 24 | Watch Ariadne and the hiding Minotaur in the labyrinth and tap them, tap your chest to see what each building costs, and pay a coin only where a road crosses empty land. Labyrinths stay small, and after each princess a new Minotaur can come | accepted |
 | 25 | Play with calm bars in strong colours, through six short days, with one upgrade for each place, and meet a scourge in every age: the Minotaur, then Scylla, then Medusa. Each one can be turned back | accepted |
+| 26 | See the head of the bull only on the eight squares around the Minotaur, and finish a land anywhere else, even the one where he stands | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
