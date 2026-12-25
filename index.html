@@ -2324,6 +2324,7 @@ const CHANNEL = 11; // half as wide as his water
 const COIN_FALLS = 1500; // milliseconds
 // The extension: how long a good flies to its owner, and how long a building grows, in milliseconds.
 const GOOD_FLIES = 2400;
+const GOODS_SEEN = 800; // alone: so long the own chest stays after the goods have landed in it
 const GOODS_APART = 26; // hundredths of a card between two goods from one land
 const BROUGHT_BY = { W: /[OP]/, O: /[OP]/, L: /[LP]/, M: /[MP]/ }; // the land where a good rises, or the meadow with a treasury
 const BUILDING_GROWS = 900;
@@ -2384,7 +2385,7 @@ const CLEAR_SUN = 0.5; // from this strength on one can hit the sun
 const SKY_FINGER = 28; // pixels: a tap at most this far from the middle of the moon or the sun always hits it
 // Playing alone, in milliseconds: the computer waits, shows its card, shows its coin, and shows the square before it lays the card.
 // When it builds, its city shines before that.
-const RIVAL_TIME = { waits: 1100, Owl: 1000, Fox: 1500, coin: 900, square: 600, builds: 1200 };
+const RIVAL_TIME = { waits: 1100, Owl: 1000, Fox: 1500, coin: 900, square: 600, builds: 1200, afterGoods: 500 };
 const RIVAL_THINKS = 1000; // milliseconds: then it takes the best move it has found
 const THINK_PIECE = 8; // milliseconds between two pictures
 const CLEAR_STARS = 0.7; // from this strength on it counts as night
@@ -7025,7 +7026,7 @@ class Banner {
     const { classList, style } = document.body;
     const { side, table, faceToFace } = this.view;
     const ownBar = table || (faceToFace && !over); // otherwise everybody looks at the same panel
-    document.querySelector("#panel .who").innerHTML = this.chips(ownBar ? side : 0, over ? 0 : player);
+    document.querySelector("#panel .who").innerHTML = this.chips(ownBar ? side : 0, over ? 0 : this.inBar);
     if (players === 2) document.querySelector("#other .who").innerHTML = this.chips(ownBar ? 3 - side : 0);
     classList.toggle("over", over);
     classList.toggle("four", players === 4);
@@ -7056,7 +7057,7 @@ class Banner {
   headOf(player, gains) {
     const { rival, rivalsTurn } = this.game;
     if (!rival || player === 1) return "";
-    const mood = rivalsTurn ? "thinking" : "calm";
+    const mood = rivalsTurn && !this.page.ownChest ? "thinking" : "calm";
     return `<span class="head">${headPicture(rival.name, gains[1] > 0 ? "glad" : mood)}</span>`;
   }
   // What each player gets for everything that is finished.
@@ -7077,18 +7078,28 @@ class Banner {
   chest(player, coins) {
     const token = (name, count, viewBox, picture) =>
       `<span class="token${count === 0 ? " none" : ""}" data-token="${name}"><svg viewBox="${viewBox}" aria-hidden="true">${picture}</svg>${count}</span>`;
-    const goods = Object.entries(this.game.civilisation.goods[player - 1]).map(([good, count]) =>
+    const goods = Object.entries(this.goodsOf(player)).map(([good, count]) =>
       token(good, count, "-16 -16 32 32", GOOD_PICTURE[good]),
     );
     return token("coin", coins, "-17 -17 34 34", coins > 0 ? COIN : PAID_COIN) + goods.join("");
   }
+  // Whose bar everybody looks at. Alone it is the own one until the new goods have landed.
+  get inBar() {
+    return this.page.ownChest ? 1 : this.game.player;
+  }
+  // The goods that lie in the chest: not those that still fly to it.
+  goodsOf(player) {
+    const goods = { ...this.game.civilisation.goods[player - 1] };
+    if (player === 1) for (const good of this.page.ownChest?.coming ?? []) goods[good] -= 1;
+    return goods;
+  }
   // Where a new good of this player flies to: its place in their chest. Where only one chest is visible, their flag.
   placeInChest(player, good) {
     const { game, view } = this;
-    const isSeen = !game.over && (player === game.player || view.table || view.faceToFace);
+    const isSeen = !game.over && (player === this.inBar || view.table || view.faceToFace);
     if (!isSeen) return document.querySelector(`#panel .player${player} .flag`);
     const other = view.table ? `.bar[data-player="${player}"]` : "#other";
-    return document.querySelector(`${player === game.player ? "#purse" : `${other} .purse`} [data-token="${good}"]`);
+    return document.querySelector(`${player === this.inBar ? "#purse" : `${other} .purse`} [data-token="${good}"]`);
   }
   // For screen readers: "1 wood, 2 oil, 0 fish, 1 stone".
   static goodsInWords(goods) {
@@ -7099,10 +7110,10 @@ class Banner {
   drawPurse() {
     const { game } = this;
     const purse = byId("purse");
-    const left = game.coins[game.player - 1];
-    const goods = game.civilisation ? `, ${Banner.goodsInWords(game.civilisation.goods[game.player - 1])}` : "";
+    const left = game.coins[this.inBar - 1];
+    const goods = game.civilisation ? `, ${Banner.goodsInWords(this.goodsOf(this.inBar))}` : "";
     const helps = game.canPay && (!game.rivalsTurn || game.coinTaken);
-    purse.innerHTML = this.coins(game.player);
+    purse.innerHTML = this.coins(this.inBar);
     purse.disabled = game.civilisation ? game.rivalsTurn : !helps;
     purse.classList.toggle("helps", helps);
     purse.classList.toggle("taken", game.coinTaken);
@@ -7621,6 +7632,7 @@ class Page {
     this.changing = false; // the panels change sides now
     this.openSite = null; // the place where somebody chooses a building
     this.kept = null; // the good that somebody keeps when they give three of four
+    this.ownChest = null; // alone: the own chest while it stays in the bar, with the goods that still fly to it
     this.built = null; // the last building: its place, and when it came
     this.timers = {}; // that take the signs with the points away: see putSigns
     this.view = new View(this);
@@ -7648,6 +7660,7 @@ class Page {
     this.openSite = null;
     this.built = null;
     this.flown = null;
+    this.ownChest = null;
     this.statue.begin();
     this.welcome.forget();
     byId("civRules").hidden = !game.civilisation;
@@ -7908,6 +7921,28 @@ class Page {
       .querySelector(`.building[data-site="${number}"][data-kind="${kind}"]`)
       .animate(steps, { duration: BUILDING_GROWS, easing: "ease-out" });
   }
+  // Alone, whoever won goods sees them land in their own chest before the computer has its turn.
+  keepOwnChest() {
+    const { rivalsTurn, civilisation } = this.game;
+    const won = rivalsTurn && civilisation ? civilisation.brought.filter(({ player }) => player === 1) : [];
+    if (won.length === 0) return;
+    const flies = this.moving && !wantsLessMotion();
+    this.ownChest = { coming: flies ? won.map(({ good }) => good) : [], stays: (flies ? GOOD_FLIES : 0) + GOODS_SEEN };
+  }
+  letChestGo() {
+    this.ownChest = null;
+    this.banner.draw();
+  }
+  // A good has landed in the own chest: its number goes up.
+  landIn(good) {
+    const { ownChest, banner } = this;
+    if (!ownChest?.coming.includes(good)) return;
+    ownChest.coming.splice(ownChest.coming.indexOf(good), 1);
+    const place = banner.placeInChest(1, good);
+    if (!place?.lastChild) return;
+    place.lastChild.data = banner.goodsOf(1)[good];
+    place.classList.remove("none");
+  }
   // New goods rise from their land, wait a moment, and fly to their owner. The fish that Scylla snatches fly to her.
   flyGoods() {
     const { civilisation } = this.game;
@@ -7955,6 +7990,7 @@ class Page {
       )
       .finished.then(() => {
         flying.remove();
+        if (player === 1) this.landIn(good);
         goal.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 350, easing: "ease-out" });
       });
   }
@@ -8263,6 +8299,7 @@ class Controls {
     const { game } = this.page;
     game.choose(row, column);
     if (!game.hand) this.page.afterCard();
+    if (!game.hand) this.page.keepOwnChest();
     await this.page.draw();
     if (game !== this.page.game) return; // a new game was started while the banner changed sides
     this.placeForFocus(game).focus({ preventScroll: true });
@@ -8283,7 +8320,11 @@ class Controls {
       while (dialogIsOpen() || page.waitsForAge);
       return game === page.game && !page.crumbling;
     };
-    if (!(await pause(RIVAL_TIME.waits))) return;
+    if (!(await pause(page.ownChest?.stays ?? RIVAL_TIME.waits))) return;
+    if (page.ownChest) {
+      page.letChestGo();
+      if (!(await pause(RIVAL_TIME.afterGoods))) return;
+    }
     if (!(await this.letRivalAct(pause))) return;
     game.reveal();
     page.draw();
