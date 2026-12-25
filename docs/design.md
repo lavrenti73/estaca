@@ -48,7 +48,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D38 | Controls | During a game, "New game" does not start at once: it first asks "Who plays?" (D137). (Before step 12 it asked "Stop this game?") | R8 | By eye |
 | D39 | Page | When a marked square is outside the screen, the button "All" gets a gold frame, and a screen reader hears it. | R4, R5, R93 | By eye |
 | D40 | Controls | The checkbox "Face to face" in the menu switches it on and off at any time, and the game goes on. | R22 | By eye |
-| D41 | Page | Face to face is off when the app opens. The checkbox shows whether it is on. | R22 | By eye |
+| D41 | Page | Whether face to face is on when the app opens depends on the screen (D451). The checkbox shows whether it is on. | R22 | By eye |
 | D42 | Page | When it is on, the panel with the scores, the zoom buttons and "What scores?" turn upside down on the turn of player 2, and the panel is on the side of that player: at the top or bottom of an upright screen, at the left or right of a phone held sideways. For a tablet held sideways see D91. | R23 | By eye |
 | D43 | Page | The panel always has the same height, whatever its message says, so the map never moves because of a text. | R23 | By eye |
 | D44 | Page | The map is never turned. In the banner of player 2 the picture of the card is turned back, so it lies as it will lie on the map. | R24 | By eye |
@@ -284,7 +284,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D280 | Page | Page is made of six classes with one job each: Page, View, Painter, Life, Sky and Banner. No function has more than 50 lines. | R145 | By eye |
 | D281 | Page | Recorded games on eight kinds of screens show the same after every step as before the clean-up. | R146 | By eye: a program compares them, and it is not part of the repository |
 | D282 | Civilisation | It is there only when a game starts with the extension, and stays until the game ends. Without it nothing in the rules asks for it. | R149 | Test |
-| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 1 wood and 1 oil, for a lake 2 fish, for mountains 2 stones. One card that finishes two lands gives the goods of both. A city, a road or a labyrinth gives none. | R150 | Test |
+| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 2 wood and 1 oil, for a lake 2 fish, for mountains 2 stones. One card that finishes two lands gives the goods of both. A city, a road or a labyrinth gives none. | R150 | Test |
 | D284 | Civilisation | A finished city and a finished lake have one building place each, also if the ferryman closes them. A player can build there if one of its cards is theirs and nothing stands there yet. | R151 | Test |
 | D285 | Civilisation | A theatre costs stone and wood, in a city. An agora costs stone and fish, in a village. A harbour costs wood and fish, at a lake. A taverna costs wood and oil, in a grove. Building takes the goods away. | R152 | Test |
 | D286 | Civilisation | It says what a player can build at a place: only what belongs to this kind of land and what they can pay for. | R153 | Test |
@@ -312,12 +312,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D308 | Controls | The checkbox works with a mouse, a finger and the keyboard. | R149 | Test |
 | D309 | Controls | A tap on a shining place opens the fan, and a tap on a building builds it. A tap anywhere else, or on the pile, closes the fan and builds nothing. The keys Tab, Enter and Escape do the same. | R153, R174 | Test |
 | D310 | Ages | A game with the extension starts in the Bronze Age. The Archaic Age follows, then the Classical Age. The age is the same for everybody and never goes back. | R160 | Test |
-| D311 | Ages | Athena needs 6 stones for the Archaic Age, and then 12 new ones for the Classical Age. Stones that are too many do not count for the next age. After the Classical Age she needs nothing more. | R161 | Test |
+| D311 | Ages | Athena needs 7 stones for the Archaic Age, and then 15 new ones for the Classical Age. Stones that are too many do not count for the next age. After the Classical Age she needs nothing more. | R161 | Test |
 | D312 | Ages | Anything built adds 1 white stone, a gift 3 in the colour of the giver. A wonder adds none. | R161, R162 | Test |
-| D313 | Ages | A gift brings 3 points at once. When the age begins for which it was given, it brings 8 more. If that age never begins, it brings nothing more. | R163 | Test |
+| D313 | Ages | A gift brings 3 points at once. When the age begins for which it was given, it brings 6 more. If that age never begins, it brings nothing more. | R163 | Test |
 | D314 | Ages | It names whoever gave most for the age that begins. If two gave the same, or nobody gave, it names nobody. The gifts are counted from 0 again for the next age. | R164 | Test |
 | D315 | Ages | In simulated games neither a player who only builds nor one who only gives wins more than 60 of 100 against the other, or against the four mixed ways. | R169 | By eye: a simulation, because it takes too long for a test |
-| D316 | Ages | In simulated games of two without gifts the Classical Age comes in fewer than 15 of 100. If all give whenever they can, it comes in at least 80 of 100. | R170 | By eye: the same simulation |
+| D316 | Ages | In simulated games of two without gifts the Classical Age comes in at most 70 of 100 (D450). If all give whenever they can, it comes in at least 80 of 100. | R170 | By eye: the same simulation |
 | D317 | Civilisation | It has an age only with the extension. After every building and every gift it tells Ages. | R160 | Test |
 | D318 | Civilisation | A gift takes three different goods (D412) from the player at turn, also when they have no place to build. It is refused without them, and in the Classical Age. | R162 | Test |
 | D319 | Civilisation | Ships are those of the harbours that somebody built and those on new cards, which belong to whoever laid the card. From the Archaic Age on, every evening each one gives its owner 1 point, from the first ship on (D394). | R167 | Test |
@@ -332,7 +332,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D328 | Card | A new card fits like any other, by its four edges. | R166 | Test |
 | D329 | Card | It knows whether a ship lies on it. All 6 cards of the Archaic Age have a lake and a ship. | R167 | Test |
 | D330 | Card | It knows whether a treasury stands on it. All 6 cards of the Classical Age have a meadow side and a treasury there. | R168 | Test |
-| D331 | Score | The 3 points of a gift count at once, and the 8 when the age begins, before anybody reveals the next card. | R163 | Test |
+| D331 | Score | The 3 points of a gift count at once, and the 6 when the age begins, before anybody reveals the next card. | R163 | Test |
 | D332 | Score | The points of ships and agoras are added in the evening, with those of the trade roads. | R167, R178 | Test |
 | D333 | Score | A wonder adds 12 points for its owner. | R168 | Test |
 | D334 | Rival | The Owl gives as long as it has not given more than the other player. Otherwise it builds what gives it most. | R172 | Test |
@@ -411,7 +411,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D407 | Minotaur | With a great temple on the map Circe goes three cards a turn, and beside it he stops nobody. | R208 | Test |
 | D408 | Page | The great temple stands where the small one stood, and hides it. | R208 | By eye |
 | D409 | Civilisation | A gift and a wonder cost three different goods. Without a choice they take the kinds that the player has most of. | R209 | Test |
-| D410 | Ages | A gift adds 3 stones and brings 3 points now and 8 later, whatever the three goods are. | R209 | Test |
+| D410 | Ages | A gift adds 3 stones and brings 3 points now and 6 later, whatever the three goods are. | R209 | Test |
 | D411 | Page | Who has all four kinds sees four goods at Athena or at the wonder: three bright ones, and a pale one that they keep. The price list says "3 of" and shows all four. | R209 | Test |
 | D412 | Controls | A tap on a bright good keeps it, and the pale one is given instead. A second tap on the plate gives. | R209 | Test |
 | D413 | Civilisation | A finished lake brings two fish. | R210 | Test |
@@ -447,6 +447,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D443 | Page | If the evening brings points: after those of the last card a small round picture of a setting sun stands in the middle of the map for 1.2 seconds. Then the points of the day stand there for 4 seconds. | R222 | Test |
 | D444 | Page | A little sun sets behind the upper edge of every number of the evening, at ships, agoras and trade roads. The points of a card or a building have none. | R222 | Test |
 | D445 | Page | The sun sinks behind the sea. With "Animals move" off it stands still. It takes no tap, and the game does not wait for it. | R222 | By eye |
+| D446 | Civilisation | A finished olive grove brings 2 wood and 1 oil. | R223 | Test |
+| D447 | Page | "What scores?" says "2 wood and 1 oil", and "6 points" for each gift when the age begins. The welcome to the Archaic Age says that three of the six new cards have an olive grove, and shows these three. | R223, R224, R225 | Test |
+| D448 | Pile | The new cards of the Archaic Age are LROR, LPOP, OPPL, PRLR, RPLP and PLPL. Each has a lake with a ship. | R224 | Test |
+| D449 | Ages | Athena needs 7 stones for the Archaic Age and then 15 for the Classical Age. A gift brings 3 points now and 6 when the age begins. | R225 | Test |
+| D450 | Ages | In simulated games of two who mix their ways, at least 80 of 100 reach the Classical Age, and at most 70 if nobody gives. No pure way wins more than 60 of 100. | R225 | By eye: a simulation, because it takes too long for a test |
+| D451 | Page | With two players and before anybody chose, "Face to face" is on when the main pointer is a finger and the screen is at least 600 wide on its shorter side and 760 on its longer side. | R226 | Test |
+| D452 | Controls | A tap on the checkbox is a choice. It holds until the page is loaded again, also after a new game or a turn of the tablet. | R226 | Test |
+| D453 | Rival | The Fox counts a grove with three goods, so it values one more than before. | R225 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -533,6 +541,10 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | Turns with a scourge | 25 to 32 of 96 | 22 with the Minotaur alone | Only the Minotaur stops cards, so laying cards is not harder than before |
 | Coins again at a new age | 3 | keep what is left; add 3 | The student: "full coins again". In the simulation players use only about 1.6 coins a game, so it changes little there. Real players may use more |
 | Green of player 4 | #00915a | #00a06a, #12b886, #0b7a4b | Distance to the nearest colour (red, blue, yellow, sand, grove, lake), at worst for normal and three kinds of colour-blind sight: 20. Black had 45. Under 10 two colours look alike. The nearest one is red, so the shapes of the flags matter more than before |
+| What a grove gives, step 28 | 2 wood and 1 oil | 1 and 1; 2 and 2; 1 and 1 with new grove cards | In a simulation of two players who mix their ways a player of today is stuck in 52 of 100 turns of the second age: two goods or more, and nothing to do with them. One more wood would free them in 50, one more oil in 21. With 2 wood and three new grove cards it is 37. 2 and 2 left oil over |
+| New cards with a grove in the Archaic Age | 3 of 6 | 0 as before, 2, 4 | Before there was none, and the six even took the place of old cards with a grove. With 3 groves close 1.0 times in 10 cards of the second age instead of 0.8. 4 brought no more, and 2 a little less |
+| Stones of Athena, step 28 | 7 and 15 | 6 and 12; 6 and 15; 6 and 18; 8 and 16; 8 and 18 | With 6 and 12 the last age nearly always came, even if nobody gave (94 of 100). With 8 and 16 it came as seldom as before (72). With 7 and 15 it comes in 89 of 100 games of two who mix (68 before), at card 73 instead of 79; in 57 to 63 if nobody gives (5 before), and in 99 if all give. With three and four players: 75 and 73 (57 and 48 before) |
+| What a gift brings when the age begins, step 28 | 6 | 8 as before; 5 | The ages come more surely now, so with 8 always giving beat always building 70 to 30. With 6 it is about 61 to 39 in 510 games, just over the limit of 60, and with 5 it was 52 to 48 in 160 games. The other pairs are 46 to 52, a grove hunter wins 55 (54 before), and a middling player beats the Owl 74 of 100 and the Fox 55 |
 
 ## The 96 cards
 
@@ -589,7 +601,7 @@ Most labyrinths have two cards, and about 6 pieces stay open at the end. A large
 
 They are not in the pile at the start. Each comes once, when its age begins.
 
-- Archaic Age, a ship on the lake side: LRCR, LPCP, LRPR, LPRP, LCPP, LPLP.
+- Archaic Age, a ship on the lake side: LROR, LPOP, OPPL, PRLR, RPLP, PLPL. (Until step 27 the first three had a city instead of a grove.)
 - Classical Age, a treasury on a meadow side: CRPR, CPRP, ORPR, OPRP, MRPR, MPRP.
 
 All are shapes that are easy to lay, so that nobody waits long to use the new things.

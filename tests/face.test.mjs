@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadPage } from "./load.mjs";
 
-const { Banner, View, screen } = loadPage();
+const { Banner, Page, View, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
 // A view of the map: the point in the middle, and the size of a card in pixels.
@@ -80,4 +80,31 @@ test("D101: the small print says when a landscape is big, with the doubled point
   assert.equal(Banner.smallPrint([{ land: "C", size: 5 }]), "Big city: 4 points a card. Last card: 2 extra.");
   assert.equal(Banner.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
     "Road: 1 point a card. Big mountain range: 2 points a card. Last card: 2 extra for each.");
+});
+
+// Two players in front of a screen of this size, before anybody switched anything by hand.
+const viewFor = ({ rival = null, isTouch = true, two = null } = {}) =>
+  Object.assign(Object.create(View.prototype), { page: { game: { players: 2, rival } }, wishes: { two, many: isTouch }, isTouch });
+const IPADS = [{ width: 1180, height: 730 }, { width: 744, height: 1040 }, { width: 1133, height: 650 }];
+
+test("D451: with two players face to face is on by itself on a tablet that one touches, upright and sideways", () => {
+  for (const size of IPADS) assert.equal(viewFor().wishOn(size), true, JSON.stringify(size));
+});
+
+test("D451: it is off on a phone, and with a mouse in a window as large as a tablet", () => {
+  assert.equal(viewFor().wishOn({ width: 390, height: 700 }), false);
+  assert.equal(viewFor().wishOn({ width: 932, height: 430 }), false, "a phone held sideways");
+  for (const size of IPADS) assert.equal(viewFor({ isTouch: false }).wishOn(size), false);
+});
+
+test("D451: it is off for one person alone against the Owl or the Fox, whatever was chosen", () => {
+  for (const two of [null, true]) assert.equal(viewFor({ rival: {}, two }).wishOn(IPADS[0]), false);
+});
+
+test("D452: what somebody chose by hand stays, on every screen", () => {
+  assert.equal(viewFor({ two: false }).wishOn(IPADS[0]), false);
+  assert.equal(viewFor({ two: true, isTouch: false }).wishOn({ width: 1400, height: 900 }), true);
+  const page = { game: { players: 2, rival: null }, view: viewFor(), settle() {} };
+  Page.prototype.setFaceToFace.call(page, false);
+  for (const size of IPADS) assert.equal(page.view.wishOn(size), false);
 });
