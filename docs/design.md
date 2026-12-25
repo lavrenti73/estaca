@@ -510,14 +510,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D506 | Page | Two goats stand on finished mountains, three from `BIG_LANDSCAPE` cards on, each on another card and beside the peaks, always at the same place. They are about as large as the boar. Two are white and one is dark. They graze and look up now and then, each at its own time. Without moving animals they stand still. | R257 | Test |
 | D507 | Page | A touch on finished mountains makes the goats look up, hop and ring for 3 seconds, with the sound of finished mountains, besides the avalanche. A new touch in this time does not start a second bell. | R257 | Test |
 | D508 | Scourges | It says which squares are grey: hers and the eight around her. A land with a card there is stone, and nobody builds on it. (It changes D426 to D428 where they say "her land".) | R258, R259 | Test |
-| D509 | Civilisation | A land of stone pays nothing in the evening: no agora, no doubled trade road, and no ship on a grey card. | R259 | Test |
-| D510 | Scourges | Any new card with a lake turns Medusa back, wherever it lies. | R260, R261 | Test |
-| D511 | Rival | The Owl and the Fox count 5 points for every card with a lake while Medusa is out. | R260 | Test |
-| D512 | Page | Grey cards, buildings and animals are drawn with grey colours, and with cracks. No CSS filter does it, because Safari shows none inside a drawing. | R258 | Test |
+| D509 | Civilisation | A land of stone pays nothing in the evening: no agora, no trade road, no doubling by a building of stone, and no ship on a grey card. | R259 | Test |
+| D510 | Scourges | A card that closes a lake turns Medusa back, wherever it lies. A lake that stays open does not. (It changes D429.) | R260, R261 | Test |
+| D511 | Rival | The Owl and the Fox count 5 points for a card that closes a lake while Medusa is out. | R260 | Test |
+| D512 | Page | Grey cards, buildings, people and animals are drawn with grey colours, and the cards with cracks. No CSS filter does it, because Safari shows none inside a drawing. Only the flags keep their colours, so that one still sees whose card it is. | R258 | Test |
 | D513 | Page | Who stands on a grey card when she comes there stands still until she has gone on. | R258 | Test |
-| D514 | Page | When she is turned back, the beam comes first, and after 1.3 seconds the colours come back card by card, from her outwards. | R260 | By eye |
-| D515 | Page | Medusa is 1.9 times her drawing instead of 1.45. The mirrors stand on every marked square while a card with a lake is in the hand. | R258, R260 | Test |
-| D516 | Page | The welcome to the Classical Age and "What scores?" say: what is grey is stone; lay any card with a lake. | R260 | Test |
+| D514 | Page | When she is turned back, glitter flies from the lake to her first, and after 1.3 seconds the colours come back card by card, from her outwards. | R260 | By eye |
+| D515 | Page | Medusa is 1.9 times her drawing instead of 1.45. The mirrors stand on those marked squares where the card in the hand, as it is turned now, closes a lake. After a tap on her, they stand where any card that is left can do so. (It changes D432 and D464.) | R258, R260 | Test |
+| D516 | Page | The welcome to the Classical Age and "What scores?" say: what is grey is stone; close a lake, anywhere. | R260 | Test |
 | D517 | Controls | A touch that stays 0.45 seconds and moves less than 8 pixels, with one finger, opens the plate. The click that follows it is swallowed. | R262, R263 | Test |
 | D518 | Page | The class Explainer finds what lies there, in this order: own card, creature, building, land, meadow. It asks the rules for all numbers and has none of its own. | R262 | Test |
 | D519 | Page | The plate stands above the finger, or below it where no room is, turned to the player at turn. It goes with the next touch, or after 9 seconds. | R262 | Test |
@@ -526,6 +526,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D522 | Page | Six puffs rise from the oracle. After a tap they are 16 and violet, the priestess rises, and one of her sentences stands above her for 6.5 seconds, never the same twice in a row. | R264, R265 | Test |
 | D523 | Page | The fire of the lighthouse flickers. A touch still lights the beams of D460. | R264, R265 | By eye |
 | D524 | Page | Wonders of stone, or with "Animals move" off, stand still. The plate of a held wonder comes also then. | R264, R262 | Test |
+| D525 | Page | Circe leaves small gold and white stars on her way: 12 on each card, spread by chance over 9 to each side, that twinkle, each at its own time. They appear as she passes, and stay until the next card. The nearer to her, the larger. Without moving things they lie still. | R266 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -621,7 +622,7 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 
 200 games of each kind, by players who lay cards like the Owl and mix their ways to spend goods. The numbers are for the games in which Medusa comes, first for 2 and then for 4 players. Rules changed from outside, with `notes/medusa-simulation/medusa.mjs` in the project files.
 
-| | Before | Chosen: grey around her, any lake | Grey around her, a lake must be closed |
+| | Before | Grey around her, any lake | Chosen: grey around her, a lake must be closed |
 |---|---|---|---|
 | Turns that she is out | 7.1, 6.1 | 5.3, 4.2 | 10.0, 8.1 |
 | Turned back before the end | 84%, 72% | 93%, 76% | 71%, 55% |

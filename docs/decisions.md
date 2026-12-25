@@ -165,3 +165,5 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 
 When you go back to an earlier phase, the first cell says so: "Requirements, step 1. Back from Architecture". The reason says what you discovered.
 | Implementation and Validation, step 32 | "Accept": sounds, cicadas and owl, goats, plate, balloon and small heads, as played | Change something first; a code review first | Student, as Claude proposed | (none given) |
+| Requirements, Architecture and Design, step 33 | Grey stone on the nine cards around Medusa, hold a tile to read it, wonders that move. But a lake must be closed to free everybody | Any card with a lake frees everybody; change something else first | Student | "mmm .. no too easy.. closed lake", "the cards should be grayed like in the demo!!!" |
+| Requirements, step 33. Back from Implementation | Circe leaves a trail of glitter | An arrow or a line | Student | "should leave a trail of glitter not an arrow" |

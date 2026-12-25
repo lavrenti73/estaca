@@ -14,27 +14,28 @@ function gameWith(out, { cards = ["PPLP"], start = "PPPP", eaten = 0, fish = 0 }
   while (ages.age < (out === "medusa" ? 3 : 2)) ages.addBuilding();
   goods[0].L = fish;
   Object.assign(scourges, { out, awaited: [], place: { row: 0, column: 0 }, eaten });
+  if (out === "medusa") game.board.put(new Card("PLPP"), 0, 1, 2); // an open lake, that a card on (0, 2) can close
   return game;
 }
 const squares = (game) => game.mirrorPlaces.map(({ row, column }) => `${row},${column}`).sort();
 
-test("D464: a card with a lake in the pile helps on each square beside her where it fits", () => {
-  same(squares(gameWith("medusa")), ["-1,0", "0,-1", "0,1", "1,0"]);
+test("D464: a card in the pile that closes a lake helps where it closes it, and nowhere else", () => {
+  same(squares(gameWith("medusa")), ["0,2"]);
   same(squares(gameWith("medusa", { cards: ["PPPP", "CPPP"] })), [], "no lake is left");
-  same(squares(gameWith("medusa", { cards: ["LLLL"] })), [], "it fits nowhere");
+  same(squares(gameWith("medusa", { cards: ["LLLL", "LPLP"] })), [], "they fit there, but the lake stays open");
   same(squares(gameWith("scylla")), []);
 });
 
-test("D464: only squares in her row, in her column or beside her count, and the hand counts too", () => {
+test("D464: it may lie far away from her, and the hand counts too", () => {
   const game = gameWith("medusa", { cards: ["PPPP"] });
-  for (const [row, column] of [[0, 1], [1, 1], [2, 1]]) game.board.put(new Card("PPPP"), row, column, 1);
+  for (const row of [1, 2, 3]) game.board.put(new Card("PPPP"), row, 0, 1);
+  game.board.put(new Card("PLPP"), 3, 1, 1);
   same(squares(game), []);
   game.hand = new Card("PLPP");
-  const found = squares(game);
-  assert.ok(found.includes("0,2") && found.includes("1,0") && found.includes("3,1") === false, found.join(" "));
+  same(squares(game), ["0,2", "3,2"]);
 });
 
-test("D464: laying a lake card on such a square does turn her back", () => {
+test("D464: laying the card on such a square does turn her back", () => {
   for (const { row, column } of gameWith("medusa").mirrorPlaces) {
     const game = gameWith("medusa", { cards: ["PPLP", "PPPP", "PPPP"] });
     game.pile.cards.reverse();
@@ -56,17 +57,20 @@ function tapped(game, moving = true) {
   const page = Object.assign(pageWith(game), { moving });
   page.view.cardSize = 100;
   page.view.inside = (spot) => spot;
+  page.view.onScreen = (x, y) => ({ x, y });
+  page.explainer.show = (words) => { page.explainer.shown = words; };
   let snaps = 0;
   page.scourgeScene.snap({ querySelectorAll: () => [{ animate: () => { snaps++; } }] });
   return { page, parts, snaps };
 }
 const texts = ({ markup }) => [...markup.matchAll(/<text[^>]*>([^<]+)<\/text>/g)].map(([, text]) => text);
 
-test("D465: Medusa: a card with a lake is a mirror and brings 5 points, and the squares light up", (t) => {
+test("D465: a tap on Medusa lights the squares that help, and the plate with words opens", (t) => {
   const { page, parts, snaps } = tapped(gameWith("medusa"));
   t.after(() => clearTimeout(page.signs.timers.hint));
-  same(texts(parts[0]), ["=", "+5"]);
-  assert.equal(parts[0].markup.match(/class="mirror"/g).length, 4 + 1, "four squares and the plate");
+  same(texts(parts[0]), []);
+  assert.equal(parts[0].markup.match(/class="mirror"/g).length, 1);
+  assert.match(page.explainer.shown, /Medusa/);
   assert.equal(snaps, 1);
   page.scourgeScene.snap({ querySelectorAll: () => [] });
   assert.equal(parts.length, 1, "a second tap adds nothing");

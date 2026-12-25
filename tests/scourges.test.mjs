@@ -215,7 +215,7 @@ test("D427: buildings on her land pay nothing, and a trade road past it pays 1",
   const { civilisation } = gameWith({ age: 3, sites: [city, village] });
   civilisation.roads.push({ cards: new Set([card]), owners: [1] });
   const paidWithHerAt = (row, column) => { Object.assign(civilisation.scourges, { out: "medusa", place: { row, column } }); return civilisation.payToday().map(({ points }) => points); };
-  same([paidWithHerAt(9, 9), paidWithHerAt(0, 1), paidWithHerAt(3, 3)], [[2, 1], [1, 1], [2]]);
+  same([paidWithHerAt(9, 9), paidWithHerAt(0, 2), paidWithHerAt(3, 3)], [[2, 1], [1, 1], [2]]);
 });
 
 test("D427: nobody builds on her land or on the eight squares around her", () => {
@@ -227,13 +227,17 @@ test("D427: nobody builds on her land or on the eight squares around her", () =>
   same(civilisation.sites.map((site) => civilisation.choicesFor(site, 1)), [["theatre"], ["theatre"], ["stadium"]]);
 });
 
-test("D429: a new card with a lake in her row, in her column or beside her is her mirror, and no other card", () => {
+// An open lake lies below the row of meadow. A card with a lake at its top closes it on the square (2, column).
+function openLake(game, column = 5) {
+  game.board.put(new Card("PPLP"), 1, column, 2);
+  return game;
+}
+
+test("D429: only a lake that is closed turns her back, and only her", () => {
   const all = Object.assign(new Scourges(), { out: "medusa", place: { row: 2, column: 2 } });
-  const sees = (row, column, edges = "PPLP") => all.seesHerself(placed(edges, row, column));
-  same([sees(2, 9), sees(-5, 2), sees(3, 3), sees(1, 1)], [true, true, true, true]);
-  same([sees(3, 4), sees(5, 5), sees(2, 3, "CRPR")], [false, false, false]);
+  same([[{ land: "L" }], [{ land: "M" }, { land: "L" }], [{ land: "M" }], []].map((finished) => all.seesHerself(finished)), [true, true, false, false]);
   all.out = "scylla";
-  assert.equal(sees(2, 9), false);
+  assert.equal(all.seesHerself([{ land: "L" }]), false);
 });
 
 test("D430: a mirror transforms her at once, and after any other card she walks", () => {
@@ -242,25 +246,26 @@ test("D430: a mirror transforms her at once, and after any other card she walks"
   const walks = gameWith(start);
   lay(walks, 1, 0);
   same([scourgesOf(walks).out, scourgesOf(walks).place], ["medusa", { row: 0, column: 6 }]);
-  const mirror = gameWith({ ...start, cards: ["PPLP"] });
-  lay(mirror, -1, 5);
+  const mirror = openLake(gameWith({ ...start, cards: ["LPPP"] }));
+  lay(mirror, 2, 5);
   same([scourgesOf(mirror).out, scourgesOf(mirror).turned.medusa, scourgesOf(mirror).story.turned], [null, { row: 0, column: 5 }, "medusa"]);
 });
 
 test("D431: the mirror brings 5 points, and what was stone pays the same evening", () => {
   const agora = { ...siteOn("V", placed("RRRP", 0, 5, 2)), building: { kind: "agora", player: 2 } };
-  const game = gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, awaited: [], sites: [agora], cards: ["PPLP"] });
+  const game = openLake(gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, awaited: [], sites: [agora], cards: ["LPPP"] }));
   game.civilisation.evenings = [1];
-  lay(game, -1, 5);
-  same(game.score.totals, [5, 1]);
+  lay(game, 2, 5);
+  const [forLake] = game.score.lastFinished.map(({ points }) => points);
+  same(game.score.totals.map((all, i) => all - forLake[i]), [5, 1]);
 });
 
-test("D434: the Owl and the Fox throw the last fish, and lay a lake for Medusa", () => {
+test("D434: the Owl and the Fox throw the last fish, and close a lake for Medusa", () => {
   for (const name of ["Owl", "Fox"]) {
     const rival = new Rival(name, () => 0), { civilisation } = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 2 });
     civilisation.goods[1].L = 1;
     same(rival.chooseDeed(civilisation, 2, 30), { isFish: true });
-    const game = gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, cards: ["LPPP"] });
+    const game = openLake(gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, awaited: [], cards: ["LPPP"] }));
     game.rival = rival;
     game.player = 2;
     game.playRival();
