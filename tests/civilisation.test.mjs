@@ -75,7 +75,7 @@ test("D284: who has no card in the city cannot build there", () => {
   same(civ.placesFor(2), []);
 });
 
-test("D285, D286: a building costs two different goods, and one can choose what one can pay", () => {
+test("D286: one can choose between the buildings that one can pay for", () => {
   const civ = civOf(halves("C", 1));
   const optionsWith = (O, L, M) => { civ.goods[0] = { O, L, M }; return plain(civ.optionsFor(1)).sort(); };
   same(optionsWith(2, 0, 0), []);
@@ -83,8 +83,15 @@ test("D285, D286: a building costs two different goods, and one can choose what 
   same(optionsWith(1, 0, 1), ["MO"]);
   same(optionsWith(0, 1, 1), ["LM"]);
   same(optionsWith(1, 1, 3), ["LM", "LO", "MO"]);
-  civ.build(civ.sites[0], "MO", 1);
-  same(civ.goods[0], { O: 0, L: 1, M: 2 });
+});
+
+test("D285: a building costs two different goods, one of each", () => {
+  for (const [kind, left] of [["LO", [1, 1, 2]], ["MO", [1, 2, 1]], ["LM", [2, 1, 1]]]) {
+    const civ = civOf(halves("C", 1));
+    civ.goods[0] = { O: 2, L: 2, M: 2 };
+    civ.build(civ.sites[0], kind, 1);
+    same(Object.values(civ.goods[0]), left);
+  }
 });
 
 test("D287: a trade road passes a city and also a grove, a lake or mountains", () => {
