@@ -491,6 +491,22 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D487 | Game | For a building, a wonder, a gift and a fish the goods go first, and then the points come. | R247 | Test |
 | D488 | Page | The plate of Athena takes the numbers of the stones from the rules. | R247 | Test |
 | D489 | Game | layAnywhere puts back a coin, turns the card until it fits somewhere, and lays it on the first square. | R245 | Test |
+| D490 | Page | The class Sounds makes each short sound itself while it plays, from tones, noise and plucked strings. Only the cicadas are a recording. The list, with the numbers of the mock-up: 1 take, 2 turn, 3 lay, 4 coin, 5 lake, 6 mountains, 7 grove, 8 city, 9 road, 10 labyrinth, 11 evening, 12 night owl, 13 end, 14 building, 15 gift, 16 new age, 17 Minotaur, 18 Scylla, 19 Medusa, 20 turned back. | R248 | Test |
+| D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
+| D492 | Page | A new age begins with the first line of the song of Seikilos on a lyre, and the game ends with its first and last line. | R248 | By eye and ear |
+| D493 | Page | The cicadas follow the clock of the sky: they sing between dawn and dusk, 40 seconds with 25 seconds of rest, and fade in and out. In the evening they are softer. They are at 4 of 10. At night the owl calls every 5 to 12 seconds. | R249 | Test |
+| D494 | Page | The recording is 8.86 seconds, mono, about 55 KB. Its end is blended into its beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
+| D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
+| D497 | Controls | Every touch and key wakes the sound if the device has stopped it. When the game is out of sight, it is silent. | R251 | Test |
+| D498 | Page | A fault in a sound is named in the console, and the game goes on. A browser without sound plays the game in silence. | R251 | Test |
+| D499 | Page | Several finished lands sound one after another, 0.5 seconds apart. The same land sounds once for a card. | R252 | Test |
+| D500 | Page | The goods on the plate stand in two rows of two, 24 apart, and their line is 56 high instead of 34. The upper edge of the plate stays where it was. | R253 | Test |
+| D501 | Page | The missing stones have the same block as the others. | R254 | Test |
+| D502 | Card | A crossing has a balloon if the card has no road, and a city or mountains on each of the two sides of its way. Otherwise a card without a road has the boat. (It changes D212.) | R255 | Test |
+| D503 | Page | "What scores?" says: mountains or a city in the way. | R255 | By eye |
+| D504 | Page | The mark of a plate where one can build no longer draws a line round the plate of a player. This line painted the small heads pink. | R256 | Test |
+| D505 | Page | The plate of the computer has small heads of their own, for each mood: eyes about twice as large as before, no small lines, and a light edge. "Who plays?" keeps the large heads. | R256 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
