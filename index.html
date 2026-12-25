@@ -115,6 +115,7 @@
   summary::-webkit-details-marker { display: none; }
   #menu { position: absolute; z-index: 2; right: 0; bottom: 42px; width: 180px; padding: 8px 14px; border-radius: 12px; background: #fff; color: var(--dark); box-shadow: 0 4px 18px #0005; }
   #menu > * { width: 100%; min-height: 44px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
+  #menu #version { min-height: 0; margin: 4px 0 0; padding: 6px 0 2px; border-top: 1px solid #17323f33; display: block; cursor: default; font-size: 12px; line-height: 1.35; opacity: .75; }
   h1, h2 { margin: 0; font: 28px/1.05 "GFS Didot", Didot, Georgia, serif; }
   input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1f5f73; }
 
@@ -292,6 +293,19 @@
   .solo.beside:not(.over) .player.plate { padding: 4px 7px 4px 5px; }
   .solo.beside:not(.over) .player > .flag { width: 24px; height: 24px; }
   .solo.beside:not(.over) .player > .head { width: 28px; height: 28px; margin: -2px 0; }
+  /* Alone on a tablet or a computer: the own bar at the bottom, always the same, and a small plate for the computer at the top right. */
+  .ownbar:not(.over) #panel { width: 566px; }
+  .ownbar #other { display: none; }
+  .ownbar:not(.over) #other { left: auto; right: 6px; width: 346px; height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 4px 12px 4px 5px; overflow: visible; rotate: none; translate: none; }
+  .ownbar:not(.over) #other .player.plate { height: 42px; padding: 0 11px 0 6px; gap: 6px; }
+  .ownbar:not(.over) #other .player.plate b { font-size: 22px; }
+  .ownbar:not(.over) #other .purse { gap: 7px; cursor: default; }
+  .ownbar:not(.over) #other .token { min-width: 0; display: flex; align-items: center; gap: 2px; font-size: 14px; }
+  .ownbar:not(.over) #other .purse svg { width: 22px; height: 22px; margin: 0; }
+  #theirs { display: none; position: absolute; right: calc(100% + 8px); top: 0; width: 50px; height: 50px; opacity: 0; transition: opacity .25s; }
+  .ownbar:not(.over) #theirs { display: block; }
+  #theirs.shown { opacity: 1; }
+  #theirs svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
   /* Whose turn it is: that bar is a lighter blue. */
   :is(.face, .table):not(.over) #panel { background: var(--panel-now); border-color: #a9cdea; }
   /* The card in the hand shows that a tap turns it, and more clearly when it fits nowhere this way. */
@@ -410,6 +424,14 @@
   .owl .wings { visibility: hidden; }
   .dusk { position: fixed; z-index: 2; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
   .flyingOwl { left: -38px; top: -38px; width: 76px; height: 76px; }
+  /* Who builds: one swings a hammer, and one walks with a stone. */
+  .stroke { transform-origin: 1.5px -2.5px; animation: strike 1s ease-in infinite; }
+  .stroke.late { animation-delay: -.45s; animation-duration: 1.25s; }
+  @keyframes strike { 0%, 45%, 100% { transform: rotate(-26deg); } 62%, 72% { transform: rotate(32deg); } }
+  .carries { animation: carry 7s ease-in-out infinite; }
+  @keyframes carry { 0%, 12%, 100% { transform: none; } 45%, 60% { transform: translateX(-26px); } }
+  .still :is(.stroke, .carries) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .stroke, .carries { animation: none; } }
   .still #statue .offer .halo { animation: none; }
   @media (prefers-reduced-motion: reduce) { #statue .offer .halo { animation: none; } }
   #welcome { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: visible; transition: rotate .4s; }
@@ -485,6 +507,7 @@
     <div class="who"></div>
     <div id="waiting"></div>
     <div class="purse"></div>
+    <div id="theirs"><svg viewBox="0 0 100 100"></svg></div>
   </div>
   <div id="bars" aria-hidden="true"></div>
   <aside id="panel">
@@ -502,6 +525,7 @@
         <label><input type="checkbox" id="animals"> Animals move</label>
         <button id="help">What scores?</button>
         <button id="new">New game</button>
+        <p id="version"></p>
       </div>
     </details>
   </aside>
@@ -2327,6 +2351,8 @@ const HALVES = [
 ]; // of a card and its rock
 // A tablet held sideways has at least this many pixels. A phone does not.
 const TABLET = { width: 760, height: 500 };
+// Alone, from this size on the player has a bar of their own, and the computer a plate. This much room above the map keeps clear of the plate.
+const OWN_BAR = { width: 660, height: 500, above: 64 };
 // A tablet has at least this many pixels along its shorter and its longer side. Three or four players need them around the table.
 const TABLE = { shorter: 600, longer: 760 };
 const BAR = 76;
@@ -2362,7 +2388,11 @@ const GOODS_SEEN = 800; // alone: so long the own chest stays after the goods ha
 const CHEST_BELOW = 8; // the gold of a treasury, below its middle
 const GOODS_APART = 26; // hundredths of a card between two goods from one land
 const BROUGHT_BY = { W: "O", O: "O", L: "L", M: "M" }; // the land where a good rises
-const BUILDING_GROWS = 900;
+// A new building, in milliseconds: when its scaffold begins to go and the points come, and when the scaffold is gone.
+const SCAFFOLD_STANDS = 3000;
+const SCAFFOLD_GONE = 3600;
+// What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
+const VERSION = { step: 30, made: "25 Dec 2026, 20:14" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
@@ -4438,6 +4468,22 @@ class Painter {
     const isStone = this.game.scourges.turnsToStone(site);
     return `<g transform="translate(${x},${y})" pointer-events="none"><g class="building${isStone ? " stone" : ""}" data-site="${i}" data-kind="${kind}">${at(0, 0, Painter.sizeOnMap(kind), BUILDING_PICTURE[kind])}${flag}</g></g>`;
   }
+  // What stands before a building while people build it.
+  static siteScaffold(isWonder) {
+    const [half, top] = isWonder ? [44, -44] : [40, -30];
+    const board = top + 26;
+    const poles = beam([-half, 0, half].map((x) => `M${x},24V${top - 6}`).join(""), 2.4);
+    const cross = beam(`M${-half},22L0,${board}M${half},22L0,${board}`, 1.6);
+    const boards = beam([board, top].map((y) => `M${-half - 5},${y}H${half + 5}`).join(""), 3.2);
+    const size = 1.35;
+    const builders = [
+      { who: 0, job: "hammer", x: 13 - half, y: board - 2, size },
+      { who: 1, job: "hammer", x: half - 14, y: top - 2, size, looksLeft: true, isLate: true },
+      { who: 3, job: "carry", x: half + 12, y: 25, size, looksLeft: true },
+      { who: 4, job: "hammer", x: -half - 11, y: 25, size, isLate: true },
+    ];
+    return `<g class="scaffold" pointer-events="none">${cross}${poles}${boards}${builders.map(builderPicture).join("")}${blockPicture(30 - half, top - 6, 0.7)}</g>`;
+  }
   // A hammer where somebody can build now, and a gold star with its picture where it is a wonder. These signs lie above everything else.
   hammersPicture() {
     const { civilisation, player } = this.game;
@@ -4802,8 +4848,9 @@ class View {
     return faceToFace && !over ? player : 1;
   }
   // Where the panels are: "below" the map, "beside" it, "low" along the long sides of a tablet held sideways,
-  // or, for three and four players, around the "table".
-  static layoutFor({ width, height }, faceToFace, players = 2) {
+  // for three and four players around the "table", or, for one player "alone", at the bottom edge.
+  static layoutFor({ width, height }, faceToFace, players = 2, isAlone = false) {
+    if (isAlone && width >= OWN_BAR.width && height >= OWN_BAR.height) return "alone";
     if (faceToFace && players > 2 && View.hasRoomForTable({ width, height })) return "table";
     if (width <= height) return "below";
     return faceToFace && players === 2 && width >= TABLET.width && height >= TABLET.height ? "low" : "beside";
@@ -4865,15 +4912,17 @@ class View {
     const { clientWidth: width, clientHeight: height } = document.documentElement;
     const alone = this.game.rival !== null;
     const wish = this.wishOn({ width, height });
-    const layout = View.layoutFor({ width, height }, wish, players);
+    const layout = View.layoutFor({ width, height }, wish, players, alone);
     this.beside = layout === "beside";
     this.low = layout === "low";
     this.table = layout === "table";
+    this.alone = layout === "alone";
     this.faceToFace = many ? this.table : wish; // on a phone three and four players share one panel
     this.side = View.bannerSide(this.game, this.faceToFace);
     classList.toggle("solo", alone);
     classList.toggle("beside", this.beside);
-    classList.toggle("low", this.low);
+    classList.toggle("low", this.low || this.alone); // both have a low bar in the middle of the edge
+    classList.toggle("ownbar", this.alone);
     classList.toggle("many", many);
     classList.toggle("table", this.table);
     classList.toggle("face", this.faceToFace && !many);
@@ -4914,6 +4963,26 @@ class View {
   // The view: which point of the map is in the middle, and how many pixels wide a card is.
   showWholeMap(smallest) {
     this.stopGlide();
+    this.keepsClear = false;
+    this.fitWholeMap(smallest);
+    if (!this.alone || this.game.over) return;
+    const plate = byId("other").getBoundingClientRect();
+    if (!View.liesBelow(plate, this.game.board.cards, this, this.freePart())) return;
+    this.keepsClear = true;
+    this.fitWholeMap(smallest);
+  }
+  // Alone: would one of these cards, or a square next to it, lie below the plate of the computer?
+  static liesBelow(plate, cards, { middle, cardSize }, free) {
+    const onScreen = ([row, column]) => ({
+      x: free.left + free.width / 2 + ((column * 100 - middle.x) * cardSize) / 100,
+      y: free.top + free.height / 2 + ((row * 100 - middle.y) * cardSize) / 100,
+    });
+    const isCovered = ({ x, y }) =>
+      x + cardSize > plate.left && x < plate.right && y + cardSize > plate.top && y < plate.bottom;
+    const withNeighbours = ({ row, column }) => [[row, column], [row - 1, column], [row + 1, column], [row, column - 1], [row, column + 1]];
+    return cards.some((placed) => withNeighbours(placed).map(onScreen).some(isCovered));
+  }
+  fitWholeMap(smallest) {
     const { newest, board } = this.game;
     const { x, y, columns, rows } = this.wholeMap();
     const { width, height } = this.room(this.coveredByButtons());
@@ -4924,7 +4993,7 @@ class View {
     this.cardSize = Math.max(size, smallest);
     if (size < smallest && board.cards.length > 1) this.middle = middleOf(newest);
     // Face to face the zoom buttons can be at both ends, so the middle stays the middle.
-    if (!this.faceToFace) this.middle.y += ((BUTTONS_BELOW / 2) * 100) / this.cardSize;
+    if (!this.faceToFace && !this.alone) this.middle.y += ((BUTTONS_BELOW / 2) * 100) / this.cardSize;
     this.look();
   }
   // The middle of all cards, and their size in squares. One empty square on each side, because the next card may go there.
@@ -4948,6 +5017,10 @@ class View {
     const { width, height } = byId("map").getBoundingClientRect();
     const panel = byId("panel");
     if (this.table) return View.tableMiddle({ width, height }, this.game.players);
+    if (this.alone) {
+      const top = this.keepsClear ? OWN_BAR.above : 0;
+      return { left: 0, top, width, height: height - top - BAR_EDGE };
+    }
     const covered = this.beside ? panel.offsetWidth + 16 : panel.offsetHeight + 12;
     const inAll = this.faceToFace ? 2 * covered : covered;
     const before = this.faceToFace ? covered : 0;
@@ -4957,7 +5030,7 @@ class View {
   }
   // Face to face the zoom buttons can be at both ends of the map. In the low layout and around the table they are outside it.
   coveredByButtons() {
-    if (this.low || this.table) return 0;
+    if (this.low || this.table || this.alone) return 0;
     return this.faceToFace ? 2 * BUTTONS_BELOW : BUTTONS_BELOW;
   }
   room(forButtons) {
@@ -7032,7 +7105,7 @@ class Banner {
     const next = game.over ? this.ending() : "";
     if (game.players === 2) {
       byId("waiting").innerHTML = Banner.withFlags(next, this.rivalName);
-      document.querySelector("#other .purse").innerHTML = game.over ? "" : this.coins(3 - game.player);
+      document.querySelector("#other .purse").innerHTML = game.over ? "" : this.coins(this.view.alone ? 2 : 3 - game.player);
     }
     this.drawBars();
   }
@@ -7112,8 +7185,9 @@ class Banner {
     const { classList, style } = document.body;
     const { side, table, faceToFace } = this.view;
     const ownBar = table || (faceToFace && !over); // otherwise everybody looks at the same panel
-    document.querySelector("#panel .who").innerHTML = this.chips(ownBar ? side : 0, over ? 0 : this.inBar);
-    if (players === 2) document.querySelector("#other .who").innerHTML = this.chips(ownBar ? 3 - side : 0);
+    const hasOwnBar = this.view.alone && !over;
+    document.querySelector("#panel .who").innerHTML = hasOwnBar ? this.plateOf(1) : this.chips(ownBar ? side : 0, over ? 0 : this.whoseTurn);
+    if (players === 2) document.querySelector("#other .who").innerHTML = hasOwnBar ? this.plateOf(2) : this.chips(ownBar ? 3 - side : 0);
     classList.toggle("over", over);
     classList.toggle("four", players === 4);
     style.setProperty("--mark", `var(--mark${player})`);
@@ -7121,29 +7195,39 @@ class Banner {
   // The flag, name, points and gain of everybody. "mine" is whose bar it is: that player has a large plate and comes first.
   // On a panel for everybody it is 0, and all have a plate. "now" is whose turn it is, and only a plate shows that. 0 is nobody.
   chips(mine, now = 0) {
+    const chip = (player) => this.chip(player, { mine, now });
+    if (mine === 0) return this.everybody().map(chip).join("");
+    const others = this.everybody().filter((player) => player !== mine);
+    return `${chip(mine)}<span class="others">${others.map(chip).join("")}</span>`;
+  }
+  // Alone, with an own bar: one plate for each, in two places. Only that of the player is large.
+  plateOf(player) {
+    return this.chip(player, { mine: player === 1 ? 1 : 0, now: this.whoseTurn });
+  }
+  chip(player, { mine, now }) {
+    const { gains } = this;
+    const hasPlate = mine === 0 || player === mine;
+    const looks = [player === mine && "mine", hasPlate && "plate", hasPlate && player === now && "now"].filter(Boolean);
+    const gain = gains[player - 1] ? `+${gains[player - 1]}` : "";
+    return `<div class="${["player", `player${player}`, ...looks].join(" ")}">${Banner.flag(player)}${this.headOf(player, gains)}<span class="name">${Banner.nameOf(player, this.rivalName)}</span><b>${this.game.score.totals[player - 1]}</b><i>${gain}</i></div>`;
+  }
+  // What each player got with the last card.
+  get gains() {
     const {
-      score: { totals, lastFinished, lastReward, lastExtras },
+      score: { lastFinished, lastReward, lastExtras },
       hand,
       players,
     } = this.game;
     const gains = Banner.gainOf(hand ? [] : lastFinished, players);
     const extras = lastReward ? [lastReward, ...lastExtras] : lastExtras;
     if (!hand) for (const { player, points } of extras) gains[player - 1] += points;
-    const chip = (player) => {
-      const hasPlate = mine === 0 || player === mine;
-      const looks = [player === mine && "mine", hasPlate && "plate", hasPlate && player === now && "now"].filter(Boolean);
-      const gain = gains[player - 1] ? `+${gains[player - 1]}` : "";
-      return `<div class="${["player", `player${player}`, ...looks].join(" ")}">${Banner.flag(player)}${this.headOf(player, gains)}<span class="name">${Banner.nameOf(player, this.rivalName)}</span><b>${totals[player - 1]}</b><i>${gain}</i></div>`;
-    };
-    if (mine === 0) return this.everybody().map(chip).join("");
-    const others = this.everybody().filter((player) => player !== mine);
-    return `${chip(mine)}<span class="others">${others.map(chip).join("")}</span>`;
+    return gains;
   }
   // The rival looks up while it thinks, and is glad when it got points.
   headOf(player, gains) {
     const { rival, rivalsTurn } = this.game;
     if (!rival || player === 1) return "";
-    const mood = rivalsTurn && !this.page.ownChest ? "thinking" : "calm";
+    const mood = rivalsTurn && this.whoseTurn === 2 ? "thinking" : "calm";
     return `<span class="head">${headPicture(rival.name, gains[1] > 0 ? "glad" : mood)}</span>`;
   }
   // What each player gets for everything that is finished.
@@ -7169,9 +7253,18 @@ class Banner {
     );
     return token("coin", coins, "-17 -17 34 34", coins > 0 ? COIN : PAID_COIN) + goods.join("");
   }
-  // Whose bar everybody looks at. Alone it is the own one until the new goods have landed.
+  // Whose turn the plates show. Where one panel is for both, the computer waits until the new goods have landed.
+  get whoseTurn() {
+    return this.page.ownChest && !this.view.alone ? 1 : this.game.player;
+  }
+  // Whose chest is in the panel.
   get inBar() {
-    return this.page.ownChest ? 1 : this.game.player;
+    return this.view.alone ? 1 : this.whoseTurn;
+  }
+  // The turned card lies in the panel, or beside the plate of the computer when it has one.
+  get shownCards() {
+    const { hand, rivalsTurn } = this.game;
+    return this.view.alone && rivalsTurn ? { own: null, theirs: hand } : { own: hand, theirs: null };
   }
   // The goods that lie in the chest: not those that still fly to it.
   goodsOf(player) {
@@ -7182,7 +7275,7 @@ class Banner {
   // Where a new good of this player flies to: its place in their chest. Where only one chest is visible, their flag.
   placeInChest(player, good) {
     const { game, view } = this;
-    const isSeen = !game.over && (player === this.inBar || view.table || view.faceToFace);
+    const isSeen = !game.over && (player === this.inBar || view.table || view.faceToFace || view.alone);
     if (!isSeen) return document.querySelector(`#panel .player${player} .flag`);
     const other = view.table ? `.bar[data-player="${player}"]` : "#other";
     return document.querySelector(`${player === this.inBar ? "#purse" : `${other} .purse`} [data-token="${good}"]`);
@@ -7222,7 +7315,10 @@ class Banner {
     byId("pile").setAttribute("aria-label", `Reveal a card, ${pile.left} left`);
     byId("pile").hidden = over;
     byId("again").hidden = !over;
-    byId("hand").firstElementChild.innerHTML = hand ? this.painter.cardPicture(hand) : EMPTY_PLACE;
+    const { own, theirs } = this.shownCards;
+    byId("hand").firstElementChild.innerHTML = own ? this.painter.cardPicture(own) : EMPTY_PLACE;
+    byId("theirs").classList.toggle("shown", theirs !== null);
+    if (theirs) byId("theirs").firstElementChild.innerHTML = this.painter.cardPicture(theirs);
     byId("hand").disabled = hand === null || rivalsTurn;
     byId("hand").classList.toggle("stuck", hand !== null && !rivalsTurn && places.length + coinPlaces.length === 0);
   }
@@ -7323,6 +7419,28 @@ const ATHENA_OWL = `<g class="wings" fill="#8a6a45" stroke="${INK}" stroke-width
 // The stonemason who does not like it when somebody pokes her while he works.
 const STONEMASON = `<path d="M-3,0V-8M3,0V-8" stroke="#8a5a3a" stroke-width="3"/><path d="M-5,-20H5L7,-6H-7z" fill="#d5513f" stroke="${INK}" stroke-width=".8"/><path d="M-4,-18L-9,-9" stroke="#c98f66" stroke-width="2.600" stroke-linecap="round"/><g class="fist"><path d="M4,-18L11,-24L9,-31" fill="none" stroke="#c98f66" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="-32" r="2.800" fill="#c98f66" stroke="${INK}" stroke-width=".6"/></g><circle cy="-25" r="5" fill="#d9a077" stroke="${INK}" stroke-width=".7"/><path d="M-5,-27Q0,-33 5,-27z" fill="#efe2a6" stroke="${INK}" stroke-width=".7"/><path d="M-3.200,-26.500L-1,-25.300M3.200,-26.500L1,-25.300" stroke="${INK}"/><path d="M-1.800,-22Q0,-23.500 1.800,-22" fill="none" stroke="${INK}"/>`;
 
+// A block of hewn stone, 26 by 19, seen a little from above: a light top, a front and a dark side. A missing one has dashed lines.
+function blockPicture(x, y, size = 1, isMissing = false) {
+  const look = isMissing ? `fill="#3a527322" stroke-dasharray="3 2"` : "";
+  const [front, top, side] = isMissing ? ["", "", ""] : ["#e6d6b0", "#fff6dc", "#b99c6b"].map((colour) => ` fill="${colour}"`);
+  const marks = isMissing ? "" : `<path d="M4,-1.500l2,2M9,3l3,-1M14,-2l1.500,2" fill="none" stroke="#a68a5b" stroke-width=".9" stroke-linecap="round"/>`;
+  return `<g class="block" transform="translate(${x},${y}) scale(${size})" stroke="${INK}" stroke-linejoin="round" ${look}><path d="M0,-6H20V7H0z"${front}/><path d="M0,-6L6,-12H26L20,-6z"${top}/><path d="M20,-6L26,-12V1L20,7z"${side}/>${marks}</g>`;
+}
+// Somebody who builds: one of the people of the map. The feet are at x, y.
+function builderPicture({ who, job, x, y, size = 1.25, looksLeft = false, isLate = false }) {
+  const [person, tool] = [PEOPLE[who].replace(NO_TOOL, ""), TOOLS[job].hold(CLOTHES[who][0])];
+  const inHand = job === "hammer" ? `<g class="stroke${isLate ? " late" : ""}">${tool}</g>` : tool;
+  return `<g class="builder" transform="translate(${x},${y}) scale(${looksLeft ? -size : size},${size}) translate(0,-7)">${person}${inHand}</g>`;
+}
+const beam = (way, wide) =>
+  [["#5a3325", wide + 1.4], ["#c58f4e", wide]].map(([colour, thick]) => `<path d="${way}" fill="none" stroke="${colour}" stroke-width="${thick}" stroke-linecap="round"/>`).join("");
+const ATHENA_SCAFFOLD = `<g class="scaffold">${beam("M3,103V8M84,103V8M3,30L84,66M84,30L3,66", 2)}${beam("M-4,30H91M-4,66H91", 3)}</g>`;
+const ATHENA_BUILDERS =
+  builderPicture({ who: 0, job: "hammer", x: 12, y: 28 }) +
+  builderPicture({ who: 3, job: "hammer", x: 79, y: 64, looksLeft: true, isLate: true }) +
+  builderPicture({ who: 2, job: "watch", x: 76, y: 28, looksLeft: true }) +
+  `<g class="carries">${builderPicture({ who: 4, job: "carry", x: 98, y: 107, looksLeft: true })}</g>`;
+
 // Shows the statue of Athena beside the map: her stones, the price of a gift, the thanks for it, and what happens when somebody pokes her.
 class Statue {
   constructor(page, view) {
@@ -7344,8 +7462,9 @@ class Statue {
     const { canGive, rivalsTurn } = this.page.game;
     return canGive && (!rivalsTurn || this.isAsked);
   }
-  // At the top left of the part of the map that no bar covers.
+  // At the top left of the part of the map that no bar covers. The plate of the computer is on the other side.
   takePlace() {
+    this.view.keepsClear = false;
     const { left = 0, top = 0, width, height } = this.view.freePart();
     const isSmall = width < STATUE_PLACE.small || height < STATUE_PLACE.small;
     this.box.style.left = `${left + (isSmall ? STATUE_PLACE.besideButtons : STATUE_PLACE.away)}px`;
@@ -7361,13 +7480,14 @@ class Statue {
       ? `class="offer" role="button" tabindex="0" aria-label="Give something for the statue of Athena"`
       : `class="poke"`;
     const price = this.isAsked && !this.page.game.rivalsTurn ? this.pricePicture(player) : "";
-    const picture = `<g ${button}><rect class="halo" x="-10" y="-16" width="116" height="156" rx="16"/>${Statue.athena(civilisation.ages)}${Statue.missingPicture(civilisation.ages.missing, this.view.turnOf(player))}</g>${price}`;
+    const picture = `<g ${button}><rect class="halo" x="-10" y="-16" width="116" height="156" rx="16"/>${Statue.athena(civilisation.ages, true)}${Statue.missingPicture(civilisation.ages.missing, this.view.turnOf(player))}</g>${price}`;
     if (picture !== this.drawn) this.box.innerHTML = `${picture}<g class="thanks"></g>`; // what moves goes on when nothing has changed
     this.drawn = picture;
     this.showThanks();
   }
   // One row for each stone, from below, in the colour of whoever gave it. In the last age she is finished, in gold.
-  static athena({ age, stones, missing }) {
+  // "isSite": she stands in a scaffold, and people build there.
+  static athena({ age, stones, missing }, isSite = false) {
     const isFinished = age > STATUE.length;
     const count = isFinished ? 1 : stones.length + missing;
     const high = 100 / count;
@@ -7385,7 +7505,7 @@ class Statue {
     const metal = isFinished ? "#c78f22" : "#e8eff5";
     const spear = `<path d="M90,2V104" stroke="${metal}" stroke-width="2.6"${spearLook}/><path d="M90,-12L94,2H86z" fill="${isFinished ? GOLD : "none"}" stroke="${metal}" stroke-width="1.2"/>`;
     const owl = isFinished ? `<g class="owl"><g transform="translate(77,33)">${ATHENA_OWL}</g></g>` : "";
-    return `<clipPath id="athena">${body}</clipPath><clipPath id="athenaBuilt"><path d="M0,${top}H96V100H0z"/></clipPath>${ATHENA_ISLAND}${steps.join("")}<g transform="translate(0,${6 - age * 3})">${spear}<g fill="none" stroke="${isFinished ? "#8a5a2b" : "#e8eff5"}" stroke-width="3.5" stroke-linejoin="round">${body}</g><g clip-path="url(#athena)">${rows.join("")}</g>${isFinished ? ATHENA_GOLD : ""}<g clip-path="url(#athenaBuilt)">${ATHENA_LINES}</g>${owl}</g>`;
+    return `<clipPath id="athena">${body}</clipPath><clipPath id="athenaBuilt"><path d="M0,${top}H96V100H0z"/></clipPath>${ATHENA_ISLAND}${isSite && !isFinished ? ATHENA_SCAFFOLD : ""}${steps.join("")}<g transform="translate(0,${6 - age * 3})">${spear}<g fill="none" stroke="${isFinished ? "#8a5a2b" : "#e8eff5"}" stroke-width="3.5" stroke-linejoin="round">${body}</g><g clip-path="url(#athena)">${rows.join("")}</g>${isFinished ? ATHENA_GOLD : ""}<g clip-path="url(#athenaBuilt)">${ATHENA_LINES}</g>${owl}</g>${isSite && !isFinished ? ATHENA_BUILDERS : ""}`;
   }
   // On her island: how many stones are missing until the next age, turned to whoever has the turn.
   static missingPicture(missing, turn) {
@@ -7394,8 +7514,8 @@ class Statue {
   }
   // The goods and the stones that they bring, below her and turned to the player. A tap just beside the plate counts too.
   pricePicture(player) {
-    const stones = times(GIFT.stones, (i) => `<path d="M${-17 + i * 3},${-9 - i * 11}h${34 - i * 6}v10h${-34 + i * 6}z" fill="${PLAYER_COLOR[player]}" stroke="${INK}"/>`);
-    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,196) rotate(${this.view.turnOf(player)})"><circle class="reach" r="62" fill="transparent"/><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, stones.join(""))}${this.page.painter.offeringPicture(28)}</g>`;
+    const stones = [[-24, -10], [1, -10], [-11, -24]].map(([x, y]) => blockPicture(x, y));
+    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,196) rotate(${this.view.turnOf(player)})"><circle class="reach" r="62" fill="transparent"/><circle class="plate" r="54" fill="#fff8e2"/>${stones.join("")}${this.page.painter.offeringPicture(28)}</g>`;
   }
   get canMove() {
     return this.page.moving && !wantsLessMotion();
@@ -7437,19 +7557,19 @@ class Statue {
   // One line for each way, around the middle: its picture, the number, and a stone. The missing stones have a dashed one.
   static howToFinish(civilisation) {
     const ways = Statue.waysToFinish(civilisation);
-    const high = 32;
+    const high = 34;
     const lines = ways.map(({ way, number, picture }, i) => {
       const isMissing = way === "missing";
-      const stone = `<path d="M${isMissing ? 6 : 58},-6h15v12h-15z" fill="${isMissing ? "#3a527333" : "#fff"}" stroke="${INK}"${isMissing ? ` stroke-dasharray="3 2"` : ""}/>`;
-      const text = `<text x="${isMissing ? -2 : 55}" y="7" text-anchor="end" font-size="20" font-weight="700" fill="${INK}">${number}</text>`;
-      return `<g data-way="${way}" transform="translate(0,${(i - (ways.length - 1) / 2) * high})">${at(-26, 0, 1, picture)}${text}${stone}</g>`;
+      const stone = isMissing ? blockPicture(1, 2.5, 1.1, true) : blockPicture(51, 2.5, 0.95);
+      const text = `<text x="${isMissing ? -6 : 47}" y="7" text-anchor="end" font-size="20" font-weight="700" fill="${INK}">${number}</text>`;
+      return `<g data-way="${way}" transform="translate(0,${(i - (ways.length - 1) / 2) * high})">${at(-31, 0, 1, picture)}${text}${stone}</g>`;
     });
     const half = (ways.length * high) / 2 + 3;
-    return `<rect x="-78" y="${-half}" width="156" height="${2 * half}" rx="14" fill="#fff8e2" stroke="${INK}"/>${lines.join("")}`;
+    return `<rect x="-84" y="${-half}" width="166" height="${2 * half}" rx="14" fill="#fff8e2" stroke="${INK}"/>${lines.join("")}`;
   }
   howPicture() {
     const { civilisation, player } = this.page.game;
-    return `<g class="how" transform="translate(64,208) rotate(${this.view.turnOf(player)})">${Statue.howToFinish(civilisation)}</g>`;
+    return `<g class="how" transform="translate(74,212) rotate(${this.view.turnOf(player)})">${Statue.howToFinish(civilisation)}</g>`;
   }
   // Somebody taps her when she does not shine. It says nothing to the rules.
   poke() {
@@ -7818,7 +7938,7 @@ class Page {
     this.openSite = null; // the place where somebody chooses a building
     this.kept = null; // the good that somebody keeps when they give three of four
     this.ownChest = null; // alone: the own chest while it stays in the bar, with the goods that still fly to it
-    this.built = null; // the last building: its place, and when it came
+    this.built = []; // the new buildings: their places, and when they came
     this.timers = {}; // that take the signs with the points away: see putSigns
     this.view = new View(this);
     this.painter = new Painter(this, this.view);
@@ -7843,7 +7963,7 @@ class Page {
     this.sky.beginNight();
     this.clearSigns();
     this.openSite = null;
-    this.built = null;
+    this.built = [];
     this.flown = null;
     this.ownChest = null;
     this.statue.begin();
@@ -7944,7 +8064,7 @@ class Page {
     if (this.moving && isNew) finished.forEach((landscape) => this.life.celebrate(landscape));
     this.showPoints(finished, isNew);
     this.showEvening();
-    this.showBuilding();
+    this.showBuildings();
     this.scourgeScene.show();
     this.statue.draw();
     if (newest.crossing && isNew && this.moving && !wantsLessMotion()) this.tossCoin(newest.crossing);
@@ -8045,7 +8165,7 @@ class Page {
     const { player } = this.game;
     this.doDeed(() => this.game.build(site, kind, this.kept));
     this.openSite = null;
-    this.built = { site, kind, player, at: performance.now(), isNew: true };
+    this.built.push({ site, kind, player, at: performance.now(), isNew: true });
     return this.draw();
   }
   give() {
@@ -8085,29 +8205,60 @@ class Page {
   get waitsForAge() {
     return this.welcome.isComing;
   }
-  // The new building grows out of the ground, with the points for it.
-  showBuilding() {
-    clearTimeout(this.timers.building);
-    if (!this.built) return;
-    const { site, kind, player, at: start, isNew } = this.built;
-    const left = POINTS_STAY - (performance.now() - start);
-    if (left <= 0) return;
+  // How far a new building is: whether its scaffold still stands, in how many milliseconds the points come, and how long they stay.
+  static buildingStage(age, moves) {
+    const sinceDone = age - (moves ? SCAFFOLD_STANDS : 0);
+    return {
+      hasScaffold: moves && age < SCAFFOLD_GONE,
+      pointsIn: Math.max(0, -sinceDone),
+      pointsLeft: Math.max(0, POINTS_STAY - Math.max(0, sinceDone)),
+    };
+  }
+  // A new building grows behind a scaffold with workers. Then the scaffold goes, and the points for it come. Nobody has to wait for that.
+  showBuildings() {
+    const moves = this.moving && !wantsLessMotion();
+    const stageOf = ({ at: start }) => Page.buildingStage(performance.now() - start, moves);
+    this.built = this.built.filter((one) => stageOf(one).pointsLeft > 0);
+    for (const one of this.built) {
+      const { hasScaffold, pointsIn } = stageOf(one);
+      const timer = this.timerOf(one);
+      clearTimeout(this.timers[timer]);
+      if (hasScaffold) this.showScaffold(one);
+      if (pointsIn > 0) this.timers[timer] = setTimeout(() => this.showBuildingPoints(one, POINTS_STAY), pointsIn);
+      else this.showBuildingPoints(one, stageOf(one).pointsLeft);
+    }
+  }
+  timerOf({ site, kind }) {
+    return `building ${kind} ${this.game.civilisation.sites.indexOf(site)}`;
+  }
+  showBuildingPoints(one, left) {
+    const { site, kind, player, isNew } = one;
     const points = kind in WONDERS ? WONDER_POINTS : BUILDINGS[kind].points;
-    this.putSigns("building", this.painter.pointsAt(site, kind, player, pointsSign(player, points, 0)), left, isNew);
-    this.built.isNew = false;
-    if (!isNew || !this.moving || wantsLessMotion()) return;
+    this.putSigns(this.timerOf(one), this.painter.pointsAt(site, kind, player, pointsSign(player, points, 0)), left, isNew);
+    one.isNew = false;
+  }
+  showScaffold({ site, kind, at: start }) {
     const number = this.game.civilisation.sites.indexOf(site);
-    const steps = [
-      { transform: "translateY(26px) scale(1,.05)" },
-      { transform: "scale(1.06,1.12)", offset: 0.75 },
-      { transform: "none" },
-    ];
-    document
-      .querySelector(`.building[data-site="${number}"][data-kind="${kind}"]`)
-      .animate(steps, { duration: BUILDING_GROWS, easing: "ease-out" });
+    const building = document.querySelector(`.building[data-site="${number}"][data-kind="${kind}"]`);
+    if (!building) return;
+    building.insertAdjacentHTML("afterend", Painter.siteScaffold(kind in WONDERS));
+    const done = SCAFFOLD_STANDS / SCAFFOLD_GONE;
+    const [hidden, seen] = ["100%", "-10%"].map((above) => ({ clipPath: `inset(${above} -40% -10% -40%)` }));
+    const comes = [{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none", offset: 0.08 }];
+    const goes = [{ opacity: 1, transform: "none", offset: done }, { opacity: 0, transform: "translateY(16px)" }];
+    const run = (element, steps) => {
+      const animation = element.animate(steps, { duration: SCAFFOLD_GONE, fill: "both" });
+      animation.currentTime = performance.now() - start;
+      return animation.finished;
+    };
+    const scaffold = building.nextElementSibling;
+    run(building, [hidden, { ...seen, offset: done * 0.9 }, seen]);
+    run(scaffold, [...comes, ...goes]).then(() => scaffold.remove());
   }
   // Alone, whoever won goods sees them land in their own chest before the computer has its turn.
+  // With a bar of their own the chest is always there, and only its numbers wait for the goods.
   keepOwnChest() {
+    this.ownChest = null;
     const { rivalsTurn, civilisation } = this.game;
     const won = rivalsTurn && civilisation ? civilisation.brought.filter(({ player }) => player === 1) : [];
     if (won.length === 0) return;
@@ -8123,6 +8274,7 @@ class Page {
     const { ownChest, banner } = this;
     if (!ownChest?.coming.includes(good)) return;
     ownChest.coming.splice(ownChest.coming.indexOf(good), 1);
+    if (this.view.alone && ownChest.coming.length === 0) this.ownChest = null;
     const place = banner.placeInChest(1, good);
     if (!place?.lastChild) return;
     place.lastChild.data = banner.goodsOf(1)[good];
@@ -8159,7 +8311,10 @@ class Page {
     return { x: left + width / 2, y: top + height / 2 };
   }
   fly(good, player, from, goal) {
-    if (!goal) return;
+    if (!goal) {
+      if (player === 1) this.landIn(good);
+      return;
+    }
     const to = Page.middleOfBox(goal.getBoundingClientRect());
     const step = (x, y, size, more) => ({
       transform: `translate(${x}px,${y}px) scale(${size}) rotate(${this.view.turnOf(player)}deg)`,
@@ -8282,6 +8437,7 @@ class Controls {
     byId("prices").onclick = ({ target }) => this.tapPrices(target);
   }
   readMenu() {
+    byId("version").innerHTML = `Version ${VERSION.step}<br>${VERSION.made}`;
     byId("new").onclick = () => this.leaveGame();
     byId("again").onclick = () => this.leaveGame();
     byId("end").onclick = () => this.endGame();
@@ -8514,8 +8670,9 @@ class Controls {
       while (dialogIsOpen() || page.waitsForAge);
       return game === page.game && !page.crumbling;
     };
-    if (!(await pause(page.ownChest?.stays ?? RIVAL_TIME.waits))) return;
-    if (page.ownChest) {
+    const waitsForGoods = Boolean(page.ownChest) && !page.view?.alone;
+    if (!(await pause(waitsForGoods ? page.ownChest.stays : RIVAL_TIME.waits))) return;
+    if (waitsForGoods) {
       page.letChestGo();
       if (!(await pause(RIVAL_TIME.afterGoods))) return;
     }

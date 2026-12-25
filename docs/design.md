@@ -474,6 +474,15 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D470 | Game | As long as no card is in the hand, every deed that the chest can pay is possible, one after the other. | R235 | Test |
 | D471 | Controls | The Owl and the Fox show each deed for itself, with the same pauses, and then reveal their card. | R235 | Test |
 | D472 | Controls | "New game" in a running game asks "End this game?", with "Yes, a new game" and "Go on with this game". After a yes, or at once after a finished game, the world falls for about two seconds. Then the first card of a new land lies there, and "Who plays?" opens. Where nothing was laid yet, it opens at once. | R236 | Test |
+| D473 | Page | Alone, on a screen at least 660 wide and 500 high, the bar is 566 wide and 76 high, in the middle of the bottom edge, 6 pixels from it: plate, chest, card, pile, menu. "All" stands at the bottom right. Smaller screens, so every phone, keep their panel. | R237 | Test |
+| D474 | Page | In this bar are always the plate and the chest of player 1. The plate has the ivory border only on their own turn. Goods land in this chest while the computer already plays, so nothing has to wait for them. | R237 | Test |
+| D475 | Page | The plate of the computer is 346 by 52, 6 pixels from the top and right edges: flag, head and points of 22 pixels on its colour, then coins and goods of 22 pixels, each with its number beside it. Its new goods fly there. | R238 | Test |
+| D476 | Page | While the computer plays, its card stands left of its plate, 50 pixels large. The place for the card in the bar of the player stays empty. | R238 | Test |
+| D477 | Page | The whole map may use the height beside the plate. Only when a card, or a square next to one, would lie below the plate, the map keeps the upper 64 pixels free. | R238 | Test |
+| D478 | Page | A stone is a block with a light top, a front and a darker side, in sand colours, with three marks of the chisel. A missing one is the same block with dashed lines. The price of a gift shows a heap of three. | R239 | By eye |
+| D479 | Page | The scaffold of Athena has two poles, two boards and a cross behind her. Two people hammer, each at their own speed, one leans on a shovel, and one carries stones along her island. When nothing moves they stand still. | R240 | Test |
+| D480 | Page | The scaffold of a building is there for 3 seconds with four workers and a block on top. The building grows from below meanwhile. Then the scaffold sinks away within 0.6 seconds and the points stay for their usual 3 seconds. The next player can go on at once. | R241 | Test |
+| D481 | Page | The last line of the menu: "Version 30" and below it "25 Dec 2026, 20:15". A test compares the number with the newest step that has reached Implementation in `docs/plan.md`. The time is written when the file for the website is made. | R242 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
