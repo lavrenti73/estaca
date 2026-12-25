@@ -3,8 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. At night a tap on the sleeping moon sends a shell into its eye. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Estaca">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAABgFBMVEX/+Ob+79z538vv35/3073m+/bh7+Hp2bLq2Zrn0pXcyaDeyYzeyLbE5d2P3NKP3NG60MJ90cq1vqVPubc/sLDdh2rUeV7QdF3Nb1zQZFLGe2WQg2TEZ1rCYlrIXlK6XlfjTzniRS/ZWj/ZWDzFWlHVSju8WVi7VVa7UVK4SU/QQzWyTliuSVeyR0+tRlKKWjSJWjSsRE+oQ1KlRE6kQlGdQk2ZQk2UQU2QQE2kPVSgOlWcOVSZOFSSO1CSN1SONlSKP02FPkyCPUyKN1OHNVOCNFN+PUx/Ok59Oj97PEt4PEt4O0t9M1N5MlN2O0t0O0tzOkt0MVJyMFFwOktwMVJmNU1sMFJpL1JmL1JkLlJgLlFfLVFcLVFZLVBZLFFWLFFVK1FULFFSK1FPK1FPKlBNKlBLKlBJKVBJKE9HKVBHKFBFKVBEKFBDKFBBKFBCJ09AKFA/J1A+J1A9J088J1A9Jk87J1A7Jk86Jk85JlA3Jk82JlA2JU81Jk81JU8zJU+VAJlpAAAJ4UlEQVR4nO3bjVsTRx4H8NGgBlJe8ioY9CCEaqIpJDEkeIcNAaWAKEiCkBICVUjTopb2rud5V/uv3+7mbWZ3fjM7m+wk6ZPvPOvquju/T2ZnNiE+oj+//PlHv23oy5c/vvTbhv73X6V91n7tmz363IdBn//Tfw19+vT7p1r6Z4/+/Xv/NfTPPgz616+/aa1D++p5uVRQs69E+83x2fnPnetf26OrX69qaXt/cVbUqLQUiuVqp+pcXaGrXzrQPrwrgV5MXnr7sRPVfkEf2k+1xAc3Uqp2oCD6+P7D+7a2s8LuvkgrnH1stya6fH95aX07L+7vCmf/uNJOzctLdPmz9VYpWCBr7OJFO3VRtVr9ydp2Xth9ZTm7hXOrdas/IatXVgqvXrbVXhUurNZGlWqlIr79eLz7su3sHv9opXalgioXFlp5f+tlJ9r+mZXqF+hCPO8K21udaoV3FgDoXDjlV7V6W1uU/fNsKhlVM6tE3UeSqewmfP7WbklcgN6dCzZlmDfpbTMd06zGRGNp4Jqtze2CqEBBvxVqZ/ub9KwmAXATnswCl+7/IGZ4i8TOL21Ty+Z44ro7laNevl0SU6AfRHK8/Vyp8Vxrzb1Jccutu17djoUYQuji5nNjUgLkGpvSyWZRDH1muhUo1URGmckumHecofLp6WlZa7w9xZy2QNbYaYrarOP0FNV/x2+FnD6rFskae9XQ3YFZSRmVyydlM5vRbHWYG4Nt6LBg1oJOSicnJjajOcZGhYaGQuwz4ka1OcsJUvcn9T/D+0N9/1n2MM+MICUjM+zBzup7PeI5ant0bCZHOXUKYluSTfZfQ1qu+dnslL7fI1McU+hibpVMnEnxX0fNXPczT43pOs4VzaG/57dtXdfM6RzAyBo7IKLeNONB3/Ozp+uYNZ1DQ8gQ5oqM6DrfMwFCRW7emDfPuIxkNS7G1NarD/giPvpoNUsEnhvN9VebzPjUZq3IGNn/6qEJ9BGnbZB9xsHiJDI0NxciXwR4YZyssMETHaEjTvJkj+CzLoBN5msuhawm5MLYQ+CKTJI18jwTOjpkN3JypICyxPobmpprZor4C2hFpnQThGNCh+xsE92l6TWJ9TcUmCOC3wJwRaaJMtscFDp8w2oH5I2jPzjIqTtnCDnZqV1EyToHbBV6wwy5CqkPDoLUmMxkiKlNX5HkI2SDrWKj85lMNtPcaIuQmLMjUzSyNrVHiDlP6SiVwWvl2egDVnIZPMbJESIsAYhsmNojxhUZJUrlmCwmeo/oKKKvM+PiTGbG1DauyBhR7LVl9CrezZJhMmNk7c2ElxB5hb6/JbzaBhudz+eBbS+TxppucphYfxQ2a0VG8WqZPOzKozycnHJ1ut5LmlyFU9CbCS+6C4lOk3i9DQYM5feg9lrtohl8oGfMrz9jyBWJT+0oXi8DuvJ7aO811DbwPuKW158x4IqM4xU3YBnaA5OlDzSxmsxOZjLE1MZWJDHUWVgGo3fwHpozGh8lxpsJL8SbTWtFJvGaOwz0DtDWl7DUB5r8MCc4mckEaB//onjNDUi2g3agZLDrU8b11+HUV2QKK5oBaSD6Bf6iI/r11/nUVmQEr/pCGK2fHX5byRrbr5sf6zD6Bb2tqHcqpbWlpOHLDHtyPTCbXGrVXYFs6AWQpVQrjeedneDGUw8ruwTZIPSzVPfRqWeC6DX84ll56NkkVncNQj+jZwW7NiYTHcMKrwA4CE2b0lLQxKQWRNOmtHR0Sgy9rlyRrG+tL2hGbEyzSLOusq0D6HVq1pKtxOWi41jpNboOQK9gV8bkomNY6RXLaPKHQ8NENM5Ma0caiVhGp7qHjmKllwD0GjUm0d8pMRwQPwKiU3SdMBr/7P6VWv4r/QHhI0PC6G+peQyiG2OtrJ3v6jEcEDui6x5HP6brAHSyL9HxeFzd1MzKRc826ir7JIB++q3Snmq/Yvs4FtlovLbeVdujp9T0DJqaAbrL6ERvoBMA+h/UJGLxZpP9yGtVjifoOhDdimw0VloM/bgf0T0y0o8B9N+pWcau1P+rls3oCFZ6ma7rbfQTCP2E1p5gV+r/cdlmdIxAUxt6Qg9+aVQmOkqg6WGhI/VtXiZ6vlU3IoqOR7DIRON14yB6mdoSvYBO0G3LaBkIfvG8PPQ8Xhey9Sc6sZxI0LYYOD9sReNVY5ANJYB88wDLvCz0PF71G8iGHiXorRfQkA09goJf/kAWmigK0mB0BBpqG9HEQEcsoB92AR02NdCP0EMwDwC1fWhioB/AMhY6jEUOGq9oDf0Q7yIsA00UZMBY6Pv0obYNTQz0fRb6PiNhqtouNGEOs1zm0WG70WHz6K9ZuYdn3l70PFGMyWKjw0RHGLmeVnHsgPgRrWOiVLgNNDnUITvRIfMD/TX6GzNET/fm9GjDqzDeDJNH5shKbBW6y869KTy2oWeIMvc4KB76LtEbsi39j+aZ0N3p6WnWNi0fzfSoG5rmpdnXbT/w38k6EZf/dgvNCx9dV0/6hx0O+9AOx7B/0qR5Gk1Oc5s2yk6Hw160w+HURnuSL0KTJjLld96SEqd/yozHDDrgcjjkoB0OV6AzaG1myEIrc8QE+jYvLnW6yUMrg80l8dCBmlkmmq/moBtmqWhlYnPQAWYaZslxsVVsdJfMPDUT3TUzR81Cd9HMVqMxMBPdNDscE7AMRo931+xwjIujx2/xu7U3t0A18nm9bjf21263V43P3W1zfYI0PD5t53bX0LVodPWE+p99zm6TlYxjHh8GRfqD9Xi6DVbjAXAA2tttby2GcWaie2KgwaGGRvpOV99ZanHdERvp4MJC8I6/m2/j/juqQRStJajSXcPysMMuldssL4RuqhdaepXvGrbhUehUpAq1ZV1gm0G0L7i4ACeovgblVagvQ8vw8LCT83KcTuWkxvl+v3p90MDEswiZYbTPx1JLyCIsA9HKG4+HORAL6oB7bDsHHGYI7R0bvVHPqAcoGPTYeQ5jmOlod7OXWiYo5YITdp4Dz2YA7b1hzE0PWcpz085zCLFy02+6uejmvRodGxttjXnrzgU9zf5HJzyeidGbnT5ntPlG6B3T/sxFa86x1mWj7ZQXOmcRmyvkkHHRbpzcerWGm9ixCbMYVMOodcPwCYTxnMZeiG5pjhpmmdxzTKHJIRgDPnvJO8ck2qf9nDNO+/mnC+eYR/dQBmhZGaBlZYCWlb8oWvkRRn3Su93MtwOp4aC9+Beq473iZqK9hm+IifFWv2i18jLavndMNPVb7dr3wY2viimfwXhiojNLbibabUQaXoIguSP3jj09yGlMcYuOVGfuneAjr92b25l7J/6cbmsZdebedf3NxcpDteton4V71wto4QzQsjJAy8oALSsDtKwM0LLSl+j/A+aATUZ+4wu2AAAAAElFTkSuQmCC">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
   :root {
@@ -264,6 +270,25 @@
   #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: var(--paper); color: var(--dark); font-size: 19px; text-align: left; }
   .count > .number { flex: 1; }
   .count .flag { width: 40px; height: 40px; margin: 0; padding: 1px; }
+  #players .alone { margin: 16px 0 0; font-size: 19px; font-weight: 600; }
+  #rivals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
+  #rivals button { padding: 10px 8px; background: var(--paper); color: var(--dark); font-size: 19px; }
+  #rivals small { display: block; font-size: 14px; font-weight: 400; }
+  #rivals .head { display: block; width: 84px; height: 84px; margin: 0 auto 4px; }
+  .head svg { display: block; width: 100%; height: 100%; }
+  @media (max-height: 640px) { #players .count { min-height: 48px; margin-top: 6px; } #rivals .head { width: 56px; height: 56px; } #players .alone { margin-top: 8px; } }
+  @media (max-height: 480px) {
+    #players { padding: 10px 20px; }
+    #players .count { min-height: 42px; margin-top: 4px; padding-block: 2px; }
+    #players .alone { margin-top: 4px; }
+    #rivals { margin-top: 4px; }
+    #rivals button { display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; align-items: end; text-align: left; padding: 4px 10px; }
+    #rivals .head { grid-row: 1 / 3; width: 48px; height: 48px; margin: 0; align-self: center; }
+    #rivals small { align-self: start; }
+  }
+  /* The rival has its head in the bar in place of a name. Screen readers still hear the name. */
+  .player .head { flex: none; width: 36px; height: 36px; margin: -4px 7px -4px 0; }
+  .player .head + .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #players #keep { margin-top: 14px; background: none; color: var(--dark); text-decoration: underline; }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 600; }
 </style>
@@ -307,6 +332,11 @@
   <button class="count" data-players="2"><span class="number">2 players</span></button>
   <button class="count" data-players="3"><span class="number">3 players</span></button>
   <button class="count" data-players="4"><span class="number">4 players</span></button>
+  <p class="alone">Or play alone</p>
+  <div id="rivals">
+    <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
+    <button data-rival="Fox"><span class="head"></span>The Fox<small>Sly, thinks ahead</small></button>
+  </div>
   <button id="keep"></button>
 </dialog>
 <dialog id="rulebook">
@@ -343,6 +373,10 @@ const LAST_CARD_EXTRA = 2;
 const COINS = 3;                                     // for the ferryman and for bridges: each player, for the whole game
 const MEADOW = "P";                                  // the land that does nothing
 const STARTING_CARD = "CRPR";
+// The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
+const OWL = { luck: 6, open: 0.3, coin: 3 };         // "open": how much an own card in an open landscape counts. A coin must bring this many points more.
+// The Fox takes its best moves by a quick look, imagines so many orders of the cards that are left, and plays so many turns further in each.
+const FOX = { moves: 6, orders: 12, turns: 2, coin: 2, draws: 1.5 };  // "coin": what a coin that is left is worth. "draws": how many cards it waits for one that fits
 const CARDS_IN_PILE = {                              // edges clockwise from the top: how many cards
   CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
   CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 1, PRPR: 1, PPRR: 1,
@@ -448,6 +482,12 @@ class Pile {
   has(fits) {
     return this.cards.some((edges) => fits(new Card(edges)));
   }
+  // How many of each kind are left, in the order of the alphabet, so that nobody learns the order of the cards.
+  get kinds() {
+    const kinds = {};
+    for (const edges of this.cards.toSorted()) kinds[edges] = (kinds[edges] ?? 0) + 1;
+    return kinds;
+  }
 }
 
 // The map: which card lies on which square, who placed it, and which cards a road crosses for a coin. Player 0 is nobody.
@@ -455,6 +495,13 @@ class Board {
   constructor(startingCard) {
     this.squares = new Map();
     this.put(startingCard, 0, 0, 0);
+  }
+  // Another map with the same cards, to try things out.
+  copy() {
+    const copy = new Board(null);
+    copy.squares.clear();
+    for (const { card, row, column, player } of this.cards) copy.put(Object.assign(new Card(card.edges), card), row, column, player);
+    return copy;
   }
   put(card, row, column, player) {
     this.squares.set(row + "," + column, { card, row, column, player });
@@ -549,6 +596,7 @@ class Landscape {
   constructor(board, row, column, land, part = board.at(row, column).card.partsOf(land)[0]) {
     this.land = land;
     this.openEdges = 0;
+    this.holes = new Map();  // the empty squares where it can go on
     this.cards = new Set();
     this.parts = [];
     this.follow(board, { placed: board.at(row, column), ...part });
@@ -560,7 +608,7 @@ class Landscape {
       const here = toVisit.pop();
       for (const side of here.sides) {
         const next = this.nextPart(board, here, side);
-        if (next === null) this.openEdges++;
+        if (next === null) this.addHole(here.placed, side);
         // Beside a landing stage lies a road, and there the other land ends.
         else if (next !== undefined && !this.has(next.placed, next.sides[0])) {
           this.add(next);
@@ -568,6 +616,11 @@ class Landscape {
         }
       }
     }
+  }
+  addHole({ row, column }, side) {
+    this.openEdges++;
+    const hole = { row: row + SIDES[side].row, column: column + SIDES[side].column };
+    this.holes.set(hole.row + "," + hole.column, hole);
   }
   add(part) {
     this.parts.push(part);
@@ -592,6 +645,12 @@ class Landscape {
   }
   get owners() {
     return [...this.cards].map((placed) => placed.player);
+  }
+  // Every landscape on the map that can still grow.
+  static open(board) {
+    const found = [];
+    for (const placed of board.cards) Landscape.addFrom(board, placed, found);
+    return found.filter((landscape) => !landscape.finished);
   }
   // The landscapes that the card on this square finishes. The ferryman can also finish the land where he starts.
   static finishedAt(board, row, column, crossing = null) {
@@ -665,12 +724,164 @@ class Score {
   }
 }
 
+// A computer player: the Owl or the Fox. It gets a "view" of the game and answers with a move. It never sees the order of the hidden cards.
+// view: the map, the edges of its card, which player it is, the coins of both, and how many cards of each kind are left.
+class Rival {
+  constructor(name, chance = Math.random) {
+    this.name = name;
+    this.chance = chance;  // gives a number from 0 to 1
+  }
+  chooseMove(view) {
+    const thinking = this.think(view);
+    let step = thinking.next();
+    while (!step.done) step = thinking.next();
+    return step.value;
+  }
+  // The same in small pieces, so that the page can draw in between. After each piece it gives the best move so far.
+  // It thinks on its own copy of the map.
+  *think({ board, edges, player, coins, kinds }) {
+    const table = { board: board.copy(), coins: [...coins], player, me: player };
+    const moves = Rival.movesFor(table.board, edges, coins[player - 1] > 0);
+    return this.name === "Owl" ? this.easyMove(table, moves) : yield* this.slyMove(table, moves, kinds);
+  }
+  // Every way to lay the card: how it is turned, the square, and where the road crosses if it costs a coin.
+  static movesFor(board, edges, hasCoin) {
+    const card = new Card(edges), moves = [], seen = new Set();
+    for (let turns = 0; turns < 4; turns++, card.turn()) {
+      if (seen.has(card.edges)) continue;
+      seen.add(card.edges);
+      const now = { edges: card.edges, turns };
+      for (const { row, column } of board.places(card)) moves.push({ ...now, row, column, crossing: null });
+      if (hasCoin) for (const { row, column } of board.coinPlaces(card)) moves.push({ ...now, row, column, crossing: board.crossingAt(card, row, column) });
+    }
+    return moves;
+  }
+  // Lays a card on the copy, and says how many points each player gets. Then it is the other player's turn.
+  static lay(table, { edges, row, column, crossing }) {
+    const { board, coins, player } = table, card = new Card(edges), score = new Score(2);
+    if (crossing) board.layAcross(card, row, column, player);
+    else board.put(card, row, column, player);
+    if (crossing) coins[player - 1]--;
+    const finished = Landscape.finishedAt(board, row, column, crossing).map((landscape) => score.pointsFor(landscape, player));
+    table.player = 3 - player;
+    return [0, 1].map((i) => finished.reduce((sum, points) => sum + points[i], 0));
+  }
+  static takeBack(table, { row, column, crossing }) {
+    table.player = 3 - table.player;
+    if (crossing) table.coins[table.player - 1]++;
+    table.board.takeBack(row, column, crossing);
+  }
+  // Tries each move, and gives those with their values, the best first. "valueOf" gets the points of both players.
+  static rank(table, moves, valueOf) {
+    const values = moves.map((move) => {
+      const points = Rival.lay(table, move), value = valueOf(points, move);
+      Rival.takeBack(table, move);
+      return { move, points, value };
+    });
+    return values.sort((a, b) => b.value - a.value);
+  }
+
+  // The Owl: its own points now, and something for its cards in what stays open. It never looks at the points of the other player.
+  easyMove(table, moves) {
+    const { board, me } = table;
+    const hopes = ({ row, column }) => {
+      const found = [];
+      Landscape.addFrom(board, board.at(row, column), found);
+      return found.filter(({ finished }) => !finished).reduce((sum, { land, size, owners, holes }) =>
+        sum + OWL.open * owners.filter((owner) => owner === me).length * Score.eachCard(land, size) / holes.size, 0);
+    };
+    return Rival.rank(table, moves, (points, move) =>
+      points[me - 1] + hopes(move) - (move.crossing ? OWL.coin : 0) + OWL.luck * this.chance())[0].move;
+  }
+
+  // The Fox: with its best moves it plays on, each time with the same imagined orders of the cards, and takes the best average.
+  *slyMove(table, moves, kinds) {
+    const { me } = table, hidden = Object.entries(kinds).flatMap(([edges, count]) => Array(count).fill(edges));
+    const outlook = Rival.outlookFor(table, hidden);
+    const best = Rival.rank(table, moves, (points) => Rival.lead(points, me) + outlook()).slice(0, FOX.moves);
+    if (best.length === 1 || hidden.length === 0) return best[0].move;
+    const sums = best.map(() => 0);
+    let bestSoFar = best[0].move;
+    for (let i = 0; i < FOX.orders; i++) {
+      this.shuffle(hidden);
+      for (const [n, { move, points }] of best.entries()) {
+        Rival.lay(table, move);
+        sums[n] += Rival.lead(points, me) + this.playOn(table, hidden, outlook);
+        Rival.takeBack(table, move);
+        yield bestSoFar;
+      }
+      bestSoFar = best[sums.indexOf(Math.max(...sums))].move;
+    }
+    return bestSoFar;
+  }
+  static lead(points, me) {
+    return points[me - 1] - points[2 - me];
+  }
+  shuffle(cards) {
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(this.chance() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+  }
+  // Plays the next turns with these cards, looks at the map then, and takes everything back.
+  playOn(table, cards, outlook) {
+    const laid = [];
+    let lead = 0;
+    for (const edges of cards) {
+      if (laid.length === FOX.turns) break;
+      const { player } = table, moves = Rival.movesFor(table.board, edges, false);
+      if (moves.length === 0) continue;
+      const [{ move, points }] = Rival.rank(table, moves, (gain) => Rival.lead(gain, player) + this.chance());
+      Rival.lay(table, move);
+      laid.push(move);
+      lead += Rival.lead(points, table.me);
+    }
+    lead += outlook();
+    for (const move of laid.reverse()) Rival.takeBack(table, move);
+    return lead;
+  }
+  // Makes the function that says what the open landscapes and the coins promise: above 0 is good for the Fox.
+  static outlookFor(table, hidden) {
+    const { board, coins, me } = table, fitting = Rival.fittingIn(board, hidden), other = 3 - me;
+    const draws = Math.min(FOX.draws, Math.max(1, hidden.length));
+    return () => {
+      const coinsLeft = FOX.coin * (coins[me - 1] - coins[other - 1]) * Math.min(1, hidden.length / 20);
+      return Landscape.open(board).reduce((sum, landscape) => sum + Rival.promise(landscape, me, fitting, draws), coinsLeft);
+    };
+  }
+  // One open landscape: how likely it gets finished, by whom, and what each player gets then.
+  static promise({ land, size, owners, holes }, me, fitting, draws) {
+    const chances = [...holes.values()].map(fitting);
+    const likely = chances.reduce((all, chance) => all * (1 - (1 - chance) ** draws), 1);
+    if (likely === 0) return 0;
+    // With one hole left, the other player has the first chance to fill it.
+    const byOther = chances.length === 1 ? chances[0] / (1 - (1 - chances[0]) ** 2) : 0.5;
+    const each = Score.eachCard(land, size + holes.size), ofPlayer = (player) => each * owners.filter((owner) => owner === player).length;
+    const mine = ofPlayer(me), theirs = ofPlayer(3 - me), finisher = Math.max(mine, theirs) + LAST_CARD_EXTRA;
+    return likely * ((1 - byOther) * (finisher - theirs) + byOther * (mine - finisher));
+  }
+  // Makes the function that says which part of the hidden cards fits into a hole. It remembers what it has counted.
+  static fittingIn(board, hidden) {
+    const known = new Map(), turned = hidden.map((edges) => [0, 1, 2, 3].map((turns) => edges.slice(turns) + edges.slice(0, turns)));
+    return (hole) => {
+      const asked = [0, 1, 2, 3].map((side) => board.beside(hole, side)?.card.landOn(opposite(side)) ?? "any");
+      const key = asked.join();
+      if (!known.has(key)) {
+        const fits = (edges) => asked.every((land, side) => land === "any" || land === edges[side]);
+        known.set(key, turned.filter((ways) => ways.some(fits)).length / Math.max(1, hidden.length));
+      }
+      return known.get(key);
+    };
+  }
+}
+
 // Leads the game: reveal, turn, perhaps take a coin, choose a square, choose it again to place.
 class Game {
-  constructor(pile = new Pile(), startingCard = new Card(STARTING_CARD), players = 2) {
+  constructor(pile = new Pile(), startingCard = new Card(STARTING_CARD), players = 2, rival = null) {
     this.pile = pile;
     this.board = new Board(startingCard);
     this.players = players;  // how many play: 2, 3 or 4
+    this.rival = rival;      // the computer, always player 2, or null when only people play
     this.score = new Score(players);
     this.player = 1;
     this.hand = null;      // the revealed card
@@ -679,8 +890,27 @@ class Game {
     this.coins = Array(players).fill(COINS);
     this.coinTaken = false;  // for the card in the hand
   }
-  static for(players) {
-    return new Game(undefined, undefined, players);
+  static for(players, rival) {
+    return new Game(undefined, undefined, players, rival);
+  }
+  get rivalsTurn() {
+    return this.rival !== null && this.player === 2 && !this.over;
+  }
+  // What the rival may know: what lies on the table, and which kinds of card are left. Not which one comes next.
+  get viewForRival() {
+    return { board: this.board, edges: this.hand.edges, player: this.player, coins: this.coins, kinds: this.pile.kinds };
+  }
+  // The rival uses the same steps as a person.
+  prepare({ turns, crossing }) {
+    for (let i = 0; i < turns; i++) this.turn();
+    if (crossing) this.takeCoin();
+  }
+  playRival() {
+    this.reveal();
+    const move = this.rival.chooseMove(this.viewForRival);
+    this.prepare(move);
+    this.choose(move.row, move.column);
+    this.choose(move.row, move.column);
   }
   get over() {
     return this.hand === null && !this.pile.has((card) => this.board.fitsSomewhere(card));
@@ -816,8 +1046,9 @@ const GATE_NEAR = 11, GATE_WAIT = 8;  // from here on he sees somebody, and here
 const GUARD_WAITS = 1.6;    // before he steps aside
 const GUARD_ASIDE = 19;     // how far he steps
 const HELMET_LIES = 3.2, HELMET_TIME = 4.2;  // when he picks up his helmet, and when it is on again
-// The sky. One game is one whole day.
-const DAY_TIME = 1000;      // seconds: a whole day never takes less, so nobody sees the colours change or the moon move
+// The sky.
+const DAYS = 3;             // in one game
+const DAY_TIME = 400;       // seconds: a whole day never takes less, so sun and moon move slowly
 const SKY_CALM = 20;        // seconds: the larger, the softer the sky comes to a stop
 const SKY_EVERY = 0.5;      // seconds between two small steps of the sky
 const STAR_EVERY = [60, 120];  // seconds between two shooting stars: by chance, between these two
@@ -828,7 +1059,17 @@ const NIGHT_FALLS = 1600, MOON_RISES = 1500;  // milliseconds, at a new game
 const SHELL = { starts: 0.35, hits: 1.9, loose: 4.4, off: 5, asleep: 7.4, over: 8.6 };
 const SHELL_FROM = 2.6;     // it starts behind the card that is nearest to so many moons away
 const CLEAR_MOON = 0.5;     // from this strength on one can hit the moon
-const MOON_FINGER = 28;     // pixels: a tap at most this far from its middle always hits it
+// Icarus, in seconds after the tap: he starts, is beside the sun, the wax melts, all feathers are gone, he falls, he hits the sea,
+// he comes up, he swims, he is home, and the next one may fly.
+const ICARUS = { starts: 0.4, there: 3.2, melts: 3.6, bare: 5.5, falls: 6.1, hits: 7.5, up: 8.1, swims: 9.4, home: 12, over: 12.6 };
+const FEATHERS = 8;         // on each wing
+const SUN_SIZE = 1.15;      // of the moon
+const CLEAR_SUN = 0.5;      // from this strength on one can hit the sun
+const SKY_FINGER = 28;      // pixels: a tap at most this far from the middle of the moon or the sun always hits it
+// Playing alone, in milliseconds: the computer waits, shows its card, shows its coin, and shows the square before it lays the card.
+const RIVAL_TIME = { waits: 1100, Owl: 1000, Fox: 1500, coin: 900, square: 600 };
+const RIVAL_THINKS = 1000;  // milliseconds: then it takes the best move it has found
+const THINK_PIECE = 8;      // milliseconds between two pictures
 const CLEAR_STARS = 0.7;    // from this strength on it counts as night
 
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"];
@@ -1208,15 +1449,15 @@ const star = (i) => `<circle cx="${100 * luck(i)}%" cy="${72 * luck(i + 0.5)}%" 
 const SKY = `<g id="stars">${times(60, star).join("")}</g>`
   + [[8, 14, 0.9], [88, 9, 1.1], [94, 62, 0.8], [4, 58, 1.2], [20, 88, 1.7], [58, 95, 2.2], [90, 90, 1.6]].map((one) => cloud(...one)).join("");
 
-// The colours of the sky. "stars" and "moon" say how clear they are, from 0 to 1.
-const NIGHT = { top: "#0f2138", middle: "#183951", bottom: "#21506a", cloud: "#6f9db0", stars: 1, moon: 1 };
-const VIOLET = { top: "#17213f", middle: "#43274f", bottom: "#8d3348", cloud: "#a8688a", stars: 0.75, moon: 1 };
-const CRIMSON = { top: "#33254f", middle: "#7e2c4b", bottom: "#bb4244", cloud: "#e58a78", stars: 0.35, moon: 0.9 };
-const PEACH = { top: "#3b5f86", middle: "#8a6d86", bottom: "#cc8a6e", cloud: "#f3cdb0", stars: 0.05, moon: 0.3 };
-const DAYLIGHT = { top: "#3a6479", middle: "#557f8d", bottom: "#7d9c98", cloud: "#e6ead9", stars: 0, moon: 0 };
-// The hours of a game: 0 is the first card, 1 the last one.
-const HOURS = [[0, NIGHT], [0.16, NIGHT], [0.24, VIOLET], [0.31, CRIMSON], [0.38, PEACH], [0.46, DAYLIGHT],
-  [0.6, DAYLIGHT], [0.68, PEACH], [0.75, CRIMSON], [0.82, VIOLET], [0.9, NIGHT], [1, NIGHT]];
+// The colours of the sky. "stars", "moon" and "sun" say how clear they are, from 0 to 1.
+const NIGHT = { top: "#0f2138", middle: "#183951", bottom: "#21506a", cloud: "#6f9db0", stars: 1, moon: 1, sun: 0 };
+const VIOLET = { top: "#17213f", middle: "#43274f", bottom: "#8d3348", cloud: "#a8688a", stars: 0.75, moon: 0.9, sun: 0 };
+const CRIMSON = { top: "#33254f", middle: "#7e2c4b", bottom: "#bb4244", cloud: "#e58a78", stars: 0.35, moon: 0.22, sun: 0.85 };
+const PEACH = { top: "#3b5f86", middle: "#8a6d86", bottom: "#cc8a6e", cloud: "#f3cdb0", stars: 0.05, moon: 0, sun: 1 };
+const DAYLIGHT = { top: "#3a6479", middle: "#557f8d", bottom: "#7d9c98", cloud: "#e6ead9", stars: 0, moon: 0, sun: 1 };
+// The hours of a day: 0 is midnight, 0.5 noon, and 1 the next midnight.
+const HOURS = [[0, NIGHT], [0.12, NIGHT], [0.19, VIOLET], [0.25, CRIMSON], [0.31, PEACH], [0.38, DAYLIGHT],
+  [0.62, DAYLIGHT], [0.69, PEACH], [0.75, CRIMSON], [0.81, VIOLET], [0.88, NIGHT], [1, NIGHT]];
 const blend = (a, b, part) => a + (b - a) * part;
 const lights = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));  // red, green and blue
 const blendColors = (a, b, part) => "#" + lights(a).map((light, i) => Math.round(blend(light, lights(b)[i], part)).toString(16).padStart(2, "0")).join("");
@@ -1273,6 +1514,56 @@ const moonDust = ([x, y], turn, part) => part >= 1 ? "" : times(8, (i) => {
   const way = (turn + 180 + (i - 3.5) * 20) * Math.PI / 180, far = 8 + 24 * part * (0.7 + 0.5 * luck(i)), size = 3.2 * (1 - part / 2);
   return dot(x + far * Math.cos(way), y + far * Math.sin(way) + 10 * part ** 2, size, size, "#f7efcf", 1 - part);
 }).join("");
+
+// ---------- The sun and Icarus. All of it is drawn in a square of 100 by 100, with the sun in the middle.
+const SUN_EYES = [[41, 47], [59, 47]], WAX = "#ffc93c", SKIN = "#e0a878", CURLS = "#3a2320";
+const RAYS = times(16, (i) => `<path transform="rotate(${i * 22.5} 50 50)" d="${i % 2 ? "M45.5,21Q50,14 48,7Q55,13 54.5,21z" : "M44.5,21L50,1L55.5,21z"}"/>`).join("");
+const SUN_DISC = dot(50, 50, 62, 62, "var(--sun)", 0.06) + dot(50, 50, 52, 52, "var(--sun)", 0.09) + `<g fill="var(--ray)">${RAYS}</g>` + dot(50, 50, 30, 30, "var(--sun)")
+  + `<circle cx="50" cy="50" r="27" fill="none" stroke="var(--ray)" opacity=".7"/>` + dot(33, 56, 4, 4, "#d95a3c", 0.28) + dot(67, 56, 4, 4, "#d95a3c", 0.28) + stroke(FACE, 1.6, "M50,49q-3,5 0,6");
+const happyEye = ([x, y]) => stroke(FACE, 2.4, `M${x - 5},${y + 1}Q${x},${y - 5} ${x + 5},${y + 1}`);
+const shutEye = ([x, y], way) => stroke(FACE, 2.4, `M${x - 4 * way},${y - 3}L${x + 3 * way},${y}L${x - 4 * way},${y + 3}`);
+const SUN_SMILE = stroke(FACE, 2.4, "M41,61Q50,69 59,61");
+const HAPPY_SUN = SUN_DISC + SUN_EYES.map(happyEye).join("") + SUN_SMILE;
+
+// The feathers of a wing, from the shoulder to the tip: where each one sits, how it is turned, and how long it is.
+const featherOf = (i) => ({ x: 5 + 2.5 * i, y: -7 - 0.5 * i, turn: -4 - 10.5 * i, long: 13 + 1.5 * i });
+// They fall out from the tips, left and right in turn. "side" is -1 for the left wing and 1 for the right one.
+const lostAt = (side, i) => ICARUS.melts + (ICARUS.bare - ICARUS.melts) * ((FEATHERS - 1 - i) * 2 + (side > 0 ? 1 : 0) + 0.8 * luck(i + side)) / (2 * FEATHERS);
+const ALL_FEATHERS = [-1, 1].flatMap((side) => times(FEATHERS, (i) => ({ side, ...featherOf(i), lost: lostAt(side, i) })));
+const featherShape = (long, color) => `<path d="M0,0Q3.4,${long * 0.45} 0,${long}Q-3.4,${long * 0.45} 0,0z" fill="${color}" stroke="#c9a566" stroke-width=".7"/>`;
+const featherPicture = (long) => `<g class="feather">${featherShape(long, "#fff6dd")}${stroke("#c9a566", 0.5, `M0,1V${long * 0.8}`)}</g>`;
+// One wing with its arm. The left one is the mirror image of the right one.
+function wingPicture(side, age, up) {
+  const left = ALL_FEATHERS.filter((one) => one.side === side && age < one.lost);
+  const row = (draw) => left.map(({ x, y, turn, long }) => `<g transform="translate(${x},${y}) rotate(${turn})">${draw(long)}</g>`).join("");
+  return `<g transform="scale(${side},1) rotate(${-up} 4 -6)">${row(featherPicture)}${row((long) => featherShape(long / 2, "#f0bd5a"))}${stroke(SKIN, 3, "M4,-6L15,-9L23,-10.5")}</g>`;
+}
+const ICARUS_FACE = {
+  proud: stroke(CURLS, 1, "M-3.5,.6q1.3,-1.6 2.6,0M.9,.6q1.3,-1.6 2.6,0M-2.2,2.8Q0,5.2 2.2,2.8"),
+  afraid: [-2.2, 2.2].map((x) => dot(x, 0.2, 1.7, 1.7, "#fff") + dot(x, 0.4, 0.8, 0.8, CURLS)).join("") + dot(0, 3.6, 1.5, 1.7, "#7a2f22"),
+  ashamed: [-1, 1].map((side) => dot(2.2 * side, 0.2, 0.9, 0.9, CURLS) + dot(3.8 * side, 2.2, 1.7, 1.7, RED, 0.75)).join("") + stroke(CURLS, 1, "M-1.8,3.5q.9,-1 1.8,0q.9,1 1.8,0"),
+};
+const DRY_HAIR = [[-5, -3], [-3, -6], [0, -7], [3, -6], [5, -3]].map(([x, y]) => dot(x, y, 2.6, 2.6, CURLS)).join("") + stroke(GOLD, 1.2, "M-5.5,-2.6Q0,-5 5.5,-2.6");
+const WET_HAIR = fill(CURLS, "M-6.5,1Q-8,-8 0,-8.5Q8,-8 6.5,1L5,-2.5L3,-1L1,-3L-1.5,-1L-3.5,-3L-5,-1z");
+const icarusHead = (mood) => dot(0, 0, 6, 6, SKIN) + (mood === "ashamed" ? WET_HAIR : DRY_HAIR) + ICARUS_FACE[mood];
+const TUNIC = `<path d="M-4.5,-8.5H4.5L7,9Q0,11.5 -7,9z" fill="#c8472c" stroke="#8b2d1a" stroke-width=".8"/>` + stroke(GOLD, 1.7, "M-5.3,0H5.3") + stroke(WOOD, 1, "M-4,-8L4,-.5M4,-8L-4,-.5");
+const legPicture = (x, turn) => `<g transform="rotate(${turn} ${x} 7)">${stroke(SKIN, 3, `M${x},7V17`)}${stroke("#8a4f2c", 2, `M${x - 1.5},18.5h4`)}</g>`;
+
+// ---------- The heads of the Owl and the Fox. Each has a calm, a thinking and a glad face.
+const gladEye = (x, y, size) => stroke("#231d2b", 2.2, `M${x - size},${y + size * 0.4}Q${x},${y - size} ${x + size},${y + size * 0.4}`);
+const owlEye = (x, up) => dot(x, 19, 5.6, 5.6, "#f2b21b") + dot(x + 1.7 * up, 19 - 2 * up, 3.1, 3.1, "#231d2b") + dot(x + 1.4, 16.8, 1, 1, "#fff");
+const FOX_EYES = fill("#ffd75e", "M8.5,16.5Q13.5,14.5 17,20.5Q12,22.5 8.5,16.5zM31.5,16.5Q26.5,14.5 23,20.5Q28,22.5 31.5,16.5z");
+const HEADS = {
+  Owl: { shape: fill("#8a5f3c", "M4,3Q12,9 20,7Q28,9 36,3Q38,12 36.5,22Q34,37 20,38Q6,37 3.5,22Q2,12 4,3z") + fill("#6b452b", "M4,3Q12,9 20,7Q28,9 36,3Q33,13 20,14Q7,13 4,3z")
+      + dot(12.5, 19, 8.6, 8.6, "#f6e3bd") + dot(27.5, 19, 8.6, 8.6, "#f6e3bd"),
+    glad: gladEye(12.5, 19, 4.6) + gladEye(27.5, 19, 4.6), calm: owlEye(12.5, 0) + owlEye(27.5, 0), thinking: owlEye(12.5, 1) + owlEye(27.5, 1),
+    front: fill("#e5823a", "M17,23.5Q20,21.5 23,23.5L20,29.5z") + stroke("#f6e3bd", 1.5, "M12,32q2,2 4,0q2,2 4,0q2,2 4,0q2,2 4,0") },
+  Fox: { shape: fill("#dd7331", "M3,2L15,9Q20,7.5 25,9L37,2Q39,14 35,22Q30,31 20,38Q10,31 5,22Q1,14 3,2z") + fill("#4b2a20", "M5.5,5.5L12,10L7,15zM34.5,5.5L28,10L33,15z")
+      + fill("#fff6e4", "M4.3,19Q13,20 20,30Q27,20 35.7,19Q31,30 20,38Q9,30 4.3,19z"),
+    glad: gladEye(13, 19, 3.6) + gladEye(27, 19, 3.6), calm: FOX_EYES + dot(13, 18.6, 1.9, 1.9, "#231d2b") + dot(27, 18.6, 1.9, 1.9, "#231d2b"),
+    thinking: FOX_EYES + dot(14.2, 17.6, 1.9, 1.9, "#231d2b") + dot(28.2, 17.6, 1.9, 1.9, "#231d2b"), front: dot(20, 35.5, 3.2, 2.5, "#231d2b") },
+};
+const headPicture = (name, mood = "calm") => `<svg viewBox="0 0 40 40" aria-hidden="true">${HEADS[name].shape}${HEADS[name][mood]}${HEADS[name].front}</svg>`;
 
 // Three layers of rock, each less deep than the one below it.
 const rockPicture = (line) => line.length === 0 ? "" : [[1, "#5f3d2b"], [0.68, "#8a5a3a"], [0.3, "#c08f55"]].map(([part, color]) =>
@@ -1371,7 +1662,7 @@ class Page {
     this.touched = null;
     this.fallers = [];   // people who are falling off the edge now
     byId("sky").innerHTML = SKY;
-    byId("night").innerHTML = `<svg id="moon" viewBox="0 0 100 100" overflow="visible"></svg>`;
+    byId("night").innerHTML = ["moon", "sun"].map((id) => `<svg id="${id}" viewBox="0 0 100 100" overflow="visible"></svg>`).join("");
     this.start(game);
   }
   start(game) {
@@ -1383,8 +1674,9 @@ class Page {
     this.fallers = [];
     this.flights = new Map(); // of the balloons that were tapped: see flightOf
     this.clearShot();
+    this.clearIcarus();
     clearTimeout(this.pointsEnd);
-    this.hour = 0;            // of the day in the sky: 0 with the first card, 1 with the last one
+    this.hour = 0;            // the clock of the sky, in days: 0 with the first card, DAYS with the last one
     this.sinceSky = 0;
     this.untilStar = Page.waitForStar();
     this.writeWhose();
@@ -1443,7 +1735,7 @@ class Page {
     const { classList, style } = document.body, { players } = this.game, many = players > 2;
     // Not innerWidth: in Safari it changes when the page is enlarged.
     const { clientWidth: width, clientHeight: height } = document.documentElement;
-    const wish = many ? this.wishes.many : this.wishes.two;
+    const alone = this.game.rival !== null, wish = many ? this.wishes.many : this.wishes.two && !alone;
     const layout = Page.layoutFor({ width, height }, wish, players);
     this.beside = layout === "beside";
     this.low = layout === "low";
@@ -1458,7 +1750,7 @@ class Page {
     classList.toggle("turned", this.side === 2 && !many);
     byId("face").checked = wish;
     byId("faceLabel").lastElementChild.textContent = many ? "Around the table" : "Face to face";
-    byId("faceLabel").style.display = many && !Page.hasRoomForTable({ width, height }) ? "none" : "";
+    byId("faceLabel").style.display = alone || (many && !Page.hasRoomForTable({ width, height })) ? "none" : "";
     this.seats = this.table ? Page.seatsFor({ width, height }, players) : [];
     style.setProperty("--turn", `${this.table ? this.seats[this.side - 1].turn : 0}deg`);
     classList.toggle("tight", this.table && this.seats[0].long < 650);
@@ -1814,7 +2106,7 @@ class Page {
     const { game } = this;
     const next = game.over ? this.ending() : "";
     if (game.players === 2) {
-      byId("waiting").innerHTML = Page.withFlags(next);
+      byId("waiting").innerHTML = Page.withFlags(next, this.rivalName);
       document.querySelector("#other .purse").innerHTML = game.over ? "" : this.coins(3 - game.player);
     }
     this.drawBars();
@@ -1840,22 +2132,30 @@ class Page {
   writeMessage() {
     if (this.changing) return;
     const [toDo, small] = byId("message").children, now = this.message();
-    if (toDo.textContent !== now.toDo) toDo.innerHTML = Page.withFlags(now.toDo);
-    if (small.textContent !== now.small) small.innerHTML = Page.withFlags(now.small);
-    byId("all").classList.toggle("needed", [...this.game.places, ...this.game.coinPlaces].some((place) => this.isOutside(place)));
+    if (this.said?.toDo !== now.toDo) toDo.innerHTML = Page.withFlags(now.toDo, this.rivalName);
+    if (this.said?.small !== now.small) small.innerHTML = Page.withFlags(now.small, this.rivalName);
+    this.said = now;
+    byId("all").classList.toggle("needed", !this.game.rivalsTurn && [...this.game.places, ...this.game.coinPlaces].some((place) => this.isOutside(place)));
   }
   // The flag of a player outside the map, with the same drawing as on the cards.
   static flag(player) {
     return `<span class="flag"><svg viewBox="-1 -2 22 24" aria-hidden="true">${flagShape(player)}</svg></span>`;
   }
   // Wherever a sentence names a player, their flag stands before the name.
-  static withFlags(sentence) {
-    return sentence.replace(/Player ([1-4])/g, (name, player) => `<span class="named">${Page.flag(Number(player))}<span class="name">${name}</span></span>`);
+  // Who plays alone is "You", and the other one is the Owl or the Fox.
+  static withFlags(sentence, rivalName = null) {
+    return sentence.replace(/Player ([1-4])/g, (name, player) => `<span class="named">${Page.flag(Number(player))}<span class="name">${Page.nameOf(Number(player), rivalName)}</span></span>`);
+  }
+  static nameOf(player, rivalName = null) {
+    return rivalName === null ? `Player ${player}` : player === 1 ? "You" : rivalName;
+  }
+  get rivalName() {
+    return this.game.rival ? `The ${this.game.rival.name}` : null;
   }
   // The sentence about the flags in "What scores?" names everybody who plays.
   writeWhose() {
     const names = this.everybody().map((player) => `Player ${player}`), last = names.pop();
-    byId("whose").innerHTML = Page.withFlags(`Every card carries the flag of the player who laid it: ${names.join(", ")} or ${last}.`);
+    byId("whose").innerHTML = Page.withFlags(`Every card carries the flag of the player who laid it: ${names.join(", ")} or ${last}.`, this.rivalName);
   }
   drawPlayers() {
     const { player, players, over } = this.game;
@@ -1868,7 +2168,13 @@ class Page {
   chips(mine, now = 0) {
     const { score: { totals, lastFinished }, hand, players } = this.game, gains = Page.gainOf(hand ? [] : lastFinished, players);
     return this.everybody().map((player) => `<div class="player player${player}${player === mine ? " mine" : ""}${player === now ? " now" : ""}">${
-      Page.flag(player)}<span class="name">Player ${player}</span><b>${totals[player - 1]}</b><i>${gains[player - 1] ? `+${gains[player - 1]}` : ""}</i></div>`).join("");
+      Page.flag(player)}${this.headOf(player, gains)}<span class="name">${Page.nameOf(player, this.rivalName)}</span><b>${totals[player - 1]}</b><i>${gains[player - 1] ? `+${gains[player - 1]}` : ""}</i></div>`).join("");
+  }
+  // The rival looks up while it thinks, and is glad when it got points.
+  headOf(player, gains) {
+    const { rival, rivalsTurn } = this.game;
+    if (!rival || player === 1) return "";
+    return `<span class="head">${headPicture(rival.name, gains[1] > 0 ? "glad" : rivalsTurn ? "thinking" : "calm")}</span>`;
   }
   onSquare({ row, column }, picture) {
     return `<g transform="translate(${column * 100},${row * 100})">${picture}</g>`;
@@ -1876,7 +2182,7 @@ class Page {
   // From below to above: the edge of the earth, who falls, the cards, who walks below a bridge, the bridges, who walks elsewhere,
   // the flags, the animals, the guards, the signs, and the marked squares.
   drawMap() {
-    const { board, newest, places, coinPlaces, chosen } = this.game;
+    const { board, newest, chosen } = this.game, [places, coinPlaces] = this.marked();
     this.calmDown();
     this.effects = [];
     const landscapes = this.landscapes();
@@ -1894,7 +2200,7 @@ class Page {
     byId("map").innerHTML = `${MIST}<g pointer-events="none">${edge.join("")}${water.join("")}<g id="fallers"></g></g>
       ${cards.join("")}<g pointer-events="none">${Page.workPicture(board)}<g id="below"></g>${bridges.map((placed) => this.onSquare(placed, `<svg width="100" height="100">${Page.bridgePicture(placed.card)}</svg>`)).join("")}<g id="above">${pictures(walkers)}</g>${boatsFirst[0].map(() => `<g class="boat">${FERRY_BOAT}</g>`).join("")}${flags.join("")}${pictures(animals)}${boatsFirst[1].map(() => `<g class="boat balloon" pointer-events="auto">${BALLOON}</g>`).join("")}${bridges.map(() => `<g class="guard" pointer-events="auto">${GUARD}</g>`).join("")}
       ${this.goldLines(finished)}<g id="effects"></g></g>
-      ${places.map((place) => this.squarePicture(place, chosen)).join("")}${coinPlaces.map((place) => this.squarePicture(place, chosen, true)).join("")}`;
+      ${this.rivalsCard()}${places.map((place) => this.squarePicture(place, chosen)).join("")}${coinPlaces.map((place) => this.squarePicture(place, chosen, true)).join("")}`;
     const boats = byId("map").querySelectorAll(".boat");
     this.boats = crossed.map((placed, i) => ({ placed, element: boats[i] }));
     const guards = byId("map").querySelectorAll(".guard");
@@ -1907,6 +2213,18 @@ class Page {
     if (newest.crossing && newest !== this.celebrated && this.moving && !this.lessMotion()) this.tossCoin(newest.crossing);
     this.celebrated = newest;
     this.moveEverybody();
+  }
+  // The squares that are marked: with a card and with a coin. When the computer plays, only the one that it has chosen.
+  marked() {
+    const { places, coinPlaces, chosen, rivalsTurn } = this.game;
+    const isShown = ({ row, column }) => !rivalsTurn || (chosen !== null && chosen.row === row && chosen.column === column);
+    return [places.filter(isShown), coinPlaces.filter(isShown)];
+  }
+  // A line in the colour of the rival around the card that it has just laid.
+  rivalsCard() {
+    const { rival, hand, player, newest, board } = this.game;
+    if (!rival || hand || player !== 1 || board.cards.length < 2) return "";
+    return this.onSquare(newest, `<rect class="rivals" x="3" y="3" width="94" height="94" rx="5" fill="none" stroke="#2f6cc4" stroke-width="4" pointer-events="none"/>`);
   }
   // The coin that was paid turns in the air and falls into the boat, or to the guard of the bridge.
   tossCoin({ row, column, side }) {
@@ -2148,6 +2466,7 @@ class Page {
     this.effects = [];
     this.fallers = [];
     this.clearShot();
+    this.clearIcarus();
     for (const flight of this.flights.values()) flight.age = Infinity;
     byId("night").querySelectorAll(".shooting").forEach((star) => star.remove());
     for (const one of this.living) if (one.away > 0) this.walkAgain(one);
@@ -2162,6 +2481,7 @@ class Page {
     if (this.touched) this.touched.age += seconds;
     if (this.touched?.age > TOUCH_TIME) this.calmDown();
     this.stepShot(seconds);
+    this.stepIcarus(seconds);
     this.stepGuards(seconds);
     this.stepFlights(seconds);
     for (const one of this.living) if (one.land === "R") this.stepWalker(one, seconds);
@@ -2480,9 +2800,10 @@ class Page {
   // The sky. The cards that are laid say how late it is, and the sky creeps to that hour.
   hourOfGame() {
     const { board, pile, hand, over } = this.game, laid = board.cards.length - 1;  // the starting card does not count
-    return over ? 1 : laid / (laid + pile.left + (hand ? 1 : 0));
+    return DAYS * (over ? 1 : laid / (laid + pile.left + (hand ? 1 : 0)));
   }
-  static skyAt(hour) {
+  static skyAt(clock) {
+    const hour = clock % 1;
     const next = Math.max(1, HOURS.findIndex(([at]) => at >= hour)), [from, before] = HOURS[next - 1], [to, after] = HOURS[next];
     return blendSkies(before, after, (hour - from) / (to - from));
   }
@@ -2491,7 +2812,7 @@ class Page {
   }
   passTime(seconds) {
     if (this.crumbling) return;
-    const missing = this.hourOfGame() - this.hour;
+    const missing = this.icarus ? 0 : this.hourOfGame() - this.hour;  // the sun stops to watch Icarus
     this.hour += Math.sign(missing) * Math.min(Math.abs(missing) * seconds / SKY_CALM, seconds / DAY_TIME);
     this.sinceSky += seconds;
     if (this.sinceSky >= SKY_EVERY) this.showSky();
@@ -2503,14 +2824,30 @@ class Page {
   showSky() {
     this.sinceSky = 0;
     this.paintSky(Page.skyAt(this.hour));
-    const { x, y, size } = this.moonNow(), { style } = byId("moon");
+    Page.putInSky("moon", this.moonNow());
+    Page.putInSky("sun", this.sunNow());
+    const { disc, rays } = Page.sunColors(this.hour), { style } = byId("sun");
+    style.setProperty("--sun", disc);
+    style.setProperty("--ray", rays);
+  }
+  static putInSky(id, { x, y, size }) {
+    const { style } = byId(id);
     style.width = style.height = `${size}px`;
     style.transform = `translate(${x}px, ${y}px)`;
   }
-  // The left and upper edge of the moon and its size, in pixels.
+  // The left and upper edge of the moon or the sun, and its size, in pixels.
   moonNow() {
     const room = this.freePart(), size = limit(Math.min(room.width, room.height) * 0.16, 68, 110);
     return { ...Page.moonPlace(this.hour, room, size), size };
+  }
+  sunNow() {
+    const size = this.moonNow().size * SUN_SIZE;
+    return { ...Page.sunPlace(this.hour, this.freePart(), size), size };
+  }
+  // Golden by day, and red when it is low.
+  static sunColors(clock) {
+    const low = limit((Math.abs(clock % 1 - 0.5) - 0.12) / 0.15);
+    return { disc: blendColors("#f3d486", "#ee7a48", low), rays: blendColors("#e6b95c", "#d95a3c", low) };
   }
   paintSky(sky) {
     const { style } = document.querySelector("main");
@@ -2518,17 +2855,26 @@ class Page {
     style.setProperty("--cloud", sky.cloud);
     byId("stars").setAttribute("opacity", sky.stars);
     byId("moon").style.opacity = sky.moon;
+    byId("sun").style.opacity = sky.sun;
   }
-  // Low at the left with the first card, highest in the middle, low at the right with the last one.
-  static moonPlace(hour, { left, top, width, height }, size) {
+  // The moon crosses the sky from dusk to dawn, and the sun from dawn to dusk.
+  static moonPlace(clock, room, size) {
+    return Page.skyPlace(limit(remainder(clock + 0.3, 1) / 0.6), room, size);
+  }
+  static sunPlace(clock, room, size) {
+    return Page.skyPlace(limit((remainder(clock, 1) - 0.2) / 0.6), room, size);
+  }
+  // Low at the left when "part" of the way is 0, highest in the middle, low at the right when it is 1.
+  static skyPlace(part, { left, top, width, height }, size) {
     const climb = Math.min(height / 2, 200) - 6;
-    return { x: left + hour * (width - size), y: top + 6 + climb * (2 * hour - 1) ** 2 };
+    return { x: left + part * (width - size), y: top + 6 + climb * (2 * part - 1) ** 2 };
   }
-  // A new game starts at night. While the old world falls, the moon fades out and the sky gets dark; then the moon fades in.
+  // A new game starts at night. While the old world falls, moon and sun fade out and the sky gets dark; then the moon fades in.
   async letNightFall() {
     const from = Page.skyAt(this.hour), steps = 40;
     for (let i = 1; i <= steps; i++) {
-      this.paintSky({ ...blendSkies(from, NIGHT, i / steps), moon: from.moon * Math.max(0, 1 - 2 * i / steps) });
+      const fade = Math.max(0, 1 - 2 * i / steps);
+      this.paintSky({ ...blendSkies(from, NIGHT, i / steps), moon: from.moon * fade, sun: from.sun * fade });
       await new Promise((done) => setTimeout(done, NIGHT_FALLS / steps));
     }
   }
@@ -2536,8 +2882,13 @@ class Page {
     if (this.moving) this.animate([byId("moon")], [{ opacity: 0 }, { opacity: 1 }], MOON_RISES);
   }
   isOnMoon(tapX, tapY) {
-    const { x, y, size } = this.moonNow();
-    return Math.hypot(tapX - x - size / 2, tapY - y - size / 2) <= Math.max(MOON_FINGER, size * 0.4);
+    return Page.skyAt(this.hour).moon >= CLEAR_MOON && Page.isNear(this.moonNow(), tapX, tapY);
+  }
+  isOnSun(tapX, tapY) {
+    return Page.skyAt(this.hour).sun >= CLEAR_SUN && Page.isNear(this.sunNow(), tapX, tapY);
+  }
+  static isNear({ x, y, size }, tapX, tapY) {
+    return Math.hypot(tapX - x - size / 2, tapY - y - size / 2) <= Math.max(SKY_FINGER, size * 0.4);
   }
   // Somebody touched the moon. This is only for fun, like a touch on a card.
   shootAtMoon() {
@@ -2547,16 +2898,23 @@ class Page {
   }
   // From behind a card to the eye on that side, and over which point. All in hundredths of the moon.
   flightToMoon() {
-    const room = this.freePart(), moon = this.moonNow(), scale = this.cardSize / 100, far = ([x, y]) => Math.hypot(x - 50, y - 50);
+    const room = this.freePart(), moon = this.moonNow(), inRoom = this.cardsOnScreen(), far = ([x, y]) => Math.hypot(x - 50, y - 50);
     const onMoon = ({ x, y }) => [(x - moon.x) * 100 / moon.size, (y - moon.y) * 100 / moon.size];
-    const cards = this.game.board.cards.map(({ row, column }) => ({ x: room.left + room.width / 2 + (column * 100 + 50 - this.middle.x) * scale,
-      y: room.top + room.height / 2 + (row * 100 + 50 - this.middle.y) * scale }));
-    const inRoom = cards.filter(({ x, y }) => x > room.left && x < room.left + room.width && y > room.top && y < room.top + room.height);
     const below = { x: room.left + room.width / 2, y: room.top + room.height };  // when no card is on the screen
     const missing = (place) => Math.abs(far(place) - SHELL_FROM * 100);
     const from = (inRoom.length ? inRoom : [below]).map(onMoon).reduce((best, place) => missing(place) < missing(best) ? place : best);
     const eye = EYES[from[0] < 50 ? 0 : 1], [, top] = onMoon({ x: 0, y: room.top });
     return { from, eye, over: [blend(from[0], eye[0], 0.35), Math.max(top, Math.min(from[1], eye[1]) - 45)] };
+  }
+  // The middle of each card that one sees, in pixels.
+  cardsOnScreen() {
+    const { left, top, width, height } = this.freePart(), scale = this.cardSize / 100;
+    return this.game.board.cards.map(({ row, column }) => ({ x: left + width / 2 + (column * 100 + 50 - this.middle.x) * scale, y: top + height / 2 + (row * 100 + 50 - this.middle.y) * scale }))
+      .filter(({ x, y }) => x > left && x < left + width && y > top && y < top + height);
+  }
+  hasCardAt(x, y) {
+    const { left, top, width, height } = this.freePart(), scale = 100 / this.cardSize;
+    return this.game.board.at(Math.floor((this.middle.y + (y - top - height / 2) * scale) / 100), Math.floor((this.middle.x + (x - left - width / 2) * scale) / 100)) !== undefined;
   }
   stepShot(seconds) {
     if (!this.shot) return;
@@ -2616,6 +2974,124 @@ class Page {
       return dot(x - 20 * Math.cos(way), y - 20 * Math.sin(way) - 3 * old, 3 + 5 * old, 3 + 5 * old, "#e8eff5", 0.38 * (1 - old / 1.5));
     }).join("");
   }
+  // Somebody touched the sun: Icarus comes. This too is only for fun.
+  callIcarus() {
+    if (this.icarus || !this.moving || this.crumbling || Page.skyAt(this.hour).sun < CLEAR_SUN) return;
+    this.icarus = { age: 0, ...this.wayOfIcarus() };
+    this.drawSun();
+  }
+  // Where he starts, comes near the sun, falls into the sea and swims to. All in hundredths of the sun, and where the fewest cards hide him.
+  wayOfIcarus() {
+    const room = this.freePart(), sun = this.sunNow(), onSun = ({ x, y }) => [(x - sun.x) * 100 / sun.size, (y - sun.y) * 100 / sun.size];
+    const [left, top] = onSun({ x: room.left, y: room.top }), [right, bottom] = onSun({ x: room.left + room.width, y: room.top + room.height });
+    const middle = (left + right) / 2, seaLevel = bottom - 30;
+    const hidden = (places) => places.filter(([x, y]) => this.hasCardAt(sun.x + x * sun.size / 100, sun.y + y * sun.size / 100)).length;
+    const best = (places, cost) => places.reduce((one, other) => cost(other) < cost(one) ? other : one);
+    const fall = ([x, y]) => [0.25, 0.5, 0.75].map((part) => [x, blend(y, seaLevel, part)]);
+    // Beside or below the sun: 0 is right of it, 90 below and 180 left. He keeps clear of the upper edge.
+    const beside = (turn, far) => [50 + far * Math.cos(turn * Math.PI / 180), Math.max(top + 34, 46 + far * Math.sin(turn * Math.PI / 180))];
+    const body = ([x, y]) => [-30, -12, 12, 30].flatMap((far) => [[x + far, y - 12], [x + far, y + 12]]);
+    const turns = [0, 180, 35, 145, 65, 115].filter((turn) => { const [x] = beside(turn, 98); return x > left + 40 && x < right - 40; });
+    const towardsMiddle = middle > 50 ? 0 : 180;
+    const turn = best(turns, (one) => 2 * hidden([...body(beside(one, 98)), ...fall(beside(one, 78))]) + (one === towardsMiddle ? 0 : 0.5) + one % 180 / 100);
+    const near = beside(turn, 98), close = beside(turn, 78), side = near[0] < 50 ? -1 : 1;
+    const cards = this.cardsOnScreen().map(onSun), away = ([x, y]) => Math.hypot(x - 50 - side * 190, y - near[1] - 190);
+    const from = cards.length ? best(cards, away) : [middle, bottom];
+    const inwards = (x) => x < middle ? 1 : -1, landings = times(25, (i) => close[0] + (i - 12) * 22).filter((x) => x > left + 64 && x < right - 64);
+    const sea = best(landings.length ? landings : [middle], (x) => 60 * hidden([-40, 0, 40, 80].map((far) => [x + far * inwards(x), seaLevel])) + 30 * hidden(fall([(x + close[0]) / 2, close[1]])) + Math.abs(x - close[0]));
+    const home = sea + inwards(sea) * limit(Math.abs(middle - sea), 30, 95);
+    return { from, over: [from[0] + side * 30, near[1] + 20], near, close, sea: [sea, seaLevel], home };
+  }
+  stepIcarus(seconds) {
+    if (!this.icarus) return;
+    this.icarus.age += seconds;
+    if (this.icarus.age > ICARUS.over) this.icarus = null;
+    this.drawSun();
+  }
+  clearIcarus() {
+    this.icarus = null;
+    this.drawSun();
+  }
+  drawSun() {
+    byId("sun").innerHTML = Page.sunPicture(this.icarus) + (this.icarus ? Page.icarusPicture(this.icarus) : "");
+  }
+  // He climbs in an arc, comes a little too close, hangs in the air for a moment, falls, comes up and swims.
+  static icarusAt(way, age) {
+    const { starts, there, falls, hits, up, swims, home } = ICARUS, { near, close, sea } = way;
+    if (age < there) return Page.flightAt({ from: way.from, over: way.over, eye: near }, 1 - (1 - limit((age - starts) / (there - starts))) ** 1.7);
+    const closer = limit((age - there) / (falls - 0.6 - there)), bob = 2.5 * Math.sin((Math.min(age, falls) - there) * 4);
+    const [x, y] = [blend(near[0], close[0], closer), blend(near[1], close[1], closer) + bob];
+    if (age < falls) return [x, y];
+    const fallen = limit((age - falls) / (hits - falls));
+    if (age < hits) return [blend(x, sea[0], fallen), blend(y, sea[1], fallen ** 2)];
+    return [blend(sea[0], way.home, limit((age - swims) / (home - swims))), sea[1] + 12 * (1 - limit((age - up + 0.4) / 0.4))];
+  }
+  static icarusPicture(way) {
+    const { age } = way, flies = age > ICARUS.starts && age < ICARUS.hits + 0.1;
+    return Page.seaPicture(way, false) + (flies ? Page.flyerPicture(way) : "") + Page.lostFeathers(way) + Page.swimmerPicture(way) + Page.splashPicture(way) + Page.seaPicture(way, true);
+  }
+  static flyerPicture(way) {
+    const { age, near } = way, { there, melts, bare, falls, hits } = ICARUS, [x, y] = Page.icarusAt(way, age), side = near[0] < 50 ? -1 : 1;
+    const flap = age < there ? 26 * Math.sin(age * 11) + 6 : age < bare ? 20 * Math.sin(age * 9) + 6 : 48 * Math.sin(age * 30);
+    const lean = age < there ? -side * 16 * Math.sin(Math.PI * age / there) : side * 400 * limit((age - falls) / (hits - falls)) ** 1.3;
+    const kick = age < bare ? 5 * Math.sin(age * 5) : 16 * Math.sin(age * 24);
+    return `<g class="icarus" transform="translate(${x},${y}) rotate(${lean})">${legPicture(-2.5, 6 + kick)}${legPicture(2.5, -6 - kick)}${wingPicture(-1, age, flap)}${wingPicture(1, age, flap)}
+      ${TUNIC}<g transform="translate(0,-15)">${icarusHead(age < melts + 0.5 ? "proud" : "afraid")}</g></g>`;
+  }
+  // Feathers sail down slowly, left and right, and fade. Drops of wax fall faster.
+  static lostFeathers(way) {
+    return ALL_FEATHERS.map(({ side, x, y, turn, long, lost }, i) => {
+      const old = way.age - lost;
+      if (old < 0 || old > 4.5) return "";
+      const [startX, startY] = Page.icarusAt(way, lost), sway = Math.sin(old * 2.4 + i);
+      const wax = old < 1.3 ? dot(startX + side * x, startY + y + 8 + 60 * old ** 2, 1.3, 2.1, WAX, 1 - old / 1.3) : "";
+      return `${wax}<g opacity="${1 - limit((old - 3) / 1.5)}" transform="translate(${startX + side * (x + 5 * old) + 9 * sway},${startY + y + 21 * old}) rotate(${side * turn + 50 * sway})">${featherPicture(long)}</g>`;
+    }).join("");
+  }
+  // A piece of the sea comes when he falls and goes when he is home. "inFront" is the wave before him.
+  static seaPicture({ age, sea: [x, y], home }, inFront) {
+    const clear = Math.min(limit((age - ICARUS.falls + 0.5) / 0.9), 1 - limit((age - ICARUS.home) / (ICARUS.over - ICARUS.home)));
+    if (clear === 0) return "";
+    const middle = (x + home) / 2, wide = Math.abs(home - x) / 2 + 62, level = y + (inFront ? 7 : 1), deep = level + (inFront ? 22 : 30);
+    const crest = `M${times(41, (i) => i / 20 - 1).map((part) =>
+      `${middle + wide * part},${level + (3.2 * Math.sin(part * wide / 7 + age * (inFront ? 2.6 : -2)) - 3) * (1 - part ** 2)}`).join("L")}`;
+    const ripples = inFront ? stroke("#d8f3f0", 1.4, `M${middle - wide * 0.45},${level + 10}q8,-4 16,0t16,0t16,0M${middle + wide * 0.12},${level + 12}q8,-4 16,0t16,0t16,0`, `opacity=".7"`) : "";
+    return `<g class="sea" opacity="${0.95 * clear}">${fill(inFront ? "#3f9ea6" : "#7fcdc9", `${crest}Q${middle + wide / 2},${deep} ${middle},${deep}T${middle - wide},${level}z`)}${stroke("#fff", inFront ? 1.8 : 1.2, crest)}${ripples}</g>`;
+  }
+  static splashPicture({ age, sea: [x, y] }) {
+    const old = age - ICARUS.hits;
+    if (old < 0 || old > 1.2) return "";
+    return `<g class="drop">${times(16, (i) => {
+      const out = (i - 7.5) * 10 * (0.7 + 0.6 * luck(i)), high = 70 + 55 * luck(i + 0.4), size = 3.4 - 1.8 * old;
+      return dot(x + out * old, y - high * old + 95 * old ** 2, size, size, i % 3 ? "#d8f3f0" : "#fff", 1 - limit((old - 0.8) / 0.4));
+    }).join("")}</g>`;
+  }
+  // He comes up with wet hair and red cheeks, blows out some water, and swims home.
+  static swimmerPicture(way) {
+    const { age } = way, { up, swims, home, over } = ICARUS;
+    if (age < up - 0.4 || age > over) return "";
+    const [x, y] = Page.icarusAt(way, age), side = way.home < way.sea[0] ? -1 : 1, swimming = limit((age - swims + 0.2) / 0.4), clear = Math.min(limit((age - up + 0.4) / 0.3), 1 - limit((age - home + 0.3) / 0.5));
+    const arm = (turn) => stroke(SKIN, 3, `M${2 * side},2L${side * (2 + 13 * Math.cos(turn))},${1 - 11 * Math.sin(turn)}`, `opacity="${swimming}"`);
+    const spout = age < swims && age > up + 0.1 ? times(6, (i) => { const part = remainder(age * 1.6 + i / 6, 1); return dot(side * (4 + 15 * part), 34 * part ** 2 - 22 * part - 1, 1.2, 1.2, "#d8f3f0"); }).join("") : "";
+    const foam = times(4, (i) => dot(-side * (17 + 3 * i), 5 - 7 * Math.abs(Math.sin(age * 9 + i)), 1.7, 1.7, "#fff", 0.9 * swimming)).join("");
+    return `<g class="swimmer" opacity="${clear}" transform="translate(${x},${y - 3 + 1.5 * Math.sin(age * 4)}) rotate(${side * 8 * swimming})">${foam}${arm(age * 6 + Math.PI)}
+      ${fill("#c8472c", "M-7,14Q-7,5 0,5Q7,5 7,14z")}${icarusHead("ashamed")}${arm(age * 6)}${spout}</g>`;
+  }
+  // By itself the sun smiles. It watches Icarus, gets worried, cannot look when he hits the sea, and is glad when he comes up.
+  static sunPicture(way) {
+    if (!way || way.age > ICARUS.home) return HAPPY_SUN;
+    const { age } = way, { there, hits, up } = ICARUS, worry = limit((age - there + 0.5) / 0.8);
+    const brow = (x, side) => stroke(FACE, 1.8, `M${x - 5},${38 - 2 * worry + side * worry * 1.5}Q${x},${35 - 3 * worry} ${x + 5},${38 - 2 * worry - side * worry * 1.5}`);
+    const eyes = age > up + 0.8 ? SUN_EYES.map(happyEye) : age > hits - 0.1 && age < up ? SUN_EYES.map((eye, i) => shutEye(eye, i ? -1 : 1))
+      : SUN_EYES.map((eye) => openEye(eye, Page.icarusAt(way, age), limit(age / 0.3) * (1 + 0.12 * worry)));
+    return SUN_DISC + eyes.join("") + (age < up ? brow(41, 1) + brow(59, -1) : "") + Page.sunMouth(age, worry);
+  }
+  static sunMouth(age, worry) {
+    if (age > ICARUS.up) return SUN_SMILE;
+    if (age < ICARUS.there - 0.5) return stroke(FACE, 2.4, "M43,62Q50,67 57,62");
+    if (age > ICARUS.falls) return stroke(FACE, 2.6, "M41,65q3,-4 6,0q3,4 6,0q3,-4 6,0");
+    return `<ellipse cx="50" cy="65" rx="${3 + worry}" ry="${2 + 2.6 * worry + 0.8 * Math.sin(age * 9)}" fill="#7a2f22" stroke="${FACE}" stroke-width="1.3"/>`;
+  }
   // One faint shooting star behind the map, at a place where the sky is empty.
   sendStar() {
     const { x, y } = this.emptySky(), turn = Math.random() < 0.5 ? 24 : 156, star = document.createElement("div");
@@ -2627,11 +3103,9 @@ class Page {
   }
   // Of 40 places by chance, the one with the fewest cards in front of it.
   emptySky() {
-    const { left, top, width, height } = this.freePart(), scale = 100 / this.cardSize;
-    const hasCard = (x, y) => this.game.board.at(Math.floor((this.middle.y + (y - top - height / 2) * scale) / 100),
-      Math.floor((this.middle.x + (x - left - width / 2) * scale) / 100)) ? 1 : 0;
+    const { left, top, width, height } = this.freePart();
     const places = times(40, () => ({ x: left + Math.random() * width, y: top + Math.random() * height * 0.8 }));
-    const inFront = ({ x, y }) => [-60, 0, 60].reduce((sum, far) => sum + hasCard(x + far, y + 25), 0);
+    const inFront = ({ x, y }) => [-60, 0, 60].reduce((sum, far) => sum + (this.hasCardAt(x + far, y + 25) ? 1 : 0), 0);
     return places.reduce((best, place) => inFront(place) < inFront(best) ? place : best);
   }
 
@@ -2639,6 +3113,7 @@ class Page {
   async crumble() {
     if (!this.moving || this.lessMotion()) return;
     this.crumbling = true;
+    this.clearIcarus();
     clearTimeout(this.pointsEnd);
     this.stopGlide();
     this.calmDown();
@@ -2713,26 +3188,26 @@ class Page {
   drawPurse() {
     const { game } = this, purse = byId("purse"), left = game.coins[game.player - 1];
     purse.innerHTML = this.coins(game.player);
-    purse.disabled = !game.canPay;
+    purse.disabled = !game.canPay || (game.rivalsTurn && !game.coinTaken);
     purse.classList.toggle("taken", game.coinTaken);
     purse.setAttribute("aria-pressed", game.coinTaken);
     purse.setAttribute("aria-label", `${game.coinTaken ? "Put the coin back" : "Take a coin for the ferryman or a bridge"}, ${left} left`);
   }
   drawTray() {
     this.drawPurse();
-    const { pile, hand, over } = this.game;
+    const { pile, hand, over, rivalsTurn } = this.game;
     const visibleBacks = Math.min(pile.left, 3);
     const backs = Array.from({ length: visibleBacks }, (_, i) => (visibleBacks - 1 - i) * 3).map((shift) =>
       `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f6ecca" stroke="#7a6a3c"${shift === 0 ? ` class="top"` : ""}/>`);
-    byId("pile").disabled = hand !== null || over;
+    byId("pile").disabled = hand !== null || over || rivalsTurn;
     byId("pile").firstElementChild.innerHTML = pile.left > 0 ? backs.join("") : EMPTY_PLACE;
     byId("pile").lastElementChild.textContent = pile.left || "";
     byId("pile").setAttribute("aria-label", `Reveal a card, ${pile.left} left`);
     byId("pile").hidden = over;
     byId("again").hidden = !over;
     byId("hand").firstElementChild.innerHTML = hand ? this.cardPicture(hand) : EMPTY_PLACE;
-    byId("hand").disabled = hand === null;
-    byId("hand").classList.toggle("stuck", hand !== null && this.game.places.length + this.game.coinPlaces.length === 0);
+    byId("hand").disabled = hand === null || rivalsTurn;
+    byId("hand").classList.toggle("stuck", hand !== null && !rivalsTurn && this.game.places.length + this.game.coinPlaces.length === 0);
   }
 
   // One clear line that says what to do next, and small below it why.
@@ -2742,6 +3217,7 @@ class Page {
     const small = Page.smallPrint(game.score.lastFinished, this.table);
     if (game.over && this.table) return { toDo: this.result(), small: `${this.whyOver()} ${Page.standing(game.score.totals, this.side)}` };
     if (game.over) return { toDo: this.ending(), small: "" };
+    if (game.rivalsTurn) return { toDo: "Player 2 plays.", small: "" };
     if (!game.hand) return { toDo: `${name}, reveal a card.`, small };
     const pays = game.chosen && game.crossingAt(game.chosen);
     if (game.chosen) return { toDo: pays ? "Tap the square again to place it. This costs 1 coin." : "Tap the square again to place the card.", small: Page.preview(game.wouldFinish) };
@@ -2786,7 +3262,7 @@ class Page {
     const { winners, totals } = this.game.score, most = Math.max(...totals), names = winners.map((winner) => `Player ${winner}`);
     if (totals.length > 2) return names.length === 1 ? `${names[0]} wins with ${most} points.` : `${names.slice(0, -1).join(", ")} and ${names.at(-1)} win together with ${most} points.`;
     if (winners.length === 2) return `It is a draw, ${totals[0]} to ${totals[1]}.`;
-    return `${names[0]} wins, ${most} to ${Math.min(...totals)}.`;
+    return `${names[0]} ${this.game.rival && winners[0] === 1 ? "win" : "wins"}, ${most} to ${Math.min(...totals)}.`;
   }
 }
 
@@ -2819,6 +3295,10 @@ class Controls {
       button.insertAdjacentHTML("beforeend", times(players, (i) => Page.flag(i + 1)).join(""));
       button.onclick = () => this.newGame(players);
     }
+    for (const button of document.querySelectorAll("#rivals button")) {
+      button.firstElementChild.innerHTML = headPicture(button.dataset.rival);
+      button.onclick = () => this.newGame(2, new Rival(button.dataset.rival));
+    }
     addEventListener("pointerdown", ({ target }) => { if (!byId("options").contains(target)) this.closeMenu(); });
     byId("face").onchange = () => this.page.setFaceToFace(byId("face").checked);
     byId("animals").onchange = () => this.page.setMoving(byId("animals").checked);
@@ -2833,18 +3313,23 @@ class Controls {
   closeMenu() {
     byId("options").open = false;
   }
+  // Not while the bars change sides, and not while the computer has the turn.
+  get mayPlay() {
+    return !this.page.changing && !this.page.game.rivalsTurn;
+  }
   reveal() {
-    if (this.page.changing) return;
+    if (!this.mayPlay) return;
     this.page.game.reveal();
     this.page.draw();
     if (this.page.game.hand) byId("hand").focus();
   }
   turn() {
+    if (!this.mayPlay) return;
     this.page.game.turn();
     this.page.draw();
   }
   takeCoin() {
-    if (this.page.changing) return;
+    if (!this.mayPlay) return;
     this.page.game.takeCoin();
     this.page.draw();
   }
@@ -2856,6 +3341,39 @@ class Controls {
     if (game !== this.page.game) return;  // a new game was started while the banner changed sides
     const next = game.over ? byId("message") : game.hand ? document.querySelector(".chosen") : byId("pile");
     next.focus({ preventScroll: true });
+    if (game.rivalsTurn) this.playRival();
+  }
+  // The computer reveals a card, thinks, shows its coin and its square, and lays the card. It stops when a new game starts.
+  async playRival() {
+    const { page } = this, { game } = page, { rival } = game;
+    const pause = async (time) => {
+      do await new Promise((done) => setTimeout(done, time)); while (document.querySelector("dialog[open]"));
+      return game === page.game && !page.crumbling;
+    };
+    if (!await pause(RIVAL_TIME.waits)) return;
+    game.reveal();
+    page.draw();
+    const [move, goesOn] = await Promise.all([this.letThink(rival.think(game.viewForRival)), pause(RIVAL_TIME[rival.name])]);
+    if (!goesOn) return;
+    game.prepare(move);
+    page.draw();
+    if (move.crossing && !await pause(RIVAL_TIME.coin)) return;
+    game.choose(move.row, move.column);
+    page.bringIntoView(move);
+    page.draw();
+    if (!await pause(RIVAL_TIME.square)) return;
+    await this.choose(move.row, move.column);
+  }
+  // It thinks in small pieces, so that the picture goes on moving, and not longer than RIVAL_THINKS.
+  async letThink(thinking) {
+    const start = performance.now();
+    let step = thinking.next();
+    while (!step.done && performance.now() - start < RIVAL_THINKS) {
+      const pieceEnds = performance.now() + THINK_PIECE;
+      while (!step.done && performance.now() < pieceEnds) step = thinking.next();
+      if (!step.done) await new Promise((done) => setTimeout(done));
+    }
+    return step.value;
   }
   // Before every game the players say how many they are. That tap is also the yes to stop a game that runs.
   askWhoPlays() {
@@ -2868,7 +3386,7 @@ class Controls {
   hasStarted({ board, hand }) {
     return board.cards.length > 1 || hand !== null;
   }
-  async newGame(players) {
+  async newGame(players, rival = null) {
     byId("players").close();
     if (this.hasStarted(this.page.game)) {
       // While the old world falls, no tap and no key counts.
@@ -2877,7 +3395,7 @@ class Controls {
       await this.page.crumble();
       main.inert = false;
     }
-    this.page.start(Game.for(players));
+    this.page.start(Game.for(players, rival));
     byId("pile").focus();
   }
 
@@ -2941,19 +3459,20 @@ class Controls {
     const { clientX, clientY } = event.changedTouches[0];
     if (!this.dragged) document.elementFromPoint(clientX, clientY)?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
   }
-  // A tap on a marked square belongs to the game. A tap on a placed card, or on the moon where nothing lies in front of it, is only for fun.
+  // A tap on a marked square belongs to the game. A tap on a placed card, or on the moon or the sun where nothing lies in front of it, is only for fun.
   tapMap({ target, clientX, clientY }) {
     if (this.dragged) return;
     if (target.closest(".square")) this.chooseSquare(target);
     else if (target.closest(".balloon")) this.page.sendToSpace(target.closest(".balloon"));
     else if (target.closest(".guard")) this.page.knockHelmet(target.closest(".guard"));
     else if (target === byId("map") && this.page.isOnMoon(clientX, clientY)) this.page.shootAtMoon();
+    else if (target === byId("map") && this.page.isOnSun(clientX, clientY)) this.page.callIcarus();
     else this.page.touch(target, clientX, clientY);
   }
   chooseSquare(target) {
     const square = target.closest(".square");
     const { row, column } = this.squareOf(square);
-    this.choose(row, column);
+    if (this.mayPlay) this.choose(row, column);
   }
   squareOf(element) {
     return { row: Number(element.dataset.row), column: Number(element.dataset.column) };

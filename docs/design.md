@@ -120,9 +120,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D112 | Page | When a card closes an end or joins two roads, everybody stays on the map. The nearest free worker walks to each new end, and who is not needed walks along the road. | R58 | Test |
 | D113 | Page | Everybody has their own speed (0.9 to 1.7 seconds for one stroke), number of strokes (4 to 7) and rest (1.5 to 4 seconds). | R59 | Test |
 | D114 | Page | There are four kinds of work, given out in turn: hammer, shovel, carry stones, and lean on the shovel and watch. Who carries stones walks a few steps to and fro. | R59 | Test |
-| D115 | Page | The sky has three colours, top, middle and bottom, for each hour of the game: night until 16% of the cards, crimson dawn at 31%, day from 46% to 60%, crimson dusk at 75%, night from 90%. Between them the colours blend. Clouds take a paler tone of the same colours, and the stars fade out by day. | R60, R61 | Test |
-| D116 | Page | The cards that are laid give the hour. The sky creeps to it and gets slower as it comes near. A whole day never takes less than 1000 seconds. If nobody plays, the sky soon stands still. | R60 | Test |
-| D117 | Page | The moon follows the same hour: low at the left with the first card, highest in the middle, low at the right with the last one. That is about 1 pixel a second at most on a tablet. It fades out at dawn, is gone by day, and fades in again at dusk. | R62 | Test |
+| D115 | Page | The sky has three colours, top, middle and bottom, for each hour of a day: night around midnight (0), crimson dawn at 25%, day from 38% to 62%, crimson dusk at 75%, night from 88%. Between them the colours blend. Clouds take a paler tone of the same colours, and the stars fade out by day. | R60, R61 | Test |
+| D116 | Page | The cards that are laid give the hour: a whole game is three days (D224). The sky creeps to it and gets slower as it comes near. A whole day never takes less than 400 seconds. If nobody plays, the sky soon stands still. | R60, R125 | Test |
+| D117 | Page | The moon rises at the left at dusk, is highest at midnight, and sets at the right at dawn. A game starts and ends at midnight. It is pale at dawn and dusk and gone by day. | R62 | Test |
 | D118 | Page | A shooting star comes 1 to 2 minutes after the one before, by chance, and only while the stars are clear. It starts where the sky is empty, takes 1.3 seconds, and is less than half as bright as white. | R63 | Test |
 | D119 | Page | The sky lies behind the map and takes no tap, except the moon (D193). With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
 | D120 | Page | At a new game the moon fades out, the sky gets dark in less than two seconds, and the moon fades in where it rises. Time never runs back. | R60, R62 | By eye |
@@ -226,6 +226,31 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D221 | Pile | The pile has 84 cards. At least 150 of the 216 holes with three sides have a card, and so has every hole of the student's pictures. | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 | D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
+| D224 | Page | One game has three days. With 84 cards midnight comes after cards 28, 56 and 84. | R125 | Test |
+| D225 | Page | The sun rises at the left at dawn, is highest at noon, and sets at the right at dusk. It is gone at night. It is golden by day and red when it is low. It is never brighter than the land. | R121 | Test |
+| D226 | Page | The sun has 16 rays and a face with closed, smiling eyes. It is 1.15 times as large as the moon. | R121 | By eye |
+| D227 | Controls | A tap that meets no card, no square and no panel, and is on the sun or at most 28 pixels from its middle, goes to the sun. Any other tap works as before. | R122, R124 | Test |
+| D228 | Page | After a tap Icarus starts behind a card, climbs in an arc and is beside the sun after 3.2 seconds. He comes where the fewest cards hide him: left, right or below the sun. | R122 | Test |
+| D229 | Page | Between 3.6 and 5.5 seconds his 16 feathers fall out one by one, from the tips. They sail down slowly and fade. For a moment he hangs in the air and waves his bare arms. Then he falls. | R122 | Test |
+| D230 | Page | A piece of the sea comes at the bottom of the free part of the screen, where the fewest cards hide it. He hits it after 7.5 seconds with a splash. When he is home the sea fades. | R122 | Test |
+| D231 | Page | He comes up with wet hair and red cheeks, blows out some water, and swims towards the middle of the map. After 12.6 seconds all is over. | R123, R124 | Test |
+| D232 | Page | The sun opens its eyes and follows him, gets worried when he is close, cannot look when he hits the sea, and smiles when he comes up. The sky stands still while he flies. | R123 | By eye |
+| D233 | Page | While he flies another tap does nothing. He does not fly at night, with "Animals move" off, with less motion, or while the old world falls. He is taken away when one of these begins. | R124 | Test |
+| D234 | Page | "Who plays?" also has "Or play alone", with the heads of the Owl and the Fox. | R16 | By eye |
+| D235 | Controls | A tap on the Owl or the Fox starts a new game against it. While the computer has the turn, card, pile, coins and squares take no tap. Moving the map, touching animals, moon and sun and the menu still work. | R16 | Test |
+| D236 | Game | It can have a rival, who is always player 2. When it is player 2's turn it asks the rival for a move and carries it out with the same steps as for a person: reveal, turn, coin, place. | R16 | Test |
+| D237 | Rival | It tries every turn of its card on every square where it fits, and with a coin, if it has one, on every square where that helps. It answers with one of these moves. | R16 | Test |
+| D238 | Rival | The Owl takes the move with the most points for itself now, plus something for each own card in what stays open, plus up to 6 points by chance. A coin must bring 3 points more. It never looks at the points of the player. | R126 | Test |
+| D239 | Rival | The Fox gives each move a value: its points minus the points of the player, and for every open landscape how likely the cards left can close it, who would close it, and what each would get. A coin it keeps is worth 2 points. | R127 | Test |
+| D240 | Rival | With its 6 best moves the Fox looks further: 12 times it imagines an order of the cards left, plays the next turn of the player and its own, and takes the average. It uses the same 12 for all 6 moves. After about one second it stops and takes the best move so far. | R127 | Test |
+| D241 | Rival | In simulated games the Fox wins at least 70 of 100 against the Owl, and the Owl wins at least 90 of 100 against moves by chance. | R126, R127 | By eye, in a simulation: too slow for the tests |
+| D242 | Pile | It tells how many of each kind are left, in the order of the alphabet, so nobody can learn the order of the cards from it. | R128 | Test |
+| D243 | Game | It gives the rival the kinds of card that are left, and not the pile. | R128 | Test |
+| D244 | Rival | With the same map, card and kinds left, and the same chance, it chooses the same move, whatever order the hidden cards have. | R128 | Test |
+| D245 | Page | The computer reveals after 1.1 seconds, shows its card for 1 second (the Fox 1.5), a coin 0.9 seconds longer, then the square for 0.6 seconds, and lays it. The Fox thinks in small pieces between two pictures. | R129 | By eye |
+| D246 | Page | The last card of the computer has a blue line around it until the next card is revealed. | R129 | By eye |
+| D247 | Page | In the bar stands the flag and then the head of the Owl or the Fox, instead of "Player 2". It looks up while it thinks and smiles when it got points. Player 1 is "You". At the end the bar says "You win" or "The Fox wins". | R130 | Test |
+| D248 | Page | The icon for the home screen is a picture of 180 by 180 pixels inside the page, with no clear parts. The page gives its name, "Estaca", and asks for the full screen. | R131 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -262,7 +287,9 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Panel | 122 pixels high on an upright screen; 180 by 368 beside the map (330 before step 9); 76 high on a sideways tablet, face to face | about 250 pixels, or 270 wide and as high as the screen (before step 6) | The map gets the room |
 | Points on the cards | 40 of 100 high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
-| Length of a day | 1000 s at least | moon in 2 seconds for each step after a card | The student: "imperceptibly almost". In a game quicker than about 17 minutes it is not night yet at the end |
+| Length of a day | 400 s at least, three days in one game | 1000 s and one day (step 8); one and five days can be tried in the mock-up | At 18 seconds a turn a day takes about 8 minutes, and sun and moon move about 4 pixels a second on a tablet. Before it was about 1 |
+| The Owl | up to 6 points by chance | 0.5, 2, 3, 4 | With 3 the Fox won 69% of 96 games. With 6 it won 49 of 56 (88%), and the Owl still won all 40 games against moves by chance. In the finished game the Fox won 50 of 56, with 1 draw |
+| The Fox | 6 moves, 12 imagined orders, 2 turns ahead | no look ahead: 60 to 65% against the exact Owl; 3 to 10 turns ahead: slower and not clearly better | Against the exact Owl 75% of 40 games. It thinks 0.1 seconds on average here, 0.35 at most. Not measured on an iPad |
 | Crimson | #33254f, #7e2c4b, #bb4244 | | The student: "nice crimson colours" |
 | Day | #3a6479, #557f8d, #7d9c98 | #2b6289, #3f7d9c, #5795a8, a clearer blue | Soft, like an old painted map, and darker than the land |
 | Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |

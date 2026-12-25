@@ -8,7 +8,7 @@ Phase 2. Who and what is in the app, and what does each part do?
 
 ```mermaid
 flowchart LR
-  Players(["Two to four players (actor)"])
+  Players(["One to four players (actor)"])
   subgraph App["The app: index.html"]
     Controls
     Page
@@ -18,6 +18,7 @@ flowchart LR
     Board
     Landscape
     Score
+    Rival
   end
   Players -- clicks, taps, keys --> Controls
   Controls -- reveal, turn, place --> Game
@@ -30,20 +31,23 @@ flowchart LR
   Landscape -- finished, with its cards and their players --> Score
   Game -- who placed the last card --> Score
   Score -- points and winner --> Game
+  Game -- the map, its card and the kinds left --> Rival
+  Rival -- its move --> Game
   Game -- what to show --> Page
   Page -- picture and messages --> Players
 ```
 
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
-| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37, R38, R41, R43, R44, R45, R46, R49, R71, R73, R80, R81, R87, R96, R101, R103, R105, R117 |
-| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49, R50, R51, R52, R53, R54, R55, R58, R59, R60, R61, R62, R63, R64, R65, R66, R67, R68, R72, R74, R75, R76, R77, R79, R80, R81, R82, R85, R86, R87, R88, R90, R91, R92, R93, R94, R95, R96, R97, R100, R101, R102, R103, R104, R105, R106, R107, R109, R110, R111, R113, R116, R117, R120 |
-| Game | Knows whose turn it is and how many coins each player has, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19, R48, R73, R74, R82, R84, R87, R89, R98 |
-| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R7, R8, R26, R57, R69, R70, R78, R110, R111, R114, R115, R118, R119 |
+| Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37, R38, R41, R43, R44, R45, R46, R49, R71, R73, R80, R81, R87, R96, R101, R103, R105, R117, R16, R122, R124 |
+| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49, R50, R51, R52, R53, R54, R55, R58, R59, R60, R61, R62, R63, R64, R65, R66, R67, R68, R72, R74, R75, R76, R77, R79, R80, R81, R82, R85, R86, R87, R88, R90, R91, R92, R93, R94, R95, R96, R97, R100, R101, R102, R103, R104, R105, R106, R107, R109, R110, R111, R113, R116, R117, R120, R16, R121, R122, R123, R124, R125, R129, R130, R131 |
+| Game | Knows whose turn it is and how many coins each player has, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19, R48, R73, R74, R82, R84, R87, R89, R98, R16, R128 |
+| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R7, R8, R26, R57, R69, R70, R78, R110, R111, R114, R115, R118, R119, R128 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3, R27, R28, R108, R113 |
 | Board | Knows which card lies on which square, who placed it, where a card fits, also with a coin, and which cards the ferryman or a bridge crosses | Does not know points or whose turn it is | R3, R4, R5, R7, R18, R20, R83, R84, R85, R97, R98, R112 |
 | Landscape | One connected city, lake, olive grove, mountain range or road: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12, R21, R27, R29, R35, R85, R86, R98, R99, R108, R111, R112 |
 | Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21, R29, R56, R78, R79, R94, R99, R108 |
+| Rival | The Owl or the Fox: chooses the turn, the square and the coin for the card in its hand | Does not lay the card, never sees the order of the pile, and draws nothing | R16, R126, R127, R128 |
 
 The map of the game is called Board here, because "Map" already means something else in JavaScript.
 
@@ -92,3 +96,9 @@ Not chosen: a tenth box "Moon". It would hold nothing that any other box needs.
 **A market is three parts of one card, not a tenth box.** Since step 15 a card can have two roads that do not touch. Card now says that a T has three, and Landscape follows each by itself. The balloon is the ferryman's crossing with another picture: Board does not change, Card says which of the three it is, and Page draws it.
 
 Not chosen: join the three roads. The student: "yes roads end there."
+
+**The computer player is a new box: Rival.** It decides something that no other box decides, so it stands alone. Game gives it the map, its card and the kinds of card that are left, and it answers with a move. Game then lays the card as for a person, so the computer cannot break a rule that a person must keep. The Owl and the Fox are the same box with other habits. The diagram now has ten boxes with the actor, one more than the nine of our rules: the student decides on that.
+
+Not chosen: put the thinking into Game. The diagram keeps nine boxes, but Game would then lead the turns and also play in them, and it can see the order of the pile, so nobody could be sure that it plays fair.
+
+**Sun and Icarus belong to Page,** like the moon and the shell.
