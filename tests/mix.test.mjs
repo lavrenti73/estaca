@@ -23,8 +23,8 @@ function shapes() {
 
 test("D220: few lands have two sides that touch, more go straight across or have three sides", () => {
   const { touching, opposite, three, four } = shapes();
-  same(touching.toSorted(), ["CCRR", "CLLP", "HHPP", "MMRR", "OLLP", "OORR"]);
-  same([opposite.length, three.length, four.length], [11, 14, 4]);
+  same(touching.toSorted(), ["CCRR", "CLLP", "MMRR", "OLLP", "OORR"]);
+  same([opposite.length, three.length, four.length], [13, 12, 4]);
 });
 
 test("D221: at least 150 of the 216 holes with three sides have a card, and so have the pictures", () => {

@@ -61,7 +61,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D51 | Card | An edge can also be meadow, or a road across the meadow. Meadow fits only beside meadow, and a road only beside a road. | R27, R28 | Test |
 | D52 | Landscape | The meadow is never a landscape: it is never finished and never counted. | R27 | Test |
 | D53 | Landscape | A road goes from card to card through its road edges, and is finished when none of them is open. On a card with one road edge it ends there, at a city, a lake, a grove, a mountain or a small round building. | R29 | Test |
-| D54 | Landscape | Without the ferryman, a finished landscape always has at least two cards. Where he closes a land (D154), one card can be enough. | R35 | Test |
+| D54 | Landscape | A finished landscape always has at least two cards, also with coins (D372). | R35 | Test |
 | D55 | Score | A finished road gives 1 point for each own card, with double points from five cards and 2 extra for the last card. | R29 | Test |
 | D56 | Page | The cards look as in the mock-up. Every land has its own shapes: houses, ripples, trees or peaks. | R32 | By eye |
 | D57 | Page | A land crosses the edge of a card between 14 and 86 of 100, and a road crosses it at 50. So every border meets the border of the next card. | R36 | Test |
@@ -152,12 +152,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D146 | Controls | With 3 or 4 players the checkbox is called "Around the table". It is on when a game starts on a touch screen, and off with a mouse. On a phone it is hidden. | R80, R81 | By eye |
 | D147 | Page | With 2 players the bars, the panel and "Face to face" are as before. | R81 | By eye |
 | D148 | Game | Every player starts with 3 coins. Laying a card on a gold square takes one coin from that player. Nothing else does. | R82, R84 | Test |
-| D149 | Board | The ferryman can cross a card that has no road, from a side that meets a road to the opposite side, if that is meadow with an empty square beside it. | R83 | Test |
+| D149 | Board | The ferryman can cross a card that has no road, from a meadow side that meets a road to the opposite side, if that is meadow too with an empty square beside it (D371). | R83 | Test |
 | D150 | Board | It lists the squares where the card fits only with a coin, as it is turned now: exactly one side needs the ferryman, and all others fit. It finds both ways round. | R84 | Test |
 | D151 | Board | It remembers for each crossed card from which side the ferryman comes. A card is crossed only once. | R84 | Test |
 | D152 | Board | The far side of a crossed card counts as a road side: a road fits there without a coin, and meadow does not. | R85 | Test |
 | D153 | Landscape | A road goes on across a crossed card, which counts as one card of the road for its owner. The far side is an open end until a card lies there. | R85 | Test |
-| D154 | Landscape | The land on the near side of a crossed card is closed there by the landing stage. | R86 | Test |
+| D154 | Landscape | The land of a crossed card stays as open as it was: the ferryman closes nothing. | R86 | Test |
 | D155 | Game | A coin can be taken when the card in the hand fits somewhere with a coin, in any of its four turns, and the player has one left. Taking it again puts it back. After each card none is taken. | R87 | Test |
 | D156 | Game | While a coin is taken, the gold squares can be chosen too. The first choice shows the card with the ferryman there, and only the second one places it and pays. | R87 | Test |
 | D157 | Game | A card is revealed only if it fits without a coin, for every player. | R89 | Test |
@@ -165,12 +165,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D159 | Controls | A tap on the coins takes one, and another tap puts it back. The keyboard works too. | R87 | By eye |
 | D160 | Page | When a coin can be used, the coins get a gold frame that glows softly, and the message says so. A coin that is taken stands higher and is larger. The gold squares have a full gold line and a coin in the middle. | R87 | By eye |
 | D161 | Page | The ferryman has his own water, a channel straight across the card with a landing stage at each end. In a lake it runs together with the lake. No house, tree or peak stands in it. | R88 | Test |
-| D162 | Page | The land on the near side gets its own shore, wall or hedge along the landing stage, so nothing is cut off at the side of the card. | R86, R88 | By eye |
 | D163 | Page | The boat waits 3 seconds at each end and needs 6.5 seconds to cross. The ferryman has a white beard, a pointed red cap and a pole, and the boat has an eye. | R88 | By eye |
 | D164 | Page | People on the road wait at the landing stage until the boat is there, and ride with it. Nobody walks on the water. | R88 | Test |
 | D165 | Page | At the far side of a crossing that is still open lie stones and stands one worker, like at every open end of a road. | R85 | Test |
 | D166 | Page | When a coin is paid, it turns in the air and falls into the boat, in 1.5 seconds. With "Animals move" off, or less motion, it does not, and the boat stands still. | R88 | By eye |
-| D167 | Page | "What scores?" says: "Your road meets a card without a road? Pay him 1 coin, and he carries the road straight across. On the other side there must be meadow, and no card yet. There the road goes on, for everybody!" | R90 | By eye |
+| D167 | Page | "What scores?" says: "Your road meets a card without a road? Pay him 1 coin, and he carries the road straight across. There must be meadow on both sides of his way, and no card yet behind it. There the road goes on, for everybody!" (The rule since step 24.) | R90 | By eye |
 | D168 | Page | During a game the message, its small print and the lines of the waiting bars are not visible, only for a screen reader. At the end they are visible as before.  | R91 | By eye |
 | D169 | Page | Around the table a bar shows flags and points without names. The own ones come first and are larger. The player whose turn it is has a filled background in every bar. | R91, R92 | By eye |
 | D170 | Page | Around the table all bars have the same length, at most 680, in the middle of their edge, whoever has the turn. Where the pile and the card lie, the waiting bars keep the place free, so points and coins never move. When less than 650 is free, the flags are 28 instead of 34. | R92 | Test |
@@ -214,7 +213,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D209 | Landscape | The two sides of such a card belong to one landscape, also when a road crosses it. | R111, R112 | Test |
 | D210 | Page | A land from side to side is narrow in the middle, so one sees what a road would cross. | R111 | By eye |
 | D211 | Board | A coin lets a road cross such a card from one meadow side to the other, if no card lies on the far side yet. | R112 | Test |
-| D212 | Card | A crossing has a balloon if the card has no road and the road starts at a mountain side or has mountains on both sides of its way. Otherwise a card without a road has the boat. | R113 | Test |
+| D212 | Card | A crossing has a balloon if the card has no road and has mountains on both sides of its way. Otherwise a card without a road has the boat. | R113 | Test |
 | D213 | Page | The balloon is red, white and gold, with a basket and a shadow on the mountains. It waits 3 s and flies 6.5 s, like the boat, and people ride in the basket. No water is dug, and the peaks stay, except where it lands. | R113 | By eye |
 | D214 | Pile | The pile has 96 cards, so that 2, 3 and 4 players get the same number. See "The 96 cards". | R114 | Test |
 | D215 | Pile | At least 140 of the 216 holes with three sides have a card that fits, also the hole with city at the top, mountains at the left and meadow at the bottom. | R115 | Test |
@@ -222,7 +221,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D217 | Page | A tapped balloon needs 3.4 s to rise, at most 2.6 cards high, while it shrinks to a tenth. It is a star for 2.6 s, and floats back in 4 s to where it was. A tap in between does nothing, nor does one when nothing moves. | R117 | Test |
 | D218 | Page | While a balloon is in space its time stands still. Who rides stays in it and flies along, and nobody gets on or off. | R117 | Test |
 | D219 | Controls | A tap on a balloon goes to it, but a marked square in front of it gets the tap first. | R117 | Test |
-| D220 | Pile | 5 cards have a land on just two sides that touch: CCRR, OORR, MMRR, CLLP and OLLP. 8 have a land on two opposite sides, 12 on three sides, and 4 on all four. | R118 | Test |
+| D220 | Pile | 5 cards have a land on just two sides that touch: CCRR, OORR, MMRR, CLLP and OLLP. 13 have a land on two opposite sides, 12 on three sides, and 4 on all four. | R118 | Test |
 | D221 | Pile | At least 150 of the 216 holes with three sides have a card, and so has every hole of the student's pictures. | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 | D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
@@ -251,13 +250,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D246 | Page | The last card of the computer has a blue line around it until the next card is revealed. | R129 | By eye |
 | D247 | Page | In the bar stands the flag and then the head of the Owl or the Fox, instead of "Player 2". It looks up while it thinks and smiles when it got points. Player 1 is "You". At the end the bar says "You win" or "The Fox wins". | R130 | Test |
 | D248 | Page | The icon for the home screen is a picture of 180 by 180 pixels inside the page, with no clear parts. The page gives its name, "Estaca", and asks for the full screen. | R131 | Test |
-| D249 | Pile | 96 cards: the 84 of step 18 and 12 with a labyrinth (H): HRPR 2, HPRP 2, HPHP 2, HHHP, HHPP, HRHR, HHHR, HCPO and HLPM. | R132 | Test |
+| D249 | Pile | 96 cards: the 84 of step 18 and 12 with a labyrinth (H): HRPR 2, HPRP 2, HPHP 3, HRHR 2, HPPP, HCPO and HLPM. | R132, R194 | Test |
 | D250 | Board | A labyrinth is a land like the others: it fits only beside a labyrinth. | R132 | Test |
 | D251 | Page | Every card with a labyrinth has its own maze of 8 by 8 rooms, where every room can be reached. The gates in the sides are always rooms 3 and 6, so the ways of two cards meet. Lilac floor, violet walls, the horns of a bull on a red pillar. | R132 | Test |
 | D252 | Page | With 96 cards midnight comes after cards 32, 64 and 96. | R132 | Test |
 | D253 | Landscape | It follows a labyrinth from card to card like every land. | R133 | Test |
 | D254 | Score | A labyrinth gives 3 points a card, 6 from 5 cards on, and 2 extra for the last card. | R133 | Test |
-| D255 | Minotaur | He gets out when the first labyrinth is finished, on the card that finished it. A later labyrinth gives only points. | R134 | Test |
+| D255 | Minotaur | He gets out when a labyrinth is finished, on the card that finished it. While he is out another labyrinth gives only points. | R134, R195 | Test |
 | D256 | Game | After a card is laid and its points are counted, it tells the Minotaur that the turn is over. On the turn when he gets out he does not walk yet. | R134, R139 | Test |
 | D257 | Minotaur | He chooses the nearest open land with one free square that he does not stand in, counted in cards to walk. He takes one where he was in the last four turns only if there is no other. He keeps this goal until he is there or the land is no longer nearly finished. Without a goal he goes to the newest card. The same map gives the same way. | R135 | Test |
 | D258 | Minotaur | He refuses a card on the eight squares around him, and a card that would finish a land that lies on his card. | R136 | Test |
@@ -267,7 +266,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D262 | Game | When a card is laid, only the card, its points and its coin change. The game goes on as long as a card fits, beside him too if it must be. | R138 | Test |
 | D263 | Minotaur | A card with a temple brings Circe: the end of a road in a meadow, or the card that is all city. That is 7 of the 96 cards. If the pile has none left and she is not there, she comes from the temple that was laid last, on his next turn. | R139 | Test |
 | D264 | Minotaur | After every turn first he goes one card, then she goes up to two, the shortest way. She stops when she is on his card. | R139, R140 | Test |
-| D265 | Minotaur | On the same card he becomes the princess and Circe goes home. He refuses nothing any more. The princess goes to a neighbouring card after every turn, by chance. | R140 | Test |
+| D265 | Minotaur | On the same card he becomes a princess and Circe goes home. He refuses nothing any more. Every princess goes to a neighbouring card after every turn, by chance. | R140 | Test |
 | D266 | Page | The meeting takes about 5 seconds: Circe is there after 2.6, sparks, pink smoke at 2.9, then the princess turns around once with hearts. She has a crown and still two very small horns. | R140 | By eye |
 | D267 | Game | When she reaches him, whoever laid her temple gets 5 points. | R141 | Test |
 | D268 | Score | It adds a reward to one player. | R141 | Test |
@@ -346,7 +345,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D341 | Page | While the welcome is open the game waits, also the Owl and the Fox. It never closes by itself. | R165 | Test |
 | D342 | Page | A new card shows its ship or its treasury in the hand, on the squares and on the map. | R166 | By eye |
 | D343 | Page | From two ships on, dotted lines join them and a ship sails to and fro. In the evening their points stand there for 4 seconds. With "Animals move" off the ship stands still. | R167 | By eye |
-| D344 | Page | A land where one can build a wonder shows a hammer, a lake also if a harbour stands there. The wonder stands in the fan with its three goods. It is half as large again as a building. | R168 | By eye |
+| D344 | Page | A land where one can build a wonder shows a hammer, a lake also if a harbour stands there. The wonder stands in the fan with its three goods. On the map it is a fifth larger than it is drawn. | R168 | By eye |
 | D345 | Page | "What scores?" explains buildings, temples, Athena, gifts, ships and wonders, only when the extension is on. Its numbers are those of the rules. | R173 | Test |
 | D346 | Controls | A tap on Athena, when she shines, opens the price, and a tap on the price gives. A tap anywhere else closes it and gives nothing. The keys Tab, Enter and Escape do the same. | R162 | Test |
 | D347 | Controls | The round arrow turns the welcome to the next player: half a turn for two players, a quarter turn for three and four around the table. "Enter the age" closes it. | R165 | Test |
@@ -362,6 +361,33 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D357 | Game | A turn has one deed before the card: a building, one growth of a temple, a gift or a wonder. | R162, R174 | Test |
 | D358 | Page | A poke while she is being built: her upper stone wobbles for a second, and the stonemason comes out beside her and shakes his fist for 2.6 seconds. When she is finished: she raises an eyebrow, and her owl leaves her hand, flies a round over the map in 5 seconds and lands again. A second poke meanwhile does nothing, and with "Animals move" off nothing happens. | R179 | By eye |
 | D359 | Controls | When Athena shines, a tap belongs to the gift. Only when she does not shine it is a poke. A poke says nothing to the rules. | R179 | Test |
+| D360 | Page | The rooms of a labyrinth are the same 8 by 8 on each card as in its picture, with the same doors. A room counts if it lies inside the outer wall and not in the water of the ferryman. All these rooms of a card are joined, and two cards are joined at their gates. | R180 | Test |
+| D361 | Page | Ariadne goes from room to room through doors only, 17 hundredths of a card in a second. She chooses a room by chance, rests there for half a second to two seconds, and goes on. She never goes through the room where he hides. | R180 | Test |
+| D362 | Page | Her door is at the outer wall of the first card, on the side of the meadow. The thread is tied there. It goes through every room of her way once, gets longer in a new room, and shorter when she goes back. | R180 | Test |
+| D363 | Page | She wears white and turquoise and has dark hair, a gold band and a ball of red thread. She is as tall as the people on the roads. | R180 | By eye |
+| D364 | Page | He hides at the end of a way, more than two rooms from her, if there is such a place. One sees a dark room, two yellow eyes and the tips of two horns. The eyes look at her and blink about every four seconds. | R181 | By eye |
+| D365 | Page | After a tap his head comes up for 1.7 seconds, shakes and snorts. 1.1 seconds later his eyes open in another place, more than three rooms from the last one, if there is one. | R182 | Test |
+| D366 | Page | After a tap Ariadne jumps and stands still for a third of a second. Then she runs, 66 hundredths of a card in a second, to a room far away from him, and never past him. | R182 | Test |
+| D367 | Controls | A tap on this labyrinth goes to it. A marked square, a hammer or somebody who stands there gets the tap first. On another labyrinth the tap does what it did before. A tap while he looks out does nothing. | R182 | Test |
+| D368 | Page | When the labyrinth is finished, she goes on for 2.6 seconds, until he leaps out. Then she runs along her thread to the door, waves for 3.2 seconds and fades. The thread stays until a new labyrinth begins. | R183 | Test |
+| D369 | Page | Without movement she stands in the labyrinth, his eyes are open, and a tap does nothing. In a finished labyrinth lies only the thread. | R184 | Test |
+| D370 | Page | The newest labyrinth is the one with the card that was laid last. A new card in it changes nothing for her, unless her room is gone. His eyes are there unless a Minotaur is out: from the start, and again when the last one is a princess. | R185, R195 | Test |
+| D371 | Board | A road can cross a card for a coin only if both the side where it comes and the opposite side are meadow, and no card lies beyond. It holds for boat, balloon and bridge, and both ways round. | R186 | Test |
+| D372 | Landscape | A coin finishes only roads, and whatever the new card finishes by itself. Every finished land has at least two cards. | R186 | Test |
+| D373 | Page | "What scores?" says that there must be meadow on both sides of the way, and that the ferryman never goes where a land touches the road. It also tells of the eyes in the labyrinth. | R186 | By eye |
+| D374 | Rival | The Owl and the Fox find their crossings with Board, as a person does. In simulated games each of them pays at least one coin in most games. | R187 | Test |
+| D375 | Civilisation | For each player it says for every building, for a gift and in the last age for every wonder that is left: the price, which goods are there, whether they have a place for it, and whether they can do it now. | R189 | Test |
+| D376 | Page | The price list lies in the middle, at most 440 pixels wide, turned to the owner of the chest, with a line in their colour. Each line shows the building, its goods, its land and its points. What is there has a green tick, what is missing is pale with a dashed ring. What can be built now is gold. | R188, R189 | By eye |
+| D377 | Page | Below stands: "You build before you reveal a card, one thing a turn." | R189 | By eye |
+| D378 | Controls | A tap on any chest opens the list of its owner, also when it is not their turn, and a tap anywhere closes it. A tap on a gold line closes it and opens the choice at the place, or at Athena. | R188, R189 | Test |
+| D379 | Controls | While a coin helps, a tap on the coin takes it or puts it back, and a tap on the goods opens the list. Without the extension a tap on the coins does what it did before. | R190 | Test |
+| D380 | Page | The chest looks as before. The computer player has no list. | R190 | By eye |
+| D381 | Page | The letters Commissioner (one file for all weights) and GFS Didot stand inside the page. No address of another server is in it. | R191 | Test |
+| D382 | Page | At the feet of Athena stands how many stones are missing until the next age. When she is finished it is gone. | R192 | Test |
+| D383 | Page | Sizes on the map, compared with the drawing: theatre 1, agora 0.92, harbour 0.95, larger temple 0.85, great temple 0.95, wonders 1.2. Nothing is wider than its card. | R193 | Test |
+| D384 | Minotaur | Once he is a princess, the next finished labyrinth lets a new one out, with a new way and no goal. Circe can come again. The princesses are kept in the order in which they came. | R195 | Test |
+| D385 | Pile | Every card with a labyrinth has it on one side or on two opposite sides. | R194 | Test |
+| D386 | Page | Every princess has her own picture and gets her own taps. Only the newest one comes out of the smoke. | R195, R142 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -413,6 +439,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Flags 3 and 4 | gold #f2b21b, black #231d2b | purple, green, pink, orange, white | Distance to the nearest of the red and blue flags, at worst for normal and three kinds of colour-blind sight: gold 28, black 22, purple 5, green 5, pink 7. Under 10 they look alike. White and orange come too close to sand and gold |
 | Coins | 3 for each player, unused ones worth nothing | crossing cards that have a road too | The student: 3. Simulation of 200 games for each number, players who like to finish things. A coin can be used in about 16 of the 72 turns. Two players use 4.3 of their 6 coins in a game, three 4.6 of 9, four 4.3 of 12, so a player of four uses about one. Landscapes finished with two: 40 instead of 37. Almost every coin these players paid also closed a landscape, often a small one on a single card, worth 3 to 5 points. If such a small one gave nothing, two players would pay only 1 coin of 6 in a game. If he crosses roads too, four players use 11 of 12, but fewer roads (7 instead of 9) and only half as many big landscapes get finished |
 | Cards that the ferryman can cross | 8 of the 72 (19 of the 84 since step 17, with the balloon): CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP | | They have a meadow side and no road. All are from step 10 |
+| Cards that a coin can cross, step 24 | 22 of the 96: 16 with a road, by bridge, and 6 without: CPCP, LPLP, OPOP, MPMP and HPHP twice | 41 of the 96, the rule since step 13 | The student: "22 is ok 🙂 for 12 coins in the game playing 4". Simulation of 300 games of two for each rule, and 200 of four (40 for the old rule), players who take the best points they notice. A coin helps in 53 of 96 turns instead of 76. Two players pay 2.3 of their 6 coins instead of 5.8, four pay 2.1 of 12 instead of 8.7. The old rule was mostly used to close a land of one card, 3.8 times in a game of two. Now never. Landscapes finished: 45 instead of 48 |
 | Cards that a bridge can cross | 20 of the 72 (15 of the 84 since step 17, 14 since step 18): CPRP, LPRP, OPRP, MPRP (4 each), PPRP (3) and PRPR | 37 of the 72: also those with a lake, a city, a grove or mountains where the bridge starts | Simulation of 300 games for each rule, players who like to finish things. Two players pay 5.5 of their 6 coins (4.3 without bridges), four pay 7.1 of 12 (5.0). A coin can be used in 38 of 72 turns with two players (15 without), and in 51 with four (15). As many landscapes get finished as before: 41 a game. With the 37 cards, two players run out of coins in every game, and four finish twice as many landscapes of a single card (10.6 instead of 4.8), which is a cheap way to points |
 | Times of the shell | hit 1.9 s, loose 4.4 s, asleep 7.4 s, over 8.6 s | | Long enough to laugh at the face, and over before the next turn |
 | Start of the shell | the card that is nearest to 2.6 moons away | the last card laid | The last card can be far away or outside the screen |
@@ -447,9 +474,9 @@ Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, 
 - Three sides, one of each: CCCP, LLLP, OOOP, MMMP, CCCM, LLLC, OOOL, MMMO, CCCR, LLLR, OOOR, MMMR.
 - Side to side, one of each: CPCP, LPLP, OPOP, MPMP, CLCO, LOLM, OMOC, MCML.
 - Two sides that touch, one of each: CCRR, OORR, MMRR. CLLP and OLLP above have them too.
-- Labyrinth (H): HRPR 2, HPRP 2, HPHP 2, and one of each: HHHP, HHPP, HRHR, HHHR, HCPO, HLPM.
+- Labyrinth (H): HRPR 2, HPRP 2, HPHP 3, HRHR 2, and one of each: HPPP, HCPO, HLPM. (Until step 23: HPHP 2, HRHR 1, and HHHP, HHPP, HHHR.)
 
-City, lake, grove and mountains have 42, 41, 41 and 41 edges in the pile, and the labyrinth has 20.
+City, lake, grove and mountains have 42, 41, 41 and 41 edges in the pile, and the labyrinth has 17.
 
 A card that fits nowhere goes back unseen (R7).
 
@@ -471,7 +498,7 @@ Why fewer big ones: two sides that touch are how a border turns a corner and clo
 
 ### Step 20: 12 cards with a labyrinth
 
-H is the labyrinth: HRPR 2, HPRP 2, HPHP 2, and one of each: HHHP, HHPP, HRHR, HHHR, HCPO, HLPM. The other 84 cards stay as they are.
+H is the labyrinth: HRPR 2, HPRP 2, HPHP 2, and one of each: HHHP, HHPP, HRHR, HHHR, HCPO, HLPM. The other 84 cards stay as they are. (Three of the 12 changed in step 24, below.)
 
 Simulation without coins, 400 games of each kind, players who like to finish things. They do not try to lure him or to avoid him, so real players will feel him more.
 
@@ -495,3 +522,21 @@ They are not in the pile at the start. Each comes once, when its age begins.
 - Classical Age, a treasury on a meadow side: CRPR, CPRP, ORPR, OPRP, MRPR, MPRP.
 
 All are shapes that are easy to lay, so that nobody waits long to use the new things.
+
+### Step 24: smaller labyrinths, and one Minotaur after the other
+
+Out: HHHP, HHPP, HHHR. In: HPPP, one more HPHP and one more HRHR.
+
+Simulation of 250 games of each kind, by two and by four players who like to finish things and pay coins. It is another simulation than the one of step 20, so compare only within this table. The numbers are for one game. The last column is not chosen: HPPP, HRPR and HPRP came in instead, so three more cards on which a labyrinth ends.
+
+| | Cards of step 23 (2 players, 4 players) | Chosen (2 players, 4 players) | More ends (2 players, 4 players) |
+|---|---|---|---|
+| Labyrinths finished | 1.3, 1.3 | 1.9, 1.8 | 2.8, 2.6 |
+| The first Minotaur gets out at card | 47, 48 | 43, 43 | 33, 33 |
+| Games in which nobody gets out | 11%, 11% | 2%, 2% | 0%, 0% |
+| Minotaurs, one after the other | 1.2, 1.2 | 1.7, 1.6 | 2.1, 2.1 |
+| Turns with a Minotaur on the map | 16, 17 | 22, 21 | 27, 28 |
+| Turns in which he refuses a square where the card in the hand would fit | 2.4, 2.4 | 3.4, 3.8 | 4.6, 4.8 |
+| All landscapes finished | 45, 45 | 45, 45 | 47, 46 |
+
+The numbers for the cards of step 23 already have the new rule, with a new Minotaur after each princess. A finished labyrinth still has two cards on average, and the largest of a game 2.3.

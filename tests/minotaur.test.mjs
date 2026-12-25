@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { loadPage, loadRules } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Minotaur, Pile, Rival, Score } = loadRules();
-const { controlsOf } = loadPage();
+const { Life, controlsOf } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const pileOf = (...cards) => Object.assign(new Pile(), { cards });
@@ -31,17 +31,34 @@ function lay(board, [row, column, edges, player = 1], left = ["CCCC"]) {
 const row = (...cards) => cards.map((edges, column) => [0, column, edges]);
 const meadows = (count) => row(...Array(count).fill("PPPP"));
 
-test("D255: he gets out when the first labyrinth is finished, on the card that finished it", () => {
+test("D255: he gets out when a labyrinth is finished, on the card that finished it", () => {
   const board = mapOf([[0, 0, "PPHP"], [0, 1, "PPPP"]]);
   assert.equal(lay(board, [0, 2, "PPHP"]).place, null);
   const beast = lay(board, [1, 0, "HPPP"]);
   same([square(beast.place), beast.story.isOut], [[1, 0], true]);
 });
 
-test("D255: a later labyrinth lets nobody out", () => {
-  const board = mapOf([[0, 0, "PPHP"], [0, 1, "PPPP"], [0, 2, "PPHP"]], null);
-  board.minotaur.princess = { row: 0, column: 0 };
-  assert.equal(lay(board, [1, 2, "HPPP"]).place, null);
+test("D255: while he is out another labyrinth lets nobody out", () => {
+  const board = mapOf([[0, 0, "PPHP"], [0, 1, "PPPP"], [0, 2, "PPPP"], [0, 3, "PPHP"]], [0, 0]);
+  const { place, story } = lay(board, [1, 3, "HPPP"]);
+  same([square(place), story.isOut], [[0, 1], null]);
+});
+
+test("D384: once he is a princess the next finished labyrinth lets a new one out, and Circe can come again", () => {
+  const board = mapOf([[0, 0, "PPHP"], [0, 1, "PPPP"], [0, 2, "PPHP"]]), { minotaur } = board;
+  Object.assign(minotaur, { princesses: [{ row: 0, column: 0 }], trail: [{ row: 0, column: 1 }], goal: { row: 0, column: 0 }, temple: { row: 0, column: 0, player: 1 } });
+  lay(board, [1, 2, "HPPP"]);
+  same([square(minotaur.place), minotaur.story.isOut, minotaur.princesses.length, minotaur.trail, minotaur.goal], [[1, 2], true, 1, [], null]);
+  lay(board, [0, 3, "PPRP", 2]);
+  same([minotaur.temple.player, minotaur.princesses.length], [2, 1]);
+  for (let i = 0; i < 6 && minotaur.place; i++) lay(board, [-1 - i, 0, "PPPP"]);
+  same([minotaur.place, minotaur.princesses.length, minotaur.story.princesses.length, minotaur.story.reward.player], [null, 2, 2, 2]);
+});
+
+test("D386: on the map every princess has her own picture, and only the new one comes out of the smoke", () => {
+  const way = [{ row: 0, column: 0 }], actors = Life.actorsIn({ princesses: [way, way], beast: way, circe: way, hasMet: true });
+  same(actors.map(({ id, isNew = false }) => [id, isNew]), [["princess0", false], ["princess1", true], ["beast", false], ["circe", false]]);
+  same(Life.actorsIn({}), []);
 });
 
 test("D256: the game counts the points first, and he walks from the next turn on", () => {
@@ -157,12 +174,12 @@ test("D265: on the same card he becomes a princess, Circe goes home, and nothing
   const board = mapOf(row("PPPP", "CPPP", "PPPP"), [0, 0], { circe: { row: 0, column: 2 }, temple: { row: 0, column: 2, player: 2 } });
   board.minotaur.chance = chanceFrom(4);
   const beast = lay(board, [0, 3, "PPPP"]);
-  same([beast.place, beast.circe, square(beast.princess), beast.story.reward.player], [null, null, [0, 1], 2]);
+  same([beast.place, beast.circe, beast.princesses.map(square), beast.story.reward.player], [null, null, [[0, 1]], 2]);
   same(board.refusedPlaces(new Card("PPPP")), []);
   for (let i = 4; i < 9; i++) {
-    const before = beast.princess;
+    const [before] = beast.princesses;
     lay(board, [0, i, "PPPP"]);
-    assert.equal(Math.abs(beast.princess.column - before.column), 1);
+    assert.equal(Math.abs(beast.princesses[0].column - before.column), 1);
     assert.equal(beast.story.reward, undefined);
   }
 });
@@ -216,7 +233,7 @@ test("D274: the Fox counts the 5 points of a temple that brings Circe while he i
 });
 
 test("D262, D273: whole games with him end, and nobody ever lays a refused card", () => {
-  let met = 0;
+  let met = 0, out = 0;
   for (const seed of [3, 14, 159]) {
     const chance = chanceFrom(seed), game = Game.for(2, new Rival("Owl", chance));
     game.board.minotaur.chance = chance;
@@ -230,7 +247,10 @@ test("D262, D273: whole games with him end, and nobody ever lays a refused card"
       }
       assert.equal(game.hand, null, "the card was refused");
       if (game.score.lastReward) met++;
+      if (game.board.minotaur.story.isOut) out++;
     }
+    assert.equal(game.board.minotaur.princesses.length, met);
+    assert.ok(out - met <= 1, "never two at once");
+    [met, out] = [0, 0];
   }
-  assert.ok(met <= 3);
 });

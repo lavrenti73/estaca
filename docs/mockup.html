@@ -356,13 +356,37 @@
   #welcome .thanks .first { margin-left: 6px; width: 30px; height: 30px; border-radius: 4px; }
   #welcome #enter { min-height: 52px; padding: 6px 30px; font-size: 20px; }
   #welcome #turnIt { position: absolute; right: 10px; top: 10px; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: #f6ecca; color: #14233f; font-size: 27px; line-height: 1; }
+  /* A tap on the chest: what each building costs, and what is still missing. */
+  #other .store, .bar .store { pointer-events: auto; cursor: pointer; }
+  .goods { cursor: pointer; }
+  #prices { position: absolute; z-index: 6; left: 50%; top: 50%; width: min(440px, 94vw, 94vh); padding: 12px 12px 14px; border-radius: 16px; background: #fff8e2; color: #14233f; box-shadow: 0 8px 30px #0007; transform: translate(-50%, -50%) rotate(var(--turn, 0deg)); border-top: 7px solid var(--of); }
+  #prices[hidden] { display: none; }
+  #prices .price { display: grid; grid-template-columns: 74px 1fr 60px 74px; align-items: center; gap: 6px; width: 100%; min-height: 58px; padding: 3px 8px 3px 4px; border: 2px solid transparent; border-radius: 12px; text-align: left; color: inherit; }
+  #prices .price + .price { margin-top: 3px; }
+  #prices .price.ready { background: #ffe9a8; border-color: #e0a21c; }
+  #prices .price:not(.ready) { cursor: default; }
+  #prices svg { display: block; overflow: visible; }
+  #prices .what { width: 70px; height: 52px; }
+  #prices .cost { display: flex; gap: 7px; }
+  #prices .part { position: relative; flex: none; box-sizing: border-box; width: 42px; height: 42px; border-radius: 50%; background: #fff; border: 2px solid #3c8a4b; }
+  #prices .part svg { width: 30px; height: 30px; margin: 4px; }
+  #prices .part.none { background: none; border: 2px dashed #9a8f78; }
+  #prices .part.none svg { opacity: .3; }
+  #prices .part:not(.none)::after { content: "✓"; position: absolute; right: -6px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: #3c8a4b; color: #fff; font: 700 13px/18px system-ui, sans-serif; text-align: center; }
+  #prices .part.land { width: 46px; height: 46px; border-radius: 8px; }
+  #prices .part.land svg { width: 42px; height: 42px; margin: 0; border-radius: 6px; overflow: hidden; }
+  #prices .brings { font-size: 21px; font-weight: 700; text-align: right; white-space: nowrap; }
+  #prices .brings small { display: block; font-size: 14px; }
+  #prices .brings small svg { display: inline-block; width: 20px; height: 11px; }
+  #prices p { margin: 10px 6px 0; font-size: 16px; text-align: center; }
+  @media (max-width: 480px) { #prices .price { grid-template-columns: 58px 1fr 48px 66px; gap: 4px; } #prices .what { width: 56px; } #prices .cost { gap: 3px; } #prices .part { width: 38px; height: 38px; } #prices .part svg { margin: 2px; } }
   .civRule { display: flex; gap: 12px; align-items: center; }
   .civRule > svg { flex: none; width: 58px; }
   #players #keep { margin-top: 14px; background: none; color: #14233f; text-decoration: underline; }
 </style>
 </head>
 <body>
-<div id="try"><span>Show</span><button data-scene="choose">Build or give?</button><button data-scene="built">All built</button><button data-scene="archaic">A new age</button><button data-scene="ships">Ships</button><button data-scene="classical">The last age</button><button data-scene="wonder">Wonder</button>
+<div id="try"><span>Show</span><button data-scene="ariadne">Ariadne</button><button data-scene="escape">He gets out</button><button data-scene="small">A small labyrinth</button><button data-scene="chest">My chest</button><button data-scene="ferry">The ferryman</button><button data-scene="built">All built</button>
   <span>Players</span><button data-players="2">2</button><button data-players="3">3</button><button data-players="4">4</button><button id="sides">Around the table</button></div>
 <div id="toast" role="status"></div>
 <main>
@@ -411,6 +435,8 @@
   <button id="enter">Enter the age</button>
 </dialog>
 
+<div id="prices" role="dialog" aria-label="What each building costs" hidden></div>
+
 <dialog id="rulebook">
   <h2>How to win points</h2>
   <p>We build a land together, card by card. When something is <b>closed all around</b>, everyone gets points for <b>their own cards</b> in it.</p>
@@ -427,12 +453,12 @@
   <p>Who puts the <b>last card</b> never gets less than any other player, and always gets <b>2 extra</b>.</p>
   <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>double</b>!</p>
   <p>Cards can only touch where they show the same land. But you have <b>3 coins</b> for the whole game!</p>
-  <p id="ferryRule"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Your road meets a card <b>without a road</b>? Pay <b>the ferryman 1 coin</b>, and he carries the road straight across. On the other side there must be <b>meadow</b>, and no card yet. There the road goes on, for everybody!</span></p>
+  <p id="ferryRule"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Your road meets a card <b>without a road</b>? Pay <b>the ferryman 1 coin</b>, and he carries the road straight across. There must be <b>meadow on both sides</b> of his way, and no card yet behind it. There the road goes on, for everybody! He never goes where a land touches the road.</span></p>
   <p id="bridgeRule"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does that card have <b>a road of its own</b>? Then it needs a <b>bridge</b>, and <b>meadow on both sides</b>. None shall pass the guard, but for <b>1 coin</b> he lets your road over. The two roads stay two roads.</span></p>
   <p id="balloonRule"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>mountains</b> in the way? Then your road takes the <b>balloon</b> instead of the boat. It costs <b>1 coin</b> too.</span></p>
   <p>The card that is crossed counts as a card of your road.</p>
   <p id="marketRule"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>market</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
-  <p id="beastRule"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close the first <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>.</span></p>
+  <p id="beastRule"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close the first <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>. Before that he hides in there. Do you see his <b>eyes</b>? Tap him, but do not frighten <b>Ariadne</b> too much!</span></p>
   <p id="circeRule"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <div id="civRules"><h2>Civilisation</h2>
   <p class="civRule"><svg viewBox="-16 -16 32 32" data-good="W"></svg><span>Close an <b>olive grove</b> and you get <b>wood and oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>2 stones</b>. They fly into your bar, and the numbers say how many you have.</span></p>
@@ -592,7 +618,7 @@ const LANDS = {
 };
 // A labyrinth: every card has its own real maze of 8 by 8 little rooms. The gates in the sides are always at the same two places, so the ways go on from card to card.
 const ROOM = 12.5, GATES = [2, 5];
-function mazePicture(seed) {
+function mazeDoors(seed) {
   const seen = new Set(["3,3"]), open = new Set(), stack = [[3, 3]];
   for (let n = 0; stack.length; n++) {
     const [r, c] = stack.at(-1), ways = [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([a, b]) => [r + a, c + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < 8 && b < 8 && !seen.has(a + "," + b));
@@ -600,6 +626,10 @@ function mazePicture(seed) {
     const [a, b] = ways[Math.floor(chance(seed * 3.1 + n * 1.7) * ways.length)];
     seen.add(a + "," + b); stack.push([a, b]); open.add([r + a, c + b].join());
   }
+  return open;
+}
+function mazePicture(seed) {
+  const open = mazeDoors(seed);
   let walls = "";
   for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
     if (r < 7 && !open.has([2 * r + 1, 2 * c].join())) walls += `M${c * ROOM},${(r + 1) * ROOM}h${ROOM}`;
@@ -1656,6 +1686,19 @@ const SCENES = {
   classical: { shown: 31, builds: LATE, gifts: [10, 21, 25, 28, 31], hour: .55, welcome: 3 },
   wonder: { shown: 35, builds: LATE, gifts: [10, 21, 25, 28, 31], hour: .55 },
 };
+// A second recorded game, with a labyrinth of six cards. The last one closes it.
+const MAIN_GAME = [...SCENE], MAZE_GAME = [...SCENE.slice(0, 14), SCENE[15], SCENE[17], SCENE[20],
+  { e: "HPHH", row: -2, column: -2, f: [] }, { e: "PHHP", row: -2, column: -3, f: [] }, { e: "HPRP", row: -1, column: -3, f: [] }, { e: "RPHP", row: -3, column: -2, f: [] },
+  { e: "HRPR", row: 0, column: -2, f: [{ land: "H", size: 6, x: [18, 20], cells: [[0, -2], [-1, -2], [-2, -2], [-2, -3], [-1, -3], [-3, -2]] }], w: [0, -2], out: 1 },
+  { e: "PRPR", row: -5, column: 3, f: [], w: [-1, -2] }, { e: "OOOP", row: -3, column: 4, f: [], w: [-1, -1] }, { e: "PPPR", row: -6, column: 3, f: [], w: [-1, 0] }];
+Object.assign(SCENES, {
+  ariadne: { game: MAZE_GAME, shown: 20, builds: [], gifts: [10], hour: .55 },
+  escape: { game: MAZE_GAME, shown: 21, builds: [], gifts: [10], hour: .55, goesOn: true },
+  ferry: { game: [{ e: "POLP", row: 1, column: 0, f: [] }, { e: "PRPR", row: 0, column: 1, f: [] }, { e: "OPOP", row: 0, column: 2, n: [[1, 1]], pay: { at: [0, 2], near: 3 }, f: [] },
+    { e: "PRPR", row: 0, column: 3, f: [] }, { e: "RPRP", row: 1, column: 4, f: [] }], shown: 2, builds: [], gifts: [], hour: .55 },
+  small: { shown: 9, builds: [], gifts: [], hour: .55 },
+  chest: { shown: 21, builds: [], gifts: [10], hour: .55, prices: true },
+});
 const SHIP_CARDS = [22, 28, 37], TREASURE_CARDS = [32, 35, 38];   // the recorded cards that are new ones, once their age has begun
 const giftsOf = (scene) => scene.gifts.map((at) => ({ at }));
 let gifts = giftsOf(SCENES.choose), wonders = [], giving = false, justGiven = false, owed = null;
@@ -1962,6 +2005,44 @@ function tapCiv(target) {
   return site !== null;
 }
 
+// ---------- A tap on a chest shows the prices to its owner: what they have, what is missing, and whether they have a place for it.
+const SUNSET = `<svg viewBox="-10 -8 20 11" aria-hidden="true"><path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.800"/></svg>`;
+const PLACES = { C: "PPCP", L: "PPLP", M: "PPMP", O: "PPOP", T: "PPRP" };
+const PLACE_NAMES = { C: "a closed city", L: "a closed lake", M: "closed mountains", O: "a closed grove", T: "your small temple" };
+function pricesOf(player) {
+  const land = civAt(shown), canAct = !inHand && player === shown % players + 1 && ![...builds, ...gifts, ...wonders].some(({ at }) => at === shown), free = (kind) => land.sites.findIndex((site) => site.owners.has(player) && (kind in WONDERS ? site.land === WONDERS[kind].land && !site.wonder : site.land === BUILDINGS[kind].land && (kind === "temple" ? site.level < 2 : !site.built)));
+  const has = (good) => land.goods.some((one) => one.kind === good && one.owner === player);
+  const things = Object.keys(BUILDINGS).map((kind) => ({ kind, ...BUILDINGS[kind], picture: BUILDINGS[kind].picture, box: "-40 -36 80 62" }));
+  const last = land.ages.age < 3 ? [{ kind: "gift", name: "a gift for Athena", cost: GIFT.cost, points: GIFT.now, later: GIFT.later, picture: templePicture(land.ages), box: "-28 -16 152 154" }]
+    : Object.keys(WONDERS).filter((key) => !wonders.some((one) => one.key === key)).map((kind) => ({ kind, ...WONDERS[kind], cost: GIFT.cost, points: WONDER_POINTS, box: "-40 -48 80 74" }));
+  return [...things, ...last].map((one) => { const site = one.kind === "gift" ? null : free(one.kind), paid = [...one.cost].map((good) => ({ good, there: has(good) })); return { ...one, site, paid, ready: canAct && site !== -1 && paid.every(({ there }) => there) }; });
+}
+let pricesFor = null;
+function showPrices(player) {
+  if (!civOn || foe && player === 2) return;
+  if (!byId("prices").hidden && pricesFor === player) return hidePrices();
+  pricesFor = player;
+  const list = byId("prices"), part = (name, there, picture, extra = "") => `<span class="part ${there ? "" : "none"} ${extra}" role="img" aria-label="${name}: ${there ? "you have it" : "missing"}">${picture}</span>`;
+  list.style.setProperty("--turn", facingOf(seatsNow, player) + "deg"); list.style.setProperty("--of", CLOTH_COLOR[player]);
+  list.innerHTML = pricesOf(player).map(({ kind, name, picture, box, paid, points, every, later, land, site, ready }) => `<button class="price${ready ? " ready" : ""}" data-kind="${kind}" data-place="${site}" aria-label="${name}"><svg class="what" viewBox="${box}" aria-hidden="true">${picture}</svg>
+    <span class="cost">${paid.map(({ good, there }) => part({ W: "wood", O: "oil", L: "fish", M: "stone" }[good], there, `<svg viewBox="-16 -16 32 32" aria-hidden="true">${GOODS[good]}</svg>`)).join("")}</span>
+    ${land ? part(PLACE_NAMES[land], site >= 0, `<svg viewBox="${land === "T" ? "20 45 60 60" : "15 40 70 60"}" aria-hidden="true">${land === "T" ? cardPicture("PPRP", 3) : cardPicture(PLACES[land], 5)}</svg>`, "land") : "<span></span>"}
+    <span class="brings">+${points}${every ? `<small>+${every} ${SUNSET}</small>` : later ? `<small>+${later} later</small>` : kind === "temple" ? "<small>2 times</small>" : ""}</span></button>`).join("") + "<p>You build <b>before</b> you reveal a card, one thing a turn.</p>";
+  list.hidden = false;
+}
+function hidePrices() { byId("prices").hidden = true; pricesFor = null; }
+addEventListener("click", ({ target }) => {
+  const chest = target.closest(".store"), price = target.closest("#prices .price.ready");
+  if (chest) {
+    if (target.closest("#purse") && byId("purse").className) return hidePrices();   // now the coin is wanted
+    const other = chest.closest(".bar"), here = shown === SCENE.length ? 1 : shown % players + 1;
+    return showPrices(other ? +other.id.slice(3) : chest.id === "store" ? here : 3 - here);
+  }
+  if (target.closest("#try") || byId("prices").hidden) return;
+  if (price) { if (price.dataset.kind === "gift") giving = true; else siteOpen = +price.dataset.place; draw(); }
+  hidePrices();
+});
+
 // ---------- The view: which part of the map one sees. Two fingers anywhere, one finger on the map, or the buttons.
 let whole = { x: 0, y: 0, width: 100, height: 100 }, view = { size: 1, x: 0, y: 0 };   // x and y: how far the middle was moved
 function look() {
@@ -2108,7 +2189,7 @@ function draw() {
     return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${j === 0 && ends.length ? ends[0].far - 4 : 20 + lengths.at(-1) * j / people}">${j === 0 && !ends.length && isTrade(tours[i], cards) ? DONKEY : PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
   byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card), card.ferry) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card, card.e === "CCCC" ? workOf(cards, groupsOf(cards, "C").find((group) => group.includes(card)), card.column * 100 + 50, card.row * 100 + 50) : "")))).join("")
-    + sitesPicture(cards) + `<g id="below"></g>` + cards.filter(isBridged).map((card) => `<g pointer-events="none">${place(card, `<svg width="100" height="100">${bridgePicture(card.ferry)}</svg>`)}</g>`).join("") + `<g id="above">${walkerPictures.join("")}</g>` + cards.map((card, i) => card.ferry === undefined || isBridged(card) ? "" : `<g class="boat" pointer-events="none" data-card="${i}">${isFlown(card.e, card.ferry) ? BALLOON : BOAT}</g>`).join("") + cards.map((card, i) => place(card, flagPicture(ownerOf(i)))).join("") + residents(cards)
+    + `<g id="den" pointer-events="none"></g>` + sitesPicture(cards) + `<g id="below"></g>` + cards.filter(isBridged).map((card) => `<g pointer-events="none">${place(card, `<svg width="100" height="100">${bridgePicture(card.ferry)}</svg>`)}</g>`).join("") + `<g id="above">${walkerPictures.join("")}</g>` + cards.map((card, i) => card.ferry === undefined || isBridged(card) ? "" : `<g class="boat" pointer-events="none" data-card="${i}">${isFlown(card.e, card.ferry) ? BALLOON : BOAT}</g>`).join("") + cards.map((card, i) => place(card, flagPicture(ownerOf(i)))).join("") + residents(cards)
     + [...cards, ...(preview ? [next] : [])].map((card, i) => isBridged(card) ? `<g class="guard" data-card="${i}">${GUARD}</g>` : "").join("")
     + (inHand ? "" : `<g class="gold"><rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="2"/>${newest.f.map(goldLine).join("")}</g>`);
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
@@ -2188,6 +2269,7 @@ function draw() {
   if (!preview) showPoints(pointsPicture(cards, newest, wonAt(newest), seats) + (moving ? "" : rewardPicture(tale, seats)), newest);
   if (inHand && next?.no) byId("map").insertAdjacentHTML("beforeend", next.no.map(([row, column]) => place({ row, column }, REFUSED)).join(""));
   startCast(tale, seats);
+  startDen(cards, cornersOf, tale);
   byId("shared").style.display = "none";
   if (land) showCiv(land, evening, player, seats, over);
   // The guard of a bridge that is only shown stands over the square, and takes no tap.
@@ -2340,6 +2422,171 @@ function rewardPicture({ reward }, seats) {
 }
 
 // ---------- The clock
+// ---------- Who lives in the labyrinth. Ariadne walks through the real ways of the maze, and the Minotaur hides in a dark corner. Only the newest labyrinth has them.
+const ARIADNE_WALKS = 17, ARIADNE_RUNS = 66;   // hundredths of a card in a second
+const PEEKS = 1.7, HIDES = 1.1;                // seconds: how long he looks out, and until his eyes open somewhere else
+const LEAVES = 2.6, WAVES = 3.2;               // seconds after the last card: he is out, and she waves at the way out
+const ARIADNE = `<ellipse cy="7.600" rx="5" ry="1.400" fill="#3a2418" opacity=".35"/><g class="leg"><path d="M-1.200,3V7" stroke="#d9a07c" stroke-width="1.700"/></g><g class="leg"><path d="M1.200,3V7" stroke="#d9a07c" stroke-width="1.700"/></g>
+  <path d="M-2.300,-4H2.300L4.300,5.200Q0,6.600 -4.300,5.200z" fill="#fff" stroke="#3a2418" stroke-width=".6"/><path d="M-2.900,-.4H2.900" stroke="#1f8a8f" stroke-width="1.400"/><path d="M-4,4.200Q0,5.600 4,4.200" fill="none" stroke="#1f8a8f" stroke-width=".9"/>
+  <path class="calm" d="M-2,-3L-4.600,.6M2,-3L5,-.6" stroke="#d9a07c" stroke-width="1.500" stroke-linecap="round"/><path class="high" d="M-2,-3L-5.500,-8.500M2,-3L5.500,-8.500" stroke="#d9a07c" stroke-width="1.500" stroke-linecap="round" opacity="0"/>
+  <circle cy="-6.800" r="3" fill="#d9a07c"/><path d="M-3.300,-5.600Q-4,-10.800 0,-10.800Q4,-10.800 3.300,-5.600Q2,-8.600 0,-8.600Q-2,-8.600 -3.300,-5.600z" fill="#3a2015"/><circle cx="-3.300" cy="-9.600" r="1.700" fill="#3a2015"/><path d="M-3,-9Q0,-10.600 3,-9" fill="none" stroke="#ffc93c" stroke-width=".9"/><circle cx="-1" cy="-6.600" r=".5" fill="#231d2b"/><circle cx="1.200" cy="-6.600" r=".5" fill="#231d2b"/><circle class="mouth" cx=".1" cy="-5" r=".8" fill="#8a2a20" opacity="0"/>`;
+const THREAD = "#d8232a", BALL = `<circle r="2.300" fill="${THREAD}"/><path d="M-1.800,-.8Q0,.6 1.900,-.6M-1.500,1Q.2,-.4 1.500,1.300" fill="none" stroke="#ff9b94" stroke-width=".6"/>`;
+let den = null, seenAt = -1;
+const inMaze = ([row, column]) => [column * ROOM + ROOM / 2, row * ROOM + ROOM / 2];
+const roomKey = (room) => room.join();
+
+// The rooms of one labyrinth and the ways between them. A room counts if it lies inside the outer wall.
+function mazeOf(group, cornersOf) {
+  const rooms = new Set(), ways = new Map(), at = new Map(group.map((card) => [card.row + "," + card.column, card]));
+  const test = document.createElementNS("http://www.w3.org/2000/svg", "path"); byId("map").append(test);
+  for (const card of group) {
+    test.setAttribute("d", regionOf(card.e, "H", seedOf(card), cornersOf(card)("H")).area);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const isIn = [[.5, .5], [.2, .35], [.8, .35], [.2, .7], [.8, .7]].every(([a, b]) => test.isPointInFill(new DOMPoint((c + a) * ROOM, (r + b) * ROOM)));
+      if (isIn) rooms.add(roomKey([card.row * 8 + r, card.column * 8 + c]));
+    }
+  }
+  test.remove();
+  const join = (one, other) => { if (!rooms.has(roomKey(one)) || !rooms.has(roomKey(other))) return; for (const [a, b] of [[one, other], [other, one]]) ways.set(roomKey(a), [...(ways.get(roomKey(a)) ?? []), b]); };
+  for (const card of group) {
+    const doors = mazeDoors(seedOf(card)), room = (r, c) => [card.row * 8 + r, card.column * 8 + c];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      if (r < 7 && doors.has([2 * r + 1, 2 * c].join())) join(room(r, c), room(r + 1, c));
+      if (c < 7 && doors.has([2 * r, 2 * c + 1].join())) join(room(r, c), room(r, c + 1));
+    }
+    for (const i of GATES) { if (card.e[1] === "H" && at.has(card.row + "," + (card.column + 1))) join(room(i, 7), room(i, 8)); if (card.e[2] === "H" && at.has((card.row + 1) + "," + card.column)) join(room(7, i), room(8, i)); }
+  }
+  // Only the largest part whose rooms hang together.
+  let best = [];
+  const left = new Set(rooms);
+  for (const start of rooms) {
+    if (!left.has(start)) continue;
+    const part = [start.split(",").map(Number)]; left.delete(start);
+    for (const here of part) for (const next of ways.get(roomKey(here)) ?? []) if (left.delete(roomKey(next))) part.push(next);
+    if (part.length > best.length) best = part;
+  }
+  return { rooms: best, ways };
+}
+// The shortest way from one room to every other one, without the room where he hides.
+function waysFrom(start, blocked) {
+  const from = new Map([[roomKey(start), null]]), order = [start];
+  for (const here of order) for (const next of den.ways.get(roomKey(here)) ?? []) if (!from.has(roomKey(next)) && roomKey(next) !== blocked) { from.set(roomKey(next), here); order.push(next); }
+  return { order, to(room) { const way = []; for (let one = room; one; one = from.get(roomKey(one))) way.unshift(one); return way.slice(1); } };
+}
+const apart = (one, other) => Math.hypot(one[0] - other[0], one[1] - other[1]);
+function hidingPlace() {
+  const ends = den.rooms.filter((room) => den.ways.get(roomKey(room)).length === 1 && roomKey(room) !== roomKey(den.door) && roomKey(room) !== roomKey(den.last ?? [])), free = ends.filter((room) => apart(room, den.room) > 2.5 && !den.thread.some((one) => roomKey(one) === roomKey(room)));
+  const far = (free.length ? free : ends).filter((room) => !den.last || apart(room, den.last) > 3), list = far.length ? far : free.length ? free : ends;
+  return list[Math.floor(Math.random() * list.length)] ?? null;
+}
+function startDen(cards, cornersOf, tale) {
+  const groups = groupsOf(cards, "H"), group = groups.sort((a, b) => Math.max(...b.map((card) => cards.indexOf(card))) - Math.max(...a.map((card) => cards.indexOf(card))))[0];
+  if (!group) { den = null; return; }
+  const at = new Set(cards.map((card) => card.row + "," + card.column)), key = group.map((card) => card.row + "," + card.column).sort().join(" "), first = group.reduce((a, b) => cards.indexOf(a) < cards.indexOf(b) ? a : b);
+  if (den?.key === key) return drawDen();
+  const closed = group.every((card) => STEP.every(([down, right], side) => card.e[side] !== "H" || at.has((card.row + down) + "," + (card.column + right))));
+  const maze = mazeOf(group, cornersOf), old = den?.first === first ? den : null, has = (room) => room && maze.rooms.some((one) => roomKey(one) === roomKey(room));
+  if (maze.rooms.length < 3) { den = null; return; }
+  den = { key, first, ...maze, closed, age: 0, away: [], mood: "walks", rest: .6, fright: 99, hide: null, eyes: 0, last: null, far: 0, turn: 1 };
+  // Her door: a room on the first card beside the outer wall, on a side that is meadow. Her thread is tied there.
+  const own = maze.rooms.filter(([r, c]) => Math.floor(r / 8) === first.row && Math.floor(c / 8) === first.column), [mr, mc] = [first.row * 8 + 3.5, first.column * 8 + 3.5];
+  const outs = (own.length ? own : maze.rooms).flatMap((room) => [[1, 0], [0, 1], [0, -1], [-1, 0]].filter(([a, b]) => { const next = [room[0] + a, room[1] + b]; return !maze.rooms.some((one) => roomKey(one) === roomKey(next)) && Math.floor(next[0] / 8) === Math.floor(room[0] / 8) && Math.floor(next[1] / 8) === Math.floor(room[1] / 8); }).map((out) => ({ room, out })));
+  const lone = maze.rooms[0], best = outs.sort((a, b) => apart(a.room, [mr, mc]) - a.out[0] * .8 - apart(b.room, [mr, mc]) + b.out[0] * .8)[0] ?? { room: lone, out: [0, 1] };
+  den.door = has(old?.door) ? old.door : best.room; den.out = has(old?.door) ? old.out : best.out;
+  const start = () => { const { order, to } = waysFrom(den.door), inside = order.filter((room) => to(room).length >= 6 && to(room).length <= 11); return inside[Math.floor(Math.random() * inside.length)] ?? order.at(-1); };
+  den.room = has(old?.room) ? old.room : start(); den.next = null;   // a new one starts well inside
+  den.thread = [den.door, ...waysFrom(den.door).to(den.room)];
+  den.hasBeast = !tale.beast && !tale.princess || tale.out;
+  den.hide = den.hasBeast ? (has(old?.hide) ? old.hide : hidingPlace()) : null; den.eyes = old ? 1 : 0;
+  if (closed) { den.mood = "leaves"; if (!moving || shown !== seenAt + 1) den.mood = "gone"; }
+  seenAt = shown;
+  drawDen();
+}
+// One step on a way of rooms. Her thread follows: it gets longer on a new way, and she winds it up when she goes back.
+function goOn(seconds, speed) {
+  if (!den.next) { den.next = den.way?.shift() ?? null; den.far = 0; if (!den.next) return false; }
+  den.far += seconds * speed / ROOM; den.step = (den.step ?? 0) + seconds * speed;
+  if (den.next[1] !== den.room[1]) den.turn = den.next[1] > den.room[1] ? 1 : -1;
+  if (den.far < 1) return true;
+  if (roomKey(den.thread.at(-2) ?? []) === roomKey(den.next)) { if (den.mood !== "leaves") den.thread.pop(); }
+  else if (den.mood !== "leaves") { const again = den.thread.findIndex((room) => roomKey(room) === roomKey(den.next)); den.thread = again >= 0 ? den.thread.slice(0, again + 1) : [...den.thread, den.next]; }
+  den.room = den.next; den.next = null; den.far = 0;
+  return true;
+}
+function moveDen(seconds) {
+  if (!den) return;
+  den.age += seconds; den.fright += seconds;
+  const blocked = den.hide ? roomKey(den.hide) : "";
+  if (den.mood === "leaves") {
+    if (den.age < LEAVES) return;
+    den.hide = null;
+    if (!den.way?.length && !den.next && roomKey(den.room) !== roomKey(den.door)) den.way = waysFrom(den.room).to(den.door);
+    if (goOn(seconds, Math.max(48, den.thread.length * 6))) return;
+    den.outside = Math.min(1, (den.outside ?? 0) + seconds * 2.4); den.waving = den.outside === 1 ? (den.waving ?? 0) + seconds : 0;
+    if (den.waving > WAVES) den.mood = "gone";
+    return;
+  }
+  if (den.mood === "gone") return;
+  // He looks out, ducks, and his eyes open in another corner.
+  if (den.hide) den.eyes = Math.min(1, den.eyes + seconds * 2);
+  if (den.peek !== undefined) {
+    den.peek += seconds;
+    if (den.peek > PEEKS && den.hide) { den.last = den.hide; den.hide = null; }
+    if (den.peek > PEEKS + HIDES) { den.peek = undefined; den.hide = hidingPlace(); den.eyes = 0; }
+  }
+  if (den.fright < .35) return;   // first she gets a fright
+  const runs = den.fright < 2.6;
+  if (goOn(seconds, runs ? ARIADNE_RUNS : ARIADNE_WALKS)) return;
+  if ((den.rest -= seconds) > 0) return;
+  const { order, to } = waysFrom(den.room, blocked), others = order.slice(1);
+  if (others.length) den.way = to(others[Math.floor(Math.random() * others.length)]);
+  den.rest = .5 + 1.4 * Math.random();
+}
+// A tap anywhere in this labyrinth. He looks out, she runs away from him. Without him she only gets a fright from you.
+function pokeDen(x, y) {
+  if (!den || den.mood !== "walks" || !den.key.split(" ").includes(Math.floor(y / 100) + "," + Math.floor(x / 100)) || den.peek !== undefined || den.fright < 1.2) return false;
+  const from = den.hide ?? [y / ROOM - .5, x / ROOM - .5], start = den.next ?? den.room, { order, to } = waysFrom(start, den.hide ? roomKey(den.hide) : "");
+  if (den.hide) den.peek = 0;
+  den.fright = 0; den.rest = 1.2;
+  const goal = order.reduce((best, room) => apart(room, from) - Math.max(0, to(room).length - 14) * .5 > apart(best, from) - Math.max(0, to(best).length - 14) * .5 ? room : best);
+  den.way = to(goal);
+  return true;
+}
+function drawDen() {
+  const layer = byId("den"); if (!layer) return;
+  if (!den) { layer.innerHTML = ""; return; }
+  const { door, out, room, next, far, thread, mood, hide, peek, fright, eyes } = den, [dx, dy] = inMaze(door), gate = [dx + out[1] * ROOM * 1.25, dy + out[0] * ROOM * 1.25];
+  const a = inMaze(room), b = next ? inMaze(next) : a, outside = smooth(den.outside ?? 0);
+  let x = a[0] + (b[0] - a[0]) * far + (gate[0] + out[1] * 5 - dx) * outside, y = a[1] + (b[1] - a[1]) * far + (gate[1] + out[0] * 5 - dy) * outside;
+  const winds = next && mood !== "leaves" && roomKey(thread.at(-2) ?? []) === roomKey(next), line = [gate, ...(winds ? thread.slice(0, -1) : thread).map(inMaze)];
+  const shows = mood !== "gone", hand = mood === "leaves" || !shows ? null : [x + 4.5 * den.turn, y - 1];
+  if (hand) line.push(hand);
+  const doorway = `<path d="M${dx + out[1] * 5},${dy + out[0] * 5}L${gate}" stroke="#efe2a6" stroke-width="8.500"/><path d="M${gate}" /><circle cx="${gate[0]}" cy="${gate[1]}" r="1.900" fill="${THREAD}" stroke="#8a1218" stroke-width=".5"/>`;
+  const red = `<path d="${toPath(line)}" fill="none" stroke="#fff" stroke-width="2.700" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/><path d="${toPath(line)}" fill="none" stroke="${THREAD}" stroke-width="1.500" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // He: a dark corner, two eyes that follow her, and the tips of his horns.
+  let beast = "";
+  if (hide) {
+    const [hx, hy] = inMaze(hide), look = Math.atan2(y - hy, x - hx), blink = moving && (time % 4.300 < .16 || time % 4.300 > .34 && time % 4.300 < .46) ? .12 : 1, open = Math.max(0, eyes) * blink;
+    const leaving = mood === "leaves" ? between((LEAVES + .2 - den.age) * 5) : 1;
+    beast = `<g opacity="${leaving}"><rect x="${hx - 5.600}" y="${hy - 5.600}" width="11.200" height="11.200" rx="2.500" fill="#231530" opacity="${.9 * eyes}"/>`;
+    if (peek === undefined) beast += `<g opacity="${eyes}"><path d="M-4.300,-3.600Q-8.500,-3.800 -7.600,-9.500Q-6,-6.600 -2.200,-6.400zM4.300,-3.600Q8.500,-3.800 7.600,-9.500Q6,-6.600 2.200,-6.400z" transform="translate(${hx},${hy})" fill="#fff3d6" stroke="#4f3d66" stroke-width=".7"/>${[-2.700, 2.700].map((i) => `<ellipse cx="${hx + i}" cy="${hy - .3}" rx="2.200" ry="${2.200 * open}" fill="#ffd75e"/><ellipse cx="${hx + i + .8 * Math.cos(look)}" cy="${hy - .3 + .8 * Math.sin(look)}" rx="1" ry="${1.100 * open}" fill="#231530"/>`).join("")}</g>`;
+    else {
+      const up = smooth(between(peek / .22)) * smooth(between((PEEKS - peek) / .25)), shake = peek > .3 && peek < 1.2 ? 4 * Math.sin(peek * 34) : 0;
+      beast += `<g transform="translate(${hx},${hy + 5 - 3 * up}) rotate(${shake}) scale(${.95 * up})">${MINOTAUR.slice(MINOTAUR.indexOf(`<g class="headOf">`)).replace("<g", `<g transform="translate(0,12)"`)}</g>`;
+      if (peek > .25 && peek < 1.25) beast += [-1, 1].map((i) => `<circle cx="${hx + i * (7 + 14 * (peek - .25))}" cy="${hy + 2 - 5 * (peek - .25)}" r="${1.500 + 3.500 * (peek - .25)}" fill="#fff" stroke="#a893bd" stroke-width=".5" opacity="${.9 * (1.25 - peek)}"/>`).join("");
+    }
+    beast += "</g>";
+  }
+  const scared = fright < 1, waves = den.waving > 0, hop = fright < .35 ? 7 * Math.sin(Math.PI * fright / .35) : waves ? 2.500 * Math.abs(Math.sin(den.waving * 7)) : 0;
+  if (!layer.querySelector(".her")) layer.innerHTML = `<g class="under"></g><g class="her">${ARIADNE}</g><g class="over"></g>`;
+  layer.querySelector(".under").innerHTML = doorway + red;
+  layer.querySelector(".over").innerHTML = (hand ? put(...hand, 1, BALL) : "") + (scared ? `<g transform="translate(${x},${y - 15 - hop})" stroke="${THREAD}" stroke-width="1.600" stroke-linecap="round"><path d="M0,-1.500V-6M-4,-.8L-6.500,-4.500M4,-.8L6.500,-4.500"/></g>` : "") + beast;
+  const her = layer.querySelector(".her"), opacity = !shows ? 0 : waves ? between((WAVES - den.waving) * 2) : 1;
+  her.setAttribute("opacity", opacity);
+  her.setAttribute("transform", `translate(${x},${y - 2 - hop}) rotate(${waves ? 6 * Math.sin(den.waving * 9) : 0}) scale(${1.150 * den.turn},1.150)`);
+  her.querySelector(".high").setAttribute("opacity", scared || waves ? 1 : 0); her.querySelector(".calm").setAttribute("opacity", scared || waves ? 0 : 1); her.querySelector(".mouth").setAttribute("opacity", scared ? 1 : 0);
+  swing(her, next || den.outside > 0 && den.outside < 1 ? (den.step ?? 0) * .55 : 0);
+}
 function frame() {
   for (const element of document.querySelectorAll(".animal")) {
     const animal = ANIMALS[element.dataset.land];
@@ -2357,6 +2604,7 @@ function frame() {
     element.setAttribute("transform", `translate(${card.column * 100 + x},${card.row * 100 + y + 1}) rotate(${moving ? 2.500 * Math.sin(time * 1.7) : 0}) scale(${(out || 1) * (there ? 1 : -1)},1)`);
   });
   drawCast();
+  drawDen();
   document.querySelectorAll(".stream").forEach((stream) => stream.setAttribute("stroke-dashoffset", -time * 38));
 }
 function tick(now) {
@@ -2370,6 +2618,7 @@ function tick(now) {
   moveShot(Math.min(.1, (now - last) / 1000));
   moveFlight(Math.min(.1, (now - last) / 1000));
   moveCast(Math.min(.1, (now - last) / 1000));
+  moveDen(Math.min(.1, (now - last) / 1000));
   last = now;
   frame();
   if (moving) requestAnimationFrame(tick);
@@ -2394,6 +2643,7 @@ const lay = (event) => {
     const land = event.target.closest("[data-land]")?.dataset.land;
     if (!land || !moving || event.type !== "click") return;
     const { x, y } = new DOMPoint(event.clientX, event.clientY).matrixTransform(byId("map").getScreenCTM().inverse());
+    if (land === "H" && pokeDen(x, y)) return;
     touch(land, x, y, event.target.closest("g[data-land]")?.querySelectorAll(".thing") ?? []);
     return;
   }
@@ -2526,7 +2776,10 @@ byId("sky").innerHTML = skyPicture();
 const play = (count) => { foe = null; players = count; byId("face").checked = true; draw(); placeMoon(); };
 document.querySelectorAll("#try [data-scene]").forEach((button) => { button.onclick = () => {
   const scene = SCENES[button.dataset.scene];
-  civOn = true; siteOpen = null; giving = false; owed = null; wonders = []; shown = scene.shown; builds = [...scene.builds]; gifts = giftsOf(scene); inHand = coinTaken = shownThere = false; pointsShown = { card: [FIRST, ...SCENE][scene.shown], since: -1e6 }; eveningSeen = -1; castFor = flownFor = -1; draw(); goTo(scene.hour);
+  SCENE.splice(0, Infinity, ...(scene.game ?? MAIN_GAME)); den = null; byId("prices").hidden = true;
+  if (scene.goesOn) setTimeout(() => { if (shown === scene.shown && !inHand && SCENE.length === MAZE_GAME.length) { shown++; draw(); } }, 2800);
+  if (scene.prices) setTimeout(() => showPrices(shown % players + 1), 300);
+  civOn = true; siteOpen = null; giving = false; owed = null; wonders = []; shown = scene.shown; builds = [...scene.builds]; gifts = giftsOf(scene); inHand = coinTaken = shownThere = false; pointsShown = { card: [FIRST, ...SCENE][scene.shown], since: -1e6 }; seenAt = shown; eveningSeen = -1; castFor = flownFor = -1; draw(); goTo(scene.hour);
   if (scene.welcome) welcome(scene.welcome); }; });
 byId("shared").onclick = (event) => { event.stopPropagation(); tapCiv(event.target); };
 byId("shared").onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tapCiv(event.target); } };
@@ -2567,6 +2820,7 @@ setMoving(moving);
 byId("whose").innerHTML = withFlags("Every card carries the flag of the player who laid it: Player 1, Player 2, Player 3 or Player 4.");
 byId("face").checked = true;
 byId("face").onchange();
+document.querySelector('#try [data-scene="ariadne"]').click();
 </script>
 </body>
 </html>
