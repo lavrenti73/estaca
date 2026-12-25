@@ -123,6 +123,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 24. Back from Implementation | The buildings are smaller on the map (R193). The sizes are by Claude | None offered | Student | "a bit smaller please." |
 | Requirements, step 24. Back from Implementation | A labyrinth is on one side of a card or on two opposite sides (R194). HPPP, HPHP and HRHR come for HHHP, HHPP and HHHR; which ones is by Claude | Three cards on which a labyrinth ends: 2.1 Minotaurs a game instead of 1.7, and 27 turns in the way instead of 22 | Student | "one half circles and 2-opposite-side tiles please.. we want to avoid large structures" |
 | Requirements, step 24. Back from Implementation | When he is a princess, the next finished labyrinth lets a new Minotaur out, always one at a time (R195) | One a game, as before; one in each age, as the student said first | Student, as Claude proposed | "this is perfect", "even better" |
+| Implementation and Validation, step 24 | "Accept": one card asked for both | Change something first; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
