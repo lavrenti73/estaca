@@ -94,6 +94,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 19. Back from Implementation | The Fox thinks for about one second at most, and no wins are counted (D240) | Count the wins on the device; no limit | Student, as Claude proposed: "ok" | Surprise is the measure, not the score |
 | Requirements, step 19. Back from Implementation | An icon for the home screen, with a temple on an island, and full screen (N29, R131, D248) | A shortcut with a photo of the page | Student: "can we add an icon so i can add a shortcut on ipad and iphone?" On the temple and the full screen: "perfect" | None given |
 | Design, step 19. Back from Implementation | The moon fades a little earlier at dawn and dusk, so that never both moon and sun are clear | Leave both clear for a moment | Claude | |
+| Implementation and Validation, step 19 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
