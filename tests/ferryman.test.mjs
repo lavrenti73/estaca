@@ -230,12 +230,13 @@ function longCrossing() {
 }
 
 test("D161: no house, tree or peak stands in the water of the ferryman", () => {
-  for (const edges of ["CLLP", "OLLP", "CMPP", "MOPP", "COPP", "LCPP", "CMOP", "LMPP"]) for (let turns = 0; turns < 4; turns++) {
+  for (const edges of ["CLLP", "OLLP", "CMPP", "MOPP", "COPP", "LCPP", "CMOP", "LMPP", "CCCP", "LLLP", "OOOP", "CPCP", "LPLP", "OPOP", "LPPO", "CPLO"]) for (let turns = 0; turns < 4; turns++) {
     const card = new Card(edges);
     for (let i = 0; i < turns; i++) card.turn();
     for (let side = 0; side < 4; side++) {
       if (card.edges[(side + 2) % 4] !== "P") continue;
       card.ferry = side;
+      if (card.hasBalloon) continue;  // it flies over the peaks
       for (let seed = 1; seed < 20; seed++) for (const land of card.lands) if (land !== "R")
         for (const [x, y] of Page.landShape(card, land, seed * 7.3).places.filter((place) => Page.isDry(card, place)))
           assert.ok(Math.abs((side % 2 === 0 ? x : y) - 50) >= 20, `${card.edges} from ${side}: ${land} at ${x}, ${y}`);

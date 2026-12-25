@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of Estaca, a card-laying game for two, three or four players around one tablet, set in Greece on a flat earth in a night sky. The sky goes once through night, a crimson dawn, day and a crimson dusk in every game, too slowly to see it change, with a creeping moon and now and then a faint shooting star. At night a tap on the sleeping moon sends a shell into its eye. Each player has three coins for a ferryman who carries a road across a card without a road. The game is a recording and the scores are false.">
+<meta name="claude:search" content="A clickable mock-up of Estaca, a card-laying game for two, three or four players around one tablet, set in Greece on a flat earth in the sky. It shows cards where three roads meet at a market, cards with one land on three sides or from side to side, and a list of all new cards. Each player has three coins for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -100,6 +100,12 @@
   dialog p { margin: 10px 0; }
   dialog table { border-collapse: collapse; }
   dialog td { padding: 3px 18px 3px 0; }
+  #newCards { max-width: min(720px, 94vw); }
+  #newCards > button { margin-top: 16px; }
+  #gallery h3 { margin: 14px 0 6px; font-size: 16px; }
+  #gallery div { display: flex; flex-wrap: wrap; gap: 8px; }
+  #gallery button { width: 100px; height: 100px; padding: 0; border-radius: 4px; background: none; }
+  #gallery svg { display: block; width: 100px; height: 100px; }
   dialog button { min-height: 44px; padding: 6px 16px; border-radius: 8px; background: #14233f; color: #fff; font-weight: 600; }
   .player i { margin-left: 5px; font-style: normal; font-weight: 700; color: #ffd75e; }
   .player i:empty { display: none; }
@@ -213,8 +219,8 @@
   @media (prefers-reduced-motion: reduce) { #purse.ready { animation: none; box-shadow: 0 0 0 3px #ffc93c66; } }
   .square.coin > rect { stroke: #ffc93c; stroke-dasharray: none; fill: #4a3d14e6; }
   .square.shown > rect { fill: none; stroke-width: 5; }
-  #ferryRule, #bridgeRule { display: flex; gap: 12px; align-items: center; }
-  #ferryRule svg, #bridgeRule svg { flex: none; width: 58px; }
+  #ferryRule, #bridgeRule, #balloonRule, #marketRule { display: flex; gap: 12px; align-items: center; }
+  #ferryRule svg, #bridgeRule svg, #balloonRule svg, #marketRule svg { flex: none; width: 58px; }
   .guard { cursor: pointer; }
   @media (min-width: 760px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
     #purse { position: static; grid-area: menu; justify-self: start; height: 38px; padding: 0 4px; }
@@ -283,7 +289,7 @@
 </style>
 </head>
 <body>
-<div id="try"><button id="tryFace" aria-pressed="true">the moon sleeps</button><button id="tryCoin">a coin turn</button><button data-players="2">2 players</button><button data-players="3">3 players</button><button data-players="4">4 players</button><button id="sides">Around the table</button><button id="tryFinish">finish something</button></div>
+<div id="try"><button id="tryNew">the new cards</button><button id="tryCoin">a coin turn</button><button data-players="2">2 players</button><button data-players="3">3 players</button><button data-players="4">4 players</button><button id="sides">Around the table</button><button id="tryFinish">finish something</button></div>
 <div id="toast" role="status"></div>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
@@ -317,6 +323,13 @@
   <button id="keep">Go on with this game</button>
 </dialog>
 
+<dialog id="newCards">
+  <h2>The new cards</h2>
+  <p>Tap a card to turn it.</p>
+  <div id="gallery"></div>
+  <button>Back to the game</button>
+</dialog>
+
 <dialog id="rulebook">
   <h2>How to win points</h2>
   <p>We build a land together, card by card. When something is <b>closed all around</b>, everyone gets points for <b>their own cards</b> in it.</p>
@@ -334,15 +347,17 @@
   <p>Cards can only touch where they show the same land. But you have <b>3 coins</b> for the whole game!</p>
   <p id="ferryRule"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Your road meets a card <b>without a road</b>? Pay <b>the ferryman 1 coin</b>, and he carries the road straight across. On the other side there must be <b>meadow</b>, and no card yet. There the road goes on, for everybody!</span></p>
   <p id="bridgeRule"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does that card have <b>a road of its own</b>? Then it needs a <b>bridge</b>, and <b>meadow on both sides</b>. None shall pass the guard, but for <b>1 coin</b> he lets your road over. The two roads stay two roads.</span></p>
+  <p id="balloonRule"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>mountains</b> in the way? Then your road takes the <b>balloon</b> instead of the boat. It costs <b>1 coin</b> too.</span></p>
   <p>The card that is crossed counts as a card of your road.</p>
+  <p id="marketRule"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>market</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
   <button id="close">Back to the game</button>
 </dialog>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
-const SCENE = [{"e":"RRPP","row":0,"column":-1,"p":1,"f":[]},{"e":"CCCC","row":-1,"column":0,"p":2,"f":[]},{"e":"PRPL","row":1,"column":-1,"p":1,"f":[]},{"e":"LLLL","row":1,"column":-2,"p":2,"f":[]},{"e":"PCPR","row":1,"column":0,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[1,0],[1,-1]]}]},{"e":"PORC","row":1,"column":1,"p":2,"f":[{"land":"C","size":2,"x":[2,4],"cells":[[1,1],[1,0]]}]},{"e":"MMOO","row":1,"column":2,"p":1,"f":[]},{"e":"OPCM","row":2,"column":2,"p":2,"f":[{"land":"O","size":3,"x":[3,8],"cells":[[2,2],[1,2],[1,1]]}]},{"e":"COOM","row":3,"column":2,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[3,2],[2,2]]}]},{"e":"LRPR","row":0,"column":1,"p":2,"f":[]},{"e":"OCCO","row":-2,"column":0,"p":1,"f":[]},{"e":"RRCC","row":2,"column":1,"p":2,"f":[{"land":"M","size":1,"x":[0,3],"cells":[[2,2]]}],"pay":{"at":[2,2],"near":3},"n":[[-2,1]]},{"e":"MLOM","row":1,"column":3,"p":1,"f":[]},{"e":"RPRL","row":1,"column":4,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[1,4],[1,3]]}]},{"e":"OORR","row":2,"column":3,"p":1,"f":[]},{"e":"RPRP","row":0,"column":4,"p":2,"f":[]},{"e":"RLRM","row":1,"column":-3,"p":1,"f":[]},{"e":"ROPL","row":-2,"column":-1,"p":2,"f":[]},{"e":"MMMM","row":1,"column":-4,"p":1,"f":[]},{"e":"PPRP","row":-3,"column":-1,"p":2,"f":[{"land":"R","size":2,"x":[0,4],"cells":[[-3,-1],[-2,-1]]}]},{"e":"RMRP","row":-1,"column":4,"p":1,"f":[]},{"e":"CRRC","row":-2,"column":4,"p":2,"f":[]},{"e":"PRPO","row":3,"column":3,"p":1,"f":[],"pay":{"at":[3,3],"near":0},"n":[[2,-1],[-4,-1]]},{"e":"RLRP","row":-2,"column":-2,"p":2,"f":[{"land":"L","size":2,"x":[0,6],"cells":[[-2,-2],[-2,-1]]}]},{"e":"CLLC","row":-1,"column":1,"p":1,"f":[]},{"e":"LMML","row":-1,"column":2,"p":2,"f":[]},{"e":"PPLM","row":-2,"column":2,"p":1,"f":[{"land":"L","size":4,"x":[6,4],"cells":[[-2,2],[-1,2],[-1,1],[0,1]]}]},{"e":"OORR","row":0,"column":-3,"p":2,"f":[]},{"e":"RPPP","row":4,"column":3,"p":1,"f":[{"land":"R","size":6,"x":[8,6],"cells":[[4,3],[3,3],[2,3],[2,2],[2,1],[1,1]]}]},{"e":"RLRC","row":2,"column":-3,"p":2,"f":[]},{"e":"RPRM","row":-1,"column":5,"p":1,"f":[{"land":"M","size":2,"x":[4,0],"cells":[[-1,5],[-1,4]]}]},{"e":"MCOM","row":2,"column":-4,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[2,-4],[2,-3]]}]},{"e":"PRMR","row":3,"column":4,"p":1,"f":[]},{"e":"PMPR","row":3,"column":5,"p":2,"f":[{"land":"R","size":3,"x":[2,4],"cells":[[3,5],[3,4],[3,3]]}]},{"e":"PLPR","row":2,"column":-1,"p":1,"f":[]},{"e":"RLLR","row":-1,"column":-2,"p":2,"f":[]},{"e":"MPPR","row":4,"column":4,"p":1,"f":[{"land":"M","size":2,"x":[4,0],"cells":[[4,4],[3,4]]}],"pay":{"at":[4,3],"near":1},"n":[[-4,-1],[-2,-3],[-3,2],[2,5]]},{"e":"PRPC","row":-3,"column":2,"p":2,"f":[]},{"e":"RCRP","row":-3,"column":1,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[-3,1],[-3,2]]}]},{"e":"LCPP","row":3,"column":-3,"p":2,"f":[{"land":"L","size":1,"x":[0,4],"cells":[[3,-3]]}],"pay":{"at":[3,-3],"near":0},"n":[[1,5],[-4,-1],[-2,3],[-1,6],[2,5],[-4,2]]}];
+const SCENE = [{"e":"RRCR","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"ORPR","row":-1,"column":1,"p":2,"f":[]},{"e":"PLLL","row":1,"column":0,"p":1,"f":[]},{"e":"POOO","row":-2,"column":1,"p":2,"f":[]},{"e":"PMPR","row":-1,"column":2,"p":1,"f":[{"land":"R","size":3,"x":[4,1],"cells":[[-1,2],[-1,1],[-1,0]]}]},{"e":"MRRM","row":-1,"column":-1,"p":2,"f":[]},{"e":"RRRP","row":0,"column":-1,"p":1,"f":[{"land":"R","size":3,"x":[4,1],"cells":[[0,-1],[-1,-1],[-1,0]]}]},{"e":"PPRR","row":0,"column":1,"p":2,"f":[]},{"e":"RLPM","row":1,"column":-1,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[1,-1],[0,-1]]}]},{"e":"OORR","row":-2,"column":0,"p":2,"f":[]},{"e":"RMRP","row":1,"column":-2,"p":1,"f":[{"land":"M","size":2,"x":[4,0],"cells":[[1,-2],[1,-1]]}]},{"e":"CCOO","row":-3,"column":0,"p":2,"f":[]},{"e":"RRLL","row":1,"column":1,"p":1,"f":[]},{"e":"PMPM","row":-1,"column":3,"p":2,"f":[]},{"e":"PPCM","row":-1,"column":4,"p":1,"f":[{"land":"M","size":3,"x":[4,1],"cells":[[-1,4],[-1,3],[-1,2]]}]},{"e":"RCCR","row":1,"column":2,"p":2,"f":[]},{"e":"CPRP","row":0,"column":4,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[0,4],[-1,4]]}]},{"e":"RROR","row":1,"column":4,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[1,4],[0,4]]}]},{"e":"PMMM","row":-1,"column":-2,"p":1,"f":[]},{"e":"LPCL","row":2,"column":1,"p":2,"f":[]},{"e":"PPRP","row":0,"column":2,"p":1,"f":[{"land":"R","size":6,"x":[8,4],"cells":[[0,2],[1,2],[1,1],[0,1],[0,0],[0,-1]]}]},{"e":"CPCP","row":2,"column":2,"p":2,"f":[]},{"e":"RRLR","row":1,"column":5,"p":1,"f":[{"land":"R","size":2,"x":[3,1],"cells":[[1,5],[1,4]]}]},{"e":"RRRP","row":0,"column":5,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[0,5],[1,5]]}]},{"e":"RPLP","row":0,"column":3,"p":1,"f":[],"pay":{"at":[-1,3],"near":2},"n":[[2,-2],[1,-3],[2,3]]},{"e":"PRPC","row":-2,"column":3,"p":2,"f":[],"pay":{"at":[-2,3],"near":2},"n":[[-3,1],[2,-1],[-2,4],[-2,-2]]},{"e":"MPRP","row":-3,"column":3,"p":1,"f":[{"land":"R","size":4,"x":[4,2],"cells":[[-3,3],[-2,3],[-1,3],[0,3]]}]},{"e":"CPPM","row":2,"column":-2,"p":2,"f":[{"land":"C","size":1,"x":[0,4],"cells":[[2,-2]]}],"pay":{"at":[2,-2],"near":0},"n":[[1,-3],[-2,-2],[3,1],[3,2],[-3,2]]},{"e":"RRMR","row":-2,"column":-1,"p":1,"f":[{"land":"R","size":3,"x":[4,1],"cells":[[-2,-1],[-2,0],[-1,0]]}]},{"e":"LRPR","row":2,"column":5,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[2,5],[1,5]]}]},{"e":"PRPO","row":-2,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-2,-2],[-2,-1]]}]},{"e":"POLP","row":-2,"column":-3,"p":2,"f":[{"land":"O","size":2,"x":[3,5],"cells":[[-2,-3],[-2,-2]]}]},{"e":"LPLP","row":1,"column":-3,"p":1,"f":[]},{"e":"CRPR","row":3,"column":1,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[3,1],[2,1]]}]},{"e":"POPR","row":-2,"column":4,"p":1,"f":[{"land":"R","size":2,"x":[3,1],"cells":[[-2,4],[-2,3]]}]},{"e":"CPLO","row":-2,"column":5,"p":2,"f":[{"land":"O","size":2,"x":[3,5],"cells":[[-2,5],[-2,4]]}]},{"e":"RPRP","row":3,"column":-2,"p":1,"f":[]},{"e":"LPRP","row":-1,"column":5,"p":2,"f":[{"land":"L","size":2,"x":[0,6],"cells":[[-1,5],[-2,5]]},{"land":"R","size":2,"x":[0,4],"cells":[[-1,5],[0,5]]}]},{"e":"CCPC","row":-3,"column":1,"p":1,"f":[]}];
 let players = 2;         // how many play: 2, 3 or 4
-const START_WITH = 22;   // cards on the map when the page opens
+const START_WITH = 24;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
 
@@ -488,7 +503,7 @@ function landPicture(edges, land, seed, corners, ferry) {
     border.push(...lines.map((path) => `<path d="${path}" fill="none" stroke="${line[i]}" stroke-width="${line[i + 1]}" stroke-linejoin="round"/>`));
   if (more) border.push(...lines.map(more));
   const things = count === 4 ? FULL[land]
-    : spots.map(([x, y], i) => [x + 5 * chance(seed + i) - 2.5, y + 4 * chance(seed + i + .5) - 2, i]).filter(([x, y]) => ferry === undefined || !inTheWay(x, y, ferry)).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => `<g class="thing">${thing(x, y, i)}</g>`).join("");
+    : spots.map(([x, y], i) => [x + 5 * chance(seed + i) - 2.5, y + 4 * chance(seed + i + .5) - 2, i]).filter(([x, y]) => ferry === undefined || !(isFlown(edges, ferry) ? atLanding : inTheWay)(x, y, ferry)).sort((a, b) => a[1] - b[1]).map(([x, y, i]) => `<g class="thing">${thing(x, y, i)}</g>`).join("");
   return `<g data-land="${land}"><path d="${area}" fill="${color}"/>${border.join("")}${things}</g>`;
 }
 
@@ -505,10 +520,10 @@ const FULL = {
 // A road crosses the side of a card in the middle, and wanders in between.
 function roadPaths(edges, seed = 0) {
   const sides = [0, 1, 2, 3].filter((side) => edges[side] === "R");
-  const road = (points, side, more = 0) => toPath(wander(turnAll(points, side), seed + 40 + more, wildness ? 3 : 1));
+  const road = (points, side, more = 0) => toPath(wander(turnAll(points, side), seed + 40 + more, !wildness || sides.length === 3 ? 1 : 3));
   if (sides.length === 2 && sides[1] - sides[0] === 2) return [road([[50, 0], [50, 8], [46, 32], [54, 68], [50, 92], [50, 100]], sides[0])];
   if (sides.length === 2) return [road([[50, 0], [50, 8], [54, 32], [68, 46], [92, 50], [100, 50]], sides[0] === 0 && sides[1] === 3 ? 3 : sides[0])];
-  const end = sides.length > 1 ? 50 : edges[(sides[0] + 2) % 4] === "P" ? 81 : 74;  // a crossing, a chapel, or the land on the other side
+  const end = sides.length === 3 ? 38 : sides.length > 1 ? 50 : edges[(sides[0] + 2) % 4] === "P" ? 81 : 74;  // a crossing, a chapel, or the land on the other side
   return sides.map((side) => road([[50, 0], [50, 8], [50, end / 2], [50, end]], side, side));
 }
 function roadPicture(edges, seed) {
@@ -525,6 +540,15 @@ function meadowPicture(edges, ferry) {
   }).join("");
 }
 
+// Where three roads meet they all end, at a small market square with a well. It keeps away from the fourth side.
+function marketPicture(edges) {
+  if (edges.split("R").length !== 4) return "";
+  const [x, y] = turnPoint([50, 54], [...edges].findIndex((edge) => edge !== "R"));
+  return `<g data-land="R" transform="translate(${x},${y})"><circle r="16" fill="#fff8e2" stroke="#b98a52" stroke-width="1.6"/><circle r="12.3" fill="none" stroke="#dcb98a" stroke-width="2.6" stroke-dasharray="3.4 1.6"/>
+    <ellipse cx="1" cy="7" rx="8.500" ry="2.200" fill="#8d8347" opacity=".35"/><path d="M-6,0V5.500Q0,9 6,5.500V0z" fill="#d9d2c0" stroke="#8d8370" stroke-width=".9"/><ellipse rx="6" ry="2.300" fill="${TEAL}" stroke="#8d8370" stroke-width=".9"/>
+    <path d="M-5.200,0V-8M5.200,0V-8M0,-8V-2.500" stroke="#7a4a2c" stroke-width="1.300"/><path d="M-1.600,-3.500h3.200l-.5,3h-2.200z" fill="#8a4f2c"/><path d="M-8.500,-7L0,-13.500L8.500,-7z" fill="${RED}"/></g>`;
+}
+
 // ---------- The ferryman. A card that he crosses has "ferry": the side where the road comes to him. He leaves at the opposite side.
 const WATER = [22, 78];   // from where to where the boat goes, on a card of 100
 const COIN = `<circle r="14" fill="#ffc93c" stroke="#8f6212" stroke-width="1.8"/><circle r="10.6" fill="none" stroke="#c78f22" stroke-width="1.1"/>
@@ -537,6 +561,11 @@ const FERRYMAN = `<path d="M6.500,-10L-1,9" stroke="#7a4a2c" stroke-width="1.5" 
 const HULL = `<path d="M-14,-4Q-11,0 -8,.5H8Q11,0 14,-5Q13.500,6.500 7,7H-7Q-13,6.500 -14,-4z" fill="#8a4f2c" stroke="#4b2a20" stroke-width="1"/><path d="M-11.500,3H11.500" stroke="#e9a33b" stroke-width="1.6"/>
   <circle cx="9.600" cy="1.300" r="1.700" fill="#fff"/><circle cx="10" cy="1.300" r=".8" fill="${INK}"/>`;
 const BOAT = `<g class="ripple"><path d="M-17,8.500h34" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="7 4" opacity=".8"/></g><g transform="translate(-6.5,-1.5)">${FERRYMAN}</g>${HULL}`;
+// Over mountains one flies: a balloon takes the place of the boat, and nothing is dug into the rock.
+const isFlown = (edges, near) => near !== undefined && !edges.includes("R") && (edges[near] === "M" || (edges[(near + 1) % 4] === "M" && edges[(near + 3) % 4] === "M"));
+const BALLOON = `<ellipse class="under" rx="11" ry="3.400" fill="#4b3a2c" opacity=".3"/><path d="M-4.800,-3L-9.500,-20M4.800,-3L9.500,-20M0,-3V-16" stroke="#5a3325" stroke-width=".9"/>
+  <path d="M0,-52C-22,-52 -21,-30 -7,-17H7C21,-30 22,-52 0,-52z" fill="#fff" stroke="#5a3325" stroke-width="1.200"/><path d="M0,-52C-22,-52 -21,-30 -7,-17H-4C-14,-30 -13,-50 0,-52zM0,-52C22,-52 21,-30 7,-17H4C14,-30 13,-50 0,-52z" fill="${RED}"/>
+  <path d="M0,-52C-6,-46 -6,-28 -1.600,-17H1.600C6,-28 6,-46 0,-52z" fill="#ffc93c"/><path d="M-7,-17H7" stroke="#5a3325" stroke-width="1.600"/><path d="M-6.500,-4H6.500L5.300,6.500H-5.300z" fill="#b9793f" stroke="#5a3325" stroke-width="1"/><path d="M-6,-.5H6M-5.700,3H5.700" stroke="#7a4a2c" stroke-width=".9"/>`;
 const boatAt = (card) => {   // where the boat is between the two sides, and whether it goes to the far side
   if (!moving) return { at: WATER[0], there: true };
   const now = (time + chance(card.row * 3 + card.column * 7) * 19) % 19, part = (from) => smooth(between((now - from) / 6.500));
@@ -559,6 +588,8 @@ function landings(edges, ferry, seed) {
   const stage = [15, 85].map((y) => { const [x, z] = turnPoint([50, y], ferry); return `<g transform="translate(${x},${z}) rotate(${ferry * 90})"><rect x="-10" y="-4.500" width="20" height="9" rx="1" fill="#a9743f" stroke="#5a3325" stroke-width="1.200"/><path d="M-4,-4.500v9M2,-4.500v9M7,-4.500v9" stroke="#5a3325" stroke-width=".8"/></g>`; });
   return `<path d="${strip}" fill="${SAND}"/>${lines}${roads}${stage.join("")}`;
 }
+// The balloon needs room only where it lands.
+const atLanding = (x, y, ferry) => { const [across, along] = turnPoint([x, y], (4 - ferry) % 4); return along < 12 || (Math.abs(across - 50) < 20 && (along < 27 || along > 73)); };
 const inTheWay = (x, y, ferry) => { const [across, along] = turnPoint([x, y], (4 - ferry) % 4); return Math.abs(across - 50) < 20 || along < 12; };
 // What a side of a card is for a road: a road side, also where the ferryman comes and goes.
 const isRoadSide = (card, side) => card.e[side] === "R" || (card.ferry !== undefined && side % 2 === card.ferry % 2);
@@ -613,14 +644,14 @@ function drawGuard(element) {
 let clipNumber = 0;
 function cardPicture(edges, seed = 1, cornersOf = () => undefined, near) {
   const isBridge = near !== undefined && edges.includes("R"), ferry = isBridge ? undefined : near, deck = isBridge ? bridgeShadow(near) + bridgePicture(near) : "";
-  const lands = [...new Set(edges)].filter((land) => "CLOM".includes(land));
+  const lands = [...new Set(edges)].filter((land) => "CLOM".includes(land)), flown = isFlown(edges, ferry);
   const clip = "card" + clipNumber++;
   const chapelHere = [...edges].filter((e) => e === "R").length === 1 && edges[(edges.indexOf("R") + 2) % 4] === "P";
   return `<clipPath id="${clip}"><rect width="100" height="100" /></clipPath><g clip-path="url(#${clip})">
     <rect width="100" height="100" fill="${LANDS.P.color}" data-land="P"/>${meadowPicture(edges, ferry)}${edges.includes("R") ? `<g data-land="R">${roadPicture(edges, seed)}</g>` : ""}
-    ${ferry === undefined ? "" : channel(ferry, seed).below}${lands.filter((land) => land === "L" || ferry === undefined).map((land) => landPicture(edges, land, seed, cornersOf(land), ferry)).join("")
+    ${ferry === undefined || flown ? "" : channel(ferry, seed).below}${lands.filter((land) => land === "L" || ferry === undefined).map((land) => landPicture(edges, land, seed, cornersOf(land), ferry)).join("")
     }${ferry === undefined ? "" : lands.filter((land) => land !== "L").map((land) => landPicture(edges, land, seed, cornersOf(land), ferry)).join("")
-      + (edges[ferry] === "L" ? "" : channel(ferry, seed).below) + channel(ferry, seed).above + landings(edges, ferry, seed)}${chapelHere ? tower(...turnPoint([50, 81], edges.indexOf("R")), 1.5) : ""}${deck}</g>
+      + (flown ? "" : (edges[ferry] === "L" ? "" : channel(ferry, seed).below) + channel(ferry, seed).above) + landings(edges, ferry, seed)}${marketPicture(edges)}${chapelHere ? tower(...turnPoint([50, 81], edges.indexOf("R")), 1.5) : ""}${deck}</g>
     <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
 }
 function flagPicture(player) {
@@ -790,7 +821,9 @@ function roadTours(cards) {
   const seen = new Set(), tours = [];
   // The roads of a card: its own one, and the one over it.
   const roadsOf = (card) => { const over = card.ferry === undefined ? [] : [{ card, over: true, sides: [0, 1, 2, 3].filter((side) => side % 2 === card.ferry % 2) }];
-    return [...(card.e.includes("R") ? [{ card, over: false, sides: [0, 1, 2, 3].filter((side) => card.e[side] === "R") }] : []), ...over]; };
+    const own = [0, 1, 2, 3].filter((side) => card.e[side] === "R");
+    // Where three roads meet, each is a road of its own.
+    return [...(own.length === 3 ? own.map((side) => ({ card, over: false, sides: [side] })) : own.length ? [{ card, over: false, sides: own }] : []), ...over]; };
   const nodes = cards.flatMap(roadsOf);
   const near = ([x, y], side) => { const [a, b] = turnPoint([50, 0], side); return Math.hypot(x - a, y - b) < 2; };
   const open = (card, side) => !at.has((card.row + STEP[side][0]) + "," + (card.column + STEP[side][1]));
@@ -798,7 +831,7 @@ function roadTours(cards) {
     const { card, sides } = road;
     seen.add(road);
     const move = ([x, y]) => [card.column * 100 + x, card.row * 100 + y];
-    const paths = (!road.over ? roadPaths(card.e, seedOf(card)) : [toPath(turnAll([[50, 0], [50, 100]], card.ferry))]).map((path) => pointsOf(path, true));
+    const paths = (!road.over ? roadPaths(card.e, seedOf(card)) : [toPath(turnAll([[50, 0], [50, 100]], card.ferry))]).map((path) => pointsOf(path, true)).filter((path) => sides.some((side) => near(path[0], side) || near(path.at(-1), side)));
     const through = paths.length === 1 && sides.length === 2;
     // From where the walker enters to each other end, on with the next card, and back.
     const enter = cameFrom ?? sides[0];
@@ -1319,7 +1352,7 @@ function residents(cards) {
     if (land !== "M" && count(home) === 5) return "";
     const side = home.e.indexOf(land), next = at.get((home.row + STEP[side][0]) + "," + (home.column + STEP[side][1]));
     // On one side only: in the middle of the two cards, or a little inside while the next card is missing.
-    const [x, y] = home.ferry === side ? turnPoint([25, 24], side) : count(home) === 2 ? turnPoint([50, next ? 1 : 21], side) : regionOf(home.e, land).spots[0] ?? [50, 50];
+    const [x, y] = home.ferry === side ? turnPoint([25, 24], side) : home.ferry !== undefined && count(home) > 2 ? turnPoint([50, 15], [0, 1, 2, 3].find((one) => home.e[one] === land && one % 2 !== home.ferry % 2) ?? side) : count(home) === 2 ? turnPoint([50, next ? 1 : 21], side) : regionOf(home.e, land).spots[0] ?? [50, 50];
     const scale = land === "M" ? 1 : .6, left = home.column * 100 + x - HOME[land][0] * scale, top = home.row * 100 + y - HOME[land][1] * scale;
     return `<g transform="translate(${left},${top}) scale(${scale})"><g class="animal" pointer-events="none" data-land="${land}" data-offset="${i * 2.9 + 1}" data-x="${left}" data-y="${top}" data-scale="${scale}" data-work="${land === "C" ? workOf(cards, group, left + 30, top + 40) : ""}"
       data-group="${group.map((card) => card.row + "," + card.column).join(" ")}">${ANIMALS[land].markup("water" + clipNumber++)}</g></g>`;
@@ -1471,7 +1504,7 @@ function draw() {
     return Array.from({ length: people }, (_, j) => `<g class="walker" data-land="R" data-tour="${i}" data-start="${j === 0 && ends.length ? ends[0].far - 4 : 20 + lengths.at(-1) * j / people}">${PEOPLE[(i + j) % PEOPLE.length]}</g>`);
   });
   byId("map").innerHTML = GRAIN + edgePicture(cards) + `<g id="fallers"></g>` + cards.map((card, i) => place(card, cardPicture(card.e, seedOf(card), cornersOf(card), card.ferry) + (card.e === "MMMM" ? "" : animalLayer(card.e, i * 2.3, card, card.e === "CCCC" ? workOf(cards, groupsOf(cards, "C").find((group) => group.includes(card)), card.column * 100 + 50, card.row * 100 + 50) : "")))).join("")
-    + sitesPicture(cards) + `<g id="below"></g>` + cards.filter(isBridged).map((card) => `<g pointer-events="none">${place(card, `<svg width="100" height="100">${bridgePicture(card.ferry)}</svg>`)}</g>`).join("") + `<g id="above">${walkerPictures.join("")}</g>` + cards.map((card, i) => card.ferry === undefined || isBridged(card) ? "" : `<g class="boat" pointer-events="none" data-card="${i}">${BOAT}</g>`).join("") + cards.map((card, i) => place(card, flagPicture(ownerOf(i)))).join("") + residents(cards)
+    + sitesPicture(cards) + `<g id="below"></g>` + cards.filter(isBridged).map((card) => `<g pointer-events="none">${place(card, `<svg width="100" height="100">${bridgePicture(card.ferry)}</svg>`)}</g>`).join("") + `<g id="above">${walkerPictures.join("")}</g>` + cards.map((card, i) => card.ferry === undefined || isBridged(card) ? "" : `<g class="boat" pointer-events="none" data-card="${i}">${isFlown(card.e, card.ferry) ? BALLOON : BOAT}</g>`).join("") + cards.map((card, i) => place(card, flagPicture(ownerOf(i)))).join("") + residents(cards)
     + [...cards, ...(preview ? [next] : [])].map((card, i) => isBridged(card) ? `<g class="guard" data-card="${i}">${GUARD}</g>` : "").join("")
     + (inHand ? "" : `<g class="gold"><rect x="${newest.column * 100 + 1.5}" y="${newest.row * 100 + 1.5}" width="97" height="97" rx="3" fill="none" stroke="#ffc93c" stroke-width="2"/>${newest.f.map(goldLine).join("")}</g>`);
   if (moving && !inHand) newest.f.forEach(({ land, cells }) => startParty(byId("map"), land, cells.map((cell) => at.get(cell.join(",")))));
@@ -1557,6 +1590,11 @@ function frame() {
   document.querySelectorAll(".guard").forEach(drawGuard);
   document.querySelectorAll(".boat").forEach((element) => {
     const card = [FIRST, ...SCENE][element.dataset.card], { at, there } = boatAt(card), [x, y] = turnPoint([50, at], card.ferry), out = [0, -1, 1, 1][card.ferry];
+    if (isFlown(card.e, card.ferry)) {
+      const high = Math.sin(Math.PI * between((at - WATER[0]) / (WATER[1] - WATER[0])));
+      element.querySelector(".under").setAttribute("transform", `translate(${3 + 7 * high},${8 + 12 * high})`);
+      return element.setAttribute("transform", `translate(${card.column * 100 + x + (moving ? Math.sin(time * .9) : 0)},${card.row * 100 + y})`);
+    }
     element.setAttribute("transform", `translate(${card.column * 100 + x},${card.row * 100 + y + 1}) rotate(${moving ? 2.500 * Math.sin(time * 1.7) : 0}) scale(${(out || 1) * (there ? 1 : -1)},1)`);
   });
   document.querySelectorAll(".stream").forEach((stream) => stream.setAttribute("stroke-dashoffset", -time * 38));
@@ -1721,7 +1759,14 @@ byId("sky").innerHTML = skyPicture();
 // The strip above the game: try each number of players, a card that finishes something, and the end.
 const play = (count) => { players = count; byId("face").checked = true; draw(); placeMoon(); };
 document.querySelectorAll("#try [data-players]").forEach((button) => { button.onclick = () => play(+button.dataset.players); });
-byId("tryFace").onclick = () => { faceOn = !faceOn; byId("tryFace").setAttribute("aria-pressed", faceOn); if (!shot) byId("moon").innerHTML = moonPicture(shot); };
+// All new cards of this step, by what they are for.
+const NEW_CARDS = [["Three roads meet at a market", ["PRRR", "CRRR", "LRRR", "ORRR", "MRRR"]], ["One land on three sides", ["CCPC", "LLPL", "OOPO", "MMPM"]],
+  ["One land from side to side: something to cross", ["PCPC", "PLPL", "POPO", "PMPM"]], ["For holes that no card could fill", ["CPPM", "LPPO", "LPMR", "CPLO"]]];
+byId("gallery").innerHTML = NEW_CARDS.map(([title, cards]) => `<h3>${title}</h3><div>${cards.map((e) => `<button data-e="${e}" aria-label="Turn this card"></button>`).join("")}</div>`).join("");
+const drawNew = (button, i) => { button.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${GRAIN}${cardPicture(button.dataset.e, i * 5.3 + 2)}</svg>`; };
+document.querySelectorAll("#gallery button").forEach((button, i) => { drawNew(button, i); button.onclick = () => { const { e } = button.dataset; button.dataset.e = e[3] + e.slice(0, 3); drawNew(button, i); }; });
+byId("newCards").lastElementChild.onclick = () => byId("newCards").close();
+byId("tryNew").onclick = () => byId("newCards").showModal();
 byId("tryFinish").onclick = () => {
   const next = SCENE.findIndex(({ f }, i) => i >= shown && f.some(({ size }) => size > 2));
   inHand = false; shown = next < 0 ? START_WITH : next + 1; draw();
@@ -1738,6 +1783,8 @@ document.querySelectorAll("#players .count").forEach((button) => {
 byId("keep").onclick = () => byId("players").close();
 byId("ferryRule").firstElementChild.innerHTML = COIN;
 byId("bridgeRule").firstElementChild.innerHTML = GUARD;
+byId("balloonRule").firstElementChild.innerHTML = BALLOON;
+byId("marketRule").firstElementChild.innerHTML = cardPicture("PRRR", 3);
 byId("bridgeRule").querySelector(".spear").setAttribute("transform", "translate(7,-2)");
 byId("bridgeRule").querySelector(".shield").setAttribute("transform", "translate(-6,-2)");
 byId("effects").innerHTML = `<svg id="moon" viewBox="0 0 100 100" overflow="visible">${moonPicture(null)}</svg>`;

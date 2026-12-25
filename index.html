@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. At night a tap on the sleeping moon sends a shell into its eye. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman or a guarded bridge that carries a road across a card. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. Every game is one whole day in the sky, from night through a crimson dawn and dusk to night again. At night a tap on the sleeping moon sends a shell into its eye. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -257,8 +257,8 @@
   dialog::backdrop { background: #0009; }
   dialog p { margin: 12px 0; }
   dialog td { padding: 3px 18px 3px 0; }
-  #ferry, #bridge { display: flex; gap: 12px; align-items: center; }
-  #ferry svg, #bridge svg { flex: none; width: 58px; }
+  #ferry, #bridge, #balloon, #market { display: flex; gap: 12px; align-items: center; }
+  #ferry svg, #bridge svg, #balloon svg, #market svg { flex: none; width: 58px; }
   @media (max-width: 480px) { dialog { padding: 14px 20px; font-size: 15px; } dialog p { margin: 8px 0; } }
   #players { width: min(430px, 92vw); text-align: center; }
   #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: var(--paper); color: var(--dark); font-size: 19px; text-align: left; }
@@ -326,6 +326,8 @@
   <p>Cards can only touch where they show the same land. But you have <b>3 coins</b> for the whole game!</p>
   <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Your road meets a card <b>without a road</b>? Pay <b>the ferryman 1 coin</b>, and he carries the road straight across. On the other side there must be <b>meadow</b>, and no card yet. There the road goes on, for everybody!</span></p>
   <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does that card have <b>a road of its own</b>? Then it needs a <b>bridge</b>, and <b>meadow on both sides</b>. None shall pass the guard, but for <b>1 coin</b> he lets your road over. The two roads stay two roads.</span></p>
+  <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>mountains</b> in the way? Then your road takes the <b>balloon</b> instead of the boat. It costs <b>1 coin</b> too.</span></p>
+  <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>market</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
   <p>The card that is crossed counts as a card of your road. Where the ferryman starts, the land is closed.</p>
   <button id="close">Back to the game</button>
 </dialog>
@@ -343,12 +345,17 @@ const MEADOW = "P";                                  // the land that does nothi
 const STARTING_CARD = "CRPR";
 const CARDS_IN_PILE = {                              // edges clockwise from the top: how many cards
   CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
-  CPRP: 4, LPRP: 4, OPRP: 4, MPRP: 4, PPRP: 3, CCRR: 2, LLRR: 2, OORR: 2,
+  CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 2, CCRR: 2, LLRR: 1, OORR: 2,
   MMRR: 1, CLLM: 1, COOM: 1, COMM: 1, LOMM: 1, CRLR: 1, ORMR: 1, CROR: 1,
   LRMR: 1, CCLL: 1, OOMM: 1, CCOO: 1, LLMM: 1, PRPR: 1, PPRR: 1,
   // These fill holes that no other card fits.
   CLLP: 1, OLLP: 1, CMPP: 1, MOPP: 1, COPP: 1, LCPP: 1,
   CMOP: 1, LMPP: 1, LROP: 1, MPPR: 1, CPOR: 1, MPCR: 1,
+  MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1,
+  // Three roads meet, one land has three sides, and one land goes from side to side.
+  RRRP: 2, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
+  CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1,
+  CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1,
 };
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
@@ -362,7 +369,7 @@ const opposite = (side) => (side + 2) % 4;
 
 // One card: the land on its four edges, and how often it was turned. When a road crosses it for a coin,
 // "ferry" is the side where that road comes. The opposite side is then a road side.
-// A card with a road of its own has a bridge over that road. Any other card has the ferryman with his boat.
+// A card with a road of its own has a bridge over that road. Over mountains there is a balloon, and any other card has the ferryman with his boat.
 class Card {
   constructor(edges) {
     this.edges = edges;
@@ -386,12 +393,26 @@ class Card {
   get hasBridge() {
     return this.ferry !== undefined && this.edges.includes("R");
   }
-  get hasBoat() {
+  // The boat or the balloon: a card without a road that somebody crosses.
+  get hasFerry() {
     return this.ferry !== undefined && !this.edges.includes("R");
   }
-  // The parts of one land that do not touch each other on this card. Only a bridge makes two: its road, and the road below it.
+  // It starts at mountains, or has them on both sides of its way.
+  get hasBalloon() {
+    const isMountain = (side) => this.edges[side % 4] === "M";
+    return this.hasFerry && (isMountain(this.ferry) || (isMountain(this.ferry + 1) && isMountain(this.ferry + 3)));
+  }
+  get hasBoat() {
+    return this.hasFerry && !this.hasBalloon;
+  }
+  // Where three roads meet they all end, at a market.
+  get hasMarket() {
+    return this.edges.split("R").length > 3;
+  }
+  // The parts of one land that do not touch each other on this card: the three roads at a market, or the road on a bridge and the one below it.
   partsOf(land) {
     const over = (side) => land === "R" && this.hasBridge && side % 2 === this.ferry % 2, sides = this.sidesOf(land);
+    if (land === "R" && this.hasMarket) return sides.map((side) => ({ onBridge: false, sides: [side] }));
     return [false, true].map((onBridge) => ({ onBridge, sides: sides.filter((side) => over(side) === onBridge) })).filter((part) => part.sides.length > 0);
   }
   // Every land on this card that can be finished.
@@ -537,7 +558,7 @@ class Landscape {
         const next = this.nextPart(board, here, side);
         if (next === null) this.openEdges++;
         // Beside a landing stage lies a road, and there the other land ends.
-        else if (next !== undefined && !this.has(next.placed, next.onBridge)) {
+        else if (next !== undefined && !this.has(next.placed, next.sides[0])) {
           this.add(next);
           toVisit.push(next);
         }
@@ -548,8 +569,9 @@ class Landscape {
     this.parts.push(part);
     this.cards.add(part.placed);
   }
-  has(placed, onBridge) {
-    return this.parts.some((part) => part.placed === placed && part.onBridge === onBridge);
+  // Does it reach this side of the card?
+  has(placed, side) {
+    return this.parts.some((part) => part.placed === placed && part.sides.includes(side));
   }
   // Where this land goes on beyond a side. null: no card lies there. undefined: a card lies there, but this land ends.
   nextPart(board, { placed }, side) {
@@ -581,7 +603,7 @@ class Landscape {
   // Adds every landscape on this card that was not found yet.
   static addFrom(board, placed, found) {
     for (const land of placed.card.lands) for (const part of placed.card.partsOf(land)) {
-      const known = found.some((one) => one.land === land && one.has(placed, part.onBridge));
+      const known = found.some((one) => one.land === land && one.has(placed, part.sides[0]));
       if (!known) found.push(new Landscape(board, placed.row, placed.column, land, part));
     }
   }
@@ -779,6 +801,9 @@ const RUNNING_SPEED = 62;
 // The ferryman: from where to where his boat goes on a card of 100, and how many seconds it waits and needs to cross.
 const SHORES = [22, 78], BOAT_WAITS = 3, BOAT_CROSSES = 6.5;
 const BOAT_REACH = 2;       // who is this near to the boat is on it
+// A balloon that was tapped flies into space: seconds to get there, to stay as a star, and to come back. "far" is how small it gets.
+const SPACE = { up: 3.4, stays: 2.6, down: 4, far: 0.1, reach: [60, 260] };
+const MARKET = { size: 16, away: 4 };  // the square where three roads end, and how far it keeps from the side without a road
 const CHANNEL = 11;         // half as wide as his water
 const COIN_FALLS = 1500;    // milliseconds
 // The bridge and its guard, in hundredths of a card and in seconds.
@@ -1299,6 +1324,16 @@ const FERRYMAN = stroke(WOOD, 1.5, "M6.5,-10L-1,9") + fill("#3f6fa3", "M-3.8,4L-
 const HULL = `<path d="M-14,-4Q-11,0 -8,.5H8Q11,0 14,-5Q13.5,6.5 7,7H-7Q-13,6.5 -14,-4z" fill="#8a4f2c" stroke="#4b2a20"/>`
   + stroke("#e9a33b", 1.6, "M-11.5,3H11.5") + dot(9.6, 1.3, 1.7, 1.7, "#fff") + dot(10, 1.3, 0.8, 0.8, INK);
 const FERRY_BOAT = stroke("#fff", 1.6, "M-17,8.5h34", `stroke-dasharray="7 4" opacity=".8"`) + at(-6.5, -1.5, 1, FERRYMAN) + HULL;
+// Over mountains a balloon takes the place of the boat. "under" is its shadow.
+const BALLOON = `<ellipse class="under" rx="11" ry="3.4" fill="#4b3a2c" opacity=".3"/>` + stroke("#5a3325", 0.9, "M-4.8,-3L-9.5,-20M4.8,-3L9.5,-20M0,-3V-16")
+  + `<path d="M0,-52C-22,-52 -21,-30 -7,-17H7C21,-30 22,-52 0,-52z" fill="#fff" stroke="#5a3325" stroke-width="1.2"/>`
+  + fill(RED, "M0,-52C-22,-52 -21,-30 -7,-17H-4C-14,-30 -13,-50 0,-52zM0,-52C22,-52 21,-30 7,-17H4C14,-30 13,-50 0,-52z")
+  + fill(GOLD, "M0,-52C-6,-46 -6,-28 -1.6,-17H1.6C6,-28 6,-46 0,-52z") + stroke("#5a3325", 1.6, "M-7,-17H7")
+  + `<path d="M-6.5,-4H6.5L5.3,6.5H-5.3z" fill="#b9793f" stroke="#5a3325"/>` + stroke(WOOD, 0.9, "M-6,-.5H6M-5.7,3H5.7")
+  + `<path class="glow" opacity="0" d="M0,-70Q5,-30 45,-25Q5,-20 0,20Q-5,-20 -45,-25Q-5,-30 0,-70z" fill="#fff3c4"/>`;
+const WELL = dot(1, 7, 8.5, 2.2, "#8d834759") + `<path d="M-6,0V5.5Q0,9 6,5.5V0z" fill="#d9d2c0" stroke="#8d8370" stroke-width=".9"/><ellipse rx="6" ry="2.3" fill="${TEAL}" stroke="#8d8370" stroke-width=".9"/>`
+  + stroke(WOOD, 1.3, "M-5.2,0V-8M5.2,0V-8M0,-8V-2.5") + fill("#8a4f2c", "M-1.6,-3.5h3.2l-.5,3h-2.2z") + fill(RED, "M-8.5,-7L0,-13.5L8.5,-7z");
+const MARKET_SQUARE = `<circle r="${MARKET.size}" fill="#fff8e2" stroke="#b98a52" stroke-width="1.6"/><circle r="12.3" fill="none" stroke="#dcb98a" stroke-width="2.6" stroke-dasharray="3.4 1.6"/>${WELL}`;
 const STAGE = `<rect x="-10" y="-4.5" width="20" height="9" rx="1" fill="#a9743f" stroke="#5a3325" stroke-width="1.2"/>` + stroke("#5a3325", 0.8, "M-4,-4.5v9M2,-4.5v9M7,-4.5v9");
 
 // ---------- The bridge, and the hoplite who guards it. His helmet is apart, because it can fall off.
@@ -1341,6 +1376,7 @@ class Page {
     this.living = [];
     this.hired = 0;           // how many people have come to the roads
     this.fallers = [];
+    this.flights = new Map(); // of the balloons that were tapped: see flightOf
     this.clearShot();
     clearTimeout(this.pointsEnd);
     this.hour = 0;            // of the day in the sky: 0 with the first card, 1 with the last one
@@ -1625,8 +1661,10 @@ class Page {
   }
   // A road from one side to the other, or from one side to where it ends.
   // "crosses" is for the road that was paid with a coin, on the boat or on the bridge.
-  static roadLine({ edges, turns, ferry }, seed, crosses = false) {
+  // "side" is needed only at a market: the road that comes from there.
+  static roadLine({ edges, turns, ferry, hasMarket }, seed, crosses = false, side = 0) {
     if (crosses) return turnLine([[50, 0], [50, 100]], ferry);
+    if (hasMarket) return turnLine(wander([[50, 0], [50, 8], [50, 22], [50, 38]], seed + 40 + remainder(side - turns, 4), 1), side);
     const own = (side) => edges[(side + turns) % 4];
     const [first, second] = ALL_SIDES.filter((side) => own(side) === "R");
     // It ends in the land on the other side, or at the temple. The temple stands far across the card: in the middle there is
@@ -1636,6 +1674,10 @@ class Page {
       : second - first === 2 ? [[[50, 0], [50, 8], [46, 32], [54, 68], [50, 92], [50, 100]], first]
       : [[[50, 0], [50, 8], [54, 32], [68, 46], [92, 50], [100, 50]], second - first === 3 ? second : first];
     return turnLine(wander(guide, seed + 40, 3), from + turns);
+  }
+  // All roads of a card, without one that was paid with a coin.
+  static roadLines(card, seed) {
+    return card.hasMarket ? card.sidesOf("R").map((side) => Page.roadLine(card, seed, false, side)) : [Page.roadLine(card, seed)];
   }
   // A corner where four cards meet is filled only if no card there has another land.
   cornersOf({ row, column }, land) {
@@ -1661,9 +1703,13 @@ class Page {
     return edges.split("R").length === 2 ? edges[(edges.indexOf("R") + 2) % 4] : null;
   }
   roadPicture(card) {
-    const line = Page.roadLine(card, this.seedOf(card)), [x, y] = line.at(-1);
-    return `<g data-land="R">${Page.roadStrokes(pathOf(line))}${
-      Page.roadEnd(card) === "P" ? `<g class="thing">${at(x, y, TEMPLE_SIZE, TOWER)}</g>` : ""}</g>`;
+    const lines = Page.roadLines(card, this.seedOf(card)), [x, y] = lines[0].at(-1);
+    return `<g data-land="R">${Page.roadStrokes(lines.map(pathOf).join(""))}${
+      Page.roadEnd(card) === "P" ? `<g class="thing">${at(x, y, TEMPLE_SIZE, TOWER)}</g>` : ""}${card.hasMarket ? Page.marketPicture(card) : ""}</g>`;
+  }
+  static marketPicture({ edges }) {
+    const [x, y] = quarterTurns([50, 50 + MARKET.away], Math.max(0, [...edges].findIndex((edge) => edge !== "R")));
+    return at(x, y, 1, MARKET_SQUARE);
   }
   static roadStrokes(path) {
     return stroke("#b98a52", 14, path) + stroke("#fff8e2", 11, path) + stroke("#dcb98a", 1.7, path, `stroke-dasharray="4 6"`);
@@ -1689,11 +1735,11 @@ class Page {
     const [across, along] = quarterTurns([x, y], (4 - ferry) % 4);
     return { across, along };
   }
-  // Is there room for a house or a tree beside his water and his landing stage?
+  // Is there room for a house or a tree beside his water and his landing stage? A balloon flies over the peaks.
   static isDry(card, place) {
-    if (!card.hasBoat) return true;
-    const { across, along } = Page.wayAcross(card, place);
-    return Math.abs(across - 50) >= 20 && along >= 12;
+    if (!card.hasFerry) return true;
+    const { across, along } = Page.wayAcross(card, place), beside = Math.abs(across - 50) >= 20;
+    return along >= 12 && (beside || (card.hasBalloon && along >= 27 && along <= 73));
   }
   // Where the boat is between the two sides, and whether it goes away from where the ferryman starts.
   static boatAt({ row, column }, time) {
@@ -1711,15 +1757,16 @@ class Page {
   cardPicture(card, cornersOf = () => undefined) {
     const lands = Object.keys(LAND).filter((land) => card.edges.includes(land));
     const id = this.newId(), road = card.edges.includes("R") ? this.roadPicture(card) : "";
-    const ground = !card.hasBoat ? lands.map((land) => this.landPicture(card, land, cornersOf(land))).join("") : this.crossedLands(card, lands, cornersOf);
+    const ground = !card.hasFerry ? lands.map((land) => this.landPicture(card, land, cornersOf(land))).join("") : this.crossedLands(card, lands, cornersOf);
     const roadBelow = lands.includes(Page.roadEnd(card));
     return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})">
       <rect width="100" height="100" fill="${SAND}"/>${this.meadowPicture(card)}${roadBelow ? road + ground : ground + road}${card.hasBridge ? Page.bridgePicture(card) : ""}</g>
       <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
   }
-  // The lands of a card that the ferryman crosses. If he starts at a lake, his water runs into it.
+  // The lands of a card that the ferryman or the balloon crosses. If he starts at a lake or crosses one, his water runs into it.
   crossedLands(card, lands, cornersOf) {
-    const seed = this.seedOf(card), { outline, water } = Page.channel(card, seed), fromLake = card.edges[card.ferry] === "L";
+    if (card.hasBalloon) return lands.map((land) => this.landPicture(card, land, cornersOf(land))).join("") + Page.landings(card, this.seedOf(card));
+    const seed = this.seedOf(card), { outline, water } = Page.channel(card, seed), fromLake = card.edges[card.ferry] === "L" || card.edges[(card.ferry + 1) % 4] + card.edges[(card.ferry + 3) % 4] === "LL";
     const pictures = (some) => some.map((land) => this.landPicture(card, land, cornersOf(land))).join("");
     const lake = pictures(lands.filter((land) => land === "L")), others = pictures(lands.filter((land) => land !== "L"));
     return (fromLake ? others + outline + lake : lake + others + outline) + water + Page.landings(card, seed);
@@ -1836,10 +1883,10 @@ class Page {
     if (newest !== this.celebrated) this.placedAt = performance.now();
     const edge = board.cards.map((placed) => this.onSquare(placed, rockPicture(Page.rockLine(board, placed))));
     const water = board.cards.map((placed) => this.onSquare(placed, Page.waterfalls(board, placed).map(waterfallPicture).join("")));
-    const crossed = board.cards.filter(({ card }) => card.hasBoat), bridges = board.cards.filter(({ card }) => card.hasBridge);
+    const boatsFirst = ["hasBoat", "hasBalloon"].map((kind) => board.cards.filter(({ card }) => card[kind])), crossed = boatsFirst.flat(), bridges = board.cards.filter(({ card }) => card.hasBridge);
     const pictures = (living) => living.map(({ picture }) => picture).join("");
     byId("map").innerHTML = `${MIST}<g pointer-events="none">${edge.join("")}${water.join("")}<g id="fallers"></g></g>
-      ${cards.join("")}<g pointer-events="none">${Page.workPicture(board)}<g id="below"></g>${bridges.map((placed) => this.onSquare(placed, `<svg width="100" height="100">${Page.bridgePicture(placed.card)}</svg>`)).join("")}<g id="above">${pictures(walkers)}</g>${crossed.map(() => `<g class="boat">${FERRY_BOAT}</g>`).join("")}${flags.join("")}${pictures(animals)}${bridges.map(() => `<g class="guard" pointer-events="auto">${GUARD}</g>`).join("")}
+      ${cards.join("")}<g pointer-events="none">${Page.workPicture(board)}<g id="below"></g>${bridges.map((placed) => this.onSquare(placed, `<svg width="100" height="100">${Page.bridgePicture(placed.card)}</svg>`)).join("")}<g id="above">${pictures(walkers)}</g>${boatsFirst[0].map(() => `<g class="boat">${FERRY_BOAT}</g>`).join("")}${flags.join("")}${pictures(animals)}${boatsFirst[1].map(() => `<g class="boat balloon" pointer-events="auto">${BALLOON}</g>`).join("")}${bridges.map(() => `<g class="guard" pointer-events="auto">${GUARD}</g>`).join("")}
       ${this.goldLines(finished)}<g id="effects"></g></g>
       ${places.map((place) => this.squarePicture(place, chosen)).join("")}${coinPlaces.map((place) => this.squarePicture(place, chosen, true)).join("")}`;
     const boats = byId("map").querySelectorAll(".boat");
@@ -1952,6 +1999,8 @@ class Page {
     return [this.animal(land, cards, home, [x - middleX * size, y - middleY * size], size)];
   }
   homeOn({ card, row, column }, land, sides) {
+    const beside = sides > 1 && card.hasFerry ? ALL_SIDES.find((side) => card.edges[side] === land && card.edges[opposite(side)] === land) : undefined;
+    if (beside !== undefined) return quarterTurns([50, 15], beside);  // not in the way of the boat or the balloon
     if (sides > 1) return Page.landShape(card, land, this.seedOf(card)).places[0];
     const side = card.edges.indexOf(land);
     if (card.ferry === side) return quarterTurns([25, 24], side);  // beside the landing stage
@@ -1985,7 +2034,7 @@ class Page {
   walkersOn(road) {
     const { route, ends } = this.routeOf(road), length = route.at(-1).far;
     const count = Math.min(WALKERS_AT_MOST, Math.ceil(road.size / 2)), first = this.walkerNumber(road);
-    const isHere = ({ route, far, on }) => { const { placed, onBridge } = Page.placeOn(route, far); return road.cards.has(on) && road.has(placed, onBridge); };
+    const isHere = ({ route, far, on }) => { const { placed, side } = Page.placeOn(route, far); return road.cards.has(on) && road.has(placed, side); };
     const known = this.living.filter((one) => one.land === "R" && isHere(one))
       .map((one) => ({ ...one, far: Page.nearestOn(route, one) }));
     const posts = ends.flatMap((end) => POSTS.slice(0, road.size >= TWO_WORKERS ? 2 : 1).map((inside) => end.far + inside)).filter((far) => !this.onWater(route, far));
@@ -2042,7 +2091,7 @@ class Page {
     const { board } = this.game, isOpen = ({ placed }, side) => !board.beside(placed, side);
     const linked = (part) => part.sides.filter((side) => !isOpen(part, side));
     const start = road.parts.find((part) => linked(part).length < 2) ?? road.parts[0];  // an end, or any card of a circle
-    const isStart = ({ placed, onBridge }) => placed === start.placed && onBridge === start.onBridge;
+    const isStart = ({ placed, sides }) => placed === start.placed && sides[0] === start.sides[0];
     let here = start, leave = linked(start)[0] ?? start.sides[0];
     const way = this.lineTo(start, leave), openSides = [];
     const behind = start.sides.find((side) => side !== leave);
@@ -2061,12 +2110,12 @@ class Page {
     });
     return { route, ends: openSides.map(({ atStart, side }) => ({ far: atStart ? 0 : route[way.length - 1].far, side })) };
   }
-  // The line of the road on one card, on the map, ending at this side. Each point knows its card, and whether it is on the bridge.
+  // The line of the road on one card, on the map, ending at this side. Each point knows its card, this side, and whether it is on the bridge.
   lineTo({ placed, onBridge }, side) {
-    const { card, row, column } = placed, line = Page.roadLine(card, this.seedOf(card), onBridge || card.hasBoat);
+    const { card, row, column } = placed, line = Page.roadLine(card, this.seedOf(card), onBridge || card.hasFerry, side);
     const [x, y] = quarterTurns([50, 0], side), [startX, startY] = line[0];
     if (Math.hypot(startX - x, startY - y) < 1) line.reverse();
-    return line.map(([lineX, lineY]) => ({ x: column * 100 + lineX, y: row * 100 + lineY, placed, onBridge }));
+    return line.map(([lineX, lineY]) => ({ x: column * 100 + lineX, y: row * 100 + lineY, placed, side, onBridge }));
   }
   static placeOn(route, distance) {
     const far = remainder(distance, route.at(-1).far);
@@ -2074,7 +2123,7 @@ class Page {
     const long = b.far - a.far || 1, part = (far - a.far) / long, right = (b.x - a.x) / long, down = (b.y - a.y) / long;
     // Everybody keeps to the right, so that people who meet do not walk through each other.
     return { x: a.x + (b.x - a.x) * part - 2.4 * down, y: a.y + (b.y - a.y) * part + 2.4 * right, toTheRight: right >= 0,
-      placed: b.placed, onBridge: b.onBridge };
+      placed: b.placed, side: b.side, onBridge: b.onBridge };
   }
 
   // The clock. All movements depend on this.time, in seconds.
@@ -2093,6 +2142,7 @@ class Page {
     this.effects = [];
     this.fallers = [];
     this.clearShot();
+    for (const flight of this.flights.values()) flight.age = Infinity;
     byId("night").querySelectorAll(".shooting").forEach((star) => star.remove());
     for (const one of this.living) if (one.away > 0) this.walkAgain(one);
   }
@@ -2107,6 +2157,7 @@ class Page {
     if (this.touched?.age > TOUCH_TIME) this.calmDown();
     this.stepShot(seconds);
     this.stepGuards(seconds);
+    this.stepFlights(seconds);
     for (const one of this.living) if (one.land === "R") this.stepWalker(one, seconds);
     for (const faller of this.fallers) faller.age += seconds;
     this.fallers = this.fallers.filter(({ age }) => age < FALL_TIME + 0.5);
@@ -2125,9 +2176,56 @@ class Page {
     this.drawnEffects = effects;
   }
   moveBoat({ placed, element }) {
-    const { card: { ferry }, row, column } = placed, { at: along, away } = Page.boatAt(placed, this.time), [x, y] = quarterTurns([50, along], ferry);
+    const { card: { ferry }, row, column } = placed, { at: along, away } = this.boatNow(placed), [x, y] = quarterTurns([50, along], ferry);
+    if (placed.card.hasBalloon) return this.moveBalloon(placed, element, along, x, y);
     const toTheRight = (ferry === 1 ? -1 : 1) * (away ? 1 : -1);  // from the top and from the left he goes away to the right
     setPlace(element, `translate(${column * 100 + x},${row * 100 + y + 1}) rotate(${2.5 * Math.sin(this.time * 1.7)}) scale(${toTheRight},1)`);
+  }
+  // The higher it flies, the farther away is its shadow.
+  moveBalloon(placed, element, along, x, y) {
+    const high = Math.sin(Math.PI * (along - SHORES[0]) / (SHORES[1] - SHORES[0])), { age } = this.flightOf(placed), part = Page.partOfFlight(age);
+    const shadow = element.querySelector(".under");
+    setPlace(shadow, `translate(${3 + 7 * high},${8 + 12 * high})`);
+    shadow.setAttribute("opacity", 0.3 * limit(1 - 5 * part));
+    element.querySelector(".glow").setAttribute("opacity", part > 0 ? limit(12 * part - 11) * (0.75 + 0.25 * Math.sin(age * 9)) : 0);
+    setPlace(element, `${this.intoSpace(placed)}translate(${placed.column * 100 + x + Math.sin(this.time * 0.9)},${placed.row * 100 + y})`);
+  }
+  // Where the boat or the balloon is now. While a balloon is in space its time stands still, so everybody waits for it.
+  boatNow(placed) {
+    return Page.boatAt(placed, this.time - this.flightOf(placed).missed);
+  }
+  // Since when this balloon has been in space, and how many seconds it has missed there. Only a balloon that was tapped has a flight.
+  flightOf(placed) {
+    return this.flights?.get(placed) ?? { age: Infinity, missed: 0 };
+  }
+  // 0 is on the map, and 1 is out in space.
+  static partOfFlight(age) {
+    const { up, stays, down } = SPACE;
+    return age < up ? softly(age / up) : 1 - softly(limit((age - up - stays) / down));
+  }
+  // Moves a drawing on the map with the balloon of this card: up and smaller. Nothing changes while it is not in space.
+  intoSpace(placed) {
+    const { age } = this.flightOf(placed), part = Page.partOfFlight(age);
+    if (part === 0) return "";
+    const [inX, inY] = quarterTurns([50, this.boatNow(placed).at], placed.card.ferry), x = placed.column * 100 + inX, y = placed.row * 100 + inY;
+    const top = this.middle.y - this.room(0).height * 50 / this.cardSize, reach = limit(y - top - 20, ...SPACE.reach);
+    return `translate(${x + 12 * Math.sin(age * 1.4) * part * (1 - part)},${y - reach * part}) scale(${1 - (1 - SPACE.far) * part}) translate(${-x},${-y}) `;
+  }
+  sendToSpace(element) {
+    const placed = this.boats.find((one) => one.element === element)?.placed;
+    if (!placed || !this.moving || this.lessMotion() || Page.partOfFlight(this.flightOf(placed).age) > 0) return;
+    this.flights.set(placed, { age: 0.01, missed: this.flightOf(placed).missed });
+  }
+  stepFlights(seconds) {
+    for (const flight of this.flights.values()) {
+      if (flight.age < SPACE.up + SPACE.stays + SPACE.down) flight.missed += seconds;
+      flight.age += seconds;
+    }
+  }
+  // The balloon that somebody on a road rides in, or null.
+  balloonOf(route, far) {
+    const placed = this.cardUnder(route, far);
+    return placed?.card.hasBalloon && this.onWater(route, far) ? placed : null;
   }
   // Who lives in a landscape that was just finished rejoices as long as it celebrates.
   joyOf({ land, cards }) {
@@ -2161,7 +2259,7 @@ class Page {
   // Where somebody on a road is on a card that the ferryman crosses. null: there is no ferryman here.
   crossingOf(route, far) {
     const point = Page.placeOn(route, far), placed = this.cardUnder(route, far);
-    if (!placed?.card.hasBoat) return null;
+    if (!placed?.card.hasFerry) return null;
     const along = ({ x, y }) => Page.wayAcross(placed.card, [x - placed.column * 100, y - placed.row * 100]).along;
     return { placed, now: along(point), forwards: along(Page.placeOn(route, far + 0.5)) > along(point) };
   }
@@ -2179,8 +2277,9 @@ class Page {
     if (!crossing) return step;
     const { placed, now } = crossing, forwards = crossing.forwards === step > 0 ? 1 : -1, [first, last] = forwards > 0 ? SHORES : SHORES.toReversed();
     if ((last - now) * forwards <= 0.3 || (first - now) * forwards > Math.abs(step)) return step;  // over it, or not there yet
-    const boat = Page.boatAt(placed, this.time).at, ahead = (boat - now) * forwards;
+    const boat = this.boatNow(placed).at, ahead = (boat - now) * forwards;
     if ((first - now) * forwards > 0.001) return Math.sign(step) * (first - now) * forwards;           // to the end of the landing stage
+    if (Page.partOfFlight(this.flightOf(placed).age) > 0) return 0;  // nobody gets on or off in space
     return Math.sign(step) * (ahead > BOAT_REACH ? 0 : Math.max(0, ahead));
   }
 
@@ -2315,7 +2414,8 @@ class Page {
     const layer = byId(this.isBelow(route, place) ? "below" : "above");
     if (element.parentNode !== layer) layer.append(element);
     element.setAttribute("opacity", away > 0 ? 0 : seen);
-    setPlace(element, `translate(${x},${y - 6 * PERSON_SIZE - jumpFor(joy, far)}) rotate(${sway}) scale(${toTheRight === backwards ? -PERSON_SIZE : PERSON_SIZE},${PERSON_SIZE})`);
+    const balloon = this.balloonOf(route, place), flies = balloon ? this.intoSpace(balloon) : "";  // who rides in it flies along
+    setPlace(element, `${flies}translate(${x},${y - 6 * PERSON_SIZE - jumpFor(joy, far)}) rotate(${sway}) scale(${toTheRight === backwards ? -PERSON_SIZE : PERSON_SIZE},${PERSON_SIZE})`);
     raiseArms(element, joy);
     swingLegs(element, place * 0.55);
   }
@@ -2702,6 +2802,8 @@ class Controls {
     byId("purse").onclick = () => this.takeCoin();
     document.querySelector("#ferry svg").innerHTML = COIN;
     document.querySelector("#bridge svg").innerHTML = GUARD;
+    document.querySelector("#balloon svg").innerHTML = BALLOON;
+    document.querySelector("#market svg").innerHTML = page.cardPicture(new Card("PRRR"));
     setPlace(document.querySelector("#bridge .spear"), "translate(7,-2)");
     setPlace(document.querySelector("#bridge .shield"), "translate(-6,-2)");
     byId("new").onclick = byId("again").onclick = () => this.askWhoPlays();
@@ -2837,6 +2939,7 @@ class Controls {
   tapMap({ target, clientX, clientY }) {
     if (this.dragged) return;
     if (target.closest(".square")) this.chooseSquare(target);
+    else if (target.closest(".balloon")) this.page.sendToSpace(target.closest(".balloon"));
     else if (target.closest(".guard")) this.page.knockHelmet(target.closest(".guard"));
     else if (target === byId("map") && this.page.isOnMoon(clientX, clientY)) this.page.shootAtMoon();
     else this.page.touch(target, clientX, clientY);
