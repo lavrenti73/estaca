@@ -154,6 +154,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, Architecture and Design, step 30 | "Yes, with A: Fox's plate at the top": the bar for playing alone, blocks of stone, scaffolds with workers and the version in the menu, as in the mock-up (R237 to R242, D473 to D481) | B, one bar for both; change something first | Student, as Claude proposed, by pressing the card | None given |
 | Implementation and Validation, step 30 | Accept step 30 as it is, and merge it | Change something first | Student | "Accept", by card. No reason given |
 | Requirements, Architecture and Design, step 31 | "Yes, fix and clean up everything" that the review of steps 22 to 30 found (R243 to R247, D482 to D489). Page gives two of its jobs to new classes, Signs and Flights. Which classes, and what the computer does after a fault: Claude | Only the faults; change nothing now | Student, as Claude proposed, by pressing the card | None given |
+| Implementation and Validation, step 31 | Accept step 31 as it is, and merge it | Change something first | Student | "Accept", by card. No reason given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
