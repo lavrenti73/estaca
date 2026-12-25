@@ -62,7 +62,7 @@ for (const players of [2, 3, 4]) {
         const { newest, board, score } = game;
         const list = score.perCard(Landscape.finishedAt(board, newest.row, newest.column, newest.crossing), board.at(newest.row, newest.column));
         same(shown(promised), JSON.parse(JSON.stringify(shown(list))));
-        same(before.map((_, i) => sum(list.filter(({ player }) => player === i + 1).map(({ points, extra }) => points + extra))), JSON.parse(JSON.stringify(score.totals.map((total, i) => total - before[i]))));
+        same(before.map((_, i) => sum(list.filter(({ player }) => player === i + 1).map(({ points, extra }) => points + extra))), JSON.parse(JSON.stringify(score.totals.map((total, i) => total - before[i] - (score.lastReward?.player === i + 1 ? 5 : 0)))));
         finishedSomething += list.length > 0;
       }
     }

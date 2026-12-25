@@ -8,7 +8,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 
 | ID | Component | Behaviour | Answers for | Checked by |
 |---|---|---|---|---|
-| D1 | Pile | A new game has 84 cards in a random order. | R1, R57, R70 | Test |
+| D1 | Pile | A new game has 96 cards in a random order. | R1, R57, R70 | Test |
 | D2 | Pile | It gives one card at a time and knows how many are left. | R1, R8 | Test |
 | D3 | Card | A quarter turn moves each edge to the next side, clockwise. After four turns the card is as before. | R2 | Test |
 | D4 | Card | Two cards fit side by side only if the edges that touch show the same land. | R3 | Test |
@@ -216,17 +216,17 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D211 | Board | A coin lets a road cross such a card from one meadow side to the other, if no card lies on the far side yet. | R112 | Test |
 | D212 | Card | A crossing has a balloon if the card has no road and the road starts at a mountain side or has mountains on both sides of its way. Otherwise a card without a road has the boat. | R113 | Test |
 | D213 | Page | The balloon is red, white and gold, with a basket and a shadow on the mountains. It waits 3 s and flies 6.5 s, like the boat, and people ride in the basket. No water is dug, and the peaks stay, except where it lands. | R113 | By eye |
-| D214 | Pile | The pile has 84 cards. See "The 84 cards". | R114 | Test |
+| D214 | Pile | The pile has 96 cards, so that 2, 3 and 4 players get the same number. See "The 96 cards". | R114 | Test |
 | D215 | Pile | At least 140 of the 216 holes with three sides have a card that fits, also the hole with city at the top, mountains at the left and meadow at the bottom. | R115 | Test |
 | D216 | Page | "What scores?" has one short paragraph with a picture for the balloon and one for the market. | R116 | By eye |
 | D217 | Page | A tapped balloon needs 3.4 s to rise, at most 2.6 cards high, while it shrinks to a tenth. It is a star for 2.6 s, and floats back in 4 s to where it was. A tap in between does nothing, nor does one when nothing moves. | R117 | Test |
 | D218 | Page | While a balloon is in space its time stands still. Who rides stays in it and flies along, and nobody gets on or off. | R117 | Test |
 | D219 | Controls | A tap on a balloon goes to it, but a marked square in front of it gets the tap first. | R117 | Test |
 | D220 | Pile | 5 cards have a land on just two sides that touch: CCRR, OORR, MMRR, CLLP and OLLP. 8 have a land on two opposite sides, 12 on three sides, and 4 on all four. | R118 | Test |
-| D221 | Pile | The pile has 84 cards. At least 150 of the 216 holes with three sides have a card, and so has every hole of the student's pictures. | R119 | Test |
+| D221 | Pile | At least 150 of the 216 holes with three sides have a card, and so has every hole of the student's pictures. | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 | D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
-| D224 | Page | One game has three days. With 84 cards midnight comes after cards 28, 56 and 84. | R125 | Test |
+| D224 | Page | One game has three days. Every third of the pile is one day. | R125 | Test |
 | D225 | Page | The sun rises at the left at dawn, is highest at noon, and sets at the right at dusk. It is gone at night. It is golden by day and red when it is low. It is never brighter than the land. | R121 | Test |
 | D226 | Page | The sun has 16 rays and a face with closed, smiling eyes. It is 1.15 times as large as the moon. | R121 | By eye |
 | D227 | Controls | A tap that meets no card, no square and no panel, and is on the sun or at most 28 pixels from its middle, goes to the sun. Any other tap works as before. | R122, R124 | Test |
@@ -251,10 +251,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D246 | Page | The last card of the computer has a blue line around it until the next card is revealed. | R129 | By eye |
 | D247 | Page | In the bar stands the flag and then the head of the Owl or the Fox, instead of "Player 2". It looks up while it thinks and smiles when it got points. Player 1 is "You". At the end the bar says "You win" or "The Fox wins". | R130 | Test |
 | D248 | Page | The icon for the home screen is a picture of 180 by 180 pixels inside the page, with no clear parts. The page gives its name, "Estaca", and asks for the full screen. | R131 | Test |
-| D249 | Pile | 96 cards: the 84 of step 18 and 12 with a labyrinth (H): HRPR 2, HPRP 2, HPHP 2, HHHP, HHPP, HRHR, HHHR, HCPO and HLPM. (It replaces the 84 in D1 and D221.) | R132 | Test |
+| D249 | Pile | 96 cards: the 84 of step 18 and 12 with a labyrinth (H): HRPR 2, HPRP 2, HPHP 2, HHHP, HHPP, HRHR, HHHR, HCPO and HLPM. | R132 | Test |
 | D250 | Board | A labyrinth is a land like the others: it fits only beside a labyrinth. | R132 | Test |
 | D251 | Page | Every card with a labyrinth has its own maze of 8 by 8 rooms, where every room can be reached. The gates in the sides are always rooms 3 and 6, so the ways of two cards meet. Lilac floor, violet walls, the horns of a bull on a red pillar. | R132 | Test |
-| D252 | Page | One game still has three days, now with 96 cards. (It replaces the numbers in D224.) | R132 | Test |
+| D252 | Page | With 96 cards midnight comes after cards 32, 64 and 96. | R132 | Test |
 | D253 | Landscape | It follows a labyrinth from card to card like every land. | R133 | Test |
 | D254 | Score | A labyrinth gives 3 points a card, 6 from 5 cards on, and 2 extra for the last card. | R133 | Test |
 | D255 | Minotaur | He gets out when the first labyrinth is finished, on the card that finished it. A later labyrinth gives only points. | R134 | Test |
@@ -275,7 +275,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D270 | Page | He gets out after 2.7 seconds, when the points of the labyrinth have nearly gone, and is 1.35 times as large as he is drawn: as high as two thirds of a card. A way of one card takes 1.6 seconds. The next player can go on at any time. | R134, R142 | By eye |
 | D271 | Page | Whoever walks on a road less than 75 of 100 away from him runs away. With "Animals move" off all stand still at their places. | R142 | By eye |
 | D272 | Controls | A tap on him, Circe or the princess goes to them and changes nothing in the game: he snorts, she casts sparks, the princess dances. A marked square always gets the tap first. | R142 | Test |
-| D273 | Rival | It lays no card that he refuses. On its copy of the map the Minotaur and Circe go on after every move that it tries. | R143 | Test |
+| D273 | Rival | It lays no card that he refuses. On its copy of the map the Minotaur and Circe go on after every move from which it plays on. | R143 | Test |
 | D274 | Rival | The Fox counts the 5 points of a temple that brings Circe while he is out. | R143 | Test |
 | D275 | Page | "What scores?" has a line for the labyrinth, one for the Minotaur and one for Circe, with their pictures. | R144 | Test |
 
@@ -339,9 +339,9 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | What he refuses | the eight squares around him, and finishing where he stands | only finishing where he stands | The best square of a player is refused 0.8 times a game instead of 0.3. A person who uses him on purpose will do it more often |
 | Circe | two cards a turn, 5 points | one card a turn | With one card he can keep away from her for long |
 
-## The 84 cards
+## The 96 cards
 
-Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road. The starting card is CRPR.
+Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road, H labyrinth. The starting card is CRPR.
 
 - All four sides one land, one of each: CCCC, LLLL, OOOO, MMMM.
 - Roads: CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 3, LPRP 3, OPRP 3, MPRP 3, and one of each: PPRP, PRPR, PPRR, CRLR, ORMR, CROR, LRMR.
@@ -350,8 +350,9 @@ Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, 
 - Three sides, one of each: CCCP, LLLP, OOOP, MMMP, CCCM, LLLC, OOOL, MMMO, CCCR, LLLR, OOOR, MMMR.
 - Side to side, one of each: CPCP, LPLP, OPOP, MPMP, CLCO, LOLM, OMOC, MCML.
 - Two sides that touch, one of each: CCRR, OORR, MMRR. CLLP and OLLP above have them too.
+- Labyrinth (H): HRPR 2, HPRP 2, HPHP 2, and one of each: HHHP, HHPP, HRHR, HHHR, HCPO, HLPM.
 
-The four lands have 41, 40, 40 and 40 edges in the pile.
+City, lake, grove and mountains have 42, 41, 41 and 41 edges in the pile, and the labyrinth has 20.
 
 A card that fits nowhere goes back unseen (R7).
 

@@ -154,13 +154,13 @@ test("D212: people wait for the balloon and ride with it", () => {
   assert.ok(rides > 200, `${rides}`);
 });
 
-test("D214: the pile has 84 cards, and two, three or four players share them", () => {
-  assert.equal(new Pile().left, 84);
-  for (const players of [2, 3, 4]) assert.equal(84 % players, 0);
+test("D214: the pile has 96 cards, and two, three or four players share them", () => {
+  assert.equal(new Pile().left, 96);
+  for (const players of [2, 3, 4]) assert.equal(96 % players, 0);
   for (const edges of ["CPRP", "LPRP", "OPRP", "MPRP"]) assert.equal(count(edges), 3, edges);
   same([count("PPRP"), count("RRRP")], [1, 2]);
   const edges = cards().join("");
-  same([..."CLOM"].map((land) => edges.split(land).length - 1), [41, 40, 40, 40]);
+  same([..."CLOM"].map((land) => edges.split(land).length - 1), [42, 41, 41, 41]);
 });
 
 test("D215: at least 140 of the 216 holes with three sides have a card, also both of the pictures", () => {

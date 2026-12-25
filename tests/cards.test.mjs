@@ -7,8 +7,8 @@ const Page = loadPageClass();
 const { Card, Pile } = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
-const allCards = () => { const pile = new Pile(); return Array.from({ length: 84 }, () => pile.next()); };
-const landsOf = ({ edges }) => [...new Set(edges)].filter((land) => "CLOM".includes(land));
+const allCards = () => { const pile = new Pile(); return Array.from({ length: 96 }, () => pile.next()); };
+const landsOf = ({ edges }) => [...new Set(edges)].filter((land) => "CLOMH".includes(land));
 const turned = (edges, turns) => { const card = new Card(edges); for (let i = 0; i < turns; i++) card.turn(); return card; };
 const lengthOf = (line) => line.slice(1).reduce((sum, [x, y], i) => sum + Math.hypot(x - line[i][0], y - line[i][1]), 0);
 
@@ -138,6 +138,6 @@ test("D132: water, walls and trees lie below a road, but a road that ends in a l
     const page = Object.assign(Object.create(Page.prototype), { seeds: new Map([[card, seed]]) });
     const order = [...page.cardPicture(card).matchAll(/data-land="(.)"/g)].map((m) => m[1]);
     const end = card.edges.split("R").length === 2 ? card.edges[(card.edges.indexOf("R") + 2) % 4] : null;
-    assert.equal(order.indexOf("R"), "CLOM".includes(end ?? "-") ? 0 : order.length - 1, card.edges);
+    assert.equal(order.indexOf("R"), "CLOMH".includes(end ?? "-") ? 0 : order.length - 1, card.edges);
   }
 });
