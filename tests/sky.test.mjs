@@ -40,43 +40,43 @@ test("D115: the stars are gone by day", () => {
   assert.equal(Sky.skyAt(0.5).stars, 0);
 });
 
-test("D252: with 96 cards it is midnight after cards 32, 64 and 96", () => {
+test("D252: with 96 cards it is midnight after every 16 cards", () => {
   const hourAfter = (laid) => {
     const sky = skyAfter(0, 0);
     sky.page.game = { board: { cards: Array(laid + 1) }, pile: { left: 96 - laid }, hand: null, over: laid === 96 };
     return sky.hourOfGame();
   };
-  assert.deepEqual([0, 32, 64, 96].map(hourAfter), [0, 1, 2, 3]);
+  assert.deepEqual([0, 16, 32, 48, 64, 80, 96].map(hourAfter), [0, 1, 2, 3, 4, 5, 6]);
 });
 
-test("D224: one game has three days, by the cards of a real pile", () => {
+test("D224: one game has six days, by the cards of a real pile", () => {
   const { left } = new Pile();
-  assert.equal(left % 3, 0);
+  assert.equal(left % 6, 0);
   const sky = skyAfter(0, 0);
-  sky.page.game = { board: { cards: Array(left / 3 + 1) }, pile: { left: 2 * left / 3 }, hand: null, over: false };
+  sky.page.game = { board: { cards: Array(left / 6 + 1) }, pile: { left: 5 * left / 6 }, hand: null, over: false };
   assert.equal(sky.hourOfGame(), 1);
 });
 
-test("D116: the cards that are laid give the hour, three days in one game, also when the game ends with cards left", () => {
+test("D116: the cards that are laid give the hour, six days in one game, also when the game ends with cards left", () => {
   assert.equal(skyAfter(0, 0).hourOfGame(), 0);
-  assert.equal(skyAfter(30, 0).hourOfGame(), 1.5);
-  assert.equal(skyAfter(20, 0).hourOfGame(), 1);
-  assert.equal(skyAfter(60, 0).hourOfGame(), 3);
+  assert.equal(skyAfter(15, 0).hourOfGame(), 1.5);
+  assert.equal(skyAfter(10, 0).hourOfGame(), 1);
+  assert.equal(skyAfter(60, 0).hourOfGame(), 6);
   const sky = skyAfter(58, 0);
   sky.game.over = true;
-  assert.equal(sky.hourOfGame(), 3);
+  assert.equal(sky.hourOfGame(), 6);
   const real = pageWith(new Game()).sky;
   real.game.reveal();
   assert.equal(real.hourOfGame(), 0);
 });
 
-test("D116: the sky creeps, a whole day takes at least 400 seconds, and it stops when nobody plays", () => {
+test("D116: the sky creeps, a whole day takes at least 200 seconds, and it stops when nobody plays", () => {
   const sky = skyAfter(60, 0);
   pass(sky, 100);
-  assert.ok(sky.hour > 0.24 && sky.hour <= 0.2501, `${sky.hour} after 100 seconds`);
+  assert.ok(sky.hour > 0.49 && sky.hour <= 0.5001, `${sky.hour} after 100 seconds`);
   const one = skyAfter(1, 0);
   pass(one, 300);
-  assert.ok(Math.abs(one.hour - 3 / 60) < 0.0001);
+  assert.ok(Math.abs(one.hour - 6 / 60) < 0.0001);
   const later = one.hour;
   pass(one, 60);
   assert.ok(Math.abs(one.hour - later) < 0.0001);
@@ -97,7 +97,7 @@ test("D118: a shooting star comes every 1 to 2 minutes at night, and none by day
   night.untilStar = Sky.waitForStar();
   pass(night, 1200);
   assert.ok(night.sent >= 9 && night.sent <= 20, `${night.sent} in 20 minutes`);
-  const day = skyAfter(30, 1.5);
+  const day = skyAfter(15, 1.5);
   pass(day, 1200);
   assert.equal(day.sent, 0);
 });

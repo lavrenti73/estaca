@@ -116,12 +116,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D108 | Page | In an open city, one of the three people stands at the nearest scaffold and builds. The other two go on walking. | R54 | By eye |
 | D109 | Page | Only the arms, the tool and a few steps move. After a touch a worker runs away like the others, and comes back. | R55 | By eye |
 | D110 | Score | If the own cards of the player who finishes give fewer points than those of another, that player is raised to the same number first. Then the 2 extra come on top. | R56 | Test |
-| D111 | Page | Each open end of a road has its own worker, 9 of 100 from the edge, who stays. From four cards a second one stands 32 from the edge. The people who walk come on top of that. | R58 | Test |
+| D111 | Page | Each open end of a road has its own worker, 9 of 100 from the edge, who stays. From nine cards a second one stands 32 from the edge. The people who walk come on top of that. | R58 | Test |
 | D112 | Page | When a card closes an end or joins two roads, everybody stays on the map. The nearest free worker walks to each new end, and who is not needed walks along the road. | R58 | Test |
 | D113 | Page | Everybody has their own speed (0.9 to 1.7 seconds for one stroke), number of strokes (4 to 7) and rest (1.5 to 4 seconds). | R59 | Test |
 | D114 | Page | There are four kinds of work, given out in turn: hammer, shovel, carry stones, and lean on the shovel and watch. Who carries stones walks a few steps to and fro. | R59 | Test |
 | D115 | Page | The sky has three colours, top, middle and bottom, for each hour of a day: night around midnight (0), crimson dawn at 25%, day from 38% to 62%, crimson dusk at 75%, night from 88%. Between them the colours blend. Clouds take a paler tone of the same colours, and the stars fade out by day. | R60, R61 | Test |
-| D116 | Page | The cards that are laid give the hour: a whole game is three days (D224). The sky creeps to it and gets slower as it comes near. A whole day never takes less than 400 seconds. If nobody plays, the sky soon stands still. | R60, R125 | Test |
+| D116 | Page | The cards that are laid give the hour: a whole game is six days (D224). The sky creeps to it and gets slower as it comes near. A whole day never takes less than 200 seconds. If nobody plays, the sky soon stands still. | R60, R125 | Test |
 | D117 | Page | The moon rises at the left at dusk, is highest at midnight, and sets at the right at dawn. A game starts and ends at midnight. It is pale at dawn and dusk and gone by day. | R62 | Test |
 | D118 | Page | A shooting star comes 1 to 2 minutes after the one before, by chance, and only while the stars are clear. It starts where the sky is empty, takes 1.3 seconds, and is less than half as bright as white. | R63 | Test |
 | D119 | Page | The sky lies behind the map and takes no tap, except the moon (D193). With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
@@ -146,7 +146,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D138 | Page | Around the table each bar is 76 high and turned to its edge. On a sideways screen the bars of players 2 and 4 take the whole side, and those of 1 and 3 lie between them. On an upright screen it is the other way round. | R74, R75 | Test |
 | D139 | Page | Beside each bar, at the right hand of its player, is room for the two buttons "All" and "⋯". They come with the turn, and never lie on the map. | R74, R75 | By eye |
 | D140 | Page | A bar holds the own flag and points first, then those of the others, and then the coins. The bar of the player whose turn it is also holds the card and the pile. | R77 | By eye |
-| D142 | Page | Flag 3 is a gold disc with a dark line around it, flag 4 a black cloth with two tails and a white line. Their marked squares are gold and white. | R76 | Test |
+| D142 | Page | Flag 3 is a gold disc with a dark line around it, flag 4 a green cloth with two tails. Their marked squares are yellow and light green. | R76 | Test |
 | D144 | Page | At the end the own bar says "You win!", "You win together!", "You are second.", "third" or "fourth". | R79 | Test |
 | D145 | Page | There are bars at the edges only if the shorter side of the screen has at least 600 pixels and the longer one 760. On other screens the flags and points of 3 or 4 players stand in the one panel, without the word "Player". | R80 | Test |
 | D146 | Controls | With 3 or 4 players the checkbox is called "Around the table". It is on when a game starts on a touch screen, and off with a mouse. On a phone it is hidden. | R80, R81 | By eye |
@@ -225,7 +225,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D221 | Pile | At least 150 of the 216 holes with three sides have a card, and so has every hole of the student's pictures. | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 | D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
-| D224 | Page | One game has three days. Every third of the pile is one day. | R125 | Test |
+| D224 | Page | One game has six days. Every sixth of the pile is one day. | R125 | Test |
 | D225 | Page | The sun rises at the left at dawn, is highest at noon, and sets at the right at dusk. It is gone at night. It is golden by day and red when it is low. It is never brighter than the land. | R121 | Test |
 | D226 | Page | The sun has 16 rays and a face with closed, smiling eyes. It is 1.15 times as large as the moon. | R121 | By eye |
 | D227 | Controls | A tap that meets no card, no square and no panel, and is on the sun or at most 28 pixels from its middle, goes to the sun. Any other tap works as before. | R122, R124 | Test |
@@ -253,7 +253,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D249 | Pile | 96 cards: the 84 of step 18 and 12 with a labyrinth (H): HRPR 2, HPRP 2, HPHP 3, HRHR 2, HPPP, HCPO and HLPM. | R132, R194 | Test |
 | D250 | Board | A labyrinth is a land like the others: it fits only beside a labyrinth. | R132 | Test |
 | D251 | Page | Every card with a labyrinth has its own maze of 8 by 8 rooms, where every room can be reached. The gates in the sides are always rooms 3 and 6, so the ways of two cards meet. Lilac floor, violet walls, the horns of a bull on a red pillar. | R132 | Test |
-| D252 | Page | With 96 cards midnight comes after cards 32, 64 and 96. | R132 | Test |
+| D252 | Page | With 96 cards midnight comes after every 16 cards. | R132 | Test |
 | D253 | Landscape | It follows a labyrinth from card to card like every land. | R133 | Test |
 | D254 | Score | A labyrinth gives 3 points a card, 6 from 5 cards on, and 2 extra for the last card. | R133 | Test |
 | D255 | Minotaur | He gets out when a labyrinth is finished, on the card that finished it. While he is out another labyrinth gives only points. | R134, R195 | Test |
@@ -284,17 +284,17 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D280 | Page | Page is made of six classes with one job each: Page, View, Painter, Life, Sky and Banner. No function has more than 50 lines. | R145 | By eye |
 | D281 | Page | Recorded games on eight kinds of screens show the same after every step as before the clean-up. | R146 | By eye: a program compares them, and it is not part of the repository |
 | D282 | Civilisation | It is there only when a game starts with the extension, and stays until the game ends. Without it nothing in the rules asks for it. | R149 | Test |
-| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 1 wood and 1 oil, for a lake 1 fish, for mountains 2 stones. One card that finishes two lands gives the goods of both. A city, a road or a labyrinth gives none. | R150 | Test |
+| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 1 wood and 1 oil, for a lake 2 fish, for mountains 2 stones. One card that finishes two lands gives the goods of both. A city, a road or a labyrinth gives none. | R150 | Test |
 | D284 | Civilisation | A finished city and a finished lake have one building place each, also if the ferryman closes them. A player can build there if one of its cards is theirs and nothing stands there yet. | R151 | Test |
-| D285 | Civilisation | A theatre costs stone and wood, an agora stone and fish, both in a city. A harbour costs wood and fish, at a lake. Building takes the goods away. | R152 | Test |
+| D285 | Civilisation | A theatre costs stone and wood, in a city. An agora costs stone and fish, in a village. A harbour costs wood and fish, at a lake. A taverna costs wood and oil, in a grove. Building takes the goods away. | R152 | Test |
 | D286 | Civilisation | It says what a player can build at a place: only what belongs to this kind of land and what they can pay for. | R153 | Test |
 | D287 | Civilisation | A finished road is a trade road if its cards show a city and a grove, a lake or mountains. A card that the road crosses for a coin counts too. A labyrinth does not. | R154 | Test |
-| D288 | Civilisation | In the evening each trade road gives 2 points to every player with a card in it, once for each road. It gives 4 if one of its cards belongs to a city with a building, whoever built it. | R155 | Test |
+| D288 | Civilisation | In the evening each trade road gives 1 point to every player with a card in it, once for each road. It gives 2 if one of its cards belongs to a city with a building, whoever built it. | R155 | Test |
 | D289 | Civilisation | In 300 simulated games of two it gives between a sixth and a third of all points, and who leads after half the cards wins at most 5 in 100 games more often than without it. | R156 | By eye: a simulation, because it takes too long for a test |
 | D290 | Game | It starts with or without the extension, for two, three and four players and against the computer. | R149, R158 | Test |
 | D291 | Game | A player builds before they reveal a card, and at most once a turn. Building does not end the turn, and whoever reveals a card builds no more in this turn. | R151, R153 | Test |
-| D292 | Game | Evening comes three times: when a quarter of a day is left, with 96 cards after card 24, 56 and 88. First the card counts, then the trade roads, also a road that this card has just finished. | R155 | Test |
-| D293 | Score | A theatre adds 6 points for its owner, an agora 3 and a harbour 4. | R152 | Test |
+| D292 | Game | Evening comes six times: when a quarter of a day is left, with 96 cards after card 12, 28, 44, 60, 76 and 92. First the card counts, then the trade roads, also a road that this card has just finished. | R155 | Test |
+| D293 | Score | A theatre adds 6 points for its owner, an agora 3, a harbour 4, a taverna 3 and a great temple 6. | R152 | Test |
 | D294 | Score | The points of an evening are added for each player, apart from those of the last card. | R155 | Test |
 | D295 | Rival | The Owl builds as soon as it can, when it does not give: what brings it most points. | R158 | Test |
 | D296 | Rival | The Fox builds first in a city that the other player can also use, or on the best trade road. When it lays a card it also counts goods, building places and trade roads, for itself and for the other. It still wins at least 60 of 100 games against the Owl. | R158 | Test |
@@ -319,9 +319,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D315 | Ages | In simulated games neither a player who only builds nor one who only gives wins more than 60 of 100 against the other, or against the four mixed ways. | R169 | By eye: a simulation, because it takes too long for a test |
 | D316 | Ages | In simulated games of two without gifts the Classical Age comes in fewer than 15 of 100. If all give whenever they can, it comes in at least 80 of 100. | R170 | By eye: the same simulation |
 | D317 | Civilisation | It has an age only with the extension. After every building and every gift it tells Ages. | R160 | Test |
-| D318 | Civilisation | A gift takes one stone, one oil and one wood from the player at turn, also when they have no place to build. It is refused without them, and in the Classical Age. | R162 | Test |
-| D319 | Civilisation | Ships are those of the harbours that somebody built and those on new cards, which belong to whoever laid the card. From the Archaic Age on, every evening each one gives its owner 2 points if there are at least two on the map. | R167 | Test |
-| D320 | Civilisation | In the Classical Age a player with stone, oil and wood can build a wonder on finished land with a card of their own: the lighthouse in a lake, the oracle in mountains, the stadium in a grove, also beside a harbour. It takes one of each. Each wonder comes once in a game. | R168 | Test |
+| D318 | Civilisation | A gift takes three different goods (D412) from the player at turn, also when they have no place to build. It is refused without them, and in the Classical Age. | R162 | Test |
+| D319 | Civilisation | Ships are those of the harbours that somebody built and those on new cards, which belong to whoever laid the card. From the Archaic Age on, every evening each one gives its owner 1 point, from the first ship on (D394). | R167 | Test |
+| D320 | Civilisation | In the Classical Age a player with any three different goods can build a wonder on finished land with a card of their own: the lighthouse in a lake, the oracle in mountains, the stadium in a grove. The place must have no building (D401). It takes one of each of the three. Each wonder comes once in a game. | R168 | Test |
 | D321 | Civilisation | A treasury gives whoever lays its card one good: the one they have least of. Of two that are equal it is wood before oil before fish before stone. | R168 | Test |
 | D322 | Civilisation | In 300 simulated games of two it gives at most 45 of 100 points, and who leads after half the cards wins at most 5 in 100 games more often than without the ages. | R171 | By eye: a simulation |
 | D323 | Game | Before they reveal a card, a player can do one thing: build, give or build a wonder. None of them ends the turn. | R162 | Test |
@@ -337,7 +337,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D333 | Score | A wonder adds 12 points for its owner. | R168 | Test |
 | D334 | Rival | The Owl gives as long as it has not given more than the other player. Otherwise it builds what gives it most. | R172 | Test |
 | D335 | Rival | The Fox gives early in the game as long as the other keeps up, and later only when Athena is nearly finished, at most three gifts away. Otherwise it builds. | R172 | Test |
-| D336 | Rival | In the Classical Age both save for a wonder as long as one is left and at least 8 cards are hidden. | R172 | Test |
+| D336 | Rival | In the Classical Age both keep three different goods for a wonder as long as one is left and at least 8 cards are hidden. | R172 | Test |
 | D337 | Page | Athena stands on a small island in the sky, at the top left of the map, built from rows of stones, with an outline for what is missing. In the Archaic Age she gets her spear and shield. In the Classical Age she stands finished, in gold. | R161 | By eye |
 | D338 | Page | Athena has a ring in the colour of the player at turn when they can give. After a tap, the three goods stand below her, turned to them, with three stones of their colour. | R162 | By eye |
 | D339 | Page | New stones grow in about a second, and +3 stands below Athena for 4 seconds. When the age begins, the 8 points for each gift stand there after the welcome. | R161, R162 | By eye |
@@ -350,14 +350,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D346 | Controls | A tap on Athena, when she shines, opens the price, and a tap on the price gives. A tap anywhere else closes it and gives nothing. The keys Tab, Enter and Escape do the same. | R162 | Test |
 | D347 | Controls | The round arrow turns the welcome to the next player: half a turn for two players, a quarter turn for three and four around the table. "Enter the age" closes it. | R165 | Test |
 | D348 | Rival | The Owl and the Fox choose between a building and a temple that grows by the points they still get from it, also in the evenings to come. | R172, R174 | Test |
-| D349 | Civilisation | Every evening an agora gives its owner 2 points, in every age. | R178 | Test |
-| D350 | Civilisation | A player who laid a card with a small temple can make it grow for one stone and one oil, first to a larger temple, then to a great temple. The road does not have to be finished. After that it does not grow. | R174 | Test |
-| D351 | Civilisation | Theatre, agora, harbour and each growth of a temple add a white stone to Athena. | R174 | Test |
-| D352 | Score | Each growth of a temple adds 4 points for its owner. | R174 | Test |
-| D353 | Minotaur | With a larger or a great temple on the map, whoever it belongs to, Circe goes three cards a turn instead of two. | R175 | Test |
+| D349 | Civilisation | Every evening an agora gives its owner 1 point, in every age. | R178 | Test |
+| D350 | Civilisation | A player who laid a card with a small temple can make it grow once, for one stone and one oil, to a great temple. The road does not have to be finished. | R174 | Test |
+| D351 | Civilisation | Theatre, agora, harbour, taverna and a temple that grows add a white stone to Athena. | R174 | Test |
+| D352 | Score | A temple that grows adds 6 points for its owner. | R174 | Test |
+| D353 | Minotaur | With a great temple on the map, whoever it belongs to, Circe goes three cards a turn instead of two. | R175 | Test |
 | D354 | Minotaur | He refuses no square that is one of the eight around a great temple. A land where he stands still cannot be finished. | R175 | Test |
 | D355 | Page | The small temple becomes a larger one on steps, and then a great one with fires and gold, on the same card. | R174, R176 | By eye |
-| D356 | Page | An agora stands on a card of the city with a road, or on another one if no card has a road. No building covers a small temple. | R176 | Test |
+| D356 | Page | A wonder or a harbour stands on the card with most of its land, and not on one with a small temple if there is another card. | R176 | Test |
 | D357 | Game | A turn has one deed before the card: a building, one growth of a temple, a gift or a wonder. | R162, R174 | Test |
 | D358 | Page | A poke while she is being built: her upper stone wobbles for a second, and the stonemason comes out beside her and shakes his fist for 2.6 seconds. When she is finished: she raises an eyebrow, and her owl leaves her hand, flies a round over the map in 5 seconds and lands again. A second poke meanwhile does nothing, and with "Animals move" off nothing happens. | R179 | By eye |
 | D359 | Controls | When Athena shines, a tap belongs to the gift. Only when she does not shine it is a poke. A poke says nothing to the rules. | R179 | Test |
@@ -384,16 +384,67 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D380 | Page | The chest looks as before. The computer player has no list. | R190 | By eye |
 | D381 | Page | The letters Commissioner (one file for all weights) and GFS Didot stand inside the page. No address of another server is in it. | R191 | Test |
 | D382 | Page | At the feet of Athena stands how many stones are missing until the next age. When she is finished it is gone. | R192 | Test |
-| D383 | Page | Sizes on the map, compared with the drawing: theatre 1, agora 0.92, harbour 0.95, larger temple 0.85, great temple 0.95, wonders 1.2. Nothing is wider than its card. | R193 | Test |
+| D383 | Page | Sizes on the map, compared with the drawing: theatre 1, agora 0.78, harbour 0.95, taverna 0.95, great temple 1, wonders 1.2. Nothing is wider than its card. | R193 | Test |
 | D384 | Minotaur | Once he is a princess, the next finished labyrinth lets a new one out, with a new way and no goal. Circe can come again. The princesses are kept in the order in which they came. | R195 | Test |
 | D385 | Pile | Every card with a labyrinth has it on one side or on two opposite sides. | R194 | Test |
 | D386 | Page | Every princess has her own picture and gets her own taps. Only the newest one comes out of the smoke. | R195, R142 | Test |
+| D387 | Page | The own plate: flag 42 and points of 31 pixels on the strong colour of the player. The others: flag 27, points 19, no box. The chest: five pictures of 33 pixels, each with its number below. Card and pile 62. Nothing overlaps with four players and points up to 999, on every layout and in the shortest bar. With four players around a table the sizes are 38 and 28, and 24 and 17; in bars shorter than 650 they are 28 and 22, and 20 and 16. | R196 | Test |
+| D388 | Page | On a phone all plates stand in one row, and below them card, pile and chest. Beside the map the plates stand two by two. | R196 | By eye |
+| D389 | Page | Colours: red #d62f1f, blue #1f5fd0, yellow #f7b500, green #00915a, the same in the bars, on the flags, on Athena's stones and on the points. | R197 | Test |
+| D390 | Page | An ivory border (#fffbe8, 3.5 pixels) stands around the plate of whoever has the turn: in their own bar, or on the shared panel. No other bar shows it. | R198 | Test |
+| D391 | Civilisation | Evenings come at three quarters of each of six equal days. A trade road pays 1, or 2 with a building in its city, an agora 1, a ship 1. | R199 | Test |
+| D392 | Page | A whole day takes at least 200 seconds. Sun and moon creep at most about 12 pixels a second on a tablet. Icarus still has his whole flight. | R199 | Test |
+| D393 | Civilisation | From the Archaic Age on every ship pays its owner, from the first one on. | R200 | Test |
+| D394 | Page | Each ship glides to and fro on its own lake, about 18 of 100 wide, in 22 seconds each way. No lines. In the evening its points stand above it. | R200 | Test |
+| D395 | Game | When an age begins, every player has 3 coins. | R201 | Test |
+| D396 | Page | At most two walkers on a road, one for every four cards, a second worker only from nine cards on, and two people in a city. | R202 | Test |
+| D397 | Page | The theatre stands at the point of its city that is nearest to the middle of all its cards. A card with much city is preferred to the line between two cards. | R203 | Test |
+| D398 | Page | The small temple is 1.25 times as large as before, on a green hill, with violet smoke that rises slowly. | R204 | By eye |
+| D399 | Civilisation | A place takes one building or one wonder: C theatre, village agora, L harbour, O taverna, small temple great temple. | R205 | Test |
+| D400 | Score | Points at once: theatre 6, agora 3, harbour 4, taverna 3, great temple 6, wonder 12. | R205 | Test |
+| D401 | Page | The price list has one line for each building, with its one place, then the gift or the wonders. The hammer and the choice work as before. | R205 | Test |
+| D402 | Card | A card where three roads meet is a village. | R206 | Test |
+| D403 | Civilisation | The village belongs to whoever laid it, and is ready for an agora at once. | R206 | Test |
+| D404 | Page | Four white houses with red roofs stand around the well of a village. The agora takes the place of the well. | R206 | By eye |
+| D405 | Page | The taverna: a white house with a blue door, vines, two tables, blue chairs, an olive tree and a cat. | R207 | By eye |
+| D406 | Civilisation | A small temple grows once, for stone and oil. | R208 | Test |
+| D407 | Minotaur | With a great temple on the map Circe goes three cards a turn, and beside it he stops nobody. | R208 | Test |
+| D408 | Page | The great temple stands where the small one stood, and hides it. | R208 | By eye |
+| D409 | Civilisation | A gift and a wonder cost three different goods. Without a choice they take the kinds that the player has most of. | R209 | Test |
+| D410 | Ages | A gift adds 3 stones and brings 3 points now and 8 later, whatever the three goods are. | R209 | Test |
+| D411 | Page | Who has all four kinds sees four goods at Athena or at the wonder: three bright ones, and a pale one that they keep. The price list says "3 of" and shows all four. | R209 | Test |
+| D412 | Controls | A tap on a bright good keeps it, and the pale one is given instead. A second tap on the plate gives. | R209 | Test |
+| D413 | Civilisation | A finished lake brings two fish. | R210 | Test |
+| D414 | Game | After every card, and when an age begins, the scourges get their turn: first the Minotaur, then Scylla or Medusa. | R211 | Test |
+| D415 | Minotaur | He gets out only if no other scourge is out. | R211 | Test |
+| D416 | Scourges | From the Archaic Age on Scylla comes once, from the Classical Age on Medusa comes once, as soon as nobody is out and there is a finished lake or finished mountains. If both could come, Scylla comes first. | R211 | Test |
+| D417 | Scourges | Scylla sits in the lake that was finished last. She takes the fish of every lake that is finished while she is out. | R212 | Test |
+| D418 | Civilisation | While Scylla is out no ship pays and no harbour can be built. | R212 | Test |
+| D419 | Page | Scylla: a woman with sea-green scales and four dogs' heads on long necks, which snap. Ships near her stand still, and their sails are down. | R212 | By eye |
+| D420 | Scourges | With the third fish she becomes a nymph, who stays on her lake. | R213 | Test |
+| D421 | Game | Throwing a fish is the one deed of a turn, like building or giving. | R213 | Test |
+| D422 | Score | 2 points for a fish from the chest, 5 for the last one, nothing for a fish that she snatched. | R213 | Test |
+| D423 | Ages | A scourge that is transformed adds 1 white stone. | R213, R215 | Test |
+| D424 | Page | Three round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, hearts, and the nymph waves. | R213 | By eye |
+| D425 | Controls | The first tap on Scylla shows a fish and its points, the second one throws it. Who has no fish only gets a snap. | R213 | Test |
+| D426 | Scourges | Medusa starts in the mountains that were finished last and walks one card a turn over the cards, towards the nearest land with a building or with room for one. She stays there while it has a building. | R214 | Test |
+| D427 | Civilisation | Buildings on her land pay nothing, and a trade road past it pays 1, as without a building. Nobody builds on her land or on the eight squares around her. | R214 | Test |
+| D428 | Page | Medusa: a violet dress, a green face and seven snakes that move. Buildings on her land are grey. | R214 | By eye |
+| D429 | Scourges | A new card with a lake in her row, in her column or beside her transforms her. Cards and holes between them do not matter. | R215 | Test |
+| D430 | Game | After a card is laid: if it is a mirror for her, she is transformed at once. If not, she walks. | R215 | Test |
+| D431 | Score | 5 points for the mirror. | R215 | Test |
+| D432 | Page | With a lake card in the hand, the squares that would be her mirror carry a small mirror. When it works, a beam runs from the lake to her, then smoke, hearts, and a girl with brown curls. The stone gets its colours back. | R215 | By eye |
+| D433 | Page | The welcome names the new scourge in one sentence. "What scores?" has new lines for Scylla, Medusa, the village, the taverna and any three goods. | R216 | Test |
+| D434 | Rival | The Owl and the Fox build in the new places, give the three goods they have most of, throw a fish when it brings points and no good building needs it, and count 5 points for a mirror. | R217 | Test |
+| D435 | Page | A new game takes away the bars of the last one before it gives out the seats. | R218 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
 ## Screen
 
 The mock-up you signed off is `mockup.html`, in this folder.
+
+Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up. A, the calm line: no colour behind the points, numbers beside the goods. B, the nameplate: the own points on a plate in the own colour, numbers below the goods. C, only mine: like B, without the points of the others. A is the quietest, but the own bar is harder to find. B shows at once whose bar it is. C is the emptiest, but one reads the points of the others upside down in their bars.
 
 ## Numbers
 
@@ -462,6 +513,16 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | A ship each evening | 2 points, from two ships on | 3 | With 3 the extension gave more than a third of all points |
 | A wonder | 12 points, for the price of a gift to Athena, three in a game | all three in a city, for oil, fish and marble | Each wonder has its own land, like each building, and nobody confuses it with a temple or with Athena |
 | Treasury | the good one has least of | double points for the lands on the new cards | With double points only 0.2 to 1 wonder a game was built |
+| Days in a game, step 25 | 6, with half the pay each evening | 3; every so many turns | The student: "every evening", with days that pass faster. Simulated, 2 players who mix: 437 points in a game instead of 441, the extension gives 36 of 100 points instead of 37 |
+| A day, step 25 | 200 s at least | 400 s | Twice as many days in the same game, so sun and moon move twice as fast: about 8 pixels a second at a normal speed of play, 12 at most |
+| Fish of a lake | 2 | 1 | With 1 a game had only 0.2 to 1.4 harbours, with 2 it has 1 to 2.4 |
+| Stones of Athena, with any three goods | 6 and 12, as before | 9 and 12, 9 and 15 | With more stones the Classical Age came in only 8 to 51 of 100 games. With 6 and 12, of 100 games: 60 if both mix, 85 if both give as long as the other does, 12 if nobody gives, 97 if all always give |
+| Points from the extension, step 25 | 35 to 41 of 100 | | The limit of R171 is 45. Always building against always giving is 42 to 46, and the other 12 are draws; every other pair wins 40 to 62 of 100. Measured again with the finished game, 300 games of each pair: 40 to 60 |
+| Scylla | 3 fish, 2 points for one, 5 for the last | she comes with the next finished lake, not at once | She comes in nearly every game and stays 3 to 5 turns, because each lake that she snatches counts as its two fish. The rest of the time the lakes belong to the ships |
+| What helps against Medusa | a lake in her row or column, or beside her | a mirror for stone and oil; a lake only beside her | The mirror for goods was never bought, and a lake only beside her helped once in five games. Now she is out for 2 to 6 turns, in a third to four fifths of the games. In 10 to 20 of 100 games she is still out at the end |
+| Turns with a scourge | 25 to 32 of 96 | 22 with the Minotaur alone | Only the Minotaur stops cards, so laying cards is not harder than before |
+| Coins again at a new age | 3 | keep what is left; add 3 | The student: "full coins again". In the simulation players use only about 1.6 coins a game, so it changes little there. Real players may use more |
+| Green of player 4 | #00915a | #00a06a, #12b886, #0b7a4b | Distance to the nearest colour (red, blue, yellow, sand, grove, lake), at worst for normal and three kinds of colour-blind sight: 20. Black had 45. Under 10 two colours look alike. The nearest one is red, so the shapes of the flags matter more than before |
 
 ## The 96 cards
 

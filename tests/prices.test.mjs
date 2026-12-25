@@ -24,12 +24,12 @@ const named = (list, kind) => list.find((one) => one.kind === kind);
 
 test("D375: it tells for every building which goods are there, whether there is a place, and whether both are", () => {
   const list = listFor(gameWith({ W: 1, L: 2 }));
-  same(list.map(({ kind }) => kind), ["theatre", "agora", "harbour", "temple", "gift"]);
+  same(list.map(({ kind }) => kind), ["theatre", "agora", "harbour", "taverna", "temple", "gift"]);
   same(named(list, "theatre").goods, [{ good: "M", isThere: false }, { good: "W", isThere: true }]);
   same(["theatre", "agora", "harbour", "temple", "gift"].map((kind) => [named(list, kind).site !== null, named(list, kind).isReady]),
-    [[true, false], [true, false], [false, false], [false, false], [false, false]]);
+    [[true, false], [false, false], [false, false], [false, false], [false, false]]);
   const rich = listFor(gameWith({ W: 1, O: 1, L: 1, M: 1 }));
-  same(rich.filter(({ isReady }) => isReady).map(({ kind }) => kind), ["theatre", "agora", "gift"]);
+  same(rich.filter(({ isReady }) => isReady).map(({ kind }) => kind), ["theatre", "gift"]);
 });
 
 test("D375: a city that has a building is no place any more, and somebody else's never was one", () => {
@@ -42,7 +42,7 @@ test("D375: a city that has a building is no place any more, and somebody else's
   same([named(listFor(other), "theatre").isReady, named(listFor(other, 2), "theatre").site !== null], [false, true]);
 });
 
-test("D375: a small temple is a place until it has grown twice", () => {
+test("D375: a small temple is a place until it has grown", () => {
   const game = gameWith({ O: 5, M: 5 }), { civilisation } = game, places = [];
   civilisation.addSite("T", new Set([{ row: 0, column: 0, card: new Card("PPRP"), player: 1 }]), [1]);
   for (let i = 0; i < 3; i++) {
@@ -50,15 +50,15 @@ test("D375: a small temple is a place until it has grown twice", () => {
     places.push(site !== null);
     if (site) civilisation.build(site, "temple", 1);
   }
-  same(places, [true, true, false]);
+  same(places, [true, false, false]);
 });
 
 test("D375: in the last age the wonders that are left take the place of the gift", () => {
   const game = gameWith({ W: 2, O: 2, M: 2 }, { land: "L", age: 3 }), list = listFor(game);
-  same(list.map(({ kind }) => kind).slice(4), ["lighthouse", "oracle", "stadium"]);
+  same(list.map(({ kind }) => kind).slice(5), ["lighthouse", "oracle", "stadium"]);
   same([named(list, "lighthouse").isReady, named(list, "oracle").isReady], [true, false]);
   game.civilisation.build(named(list, "lighthouse").site, "lighthouse", 1);
-  same(listFor(game).map(({ kind }) => kind).slice(4), ["oracle", "stadium"]);
+  same(listFor(game).map(({ kind }) => kind).slice(5), ["oracle", "stadium"]);
 });
 
 test("D375: what is ready is just what the hammers and Athena offer, in whole games", () => {
@@ -154,7 +154,7 @@ test("D382: at the feet of Athena stands how many stones are missing, and nothin
 });
 
 test("D383: what is built is not wider than its card", () => {
-  const widths = { theatre: 80, agora: 76, harbour: 72, temple: 80, greatTemple: 94, lighthouse: 60, oracle: 80, stadium: 80 };
+  const widths = { theatre: 80, agora: 76, harbour: 72, taverna: 84, temple: 94, lighthouse: 60, oracle: 80, stadium: 80 };
   for (const kind in widths) assert.ok(widths[kind] * Painter.sizeOnMap(kind) <= 100, kind);
   assert.ok(76 * Painter.sizeOnMap("agora") <= 72);
 });

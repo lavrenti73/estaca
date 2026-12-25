@@ -1,0 +1,224 @@
+// The nameplate bars, the strong colours, the calmer map, and what the page shows of scourges and new places.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { html, loadPage, loadRules, scripts } from "./load.mjs";
+
+const { Card, Civilisation, Game, Pile, Rival } = loadRules();
+const { Banner, Life, Painter, PriceList, ScourgeScene, Statue, View, controlsOf, pageWith, screen } = loadPage();
+const plain = (value) => JSON.parse(JSON.stringify(value));
+const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
+const code = scripts.at(-1).code;
+const constant = (name) => Number(code.match(new RegExp(`const ${name} = ([\\d.]+)`))[1]);
+const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+const COLOURS = ["#d62f1f", "#1f5fd0", "#f7b500", "#00915a"];
+const placed = (edges, row, column, player = 1) => ({ card: new Card(edges), row, column, player });
+const siteOn = (land, ...cards) => ({ land, cards: new Set(cards), owners: [1, 2], building: null, wonder: null });
+const GOODS = (W, O, L, M) => ({ W, O, L, M });
+
+function gameWith({ players = 2, goods = {}, age = 1, sites = [], rival = null, ...scourge } = {}) {
+  const pile = Object.assign(new Pile(), { cards: Array(30).fill("PPPP") });
+  const game = new Game(pile, new Card("PPPP"), players, rival, true), { civilisation } = game;
+  while (civilisation.ages.age < age) civilisation.ages.addBuilding();
+  Object.assign(civilisation.goods[0], goods);
+  civilisation.sites.push(...sites);
+  Object.assign(civilisation.scourges, scourge);
+  return game;
+}
+
+// ---------- The bars
+
+test("D387: the own points stand on a plate in the own colour, the others smaller and without a box", () => {
+  const chips = pageWith(gameWith({ players: 4 })).banner.chips(2, 2);
+  const boxes = [...chips.matchAll(/<div class="player player(\d)([^"]*)"/g)].map(([, player, more]) => [Number(player), more.trim().split(" ")]);
+  same(boxes, [[2, ["mine", "plate", "now"]], [1, [""]], [3, [""]], [4, [""]]]);
+});
+
+// How wide the groups of a bar are at most, with the sizes of the style sheet. A digit is at most .6 of its size wide.
+test("D387: four players with points of three digits fit in the shortest bar around a table", () => {
+  const size = (selector, property) => {
+    const rule = css.split("\n").find((line) => line.trim().startsWith(selector + " {"));
+    assert.ok(rule, selector);
+    return Number(rule.match(new RegExp(`[ ;{]${property}: (?:0 )?([\\d.]+)px`))[1]);
+  };
+  const { long } = View.seatsFor({ width: 760, height: 600 }, 4)[0], digits = (font) => 3 * 0.6 * font;
+  const own = size(".tight:not(.over) .player.mine > .flag", "width") + digits(size(".tight:not(.over) .player.mine b", "font-size")) + 16;
+  const other = size(".tight:not(.over) .player > .flag", "width") + size(".tight:not(.over) .player", "gap") + digits(size(".tight:not(.over) .player b", "font-size"));
+  const chest = 5 * size(".tight .token", "width") + 4 * size(".tight .purse", "gap"), gaps = 12 + 3 * 7 + 3 * size(".tight:not(.over) :is(.who, .others)", "gap");
+  const needed = own + 3 * other + chest + 2 * 50 + gaps;
+  assert.ok(needed <= long, `${needed} of ${long} pixels`);
+});
+
+test("D389: the four colours are the same in the bars, on the flags, on Athena and on the points", () => {
+  COLOURS.forEach((colour, i) => {
+    assert.match(css, new RegExp(`--player${i + 1}: ${colour};`));
+    assert.ok(Banner.flag(i + 1).includes(`fill="${colour}"`));
+  });
+  const ages = { age: 1, stones: [1, 2, 3, 4], missing: 2 };
+  for (const colour of COLOURS) assert.ok(Statue.athena(ages).includes(`fill="${colour}"`));
+  assert.doesNotMatch(html, /#231d2b;\s*--mark|--player4: #231d2b/);
+});
+
+test("D390: only the own bar of whoever has the turn shows the border, and the shared panel shows it around one plate", () => {
+  const { banner } = pageWith(gameWith({ players: 4 })), marked = (chips) => [...chips.matchAll(/player(\d)[^"]* now/g)].map(([, player]) => Number(player));
+  same([marked(banner.chips(3, 3)), marked(banner.chips(1, 3)), marked(banner.chips(0, 3)), marked(banner.chips(0, 0))], [[3], [], [3], []]);
+  assert.match(css, /\.player\.now \{ box-shadow: 0 0 0 3\.5px var\(--now\); \}/);
+  assert.match(css, /--now: #fffbe8;/);
+});
+
+test("D435: a new game takes away the bars of the last one before it gives out the seats", () => {
+  const order = [], bars = { set innerHTML(text) { order.push(`bars "${text}"`); } };
+  screen.elements = { bars, civRules: {} };
+  const page = pageWith(gameWith({ players: 3 }));
+  for (const [name, does] of [["painter", ["forget"]], ["life", ["begin"]], ["maze", ["begin"]], ["sky", ["beginNight", "raiseMoon"]], ["statue", ["begin"]], ["welcome", ["forget"]], ["banner", ["writeWhose"]]])
+    page[name] = Object.fromEntries(does.map((one) => [one, () => {}]));
+  page.settle = () => order.push("seats");
+  try { page.start(gameWith({ players: 3 })); } catch (error) { if (!/classList/.test(error.message)) throw error; page.settle(); }
+  same(order, [`bars ""`, "seats"]);
+  screen.elements = {};
+});
+
+// ---------- The sky and the people
+
+test("D392: a whole day takes at least 200 seconds, so that a game of six days has time for each", () => {
+  assert.equal(constant("DAY_TIME"), 200);
+  // Sun and moon cross a tablet, about 1100 pixels, in half a day.
+  assert.ok(1100 / (constant("DAY_TIME") / 2) <= 12);
+});
+
+test("D396: at most two walkers on a road, a second worker from nine cards on, and two people in a city", () => {
+  same([constant("WALKERS_AT_MOST"), code.match(/const TWO_WORKERS = (\d+)/)[1]], [2, "9"]);
+  assert.match(code, /PEOPLE\.slice\(0, 2\)/);
+  same([1, 4, 5, 8, 20].map((size) => Life.walkersFor(size)), [1, 1, 2, 2, 2]);
+});
+
+// ---------- Places and ships
+
+test("D397: the theatre stands in the middle of the whole city, on a card with much city", () => {
+  const row = siteOn("C", placed("PCPP", 0, 0), placed("PCPC", 0, 1), placed("PCCC", 0, 2), placed("PCPC", 0, 3), placed("PPPC", 0, 4));
+  same(Painter.middleOf(row, "theatre"), { x: 250, y: 50 });
+  const { x, y } = Painter.middleOf(siteOn("C", placed("PPCP", 0, 0), placed("CPPP", 1, 0)), "theatre");
+  assert.ok(x === 50 && Math.abs(y - 100) <= 30, `${x}, ${y}`);
+});
+
+test("D394: a ship glides over its own lake only, 18 wide, 22 seconds each way, and nothing draws a line", () => {
+  const lake = { ...siteOn("L", placed("PLPP", 0, 0), placed("PPPL", 0, 1)), building: { kind: "harbour", player: 1 } };
+  const page = pageWith(gameWith({ age: 2, sites: [lake] })), picture = page.painter.shipsPicture();
+  assert.equal(picture.match(/class="sailing"/g).length, 1);
+  assert.doesNotMatch(picture, /stroke-dasharray/);
+  const [x, y] = picture.match(/data-way="([^"]*)"/)[1].split(" ").map(Number);
+  assert.ok(x > 0 && x < 200 && y > 0 && y < 100);
+  const places = Array.from({ length: 45 }, (_, second) => Life.shipAt([x, y], second).x);
+  assert.ok(Math.abs(Math.max(...places) - Math.min(...places) - 18) < 0.5);
+  assert.ok(Math.abs(Life.shipAt([x, y], 0).x - Life.shipAt([x, y], 44).x) < 0.01);
+});
+
+test("D394: in the Bronze Age there are no ships yet", () => {
+  const lake = { ...siteOn("L", placed("PPLP", 0, 0)), building: { kind: "harbour", player: 1 } };
+  assert.equal(pageWith(gameWith({ sites: [lake] })).painter.shipsPicture(), "");
+});
+
+test("D401: the price list has one line for each building, with its place, and then the gift", () => {
+  const picture = pageWith(gameWith()).priceList.picture(1);
+  same([...picture.matchAll(/data-kind="(\w+)"/g)].map(([, kind]) => kind), ["theatre", "agora", "harbour", "taverna", "temple", "gift"]);
+  assert.doesNotMatch(picture, /undefined|NaN|times/);
+});
+
+// ---------- Any three different goods
+
+test("D411: who has all four kinds sees three bright goods and a pale one, and who has three sees three", () => {
+  const price = (goods) => pageWith(gameWith({ goods })).statue.pricePicture(1);
+  const kept = (picture) => [...picture.matchAll(/class="offered( kept)?" data-good="(\w)"/g)].map(([, isKept, good]) => good + (isKept ? "-" : ""));
+  same(kept(price(GOODS(2, 1, 3, 2))), ["W", "O-", "L", "M"]);
+  same(kept(price(GOODS(0, 1, 3, 2))), []);
+  assert.equal(price(GOODS(0, 1, 3, 2)).match(/class="offered/g)?.length ?? 0, 0);
+});
+
+test("D411: the price list says \"3 of\" and shows all four", () => {
+  const picture = pageWith(gameWith()).priceList.picture(1), gift = picture.slice(picture.indexOf(`data-kind="gift"`));
+  assert.match(gift, /3 of/);
+  for (const good of ["wood", "oil", "fish", "stone"]) assert.ok(gift.includes(good), good);
+});
+
+const thing = (selector, dataset = {}, more = {}) => {
+  const element = { dataset, ...more };
+  element.closest = (asked) => (asked === selector || asked in more ? element : null);
+  return element;
+};
+function pageFor(game) {
+  const page = pageWith(game), said = [];
+  Object.assign(page, { draw: () => said.push("draw"), changing: false, moving: false, opening: game.civilisation.ages.opening });
+  return { page, said, controls: Object.assign(controlsOf(page), { focusOn() {}, closeMenu() {} }) };
+}
+
+test("D412: a tap on a bright good keeps it, and the next tap on the plate gives the others", () => {
+  const { page, controls } = pageFor(gameWith({ goods: GOODS(1, 1, 1, 1) })), { game } = page;
+  page.statue.isAsked = true;
+  controls.tapStatue({ target: thing(".offered", { good: "W" }, { ".gift": true }) });
+  same([page.kept, game.civilisation.goods[0]], ["W", GOODS(1, 1, 1, 1)]);
+  controls.tapStatue({ target: thing(".gift") });
+  same([game.civilisation.goods[0], page.kept], [GOODS(1, 0, 0, 0), null]);
+});
+
+test("D412: the same for a wonder", () => {
+  const range = siteOn("M", placed("MPPP", 0, 5)), { page, controls } = pageFor(gameWith({ age: 3, sites: [range], goods: GOODS(1, 1, 1, 1), awaited: [] }));
+  page.openSite = range;
+  controls.tapMap({ target: thing(".offered", { good: "O" }, { ".choice": true }) });
+  same([page.kept, range.wonder], ["O", null]);
+  controls.tapMap({ target: thing(".choice", { kind: "oracle" }) });
+  same([page.game.civilisation.goods[0], range.wonder.kind], [GOODS(0, 1, 0, 0), "oracle"]);
+});
+
+// ---------- The scourges
+
+test("D425: the first tap on Scylla shows a fish and its points, the second one throws it", () => {
+  const { page, controls } = pageFor(gameWith({ age: 2, goods: { L: 2 }, out: "scylla", place: { row: 0, column: 0 } })), { game, scourgeScene } = page;
+  const scylla = thing(".scylla");
+  controls.tapMap({ target: scylla });
+  same([scourgeScene.isAsked, game.civilisation.goods[0].L], [true, 2]);
+  assert.match(scourgeScene.picture(), /\+2/);
+  controls.tapMap({ target: scylla });
+  same([scourgeScene.isAsked, game.civilisation.goods[0].L, game.score.totals], [false, 1, [2, 0]]);
+});
+
+test("D425: a tap anywhere else closes that again, and who has no fish only gets a snap", () => {
+  const { page, controls } = pageFor(gameWith({ age: 2, goods: { L: 1 }, out: "scylla", place: { row: 0, column: 0 } }));
+  controls.tapMap({ target: thing(".scylla") });
+  controls.tapMap({ target: thing(".card") });
+  assert.equal(page.scourgeScene.isAsked, false);
+  page.game.civilisation.goods[0].L = 0;
+  let snaps = 0;
+  page.scourgeScene.snap = () => { snaps++; };
+  controls.tapMap({ target: thing(".scylla") });
+  same([page.scourgeScene.isAsked, snaps, page.game.score.totals], [false, 1, [0, 0]]);
+});
+
+test("D424: three plates show how many fish she has had", () => {
+  const plates = (eaten) => pageWith(gameWith({ age: 2, out: "scylla", place: { row: 0, column: 0 }, eaten })).scourgeScene.picture().match(/class="fed( full)?"/g).filter((one) => one.includes("full")).length;
+  same([0, 1, 2].map(plates), [0, 1, 2]);
+});
+
+test("D428: what stands on Medusa's land is grey, and nothing else", () => {
+  const theatre = (column) => ({ ...siteOn("C", placed("CPPP", 0, column)), building: { kind: "theatre", player: 1 } });
+  const page = pageWith(gameWith({ age: 3, sites: [theatre(0), theatre(6)], out: "medusa", place: { row: 0, column: 0 } }));
+  const looks = () => [...page.painter.buildingsPicture().matchAll(/class="building([^"]*)"/g)].map(([, more]) => more.trim());
+  same(looks(), ["stone", ""]);
+  page.game.scourges.transform();
+  same(looks(), ["", ""]);
+});
+
+test("D432: the squares that would be her mirror carry a small mirror, while a lake card is in the hand", () => {
+  const mirrors = (edges, square) => {
+    const game = gameWith({ age: 3, out: "medusa", place: { row: 0, column: 0 } });
+    game.hand = new Card(edges);
+    return pageWith(game).painter.squarePicture(square, null).includes("mirror");
+  };
+  same([mirrors("PPLP", { row: 0, column: 4 }), mirrors("PPLP", { row: 3, column: 4 }), mirrors("CRPR", { row: 0, column: 4 })], [true, false, false]);
+});
+
+test("D433: the welcome names the new scourge, and \"What scores?\" has lines for all that is new", () => {
+  const ages = code.match(/const AGES = \{[\s\S]*?\n\};/)[0];
+  assert.match(ages, /2: \{[^}]*Scylla/);
+  assert.match(ages, /3: \{[^}]*Medusa/);
+  const words = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");
+  for (const word of ["Scylla", "Medusa", "village", "taverna", "3 different goods", "nymph", "mirror"]) assert.ok(words.includes(word), word);
+});
