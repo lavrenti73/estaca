@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { loadPage, loadRules } from "./load.mjs";
 
 const { Game, Pile, Card, Board, Rival } = loadRules();
-const { Banner, controlsOf, pageWith } = loadPage();
+const { Banner, controlsOf, pageWith, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 // Numbers between 0 and 1 that are always the same for the same seed.
@@ -169,4 +169,16 @@ test("D247: alone, the bar has the head of the rival, and names it instead of Pl
   assert.equal(alone.result(), "Player 1 win, 90 to 80.");
   Object.assign(alone.game.score, { totals: [80, 90] });
   assert.equal(alone.result(), "Player 2 wins, 90 to 80.");
+});
+
+test("D278: when the thinking fails, the rival plays the best move that it has found so far", async () => {
+  function* thinking() {
+    yield "first move";
+    yield "better move";
+    throw new Error("a fault in the thinking");
+  }
+  const said = [];
+  screen.console.error = (...words) => said.push(words);
+  assert.equal(await controlsOf({}).letThink(thinking()), "better move");
+  assert.equal(said.length, 1, "the fault is told, not hidden");
 });

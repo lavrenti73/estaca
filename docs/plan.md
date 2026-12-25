@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 20 are accepted. The student wants two more, each as its own step: first goods, buildings, city states and trade, then an end with three ages. Step 2 is planned and not asked for yet.
+**Now:** Step 21 is built and waits for "accept": the code is reviewed and cleaned up, the moon glides, and the points on the cards are smaller. After it come two extensions, each as its own step: first goods, buildings, city states and trade, then an end with three ages. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -24,6 +24,7 @@
 | 18 | Play on a map that is less diagonal: more cards with a land straight across or on three sides, fewer with a land on two sides that touch | accepted |
 | 19 | See the sun by day and tap it to call Icarus, live through three days in one game, play alone against the Owl or the Fox, and open the game from an icon on the home screen | accepted |
 | 20 | Build labyrinths. The first one that is finished lets the Minotaur out, who gets in everybody's way until a temple brings Circe, and she turns him into a princess | accepted |
+| 21 | Play the same game on cleaner code, with a moon that glides and smaller points on the cards | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

@@ -25,10 +25,10 @@ export function loadRules() {
 // Runs the last script without its final lines, which start the app, and returns its classes.
 // "screen" stands in for the real one: whether somebody wants less motion, and the elements that a test needs.
 export function loadPage() {
-  const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {} };
+  const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {} };
   const matchMedia = (query) => ({ matches: query.includes("reduced-motion") && screen.lessMotion });
   const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: () => ({ focus() {} }) };
-  const context = vm.createContext({ matchMedia, document });
+  const context = vm.createContext({ matchMedia, document, performance, setTimeout, console: screen.console });
   // As in the browser, the page can use what the rules define.
   vm.runInContext(scripts.find((s) => /\bid=["']rules["']/.test(s.attributes)).code, context, { filename: "rules" });
   vm.runInContext(code, context, { filename: "page" });

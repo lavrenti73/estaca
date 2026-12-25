@@ -46,6 +46,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N30 | "I wanted one more type of tiles.. labyrinth.. and when a labyrinth is done... the minotaur can roam around and wreak havoc." | (not asked yet) |
 | N31 | On whether he should really hinder the players or be only a show: "get in the way". | (not asked yet) |
 | N32 | "Until he is not killed but through some magic transformed into a princess 🙂 whose magic? mmm maybe when a temple is placed (there are only a few land tiles that have them) a magician can roam around." | (not asked yet) |
+| N33 | "do a code view, indeed...and fix all of the bad practices..." | (not asked yet) |
+| N34 | "why is the moon jumping instead of smoothly going through the sky?" On which movement: "just the normal transition." | (not asked yet) |
+| N35 | "can we make the points display smaller in each tile.. just the total can stay at its size" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -199,5 +202,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R142 | 20 | One sees what they do: he climbs out of the dust when the points have gone, people on the roads run away from him, and a tap makes him snort, Circe cast sparks and the princess dance. It changes no points and no turn, and nobody has to wait for it. With "Animals move" off they stand at their places. | N30, N32, N5 | He hides the points of the labyrinth, a player must wait until he has arrived, or something moves after it was switched off. |
 | R143 | 20 | The Owl and the Fox keep the same rules. The Fox knows where he will go next, and what a temple is worth. | N31, N28 | The computer lays a card beside him, or the Fox lays a temple before he is out although another card would have been as good. |
 | R144 | 20 | "What scores?" explains the labyrinth, the Minotaur and Circe in words that a child understands. | N30, N31, N32 | A child who read it cannot say how to get rid of him. |
+| R145 | 21 | The code keeps the rules of the review guide: each class and each function has one job, no rule is written twice, and a failure never leaves the game stuck. | N33 | A function is longer than 50 lines, a class does two jobs, a rule stands in two places, or a fault stops the game for good. |
+| R146 | 21 | The clean-up changes nothing that a player sees: the same cards give the same map, points, messages and movements as before. | N33 | A game that is played again card by card shows something else. |
+| R147 | 21 | The moon and the sun glide across the sky with every picture. | N34 | A player sees the moon stand still and then jump. |
+| R148 | 21 | The points on the cards are about two thirds of their former size. The total in the bar keeps its size. | N35 | The points hide most of a card, or nobody can read them across the table. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

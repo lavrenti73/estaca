@@ -5834,10 +5834,14 @@ class Controls {
   async letThink(thinking) {
     const start = performance.now();
     let step = thinking.next();
-    while (!step.done && performance.now() - start < RIVAL_THINKS) {
-      const pieceEnds = performance.now() + THINK_PIECE;
-      while (!step.done && performance.now() < pieceEnds) step = thinking.next();
-      if (!step.done) await after(0);
+    try {
+      while (!step.done && performance.now() - start < RIVAL_THINKS) {
+        const pieceEnds = performance.now() + THINK_PIECE;
+        while (!step.done && performance.now() < pieceEnds) step = thinking.next();
+        if (!step.done) await after(0);
+      }
+    } catch (error) {
+      console.error("The rival stopped thinking, and plays the best move that it has found so far.", error);
     }
     return step.value;
   }

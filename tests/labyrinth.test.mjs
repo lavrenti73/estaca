@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
-const { Board, Card, Landscape, Pile, Score } = loadRules();
+const { Board, Card, Game, Landscape, Pile, Score } = loadRules();
 const { Painter } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
@@ -59,4 +59,17 @@ test("D275: What scores? has a line for the labyrinth, the Minotaur and Circe, w
     assert.match(html.match(new RegExp(`<p id="${id}">[\\s\\S]*?</p>`))[0], words);
     assert.match(html, new RegExp(`querySelector\\("#${id} svg"\\)\\.innerHTML = \\w+`));
   }
+});
+
+test("D279: the numbers in \"What scores?\" are those of the rules", () => {
+  const text = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
+  const names = { R: "Road", M: "Mountains", C: "City", L: "Lake", O: "Olive grove", H: "Labyrinth" };
+  for (const [land, name] of Object.entries(names)) assert.ok(text.includes(`${name}${Score.eachCard(land, 1)} point`), name);
+  const big = Number(text.match(/with (\d+) cards or more/)[1]);
+  assert.ok(Score.isBig(big) && !Score.isBig(big - 1));
+  assert.equal(Score.finisherGets([3, 3]) - 3, Number(text.match(/always gets (\d+) extra/)[1]));
+  assert.equal(Game.for(2).coins[0], Number(text.match(/you have (\d+) coins/)[1]));
+  const score = new Score(2);
+  score.reward(1);
+  assert.equal(score.totals[0], Number(text.match(/you get (\d+) points/)[1]));
 });
