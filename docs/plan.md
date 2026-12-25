@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 23 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 24 waits at the gate of Requirements, together with Architecture and Design. The mock-up shows it. Steps 1 and 4 to 23 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -27,6 +27,7 @@
 | 21 | Play the same game on cleaner code, with a moon that glides and smaller points on the cards | accepted |
 | 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | accepted |
 | 23 | Build a statue of Athena together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders. Each building has its own land, temples grow, and the Owl and the Fox are easier | accepted |
+| 24 | Watch Ariadne and the hiding Minotaur in the labyrinth and tap them, tap your chest to see what each building costs, and pay a coin only where a road crosses empty land | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
@@ -34,4 +35,5 @@ State: next, in requirements, in architecture, in design, in implementation, in 
 ## Ideas for later
 
 - A third animal to play against: the Boar, who lays cards almost anywhere, for small children.
+- New bars for the players, more harmonious, with stronger colours. This is the step after step 24.
 - Play against each other, each on their own device. This needs a server, which this app does not have.

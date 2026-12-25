@@ -116,6 +116,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements and Design, step 23. Back from Implementation | One can poke Athena: a stonemason shakes his fist, or her owl flies a round. When she shines, a tap still means giving (R179) | No poke | Student. Proposal of Claude for what happens | "Can we poke her.? :)" and "Perfect" |
 | Requirements, step 23. Back from Implementation | The extension may give up to 45 of 100 points (R171). It gives about 41 | Lower points for buildings, ships or wonders | Student, as Claude proposed, by pressing the card | None given |
 | Implementation and Validation, step 23 | "Accept" | Change something first; a code review first | Student, by pressing the card | None given |
+| Requirements, step 24. Back to step 13, from playing step 23 | A road crosses a card for a coin only over empty land, or past a land that does not touch the road. So a coin never closes a land (R186, R83, R86) | Keep the rule of step 13; pay nobody for the land that a coin closes, as Claude proposed | Student | "cross empty space", and "cross a element on sides where the element does NOTTT touch." "that is a better rule" |
+| Requirements, step 24 | No new cards for the coins, although only 22 cards can be crossed instead of 41 | Cards with one land and three meadows | Student | "22 is ok 🙂 for 12 coins in the game playing 4 .. that's good" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
