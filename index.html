@@ -244,6 +244,16 @@
   :is(.table, .low):not(.over) .player.mine { height: 62px; padding: 0 14px 0 9px; gap: 9px; border-radius: 12px; }
   :is(.table, .low):not(.over) .player.mine > .flag { width: 42px; height: 42px; }
   :is(.table, .low):not(.over) .player.mine b { margin: 0; font-size: 31px; }
+  /* Four players: more points and less room. */
+  .four.table:not(.over, .tight) :is(#panel, .bar) { padding-inline: 9px; column-gap: 10px; }
+  .four.table:not(.over, .tight) :is(.who, .others) { gap: 8px; }
+  .four.table:not(.over, .tight) .player { gap: 3px; }
+  .four.table:not(.over, .tight) .player > .flag { width: 24px; height: 24px; }
+  .four.table:not(.over, .tight) .player b { font-size: 17px; }
+  .four.table:not(.over, .tight) .player.mine { padding: 0 9px 0 7px; gap: 6px; }
+  .four.table:not(.over, .tight) .player.mine > .flag { width: 38px; height: 38px; }
+  .four.table:not(.over, .tight) .player.mine b { font-size: 28px; }
+  .four.table:not(.over, .tight) .purse { gap: 1px; }
   .low:not(.over) :is(#panel, #other) { left: 50%; right: auto; width: 640px; translate: -50% 0; }
   .low:not(.over) #other { grid-template: 1fr / 1fr max-content 62px 62px 44px; }
   /* The class "tight" means: the bars are shorter than 650. */
@@ -274,7 +284,7 @@
   .beside:not(.over) #panel { width: 190px; height: min(292px, 100% - 12px); grid-template: "who who" auto "hand pile" 76px "purse purse" 60px "menu menu" 30px / 1fr 1fr; gap: 9px 14px; align-content: center; }
   .beside:not(.over) .who { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; }
   .beside:not(.over) .player.plate { padding: 4px 8px 4px 5px; }
-  .beside:not(.over) #purse { justify-self: center; }
+  .beside:not(.over) #panel #purse { grid-area: purse; justify-self: center; }
   /* Whose turn it is: that bar is a lighter blue. */
   :is(.face, .table):not(.over) #panel { background: var(--panel-now); border-color: #a9cdea; }
   /* The card in the hand shows that a tap turns it, and more clearly when it fits nowhere this way. */
@@ -367,6 +377,9 @@
   #prices .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 480px), (max-height: 480px) {
     #prices .price { grid-template-columns: 58px 1fr 48px 66px; gap: 4px; min-height: 50px; }
+    #prices .any .cost { gap: 1px; }
+    #prices .any .cost .part { width: 26px; height: 26px; }
+    #prices .any .cost .part svg { width: 18px; height: 18px; margin: 2px; }
     #prices .what { width: 56px; height: 44px; }
     #prices .cost { gap: 3px; }
     #prices .part { width: 38px; height: 38px; }
@@ -4483,7 +4496,7 @@ class Painter {
         const isKept = !offered.includes(good);
         const look = isKept ? ` opacity=".38"` : "";
         const label = isKept ? `You keep ${GOODS[good]}` : `Keep ${GOODS[good]}`;
-        return `<g class="offered${isKept ? " kept" : ""}" data-good="${good}" role="button" tabindex="0" aria-label="${label}" transform="translate(${i % 2 === 0 ? -24 : 24},${y + (i < 2 ? 0 : 42)})"><circle r="21" fill="#fff8e2" stroke="${INK}" stroke-width="1.5"${isKept ? ` stroke-dasharray="4 4"` : ""}/><g${look}>${GOOD_PICTURE[good]}</g></g>`;
+        return `<g class="offered${isKept ? " kept" : ""}" data-good="${good}" role="button" tabindex="0" aria-label="${label}" transform="translate(${i % 2 === 0 ? -24 : 24},${y + (i < 2 ? -13 : 29)})"><circle r="24" fill="transparent"/><circle r="21" fill="#fff8e2" stroke="${INK}" stroke-width="1.5"${isKept ? ` stroke-dasharray="4 4"` : ""}/><g${look}>${GOOD_PICTURE[good]}</g></g>`;
       })
       .join("");
   }
@@ -7002,11 +7015,12 @@ class Banner {
   drawPlayers() {
     const { player, players, over } = this.game;
     const { classList, style } = document.body;
-    const { side, table, low } = this.view;
-    const ownBar = table || (low && !over); // otherwise everybody looks at the same panel
+    const { side, table, faceToFace } = this.view;
+    const ownBar = table || (faceToFace && !over); // otherwise everybody looks at the same panel
     document.querySelector("#panel .who").innerHTML = this.chips(ownBar ? side : 0, over ? 0 : player);
     if (players === 2) document.querySelector("#other .who").innerHTML = this.chips(ownBar ? 3 - side : 0);
     classList.toggle("over", over);
+    classList.toggle("four", players === 4);
     style.setProperty("--mark", `var(--mark${player})`);
   }
   // The flag, name, points and gain of everybody. "mine" is whose bar it is: that player has a large plate and comes first.

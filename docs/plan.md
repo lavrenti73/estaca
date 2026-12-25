@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 25, new bars, scourges and one upgrade for each place, is in Implementation. Requirements, Architecture and Design are signed off, with bar B, the nameplate. Steps 1 and 4 to 24 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 25, new bars, scourges and one upgrade for each place, is built and waits at the gates of Implementation and Validation. Requirements, Architecture and Design are signed off, with bar B, the nameplate. Steps 1 and 4 to 24 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
