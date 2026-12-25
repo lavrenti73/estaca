@@ -142,6 +142,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation and Validation, step 27 | "Accept": one card asked for both | Change something first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements, Architecture and Design, step 28. Back to steps 23 and 25, from playing | 2 wood and 1 oil from a grove, 3 of the 6 new cards of the second age with a grove, Athena with 7 and 15 stones, a gift with 3 and 6 points (R223 to R225) | Athena as before: then the last age comes in nearly every game, even if nobody gives. Two equal goods for another one: offered by Claude, left out by the student | Student: "1 and 2" for the groves and the wood, and "Yes, build it" by pressing the card for all of it, as Claude proposed | "In the 2nd age, we can't produce wood and oil.., so we are going nowhere" |
 | Requirements and Design, step 28. Back to step 4 | Face to face is on by itself on a tablet that one touches, off alone, and a choice by hand stays (R226, D451, D452) | By the size of the window alone, as the student first said: then it would turn on a computer too | Student: "yes" to the three details of Claude | None given |
+| Implementation and Validation, step 28 | "Accept": one card asked for both | A code review first; change something first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
