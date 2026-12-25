@@ -50,45 +50,47 @@ test("D282: without the extension there is none, and the game knows no goods and
   assert.equal(new Game(undefined, undefined, 2, null, true).civilisation instanceof Civilisation, true);
 });
 
-test("D283: whoever finishes a grove, a lake or mountains gets oil, fish or marble. Other lands give nothing", () => {
-  for (const [land, goods] of [["O", [1, 0, 0]], ["L", [0, 1, 0]], ["M", [0, 0, 1]], ["C", [0, 0, 0]], ["H", [0, 0, 0]]]) {
+test("D283: whoever finishes a grove, a lake or mountains gets wood and oil, one fish, or two stones. Other lands give nothing", () => {
+  for (const [land, goods] of [["O", [1, 1, 0, 0]], ["L", [0, 0, 1, 0]], ["M", [0, 0, 0, 2]], ["C", [0, 0, 0, 0]], ["H", [0, 0, 0, 0]]]) {
     const { goods: [first, second] } = civOf(halves(land, 2), 2);
-    same([Object.values(first), Object.values(second)], [[0, 0, 0], goods]);
+    same([Object.values(first), Object.values(second)], [[0, 0, 0, 0], goods]);
   }
 });
 
 test("D283: what is not finished gives nothing", () => {
-  same(civOf(mapOf([0, 0, "PPPP"], [1, 0, "PPOP"])).goods[0], { O: 0, L: 0, M: 0 });
+  same(civOf(mapOf([0, 0, "PPPP"], [1, 0, "PPOP"])).goods[0], { W: 0, O: 0, L: 0, M: 0 });
 });
 
-test("D284: a finished city has one place, for everybody with a card in it", () => {
-  const civ = civOf(halves("C", 2), 2);
-  civ.goods = [{ O: 1, L: 1, M: 0 }, { O: 1, L: 1, M: 0 }];
-  same([civ.sites.length, civ.placesFor(1).length, civ.placesFor(2).length], [1, 1, 1]);
-  civ.build(civ.sites[0], "LO", 2);
-  same([civ.placesFor(1), civ.sites[0].building], [[], { kind: "LO", player: 2 }]);
+test("D284: a finished city and a finished lake have one place, for everybody with a card in it", () => {
+  for (const [land, kind] of [["C", "theatre"], ["L", "harbour"]]) {
+    const civ = civOf(halves(land, 2), 2);
+    civ.goods = [1, 2].map(() => ({ W: 1, O: 0, L: 1, M: 1 }));
+    same([civ.sites.length, civ.placesFor(1).length, civ.placesFor(2).length], [1, 1, 1]);
+    civ.build(civ.sites[0], kind, 2);
+    same([civ.placesFor(1), civ.sites[0].building], [[], { kind, player: 2, size: 1 }]);
+  }
 });
 
 test("D284: who has no card in the city cannot build there", () => {
   const civ = civOf(halves("C", 1), 2);
-  civ.goods[1] = { O: 1, L: 1, M: 1 };
+  civ.goods[1] = { W: 1, O: 1, L: 1, M: 1 };
   same(civ.placesFor(2), []);
 });
 
-test("D286: one can choose between the buildings that one can pay for", () => {
-  const civ = civOf(halves("C", 1));
-  const optionsWith = (O, L, M) => { civ.goods[0] = { O, L, M }; return plain(civ.optionsFor(1)).sort(); };
-  same(optionsWith(2, 0, 0), []);
-  same(optionsWith(1, 1, 0), ["LO"]);
-  same(optionsWith(1, 0, 1), ["MO"]);
-  same(optionsWith(0, 1, 1), ["LM"]);
-  same(optionsWith(1, 1, 3), ["LM", "LO", "MO"]);
+test("D286: one can choose between the buildings of this land that one can pay for", () => {
+  const choicesWith = (land, W, O, L, M) => { const civ = civOf(halves(land, 1)); civ.goods[0] = { W, O, L, M }; return plain(civ.choicesFor(civ.sites[0], 1)).sort(); };
+  same(choicesWith("C", 2, 2, 2, 0), []);
+  same(choicesWith("C", 1, 0, 0, 1), ["theatre"]);
+  same(choicesWith("C", 0, 0, 1, 1), ["agora"]);
+  same(choicesWith("C", 1, 1, 1, 1), ["agora", "theatre"]);
+  same(choicesWith("L", 1, 1, 1, 1), ["harbour"]);
+  same(["O", "M"].map((land) => choicesWith(land, 1, 1, 1, 1)), [[], []]);
 });
 
-test("D285: a building costs two different goods, one of each", () => {
-  for (const [kind, left] of [["LO", [1, 1, 2]], ["MO", [1, 2, 1]], ["LM", [2, 1, 1]]]) {
-    const civ = civOf(halves("C", 1));
-    civ.goods[0] = { O: 2, L: 2, M: 2 };
+test("D285: a theatre costs stone and wood, an agora stone and fish, a harbour wood and fish", () => {
+  for (const [land, kind, left] of [["C", "theatre", [1, 2, 2, 1]], ["C", "agora", [2, 2, 1, 1]], ["L", "harbour", [1, 2, 1, 2]]]) {
+    const civ = civOf(halves(land, 1));
+    civ.goods[0] = { W: 2, O: 2, L: 2, M: 2 };
     civ.build(civ.sites[0], kind, 1);
     same(Object.values(civ.goods[0]), left);
   }
@@ -117,8 +119,8 @@ test("D288: it pays 4 when a building stands in one of its cities, whoever built
   civ.cardLaid(Landscape.finishedAt(board, 0, 3), board.at(0, 3), 1);
   civ.cardLaid(Landscape.finishedAt(board, -1, 1), board.at(-1, 1), 2);
   assert.equal(civ.payToday()[0].points, 2);
-  civ.goods[1] = { O: 1, L: 1, M: 0 };
-  civ.build(civ.sites[0], "LO", 2);
+  civ.goods[1] = { W: 1, O: 0, L: 0, M: 1 };
+  civ.build(civ.sites.find(({ land }) => land === "C"), "theatre", 2);
   same(civ.payToday().map(({ player, points }) => [player, points]), [[1, 4]]);
 });
 
@@ -129,31 +131,31 @@ test("D290: every game can start with the extension, and also without", () => {
 });
 
 test("D291: one builds before the card, once a turn, and then the turn goes on", () => {
-  const game = gameWithCity({ O: 2, L: 2, M: 0 });
+  const game = gameWithCity({ W: 2, M: 2 });
   same([game.sitesToBuild.length, game.player], [1, 1]);
-  game.build(game.sitesToBuild[0], "LO");
+  game.build(game.sitesToBuild[0], "theatre");
   same([game.player, game.score.totals, game.sitesToBuild], [1, [6, 0], []]);
   game.reveal();
   assert.ok(game.hand);
 });
 
 test("D291: a second place waits for the next turn", () => {
-  const game = gameWithCity({ O: 2, L: 2, M: 0 });
+  const game = gameWithCity({ W: 2, M: 2 });
   const [site] = game.civilisation.sites;
   game.civilisation.sites.push({ ...site });
-  game.build(site, "LO");
+  game.build(site, "theatre");
   same(game.sitesToBuild, []);
   for (const column of [1, 2]) { game.reveal(); for (let i = 0; i < 2; i++) game.choose(0, column); }
   same([game.player, game.sitesToBuild.length], [1, 1]);
 });
 
 test("D291: with a card in the hand, or without the goods, nobody builds", () => {
-  const game = gameWithCity({ O: 1, L: 1, M: 0 });
+  const game = gameWithCity({ W: 1, M: 1 });
   const [site] = game.sitesToBuild;
-  game.build(site, "LM");
+  game.build(site, "agora");
   assert.equal(site.building, null);
   game.reveal();
-  game.build(site, "LO");
+  game.build(site, "theatre");
   same([game.sitesToBuild, site.building, game.score.totals], [[], null, [0, 0]]);
 });
 
@@ -178,41 +180,40 @@ test("D292: the card counts first, and then the trade road that it has just fini
   same([game.score.lastFinished[0].points, game.score.totals], [[3, 1], [5, 3]]);
 });
 
-test("D293: a building gives 6 points", () => {
-  const score = new Score(3);
-  score.addBuilding(3);
-  same([score.totals, score.lastExtras], [[0, 0, 6], [{ player: 3, points: 6 }]]);
+test("D293: a theatre gives 6 points, an agora 3 and a harbour 4", () => {
+  same(["theatre", "agora", "harbour"].map((kind) => { const score = new Score(3); score.addBuilding(3, kind); return score.totals; }), [[0, 0, 6], [0, 0, 3], [0, 0, 4]]);
 });
 
 test("D294: the points of the evening are added, apart from those of the last card", () => {
   const score = new Score(2);
-  score.addEvening([{ player: 1, points: 2 }, { player: 2, points: 4 }, { player: 1, points: 2 }]);
+  score.addExtras([{ player: 1, points: 2 }, { player: 2, points: 4 }, { player: 1, points: 2 }]);
   same([score.totals, score.lastFinished, score.lastExtras.length], [[4, 4], [], 3]);
   score.add([], 1);
   same(score.lastExtras, []);
 });
 
-test("D295: the Owl builds as soon as it can, with the goods it has most of", () => {
+test("D295: the Owl builds as soon as it can, when it does not give", () => {
   const game = gameWithCity({}, { rival: new Rival("Owl", chanceFrom(3)), player: 2 });
-  rich(game, 2, { O: 1, L: 3, M: 2 });
+  game.civilisation.ages.gifts = [0, 1];
+  rich(game, 2, { W: 1, O: 3, L: 0, M: 2 });
   game.playRival();
-  same([game.civilisation.sites[0].building, game.score.totals[1]], [{ kind: "LM", player: 2 }, 6]);
-  same(game.civilisation.goods[1], { O: 1, L: 2, M: 1 });
+  same([game.civilisation.sites[0].building, game.score.totals[1]], [{ kind: "theatre", player: 2, size: 1 }, 6]);
+  same(game.civilisation.goods[1], { W: 0, O: 3, L: 0, M: 1 });
 });
 
 test("D296: the Fox builds first where the other player can build too", () => {
   const civ = civOf(halves("C", 2), 2), [shared] = civ.sites;
   const own = { ...shared, owners: [2] };
   civ.sites = [own, shared];
-  civ.goods[1] = { O: 1, L: 1, M: 0 };
+  civ.goods[1] = { W: 1, O: 0, L: 0, M: 1 };
   assert.equal(new Rival("Fox").chooseBuilding(civ, 2).site, shared);
   assert.equal(new Rival("Owl").chooseBuilding(civ, 2).site, own);
-  civ.goods[1].L = 0;
+  civ.goods[1].W = 0;
   assert.equal(new Rival("Fox").chooseBuilding(civ, 2), null);
 });
 
 test("D296: the Fox lays a card where it gets a good, and without the extension it does not know them", () => {
-  // Mountains and a road of two cards give the same points. Only the mountains give marble.
+  // Mountains and a road of two cards give the same points. Only the mountains give stones, two of them.
   const board = mapOf([0, 0, "PMPR", 2]), worth = { good: 2.5, place: 2, trade: 6 };
   const pointsAt = (edges, row, column, more) => {
     const table = { board, coins: [3, 3], player: 2, ...more };
@@ -221,7 +222,7 @@ test("D296: the Fox lays a card where it gets a good, and without the extension 
     return plain(points);
   };
   same([pointsAt("PPPM", 0, 1, {}), pointsAt("PRPP", 0, -1, {})], [[0, 4], [0, 4]]);
-  same([pointsAt("PPPM", 0, 1, { worth }), pointsAt("PRPP", 0, -1, { worth })], [[0, 6.5], [0, 4]]);
+  same([pointsAt("PPPM", 0, 1, { worth }), pointsAt("PRPP", 0, -1, { worth })], [[0, 9], [0, 4]]);
 });
 
 test("D297: \"Who plays?\" has the box, off at first, and it remembers the last choice", () => {
@@ -240,23 +241,24 @@ test("D297: \"Who plays?\" has the box, off at first, and it remembers the last 
   assert.equal(controls.wantedLastTime({ getItem() { throw new Error("closed"); } }), false);
 });
 
-test("D299: the chest is one line: coin, oil, fish and marble with their numbers", () => {
-  const banner = Object.assign(Object.create(Banner.prototype), { page: { game: gameWithCity({ O: 2, L: 0, M: 1 }) } });
+test("D299: the chest is one line: coin, wood, oil, fish and stone with their numbers", () => {
+  const banner = Object.assign(Object.create(Banner.prototype), { page: { game: gameWithCity({ W: 4, O: 2, L: 0, M: 1 }) } });
   const text = banner.coins(1).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ").trim().split(/\s+/);
-  same(text, ["3", "2", "0", "1"]);
+  same(text, ["3", "4", "2", "0", "1"]);
   banner.page.game = new Game();
   same([banner.coins(1).match(/<svg/g).length, /\d<\/span>/.test(banner.coins(1))], [3, false]);
 });
 
 test("D307: the part \"Civilisation\" in \"What scores?\" has the numbers of the rules", () => {
-  const part = html.match(/<div id="civRules" hidden>[\s\S]*?<\/div>/)[0].replace(/<[^>]*>/g, "");
-  const score = new Score(2);
-  score.addBuilding(1);
-  assert.equal(score.totals[0], Number(part.match(/gives (\d+) points/)[1]));
+  const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<\/td><td>/g, " | ").replace(/<[^>]*>/g, "");
+  const scoreFor = (kind) => { const score = new Score(2); score.addBuilding(1, kind); return score.totals[0]; };
+  for (const [kind, cost] of [["theatre", "stone + wood"], ["agora", "stone + fish"], ["harbour", "wood + fish"], ["temple", "stone + oil"]]) {
+    const row = part.split("\n").find((line) => line.includes(kind) && line.includes(cost));
+    assert.ok(row?.includes(`${scoreFor(kind)} points`), `${kind}: ${row}`);
+  }
   const civ = civOf(roadOver(["CRPR", "ORPR"]));
   assert.equal(civ.payToday()[0].points, Number(part.match(/evening it gives (\d+) points/)[1]));
   assert.equal(civ.payToday()[0].points * 2, Number(part.match(/and (\d+) points if/)[1]));
-  for (const word of ["oil", "fish", "marble", "harbour", "theatre", "sports ground"]) assert.ok(part.includes(word), word);
 });
 
 // A stand-in for the page that writes down what happens.
@@ -282,16 +284,16 @@ test("D308: the box decides about the next game", async () => {
 });
 
 test("D309: a tap on a place opens the fan, and a tap on a building builds it", () => {
-  const { page, controls } = pageFor(gameWithCity({ O: 1, L: 1, M: 0 }));
+  const { page, controls } = pageFor(gameWithCity({ W: 1, M: 1 }));
   const [site] = page.game.sitesToBuild;
   controls.tapMap({ target: thing(".site", { site: "0" }) });
   assert.equal(page.openSite, site);
-  controls.tapMap({ target: thing(".choice", { kind: "LO" }) });
-  same([page.openSite, site.building, page.game.hand], [null, { kind: "LO", player: 1 }, null]);
+  controls.tapMap({ target: thing(".choice", { kind: "theatre" }) });
+  same([page.openSite, site.building, page.game.hand], [null, { kind: "theatre", player: 1, size: 1 }, null]);
 });
 
 test("D309: a tap anywhere else, the same place, the pile or Escape closes the fan and builds nothing", () => {
-  const { page, controls } = pageFor(gameWithCity({ O: 1, L: 1, M: 0 }));
+  const { page, controls } = pageFor(gameWithCity({ W: 1, M: 1 }));
   const [site] = page.game.sitesToBuild, open = () => controls.tapMap({ target: thing(".site", { site: "0" }) });
   const ways = [
     () => controls.tapMap({ target: thing(".card") }),
@@ -308,9 +310,9 @@ test("D309: a tap anywhere else, the same place, the pile or Escape closes the f
 });
 
 test("D309: Enter does the same as a tap", () => {
-  const { page, controls } = pageFor(gameWithCity({ O: 1, L: 1, M: 0 }));
+  const { page, controls } = pageFor(gameWithCity({ W: 1, M: 1 }));
   const press = (target) => controls.pressKey({ preventDefault() {} }, "Enter", target, {});
   press(thing(".site", { site: "0" }));
-  press(thing(".choice", { kind: "LO" }));
-  assert.equal(page.game.civilisation.sites[0].building.kind, "LO");
+  press(thing(".choice", { kind: "theatre" }));
+  assert.equal(page.game.civilisation.sites[0].building.kind, "theatre");
 });

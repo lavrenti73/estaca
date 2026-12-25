@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 22 are accepted. Next the student wants an end with three ages, as its own step. Step 2 is planned and not asked for yet.
+**Now:** No step is open. Steps 1 and 4 to 23 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -26,12 +26,12 @@
 | 20 | Build labyrinths. The first one that is finished lets the Minotaur out, who gets in everybody's way until a temple brings Circe, and she turns him into a princess | accepted |
 | 21 | Play the same game on cleaner code, with a moon that glides and smaller points on the cards | accepted |
 | 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | accepted |
+| 23 | Build a statue of Athena together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders. Each building has its own land, temples grow, and the Owl and the Fox are easier | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
 
 ## Ideas for later
 
-- After step 22: an end package with three ages.
 - A third animal to play against: the Boar, who lays cards almost anywhere, for small children.
 - Play against each other, each on their own device. This needs a server, which this app does not have.

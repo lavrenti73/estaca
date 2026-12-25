@@ -27,7 +27,7 @@ export function loadRules() {
 export function loadPage() {
   const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {} };
   const matchMedia = (query) => ({ matches: query.includes("reduced-motion") && screen.lessMotion });
-  const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: () => ({ focus() {} }) };
+  const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {} }) };
   const context = vm.createContext({ matchMedia, document, performance, setTimeout, console: screen.console });
   // As in the browser, the page can use what the rules define.
   vm.runInContext(scripts.find((s) => /\bid=["']rules["']/.test(s.attributes)).code, context, { filename: "rules" });
