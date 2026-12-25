@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of the Civilisation extension of Estaca, a card-laying game set in Greece for two, three or four players. Finished groves, lakes and mountains give oil, fish and marble, which pay for a harbour, a theatre or a sports ground in a city, and trade roads earn points every evening.">
+<meta name="claude:search" content="A clickable mock-up of the three ages of Estaca, a card-laying game set in Greece for two, three or four players. Players use their goods for a building of their own or give them to a shared temple. When the temple is finished, a new age begins with new cards: first ships, then wonders.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -333,13 +333,36 @@
   @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) { main.face #store { grid-area: purse; justify-self: end; } }
   main.table #store { grid-area: purse; justify-self: end; }
   main.table .bar .store { grid-area: 1 / 2; }
+  /* The three ages: the temple that everybody builds, and the welcome to a new age. */
+  #shared { position: absolute; z-index: 1; left: calc(var(--left, 0px) + 12px); top: calc(var(--above) + 10px); width: 132px; height: 104px; overflow: visible; pointer-events: none; }
+  #shared .open, #shared .choice { pointer-events: auto; cursor: pointer; }
+  #shared .halo { fill: none; stroke: none; }
+  #shared .open .halo { fill: #fff8e222; stroke: var(--mark); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
+  #shared .open:focus, #shared .choice:focus { outline: none; }
+  #shared .open:focus-visible .halo { stroke-width: 9; }
+  @media (max-width: 480px) { #shared { width: 99px; height: 78px; left: 66px; } }
+  @media (prefers-reduced-motion: reduce) { #shared .open .halo { animation: none; } }
+  #welcome { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: visible; transition: rotate .4s; }
+  #welcome h2 { font-size: 27px; padding: 0 48px; }
+  #welcome h2 small { display: block; font: 600 17px Commissioner, system-ui, sans-serif; margin-top: 4px; }
+  #welcome .here { font-weight: 600; margin: 14px 0 6px; }
+  #welcome .newCards { display: flex; justify-content: center; gap: 12px; }
+  #welcome .newCards svg { width: 29%; max-width: 124px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px #0004; }
+  #welcome .can { font-size: 18px; line-height: 1.35; }
+  #welcome .thanks { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 16px; font-size: 18px; font-weight: 700; }
+  #welcome .thanks > span { display: flex; align-items: center; }
+  #welcome .thanks svg { flex: none; }
+  #welcome .thanks small { margin-left: 6px; font-weight: 400; }
+  #welcome .thanks .first { margin-left: 6px; width: 30px; height: 30px; border-radius: 4px; }
+  #welcome #enter { min-height: 52px; padding: 6px 30px; font-size: 20px; }
+  #welcome #turnIt { position: absolute; right: 10px; top: 10px; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: #f6ecca; color: #14233f; font-size: 27px; line-height: 1; }
   .civRule { display: flex; gap: 12px; align-items: center; }
   .civRule > svg { flex: none; width: 58px; }
   #players #keep { margin-top: 14px; background: none; color: #14233f; text-decoration: underline; }
 </style>
 </head>
 <body>
-<div id="try"><span>Show</span><button data-show="16">Goods</button><button data-show="21">Build!</button><button data-show="24">Evening</button><button data-show="37">Later</button><button id="with">With the extension</button>
+<div id="try"><span>Show</span><button data-scene="choose">Build or give?</button><button data-scene="archaic">A new age</button><button data-scene="ships">Ships</button><button data-scene="classical">The last age</button><button data-scene="wonder">Wonder</button>
   <span>Players</span><button data-players="2">2</button><button data-players="3">3</button><button data-players="4">4</button><button id="sides">Around the table</button></div>
 <div id="toast" role="status"></div>
 <main>
@@ -347,6 +370,7 @@
   <div id="effects" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
   <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
+  <svg id="shared" viewBox="0 0 132 104" role="group" aria-label="The temple that everybody builds"></svg>
   <div id="gain" aria-hidden="true" hidden></div>
   <div id="zoom"><button aria-label="Show the whole map">All</button></div>
   <aside id="panel">
@@ -377,6 +401,16 @@
   <button id="keep">Go on with this game</button>
 </dialog>
 
+<dialog id="welcome">
+  <button id="turnIt" aria-label="Turn this to the next player">&#x21BB;</button>
+  <h2></h2>
+  <p class="here">Here are the new cards</p>
+  <div class="newCards"></div>
+  <p class="can"></p>
+  <div class="thanks"></div>
+  <button id="enter">Enter the age</button>
+</dialog>
+
 <dialog id="rulebook">
   <h2>How to win points</h2>
   <p>We build a land together, card by card. When something is <b>closed all around</b>, everyone gets points for <b>their own cards</b> in it.</p>
@@ -404,13 +438,18 @@
   <p class="civRule"><svg viewBox="-16 -16 32 32" data-good="O"></svg><span>Close an <b>olive grove</b> and you get <b>oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>marble</b>. It flies into your bar, and the number says how many you have.</span></p>
   <p class="civRule"><svg viewBox="-34 -36 68 62" data-building="LM"></svg><span>Is a <b>city</b> closed, and one of its cards is yours? Then you may <b>build</b> there when it is your turn. It costs <b>two different goods</b> and gives <b>6 points</b>. Each city has room for <b>one</b> building, so be quick!</span></p>
   <p>Fish and marble make a <b>harbour</b>, oil and marble a <b>theatre</b>, oil and fish a <b>sports ground</b>.</p>
-  <p class="civRule"><svg viewBox="-20 -20 40 40" data-donkey></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>2 points</b> to everyone with a card in it, and <b>4 points</b> if there is a building in the city.</span></p></div>
+  <p class="civRule"><svg viewBox="-20 -20 40 40" data-donkey></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>2 points</b> to everyone with a card in it, and <b>4 points</b> if there is a building in the city.</span></p>
+  <h2>The three ages</h2>
+  <p class="civRule"><svg viewBox="0 0 132 104" data-temple></svg><span>With two different goods you can also <b>give</b>. Your gift puts <b>2 columns</b> on the temple that belongs to all of us, and brings you <b>2 points</b>. A building of your own puts up <b>1</b>.</span></p>
+  <p>Is the temple full? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>5 points</b> more. If it never gets full, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
+  <p><b>The Archaic Age:</b> ships sail. As soon as there are two harbours, each gives its owner <b>2 points</b> every evening. New cards have a harbour on them.</p>
+  <p><b>The Classical Age:</b> oil, fish <b>and</b> marble together pay for a <b>wonder</b> in a closed city with a card of yours. It gives <b>12 points</b>, and there are only three. New cards have a treasury: it gives you the good that you have least of.</p></div>
   <button id="close">Back to the game</button>
 </dialog>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
-const SCENE = [{"e":"PLCP","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"ROPL","row":-1,"column":1,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[-1,1],[-1,0]]}]},{"e":"RPMP","row":-1,"column":-1,"p":1,"f":[]},{"e":"CPLO","row":-1,"column":2,"p":2,"f":[{"land":"O","size":2,"x":[0,8],"cells":[[-1,2],[-1,1]]}]},{"e":"CPRP","row":-2,"column":-1,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-2,-1],[-1,-1]]}]},{"e":"CCCP","row":-2,"column":2,"p":2,"f":[]},{"e":"HPHP","row":-1,"column":-2,"p":1,"f":[]},{"e":"RPRR","row":-2,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[0,4],"cells":[[-2,1],[-1,1]]}]},{"e":"PRHR","row":0,"column":1,"p":1,"f":[]},{"e":"LPCL","row":-3,"column":2,"p":2,"f":[]},{"e":"MPRP","row":-3,"column":3,"p":1,"f":[]},{"e":"OOLO","row":-4,"column":2,"p":2,"f":[]},{"e":"PRPP","row":-2,"column":0,"p":1,"f":[{"land":"R","size":2,"x":[3,1],"cells":[[-2,0],[-2,1]]}]},{"e":"POHC","row":1,"column":0,"p":2,"f":[]},{"e":"MRMM","row":0,"column":-1,"p":1,"f":[]},{"e":"PPMO","row":-4,"column":3,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-4,3],[-3,3]]}]},{"e":"PMCP","row":-3,"column":-1,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[-3,-1],[-2,-1]]}]},{"e":"RORP","row":-4,"column":1,"p":2,"f":[]},{"e":"RROO","row":-5,"column":2,"p":1,"f":[]},{"e":"RPRM","row":-3,"column":-2,"p":2,"f":[]},{"e":"RRRC","row":-2,"column":3,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-2,3],[-3,3]]},{"land":"C","size":4,"x":[8,6],"cells":[[-2,3],[-2,2],[-3,2],[-1,2]]}]},{"e":"RPRC","row":-4,"column":-2,"p":2,"f":[]},{"e":"HLPM","row":-3,"column":0,"p":1,"f":[{"land":"M","size":2,"x":[4,0],"cells":[[-3,0],[-3,-1]]}]},{"e":"PRPR","row":-5,"column":3,"p":2,"f":[]},{"e":"LMPP","row":-3,"column":-3,"p":1,"f":[{"land":"M","size":2,"x":[3,1],"cells":[[-3,-3],[-3,-2]]}]},{"e":"OOOP","row":-3,"column":4,"p":2,"f":[]},{"e":"PORC","row":-5,"column":1,"p":1,"f":[{"land":"O","size":5,"x":[20,18],"cells":[[-5,1],[-5,2],[-4,2],[-4,3],[-4,1]]}]},{"e":"OCLC","row":-4,"column":-3,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[-4,-3],[-3,-3]]}]},{"e":"RCRP","row":-4,"column":-4,"p":1,"f":[{"land":"C","size":3,"x":[6,4],"cells":[[-4,-4],[-4,-3],[-4,-2]]}]},{"e":"PRRR","row":-5,"column":-2,"p":2,"f":[]},{"e":"CCMC","row":-5,"column":0,"p":1,"f":[]},{"e":"MRPR","row":-6,"column":3,"p":2,"f":[]},{"e":"PRMR","row":-6,"column":4,"p":1,"f":[]},{"e":"LRRR","row":0,"column":2,"p":2,"f":[{"land":"L","size":2,"x":[0,6],"cells":[[0,2],[-1,2]]},{"land":"R","size":4,"x":[2,4],"cells":[[0,2],[0,1],[0,0],[0,-1]]}]},{"e":"PRCR","row":-6,"column":0,"p":1,"f":[]},{"e":"MROR","row":-5,"column":-3,"p":2,"f":[{"land":"O","size":2,"x":[0,8],"cells":[[-5,-3],[-4,-3]]}]},{"e":"PRLR","row":-6,"column":5,"p":1,"f":[]},{"e":"CRPR","row":0,"column":3,"p":2,"f":[]},{"e":"PHHH","row":-2,"column":-3,"p":1,"f":[]},{"e":"PLPR","row":0,"column":4,"p":2,"f":[{"land":"R","size":3,"x":[0,5],"cells":[[0,4],[0,3],[0,2]]}]}];
+const SCENE = [{"e":"PLCP","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"ROPL","row":-1,"column":1,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[-1,1],[-1,0]]}]},{"e":"RPMP","row":-1,"column":-1,"p":1,"f":[]},{"e":"CPLO","row":-1,"column":2,"p":2,"f":[{"land":"O","size":2,"x":[0,8],"cells":[[-1,2],[-1,1]]}]},{"e":"CPRP","row":-2,"column":-1,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-2,-1],[-1,-1]]}]},{"e":"CCCP","row":-2,"column":2,"p":2,"f":[]},{"e":"HPHP","row":-1,"column":-2,"p":1,"f":[]},{"e":"RPRR","row":-2,"column":1,"p":2,"f":[{"land":"R","size":2,"x":[0,4],"cells":[[-2,1],[-1,1]]}]},{"e":"PRHR","row":0,"column":1,"p":1,"f":[]},{"e":"LPCL","row":-3,"column":2,"p":2,"f":[]},{"e":"MPRP","row":-3,"column":3,"p":1,"f":[]},{"e":"OOLO","row":-4,"column":2,"p":2,"f":[]},{"e":"PRPP","row":-2,"column":0,"p":1,"f":[{"land":"R","size":2,"x":[3,1],"cells":[[-2,0],[-2,1]]}]},{"e":"POHC","row":1,"column":0,"p":2,"f":[]},{"e":"MRMM","row":0,"column":-1,"p":1,"f":[]},{"e":"PPMO","row":-4,"column":3,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-4,3],[-3,3]]}]},{"e":"PMCP","row":-3,"column":-1,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[-3,-1],[-2,-1]]}]},{"e":"RORP","row":-4,"column":1,"p":2,"f":[]},{"e":"RROO","row":-5,"column":2,"p":1,"f":[]},{"e":"RPRM","row":-3,"column":-2,"p":2,"f":[]},{"e":"RRRC","row":-2,"column":3,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-2,3],[-3,3]]},{"land":"C","size":4,"x":[8,6],"cells":[[-2,3],[-2,2],[-3,2],[-1,2]]}]},{"e":"RLRC","row":-4,"column":-2,"p":2,"f":[]},{"e":"HLPM","row":-3,"column":0,"p":1,"f":[{"land":"M","size":2,"x":[4,0],"cells":[[-3,0],[-3,-1]]}]},{"e":"PRPR","row":-5,"column":3,"p":2,"f":[]},{"e":"LMPP","row":-3,"column":-3,"p":1,"f":[{"land":"M","size":2,"x":[3,1],"cells":[[-3,-3],[-3,-2]]}]},{"e":"OOOP","row":-3,"column":4,"p":2,"f":[]},{"e":"PORC","row":-5,"column":1,"p":1,"f":[{"land":"O","size":5,"x":[20,18],"cells":[[-5,1],[-5,2],[-4,2],[-4,3],[-4,1]]}]},{"e":"OCLC","row":-4,"column":-3,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[-4,-3],[-3,-3]]}]},{"e":"RCRP","row":-4,"column":-4,"p":1,"f":[{"land":"C","size":3,"x":[6,4],"cells":[[-4,-4],[-4,-3],[-4,-2]]}]},{"e":"PRRR","row":-5,"column":-2,"p":2,"f":[]},{"e":"CCMC","row":-5,"column":0,"p":1,"f":[]},{"e":"MRPR","row":-6,"column":3,"p":2,"f":[]},{"e":"PRMR","row":-6,"column":4,"p":1,"f":[]},{"e":"LRRR","row":0,"column":2,"p":2,"f":[{"land":"L","size":2,"x":[0,6],"cells":[[0,2],[-1,2]]},{"land":"R","size":4,"x":[2,4],"cells":[[0,2],[0,1],[0,0],[0,-1]]}]},{"e":"PRCR","row":-6,"column":0,"p":1,"f":[]},{"e":"MROR","row":-5,"column":-3,"p":2,"f":[{"land":"O","size":2,"x":[0,8],"cells":[[-5,-3],[-4,-3]]}]},{"e":"PRLR","row":-6,"column":5,"p":1,"f":[]},{"e":"CRPR","row":0,"column":3,"p":2,"f":[]},{"e":"PHHH","row":-2,"column":-3,"p":1,"f":[]},{"e":"PLPR","row":0,"column":4,"p":2,"f":[{"land":"R","size":3,"x":[0,5],"cells":[[0,4],[0,3],[0,2]]}]}];
 let players = 2;         // how many play: 2, 3 or 4
 const START_WITH = 21;   // cards on the map when the page opens
 const INK = "#14233f";
@@ -1600,6 +1639,19 @@ function residents(cards) {
 let civOn = true, siteOpen = null, eveningSeen = -1;
 const RECORDED = [{ at: 21, key: "LO", near: 21 }, { at: 28, key: "MO", near: 1 }, { at: 29, key: "LM", near: 29 }];   // "near": the card that closed the city
 let builds = RECORDED.filter(({ at }) => at < START_WITH);
+// The ages. A gift puts up two columns, a building one. "at" is how many cards lay then, as for the buildings.
+const GIFT = { now: 2, later: 5, columns: 2 }, NEED = [6, 8], SHIP_POINTS = 2, WONDER_POINTS = 12;
+const SCENES = {
+  choose: { shown: 21, builds: [], gifts: [7, 10], hour: .55 },
+  archaic: { shown: 21, builds: [], gifts: [7, 10, 21], hour: .55, welcome: 2 },
+  ships: { shown: 24, builds: [{ at: 22, key: "LM", near: 17 }], gifts: [7, 10, 21], hour: .78 },
+  classical: { shown: 31, builds: [{ at: 22, key: "LM", near: 17 }, { at: 29, key: "LO", near: 1 }], gifts: [7, 10, 21, 25, 28, 31], hour: .55, welcome: 3 },
+  wonder: { shown: 35, builds: [{ at: 22, key: "LM", near: 17 }, { at: 29, key: "LO", near: 1 }], gifts: [7, 10, 21, 25, 28, 31], hour: .55 },
+};
+const HARBOUR_CARDS = [22, 28, 37], TREASURE_CARDS = [32, 35, 38];   // the recorded cards that are new ones, once their age has begun
+const giftsOf = (scene) => scene.gifts.map((at) => ({ at }));
+let gifts = giftsOf(SCENES.choose), wonders = [], giving = false, justGiven = false, owed = null;
+builds = [];
 const EVENINGS = [10, 24, 37], BUILD_POINTS = 6, TRADE_POINTS = 2;
 const PLATE = `<ellipse cx="1" cy="12" rx="10" ry="2.600" fill="#3a2418" opacity=".3"/>`;
 const GOODS = {
@@ -1637,6 +1689,9 @@ function civAt(count) {
     const lands = cells.map((cell) => cardAt(cards, cell).e).join("");
     if (land === "R" && lands.includes("C") && /[LOM]/.test(lands)) roads.push(here);
   }));
+  // False goods, so that the button "Build or give?" works for every number of players.
+  const chooser = SCENES.choose.shown % players + 1;
+  if (count >= SCENES.choose.shown) for (const kind of "OLM") if (!goods.some((good) => good.kind === kind && good.owner === chooser && good.at <= SCENES.choose.shown)) goods.push({ at: 0, kind, owner: chooser, card: FIRST });
   const points = everybody().map(() => 0), used = new Set();
   for (const one of builds.filter(({ at }) => at <= count)) {
     const site = sites.find(({ at }) => at === one.near), by = one.at % players + 1;
@@ -1644,10 +1699,53 @@ function civAt(count) {
     site.built = { ...one, by }; points[by - 1] += BUILD_POINTS;
     for (const kind of one.key) { const good = goods.find((jar) => !used.has(jar) && jar.at <= one.at && jar.kind === kind && jar.owner === by); if (good) used.add(good); }
   }
-  const land = { cards, sites, roads, points, goods: goods.filter((good) => !used.has(good)) };
+  const ages = agesAt(count);
+  ages.shares.forEach((share, i) => { points[i] += share; });
+  for (const { at } of gifts.filter(({ at }) => at <= count)) {
+    const by = at % players + 1;
+    points[by - 1] += GIFT.now;
+    let paid = 0;
+    for (const good of goods) if (paid < 2 && !used.has(good) && good.at <= at && good.owner === by && goodsOfGift(at)?.includes(good.kind)) { used.add(good); paid++; }
+  }
+  const land = { cards, sites, roads, points, ages, goods: goods.filter((good) => !used.has(good)) };
+  // Who comes to the last age with the button "Wonder" has all three goods, and pays one of each.
+  if (count === SCENES.wonder.shown && ages.age === 3) {
+    const by = count % players + 1, one = (kind) => land.goods.findIndex((good) => good.kind === kind && good.owner === by);
+    for (const kind of "OLM") if (one(kind) < 0) land.goods.push({ at: 0, kind, owner: by, card: FIRST });
+    if (wonders.some(({ at }) => at === count)) for (const kind of "OLM") land.goods.splice(one(kind), 1);
+  }
+  for (const { at, near, key } of wonders.filter(({ at }) => at <= count)) {
+    const site = sites.find((one) => one.at === near);
+    if (site) { site.wonder = { key, by: at % players + 1 }; points[at % players] += WONDER_POINTS; }
+  }
+  land.harbours = ages.age < 2 ? [] : [...sites.filter(({ built }) => built?.key === "LM").map((site) => ({ player: site.built.by, at: site.built.at, spot: spotOf(cards, site.cells, "C") })),
+    ...HARBOUR_CARDS.filter((n) => n <= count && n > ages.began[0]).map((n) => ({ player: ownerOf(n), at: n, spot: quayOf(cards[n]) }))];
   for (const evening of EVENINGS.filter((at) => at <= count)) for (const pay of payAt(land, evening)) points[pay.player - 1] += pay.points;
+  for (const evening of EVENINGS.filter((at) => at <= count && at > (ages.began[0] ?? 99))) for (const pay of shipsPay(land, evening)) points[pay.player - 1] += pay.points;
   return land;
 }
+const goodsOfGift = (at) => gifts.find((gift) => gift.at === at)?.key;
+// The ages so far: who put up each column of the open temple (0: a building), when each age began, and what the gifts have brought.
+function agesAt(count) {
+  const deeds = [...builds.map(({ at }) => ({ at, by: 0 })), ...gifts.map(({ at }) => ({ at, by: at % players + 1 }))].filter(({ at }) => at <= count).sort((a, b) => a.at - b.at);
+  const result = { age: 1, columns: [], began: [], shares: everybody().map(() => 0), last: null };
+  let given = everybody().map(() => 0);
+  for (const { at, by } of deeds) {
+    if (result.age === 3) break;
+    result.columns.push(...Array(by ? GIFT.columns : 1).fill(by));
+    if (by) given[by - 1]++;
+    if (result.columns.length < NEED[result.age - 1]) continue;
+    result.age++; result.began.push(at);
+    const most = Math.max(...given);
+    result.last = { shares: given.map((n) => n * GIFT.later), first: given.filter((n) => n === most).length === 1 ? given.indexOf(most) + 1 : 0 };
+    result.last.shares.forEach((share, i) => { result.shares[i] += share; });
+    given = given.map(() => 0); result.columns = [];
+  }
+  return result;
+}
+// The harbour of a new card stands at the shore of its lake, a treasury on the meadow.
+const quayOf = (card) => { const side = card.e.indexOf("L"), [x, y] = turnPoint([50, 24], side); return [card.column * 100 + x, card.row * 100 + y]; };
+const shipsPay = ({ harbours }, evening) => { const there = harbours.filter(({ at }) => at <= evening); return there.length > 1 ? there.map(({ player, spot }) => ({ player, points: SHIP_POINTS, spot })) : []; };
 // What the trade roads give on this evening: to each player once for each road, on one of their cards.
 function payAt({ cards, roads, sites }, evening) {
   return roads.filter(({ at }) => at <= evening).flatMap((road) => {
@@ -1688,6 +1786,8 @@ function flyGoods(land, here) {
 let seatsNow = {};
 function sitePicture(land, site, i, canBuild) {
   const [x, y] = spotOf(land.cards, site.cells, "C");
+  if (site.wonder) return `<g pointer-events="none" transform="translate(${x},${y})">${site.built ? `<g transform="translate(-34,18) scale(.62)">${BUILDINGS[site.built.key].picture}</g>` : ""}<g class="raise" data-site="${i}">${put(0, -4, 1.5, WONDERS[site.wonder.key].picture)}<g transform="translate(34,-62)">${flagShape(site.wonder.by)}</g></g></g>`;
+  if (site.built && canBuild) return `<g class="site" data-site="${i}" role="button" tabindex="0" aria-label="Build a wonder in this city" transform="translate(${x},${y})"><circle class="glow" r="36"/>${BUILDINGS[site.built.key].picture}<g transform="translate(24,-42)">${flagShape(site.built.by)}</g></g>`;
   if (site.built) return `<g pointer-events="none" transform="translate(${x},${y})"><g class="raise" data-site="${i}">${BUILDINGS[site.built.key].picture}<g transform="translate(24,-42)">${flagShape(site.built.by)}</g></g></g>`;
   const ground = `<path d="M-22,-10L-14,-17H16L23,-9L20,13L-19,14z" fill="#e6cfa0" stroke="#7d6a55" stroke-width="2" stroke-dasharray="6 4"/><path d="M-13,6h9v-6h-9zM-3,6h9v-6h-9zM-8,-1h9v-6h-9z" fill="#fff" stroke="#7d6a55" stroke-width="1"/><path d="M12,8V-9M7,-9H17" stroke="#7a4a2c" stroke-width="2.400" stroke-linecap="round"/>`;
   return canBuild ? `<g class="site" data-site="${i}" role="button" tabindex="0" aria-label="Build in this city" transform="translate(${x},${y})"><circle class="glow" r="33"/><circle r="31" fill="#fff8e2"/>${ground}</g>`
@@ -1696,28 +1796,100 @@ function sitePicture(land, site, i, canBuild) {
 // The buildings one can pay for, in a fan over the city, turned to the player.
 function fanPicture(land, site, options, turn) {
   const [x, y] = spotOf(land.cards, site.cells, "C");
-  return `<g transform="translate(${x},${y}) rotate(${turn})">${options.map((key, i) => { const right = (i - (options.length - 1) / 2) * 112;
-    return `<g class="choice" data-key="${key}" role="button" tabindex="0" aria-label="Build a ${BUILDINGS[key].name}" transform="translate(${right},-92)"><circle class="plate" r="52" fill="#fff8e2" stroke="var(--mark)" stroke-width="4"/>${put(0, -9, 1.05, BUILDINGS[key].picture)}
-      ${[...key].map((kind, j) => `<g transform="translate(${j ? 21 : -21},42)"><circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.500"/>${put(0, 1, .85, GOODS[kind])}</g>`).join("")}</g>`; }).join("")}</g>`;
+  return `<g transform="translate(${x},${y}) rotate(${turn})">${options.map((key, i) => { const row = WONDERS[key] ? options.filter((one) => WONDERS[one]) : options.filter((one) => BUILDINGS[one]), right = (row.indexOf(key) - (row.length - 1) / 2) * 112, high = row.length < options.length && WONDERS[key] ? -212 : -92;
+    return `<g class="choice" data-key="${key}" role="button" tabindex="0" aria-label="Build ${(BUILDINGS[key] ?? WONDERS[key]).name}" transform="translate(${right},${high})"><circle class="plate" r="52" fill="#fff8e2" stroke="var(--mark)" stroke-width="4"/>${put(0, -9, 1.05, (BUILDINGS[key] ?? WONDERS[key]).picture)}
+      ${[...(WONDERS[key] ? "OLM" : key)].map((kind, j, all) => `<g transform="translate(${(j - (all.length - 1) / 2) * (all.length > 2 ? 35 : 42)},42)"><circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.500"/>${put(0, 1, .85, GOODS[kind])}</g>`).join("")}</g>`; }).join("")}</g>`;
+}
+// ---------- The three ages
+const WONDERS = {
+  // a wide temple with a golden goddess in the middle
+  W1: { name: "the great temple", picture: `${GROUND}<path d="M-34,16H34V21H-34z" fill="#e9dfcb" stroke="#7d6a55"/><path d="M-31,11H31V16H-31z" fill="#fff" stroke="#7d6a55"/><path d="M-28,-14H28V11H-28z" fill="#8a4c4c"/><circle cy="-6" r="3.600" fill="#ffc93c"/><path d="M-4,-2H4L7,11H-7z" fill="#ffc93c" stroke="#c78f22"/><path d="M9,-9V11" stroke="#ffe38a" stroke-width="1.600"/>${pillars(-29, 8, 7.8, -14, 25)}<path d="M-32,-19H32V-14H-32z" fill="#fff" stroke="#7d6a55"/><path d="M-34,-19L0,-34L34,-19z" fill="${"#d5513f"}" stroke="#8a2a20"/><circle cy="-24" r="3.400" fill="#ffc93c"/>` },
+  // a round temple over a cleft in the rock, with rising smoke
+  W2: { name: "the oracle", picture: `${GROUND}<path d="M-34,21L-28,2L-19,-7L-12,4H13L21,-11L29,1L34,21z" fill="#b98a6a" stroke="#6b452b" stroke-width="1.200"/><path d="M-3,21L-1,9L2,14L4,21z" fill="#3a2418"/><path d="M-19,5H19V10H-19z" fill="#fff" stroke="#7d6a55"/><path d="M-15,-15H15V5H-15z" fill="#6f8c93"/>${pillars(-17, 5, 7.6, -15, 20)}<path d="M-20,-20H20V-15H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-17,-20Q0,-36 17,-20z" fill="#e2952b" stroke="#8a5a2b"/><path d="M-2,8q-7,-7 0,-13t0,-13t2,-13" fill="none" stroke="#e3d3f0" stroke-width="3" stroke-linecap="round" opacity=".9"/>` },
+  // a seated giant of gold and ivory
+  W3: { name: "the giant statue", picture: `${GROUND}<path d="M-24,14H24V21H-24z" fill="#fff" stroke="#7d6a55"/><path d="M-17,-17H15V14H-17z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-17,-17V-23M15,-17V-23" stroke="#ffc93c" stroke-width="3"/><path d="M-9,-11Q0,-16 9,-11L11,2H15V14H-11V2z" fill="#ffc93c" stroke="#c78f22"/><path d="M-8,-10Q0,-13 7,-10L4,0H-6z" fill="#fff3d6"/><circle cy="-19" r="6" fill="#fff3d6" stroke="#c78f22" stroke-width=".8"/><path d="M-6,-18Q-6,-9 0,-10Q6,-9 6,-18Q0,-13 -6,-18z" fill="#c78f22"/><path d="M-6.500,-21Q0,-30 6.500,-21" fill="none" stroke="#7a9a3c" stroke-width="3"/><path d="M9,-8L21,-12M21,-32V14" stroke="#ffc93c" stroke-width="2.600" stroke-linecap="round"/><circle cx="21" cy="-33" r="3" fill="#ffe38a"/>` },
+};
+const TREASURY = `${GROUND}<path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/>`;
+const has3 = (land, player) => [..."OLM"].every((kind) => land.goods.some((good) => good.kind === kind && good.owner === player));
+const wondersAt = (land, site, player) => land.ages.age < 3 || site.wonder || !site.owners.has(player) || !has3(land, player) ? [] : Object.keys(WONDERS).filter((key) => !wonders.some((one) => one.key === key));
+const treasuryAt = (card) => { const side = Math.max(0, card.e.indexOf("P")), [x, y] = turnPoint([50, 24], side); return [x, y]; };
+// What stands on the new cards, and the ship that sails from harbour to harbour.
+function newCardsPicture(land) {
+  const { ages, cards, harbours } = land, isNew = (from) => (n) => cards[n] && from !== undefined && n > from;
+  const treasuries = TREASURE_CARDS.filter(isNew(ages.began[1])).map((n) => { const [x, y] = treasuryAt(cards[n]); return `<g pointer-events="none">${put(cards[n].column * 100 + x, cards[n].row * 100 + y, .8, TREASURY)}</g>`; });
+  const quays = HARBOUR_CARDS.filter(isNew(ages.began[0])).map((n) => { const [x, y] = quayOf(cards[n]); return `<g pointer-events="none">${put(x, y, .85, BUILDINGS.LM.picture)}</g>`; });
+  const ways = harbours.slice(1).map(({ spot: [x, y] }, i) => { const [a, b] = harbours[i].spot, way = `M${a},${b}Q${(a + x) / 2},${Math.min(b, y) - 70} ${x},${y}`;
+    return `<g pointer-events="none"><path d="${way}" fill="none" stroke="#fff8e2" stroke-width="2.500" stroke-dasharray="2 9" stroke-linecap="round" opacity=".85"/><g>${put(0, 0, 1.3, SHIP)}${moving ? `<animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.45;.5;.95;1" path="${way}"/>` : ""}</g></g>`; });
+  return quays.join("") + treasuries.join("") + (ages.age > 1 ? ways.join("") : "");
+}
+const SHIP = `<path d="M-1,-19V2" stroke="#5a3325" stroke-width="1.600"/><path d="M-10,-17H9L7,-3H-11z" fill="#fff6e4" stroke="#5a3325"/><path d="M-10.500,-12H8.300L7.600,-7.500H-10.800z" fill="#d5513f"/><path d="M-16,0Q-8,5 11,2L15,-5Q16,10 8,10H-9Q-15,9 -16,0z" fill="#8a4f2c" stroke="#4b2a20"/><circle cx="9.500" cy="5" r="1.800" fill="#fff"/>`;
+// The temple on its own little island in the sky. Each gift is two columns in the colour of the giver, each building one white column.
+function templePicture({ age, columns }) {
+  const need = NEED[age - 1] ?? 8, step = 108 / need, full = age === 3;
+  const island = `<path d="M2,76H130L118,88L100,91L84,102L66,96L48,103L32,91L14,88z" fill="#8a5a3a" stroke="#5a3325"/><path d="M0,72H132V79H0z" fill="#efe2a6" stroke="#b98a52"/>`;
+  const steps = Array.from({ length: age }, (_, i) => `<path d="M${6 + i * 3},${67 - i * 5}H${126 - i * 3}V${72 - i * 5}H${6 + i * 3}z" fill="#fff" stroke="#8d8370"/>`).join(""), floor = 72 - age * 5;
+  const posts = Array.from({ length: need }, (_, i) => { const by = full ? 0 : columns[i], x = 12 + step * (i + .5), wide = step * .56, there = full || by !== undefined;
+    return there ? `<g class="post" data-post="${i}"><path d="M${x - wide / 2},28h${wide}V${floor}h${-wide}z" fill="${by ? CLOTH_COLOR[by] : "#fff"}" stroke="${by === 4 ? "#fff" : INK}" stroke-width="1"/><path d="M${x - wide / 2 - 1.500},26h${wide + 3}v4h${-wide - 3}z" fill="#fff" stroke="${INK}" stroke-width=".7"/></g>`
+      : `<path d="M${x - wide / 2},28h${wide}V${floor}h${-wide}z" fill="#e8eff51c" stroke="#e8eff5" stroke-width="1.200" stroke-dasharray="3 3" opacity=".75"/>`; }).join("");
+  const sign = age === 1 ? put(66, 17, .5, SHIP) : put(66, 17, 1, `<path d="M0,-8l2.300,5.200l5.700,.5l-4.300,3.700l1.300,5.500l-5,-3l-5,3l1.300,-5.500l-4.300,-3.700l5.700,-.5z" fill="#ffc93c" stroke="#c78f22"/>`);
+  const roof = `<path d="M8,26L66,0L124,26z" ${full ? `fill="#d5513f" stroke="#8a2a20"` : `fill="#e8eff51c" stroke="#e8eff5" stroke-width="1.200" stroke-dasharray="4 4"`}/>`;
+  return island + steps + posts + roof + sign;
+}
+// It shines when the player at turn can give. A tap shows the pairs of goods to give, and a tap on a pair gives them.
+function showTemple(land, player, seats, canAct) {
+  const { ages } = land, pairs = canAct && ages.age < 3 ? ["LM", "MO", "LO"].filter((key) => [...key].every((kind) => land.goods.some((good) => good.kind === kind && good.owner === player))) : [];
+  const turn = facingOf(seats, player), columns = `<path d="M-9,-10h6v20h-6zM3,-10h6v20h-6zM-11,-13h10v3h-10zM1,-13h10v3h-10z" fill="${CLOTH_COLOR[player]}" stroke="${player === 4 ? "#fff" : INK}"/>`;
+  const fan = giving ? pairs.map((key, i) => `<g class="choice" data-gift="${key}" role="button" tabindex="0" aria-label="Give these two goods" transform="translate(${50 + i * 100},158) rotate(${turn})"><circle class="plate" r="46" fill="#fff8e2" stroke="var(--mark)" stroke-width="4"/>${put(0, -14, 1.35, columns)}${[...key].map((kind, j) => `<g transform="translate(${j ? 19 : -19},27)"><circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.500"/>${put(0, 1, .85, GOODS[kind])}</g>`).join("")}</g>`).join("") : "";
+  byId("shared").innerHTML = `<g class="${pairs.length ? "open" : ""}" ${pairs.length ? `role="button" tabindex="0" aria-label="Give to the temple of everybody"` : ""}><rect class="halo" x="-6" y="-8" width="144" height="116" rx="16"/>${templePicture(ages)}</g>${fan}`;
+  byId("shared").style.display = "";
+  const chip = (who, points, x) => `<g class="gift" transform="translate(${x},122) rotate(${facingOf(seats, who)}) scale(.8)">${chipPicture({}, who, points, 0, 0).replace("scale(.8)", "").replace(/rotate\([^)]*\)/, "")}</g>`;
+  const chips = [];
+  if (justGiven) {
+    if (ages.last === null || ages.began.at(-1) !== shown) chips.push(chip(player, GIFT.now, 66));
+    if (moving) [...document.querySelectorAll("#shared .post")].slice(-GIFT.columns).forEach((post) => { post.style.transformOrigin = "0 62px"; post.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1.08)", offset: .8 }, { transform: "none" }], { duration: 900, easing: "ease-out" }); });
+    justGiven = false;
+  }
+  if (owed) { owed.shares.forEach((points, i) => { if (points) chips.push(chip(i + 1, points, 36 + chips.length * 74)); }); owed = null; }
+  if (!chips.length) return;
+  byId("shared").insertAdjacentHTML("beforeend", chips.join(""));
+  setTimeout(() => document.querySelectorAll("#shared .gift").forEach((one) => one.remove()), 4000);
+}
+const AGES = {
+  2: { name: "the Archaic Age", what: "Ships can sail!", can: "Whoever lays one of these has <b>a harbour</b> at once. Every evening each harbour gives its owner <b>2 points</b>, as soon as there are two.", cards: ["RLRC", "LPLP", "CLPP"] },
+  3: { name: "the Classical Age", what: "We can build wonders!", can: "Each <b>treasury</b> gives you a good that you need. Oil, fish and marble together pay for <b>a wonder</b> in a city: <b>12 points</b>. There are only three!", cards: ["PRPR", "CPPP", "PPRR"] },
+};
+let turned = 0;
+// One welcome for everybody: it starts towards the player at turn, and the round arrow turns it to the next one.
+function welcome(age) {
+  const { name, what, can, cards } = AGES[age], { last } = civAt(shown).ages, box = byId("welcome");
+  box.querySelector("h2").innerHTML = `Welcome to ${name}<small>${what}</small>`;
+  box.querySelector(".newCards").innerHTML = cards.map((e, i) => { const card = { e, row: 0, column: 0 }, [x, y] = age === 2 ? quayOf(card) : treasuryAt(card);
+    return `<svg viewBox="0 0 100 100">${GRAIN}${cardPicture(e, i + 5)}${put(x, y + 2, .95, age === 2 ? BUILDINGS.LM.picture : TREASURY)}</svg>`; }).join("");
+  box.querySelector(".can").innerHTML = can;
+  box.querySelector(".thanks").innerHTML = last.shares.map((points, i) => points ? `<span><span class="flag">${flagOf(i + 1)}</span>+${points}${last.first === i + 1 ? `<small>and the first new card</small><svg class="first" viewBox="0 0 100 100" aria-hidden="true">${cardPicture(cards[0], 5)}${put(50, 50, 1.500, age === 2 ? BUILDINGS.LM.picture : TREASURY)}</svg>` : ""}</span>` : "").join("");
+  turned = facingOf(seatsNow, shown % players + 1);
+  box.style.rotate = turned + "deg";
+  if (!box.open) box.showModal();
 }
 const chipPicture = (seats, player, points, x, y) => `<g pointer-events="none" class="points civPoints" transform="translate(${x},${y}) rotate(${facingOf(seats, player)}) scale(.8)"><g class="pop"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="#ffc93c" stroke-width="4"/><rect x="-32" y="-14" width="27" height="28" rx="6" fill="#f6ecca"/><g transform="translate(-28.5,-10)">${flagShape(player)}</g><text x="15" y="10.500" fill="${player === 3 ? INK : "#fff"}">+${points}</text></g></g>`;
 let civEnds, justBuilt = null;
 function showCiv(land, evening, player, seats, over) {
-  const canAct = !inHand && !over && !builds.some(({ at }) => at === shown), add = (picture) => byId("map").insertAdjacentHTML("beforeend", picture);
-  byId("cast").insertAdjacentHTML("beforebegin", land.sites.map((site, i) => sitePicture(land, site, i, canAct && optionsAt(land, site, player).length > 0)).join(""));
+  const canAct = !inHand && !over && ![...builds, ...gifts, ...wonders].some(({ at }) => at === shown), add = (picture) => byId("map").insertAdjacentHTML("beforeend", picture);
+  byId("cast").insertAdjacentHTML("beforebegin", land.sites.map((site, i) => sitePicture(land, site, i, canAct && optionsAt(land, site, player).length + wondersAt(land, site, player).length > 0)).join("") + newCardsPicture(land));
+  showTemple(land, player, seats, canAct);
   seatsNow = seats; flyGoods(land, over ? 1 : player);
-  const site = land.sites[siteOpen], options = site && canAct ? optionsAt(land, site, player) : [];
+  const site = land.sites[siteOpen], options = site && canAct ? [...optionsAt(land, site, player), ...wondersAt(land, site, player)] : [];
   if (options.length) add(fanPicture(land, site, options, facingOf(seats, player)));
   const chips = [];
   if (justBuilt !== null) {
-    const [x, y] = spotOf(land.cards, land.sites[justBuilt].cells, "C"), by = land.sites[justBuilt].built.by;
-    chips.push(chipPicture(seats, by, BUILD_POINTS, x, y + 46));
+    const [x, y] = spotOf(land.cards, land.sites[justBuilt].cells, "C"), by = (land.sites[justBuilt].wonder ?? land.sites[justBuilt].built).by;
+    chips.push(chipPicture(seats, by, land.sites[justBuilt].wonder ? WONDER_POINTS : BUILD_POINTS, x, y + 46));
     if (moving) document.querySelector(`.raise[data-site="${justBuilt}"]`)?.animate([{ transform: "translateY(26px) scale(1,.05)" }, { transform: "scale(1.06,1.12)", offset: .75 }, { transform: "none" }], { duration: 900, easing: "ease-out" });
     justBuilt = null;
   }
   if (evening.length && eveningSeen !== shown) {
     const taken = new Map();
-    for (const { player: who, points, cell } of evening) { const n = taken.get(cell + "") ?? 0; taken.set(cell + "", n + 1); chips.push(chipPicture(seats, who, points, cell[1] * 100 + 50, cell[0] * 100 + 50 + n * 34)); }
+    for (const { player: who, points, cell, spot } of evening) { if (spot) { chips.push(chipPicture(seats, who, points, spot[0], spot[1] + 30)); continue; } const n = taken.get(cell + "") ?? 0; taken.set(cell + "", n + 1); chips.push(chipPicture(seats, who, points, cell[1] * 100 + 50, cell[0] * 100 + 50 + n * 34)); }
     eveningSeen = shown;
   }
   if (!chips.length) return;
@@ -1727,13 +1899,32 @@ function showCiv(land, evening, player, seats, over) {
   clearTimeout(civEnds);
   civEnds = setTimeout(() => all.forEach((one) => one.remove()), 4000);
 }
+// The last column brings the welcome, a moment later, so that one sees the temple finished.
+function openAge() {
+  const { age, began } = civAt(shown).ages;
+  if (began.at(-1) === shown) setTimeout(() => welcome(age), moving ? 1300 : 0);
+}
 // A tap on a place that shines opens the fan, and a tap on a building builds it. Then the turn goes on.
 function tapCiv(target) {
   const site = target.closest(".site"), choice = target.closest(".choice");
+  if (choice?.dataset.gift) {
+    gifts = [...gifts, { at: shown, key: choice.dataset.gift }];
+    giving = false; siteOpen = null; justGiven = true; draw();
+    openAge();
+    return true;
+  }
+  if (target.closest("#shared .open")) { giving = !giving; siteOpen = null; draw(); return true; }
+  if (giving) { giving = false; draw(); }
+  if (choice && WONDERS[choice.dataset.key]) {
+    wonders = [...wonders, { at: shown, key: choice.dataset.key, near: civAt(shown).sites[siteOpen].at }];
+    justBuilt = siteOpen; siteOpen = null; draw();
+    return true;
+  }
   if (choice) {
     const { at } = civAt(shown).sites[siteOpen];
     builds = [...builds, { at: shown, key: choice.dataset.key, near: at }];
     justBuilt = siteOpen; siteOpen = null; draw();
+    openAge();
     return true;
   }
   const next = site ? +site.dataset.site : null, changes = next !== siteOpen;
@@ -1860,7 +2051,6 @@ function seat(bar, { long, x, y, turn }) {
 }
 function draw() {
   byId("sides").setAttribute("aria-pressed", byId("face").checked);
-  byId("with").setAttribute("aria-pressed", civOn);
   calmDown();
   const cards = [FIRST, ...SCENE.slice(0, shown)];
   for (const card of [FIRST, ...SCENE]) delete card.ferry;
@@ -1898,7 +2088,7 @@ function draw() {
   const totals = everybody().map(() => 0), wonAt = (card) => everybody().map((n) => card.f.reduce((sum, one) => sum + sharesOf(one, cards, card)[n - 1], 0));
   cards.forEach((card) => wonAt(card).forEach((points, i) => { totals[i] += points; }));
   const tale = taleAt(shown);
-  const land = civOn ? civAt(shown) : null, evening = land && !inHand && EVENINGS.includes(shown) ? payAt(land, shown) : [];
+  const land = civOn ? civAt(shown) : null, evening = land && !inHand && EVENINGS.includes(shown) ? [...payAt(land, shown), ...(land.ages.age > 1 ? shipsPay(land, shown) : [])] : [];
   if (land) land.points.forEach((points, i) => { totals[i] += points; });
   if (tale.reward) totals[ownerOf(tale.reward.by + 1) - 1] += REWARD;
   const won = wonAt(newest).map((points, i) => points + (tale.met && ownerOf(tale.reward.by + 1) === i + 1 ? REWARD : 0) + evening.filter((one) => one.player === i + 1).reduce((sum, one) => sum + one.points, 0)), over = shown === SCENE.length, player = shown % players + 1, main = document.querySelector("main");
@@ -1969,6 +2159,7 @@ function draw() {
   if (!preview) showPoints(pointsPicture(cards, newest, wonAt(newest), seats) + (moving ? "" : rewardPicture(tale, seats)), newest);
   if (inHand && next?.no) byId("map").insertAdjacentHTML("beforeend", next.no.map(([row, column]) => place({ row, column }, REFUSED)).join(""));
   startCast(tale, seats);
+  byId("shared").style.display = "none";
   if (land) showCiv(land, evening, player, seats, over);
   // The guard of a bridge that is only shown stands over the square, and takes no tap.
   if (byCoin && coinTaken) square(next, preview ? "coin right shown" : "coin", preview ? `<g opacity=".8">${cardPicture(next.e, seedOf(next), undefined, next.ferry)}</g>` : `<g transform="translate(50,50) scale(1.9)">${COIN}</g>`);
@@ -2161,7 +2352,7 @@ function setMoving(on) {
   last = performance.now();
   if (on) requestAnimationFrame(tick); else frame();
 }
-byId("pile").onclick = () => { siteOpen = null; inHand = true; coinTaken = shownThere = false; draw(); };
+byId("pile").onclick = () => { siteOpen = null; giving = false; inHand = true; coinTaken = shownThere = false; draw(); };
 byId("purse").onclick = () => { if (isFoesTurn() || !byId("purse").className) return; coinTaken = !coinTaken; shownThere = false; draw(); };
 const lay = (event) => {
   if (isFoesTurn() && event.target.closest(".square")) return;
@@ -2283,7 +2474,7 @@ async function startAgain(change = () => {}) {
   walkers = []; fallers = []; tours = [];
   if (moving) { main.inert = true; await crumble(); main.inert = false; }
   change();
-  shown = 0; inHand = false; builds = []; siteOpen = null; civOn = byId("civ").checked; draw();
+  shown = 0; inHand = false; builds = []; gifts = []; wonders = []; giving = false; siteOpen = null; civOn = byId("civ").checked; draw();
   newNight();
 }
 // "New game" asks who plays. The answer is also the yes to stop the game that runs.
@@ -2304,9 +2495,16 @@ addEventListener("pointerdown", ({ target }) => { const menu = document.querySel
 byId("sky").innerHTML = skyPicture();
 // The strip above the game: try each number of players, a card that finishes something, and the end.
 const play = (count) => { foe = null; players = count; byId("face").checked = true; draw(); placeMoon(); };
-document.querySelectorAll("#try [data-show]").forEach((button) => { button.onclick = () => {
-  civOn = true; siteOpen = null; shown = +button.dataset.show; builds = RECORDED.filter(({ at }) => at < shown); inHand = coinTaken = shownThere = false; pointsShown.card = null; eveningSeen = -1; castFor = flownFor = -1; draw(); goTo([0, .55, .78][shown === 24 || shown === 37 ? 2 : 1]); }; });
-byId("with").onclick = () => { civOn = !civOn; siteOpen = null; draw(); };
+document.querySelectorAll("#try [data-scene]").forEach((button) => { button.onclick = () => {
+  const scene = SCENES[button.dataset.scene];
+  civOn = true; siteOpen = null; giving = false; owed = null; wonders = []; shown = scene.shown; builds = [...scene.builds]; gifts = giftsOf(scene); inHand = coinTaken = shownThere = false; pointsShown.card = null; eveningSeen = -1; castFor = flownFor = -1; draw(); goTo(scene.hour);
+  if (scene.welcome) welcome(scene.welcome); }; });
+byId("shared").onclick = (event) => { event.stopPropagation(); tapCiv(event.target); };
+byId("shared").onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tapCiv(event.target); } };
+byId("turnIt").onclick = () => { turned += players === 2 ? 180 : 90; byId("welcome").style.rotate = turned + "deg"; };
+byId("enter").onclick = () => byId("welcome").close();
+byId("welcome").onclose = () => { owed = civAt(shown).ages.last; draw(); };
+document.querySelector("[data-temple]").innerHTML = templePicture({ age: 1, columns: [2, 2, 1, 1] });
 byId("civ").onchange = () => { civOn = byId("civ").checked; };
 document.querySelectorAll("#try [data-foe]").forEach((button) => { button.onclick = () => { playAlone(button.dataset.foe); inHand = false; shown = START_WITH; draw(); placeMoon(); }; });
 document.querySelectorAll("#foes button").forEach((button) => {
