@@ -100,6 +100,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 21 | Moon and sun glide with every picture. "no, I meant just the normal transition" | None offered | Student | "why is the moon jumping instead of smoothly going through the sky?" |
 | Requirements, step 21 | The points on the cards at 65%, the total in the bar unchanged | None offered | The size by Claude, wish by the student | "can we make the points display smaller in each tile.. just the total can stay at its size" |
 | Architecture, step 21 | "Yes, clean up and split it": Page becomes six classes, each with one job, and the game plays the same | Clean up without splitting; change only the worst places | Student, as Claude proposed, by pressing the card | "fix all of the bad practices" |
+| Implementation and Validation, step 21 | "Accept": one card asked for both | Change something | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
