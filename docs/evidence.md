@@ -136,3 +136,4 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 24 | N44 to N50: Ariadne and the hiding Minotaur, the price list, coins only over meadow, small labyrinths, one Minotaur after the other, and R180 to R195 | Not reported. The student pressed the card about 35 minutes after the delivery | "Accept" |
 | 25 | N51 to N56: calm bars in strong colours, a scourge in each age, a calmer map, real places for the theatre and the temple, one upgrade for each place, six short days, and R196 to R218 | Not reported. The student pressed the card about 17 minutes after the delivery | "Accept" |
 | 26 | N57: only the squares around the Minotaur, and R219 | Not reported. The student pressed the card about 4 minutes after the delivery | "Accept" |
+| 27 | N58 and N59: sure gifts to Athena, the last fish of Scylla, the evening that pays, and R220 to R222 | Not reported. The student pressed the card about 5 minutes after the delivery | "Accept" |
