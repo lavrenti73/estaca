@@ -97,7 +97,7 @@ test("D376: a line is gold only for whoever has the turn, before the card", () =
 const thing = (...selectors) => { const element = { dataset: {} }; element.closest = (asked) => (selectors.includes(asked) ? element : null); return element; };
 function pageFor(game) {
   const said = [];
-  const page = { game, changing: false, waitsForAge: false, openSite: null, statue: { isAsked: false }, draw() {}, view: { bringIntoView: () => said.push("moves there") }, priceList: { open: (player) => said.push(`list ${player}`), close: () => said.push("closes") } };
+  const page = { game, changing: false, waitsForAge: false, openSite: null, statue: { isAsked: false }, banner: { inOther: 2 }, draw() {}, view: { bringIntoView: () => said.push("moves there") }, priceList: { open: (player) => said.push(`list ${player}`), close: () => said.push("closes") } };
   return { page, said, controls: Object.assign(controlsOf(page), { focusOn() {} }) };
 }
 const GOODS_TOKEN = `[data-token]:not([data-token="coin"])`;

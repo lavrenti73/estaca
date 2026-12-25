@@ -64,7 +64,7 @@ const texts = ({ markup }) => [...markup.matchAll(/<text[^>]*>([^<]+)<\/text>/g)
 
 test("D465: Medusa: a card with a lake is a mirror and brings 5 points, and the squares light up", (t) => {
   const { page, parts, snaps } = tapped(gameWith("medusa"));
-  t.after(() => clearTimeout(page.timers.hint));
+  t.after(() => clearTimeout(page.signs.timers.hint));
   same(texts(parts[0]), ["=", "+5"]);
   assert.equal(parts[0].markup.match(/class="mirror"/g).length, 4 + 1, "four squares and the plate");
   assert.equal(snaps, 1);
@@ -75,14 +75,14 @@ test("D465: Medusa: a card with a lake is a mirror and brings 5 points, and the 
 test("D465: Scylla: how many fish are missing, and what brings them", (t) => {
   for (const [eaten, expected] of [[0, ["3", "=", "=", "+2"]], [2, ["1", "=", "=", "+5"]]]) {
     const { page, parts } = tapped(gameWith("scylla", { eaten }));
-    t.after(() => clearTimeout(page.timers.hint));
+    t.after(() => clearTimeout(page.signs.timers.hint));
     same(texts(parts[0]), expected);
   }
 });
 
 test("D465: it stays when the map is drawn again, and goes after 5 seconds or when she is turned back", (t) => {
   const { page, parts } = tapped(gameWith("medusa"), false), { scourgeScene } = page;
-  t.after(() => clearTimeout(page.timers.hint));
+  t.after(() => clearTimeout(page.signs.timers.hint));
   const left = scourgeScene.hint.until - performance.now();
   assert.ok(left > 4900 && left <= 5000);
   parts.length = 0; // the map was drawn again

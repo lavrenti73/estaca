@@ -4,13 +4,13 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Civilisation } = loadRules();
-const { Page } = loadPage();
+const { Flights } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 test("D463: the good of a treasury rises out of its chest, and other goods from their land", () => {
   const grove = { edges: "ORPR" }; // the grove is above, and the treasury below
-  const [, fromGrove] = Page.sourceOf({ good: "W", isTreasure: false }, grove);
-  const [, fromChest] = Page.sourceOf({ good: "W", isTreasure: true }, grove);
+  const [, fromGrove] = Flights.sourceOf({ good: "W", isTreasure: false }, grove);
+  const [, fromChest] = Flights.sourceOf({ good: "W", isTreasure: true }, grove);
   assert.ok(fromGrove < 30 && fromChest > 70, `${fromGrove} and ${fromChest}`);
 });
 

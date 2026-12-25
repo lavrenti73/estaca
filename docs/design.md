@@ -483,6 +483,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D479 | Page | The scaffold of Athena has two poles, two boards and a cross behind her. Two people hammer, each at their own speed, one leans on a shovel, and one carries stones along her island. When nothing moves they stand still. | R240 | Test |
 | D480 | Page | The scaffold of a building is there for 3 seconds with four workers and a block on top. The building grows from below meanwhile. Then the scaffold sinks away within 0.6 seconds and the points stay for their usual 3 seconds. The next player can go on at once. | R241 | Test |
 | D481 | Page | The last line of the menu: "Version 30" and below it "25 Dec 2026, 20:15". A test compares the number with the newest step that has reached Implementation in `docs/plan.md`. The time is written when the file for the website is made. | R242 | Test |
+| D482 | Controls | The question for the storage stands inside "try". Where the browser blocks saving, the box "Civilisation" is off at first, and everything else works. | R243 | Test |
+| D483 | Controls | Revealing a card forgets the open place, the open price and the good that somebody keeps. The computer forgets that good too, before its turn. | R244 | Test |
+| D484 | Controls | A fault in the turn of the computer is named in the console. Then a coin that it took goes back, and its card is laid on the first square where it fits, as it lies or turned. Nothing happens in a new game. (It completes D278.) | R245 | Test |
+| D485 | Controls | When no card fits any more after the computer has built, the game ends as it does for a person. | R245 | Test |
+| D486 | Controls | Alone, the other bar is always that of the computer, and a tap on it opens no list. | R246 | Test |
+| D487 | Game | For a building, a wonder, a gift and a fish the goods go first, and then the points come. | R247 | Test |
+| D488 | Page | The plate of Athena takes the numbers of the stones from the rules. | R247 | Test |
+| D489 | Game | layAnywhere puts back a coin, turns the card until it fits somewhere, and lays it on the first square. | R245 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

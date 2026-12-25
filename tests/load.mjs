@@ -23,19 +23,26 @@ export function loadRules() {
 }
 
 // Runs the last script without its final lines, which start the app, and returns its classes.
-// "screen" stands in for the real one: whether somebody wants less motion, and the elements that a test needs.
+// "screen" stands in for the real one: whether somebody wants less motion, the elements that a test needs, and what the device has saved.
 export function loadPage() {
-  const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {} };
+  const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {}, storage: null };
   const matchMedia = (query) => ({ matches: query.includes("reduced-motion") && screen.lessMotion });
   const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {} }) };
   const context = vm.createContext({ matchMedia, document, performance, setTimeout, clearTimeout, console: screen.console });
+  // As in a browser that blocks saving, "storage" can throw as soon as somebody asks for it.
+  context.storageNow = () => (typeof screen.storage === "function" ? screen.storage() : screen.storage);
+  vm.runInContext(`Object.setPrototypeOf(globalThis, Object.create(Object.getPrototypeOf(globalThis), { localStorage: { get: () => storageNow() } }))`, context);
   // As in the browser, the page can use what the rules define.
   vm.runInContext(scripts.find((s) => /\bid=["']rules["']/.test(s.attributes)).code, context, { filename: "rules" });
   vm.runInContext(code, context, { filename: "page" });
   const classes = Object.fromEntries(classNames(code).map((name) => [name, vm.runInContext(name, context)]));
   // A page without a screen: it is never started and draws nothing, but everybody on it can move.
   const pageWith = (game) => Object.assign(new classes.Page(), { game, moving: true });
-  // The controls without their buttons, for a small stand-in for the page.
-  const controlsOf = (page) => Object.assign(Object.create(classes.Controls.prototype), { page, dragged: false });
+  // The controls without their buttons, for a small stand-in for the page. What a test does not need for itself is added here.
+  const parts = () => ({ view: {}, statue: { isAsked: false }, scourgeScene: { isAsked: false }, maze: { tap: () => false }, flights: { ownChest: null } });
+  const controlsOf = (page) => {
+    for (const [name, part] of Object.entries(parts())) if (!(name in page)) page[name] = part;
+    return Object.assign(Object.create(classes.Controls.prototype), { page, dragged: false });
+  };
   return { ...classes, screen, pageWith, controlsOf };
 }

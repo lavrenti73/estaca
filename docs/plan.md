@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1 and 4 to 30 are accepted. No step is open. Next, in its own step: a code review, as the student asked. Step 2 is planned and not asked for yet.
+**Now:** Step 31, a second code review and its repairs, is built and waits for the student at Implementation and Validation. Steps 1 and 4 to 30 are accepted. Next, in its own step: sounds, as the student asked. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -34,6 +34,7 @@
 | 28 | Win enough wood and oil to go on in the second age, and sit face to face on an iPad without switching it on | accepted |
 | 29 | Playing alone, see your new goods arrive in your own chest before the Owl or the Fox plays, and read its points when they have three digits. Poke Athena to see how to finish her, touch the lighthouse to make it shine, be offered only the wonder where one is possible, see that a treasury is full of gold, and tap Medusa or Scylla to see how to calm her, and choose a wonder from a large golden plate, build as often as the chest can pay, and see the old world fall before "Who plays?" | accepted |
 | 30 | Play alone with one slim bar of your own and a small plate for the Owl or the Fox, see workers and scaffolds where something is built, and read the version in the menu | accepted |
+| 31 | Play the same game on cleaner code, that also starts where the browser blocks saving, never passes a choice to the next player, and never stops in the turn of the Owl or the Fox | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
