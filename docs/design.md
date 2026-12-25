@@ -225,6 +225,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D220 | Pile | 5 cards have a land on just two sides that touch: CCRR, OORR, MMRR, CLLP and OLLP. 8 have a land on two opposite sides, 12 on three sides, and 4 on all four. | R118 | Test |
 | D221 | Pile | The pile has 84 cards. At least 150 of the 216 holes with three sides have a card, and so has every hole of the student's pictures. | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
+| D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -274,7 +275,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Flags 3 and 4 | gold #f2b21b, black #231d2b | purple, green, pink, orange, white | Distance to the nearest of the red and blue flags, at worst for normal and three kinds of colour-blind sight: gold 28, black 22, purple 5, green 5, pink 7. Under 10 they look alike. White and orange come too close to sand and gold |
 | Coins | 3 for each player, unused ones worth nothing | crossing cards that have a road too | The student: 3. Simulation of 200 games for each number, players who like to finish things. A coin can be used in about 16 of the 72 turns. Two players use 4.3 of their 6 coins in a game, three 4.6 of 9, four 4.3 of 12, so a player of four uses about one. Landscapes finished with two: 40 instead of 37. Almost every coin these players paid also closed a landscape, often a small one on a single card, worth 3 to 5 points. If such a small one gave nothing, two players would pay only 1 coin of 6 in a game. If he crosses roads too, four players use 11 of 12, but fewer roads (7 instead of 9) and only half as many big landscapes get finished |
 | Cards that the ferryman can cross | 8 of the 72 (19 of the 84 since step 17, with the balloon): CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP | | They have a meadow side and no road. All are from step 10 |
-| Cards that a bridge can cross | 20 of the 72 (15 of the 84 since step 17): CPRP, LPRP, OPRP, MPRP (4 each), PPRP (3) and PRPR | 37 of the 72: also those with a lake, a city, a grove or mountains where the bridge starts | Simulation of 300 games for each rule, players who like to finish things. Two players pay 5.5 of their 6 coins (4.3 without bridges), four pay 7.1 of 12 (5.0). A coin can be used in 38 of 72 turns with two players (15 without), and in 51 with four (15). As many landscapes get finished as before: 41 a game. With the 37 cards, two players run out of coins in every game, and four finish twice as many landscapes of a single card (10.6 instead of 4.8), which is a cheap way to points |
+| Cards that a bridge can cross | 20 of the 72 (15 of the 84 since step 17, 14 since step 18): CPRP, LPRP, OPRP, MPRP (4 each), PPRP (3) and PRPR | 37 of the 72: also those with a lake, a city, a grove or mountains where the bridge starts | Simulation of 300 games for each rule, players who like to finish things. Two players pay 5.5 of their 6 coins (4.3 without bridges), four pay 7.1 of 12 (5.0). A coin can be used in 38 of 72 turns with two players (15 without), and in 51 with four (15). As many landscapes get finished as before: 41 a game. With the 37 cards, two players run out of coins in every game, and four finish twice as many landscapes of a single card (10.6 instead of 4.8), which is a cheap way to points |
 | Times of the shell | hit 1.9 s, loose 4.4 s, asleep 7.4 s, over 8.6 s | | Long enough to laugh at the face, and over before the next turn |
 | Start of the shell | the card that is nearest to 2.6 moons away | the last card laid | The last card can be far away or outside the screen |
 | Cards in the pile, step 17 | 84: 18 new, 6 fewer of the old ones | 72, with 19 swapped; 91, all new ones added; 96 | Simulation of about 1000 games of players who like to finish things (400 for those not chosen), without coins. Landscapes finished: 38 now, 45 with 84, 38 with 72 swapped. Of five cards or more: 2.9 now, 3.0 with 84, 2.3 with 72 swapped. Holes with two sides or more that no card fits, at the end: 4.7 now and 4.5 with 84, so new holes keep coming. The map grows from 15 by 12 to 16 by 13 cards. 96 cards were too many for a tablet in step 12 |
@@ -284,15 +285,19 @@ The mock-up you signed off is `mockup.html`, in this folder.
 
 Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road. The starting card is CRPR.
 
-CCCC 1, LLLL 1, OOOO 1, MMMM 1, CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 3, LPRP 3, OPRP 3, MPRP 3, PPRP 2, CCRR 2, LLRR 1, OORR 2, MMRR 1, CLLM 1, COOM 1, COMM 1, LOMM 1, CRLR 1, ORMR 1, CROR 1, LRMR 1, CCLL 1, OOMM 1, CCOO 1, LLMM 1, PRPR 1, PPRR 1.
+- All four sides one land, one of each: CCCC, LLLL, OOOO, MMMM.
+- Roads: CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 3, LPRP 3, OPRP 3, MPRP 3, and one of each: PPRP, PRPR, PPRR, CRLR, ORMR, CROR, LRMR.
+- For holes, one of each: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP, LROP, MPPR, CPOR, MPCR, MCPP, LPPO, LPMR, CPLO.
+- Three roads: RRRP 2, and one of each: CRRR, LRRR, ORRR, MRRR.
+- Three sides, one of each: CCCP, LLLP, OOOP, MMMP, CCCM, LLLC, OOOL, MMMO, CCCR, LLLR, OOOR, MMMR.
+- Side to side, one of each: CPCP, LPLP, OPOP, MPMP, CLCO, LOLM, OMOC, MCML.
+- Two sides that touch, one of each: CCRR, OORR, MMRR. CLLP and OLLP above have them too.
 
-From step 10, one of each: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP, LROP, MPPR, CPOR, MPCR.
-
-From step 17: RRRP 2, and one of each: CRRR, LRRR, ORRR, MRRR (three roads); CCCP, LLLP, OOOP, MMMP (three sides); CPCP, LPLP, OPOP, MPMP (side to side); MCPP, LPPO, LPMR, CPLO (holes). For them CPRP, LPRP, OPRP, MPRP, PPRP and LLRR have one card fewer than before. The four lands have 39, 38, 39 and 39 edges in the pile.
+The four lands have 41, 40, 40 and 40 edges in the pile.
 
 A card that fits nowhere goes back unseen (R7).
 
-### Step 18, proposed: another mix of the 84 cards
+### Step 18: another mix of the 84 cards
 
 - Out, 12 cards: LLRR, CLLM, COOM, COMM, LOMM, CCLL, OOMM, CCOO, LLMM (the only one of its kind), and one of two of CCRR, OORR and PPRP.
 - In, 12 cards, one of each: CCCM, LLLC, OOOL, MMMO (three sides, another land on the fourth); CCCR, LLLR, OOOR, MMMR (three sides, and a road into it); CLCO, LOLM, OMOC, MCML (side to side, between two others).
@@ -302,8 +307,8 @@ Simulation without coins, 1800 games each, two players who like to finish things
 
 | Mix | Sides that touch, opposite, three | Landscapes finished | Of five cards or more | Games without a big one | Holes that no card fits, at the end |
 |---|---|---|---|---|---|
-| Today | 16, 4, 4 | 46.3 | 1.8 | 13% | 4.9 |
-| Proposed | 5, 8, 12 | 48.5 | 1.4 | 21% | 5.2 |
+| Step 17 | 16, 4, 4 | 46.3 | 1.8 | 13% | 4.9 |
+| Step 18 | 5, 8, 12 | 48.5 | 1.4 | 21% | 5.2 |
 | Half way | 8, 8, 8 | 45.4 | 1.5 | 19% | 5.1 |
 
-Why fewer big ones: two sides that touch are how a border turns a corner and closes. Without them a land runs on straight. Of the length of all land borders, about 65% runs diagonally today and 60% with the new mix (60 games each). The rest is the round shape of the lands themselves.
+Why fewer big ones: two sides that touch are how a border turns a corner and closes. Without them a land runs on straight. Of the length of all land borders, about 65% ran diagonally in step 17 and 60% with the new mix (60 games each). The rest is the round shape of the lands themselves.

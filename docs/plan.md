@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 18 waits for the student's yes to Requirements, Architecture and Design. The mock-up shows it under "less diagonal". Steps 1 and 4 to 17 are accepted. Steps 2 and 3 are planned and not asked for yet.
+**Now:** Step 18 is built and in the game link. It waits for the student to play and say "accept". Steps 1 and 4 to 17 are accepted. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -21,7 +21,7 @@
 | 15 | Pay one of your coins for a bridge, so that your road goes over another road, past a guard who lets nobody through for free | accepted |
 | 16 | Tap the moon at night, and a shell in the style of Jules Verne lands in its eye | accepted |
 | 17 | Lay cards where three roads meet, where one land has three sides or goes from side to side, and cross mountains in a balloon for a coin | accepted |
-| 18 | Play on a map that is less diagonal: more cards with a land straight across or on three sides, fewer with a land on two sides that touch | in requirements |
+| 18 | Play on a map that is less diagonal: more cards with a land straight across or on three sides, fewer with a land on two sides that touch | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
