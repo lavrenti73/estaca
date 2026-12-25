@@ -150,6 +150,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements and Design, step 29. Back to step 23, from playing | A large golden plate for a wonder, and a gold star on the map in place of the hammer (R234). The look is Claude's | The same round plate and hammer as for the other buildings | Student, as Claude proposed | "the wonders should be clearer in the build preview box", "and the build icon for a wonder should be different, right?" |
 | Requirements and Design, step 29. Back to step 23, from playing | As many deeds in a turn as the chest can pay (R235) | One deed a turn | Student, as Claude proposed | "if I can't build more than I , I should be. able to". Claude read it as: if I can build more, I should be able to |
 | Requirements and Design, step 29. Back to step 23, from playing | The world falls first, then "Who plays?"; in a running game a short question comes before (R236). The question was Claude's idea | "Who plays?" first, as before | Student, as Claude proposed | "the distruciotn of the world should come before the new game selection ...", and a thumbs-up for the question |
+| Implementation and Validation, step 29 | Accept step 29 as it is, and merge it | Change something first | Student | "Accept", by card. No reason given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
