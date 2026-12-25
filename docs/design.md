@@ -251,6 +251,33 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D246 | Page | The last card of the computer has a blue line around it until the next card is revealed. | R129 | By eye |
 | D247 | Page | In the bar stands the flag and then the head of the Owl or the Fox, instead of "Player 2". It looks up while it thinks and smiles when it got points. Player 1 is "You". At the end the bar says "You win" or "The Fox wins". | R130 | Test |
 | D248 | Page | The icon for the home screen is a picture of 180 by 180 pixels inside the page, with no clear parts. The page gives its name, "Estaca", and asks for the full screen. | R131 | Test |
+| D249 | Pile | 96 cards: the 84 of step 18 and 12 with a labyrinth (H): HRPR 2, HPRP 2, HPHP 2, HHHP, HHPP, HRHR, HHHR, HCPO and HLPM. (It replaces the 84 in D1 and D221.) | R132 | Test |
+| D250 | Board | A labyrinth is a land like the others: it fits only beside a labyrinth. | R132 | Test |
+| D251 | Page | Every card with a labyrinth has its own maze of 8 by 8 rooms, where every room can be reached. The gates in the sides are always rooms 3 and 6, so the ways of two cards meet. Lilac floor, violet walls, the horns of a bull on a red pillar. | R132 | Test |
+| D252 | Page | One game still has three days, now with 96 cards. (It replaces the numbers in D224.) | R132 | Test |
+| D253 | Landscape | It follows a labyrinth from card to card like every land. | R133 | Test |
+| D254 | Score | A labyrinth gives 3 points a card, 6 from 5 cards on, and 2 extra for the last card. | R133 | Test |
+| D255 | Minotaur | He gets out when the first labyrinth is finished, on the card that finished it. A later labyrinth gives only points. | R134 | Test |
+| D256 | Game | After a card is laid and its points are counted, it tells the Minotaur that the turn is over. On the turn when he gets out he does not walk yet. | R134, R139 | Test |
+| D257 | Minotaur | He chooses the nearest open land with one free square that he does not stand in, counted in cards to walk. He takes one where he was in the last four turns only if there is no other. He keeps this goal until he is there or the land is no longer nearly finished. Without a goal he goes to the newest card. The same map gives the same way. | R135 | Test |
+| D258 | Minotaur | He refuses a card on the eight squares around him, and a card that would finish a land that lies on his card. | R136 | Test |
+| D259 | Board | It does not count a square that he refuses as one where a card fits, neither without nor with a coin. | R136 | Test |
+| D260 | Page | On a square that only he refuses it shows a dark square with a dashed line and the head of a bull. It takes no tap. | R137 | By eye |
+| D261 | Minotaur | He refuses nothing while no card of the pile and not the one in the hand would fit anywhere else. | R138 | Test |
+| D262 | Game | When a card is laid, only the card, its points and its coin change. The game goes on as long as a card fits, beside him too if it must be. | R138 | Test |
+| D263 | Minotaur | A card with a temple brings Circe: the end of a road in a meadow, or the card that is all city. That is 7 of the 96 cards. If the pile has none left and she is not there, she comes from the temple that was laid last, on his next turn. | R139 | Test |
+| D264 | Minotaur | After every turn first he goes one card, then she goes up to two, the shortest way. She stops when she is on his card. | R139, R140 | Test |
+| D265 | Minotaur | On the same card he becomes the princess and Circe goes home. He refuses nothing any more. The princess goes to a neighbouring card after every turn, by chance. | R140 | Test |
+| D266 | Page | The meeting takes about 5 seconds: Circe is there after 2.6, sparks, pink smoke at 2.9, then the princess turns around once with hearts. She has a crown and still two very small horns. | R140 | By eye |
+| D267 | Game | When she reaches him, whoever laid her temple gets 5 points. | R141 | Test |
+| D268 | Score | It adds a reward to one player. | R141 | Test |
+| D269 | Page | The 5 points stand with a star on the card of the temple for 3 seconds, after the smoke. | R141 | By eye |
+| D270 | Page | He gets out after 2.7 seconds, when the points of the labyrinth have nearly gone, and is 1.35 times as large as he is drawn: as high as two thirds of a card. A way of one card takes 1.6 seconds. The next player can go on at any time. | R134, R142 | By eye |
+| D271 | Page | Whoever walks on a road less than 75 of 100 away from him runs away. With "Animals move" off all stand still at their places. | R142 | By eye |
+| D272 | Controls | A tap on him, Circe or the princess goes to them and changes nothing in the game: he snorts, she casts sparks, the princess dances. A marked square always gets the tap first. | R142 | Test |
+| D273 | Rival | It lays no card that he refuses. On its copy of the map the Minotaur and Circe go on after every move that it tries. | R143 | Test |
+| D274 | Rival | The Fox counts the 5 points of a temple that brings Circe while he is out. | R143 | Test |
+| D275 | Page | "What scores?" has a line for the labyrinth, one for the Minotaur and one for Circe, with their pictures. | R144 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -307,6 +334,10 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Start of the shell | the card that is nearest to 2.6 moons away | the last card laid | The last card can be far away or outside the screen |
 | Cards in the pile, step 17 | 84: 18 new, 6 fewer of the old ones | 72, with 19 swapped; 91, all new ones added; 96 | Simulation of about 1000 games of players who like to finish things (400 for those not chosen), without coins. Landscapes finished: 38 now, 45 with 84, 38 with 72 swapped. Of five cards or more: 2.9 now, 3.0 with 84, 2.3 with 72 swapped. Holes with two sides or more that no card fits, at the end: 4.7 now and 4.5 with 84, so new holes keep coming. The map grows from 15 by 12 to 16 by 13 cards. 96 cards were too many for a tablet in step 12 |
 | Which holes get a card | MCPP for the student's picture; LPPO, LPMR and CPLO | 300 other cards | These four of the best fitted the most dead holes in 880 simulated games. LPPO alone fits one in every second game |
+| Cards in the pile, step 20 | 96: 12 with a labyrinth on top of the 84 | 92 with 8 new ones: not the same number of turns for three players | A game is 12 turns longer, about 4 minutes. 96 is the next number after 84 that 2, 3 and 4 divide |
+| The way of the Minotaur | to the next land that is nearly finished, one card a turn | by chance; to the newest card; to the most valuable land; staying at the nearest land | By chance and to the newest card he was hardly ever in the way. Staying was more in the way, but he moved only once or twice a game |
+| What he refuses | the eight squares around him, and finishing where he stands | only finishing where he stands | The best square of a player is refused 0.8 times a game instead of 0.3. A person who uses him on purpose will do it more often |
+| Circe | two cards a turn, 5 points | one card a turn | With one card he can keep away from her for long |
 
 ## The 84 cards
 
@@ -339,3 +370,21 @@ Simulation without coins, 1800 games each, two players who like to finish things
 | Half way | 8, 8, 8 | 45.4 | 1.5 | 19% | 5.1 |
 
 Why fewer big ones: two sides that touch are how a border turns a corner and closes. Without them a land runs on straight. Of the length of all land borders, about 65% ran diagonally in step 17 and 60% with the new mix (60 games each). The rest is the round shape of the lands themselves.
+
+### Step 20: 12 cards with a labyrinth
+
+H is the labyrinth: HRPR 2, HPRP 2, HPHP 2, and one of each: HHHP, HHPP, HRHR, HHHR, HCPO, HLPM. The other 84 cards stay as they are.
+
+Simulation without coins, 400 games of each kind, players who like to finish things. They do not try to lure him or to avoid him, so real players will feel him more.
+
+| | 84 cards | 96 cards, he refuses his land only | 96 cards, also the squares around him | The same with 4 players |
+|---|---|---|---|---|
+| Landscapes finished | 48.9 | 52.9 | 52.9 | 52.8 |
+| Labyrinths finished | | 1.8 | 1.8 | 1.7 |
+| Games in which he gets out | | 98% | 98% | 96% |
+| At which card | | 42 | 41 | 44 |
+| Turns until he is a princess, or the game ends | | 15 | 15 | 15 |
+| Games with him in which Circe reaches him | | 95% | 95% | 93% |
+| Best square refused, times a game | | 0.3 | 0.8 | 0.9 |
+
+Most labyrinths have two cards, and about 6 pieces stay open at the end. A larger one is possible and counts double from five cards on.

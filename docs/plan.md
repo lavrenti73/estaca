@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 19 are accepted. Step 2 is planned and not asked for yet. Step 3, playing against the computer, became part of step 19.
+**Now:** Step 20, in requirements. Requirements, Architecture and Design are asked for together, with the mock-up. The game itself is not changed yet. Steps 1 and 4 to 19 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -23,11 +23,13 @@
 | 17 | Lay cards where three roads meet, where one land has three sides or goes from side to side, and cross mountains in a balloon for a coin | accepted |
 | 18 | Play on a map that is less diagonal: more cards with a land straight across or on three sides, fewer with a land on two sides that touch | accepted |
 | 19 | See the sun by day and tap it to call Icarus, live through three days in one game, play alone against the Owl or the Fox, and open the game from an icon on the home screen | accepted |
+| 20 | Build labyrinths. The first one that is finished lets the Minotaur out, who gets in everybody's way until a temple brings Circe, and she turns him into a princess | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
 
 ## Ideas for later
 
+- After step 20, in this order: a first extension with goods and buildings, city states and trade, and then an end package with three ages.
 - A third animal to play against: the Boar, who lays cards almost anywhere, for small children.
 - Play against each other, each on their own device. This needs a server, which this app does not have.
