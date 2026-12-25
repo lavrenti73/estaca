@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 23, the three ages, is in Requirements and waits for the student: the mock-up and R160 to R173. Steps 1 and 4 to 22 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 23, the three ages, has its Requirements signed off. Architecture and Design wait for the student (a new box Ages, D310 to D347). Steps 1 and 4 to 22 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -26,7 +26,7 @@
 | 20 | Build labyrinths. The first one that is finished lets the Minotaur out, who gets in everybody's way until a temple brings Circe, and she turns him into a princess | accepted |
 | 21 | Play the same game on cleaner code, with a moon that glides and smaller points on the cards | accepted |
 | 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | accepted |
-| 23 | Build a temple together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders | in requirements |
+| 23 | Build a temple together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders | in architecture |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

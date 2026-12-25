@@ -108,6 +108,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Architecture, step 22 | One new box, Civilisation, for goods, building places and trade roads. That makes 12 boxes, three more than the rule says | The new things spread over Landscape, Score and Game | Claude | The student said "ok let's build it" without looking at the diagram. In one box the extension can be left out, and the game without it stays as it was |
 | Design, step 22 | "ok let's build it": D282 to D309 | None offered | Student | None given |
 | Implementation and Validation, step 22 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
+| Requirements, step 23 | "Yes, sign off": one temple for everybody, a gift of two goods brings 2 points now and 5 more when the age begins, then ships and wonders (R160 to R173) | "Yes, but giving should be braver" with 3 points later; change something first | Student, as Claude proposed, by pressing the card | "Let's to be sure.. the balance between egoistic and altruistic but be good...like in game theory :)" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

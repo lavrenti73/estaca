@@ -312,6 +312,44 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D307 | Page | "What scores?" has a part "Civilisation" with goods, buildings and trade roads, only when the extension is on. Its numbers are those of the rules. | R159 | Test |
 | D308 | Controls | The checkbox works with a mouse, a finger and the keyboard. | R149 | Test |
 | D309 | Controls | A tap on a shining place opens the fan, and a tap on a building builds it. A tap anywhere else, or on the pile, closes the fan and builds nothing. The keys Tab, Enter and Escape do the same. | R153 | Test |
+| D310 | Ages | A game with the extension starts in the Bronze Age. The Archaic Age follows, then the Classical Age. The age is the same for everybody and never goes back. | R160 | Test |
+| D311 | Ages | The temple needs 6 columns for the Archaic Age, and then 8 new ones for the Classical Age. Columns that are too many do not count for the next temple. After the Classical Age there is no other temple. | R161 | Test |
+| D312 | Ages | A building puts up 1 white column, a gift 2 in the colour of the giver. A wonder puts up none. | R161 | Test |
+| D313 | Ages | A gift brings 2 points at once. When the age begins for which it was given, it brings 5 more. If that age never begins, it brings nothing more. | R163 | Test |
+| D314 | Ages | It names whoever gave most for the age that begins. If two gave the same, or nobody gave, it names nobody. The gifts are counted from 0 again for the next age. | R164 | Test |
+| D315 | Ages | In simulated games neither a player who only builds nor one who only gives wins more than 60 of 100 against the other, or against the four mixed ways. | R169 | By eye: a simulation, because it takes too long for a test |
+| D316 | Ages | In simulated games without gifts the Classical Age never comes. If all give whenever they can, it comes in at least 90 of 100. | R170 | By eye: the same simulation |
+| D317 | Civilisation | It has an age only with the extension. After every building and every gift it tells Ages. | R160 | Test |
+| D318 | Civilisation | A gift takes two different goods from the player at turn, also when no city has a place. It is refused without them, and in the Classical Age. | R162 | Test |
+| D319 | Civilisation | Harbours are those that somebody built and those on new cards, which belong to whoever laid the card. From the Archaic Age on, every evening each one gives its owner 2 points if there are at least two on the map. | R167 | Test |
+| D320 | Civilisation | In the Classical Age a player with oil, fish and marble can build a wonder in a finished city with a card of their own that has no wonder yet, also beside a building. It takes one of each. There are three, the great temple, the oracle and the giant statue, each once in a game. | R168 | Test |
+| D321 | Civilisation | A treasury gives whoever lays its card one good: the one they have least of. Of two that are equal it is oil before fish before marble. | R168 | Test |
+| D322 | Civilisation | In 300 simulated games of two it gives at most two fifths of all points, and who leads after half the cards wins at most 5 in 100 games more often than without the ages. | R171 | By eye: a simulation |
+| D323 | Game | Before they reveal a card, a player can do one thing: build, give or build a wonder. None of them ends the turn. | R162 | Test |
+| D324 | Game | When an age begins it brings the new cards into the pile. Whoever gave most reveals one of them on their next turn, also if that is this one, if one fits anywhere. | R164 | Test |
+| D325 | Game | The evening comes after the same cards as before, also with new cards in the pile. | R167 | Test |
+| D326 | Pile | When an age begins, 6 of the next 12 cards, chosen by chance, are replaced by the 6 new ones, in a random order. With fewer than 12 cards left it is half of them. The number of cards stays the same. | R166 | Test |
+| D327 | Pile | It can give the next new card that fits, before the others. | R164 | Test |
+| D328 | Card | A new card fits like any other, by its four edges. | R166 | Test |
+| D329 | Card | It knows whether a harbour stands on it. All 6 cards of the Archaic Age have a lake and a harbour. | R167 | Test |
+| D330 | Card | It knows whether a treasury stands on it. All 6 cards of the Classical Age have a meadow side and a treasury there. | R168 | Test |
+| D331 | Score | The 2 points of a gift count at once, and the 5 when the age begins, before anybody reveals the next card. | R163 | Test |
+| D332 | Score | The points of the harbours are added in the evening, with those of the trade roads. | R167 | Test |
+| D333 | Score | A wonder adds 12 points for its owner. | R168 | Test |
+| D334 | Rival | The Owl gives as long as it has not given more than the other player. Otherwise it builds. | R172 | Test |
+| D335 | Rival | The Fox gives early in the game as long as the other keeps up, and later only when the temple is nearly full, at most three gifts away. Otherwise it builds. | R172 | Test |
+| D336 | Rival | In the Classical Age both save for a wonder as long as one is left and at least 8 cards are hidden. | R172 | Test |
+| D337 | Page | The temple stands on a small island in the sky, at the top left of the map, with an outline for each missing column. It has one step more in each age. In the Classical Age it stands finished, with a red roof. | R161 | By eye |
+| D338 | Page | The temple has a ring in the colour of the player at turn when they can give. After a tap, the pairs of goods that they have stand below it, turned to them, each with two columns. | R162 | By eye |
+| D339 | Page | New columns grow in about a second, and +2 stands below the temple for 4 seconds. When the age begins, the 5 points for each gift stand there after the welcome. | R161, R162 | By eye |
+| D340 | Page | The welcome opens 1.3 seconds after the last column, turned to the player at turn. It shows the name of the age, three of the new cards, what one can do now, what each player gets for gifts, and who gets the first new card. | R165 | By eye |
+| D341 | Page | While the welcome is open the game waits, also the Owl and the Fox. It never closes by itself. | R165 | Test |
+| D342 | Page | A new card shows its harbour or its treasury in the hand, on the squares and on the map. | R166 | By eye |
+| D343 | Page | From two harbours on, dotted lines join them and a ship sails to and fro. In the evening their points stand there for 4 seconds. With "Animals move" off the ship stands still. | R167 | By eye |
+| D344 | Page | A city where one can build a wonder shines, also if a building stands there. The wonders that are left stand in the fan above the buildings, each with its three goods. A wonder is half as large again as a building. | R168 | By eye |
+| D345 | Page | "What scores?" explains the temple, gifts, ships and wonders, only when the extension is on. Its numbers are those of the rules. | R173 | Test |
+| D346 | Controls | A tap on the shining temple opens the choice, and a tap on a pair gives it. A tap anywhere else closes it and gives nothing. The keys Tab, Enter and Escape do the same. | R162 | Test |
+| D347 | Controls | The round arrow turns the welcome to the next player: half a turn for two players, a quarter turn for three and four around the table. "Enter the age" closes it. | R165 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -378,6 +416,12 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | When trade pays | in the evening, 3 times a game | at dawn and dusk, 6 times; every round | Fewer interruptions. At dawn the first time comes before there is a road. Every round would reward the first road most |
 | What a trade road pays | 2, and 4 with a building | 1, and 2 with a building | With 2 and 4 trade gives about 33 points and buildings 26 to each of two players, of 221 in all. The leader after half the cards wins 70% of the games with and without the extension. It changes the winner in 11% of the games of two, 18% of three and 24% of four |
 | What the Fox thinks it is worth when it lays a card | a good 2.5 points, a building place 2, a trade road 2.8 for each evening that is left | nothing, as in the game without the extension | A pair of goods pays a building of 6. It won 92 of 102 simulated games against the Owl. In the last 12 cards goods and places are worth less |
+| What a gift brings | 2 points now, 5 more when the age begins | 2 and nothing more; 2 and 3 more; 2 and 6 more | 1800 recorded games of two, replayed. How often a player who only gives beats one who only builds: 53 of 100; with nothing more 29, with 3 more 43, with 6 more 58. With 5, every way wins 45 to 55 of 100 against every other |
+| Columns | 6, then 8 | 8 and 10, 10 and 10, 9 and 8, 6 and 7 | The Archaic Age begins at about card 33 if all give, 44 if one does, 66 if nobody does. The Classical Age at 63, 82 and never. With more columns there were hardly any cards left for wonders |
+| New cards | 6 among the next 12 | added on top of the pile | The game keeps its length, and the evenings stay where they are |
+| A harbour each evening | 2 points, from two harbours on | 3 | With 3 the extension gives up to 36% of all points, with 2 up to 34% |
+| A wonder | 12 points for three goods, three in a game | 10 | 2 to 3 wonders a game when the Classical Age comes early, about 1.5 when it comes late |
+| Treasury | the good one has least of | double points for the lands on the new cards | With double points only 0.2 to 1 wonder a game was built |
 
 ## The 96 cards
 
@@ -429,3 +473,12 @@ Simulation without coins, 400 games of each kind, players who like to finish thi
 | Best square refused, times a game | | 0.3 | 0.8 | 0.9 |
 
 Most labyrinths have two cards, and about 6 pieces stay open at the end. A larger one is possible and counts double from five cards on.
+
+### Step 23: 12 new cards for the ages
+
+They are not in the pile at the start. Each comes once, when its age begins.
+
+- Archaic Age, a harbour on the lake side: LRCR, LPCP, LRPR, LPRP, LCPP, LPLP.
+- Classical Age, a treasury on a meadow side: CRPR, CPRP, ORPR, OPRP, MRPR, MPRP.
+
+All are shapes that are easy to lay, so that nobody waits long to use the new things.
