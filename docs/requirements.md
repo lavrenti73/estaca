@@ -49,6 +49,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N33 | "do a code view, indeed...and fix all of the bad practices..." | (not asked yet) |
 | N34 | "why is the moon jumping instead of smoothly going through the sky?" On which movement: "just the normal transition." | (not asked yet) |
 | N35 | "can we make the points display smaller in each tile.. just the total can stay at its size" | (not asked yet) |
+| N36 | "Maybe.. we can extend the game ... like an option for advanced play: some kind of civilisation aspect (like an extension pack)." | (not asked yet) |
+| N37 | On goods and buildings, and on city states and trade: "I like 1 & 2 ..." | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -206,5 +208,16 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R146 | 21 | The clean-up changes nothing that a player sees: the same cards give the same map, points, messages and movements as before. | N33 | A game that is played again card by card shows something else. |
 | R147 | 21 | The moon and the sun glide across the sky with every picture. | N34 | A player sees the moon stand still and then jump. |
 | R148 | 21 | The points on the cards are about two thirds of their former size. The total in the bar keeps its size. | N35 | The points hide most of a card, or nobody can read them across the table. |
+| R149 | 22 | "Who plays?" has a checkbox "Civilisation". It is off until somebody switches it on, and the choice holds for the whole game. Without it, the game is exactly the one of before. | N36 | A game without the extension shows goods or buildings or gives other points, or the extension changes during a game. |
+| R150 | 22 | Whoever finishes an olive grove gets oil, for a lake fish, and for mountains marble: one piece each. It stands on the last card, with the flag of its owner, until it is used. | N37 | A finished grove, lake or range gives nobody a piece, or a player must look anywhere but at the map to know what they have. |
+| R151 | 22 | Every finished city has room for one building. A player with a card of their own in it can build there, on their turn, before they reveal a card. | N37 | Somebody builds in a city where they have no card, in an open city, or a second time in the same city. |
+| R152 | 22 | A building costs two different goods, and they say which one it is: fish and marble a harbour, oil and marble a theatre, oil and fish a sports ground. It gives 6 points. | N37 | A player pays with goods of somebody else or with two of the same, or cannot say why they got a harbour. |
+| R153 | 22 | A city where the player can build shines on their turn. A tap shows only the buildings they can pay for, with their price in pictures. One building a turn at most. Nobody has to build: who goes on simply reveals a card. | N36, N37 | A player does not notice that they can build, builds by one wrong tap, or has to answer a question before going on. |
+| R154 | 22 | A finished road is a trade road if its cards show a city and also a grove, a lake or mountains. A donkey with jars walks on it. | N37 | A player cannot tell a trade road from another road. |
+| R155 | 22 | Every evening, three times a game, a trade road gives 2 points to each player with a card in it, and 4 instead if a building stands in a city that it passes. The points show on the road, as in R94. | N37 | A trade road pays at another time or not at all, or nobody can see where the points came from. |
+| R156 | 22 | The extension decides some games, but does not run away with them: it gives about a quarter of all points, and who leads in the middle wins no more often than without it. | N36, N1 | In simulated games it gives more than a third of the points, or the leader in the middle wins clearly more often than without it. |
+| R157 | 22 | The bars stay as they are: no goods, no buildings and no sentences in them. | N36, N16 | A bar shows something new or changes its size. |
+| R158 | 22 | It works for two, three and four players, and alone against the Owl or the Fox, who build and trade by the same rules. | N36, N28 | The Owl or the Fox never builds, or the extension cannot be switched on for some number of players. |
+| R159 | 22 | "What scores?" explains goods, buildings and trade in words that a child understands, only when the extension is on. | N36 | A child who read it cannot say what a harbour costs. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
