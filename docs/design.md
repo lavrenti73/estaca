@@ -45,7 +45,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D35 | Controls | A drag never chooses a square. | R19 | By eye |
 | D36 | Board | A new game starts with only the starting card on the map. | R20 | Test |
 | D37 | Game | While the card is only shown on a square, the game tells what it would finish there and for how many points. Nothing counts yet. | R19 | Test |
-| D38 | Controls | During a game, "New game" does not start at once: it first asks "Who plays?" (D137). (Before step 12 it asked "Stop this game?") | R8 | By eye |
+| D38 | Controls | During a game, "New game" does not start at once: it first asks "End this game?" (D472). | R8 | By eye |
 | D39 | Page | When a marked square is outside the screen, the button "All" gets a gold frame, and a screen reader hears it. | R4, R5, R93 | By eye |
 | D40 | Controls | The checkbox "Face to face" in the menu switches it on and off at any time, and the game goes on. | R22 | By eye |
 | D41 | Page | Whether face to face is on when the app opens depends on the screen (D451). The checkbox shows whether it is on. | R22 | By eye |
@@ -104,7 +104,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D94 | Game | When a card was placed and none of the cards left fits anywhere, the game is over at once. | R48 | Test |
 | D95 | Page | At such an end the message says "Sorry, the last card fits nowhere." or "Sorry, the last 2 cards fit nowhere.", and then who wins, with both scores. | R48 | By eye |
 | D96 | Page | At a new game every card breaks in two along a jagged line, with some crumbs of rock. The pieces fall, turn and get smaller, first at the edge of the earth and last in the middle. Then the first card of the new game is there. | R49 | By eye |
-| D97 | Controls | While the world falls, no tap and no key does anything in the game. "New game" still asks "Who plays?" first, so one wrong tap never destroys a running game. | R49 | By eye |
+| D97 | Controls | While the world falls, no tap and no key does anything in the game. D472 says when it falls. | R49 | By eye |
 | D98 | Page | The gain of a player is the sum of all points of this card. | R50, R51 | Test |
 | D101 | Page | The message, for a screen reader, has one line for what to do. After it: "Road: 1 point a card. Last card: 2 extra.", or "Big city: 4 points a card. Last card: 2 extra." If the player who finishes was raised (D110), it says "Last card: never less, and 2 extra." Before a card is placed, the small line says what it would finish, and the points for each player. | R51 | Test |
 | D102 | Page | Until the next card is revealed, each score shows the gain beside the total, such as "17 +3". | R51 | By eye |
@@ -142,7 +142,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D134 | Score | It keeps one total for each player. Whoever finishes is raised to the most points that any other player gets for it, and then gets the 2 extra. | R78 | Test |
 | D135 | Score | It names all players with the most points. Two or more of them win together. | R79 | Test |
 | D136 | Pile | The 72 cards can be shared equally by 2, 3 and 4. | R78 | Test |
-| D137 | Controls | "New game" opens "Who plays?": three large buttons with the flags of 2, 3 and 4 players, and "Go on with this game" (after the end: "Look at the map again"). The same screen opens when the app starts. It replaces the question "Stop this game?" (D38). | R73 | By eye |
+| D137 | Controls | "Who plays?" has three large buttons with the flags of 2, 3 and 4 players. It opens when the app starts, and after "New game" (D472). | R73 | By eye |
 | D138 | Page | Around the table each bar is 76 high and turned to its edge. On a sideways screen the bars of players 2 and 4 take the whole side, and those of 1 and 3 lie between them. On an upright screen it is the other way round. | R74, R75 | Test |
 | D139 | Page | Beside each bar, at the right hand of its player, is room for the two buttons "All" and "⋯". They come with the turn, and never lie on the map. | R74, R75 | By eye |
 | D140 | Page | A bar holds the own flag and points first, then those of the others, and then the coins. The bar of the player whose turn it is also holds the card and the pile. | R77 | By eye |
@@ -292,7 +292,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D288 | Civilisation | In the evening each trade road gives 1 point to every player with a card in it, once for each road. It gives 2 if one of its cards belongs to a city with a building, whoever built it. | R155 | Test |
 | D289 | Civilisation | In 300 simulated games of two it gives between a sixth and a third of all points, and who leads after half the cards wins at most 5 in 100 games more often than without it. | R156 | By eye: a simulation, because it takes too long for a test |
 | D290 | Game | It starts with or without the extension, for two, three and four players and against the computer. | R149, R158 | Test |
-| D291 | Game | A player builds before they reveal a card, and at most once a turn. Building does not end the turn, and whoever reveals a card builds no more in this turn. | R151, R153 | Test |
+| D291 | Game | A player builds before they reveal a card, as often as D470 says. Building does not end the turn, and whoever reveals a card builds no more in this turn. | R151, R153 | Test |
 | D292 | Game | Evening comes six times: when a quarter of a day is left, with 96 cards after card 12, 28, 44, 60, 76 and 92. First the card counts, then the trade roads, also a road that this card has just finished. | R155 | Test |
 | D293 | Score | A theatre adds 6 points for its owner, an agora 3, a harbour 4, a taverna 3 and a great temple 6. | R152 | Test |
 | D294 | Score | The points of an evening are added for each player, apart from those of the last card. | R155 | Test |
@@ -324,7 +324,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D320 | Civilisation | In the Classical Age a player with any three different goods can build a wonder on finished land with a card of their own: the lighthouse in a lake, the oracle in mountains, the stadium in a grove. The place must have no building (D401). It takes one of each of the three. Each wonder comes once in a game. | R168 | Test |
 | D321 | Civilisation | A treasury gives whoever lays its card one good: the one they have least of. Of two that are equal it is wood before oil before fish before stone. | R168 | Test |
 | D322 | Civilisation | In 300 simulated games of two it gives at most 45 of 100 points, and who leads after half the cards wins at most 5 in 100 games more often than without the ages. | R171 | By eye: a simulation |
-| D323 | Game | Before they reveal a card, a player can do one thing: build, give or build a wonder. None of them ends the turn. | R162 | Test |
+| D323 | Game | Before they reveal a card, a player can build, give and build a wonder. None of them ends the turn. | R162 | Test |
 | D324 | Game | When an age begins it brings the new cards into the pile. Whoever gave most reveals one of them on their next turn, also if that is this one, if one fits anywhere. | R164 | Test |
 | D325 | Game | The evening comes after the same cards as before, also with new cards in the pile. | R167 | Test |
 | D326 | Pile | When an age begins, 6 of the next 12 cards, chosen by chance, are replaced by the 6 new ones, in a random order. With fewer than 12 cards left it is half of them. The number of cards stays the same. | R166 | Test |
@@ -358,7 +358,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D354 | Minotaur | He refuses no square that is one of the eight around a great temple. | R175 | Test |
 | D355 | Page | The small temple becomes a larger one on steps, and then a great one with fires and gold, on the same card. | R174, R176 | By eye |
 | D356 | Page | A wonder or a harbour stands on the card with most of its land, and not on one with a small temple if there is another card. | R176 | Test |
-| D357 | Game | A turn has one deed before the card: a building, one growth of a temple, a gift or a wonder. | R162, R174 | Test |
+| D357 | Game | A deed before the card is a building, one growth of a temple, a gift or a wonder. (Before step 29 there was one in a turn.) | R162, R174 | Test |
 | D358 | Page | A poke while she is being built: her upper stone wobbles for a second, and the stonemason comes out beside her and shakes his fist for 2.6 seconds. When she is finished: she raises an eyebrow, and her owl leaves her hand, flies a round over the map in 5 seconds and lands again. A second poke meanwhile does nothing, and with "Animals move" off nothing happens. | R179 | By eye |
 | D359 | Controls | When Athena shines, a tap belongs to the gift. Only when she does not shine it is a poke. A poke says nothing to the rules. | R179 | Test |
 | D360 | Page | The rooms of a labyrinth are the same 8 by 8 on each card as in its picture, with the same doors. A room counts if it lies inside the outer wall and not in the water of the ferryman. All these rooms of a card are joined, and two cards are joined at their gates. | R180 | Test |
@@ -378,7 +378,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D374 | Rival | The Owl and the Fox find their crossings with Board, as a person does. In simulated games each of them pays at least one coin in most games. | R187 | Test |
 | D375 | Civilisation | For each player it says for every building, for a gift and in the last age for every wonder that is left: the price, which goods are there, whether they have a place for it, and whether they can do it now. | R189 | Test |
 | D376 | Page | The price list lies in the middle, at most 440 pixels wide, turned to the owner of the chest, with a line in their colour. Each line shows the building, its goods, its land and its points. What is there has a green tick, what is missing is pale with a dashed ring. What can be built now is gold. | R188, R189 | By eye |
-| D377 | Page | Below stands: "You build before you reveal a card, one thing a turn." | R189 | By eye |
+| D377 | Page | Below stands: "You build before you reveal a card, as often as your goods last." | R189 | By eye |
 | D378 | Controls | A tap on any chest opens the list of its owner, also when it is not their turn, and a tap anywhere closes it. A tap on a gold line closes it and opens the choice at the place, or at Athena. | R188, R189 | Test |
 | D379 | Controls | While a coin helps, a tap on the coin takes it or puts it back, and a tap on the goods opens the list. Without the extension a tap on the coins does what it did before. | R190 | Test |
 | D380 | Page | The chest looks as before. The computer player has no list. | R190 | By eye |
@@ -422,7 +422,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D418 | Civilisation | While Scylla is out no ship pays and no harbour can be built. | R212 | Test |
 | D419 | Page | Scylla: a woman with sea-green scales and four dogs' heads on long necks, which snap. Ships near her stand still, and their sails are down. | R212 | By eye |
 | D420 | Scourges | With the third fish she becomes a nymph, who stays on her lake. | R213 | Test |
-| D421 | Game | Throwing a fish is the one deed of a turn, like building or giving. | R213 | Test |
+| D421 | Game | Throwing a fish is a deed, like building or giving. | R213 | Test |
 | D422 | Score | 2 points for a fish from the chest, 5 for the last one, nothing for a fish that she snatched. | R213 | Test |
 | D423 | Ages | A scourge that is transformed adds 1 white stone. | R213, R215 | Test |
 | D424 | Page | Three round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, hearts, and the nymph waves. | R213 | By eye |
@@ -455,6 +455,25 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D451 | Page | With two players and before anybody chose, "Face to face" is on when the main pointer is a finger and the screen is at least 600 wide on its shorter side and 760 on its longer side. | R226 | Test |
 | D452 | Controls | A tap on the checkbox is a choice. It holds until the page is loaded again, also after a new game or a turn of the tablet. | R226 | Test |
 | D453 | Rival | The Fox counts a grove with three goods, so it values one more than before. | R225 | Test |
+| D454 | Page | Alone, when the last card won goods for the player, the bar stays theirs: their plate keeps its border, and their chest stays. The goods that still fly are not counted yet. Each number goes up when its good lands. | R227 | Test |
+| D455 | Controls | The computer waits until the goods have landed (2.4 seconds) and 0.8 seconds more. Then the bar changes to the computer, and it begins after half a second. When nothing was won it waits 1.1 seconds, as before. | R227 | Test |
+| D456 | Page | When nothing moves, the new numbers are there at once and stay for 0.8 seconds before the bar changes. A new game ends the waiting. | R227 | Test |
+| D457 | Page | Alone, the panel beside the map is 218 pixels wide instead of 190, and each plate is as wide as it needs. Flag 24, head 28 and points of 19 pixels fit side by side with three digits. | R228 | Test |
+| D458 | Page | A poke at the unfinished Athena shows a plate below her for 5 seconds. Each line has pictures and a number of stones: missing; any 3 different goods +3; a building +1; and in the Archaic Age, until Scylla is a nymph again, Scylla +1. Medusa is not on it: she comes when Athena is finished already. | R229 | Test |
+| D459 | Page | The stonemason shakes his fist for 5 seconds now, not 2.6, so that one can read the plate, and both go together. When nothing moves, the plate comes alone, for the same time. (It changes D358.) | R229 | Test |
+| D460 | Page | A touch on the lighthouse, at most 34 hundredths of a card beside its tower, lights its lamp for 4.5 seconds. Two beams go round once and a half, and fade in and out. A lighthouse that Medusa has turned to stone, or a page where nothing moves, stays dark. | R230 | Test |
+| D461 | Civilisation | The choices at a place are its wonders if the player can build one there now, and otherwise its buildings. In the price list a building has a place only if one is left where no wonder is possible for this player. | R231 | Test |
+| D462 | Page | The chest is as wide as three quarters of the treasury and hides its door. It is open, with coins above its edge, and always stands upright. | R232 | By eye |
+| D463 | Page | The good of a treasury rises out of its chest. All other goods rise from the land that was finished, also when the card has a treasury. | R232 | Test |
+| D464 | Game | It says on which squares Medusa could see herself: where a card with a lake that is in the hand or still in the pile fits in some turn, in her row, in her column or beside her. It does not say which card comes next. | R233 | Test |
+| D465 | Page | The plate stands above her for 5 seconds, turned to the player at turn. Medusa: a card with a lake, a mirror, +5. Scylla: the fish that are missing; a lake that is closed, 2 fish; a fish from the chest, +2, or +5 for the last one. The dogs or the snakes snap once a second. When nothing moves, the plate comes without that. A new game or her change takes it away. | R233 | Test |
+| D466 | Page | The mirrors of the hint stand on the squares as in D432, but on dark glass, and they take no tap. | R233 | By eye |
+| D467 | Controls | A tap on Scylla still shows and throws a fish when the player can do that now. Otherwise it shows the hint. (It changes D425.) | R233 | Test |
+| D468 | Page | The plate of a wonder is 200 by 224 hundredths of a card, and never drawn as if cards were smaller than 82 pixels. From top to bottom: +12, the name, the picture on gold rays at 155%, and the goods in one row; the fourth good, which one keeps, is paler as in D411. | R234 | Test |
+| D469 | Page | The sign for a wonder is a gold star with 12 points, 104 hundredths of a card wide, with the picture of the wonder in it. Every other place keeps the hammer. | R234 | Test |
+| D470 | Game | As long as no card is in the hand, every deed that the chest can pay is possible, one after the other. | R235 | Test |
+| D471 | Controls | The Owl and the Fox show each deed for itself, with the same pauses, and then reveal their card. | R235 | Test |
+| D472 | Controls | "New game" in a running game asks "End this game?", with "Yes, a new game" and "Go on with this game". After a yes, or at once after a finished game, the world falls for about two seconds. Then the first card of a new land lies there, and "Who plays?" opens. Where nothing was laid yet, it opens at once. | R236 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

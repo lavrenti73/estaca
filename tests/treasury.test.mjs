@@ -1,0 +1,27 @@
+// The good of a treasury comes out of its chest of gold.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { html, loadPage, loadRules } from "./load.mjs";
+
+const { Card, Civilisation } = loadRules();
+const { Page } = loadPage();
+const plain = (value) => JSON.parse(JSON.stringify(value));
+
+test("D463: the good of a treasury rises out of its chest, and other goods from their land", () => {
+  const grove = { edges: "ORPR" }; // the grove is above, and the treasury below
+  const [, fromGrove] = Page.sourceOf({ good: "W", isTreasure: false }, grove);
+  const [, fromChest] = Page.sourceOf({ good: "W", isTreasure: true }, grove);
+  assert.ok(fromGrove < 30 && fromChest > 70, `${fromGrove} and ${fromChest}`);
+});
+
+test("D463: a card that finishes a land and has a treasury brings goods from both", () => {
+  const civilisation = new Civilisation(2, 96);
+  const card = Object.assign(new Card("OPRP"), { holds: "treasury" }), placed = { card, row: 0, column: 0, player: 1 };
+  civilisation.cardLaid([{ land: "O", cards: new Set([placed]) }], placed, 1);
+  assert.deepEqual(plain(civilisation.brought).map(({ good, isTreasure }) => [good, isTreasure]), [["W", false], ["W", false], ["O", false], ["L", true]]);
+});
+
+test("D463: \"What scores?\" and the welcome speak of the chest of gold", () => {
+  assert.match(html, /treasury with a big <b>chest of gold<\/b>/);
+  assert.match(html, /Each <b>chest of gold<\/b> gives you a good/);
+});

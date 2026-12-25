@@ -63,7 +63,7 @@ test("D399: each building costs its two goods", () => {
 
 test("D399: where a building stands comes no wonder, and where a wonder stands no building", () => {
   const civ = civWith([9, 9, 9, 9], { lands: "LLO", age: 3 }), [first, second, grove] = civ.sites;
-  same([civ.choicesFor(first, 1), civ.choicesFor(grove, 1)], [["harbour", "lighthouse"], ["taverna", "stadium"]]);
+  same([civ.choicesFor(first, 1), civ.choicesFor(grove, 1)], [["lighthouse"], ["stadium"]]);
   civ.build(first, "harbour", 1);
   civ.build(second, "lighthouse", 1);
   same([civ.choicesFor(first, 1), civ.choicesFor(second, 1)], [[], []]);
