@@ -118,7 +118,7 @@ test("D243: the rival gets the kinds that are left, and not the pile", () => {
   const seen = [], game = Game.for(2, { chooseMove(view) { seen.push(view); return Rival.movesFor(view.board, view.edges, false)[0]; } });
   game.player = 2;
   game.playRival();
-  assert.deepEqual(Object.keys(seen[0]).sort(), ["board", "coins", "edges", "kinds", "player"]);
+  assert.deepEqual(Object.keys(seen[0]).sort(), ["board", "civilisation", "coins", "edges", "kinds", "player"]);
   assert.equal(Object.values(seen[0].kinds).reduce((sum, count) => sum + count, 0), 95);
 });
 

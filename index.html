@@ -255,6 +255,40 @@
   /* Marked squares lie outside the screen: "All" shows them. */
   #zoom #all.needed { border: 2px solid var(--gold); }
 
+  /* ---------- The extension "Civilisation". The chest is one line: coins, oil, fish and marble, each with its number. */
+  .token { display: flex; align-items: center; gap: 1px; height: 30px; padding: 0 5px 0 2px; border-radius: 8px; background: #fff8e2; color: var(--dark); font-size: 17px; font-weight: 700; line-height: 1; transition: transform .25s; }
+  .token.none { background: #fff8e222; color: #e8eff599; }
+  .civ .purse { gap: 3px; }
+  .civ :is(#purse, .purse) .token svg { display: block; width: 25px; height: 25px; margin: 0; opacity: 1; }
+  .civ :is(#purse, .purse) .token.none svg { opacity: .4; }
+  .civ #purse { padding: 0 3px; }
+  /* When a coin helps, only the coin glows. */
+  .civ #purse:not(:disabled) { border-color: var(--line); animation: none; box-shadow: none; }
+  .civ #purse:not(:disabled) [data-token="coin"] { outline: 2px solid var(--gold); animation: glow 1.6s ease-in-out infinite; }
+  .civ.still #purse:not(:disabled) [data-token="coin"] { animation: none; box-shadow: 0 0 0 4px #ffc93c66; }
+  .civ #purse.taken { background: none; border-width: 1px; }
+  .civ #purse.taken [data-token="coin"] { transform: translateY(-7px) scale(1.2); animation: none; }
+  .civ.beside .token, .civ.table .token { padding: 0 3px 0 1px; font-size: 15px; }
+  .civ.beside :is(#purse, .purse) .token svg, .civ.table :is(#purse, .purse) .token svg { width: 21px; height: 21px; }
+  .civ:is(.beside, .table) .purse { gap: 2px; }
+  .civ.beside:not(.over) #panel { height: min(282px, 100% - 12px); grid-template: "who who" 72px "hand pile" 74px "menu menu" 34px "purse purse" 1fr / 1fr 1fr; }
+  .civ.beside:not(.over) #purse { justify-self: center; padding: 0; border: 0; }
+  .civ.tight:not(.over) .token { font-size: 14px; }
+  .civ.tight:not(.over) :is(#purse, .purse) .token svg { width: 18px; height: 18px; }
+  .site, .choice { cursor: pointer; pointer-events: auto; }
+  :is(.site, .choice):focus { outline: none; }
+  .glow { fill: none; stroke: var(--mark); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
+  .site:focus-visible .glow { stroke-width: 9; }
+  .plate { stroke: var(--mark); stroke-width: 4; }
+  .choice:is(:hover, :focus-visible) .plate { stroke-width: 8; }
+  @keyframes call { 50% { stroke-width: 9; } }
+  .still .glow { animation: none; stroke-width: 6; }
+  @media (prefers-reduced-motion: reduce) { .glow, .civ #purse:not(:disabled) [data-token="coin"] { animation: none; stroke-width: 6; } }
+  .flying { position: fixed; z-index: 2; left: -26px; top: -26px; width: 52px; height: 52px; pointer-events: none; }
+  #civRules h2 { margin-top: 20px; }
+  #civRules p:has(svg) { display: flex; gap: 12px; align-items: center; }
+  #civRules svg { flex: none; width: 58px; }
+
   /* The way back when the page is enlarged. Page puts it at the top of the part that one sees. */
   #wayback { display: none; position: fixed; z-index: 3; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
              background: #fff; color: var(--dark); font-size: 17px; font-weight: 600; text-align: center; pointer-events: none; transform-origin: 0 0; }
@@ -272,6 +306,9 @@
   .count > .number { flex: 1; }
   .count .flag { width: 40px; height: 40px; margin: 0; padding: 1px; }
   #players .alone { margin: 16px 0 0; font-size: 19px; font-weight: 600; }
+  #civLabel { display: flex; gap: 12px; align-items: center; min-height: 60px; margin-top: 12px; padding: 6px 14px; border: 2px solid #c78f22; border-radius: 8px; text-align: left; font-size: 19px; cursor: pointer; }
+  #civ { color-scheme: light; }
+  #civLabel small { display: block; font-size: 14px; }
   #rivals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   #rivals button { padding: 10px 8px; background: var(--paper); color: var(--dark); font-size: 19px; }
   #rivals small { display: block; font-size: 14px; font-weight: 400; }
@@ -281,7 +318,8 @@
   @media (max-height: 480px) {
     #players { padding: 10px 20px; }
     #players .count { min-height: 42px; margin-top: 4px; padding-block: 2px; }
-    #players .alone { margin-top: 4px; }
+    #players .alone { display: none; }
+    #civLabel { min-height: 44px; margin-top: 4px; padding-block: 0; }
     #rivals { margin-top: 4px; }
     #rivals button { display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; align-items: end; text-align: left; padding: 4px 10px; }
     #rivals .head { grid-row: 1 / 3; width: 48px; height: 48px; margin: 0; align-self: center; }
@@ -333,6 +371,7 @@
   <button class="count" data-players="2"><span class="number">2 players</span></button>
   <button class="count" data-players="3"><span class="number">3 players</span></button>
   <button class="count" data-players="4"><span class="number">4 players</span></button>
+  <label id="civLabel"><input type="checkbox" id="civ"> <span><b>Civilisation</b><small>Goods, buildings and trade</small></span></label>
   <p class="alone">Or play alone</p>
   <div id="rivals">
     <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
@@ -363,6 +402,13 @@
   <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close the first <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>.</span></p>
   <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <p>The card that is crossed counts as a card of your road. Where the ferryman starts, the land is closed.</p>
+  <div id="civRules" hidden>
+    <h2>Civilisation</h2>
+    <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="O"></svg><span>Close an <b>olive grove</b> and you get <b>oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>marble</b>. It flies into your chest, and the number says how many you have.</span></p>
+    <p class="civRule"><svg viewBox="-34 -36 68 62" data-picture="LM"></svg><span>Is a <b>city</b> closed, and one of its cards is yours? Then you may <b>build</b> there when it is your turn. It costs <b>two different goods</b> and gives <b>6 points</b>. Each city has room for <b>one</b> building, so be quick!</span></p>
+    <p>Fish and marble make a <b>harbour</b>, oil and marble a <b>theatre</b>, oil and fish a <b>sports ground</b>.</p>
+    <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>2 points</b> to everyone with a card in it, and <b>4 points</b> if there is a building in the city.</span></p>
+  </div>
   <button id="close">Back to the game</button>
 </dialog>
 
@@ -380,12 +426,22 @@ const MINOTAUR_REMEMBERS = 4; // turns: where he was in these he does not go aga
 const REWARD = 5; // for the temple of Circe, when she reaches him
 const MEADOW = "P"; // the land that does nothing
 const ROAD = "R";
+const CITY = "C";
 const LABYRINTH = "H"; // the first one that is finished lets the Minotaur out
 const STARTING_CARD = "CRPR";
+const DAYS = 3; // in one game
+// The extension "Civilisation".
+const GOODS = { O: "oil", L: "fish", M: "marble" }; // what a finished land gives to whoever finishes it
+const BUILDINGS = { LM: "harbour", MO: "theatre", LO: "sports ground" }; // each costs one of these two goods
+const BUILDING_POINTS = 6;
+const TRADE = { alone: 2, withBuilding: 4 }; // what a trade road gives in the evening to each player with a card in it
+const EVENING = 0.75; // when it comes, as a part of a day
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
 const OWL = { luck: 6, open: 0.3, coin: 3 }; // "open": how much an own card in an open landscape counts. A coin must bring this many points more.
 // The Fox takes its best moves by a quick look, imagines so many orders of the cards that are left, and plays so many turns further in each.
 const FOX = { moves: 6, orders: 12, turns: 2, coin: 2, draws: 1.5 }; // "coin": what a coin that is left is worth. "draws": how many cards it waits for one that fits
+// What the extension is worth to the Fox when it lays a card: a good, a building place, and how much more a trade road brings when somebody builds.
+const FOX_TRADES = { good: 2.5, place: 2, road: 1.4, lastTurns: 12 }; // in the last turns goods and places are worth less
 const CARDS_IN_PILE = {
   // edges clockwise from the top: how many cards
   CCCC: 1,
@@ -981,12 +1037,87 @@ class Minotaur {
   }
 }
 
+// The extension: the goods of each player, one building place in each finished city, and the trade roads that pay in the evening.
+class Civilisation {
+  constructor(players, cardsInPile) {
+    this.goods = Array.from({ length: players }, () => ({ O: 0, L: 0, M: 0 }));
+    this.sites = []; // the finished cities: their cards, who has one in it, and what was built
+    this.roads = []; // the trade roads: their cards, and who has one in it
+    this.laid = 0;
+    // After how many cards evening comes.
+    this.evenings = Array.from({ length: DAYS }, (_, day) => Math.round(((day + EVENING) / DAYS) * cardsInPile));
+    this.brought = []; // the goods that the last card brought, for the page
+    this.paid = []; // what the trade roads paid after the last card
+  }
+  // A closed road that passes a city and also a grove, a lake or mountains. Cards that it crosses for a coin count too.
+  static isTradeRoad({ land, cards }) {
+    if (land !== ROAD) return false;
+    const passed = [...cards].map(({ card }) => card.edges).join("");
+    return passed.includes("C") && Object.keys(GOODS).some((one) => passed.includes(one));
+  }
+  static ownersOf({ owners }) {
+    return [...new Set(owners)].filter((player) => player !== 0).toSorted();
+  }
+
+  // After every card: goods for whoever laid it, new places and roads, and perhaps an evening.
+  cardLaid(finished, { row, column }, player) {
+    this.laid++;
+    this.brought = finished.filter(({ land }) => land in GOODS).map(({ land }) => ({ land, player, row, column }));
+    for (const { land } of this.brought) this.goods[player - 1][land]++;
+    for (const landscape of finished) {
+      const { cards } = landscape;
+      const owners = Civilisation.ownersOf(landscape);
+      if (landscape.land === CITY) this.sites.push({ cards, owners, building: null });
+      if (Civilisation.isTradeRoad(landscape)) this.roads.push({ cards, owners });
+    }
+    this.paid = this.isEvening ? this.payToday() : [];
+  }
+  get isEvening() {
+    return this.evenings.includes(this.laid);
+  }
+  get eveningsLeft() {
+    return this.evenings.filter((cards) => cards > this.laid).length;
+  }
+  // Each trade road pays every player with a card in it once. The square is where the page shows it.
+  payToday() {
+    return this.roads.flatMap(({ cards, owners }) => {
+      const points = this.hasBuilding(cards) ? TRADE.withBuilding : TRADE.alone;
+      return owners.map((player) => {
+        const { row, column } = [...cards].find((placed) => placed.player === player);
+        return { player, points, row, column, cards };
+      });
+    });
+  }
+  hasBuilding(cards) {
+    return this.sites.some((site) => site.building && Civilisation.touches(site, cards));
+  }
+  static touches(site, cards) {
+    return [...site.cards].some((placed) => cards.has(placed));
+  }
+
+  // The kinds of building that this player can pay for, whether there is a place or not.
+  optionsFor(player) {
+    const own = this.goods[player - 1];
+    return Object.keys(BUILDINGS).filter((kind) => [...kind].every((good) => own[good] > 0));
+  }
+  // The cities where this player can build now.
+  placesFor(player) {
+    if (this.optionsFor(player).length === 0) return [];
+    return this.sites.filter(({ building, owners }) => !building && owners.includes(player));
+  }
+  build(site, kind, player) {
+    for (const good of kind) this.goods[player - 1][good]--;
+    site.building = { kind, player };
+  }
+}
+
 // The points of all players.
 class Score {
   constructor(players = 2) {
     this.totals = Array(players).fill(0);
     this.lastFinished = [];
     this.lastReward = null; // the player and the points, for the temple of Circe
+    this.lastExtras = []; // the same for each building and each trade road since the last card
   }
   // The points for the own cards.
   ownPoints({ land, owners, size }) {
@@ -1042,11 +1173,24 @@ class Score {
   add(landscapes, lastPlayer) {
     this.lastFinished = this.describe(landscapes, lastPlayer);
     this.lastReward = null;
+    this.lastExtras = [];
     for (const { points } of this.lastFinished) this.totals = this.totals.map((total, i) => total + points[i]);
+  }
+  give(player, points) {
+    this.totals = this.totals.map((total, i) => (i === player - 1 ? total + points : total));
+  }
+  // For whoever builds something in a city.
+  addBuilding(player) {
+    this.addEvening([{ player, points: BUILDING_POINTS }]);
+  }
+  // What the trade roads give, after the points of the last card.
+  addEvening(paid) {
+    for (const { player, points } of paid) this.give(player, points);
+    this.lastExtras.push(...paid);
   }
   // For the player who laid the temple of Circe.
   reward(player) {
-    this.totals = this.totals.map((total, i) => (i === player - 1 ? total + REWARD : total));
+    this.give(player, REWARD);
     this.lastReward = { player, points: REWARD };
   }
   // Everybody with the most points.
@@ -1057,7 +1201,7 @@ class Score {
 }
 
 // A computer player: the Owl or the Fox. It gets a "view" of the game and answers with a move. It never sees the order of the hidden cards.
-// view: the map, the edges of its card, which player it is, the coins of both, and how many cards of each kind are left.
+// view: the map, the edges of its card, which player it is, the coins of both, how many cards of each kind are left, and the extension or null.
 class Rival {
   constructor(name, chance = Math.random) {
     this.name = name;
@@ -1071,7 +1215,7 @@ class Rival {
   }
   // The same in small pieces, so that the page can draw in between. After each piece it gives the best move so far.
   // It thinks on its own copy of the map.
-  *think({ board, edges, player, coins, kinds }) {
+  *think({ board, edges, player, coins, kinds, civilisation = null }) {
     const table = {
       board: board.copy(),
       coins: [...coins],
@@ -1079,6 +1223,7 @@ class Rival {
       me: player,
       left: Object.keys(kinds),
       countsCirce: this.name === "Fox",
+      worth: this.name === "Fox" && civilisation ? Rival.worthNow(civilisation, kinds) : null,
     };
     const moves = Rival.movesFor(table.board, edges, coins[player - 1] > 0);
     return this.name === "Owl" ? this.easyMove(table, moves) : yield* this.slyMove(table, moves, kinds);
@@ -1106,13 +1251,49 @@ class Rival {
     const score = new Score(2);
     board.lay(card, { row, column }, player, crossing);
     if (crossing) coins[player - 1]--;
-    const finished = Landscape.finishedAt(board, row, column, crossing).map((landscape) =>
-      score.pointsFor(landscape, player),
-    );
+    const landscapes = Landscape.finishedAt(board, row, column, crossing);
+    const finished = landscapes.map((landscape) => score.pointsFor(landscape, player));
     const bringsCirce = card.hasTemple && board.minotaur.place && !board.minotaur.circe;
     if (table.countsCirce && bringsCirce) finished.push([0, 1].map((i) => (i === player - 1 ? REWARD : 0)));
+    if (table.worth) for (const landscape of landscapes) finished.push(Rival.worthOf(landscape, player, table.worth));
     table.player = 3 - player;
     return [0, 1].map((i) => finished.reduce((sum, points) => sum + points[i], 0));
+  }
+  // What the extension is worth now, in points: a good, a place, and a trade road until the end of the game.
+  static worthNow({ eveningsLeft }, kinds) {
+    const cardsLeft = Object.values(kinds).reduce((sum, count) => sum + count, 0);
+    const { good, place, road, lastTurns } = FOX_TRADES;
+    const time = Math.min(1, cardsLeft / lastTurns);
+    return { good: good * time, place: place * time, trade: road * TRADE.alone * eveningsLeft };
+  }
+  // What a land brings to both players through the extension, when this player finishes it.
+  static worthOf(landscape, finisher, { good, place, trade }) {
+    const { land, owners } = landscape;
+    if (land in GOODS) return [1, 2].map((player) => (player === finisher ? good : 0));
+    const each = land === CITY ? place : Civilisation.isTradeRoad(landscape) ? trade : 0;
+    return [1, 2].map((player) => (owners.includes(player) ? each : 0));
+  }
+  // Where and what to build before the card, or null. Both build as soon as they can, with the goods they have most of.
+  // The Owl takes the first city. The Fox takes one that the other player could take, or that makes its own roads pay more.
+  chooseBuilding(civilisation, player) {
+    const places = civilisation.placesFor(player);
+    if (places.length === 0) return null;
+    const own = civilisation.goods[player - 1];
+    const kind = leastBy(civilisation.optionsFor(player), ([one, other]) => -own[one] - own[other]);
+    const site = this.name === "Fox" ? leastBy(places, (one) => -Rival.valueOf(one, civilisation, player)) : places[0];
+    return { site, kind };
+  }
+  static valueOf(site, civilisation, player) {
+    const other = 3 - player;
+    const better = civilisation.roads.filter(
+      ({ cards }) => Civilisation.touches(site, cards) && !civilisation.hasBuilding(cards),
+    );
+    const lead = better.reduce(
+      (sum, { owners }) => sum + Number(owners.includes(player)) - Number(owners.includes(other)),
+      0,
+    );
+    const more = (TRADE.withBuilding - TRADE.alone) * civilisation.eveningsLeft;
+    return lead * more + (site.owners.includes(other) ? BUILDING_POINTS / 2 : 0);
   }
   // Lays a card to play on from there: the Minotaur and Circe go on too.
   static play(table, move) {
@@ -1218,13 +1399,14 @@ class Rival {
     return () => {
       const coinsLeft = FOX.coin * (coins[me - 1] - coins[other - 1]) * Math.min(1, hidden.length / 20);
       return Landscape.open(board).reduce(
-        (sum, landscape) => sum + Rival.promise(landscape, me, fitting, draws),
+        (sum, landscape) => sum + Rival.promise(landscape, me, fitting, draws, table.worth),
         coinsLeft,
       );
     };
   }
   // One open landscape: how likely it gets finished, by whom, and what each player gets then.
-  static promise({ land, size, owners, holes }, me, fitting, draws) {
+  static promise(landscape, me, fitting, draws, worth = null) {
+    const { land, size, owners, holes } = landscape;
     const chances = [...holes.values()].map(fitting);
     const likely = chances.reduce((all, chance) => all * (1 - (1 - chance) ** draws), 1);
     if (likely === 0) return 0;
@@ -1235,7 +1417,8 @@ class Rival {
     const mine = ofPlayer(me);
     const theirs = ofPlayer(3 - me);
     const finisher = Score.finisherGets([mine, theirs]);
-    return likely * ((1 - byOther) * (finisher - theirs) + byOther * (mine - finisher));
+    const more = (player) => (worth ? Rival.lead(Rival.worthOf(landscape, player, worth), me) : 0);
+    return likely * ((1 - byOther) * (finisher - theirs + more(me)) + byOther * (mine - finisher + more(3 - me)));
   }
   // Makes the function that says which part of the hidden cards fits into a hole. It remembers what it has counted.
   static fittingIn(board, hidden) {
@@ -1253,14 +1436,22 @@ class Rival {
   }
 }
 
-// Leads the game: reveal, turn, perhaps take a coin, choose a square, choose it again to place.
+// Leads the game: perhaps build, reveal, turn, perhaps take a coin, choose a square, choose it again to place.
 class Game {
-  constructor(pile = new Pile(), startingCard = new Card(STARTING_CARD), players = 2, rival = null) {
+  constructor(
+    pile = new Pile(),
+    startingCard = new Card(STARTING_CARD),
+    players = 2,
+    rival = null,
+    withCivilisation = false,
+  ) {
     this.pile = pile;
     this.board = new Board(startingCard);
     this.players = players; // how many play: 2, 3 or 4
     this.rival = rival; // the computer, always player 2, or null when only people play
     this.score = new Score(players);
+    this.civilisation = withCivilisation ? new Civilisation(players, pile.left) : null; // the extension
+    this.hasBuilt = false; // in this turn
     this.player = 1;
     this.hand = null; // the revealed card
     this.chosen = null; // the square where the card is shown, but not yet placed
@@ -1268,8 +1459,8 @@ class Game {
     this.coins = Array(players).fill(COINS);
     this.coinTaken = false; // for the card in the hand
   }
-  static for(players, rival) {
-    return new Game(undefined, undefined, players, rival);
+  static for(players, rival, withCivilisation) {
+    return new Game(undefined, undefined, players, rival, withCivilisation);
   }
   get rivalsTurn() {
     return this.rival !== null && this.player === 2 && !this.over;
@@ -1282,6 +1473,7 @@ class Game {
       player: this.player,
       coins: this.coins,
       kinds: this.pile.kinds,
+      civilisation: this.civilisation,
     };
   }
   // The rival uses the same steps as a person.
@@ -1289,7 +1481,13 @@ class Game {
     for (let i = 0; i < turns; i++) this.turn();
     if (crossing) this.takeCoin();
   }
+  // What it builds before it reveals a card, or null.
+  get rivalsBuilding() {
+    return this.sitesToBuild.length > 0 ? this.rival.chooseBuilding(this.civilisation, this.player) : null;
+  }
   playRival() {
+    const building = this.rivalsBuilding;
+    if (building) this.build(building.site, building.kind);
     this.reveal();
     const move = this.rival.chooseMove(this.viewForRival);
     this.prepare(move);
@@ -1298,6 +1496,19 @@ class Game {
   }
   get over() {
     return this.hand === null && !this.pile.has((card) => this.board.fitsSomewhere(card));
+  }
+  // The cities where whoever has the turn can build now: before the card, and once a turn.
+  get sitesToBuild() {
+    const mayBuild = this.civilisation && !this.hand && !this.hasBuilt && !this.over;
+    return mayBuild ? this.civilisation.placesFor(this.player) : [];
+  }
+  // What one cannot do changes nothing.
+  build(site, kind) {
+    const { civilisation, player } = this;
+    if (!this.sitesToBuild.includes(site) || !civilisation.optionsFor(player).includes(kind)) return;
+    civilisation.build(site, kind, player);
+    this.score.addBuilding(player);
+    this.hasBuilt = true;
   }
   get places() {
     return this.hand ? this.board.places(this.hand) : [];
@@ -1350,10 +1561,15 @@ class Game {
     minotaur.turnIsOver(this.board, this.board.at(row, column), finished, this.pile.cards);
     const { reward } = minotaur.story;
     if (reward) this.score.reward(reward.player);
+    if (this.civilisation) {
+      this.civilisation.cardLaid(finished, { row, column }, this.player);
+      this.score.addEvening(this.civilisation.paid);
+    }
     this.newest = crossing ? { row, column, crossing } : { row, column };
     this.coinTaken = false;
     this.hand = null;
     this.chosen = null;
+    this.hasBuilt = false;
     this.player = (this.player % this.players) + 1;
   }
   // What the card would finish on the chosen square, and what each card would give.
@@ -1409,6 +1625,7 @@ const WATER_SPEED = 38;
 const GOLD_STAYS = 1000; // the line around a new card, in milliseconds
 const POINTS_STAY = 3000; // milliseconds: how long the points stand on the cards
 const POINTS_SIZE = 0.65; // of the sign with the points, which is drawn 72 by 40 on a card of 100
+const EVENING_STAYS = 4000; // the same for those of the trade roads. They come after the points of the last card
 const POINTS_APART = 15; // from the middle of the card to the points above it and to the extra points below it
 // A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
 const CRUMBLE_WAIT = 900;
@@ -1426,6 +1643,7 @@ const BAR_GAP = 6;
 const BAR_EDGE = BAR + 2 * BAR_GAP; // pixels: how deep a bar is, the space around it, and both together
 const BUTTONS_WIDE = 44; // pixels: the two buttons at the right hand of a player
 const BAR_LONG = 680; // pixels: longer than this no bar around the table gets
+const CIVILISATION_KEY = "estaca-civilisation"; // under this name the device remembers whether the extension is on
 const ENLARGED_FROM = 1.02; // the page counts as enlarged from this scale
 // People at the edge and at their work: seconds, and hundredths of a card a second.
 const FALLS_EVERY = 3; // one in so many falls, of those who come to an open end
@@ -1447,6 +1665,11 @@ const SPACE = { up: 3.4, stays: 2.6, down: 4, far: 0.1, reach: [60, 260] };
 const MARKET = { size: 16, away: 4 }; // the square where three roads end, and how far it keeps from the side without a road
 const CHANNEL = 11; // half as wide as his water
 const COIN_FALLS = 1500; // milliseconds
+// The extension: how long a good flies to its owner, and how long a building grows, in milliseconds.
+const GOOD_FLIES = 2400;
+const BUILDING_GROWS = 900;
+const FAN = { apart: 112, high: 92, plate: 54 }; // the buildings to choose from, in hundredths of a card: between two of them, above the city, and how large
+const FINGER = 46; // pixels: no building to choose from is smaller
 // The bridge and its guard, in hundredths of a card and in seconds.
 const GATE = 13; // how far he stands from the side where the paid road comes
 const GATE_NEAR = 11;
@@ -1456,7 +1679,6 @@ const GUARD_ASIDE = 19; // how far he steps
 const HELMET_LIES = 3.2;
 const HELMET_TIME = 4.2; // when he picks up his helmet, and when it is on again
 // The sky.
-const DAYS = 3; // in one game
 const DAY_TIME = 400; // seconds: a whole day never takes less, so sun and moon move slowly
 const SKY_CALM = 20; // seconds: the larger, the softer the sky comes to a stop
 const SKY_EVERY = 0.5; // seconds between two changes of its colours. Moon and sun move with every picture
@@ -1489,7 +1711,8 @@ const SUN_SIZE = 1.15; // of the moon
 const CLEAR_SUN = 0.5; // from this strength on one can hit the sun
 const SKY_FINGER = 28; // pixels: a tap at most this far from the middle of the moon or the sun always hits it
 // Playing alone, in milliseconds: the computer waits, shows its card, shows its coin, and shows the square before it lays the card.
-const RIVAL_TIME = { waits: 1100, Owl: 1000, Fox: 1500, coin: 900, square: 600 };
+// When it builds, its city shines before that.
+const RIVAL_TIME = { waits: 1100, Owl: 1000, Fox: 1500, coin: 900, square: 600, builds: 1200 };
 const RIVAL_THINKS = 1000; // milliseconds: then it takes the best move it has found
 const THINK_PIECE = 8; // milliseconds between two pictures
 const CLEAR_STARS = 0.7; // from this strength on it counts as night
@@ -2848,6 +3071,38 @@ function animate(elements, steps, time) {
 const wantsLessMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const onSquare = ({ row, column }, picture) => `<g transform="translate(${column * 100},${row * 100})">${picture}</g>`;
 
+// The extension: the goods, drawn 32 by 32 around the middle, the buildings, and the donkey that walks on every trade road.
+const PLATE = `<ellipse cx="1" cy="12" rx="10" ry="2.600" fill="#3a2418" opacity=".3"/>`;
+const GOOD_PICTURE = {
+  O: `${PLATE}<path d="M-3,-12H3L3.500,-8Q9,-5 7,3Q5,9 2.500,12H-2.500Q-5,9 -7,3Q-9,-5 -3.500,-8z" fill="#c9582f" stroke="#5a2a18" stroke-width="1.200"/><path d="M-3.200,-9Q-10,-10 -7.500,-2M3.200,-9Q10,-10 7.500,-2" fill="none" stroke="#5a2a18" stroke-width="1.800"/><path d="M-7.400,0H7.400L6.600,4.500H-6.600z" fill="#231d2b"/><path d="M-5,2.200q2,-3 4,0q-2,2 -4,0M1,2.200q2,-3 4,0q-2,2 -4,0" fill="#b9c46a"/><path d="M-4,-12.500H4" stroke="#5a2a18" stroke-width="2.400" stroke-linecap="round"/>`,
+  L: `${PLATE}<path d="M-12,3H12L9,12H-9z" fill="#b9793f" stroke="#5a3325" stroke-width="1.200"/><path d="M-11,6.500H11M-10,9.500H10" stroke="#7a4a2c" stroke-width="1"/><g stroke="#1f5f73" stroke-width="1"><path d="M-9,3Q-12,-6 -5,-10L-7,-14H1L-1.500,-10Q3,-4 -1,3z" fill="#8fc7d6"/><path d="M0,3Q-1,-5 5,-8L4,-12.500L11,-10L8,-7Q11,-1 8,3z" fill="#5fa3bb"/></g><circle cx="-5" cy="0" r="1.100" fill="#231d2b"/><circle cx="4" cy="0" r="1.100" fill="#231d2b"/>`,
+  M: `${PLATE}<path d="M-12,-2L-4,-8L12,-4L4,2z" fill="#fff" stroke="#6f7f88" stroke-width="1.100" stroke-linejoin="round"/><path d="M-12,-2L4,2V12L-12,8z" fill="#dfe6e8" stroke="#6f7f88" stroke-width="1.100" stroke-linejoin="round"/><path d="M4,2L12,-4V6L4,12z" fill="#aebcc2" stroke="#6f7f88" stroke-width="1.100" stroke-linejoin="round"/><path d="M-10,2q4,-1 6,2t6,2" fill="none" stroke="#8fa2ab" stroke-width="1"/>`,
+};
+const GROUND = `<ellipse cx="2" cy="20" rx="33" ry="6" fill="#3a2418" opacity=".3"/>`;
+const pillars = (from, count, step, top, high) =>
+  times(
+    count,
+    (i) =>
+      `<path d="M${from + i * step},${top}h3.400v${high}h-3.400z" fill="#fff" stroke="#8d8370" stroke-width=".5"/>`,
+  ).join("");
+const BUILDING_PICTURE = {
+  // fish and marble: a lighthouse on a mole, and a ship
+  LM: `${GROUND}<path d="M-32,8Q-30,22 -8,22H12Q32,22 32,8z" fill="#7fcdc9" stroke="#1f5f73" stroke-width="1.500"/><path d="M-32,3H0V12H-32z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1.200"/><path d="M-26,3L-23.500,-22H-14.500L-12,3z" fill="#fff" stroke="#7d6a55" stroke-width="1.200"/><path d="M-25,-7H-13L-12.500,-1H-25.600z" fill="${RED}"/><path d="M-26,-22H-12V-25H-26z" fill="#7d6a55"/><path d="M-19,-35Q-13,-29 -19,-25Q-25,-29 -19,-35z" fill="#ffc93c" stroke="#c9582f" stroke-width="1"/>
+    <path d="M16,-20V10" stroke="#5a3325" stroke-width="1.600"/><path d="M6,-17H27L24.500,0H4z" fill="#fff6e4" stroke="#5a3325" stroke-width="1"/><path d="M5.200,-11.500H26.200L25.400,-6H4.600z" fill="${RED}"/><path d="M1,5Q8,10 28,7L32,2Q32,17 24,17H8Q2,16 1,5z" fill="#8a4f2c" stroke="#4b2a20" stroke-width="1"/><circle cx="26" cy="11" r="1.900" fill="#fff"/><path d="M-26,17h8M-10,19h8" stroke="#fff" stroke-width="1.400" stroke-linecap="round"/>`,
+  // oil and marble: a half circle of steps around a stage
+  MO: `${GROUND}<path d="M-33,14A33,33 0 0 1 33,14z" fill="#dcd2ba" stroke="#7d6a55" stroke-width="1.400"/>${[27.5, 22, 16.5].map((r, i) => `<path d="M${-r},14A${r},${r} 0 0 1 ${r},14z" fill="${["#fff", "#e4dac3", "#fff"][i]}" stroke="#a89a80" stroke-width="1"/>`).join("")}<path d="M0,3V-19M-8,5L-23,-10M8,5L23,-10" stroke="#a89a80" stroke-width="1.800"/><path d="M-11,14A11,11 0 0 1 11,14z" fill="#e9b872" stroke="#a87a3a" stroke-width="1"/>
+    <path d="M-20,14H20V21H-20z" fill="#fff" stroke="#7d6a55" stroke-width="1.200"/><path d="M-20,14H20V16.500H-20z" fill="${RED}"/><g transform="translate(0,7)"><path d="M-6,-6Q0,-9 6,-6Q6,4 0,6Q-6,4 -6,-6z" fill="#ffd75e" stroke="#6b4a10" stroke-width="1"/><path d="M-3.500,-2.500h2M1.500,-2.500h2" stroke="#231d2b" stroke-width="1.500"/><path d="M-3,.5Q0,5 3,.5z" fill="#231d2b"/></g>`,
+  // oil and fish: a running track and a small hall
+  LO: `${GROUND}<path d="M-18,-2H18A11,11 0 0 1 18,21H-18A11,11 0 0 1 -18,-2z" fill="#d98b55" stroke="#8a4a26" stroke-width="1.400"/><path d="M-17,2H17A7.500,7.500 0 0 1 17,17H-17A7.500,7.500 0 0 1 -17,2z" fill="#a9b563" stroke="#fff" stroke-width="1.200"/>
+    <path d="M-22,-8H22V-4H-22z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1"/><path d="M-20,-22H20V-8H-20z" fill="#6f8c93"/>${pillars(-20, 6, 7.3, -22, 14)}<path d="M-24,-22L0,-33L24,-22z" fill="${RED}" stroke="#8a2a20" stroke-width="1"/>
+    <g fill="none" stroke="#7a3f22" stroke-width="2.200" stroke-linecap="round"><path d="M1,6L-1,11L-6,13M-1,11L4,16M1,7L6,9M1,7L-4,6"/></g><circle cx="2.500" cy="2.500" r="2.500" fill="#7a3f22"/>`,
+};
+const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g class="leg"><path d="M-6,1V8M5,1V8" stroke="#5b5560" stroke-width="2"/></g><g class="leg"><path d="M-4,1V8M7,1V8" stroke="#7d7683" stroke-width="2"/></g><path d="M-9,-6Q0,-3 7,-6L11,-13L14.500,-12L16,-8L12,-6.500L9,1.500H-8Q-11,-1 -9,-6z" fill="#8f8895" stroke="#4b4650" stroke-width=".8"/><path d="M10.500,-12L9,-18L12.500,-13z" fill="#5b5560"/><path d="M-9.500,-5q-4,3 -2.500,7" fill="none" stroke="#4b4650" stroke-width="1.300"/>
+  <path d="M-5,-7Q-1,-9 3,-7V-2H-5z" fill="${RED}"/><path d="M-4,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500zM1,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500z" fill="#c9582f" stroke="#5a2a18" stroke-width=".7"/><g class="arms"></g><g class="tool"></g>`;
+// Where somebody can build: a piece of ground with stones and a crane.
+const BUILDING_PLACE = `<path d="M-22,-10L-14,-17H16L23,-9L20,13L-19,14z" fill="#e6cfa0" stroke="#7d6a55" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M-13,6h9v-6h-9zM-3,6h9v-6h-9zM-8,-1h9v-6h-9z" fill="#fff" stroke="#7d6a55" stroke-width="1"/><path d="M12,8V-9M7,-9H17" stroke="#7a4a2c" stroke-width="2.400" stroke-linecap="round"/>`;
+
 // Draws the pictures of the earth, the cards and the marked squares. It gives them back as text and puts nothing on the screen itself.
 class Painter {
   constructor(page, view) {
@@ -3332,6 +3587,84 @@ class Painter {
     const refused = this.game.rivalsTurn ? [] : this.game.refusedPlaces;
     return refused.map((place) => onSquare(place, REFUSED)).join("");
   }
+  // The building places and the buildings. "canBuild" asks for those where somebody can build now, and they lie above everything else.
+  sitesPicture(canBuild) {
+    const { civilisation } = this.game;
+    if (!civilisation) return "";
+    const open = this.sitesThatShine();
+    return civilisation.sites
+      .map((site, i) => (open.includes(site) === canBuild ? this.sitePicture(site, i, canBuild) : ""))
+      .join("");
+  }
+  // When the computer plays, only the city that it has chosen.
+  sitesThatShine() {
+    const { sitesToBuild, rivalsTurn } = this.game;
+    return rivalsTurn ? sitesToBuild.filter((site) => site === this.page.openSite) : sitesToBuild;
+  }
+  sitePicture(site, i, canBuild) {
+    const { x, y } = this.middleOfCity(site);
+    const place = `transform="translate(${x},${y})"`;
+    if (canBuild)
+      return `<g class="site" data-site="${i}" role="button" tabindex="0" aria-label="Build in this city" ${place}><circle r="42" fill="transparent"/><circle class="glow" r="33"/><circle r="31" fill="#fff8e2"/>${BUILDING_PLACE}</g>`;
+    if (!site.building) return `<g ${place}>${at(0, 0, 0.72, BUILDING_PLACE)}</g>`;
+    const { kind, player } = site.building;
+    return `<g ${place}><g class="building" data-site="${i}">${BUILDING_PICTURE[kind]}${at(24, -42, 1, flagShape(player))}</g></g>`;
+  }
+  // On the card with most of the city, inside its walls.
+  static homeOf({ cards }) {
+    return leastBy([...cards], ({ card }) => -card.edges.split(CITY).length);
+  }
+  middleOfCity(site) {
+    const { card, row, column } = Painter.homeOf(site);
+    const sides = ALL_SIDES.filter((side) => card.edges[side] === CITY);
+    const points = sides.map((side) => quarterTurns([50, sides.length > 2 ? 34 : 24], side));
+    const [x, y] = [0, 1].map((i) => points.reduce((sum, point) => sum + point[i], 0) / points.length);
+    return { x: column * 100 + x, y: row * 100 + y };
+  }
+  // What one can build in the city that was tapped, turned to the player and inside the part of the map that they see.
+  fanPicture() {
+    const { openSite } = this.page;
+    const { civilisation, player, rivalsTurn } = this.game;
+    if (!openSite || rivalsTurn) return "";
+    const kinds = civilisation.optionsFor(player);
+    const turn = this.view.turnOf(player);
+    const size = Math.max(1, FINGER / this.view.cardSize);
+    const { x, y } = this.middleOfCity(openSite);
+    const [right, down] = quarterTurns([50, 50 - FAN.high * size], remainder(turn / 90, 4));
+    const [wide, high] = [((kinds.length - 1) / 2) * FAN.apart + FAN.plate, FAN.plate + 6].map((half) => half * size);
+    const half = turn % 180 === 0 ? [wide, high] : [high, wide];
+    const place = this.view.inside({ x: x + right - 50, y: y + down - 50 }, ...half);
+    const choices = kinds.map((kind, i) => Painter.choicePicture(kind, (i - (kinds.length - 1) / 2) * FAN.apart));
+    return `<g transform="translate(${place.x},${place.y}) rotate(${turn}) scale(${size})">${choices.join("")}</g>`;
+  }
+  static choicePicture(kind, x) {
+    const costs = [...kind].map((good, i) =>
+      at(
+        i === 0 ? -21 : 21,
+        42,
+        1,
+        `<circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.5"/>${at(0, 1, 0.85, GOOD_PICTURE[good])}`,
+      ),
+    );
+    const [one, other] = [...kind].map((good) => GOODS[good]);
+    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build a ${BUILDINGS[kind]} for ${one} and ${other}" transform="translate(${x},0)"><circle class="plate" r="52" fill="#fff8e2"/>${at(0, -9, 1.05, BUILDING_PICTURE[kind])}${costs.join("")}</g>`;
+  }
+  // What the trade roads pay: a gold line around each road, and one number for each card.
+  eveningPicture(paid) {
+    const cards = new Map();
+    for (const { row, column, player, points } of paid) {
+      const known = cards.get(squareKey(row, column));
+      cards.set(squareKey(row, column), { row, column, player, points: points + (known?.points ?? 0), extra: 0 });
+    }
+    const roads = [...new Set(paid.map((one) => one.cards))].map((road) => this.goldLine({ cards: road }));
+    return `<g pointer-events="none">${roads.join("")}</g>${[...cards.values()].map((one) => this.pointsPicture(one)).join("")}`;
+  }
+  // The points for a new building, below it.
+  buildingPoints(site) {
+    const { x, y } = this.middleOfCity(site);
+    const { player } = site.building;
+    return this.signsAt({ x, y: y + 40 }, player, pointsSign(player, BUILDING_POINTS, 0));
+  }
   markedSquares() {
     const { chosen } = this.game;
     const [places, coinPlaces] = this.marked();
@@ -3363,7 +3696,10 @@ class Painter {
       points > 0 ? pointsSign(player, points, both ? -POINTS_APART : 0) : "",
       extra > 0 ? pointsSign(player, extra, both ? POINTS_APART : 0, true) : "",
     ];
-    return `<g transform="translate(${x},${y}) rotate(${this.view.turnOf(player)})" pointer-events="none"><g class="points"${pale ? ` opacity=".75"` : ""}>${signs.join("")}</g></g>`;
+    return this.signsAt({ x, y }, player, signs.join(""), pale);
+  }
+  signsAt({ x, y }, player, signs, pale = false) {
+    return `<g transform="translate(${x},${y}) rotate(${this.view.turnOf(player)})" pointer-events="none"><g class="points"${pale ? ` opacity=".75"` : ""}>${signs}</g></g>`;
   }
   // The lower end of the rock below a card, on that card. It gets thinner where the earth ends.
   static rockLine(board, { row, column }) {
@@ -3731,6 +4067,15 @@ class View {
     const down = (Math.abs(y - this.middle.y) * this.cardSize) / 100;
     return right > width / 2 || down > height / 2;
   }
+  // The nearest point to this one where something that reaches so far to each side is not cut off.
+  inside({ x, y }, wide, high) {
+    const { width, height } = this.freePart();
+    const near = (point, middle, free, half) => {
+      const room = Math.max(0, (free * 50) / this.cardSize - half);
+      return limit(point, middle - room, middle + room);
+    };
+    return { x: near(x, this.middle.x, width, wide), y: near(y, this.middle.y, height, high) };
+  }
   bringIntoView(square) {
     if (!this.isOutside(square)) return;
     this.stopGlide();
@@ -3919,11 +4264,20 @@ class Life {
     const freshPlace = (i) => this.dryPlace(route, remainder(20 + (length * i) / count, length));
     const walkers = times(Math.max(count, free.length), (i) => ({ far: freshPlace(i), ...free[i], post: null }));
     const first = Life.walkerNumber(road);
-    return [...walkers, ...builders].map((one, i) => this.walkerFrom(one, first + i, road, { route, ends }));
+    const people = [...walkers, ...builders].map((one, i) => this.walkerFrom(one, first + i, road, { route, ends }));
+    const isTradeRoad = this.game.civilisation !== null && road.finished && Civilisation.isTradeRoad(road);
+    return isTradeRoad ? [...people, this.donkeyOn(road, route)] : people;
+  }
+  // It walks up and down like a person without work.
+  donkeyOn(road, route) {
+    const known = this.whoIsOn(road, route, true)[0] ?? { far: this.dryPlace(route, 30), beat: 0 };
+    const walker = this.walkerFrom({ ...known, post: null }, 0, road, { route, ends: [] });
+    return { ...walker, isDonkey: true, picture: `<g class="living">${DONKEY}</g>` };
   }
   // Those who walked on this road before, at the nearest place on its new route.
-  whoIsOn(road, route) {
+  whoIsOn(road, route, donkeys = false) {
     const isHere = (one) => {
+      if ((one.isDonkey ?? false) !== donkeys) return false;
       const { placed, side } = Life.placeOn(one.route, one.far);
       return road.cards.has(one.on) && road.has(placed, side);
     };
@@ -5290,7 +5644,9 @@ class Banner {
     byId("all").classList.toggle(
       "needed",
       !this.game.rivalsTurn &&
-        [...this.game.places, ...this.game.coinPlaces].some((place) => this.view.isOutside(place)),
+        [...this.game.places, ...this.game.coinPlaces, ...this.game.sitesToBuild.map(Painter.homeOf)].some((place) =>
+          this.view.isOutside(place),
+        ),
     );
   }
   // The flag of a player outside the map, with the same drawing as on the cards.
@@ -5337,12 +5693,13 @@ class Banner {
   // The flag, name, points and gain of everybody. "mine" is whose bar it is, and "now" whose turn it shows. 0 is nobody.
   chips(mine, now = 0) {
     const {
-      score: { totals, lastFinished, lastReward },
+      score: { totals, lastFinished, lastReward, lastExtras },
       hand,
       players,
     } = this.game;
     const gains = Banner.gainOf(hand ? [] : lastFinished, players);
-    if (!hand && lastReward) gains[lastReward.player - 1] += lastReward.points;
+    const extras = lastReward ? [lastReward, ...lastExtras] : lastExtras;
+    if (!hand) for (const { player, points } of extras) gains[player - 1] += points;
     return this.everybody()
       .map(
         (player) =>
@@ -5364,25 +5721,50 @@ class Banner {
     return times(players, (player) => finished.reduce((sum, { points }) => sum + points[player], 0));
   }
   // The coins of one player: those that are left, and a ring for each one that is spent.
+  // With the extension it is their chest: one line with everything that they own, each with its number.
   coins(player) {
     const left = this.game.coins[player - 1];
+    if (this.game.civilisation) return this.chest(player, left);
     return times(
       COINS,
       (i) =>
         `<svg viewBox="-17 -17 34 34" aria-hidden="true"${i === left - 1 ? ` class="next"` : ""}>${i < left ? COIN : PAID_COIN}</svg>`,
     ).join("");
   }
+  chest(player, coins) {
+    const token = (name, count, viewBox, picture) =>
+      `<span class="token${count === 0 ? " none" : ""}" data-token="${name}"><svg viewBox="${viewBox}" aria-hidden="true">${picture}</svg>${count}</span>`;
+    const goods = Object.entries(this.game.civilisation.goods[player - 1]).map(([good, count]) =>
+      token(good, count, "-16 -16 32 32", GOOD_PICTURE[good]),
+    );
+    return token("coin", coins, "-17 -17 34 34", coins > 0 ? COIN : PAID_COIN) + goods.join("");
+  }
+  // Where a new good of this player flies to: its place in their chest. Where only one chest is visible, their flag.
+  placeInChest(player, good) {
+    const { game, view } = this;
+    const isSeen = !game.over && (player === game.player || view.table || view.faceToFace);
+    if (!isSeen) return document.querySelector(`#panel .player${player} .flag`);
+    const other = view.table ? `.bar[data-player="${player}"]` : "#other";
+    return document.querySelector(`${player === game.player ? "#purse" : `${other} .purse`} [data-token="${good}"]`);
+  }
+  // For screen readers: "2 oil, 0 fish, 1 marble".
+  static goodsInWords(goods) {
+    return Object.entries(goods)
+      .map(([good, count]) => `${count} ${GOODS[good]}`)
+      .join(", ");
+  }
   drawPurse() {
     const { game } = this;
     const purse = byId("purse");
     const left = game.coins[game.player - 1];
+    const goods = game.civilisation ? `, ${Banner.goodsInWords(game.civilisation.goods[game.player - 1])}` : "";
     purse.innerHTML = this.coins(game.player);
     purse.disabled = !game.canPay || (game.rivalsTurn && !game.coinTaken);
     purse.classList.toggle("taken", game.coinTaken);
     purse.setAttribute("aria-pressed", game.coinTaken);
     purse.setAttribute(
       "aria-label",
-      `${game.coinTaken ? "Put the coin back" : "Take a coin for the ferryman or a bridge"}, ${left} left`,
+      `${game.coinTaken ? "Put the coin back" : "Take a coin for the ferryman or a bridge"}, ${left} left${goods}`,
     );
   }
   drawTray() {
@@ -5411,8 +5793,12 @@ class Banner {
       return { toDo: this.result(), small: `${this.whyOver()} ${Banner.standing(game.score.totals, this.view.side)}` };
     if (game.over) return { toDo: this.ending(), small: "" };
     if (game.rivalsTurn) return { toDo: "Player 2 plays.", small: "" };
+    const build = game.sitesToBuild.length > 0 ? " Or tap a city first, to build there." : "";
     if (!game.hand)
-      return { toDo: `${name}, reveal a card.`, small: Banner.smallPrint(game.score.lastFinished, this.view.table) };
+      return {
+        toDo: `${name}, reveal a card.${build}`,
+        small: Banner.smallPrint(game.score.lastFinished, this.view.table),
+      };
     if (game.chosen) return this.chosenMessage();
     if (game.coinTaken) return this.coinMessage(name);
     const offer = game.canPay ? "Or take a coin for the ferryman or a bridge!" : "";
@@ -5485,6 +5871,9 @@ class Page {
     this.moving = false;
     this.crumbling = false;
     this.changing = false; // the panels change sides now
+    this.openSite = null; // the city where somebody chooses a building
+    this.built = null; // the last building: its place, and when it came
+    this.timers = {}; // that take the signs with the points away: see putSigns
     this.view = new View(this);
     this.painter = new Painter(this, this.view);
     this.life = new Life(this, this.view, this.painter);
@@ -5496,7 +5885,12 @@ class Page {
     this.painter.forget();
     this.life.begin();
     this.sky.beginNight();
-    clearTimeout(this.pointsEnd);
+    this.clearSigns();
+    this.openSite = null;
+    this.built = null;
+    this.flown = null;
+    byId("civRules").hidden = !game.civilisation;
+    document.body.classList.toggle("civ", game.civilisation !== null);
     this.banner.writeWhose();
     this.settle();
     this.sky.raiseMoon();
@@ -5553,9 +5947,11 @@ class Page {
     this.drawMap();
     if (this.view.side !== View.bannerSide(this.game, this.view.faceToFace)) await this.changeSides();
     else this.banner.draw();
+    if (!this.changing) this.flyGoods();
   }
   // From below to above: the edge of the earth, who falls, the cards, who walks below a bridge, the bridges, who walks elsewhere,
-  // the flags, the animals, the guards, the squares that the Minotaur refuses, he and the others, the signs, and the marked squares.
+  // the flags, the animals, the guards, the buildings, the squares that the Minotaur refuses, he and the others, the places where one can
+  // build, the marked squares, the buildings to choose from, and the signs.
   drawMap() {
     const { board, newest } = this.game;
     const isNew = newest !== this.celebrated;
@@ -5578,11 +5974,13 @@ class Page {
     };
     byId("map").innerHTML = `${this.painter.earthPicture()}
       ${cards}${this.painter.whatStandsOnCards(crossed, walkers, animals)}
-      ${this.painter.goldLines(finished, performance.now() - this.placedAt)}<g id="effects"></g>${this.painter.refusedPictures()}${this.life.castPicture()}</g>
-      ${this.painter.rivalsCard()}${this.painter.markedSquares()}`;
+      ${this.painter.goldLines(finished, performance.now() - this.placedAt)}${this.painter.sitesPicture(false)}<g id="effects"></g>${this.painter.refusedPictures()}${this.life.castPicture()}</g>
+      ${this.painter.rivalsCard()}${this.painter.sitesPicture(true)}${this.painter.markedSquares()}${this.painter.fanPicture()}`;
     this.life.findMoving(crossed, [...walkers, ...animals]);
     if (this.moving && isNew) finished.forEach((landscape) => this.life.celebrate(landscape));
     this.showPoints(finished, isNew);
+    this.showEvening();
+    this.showBuilding();
     if (newest.crossing && isNew && this.moving && !wantsLessMotion()) this.tossCoin(newest.crossing);
     this.celebrated = newest;
     this.life.moveEverybody();
@@ -5615,27 +6013,108 @@ class Page {
   }
   // When something is finished, its cards show what they give. A card that is only shown on a square shows the same, paler.
   showPoints(finished, isNew) {
-    clearTimeout(this.pointsEnd);
+    clearTimeout(this.timers.points);
     const { chosen, wouldGive, newest, board, score } = this.game;
     const left = POINTS_STAY - (performance.now() - this.placedAt);
     const { reward } = board.minotaur.story;
     const rewards = reward && !this.moving ? [Life.rewardOn(reward)] : []; // when he moves, it waits for the smoke
     if (!chosen && (finished.length + rewards.length === 0 || left <= 0)) return;
     const list = chosen ? wouldGive : [...score.perCard(finished, board.at(newest.row, newest.column)), ...rewards];
-    byId("map").insertAdjacentHTML(
-      "beforeend",
-      list.map((one) => this.painter.pointsPicture(one, chosen !== null)).join(""),
-    );
-    if (chosen) return;
-    const signs = [...byId("map").querySelectorAll(".points")];
+    const pictures = list.map((one) => this.painter.pointsPicture(one, chosen !== null)).join("");
+    this.putSigns("points", pictures, chosen ? Infinity : left, isNew);
+  }
+  // In the evening the points of the trade roads come, after those of the last card.
+  showEvening() {
+    clearTimeout(this.timers.evening);
+    const paid = this.game.civilisation?.paid ?? [];
+    if (paid.length === 0) return;
+    const start = this.game.score.lastFinished.length > 0 ? POINTS_STAY : 0;
+    const age = performance.now() - this.placedAt - start;
+    if (age < 0) this.timers.evening = setTimeout(() => this.showEvening(), -age);
+    else if (age < EVENING_STAYS)
+      this.putSigns("evening", this.painter.eveningPicture(paid), EVENING_STAYS - age, this.eveningSeen !== paid);
+    if (age >= 0) this.eveningSeen = paid;
+  }
+  // Puts signs with points on the map, and takes them away after a while. "name" is their timer.
+  putSigns(name, pictures, left, isNew) {
+    byId("map").insertAdjacentHTML("beforeend", `<g class="signs">${pictures}</g>`);
+    const group = byId("map").lastElementChild;
     const grow = [
       { transform: "scale(.4)", opacity: 0 },
       { transform: "scale(1.1)", opacity: 1, offset: 0.6 },
       { transform: "scale(1)" },
     ];
     if (isNew && this.moving && !wantsLessMotion())
-      signs.forEach((sign) => sign.animate(grow, { duration: 450, easing: "ease-out" }));
-    this.pointsEnd = setTimeout(() => signs.forEach((sign) => sign.remove()), left);
+      group.querySelectorAll(".points").forEach((sign) => sign.animate(grow, { duration: 450, easing: "ease-out" }));
+    if (left < Infinity) this.timers[name] = setTimeout(() => group.remove(), left);
+  }
+  clearSigns() {
+    Object.values(this.timers).forEach(clearTimeout);
+  }
+  // A building was chosen. The turn goes on.
+  build(site, kind) {
+    this.game.build(site, kind);
+    this.openSite = null;
+    this.built = { site, at: performance.now(), isNew: true };
+    return this.draw();
+  }
+  // The new building grows out of the ground, with the points for it.
+  showBuilding() {
+    clearTimeout(this.timers.building);
+    if (!this.built) return;
+    const { site, at: start, isNew } = this.built;
+    const left = POINTS_STAY - (performance.now() - start);
+    if (left <= 0) return;
+    this.putSigns("building", this.painter.buildingPoints(site), left, isNew);
+    this.built.isNew = false;
+    if (!isNew || !this.moving || wantsLessMotion()) return;
+    const number = this.game.civilisation.sites.indexOf(site);
+    const steps = [
+      { transform: "translateY(26px) scale(1,.05)" },
+      { transform: "scale(1.06,1.12)", offset: 0.75 },
+      { transform: "none" },
+    ];
+    document
+      .querySelector(`.building[data-site="${number}"]`)
+      .animate(steps, { duration: BUILDING_GROWS, easing: "ease-out" });
+  }
+  // New goods rise from their land, wait a moment, and fly to their owner.
+  flyGoods() {
+    const brought = this.game.civilisation?.brought;
+    if (!brought || brought === this.flown) return;
+    this.flown = brought;
+    if (this.moving && !wantsLessMotion()) brought.forEach((one) => this.flyGood(one));
+  }
+  flyGood({ land, player, row, column }) {
+    const goal = this.banner.placeInChest(player, land);
+    if (!goal) return;
+    const { left, top, width, height } = goal.getBoundingClientRect();
+    const [inX, inY] = quarterTurns([50, 24], Math.max(0, this.game.board.at(row, column).card.edges.indexOf(land)));
+    const from = new DOMPoint(column * 100 + inX, row * 100 + inY).matrixTransform(byId("map").getScreenCTM());
+    const step = (x, y, size, more) => ({
+      transform: `translate(${x}px,${y}px) scale(${size}) rotate(${this.view.turnOf(player)}deg)`,
+      opacity: 1,
+      ...more,
+    });
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<svg class="flying" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" fill="#fff8e2" stroke="var(--player${player})" stroke-width="3"/>${GOOD_PICTURE[land]}</svg>`,
+    );
+    const good = document.body.lastElementChild;
+    good
+      .animate(
+        [
+          step(from.x, from.y, 0.2, { opacity: 0 }),
+          step(from.x, from.y - 14, 1.25, { offset: 0.15 }),
+          step(from.x, from.y - 14, 1.25, { offset: 0.5, easing: "ease-in-out" }),
+          step(left + width / 2, top + height / 2, 0.6),
+        ],
+        { duration: GOOD_FLIES },
+      )
+      .finished.then(() => {
+        good.remove();
+        goal.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 350, easing: "ease-out" });
+      });
   }
   // The clock. It moves the sky and everybody on the map, in seconds.
   setMoving(on) {
@@ -5667,7 +6146,7 @@ class Page {
     this.crumbling = true;
     try {
       this.sky.clearIcarus();
-      clearTimeout(this.pointsEnd);
+      this.clearSigns();
       this.view.stopGlide();
       this.life.clearTheMap();
       const pieces = this.painter.piecesOfTheWorld();
@@ -5736,6 +6215,8 @@ class Controls {
     document.querySelector("#market svg").innerHTML = this.page.painter.cardPicture(new Card("PRRR"));
     document.querySelector("#beast svg").innerHTML = MINOTAUR;
     document.querySelector("#circe svg").innerHTML = CIRCE;
+    for (const svg of document.querySelectorAll("#civRules svg"))
+      svg.innerHTML = { O: GOOD_PICTURE.O, LM: BUILDING_PICTURE.LM, donkey: DONKEY }[svg.dataset.picture];
     setPlace(document.querySelector("#bridge .spear"), "translate(7,-2)");
     setPlace(document.querySelector("#bridge .shield"), "translate(-6,-2)");
     byId("close").onclick = () => byId("rulebook").close();
@@ -5744,7 +6225,24 @@ class Controls {
       byId("rulebook").showModal();
     };
   }
+  // Whether "Civilisation" was on the last time. The game also works when nothing can be saved.
+  wantedLastTime(storage = globalThis.localStorage) {
+    try {
+      return storage.getItem(CIVILISATION_KEY) === "true";
+    } catch {
+      return false;
+    }
+  }
+  remember(isWanted, storage = globalThis.localStorage) {
+    try {
+      storage.setItem(CIVILISATION_KEY, isWanted);
+    } catch {
+      // Then the box is off the next time.
+    }
+  }
   readWhoPlays() {
+    byId("civ").checked = this.wantedLastTime();
+    byId("civ").onchange = () => this.remember(byId("civ").checked);
     byId("keep").onclick = () => byId("players").close();
     for (const button of document.querySelectorAll(".count")) {
       const players = Number(button.dataset.players);
@@ -5773,6 +6271,7 @@ class Controls {
   }
   reveal() {
     const { game } = this.page;
+    this.page.openSite = null;
     this.play(() => game.reveal());
     if (this.mayPlay && game.hand) byId("hand").focus();
   }
@@ -5783,6 +6282,30 @@ class Controls {
   takeCoin() {
     const { game } = this.page;
     this.play(() => game.takeCoin());
+  }
+  // A tap on a building place shows what one can build there. Another tap on it, or anywhere else, closes that again.
+  openFan({ dataset }) {
+    const { page } = this;
+    if (!this.mayPlay || this.closeFan()) return;
+    page.openSite = page.game.civilisation.sites[Number(dataset.site)];
+    page.draw();
+    this.focusOn(".choice");
+  }
+  closeFan() {
+    if (!this.page.openSite || !this.mayPlay) return false;
+    this.page.openSite = null;
+    this.page.draw();
+    this.focusOn(".site");
+    return true;
+  }
+  build({ dataset }) {
+    const { page } = this;
+    if (!this.mayPlay) return;
+    page.build(page.openSite, dataset.kind);
+    this.focusOn("#pile");
+  }
+  focusOn(selector) {
+    document.querySelector(selector)?.focus({ preventScroll: true });
   }
   play(step) {
     if (!this.mayPlay) return;
@@ -5814,6 +6337,7 @@ class Controls {
       return game === page.game && !page.crumbling;
     };
     if (!(await pause(RIVAL_TIME.waits))) return;
+    if (!(await this.letRivalBuild(pause))) return;
     game.reveal();
     page.draw();
     const [move, goesOn] = await Promise.all([
@@ -5829,6 +6353,19 @@ class Controls {
     page.draw();
     if (!(await pause(RIVAL_TIME.square))) return;
     await this.choose(move.row, move.column);
+  }
+  // One sees its city shine before it builds there. The answer says whether the game goes on.
+  async letRivalBuild(pause) {
+    const { page } = this;
+    const building = page.game.rivalsBuilding;
+    if (!building) return true;
+    const { site, kind } = building;
+    page.openSite = site;
+    page.view.bringIntoView(Painter.homeOf(site));
+    page.draw();
+    if (!(await pause(RIVAL_TIME.builds))) return false;
+    page.build(site, kind);
+    return pause(RIVAL_TIME.builds);
   }
   // It thinks in small pieces, so that the picture goes on moving, and not longer than RIVAL_THINKS.
   async letThink(thinking) {
@@ -5868,7 +6405,7 @@ class Controls {
         main.inert = false;
       }
     }
-    this.page.start(Game.for(players, rival));
+    this.page.start(Game.for(players, rival, byId("civ").checked));
     byId("pile").focus();
   }
 
@@ -5896,6 +6433,8 @@ class Controls {
     // The Tab key can reach a square outside the screen. Then the map moves there.
     map.addEventListener("focusin", ({ target }) => {
       if (target.matches(".square:focus-visible")) this.page.view.bringIntoView(this.squareOf(target));
+      if (target.matches(".site:focus-visible"))
+        this.page.view.bringIntoView(Painter.homeOf(this.page.game.civilisation.sites[Number(target.dataset.site)]));
     });
   }
   // The map does not follow the fingers while the old world falls, while the rules are open, or while the browser has the page enlarged.
@@ -5961,7 +6500,10 @@ class Controls {
   tapMap({ target, clientX, clientY }) {
     if (this.dragged) return;
     const { page } = this;
+    if (page.openSite && !target.closest(".choice")) return this.closeFan();
     const inFront = [
+      [".choice", (choice) => this.build(choice)],
+      [".site", (site) => this.openFan(site)],
       [".square", (square) => this.chooseSquare(square)],
       [".actor", (actor) => page.life.greet(actor)],
       [".balloon", (balloon) => page.life.sendToSpace(balloon)],
@@ -6017,13 +6559,24 @@ class Controls {
   pressKey(event, key, target, actions) {
     if (key === "Escape") {
       this.closeMenu();
+      this.closeFan();
       return;
     }
-    const square = key === "Enter" || key === " " ? target.closest(".square") : null;
-    const action = square ? () => this.chooseSquare(square) : actions[key];
+    const action = this.tapWithKey(key, target) ?? actions[key];
     if (!action) return;
     action();
     event.preventDefault();
+  }
+  // Enter and the space bar do the same as a tap on what has the focus on the map.
+  tapWithKey(key, target) {
+    if (key !== "Enter" && key !== " ") return undefined;
+    const taps = {
+      ".square": (square) => this.chooseSquare(square),
+      ".site": (site) => this.openFan(site),
+      ".choice": (choice) => this.build(choice),
+    };
+    const selector = Object.keys(taps).find((one) => target.closest(one));
+    return selector && (() => taps[selector](target.closest(selector)));
   }
 }
 

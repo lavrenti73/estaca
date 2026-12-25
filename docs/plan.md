@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 21 are accepted. The student wants two more, each as its own step: first goods, buildings, city states and trade, then an end with three ages. Step 2 is planned and not asked for yet.
+**Now:** No step is open. Steps 1 and 4 to 22 are accepted. Next the student wants an end with three ages, as its own step. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -25,12 +25,13 @@
 | 19 | See the sun by day and tap it to call Icarus, live through three days in one game, play alone against the Owl or the Fox, and open the game from an icon on the home screen | accepted |
 | 20 | Build labyrinths. The first one that is finished lets the Minotaur out, who gets in everybody's way until a temple brings Circe, and she turns him into a princess | accepted |
 | 21 | Play the same game on cleaner code, with a moon that glides and smaller points on the cards | accepted |
+| 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
 
 ## Ideas for later
 
-- After step 20, in this order: a first extension with goods and buildings, city states and trade, and then an end package with three ages.
+- After step 22: an end package with three ages.
 - A third animal to play against: the Boar, who lays cards almost anywhere, for small children.
 - Play against each other, each on their own device. This needs a server, which this app does not have.
