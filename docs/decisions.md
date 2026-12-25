@@ -155,6 +155,11 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation and Validation, step 30 | Accept step 30 as it is, and merge it | Change something first | Student | "Accept", by card. No reason given |
 | Requirements, Architecture and Design, step 31 | "Yes, fix and clean up everything" that the review of steps 22 to 30 found (R243 to R247, D482 to D489). Page gives two of its jobs to new classes, Signs and Flights. Which classes, and what the computer does after a fault: Claude | Only the faults; change nothing now | Student, as Claude proposed, by pressing the card | None given |
 | Implementation and Validation, step 31 | Accept step 31 as it is, and merge it | Change something first | Student | "Accept", by card. No reason given |
+| Requirements, step 32 | Sounds from the recordings of the student for everything but the new age and the end; cicadas that rise and fall with the sun; two crowds, for a city and a big city; goats on finished mountains that ring when touched | Sounds made by the game (Claude's first proposal); cicadas with pauses (Claude's proposal) | Student | "like real greace". "all day.. can we make it rise up during the day and go down... but gently?" |
+| Requirements, step 32 | A balloon over cities and mountains; the ferryman stays elsewhere | The ferryman through cities, as before | Student | "ooo throw a city is the ferryman>?? mmm a ballon ?" and "the ferryman will be visible , right? I like him" |
+| Design, step 32 | The mahjong tile for taking and turning, the domino for laying, "Fuller", without a room | Wood, pebble and clay made by the game; a small room (Claude's proposal); a hall | Student | "Mahjong, Fuller but 1. Take: ok 2. Turn it = Take 3. Lay it = turn it" |
+| Design, step 32 | For the mountains the clear bells of the first recording with one call of the goat; for the road the slow horses, F | The recording with goats alone; five other roads | Student | "I don't like the horse yet..."; "goat is C" |
+| Requirements, Architecture and Design, step 32 | "build it :)" | Change something first (chosen twice before) | Student | (none given) |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
