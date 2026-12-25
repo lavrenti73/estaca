@@ -90,6 +90,10 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, Architecture and Design, step 18 | The new mix of 84 cards: 5 with two touching sides, 8 straight across, 12 with three sides (R118 to R120, D220 to D222), and no new box | Half way, with 8 of each shape; change something first | Student, as Claude proposed. No option was named: "much much better.." was read as yes | "The latter make everything diagonal :)" |
 | Design, step 18. Back from Implementation | Other lands reach less far into a card with a land from side to side (D223) | Move the houses instead: it did not help | Claude. A test showed a lake over a house, in 6 of thousands of pictures | |
 | Implementation and Validation, step 18 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
+| Requirements, Architecture and Design, step 19 | "Yes, build it all": the sun, Icarus, three days, the Owl and the Fox (R16, R121 to R130, D224 to D247), and a tenth box, Rival, one more than our rule of nine | A calmer sky with two days; change something first | Student, as Claude proposed, by pressing the card | On three days: "perfect". On the Fox: "he is good if I am surprised 🙂" |
+| Design, step 19. Back from Implementation | The Fox thinks for about one second at most, and no wins are counted (D240) | Count the wins on the device; no limit | Student, as Claude proposed: "ok" | Surprise is the measure, not the score |
+| Requirements, step 19. Back from Implementation | An icon for the home screen, with a temple on an island, and full screen (N29, R131, D248) | A shortcut with a photo of the page | Student: "can we add an icon so i can add a shortcut on ipad and iphone?" On the temple and the full screen: "perfect" | None given |
+| Design, step 19. Back from Implementation | The moon fades a little earlier at dawn and dusk, so that never both moon and sun are clear | Leave both clear for a moment | Claude | |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

@@ -41,7 +41,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N25 | "There could be more 2-opposing-sides and 3-sides tiles and less 2-adjacent-sides… the latter make everything diagonal :)" | (not asked yet) |
 | N26 | "During the day we should see the sun as well. And something happens with the sun when clicking on it... Icarus?" | (not asked yet) |
 | N27 | "Which means that we can faster day and night cycles... please." On three days in one game: "perfect". | (not asked yet) |
-| N28 | "Single player... for me", against the computer: "something smart though", with "2 levels". | (not asked yet) |
+| N28 | "Single player... for me", against the computer: "something smart though", with "2 levels". | The student never thinks "oh!" at a move of the Fox. (In their words: "he is good if I am surprised 🙂") |
+| N29 | "Can we add an icon so I can add a shortcut on iPad and iPhone?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -179,7 +180,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R126 | 19 | The Owl plays well, but relaxed. It finishes what it can and builds on its own landscapes. It does not look at what the other player could do, and now and then misses the best square. | N28 | It lays cards as if by chance, or it spoils the landscapes of the player on purpose. |
 | R127 | 19 | The Fox thinks ahead: it asks what each square gives now, and what the player could do next. It knows which kinds of card are left, leaves holes that are hard to fill, and finishes big things before the player does. | N28 | In 100 games against the Owl it wins fewer than 70, or it leaves a big landscape open that the player can finish with many of the cards left, although a better square was free. |
 | R128 | 19 | The computer plays fair. It knows which kinds of card are left, as anybody could count, but never which one comes next. | N28 | It decides differently when only the order of the hidden cards is different. |
-| R129 | 19 | One can follow what the computer does. It shows its card, thinks for a moment, and lays it. The last card it laid has a line in its colour until the next card is revealed. A whole turn takes 2 to 5 seconds, and the map goes on moving while it thinks. | N28, N3 | A player asks "where did it lay its card?", waits longer than 5 seconds, or the picture stands still while it thinks. |
+| R129 | 19 | One can follow what the computer does. It shows its card, thinks for a moment, and lays it. The last card it laid has a line in its colour until the next card is revealed. A whole turn takes 2 to 5 seconds, and the map goes on moving while it thinks. It thinks for about one second at most. | N28, N3 | A player asks "where did it lay its card?", waits longer than 5 seconds, or the picture stands still while it thinks. |
 | R130 | 19 | The head of the Owl or the Fox stands in the bar beside its flag. It looks up while it thinks and smiles when it gets points. No sentence comes during a game, and at the end the bar says who won. | N28, N12, N16 | A player cannot tell whose turn it is, or a sentence stands in the bar during a game. |
+| R131 | 19 | "Add to Home Screen" on an iPad or iPhone gives an icon of its own: a white temple on a small island, turquoise sea and a red sun behind it, with the name "Estaca". It opens full screen, without the bars of the browser. The game stays one file. | N29 | The icon is a small photo of the page or a letter, or the bars of the browser are still there. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

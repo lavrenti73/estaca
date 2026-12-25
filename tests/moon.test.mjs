@@ -34,7 +34,7 @@ test("D193: a card or a marked square in front of the moon gets the tap", () => 
   const context = vm.createContext({ byId: () => map });
   const controls = vm.runInContext(`({${code}})`, context);
   Object.assign(controls, { dragged: false, chooseSquare: () => calls.push("square"),
-    page: { isOnMoon: () => true, shootAtMoon: () => calls.push("moon"), touch: () => calls.push("card"), knockHelmet: () => calls.push("guard") } });
+    page: { isOnMoon: () => true, isOnSun: () => false, shootAtMoon: () => calls.push("moon"), touch: () => calls.push("card"), knockHelmet: () => calls.push("guard") } });
   const thing = (selector) => ({ closest: (asked) => asked === selector ? {} : null });
   map.closest = () => null;
   for (const target of [thing(".square"), thing(".guard"), thing(".card"), map]) controls.tapMap({ target, clientX: 0, clientY: 0 });
@@ -102,12 +102,12 @@ test("D196: while a shell flies, another tap does nothing, and later the next on
 });
 
 test("D197: no shell by day, with nothing moving, or while the old world falls", () => {
-  for (const more of [{ hour: 0.53 }, { hour: 0.38 }, { moving: false }, { crumbling: true }]) {
+  for (const more of [{ hour: 0.5 }, { hour: 1.35 }, { moving: false }, { crumbling: true }]) {
     const page = nightPage([[0, 0]], more);
     page.shootAtMoon();
     assert.equal(page.shot, null, JSON.stringify(more));
   }
-  for (const hour of [0, 0.31, 0.75, 1]) {
+  for (const hour of [0, 0.2, 0.85, 1, 3]) {
     const page = nightPage([[0, 0]], { hour });
     page.shootAtMoon();
     assert.ok(page.shot, `at ${hour}`);
