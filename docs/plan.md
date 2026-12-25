@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 23, the three ages, is being built. Its Requirements, Architecture and Design were changed and signed off again. Steps 1 and 4 to 22 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 23, the three ages, is built. It waits for the student to play it: Implementation and Validation. Steps 1 and 4 to 22 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
