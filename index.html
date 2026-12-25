@@ -345,17 +345,21 @@ const MEADOW = "P";                                  // the land that does nothi
 const STARTING_CARD = "CRPR";
 const CARDS_IN_PILE = {                              // edges clockwise from the top: how many cards
   CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
-  CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 2, CCRR: 2, LLRR: 1, OORR: 2,
-  MMRR: 1, CLLM: 1, COOM: 1, COMM: 1, LOMM: 1, CRLR: 1, ORMR: 1, CROR: 1,
-  LRMR: 1, CCLL: 1, OOMM: 1, CCOO: 1, LLMM: 1, PRPR: 1, PPRR: 1,
+  CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 1, PRPR: 1, PPRR: 1,
+  CRLR: 1, ORMR: 1, CROR: 1, LRMR: 1,
   // These fill holes that no other card fits.
   CLLP: 1, OLLP: 1, CMPP: 1, MOPP: 1, COPP: 1, LCPP: 1,
   CMOP: 1, LMPP: 1, LROP: 1, MPPR: 1, CPOR: 1, MPCR: 1,
   MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1,
-  // Three roads meet, one land has three sides, and one land goes from side to side.
+  // Three roads meet.
   RRRP: 2, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
-  CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1,
-  CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1,
+  // One land has three sides.
+  CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1, CCCM: 1, LLLC: 1, OOOL: 1, MMMO: 1,
+  CCCR: 1, LLLR: 1, OOOR: 1, MMMR: 1,
+  // One land goes from side to side.
+  CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1, CLCO: 1, LOLM: 1, OMOC: 1, MCML: 1,
+  // One land has two sides that touch. Keep these few: they make the map look diagonal.
+  CCRR: 1, OORR: 1, MMRR: 1,
 };
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
@@ -901,6 +905,7 @@ function jaggedLine(points, seed, reach) {
 // These are written for a land at the top. They are turned for the other sides.
 const BORDER = {
   back: [[86, 0], [85, 6], [76, 23], [50, 34], [24, 23], [15, 6], [14, 0]],
+  low: [[86, 0], [85, 5], [73, 18], [50, 29], [27, 18], [15, 5], [14, 0]],  // it leaves room for a land that goes past it, from side to side
   corner: [[86, 0], [87, 7], [93, 13], [100, 14]],
   across: [[86, 0], [84, 6], [67, 26], [61, 50], [67, 74], [84, 94], [86, 100]],
   across3: [[86, 0], [84, 6], [68, 20], [58, 50], [68, 80], [84, 94], [86, 100]],
@@ -923,9 +928,9 @@ function placesOf(sides) {
   const from = sides.find((side) => has(side + 1));
   return from === undefined ? { shape: "band", from: sides[0] } : { shape: "corner", from };
 }
-function borderFrom(side, sides) {
+function borderFrom(side, sides, isLow) {
   const steps = [1, 2, 3, 4].find((n) => sides.includes((side + n) % 4));
-  const guide = { 1: "corner", 2: sides.length === 3 ? "across3" : "across", 3: "far", 4: "back" }[steps];
+  const guide = { 1: "corner", 2: sides.length === 3 ? "across3" : "across", 3: "far", 4: isLow ? "low" : "back" }[steps];
   return { guide: turnLine(BORDER[guide], side), aroundCorner: steps === 1 };
 }
 
@@ -1643,9 +1648,10 @@ class Page {
   static landShape({ edges, turns }, land, seed, corners = [true, true, true, true]) {
     const own = (side) => (side + turns) % 4;  // the lines are made for the card before it was turned
     const sides = ALL_SIDES.filter((side) => edges[own(side)] === land);
+    const passes = (side) => "CLOM".includes(edges[own(side + 1)]) && edges[own(side + 1)] === edges[own(side + 3)];
     const borders = [], area = [];
     for (const side of sides) {
-      const { guide, aroundCorner } = borderFrom(side, sides);
+      const { guide, aroundCorner } = borderFrom(side, sides, passes(side));
       area.push(quarterTurns([14, 0], side), quarterTurns([86, 0], side));
       if (aroundCorner && corners[own(side + 1)]) {
         area.push(quarterTurns([100, 0], side));

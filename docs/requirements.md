@@ -38,6 +38,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N22 | "I don't see any tiles with cities, mountains, groves with three sides." | "Everything looks diagonal ;)" |
 | N23 | "When they are two sides it is never opposing sides ... an opportunity for bridges - and for crossing mountains hot-air balloons." | (not asked yet) |
 | N24 | "Oh and click on the hot air balloon makes it go into space?" | (not asked yet) |
+| N25 | "There could be more 2-opposing-sides and 3-sides tiles and less 2-adjacent-sides… the latter make everything diagonal :)" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -164,5 +165,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R115 | 17 | More holes with three sides have a card: at least 140 of the 216 possible ones (118 before). Both holes of the student's new pictures have one. | N13 | The hole below the city, with mountains at the left and meadow at the bottom, still has no card. |
 | R116 | 17 | "What scores?" explains the market and the balloon in words that a child understands. | N21, N23 | A child who read it cannot say whether the three roads are one road. |
 | R117 | 17 | A tap on a balloon sends it into space: it rises, gets smaller, shines as a star, and comes back to its place after about ten seconds. Who rides in it flies along, and who wants to cross waits. It changes no points, no turn and no road. | N24, N5 | A tap does nothing, the balloon stays away, somebody steps out in space, or a tap on a marked square goes to the balloon. |
+| R118 | 18 | A land on two sides that touch is rare in the pile: 5 cards instead of 16. A land on two opposite sides has 8 cards instead of 4, and a land on three sides 12 instead of 4. A land on all four sides keeps its 4 cards, one for each land. | N25, N22 | More than 5 cards have a land on just two sides that touch, or fewer than before go straight across or have three sides. |
+| R119 | 18 | The pile keeps 84 cards, so everybody gets the same number of turns. Nine kinds of card with touching sides go. As many landscapes get finished as before, and every hole of R69 and R115 keeps its card. Big ones may get finished less often. (It replaces "no kind of card is lost" and the big ones in R70 and R114.) | N25, N13, N10 | Fewer landscapes get finished than before, a hole of the student's pictures has no card any more, or the pile has another number of cards. |
+| R120 | 18 | A road can lead into a land that has the other three sides, and ends there. | N25, N5 | The road stops in the meadow before the land, or runs on through it. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
