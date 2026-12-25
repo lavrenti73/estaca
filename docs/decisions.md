@@ -152,6 +152,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements and Design, step 29. Back to step 23, from playing | The world falls first, then "Who plays?"; in a running game a short question comes before (R236). The question was Claude's idea | "Who plays?" first, as before | Student, as Claude proposed | "the distruciotn of the world should come before the new game selection ...", and a thumbs-up for the question |
 | Implementation and Validation, step 29 | Accept step 29 as it is, and merge it | Change something first | Student | "Accept", by card. No reason given |
 | Requirements, Architecture and Design, step 30 | "Yes, with A: Fox's plate at the top": the bar for playing alone, blocks of stone, scaffolds with workers and the version in the menu, as in the mock-up (R237 to R242, D473 to D481) | B, one bar for both; change something first | Student, as Claude proposed, by pressing the card | None given |
+| Implementation and Validation, step 30 | Accept step 30 as it is, and merge it | Change something first | Student | "Accept", by card. No reason given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

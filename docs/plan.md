@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 30 is built and waits for the student: the sign-off of Implementation, and Validation. After it, in its own step: a code review, as the student asked. Step 2 is planned and not asked for yet.
+**Now:** Steps 1 and 4 to 30 are accepted. No step is open. Next, in its own step: a code review, as the student asked. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -33,7 +33,7 @@
 | 27 | Give to Athena with one sure tap on the offering, also in Safari on an iPad, keep the fish that Scylla does not need, and see the sun set before the evening pays | accepted |
 | 28 | Win enough wood and oil to go on in the second age, and sit face to face on an iPad without switching it on | accepted |
 | 29 | Playing alone, see your new goods arrive in your own chest before the Owl or the Fox plays, and read its points when they have three digits. Poke Athena to see how to finish her, touch the lighthouse to make it shine, be offered only the wonder where one is possible, see that a treasury is full of gold, and tap Medusa or Scylla to see how to calm her, and choose a wonder from a large golden plate, build as often as the chest can pay, and see the old world fall before "Who plays?" | accepted |
-| 30 | Play alone with one slim bar of your own and a small plate for the Owl or the Fox, see workers and scaffolds where something is built, and read the version in the menu | in validation |
+| 30 | Play alone with one slim bar of your own and a small plate for the Owl or the Fox, see workers and scaffolds where something is built, and read the version in the menu | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
