@@ -2466,7 +2466,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 33, made: "25 Dec 2026, 23:00" };
+const VERSION = { step: 33, made: "25 Dec 2026, 22:43" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
@@ -3365,8 +3365,8 @@ function lighthouseBeams(x, y, age) {
 }
 // A small star of glitter.
 const sparkle = (x, y, size, color, opacity) =>
-  `<path class="star" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${size.toFixed(2)})" d="M0,-5L1.200,-1.200L5,0L1.200,1.200L0,5L-1.200,1.200L-5,0L-1.200,-1.200z" fill="${color}" stroke="#a8740f" stroke-width=".5" opacity="${opacity.toFixed(2)}"/>`;
-const GLITTER_COLORS = ["#ffd75e", "#fff", "#ffe9a6"];
+  `<path class="star" transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${size.toFixed(2)})" d="M0,-5L1.200,-1.200L5,0L1.200,1.200L0,5L-1.200,1.200L-5,0L-1.200,-1.200z" fill="${color}" stroke="#8f6212" stroke-width=".7" opacity="${opacity.toFixed(2)}"/>`;
+const GLITTER_COLORS = ["#ffc21a", "#fff", "#ffe27a"];
 const TOUCHED = {
   C: () => "",
   R: (x, y, age) =>
@@ -6343,7 +6343,7 @@ class Life {
         const aside = GLITTER.wide * (2 * luck(seed + 0.4) - 1);
         const [right, down] = from.y === to.y ? [0, aside] : [aside, 0];
         const twinkles = 0.75 + 0.25 * Math.sin(time * 4 + 6.28 * luck(seed + 0.7));
-        return sparkle(blend(from.x, to.x, along) + right, blend(from.y, to.y, along) + down, (0.5 + 0.8 * part) * twinkles, GLITTER_COLORS[n % 3], 0.5 + 0.5 * twinkles);
+        return sparkle(blend(from.x, to.x, along) + right, blend(from.y, to.y, along) + down, (0.9 + 1.1 * part) * twinkles, GLITTER_COLORS[n % 3], twinkles);
       }),
     );
     return stars.join("");

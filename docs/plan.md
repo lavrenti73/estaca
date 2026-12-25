@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 33 is being built. Its requirements and design are signed off. Steps 1 and 4 to 32 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 33 is built and waits at the gates of Implementation and Validation. Steps 1 and 4 to 32 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -36,7 +36,7 @@
 | 30 | Play alone with one slim bar of your own and a small plate for the Owl or the Fox, see workers and scaffolds where something is built, and read the version in the menu | accepted |
 | 31 | Play the same game on cleaner code, that also starts where the browser blocks saving, never passes a choice to the next player, and never stops in the turn of the Owl or the Fox | accepted |
 | 32 | Hear the game: stone cards, each land with its own voice, cicadas by day and an owl at night, with a switch. See a balloon over cities, goats on finished mountains, a tidier plate of Athena and better heads for the Fox and the Owl | accepted |
-| 33 | Understand Medusa: what is grey is stone, and whoever closes a lake frees everybody. Hold a card, a building or a creature to read what it is and does. See every wonder move, with a race in the stadium and an oracle that speaks. Circe leaves a trail of glitter | implementation |
+| 33 | Understand Medusa: what is grey is stone, and whoever closes a lake frees everybody. Hold a card, a building or a creature to read what it is and does. See every wonder move, with a race in the stadium and an oracle that speaks. Circe leaves a trail of glitter | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
