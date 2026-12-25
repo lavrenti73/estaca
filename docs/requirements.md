@@ -89,6 +89,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N73 | "the blocks are not.. blocky in the tiptool" (read as: the stones on Athena's plate) | (not asked yet) |
 | N74 | "we should have workers building, scaffolding et al." | (not asked yet) |
 | N75 | "can we add a timestamp somewhere … so I see the version.. maybe in the … dots" | (not asked yet) |
+| N76 | "do a code view, indeed...and fix all of the bad practices...", and later: "then code review". It covers everything since step 21. (N33 again, for steps 22 to 30) | (not asked) A next wish takes long or breaks something else, because a rule stands in two places |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -340,5 +341,10 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R240 | 30 | As long as Athena is not finished she stands in a scaffold, and people build there. When she is finished, the scaffold is gone. | N74, N38 | She has no scaffold while stones are missing, or one while none is, or a worker hides the number of missing stones. |
 | R241 | 30 | A new building or wonder first stands in a scaffold with workers for about three seconds and grows behind it. Then the scaffold goes, and the points appear. It counts from the first moment, nobody has to wait, and with "Animals move" off it is there at once. | N74, N39 | A building appears without workers, the game waits for them, or the points differ. |
 | R242 | 30 | At the bottom of the menu "⋯" stands the version: the number of the step, and the day and time in Warsaw when this file was made. | N75 | After a new file is on the website the menu shows the old version, or a new step still has the number of the last one. |
+| R243 | 31 | The game also starts and works in a browser that blocks saving. (It adds to R149.) | N76 | "Who plays?" does not open, or the map takes no tap. |
+| R244 | 31 | What a player has chosen but not done is forgotten when they reveal their card. The computer never uses the choice of a person. | N76 | The next player, or the Owl, keeps a good that somebody else has chosen. |
+| R245 | 31 | Whatever fails while the Owl or the Fox has its turn, the turn ends and the game goes on. | N76, N28 | The computer has the turn and nothing happens any more. |
+| R246 | 31 | Alone, a tap on the chest of the computer never opens the list of the player. | N76 | During the turn of the Owl a tap on its goods opens the own price list. |
+| R247 | 31 | A deed is paid before it gives points. No rule stands in two places, and no class of the page has two jobs. Apart from R243 to R246 the game plays as before. | N76 | A payment that fails leaves points, or a game that is played again card by card shows something else. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

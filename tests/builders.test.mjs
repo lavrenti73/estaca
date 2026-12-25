@@ -5,7 +5,7 @@ import { html, loadPage, loadRules, scripts } from "./load.mjs";
 import { steps } from "./verify.mjs";
 
 const { Ages } = loadRules();
-const { Page, Painter, Statue } = loadPage();
+const { Painter, Signs, Statue } = loadPage();
 const code = scripts.at(-1).code;
 const count = (picture, name) => picture.split(`class="${name}`).length - 1;
 
@@ -25,7 +25,7 @@ test("D479: the people work only when things move", () => {
 });
 
 test("D480: a building stands in its scaffold for 3 seconds, the scaffold goes, and the points stay 3 seconds", () => {
-  const stage = (age, moves = true) => Page.buildingStage(age, moves);
+  const stage = (age, moves = true) => Signs.buildingStage(age, moves);
   assert.deepEqual({ ...stage(0) }, { hasScaffold: true, pointsIn: 3000, pointsLeft: 3000 });
   assert.equal(stage(2000).pointsIn, 1000);
   assert.deepEqual({ ...stage(3200) }, { hasScaffold: true, pointsIn: 0, pointsLeft: 2800 });

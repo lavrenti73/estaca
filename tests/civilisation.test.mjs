@@ -238,17 +238,20 @@ test("D297: \"Who plays?\" has the box, off at first, and it remembers the last 
   assert.match(box.replace(/<[^>]*>/g, " "), /Civilisation/);
   const known = {}, storage = { getItem: (key) => known[key] ?? null, setItem: (key, value) => { known[key] = String(value); } };
   const controls = controlsOf({});
-  assert.equal(controls.wantedLastTime(storage), false);
-  controls.remember(true, storage);
-  assert.equal(controls.wantedLastTime(storage), true);
-  controls.remember(false, storage);
-  assert.equal(controls.wantedLastTime(storage), false);
-  assert.doesNotThrow(() => controls.remember(true, { setItem() { throw new Error("full"); } }));
-  assert.equal(controls.wantedLastTime({ getItem() { throw new Error("closed"); } }), false);
+  screen.storage = storage;
+  assert.equal(controls.wantedLastTime(), false);
+  controls.remember(true);
+  assert.equal(controls.wantedLastTime(), true);
+  controls.remember(false);
+  assert.equal(controls.wantedLastTime(), false);
+  screen.storage = { getItem() { throw new Error("closed"); }, setItem() { throw new Error("full"); } };
+  assert.doesNotThrow(() => controls.remember(true));
+  assert.equal(controls.wantedLastTime(), false);
+  screen.storage = null;
 });
 
 test("D299: the chest is one line: coin, wood, oil, fish and stone with their numbers", () => {
-  const banner = Object.assign(Object.create(Banner.prototype), { page: { game: gameWithCity({ W: 4, O: 2, L: 0, M: 1 }) } });
+  const banner = Object.assign(Object.create(Banner.prototype), { page: { game: gameWithCity({ W: 4, O: 2, L: 0, M: 1 }), flights: { ownChest: null } } });
   const text = banner.coins(1).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ").trim().split(/\s+/);
   same(text, ["3", "4", "2", "0", "1"]);
   banner.page.game = new Game();

@@ -69,12 +69,12 @@ test("D459: the plate comes and goes together with the stonemason", async () => 
 
 test("D459: when nothing moves, the plate comes alone and goes after the same time", (t) => {
   const { page, parts } = pokedBox(false);
-  t.after(() => clearTimeout(page.timers.how));
+  t.after(() => clearTimeout(page.signs.timers.how));
   assert.equal(parts.length, 1);
   assert.ok(parts[0].markup.includes(`class="how"`) && !parts[0].markup.includes("mason"));
   page.statue.begin(); // a new game stops the timers, and she answers again
   assert.equal(page.statue.isPoked, false);
-  assert.match(code, /timers\.how = setTimeout\([\s\S]*?MASON_TIME\)/);
+  assert.match(code, /signs\.later\("how", MASON_TIME,/);
 });
 
 test("D457: the points of both fit beside the head of the computer in the panel beside the map", () => {

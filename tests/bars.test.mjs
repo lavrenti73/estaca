@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts } from "./load.mjs";
 
 const { Card, Civilisation, Game, Pile, Rival } = loadRules();
-const { Banner, Life, Page, Painter, PriceList, ScourgeScene, Statue, View, controlsOf, pageWith, screen } = loadPage();
+const { Banner, Life, Painter, PriceList, ScourgeScene, Signs, Statue, View, controlsOf, pageWith, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const code = scripts.at(-1).code;
@@ -126,7 +126,7 @@ test("D401: the price list has one line for each building, with its place, and t
 // ---------- Any three different goods
 
 test("D443: in the evening a small sun sets first, after the points of the last card, and then come the points of the day", () => {
-  const stage = (age) => { const { name, left } = Page.eveningStage(age); return [name, left]; };
+  const stage = (age) => { const { name, left } = Signs.eveningStage(age); return [name, left]; };
   same([-500, 0, 1199, 1200, 5199, 5200].map(stage), [["before", 500], ["sun", 1200], ["sun", 1], ["points", 4000], ["points", 1], ["over", 0]]);
 });
 

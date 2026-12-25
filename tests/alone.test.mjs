@@ -18,7 +18,7 @@ function foxesTurn(won = []) {
   civilisation.brought = won.map((good) => ({ good, player: 1, row: 0, column: 0 }));
   const page = pageWith(game);
   page.view.alone = true;
-  page.keepOwnChest();
+  page.flights.keepOwnChest();
   return page;
 }
 
@@ -47,7 +47,7 @@ test("D474: goods land in the chest while the computer already plays", async () 
   assert.equal(page.banner.whoseTurn, 2, "nothing waits for the goods");
   assert.equal(fish(), 0);
   const start = performance.now(), controls = controlsOf(page);
-  page.letChestGo = () => assert.fail("the chest is always there");
+  page.flights.letChestGo = () => assert.fail("the chest is always there");
   await new Promise((done) => {
     controls.letRivalAct = async () => { done(); return false; };
     Object.defineProperty(page.game, "rivalsDeed", { get: () => ({}) });
@@ -56,10 +56,10 @@ test("D474: goods land in the chest while the computer already plays", async () 
   const waited = performance.now() - start;
   assert.ok(waited >= 1090 && waited < 1500, `the computer began after ${waited}`);
   assert.equal(fish(), 0, "they still fly");
-  page.landIn("L");
-  page.landIn("L");
+  page.flights.landIn("L");
+  page.flights.landIn("L");
   assert.equal(fish(), 2);
-  assert.equal(page.ownChest, null);
+  assert.equal(page.flights.ownChest, null);
 });
 
 test("D475: the plate of the computer has its flag, head, points and own goods", () => {

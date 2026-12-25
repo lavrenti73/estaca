@@ -73,7 +73,7 @@ test("D400: the points at once", () => {
   const pointsFor = (kind) => { const score = new Score(2); score.addBuilding(1, kind); return score.totals[0]; };
   same(["theatre", "agora", "harbour", "taverna", "temple"].map(pointsFor), [6, 3, 4, 3, 6]);
   const score = new Score(2);
-  score.addWonder(2);
+  score.addBuilding(2, "oracle");
   same(score.totals, [0, 12]);
 });
 
