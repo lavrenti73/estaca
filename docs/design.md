@@ -491,6 +491,24 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D487 | Game | For a building, a wonder, a gift and a fish the goods go first, and then the points come. | R247 | Test |
 | D488 | Page | The plate of Athena takes the numbers of the stones from the rules. | R247 | Test |
 | D489 | Game | layAnywhere puts back a coin, turns the card until it fits somewhere, and lays it on the first square. | R245 | Test |
+| D490 | Page | The class Sounds knows what one hears and when, and its Speaker plays it. All sounds are recordings of the student, only the new age and the end of the game are played on plucked strings by the class Lyre. Taking and turning a card sound the same, like a mahjong tile, and laying it like a domino. These three are "fuller": stronger low tones, and loud and soft pressed together. The mountains have clear bells, and the goat calls once. A city of `BIG_LANDSCAPE` cards or more has its own crowd, a little louder than the other. The list, with the numbers of the mock-up: 1 take, 2 turn, 3 lay, 4 coin, 5 lake, 6 mountains, 7 grove, 8 city, 9 big city, 10 road, 11 labyrinth, 12 evening, 13 night owl, 14 end, 15 building, 16 gift, 17 new age, 18 Minotaur, 19 Scylla, 20 Medusa, 21 turned back. | R248 | Test |
+| D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
+| D492 | Page | A new age begins with the first line of the song of Seikilos on a lyre, and the game ends with its first and last line. | R248 | By eye and ear |
+| D493 | Page | The cicadas follow the hour of the sky (`HOURS`, noon is 0.5): silent until 0.22, then up along half a sine wave to noon and down to silence at 0.80. The hour moves with each card, so the loudness glides to its new value in about 4 seconds. At noon they are at 4 of 10. From 0.88 to 0.12 the owl calls every 10 to 25 seconds. All recordings but the cicadas are each time up to 4% higher or lower. | R249 | Test |
+| D494 | Page | The 18 recordings stand as text in a script of their own, before that of the page: about 315 KB. Each is mono, starts at once and is at most 4 seconds long. Only the cicadas have 8.86 seconds, which repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
+| D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
+| D497 | Controls | The first touch or key makes the sound ready, and every later one wakes it if the device has stopped it. When the game is out of sight, it is silent. A sound that comes more than a second late is left out. | R251 | Test |
+| D498 | Page | A fault in a sound is named in the console, and the game goes on. A browser without sound plays the game in silence. | R251 | Test |
+| D499 | Page | Several finished lands sound one after another, 0.5 seconds apart. The same land sounds once for a card. | R252 | Test |
+| D500 | Page | The goods on the plate stand in two rows of two, 24 apart, and their line is 56 high instead of 34. The upper edge of the plate stays where it was. | R253 | Test |
+| D501 | Page | The missing stones have the same block as the others. | R254 | Test |
+| D502 | Card | A crossing has a balloon if the card has no road, and a city or mountains on each of the two sides of its way. Otherwise a card without a road has the boat. (It changes D212.) | R255 | Test |
+| D503 | Page | "What scores?" says: mountains or a city in the way. | R255 | By eye |
+| D504 | Page | The mark of a plate where one can build no longer draws a line round the plate of a player. This line painted the small heads pink. | R256 | Test |
+| D505 | Page | The plate of the computer has small heads of their own, for each mood: eyes about twice as large as before, no small lines, and a light edge. "Who plays?" keeps the large heads. | R256 | By eye |
+| D506 | Page | Two goats stand on finished mountains, three from `BIG_LANDSCAPE` cards on, each on another card and beside the peaks, always at the same place. They are about as large as the boar. Two are white and one is dark. They graze and look up now and then, each at its own time. Without moving animals they stand still. | R257 | Test |
+| D507 | Page | A touch on finished mountains makes the goats look up, hop and ring for 3 seconds, with the sound of finished mountains, besides the avalanche. A new touch in this time does not start a second bell. | R257 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
