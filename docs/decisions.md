@@ -113,6 +113,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 23. Back from Implementation | Each building belongs to one kind of land, with its own price: agora stone and fish, theatre stone and wood, temple stone and oil, Athena stone, oil and wood, harbour wood and something. The shared thing is a statue of Athena. What is built stands on the map as a real building | Three buildings for a city, and a shared temple in the sky | Student. "Athena nice" to a proposal of Claude | "When something is build it should appear as a new structure… not the icon that shows it is build" |
 | Requirements, step 23. Back from Implementation | The Owl and the Fox become easier | Keep them as they were | Student | "One remark fox and owl are two strong" |
 | Requirements, Architecture and Design, step 23. Back from Implementation | "Yes, build it": the new rules and Athena as the mock-up shows them (R174 to R178, D348 to D357), with an easier Owl and Fox | A forest that gives wood or oil by choice; change something first | Student, as Claude proposed, by pressing the card | None given |
+| Requirements and Design, step 23. Back from Implementation | One can poke Athena: a stonemason shakes his fist, or her owl flies a round. When she shines, a tap still means giving (R179) | No poke | Student. Proposal of Claude for what happens | "Can we poke her.? :)" and "Perfect" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

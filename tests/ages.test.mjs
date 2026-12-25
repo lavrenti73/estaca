@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Ages, Board, Card, Civilisation, Game, Landscape, Pile, Rival, Score } = loadRules();
-const { Page, controlsOf, screen } = loadPage();
+const { Painter, controlsOf, pageWith, screen, Welcome } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const pileOf = (...cards) => Object.assign(new Pile(), { cards });
@@ -221,10 +221,15 @@ test("D351: theatre, agora, harbour and a temple that grows each add a white sto
   }
 });
 
-test("D357, D352: a growing temple is the one deed of the turn, and gives 4 points", () => {
+test("D357: a growing temple is the one deed of the turn", () => {
   const game = gameWithTemple({ W: 3, O: 3, L: 3, M: 3 }), temple = game.civilisation.sites.at(-1);
   game.build(temple, "temple");
-  same([game.score.totals, game.sitesToBuild, game.canGive, game.player], [[4, 0], [], false, 1]);
+  same([game.sitesToBuild, game.canGive, game.player], [[], false, 1]);
+});
+
+test("D352: each growth of a temple gives 4 points", () => {
+  const game = gameWithTemple({ O: 2, M: 2 }), temple = game.civilisation.sites.at(-1);
+  for (const points of [4, 8]) { game.build(temple, "temple"); same(game.score.totals, [points, 0]); game.hasActed = false; }
 });
 
 test("D353: with a larger temple on the map Circe goes three cards a turn", () => {
@@ -490,4 +495,100 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
     assert.ok(ages.stones.length < 12 && [1, 2, 3].includes(ages.age));
     assert.equal(game.board.cards.length - 1 + game.pile.left, 96);
   }
+});
+
+// ---------- The page
+
+const thing = (...selectors) => { const element = { dataset: {} }; element.closest = (asked) => (selectors.includes(asked) ? element : null); return element; };
+// A stand-in for the page that writes down what happens.
+function pageFor(game) {
+  const said = [];
+  const page = { game, changing: false, waitsForAge: false, openSite: null, statue: { isAsked: false, poke: () => said.push("poke") }, draw() {}, give() { said.push("give"); page.statue.isAsked = false; game.give(); }, life: { touch() {} } };
+  return { page, said, controls: Object.assign(controlsOf(page), { focusOn() {}, closeMenu() {} }) };
+}
+
+test("D341: while the welcome is coming or open the game waits, also the Owl and the Fox", async () => {
+  const { page, controls } = pageFor(gameWithLand("C", ALL));
+  page.waitsForAge = true;
+  controls.reveal();
+  assert.equal(page.game.hand, null);
+  const game = gameWithLand("C", {}, { rival: new Rival("Owl"), player: 2 }), other = pageFor(game);
+  other.page.waitsForAge = true;
+  other.controls.letRivalAct = () => assert.fail("it played on");
+  other.controls.playRival();
+  await new Promise((done) => setTimeout(done, 1500));
+  assert.equal(game.hand, null);
+  other.page.game = null; // a new game ends the waiting
+  other.page.waitsForAge = false;
+});
+
+test("D345: \"What scores?\" explains Athena, gifts, ships and wonders with the numbers of the rules", () => {
+  const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");
+  const game = gameThatOpens([]);
+  const [now, later] = [3, 8];
+  same(game.score.totals, [now + later, 0]);
+  for (const text of ["stone, oil and wood", "by 3 stones", `You get ${now} points`, `brings ${later} points more`, "gives her 1 white stone", "its owner 2 points every evening", "Each gives 12 points", "lighthouse in a lake", "oracle in the mountains", "stadium in a grove"]) assert.ok(part.includes(text), text);
+});
+
+test("D346: a tap on Athena when she shines shows the price, and a tap on the price gives", () => {
+  const { page, said, controls } = pageFor(gameWithLand("C", ALL));
+  controls.tapStatue({ target: thing(".offer") });
+  same([page.statue.isAsked, said], [true, []]);
+  controls.tapStatue({ target: thing(".gift") });
+  same([page.statue.isAsked, said, page.game.civilisation.ages.gifts], [false, ["give"], [1, 0]]);
+});
+
+test("D346: a tap anywhere else, on her again, on the pile or Escape closes the price and gives nothing", () => {
+  const { page, said, controls } = pageFor(gameWithLand("C", ALL));
+  const open = () => controls.tapStatue({ target: thing(".offer") });
+  const ways = [open, () => controls.tapMap({ target: thing(".card") }), () => controls.pressKey({ preventDefault() {} }, "Escape", thing(".gift"), {}), () => controls.reveal()];
+  for (const close of ways) {
+    open();
+    assert.equal(page.statue.isAsked, true);
+    close();
+    same([page.statue.isAsked, said], [false, []]);
+  }
+});
+
+test("D346: Enter does the same as a tap", () => {
+  const { page, said, controls } = pageFor(gameWithLand("C", ALL));
+  const press = (target) => controls.pressKey({ preventDefault() {} }, "Enter", target, {});
+  press(thing(".offer"));
+  assert.equal(page.statue.isAsked, true);
+  press(thing(".gift"));
+  same(said, ["give"]);
+});
+
+test("D359: when Athena does not shine a tap is only a joke, and changes nothing in the game", () => {
+  const { page, said, controls } = pageFor(gameWithLand("C", {}));
+  const before = JSON.stringify([page.game.score.totals, page.game.civilisation, page.game.player]);
+  controls.tapStatue({ target: thing(".poke") });
+  same(said, ["poke"]);
+  assert.equal(JSON.stringify([page.game.score.totals, page.game.civilisation, page.game.player]), before);
+  assert.equal(page.game.hasActed, false);
+});
+
+test("D347: the round arrow turns the welcome to the next player, and \"Enter the age\" closes it", () => {
+  const box = { style: {}, open: true, close() { box.open = false; } };
+  screen.elements = { welcome: box };
+  for (const [players, turns] of [[2, ["180deg", "360deg"]], [3, ["90deg", "180deg"]], [4, ["90deg", "180deg"]]]) {
+    const welcome = new Welcome({ game: { players } });
+    same(turns.map(() => { welcome.turnOn(); return box.style.rotate; }), turns);
+  }
+  const thanked = [], page = { game: gameThatOpens([]), statue: { thank: (shares) => thanked.push(...shares) }, draw() {} };
+  const welcome = Object.assign(new Welcome(page), { isComing: true });
+  welcome.enter();
+  same([box.open, welcome.isComing, thanked], [false, false, [{ player: 1, points: 8 }]]);
+  screen.elements = {};
+});
+
+test("D356: the agora takes a card with a road, and no building stands on the card of a small temple", () => {
+  const cards = ["CRPP", "CCPP", "CPPR"].map((edges, column) => ({ card: new Card(edges), row: 0, column, player: 1 }));
+  const columnOf = (kind, ...columns) => Painter.homeOf({ land: "C", cards: new Set(columns.map((i) => cards[i])), building: null }, kind).column;
+  same([columnOf("theatre", 0, 1, 2), columnOf("agora", 0, 1, 2)], [1, 1]);
+  const road = { card: new Card("CROR"), row: 0, column: 4, player: 1 };
+  const site = { land: "C", cards: new Set([cards[0], cards[1], road]), building: null };
+  same([Painter.homeOf(site, "agora").column, Painter.homeOf(site, "theatre").column, columnOf("theatre", 0)], [4, 1, 0]);
+  const lake = { land: "L", cards: new Set(["LLPP", "LPPP"].map((edges, column) => ({ card: new Card(edges), row: 0, column, player: 1 }))), building: { kind: "harbour", player: 1 } };
+  same([Painter.homeOf(lake, "harbour").column, Painter.homeOf(lake, "lighthouse").column], [0, 1]);
 });

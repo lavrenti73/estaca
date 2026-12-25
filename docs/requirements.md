@@ -56,6 +56,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N40 | "Let's to be sure.. the balance between egoistic and altruistic but be good...like in game theory :)" On the numbers: "propose.. because I can't answer.. I can only give the objective" | (not asked yet) |
 | N41 | "One remark fox and owl are two strong" | (not asked yet) |
 | N42 | "When something is build it should appear as a new structure… not the icon that shows it is build." "You can only build on type of thing", with a price for each: city, lake, temple in the land, and Athena, who was "nice" | (not asked yet) |
+| N43 | "Can we poke her.? :)" And to the stonemason and the owl: "Perfect" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -243,5 +244,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R176 | 23 | What somebody builds stands on the map as a real building, with the flag of its owner, and stays until the end: theatre, agora, harbour, temples and wonders, each with its own shape. The agora stands on a card of the city with a road, if there is one. | N42 | Only a sign shows that something was built, or one cannot tell a theatre from an agora. |
 | R177 | 23 | Against the Owl, a person who knows the game wins about two games of three, and against the Fox about every second one. | N41 | In simulated games a middling player wins fewer than 55 of 100 against the Owl or fewer than 40 against the Fox, or more than 80 against either. |
 | R178 | 23 | An agora gives its owner 2 more points every evening, so it is the better choice early in a game, and the theatre late. The points stand on it in the evening. | N42 | A player cannot say why an agora gives points again, or everybody always builds the same one of the two. |
+| R179 | 23 | Somebody can poke Athena when she does not shine. While she is being built, a stone wobbles and a tiny stonemason shakes his fist. When she is finished, she raises an eyebrow, and her owl flies a round over the map. It is only for fun. | N43 | A poke changes points or the turn, or somebody gives something by accident when they wanted to poke her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
