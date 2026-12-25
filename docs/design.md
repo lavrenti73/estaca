@@ -377,6 +377,7 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | What makes a trade road | it passes a city and a grove, a lake or mountains | it must end in both | 7 roads a game instead of 1.3 |
 | When trade pays | in the evening, 3 times a game | at dawn and dusk, 6 times; every round | Fewer interruptions. At dawn the first time comes before there is a road. Every round would reward the first road most |
 | What a trade road pays | 2, and 4 with a building | 1, and 2 with a building | With 2 and 4 trade gives about 33 points and buildings 26 to each of two players, of 221 in all. The leader after half the cards wins 70% of the games with and without the extension. It changes the winner in 11% of the games of two, 18% of three and 24% of four |
+| What the Fox thinks it is worth when it lays a card | a good 2.5 points, a building place 2, a trade road 2.8 for each evening that is left | nothing, as in the game without the extension | A pair of goods pays a building of 6. It won 92 of 102 simulated games against the Owl. In the last 12 cards goods and places are worth less |
 
 ## The 96 cards
 

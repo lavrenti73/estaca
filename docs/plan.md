@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 22 is in Implementation: goods, buildings and trade, as an extension that one switches on. The student said "ok let's build it" to the mock-up. After it the student wants an end with three ages, as its own step. Steps 1 and 4 to 21 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 22 is built and waits for the student to play it: goods, buildings and trade, as an extension that one switches on. One card asks for Implementation and Validation. After it the student wants an end with three ages, as its own step. Steps 1 and 4 to 21 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -25,7 +25,7 @@
 | 19 | See the sun by day and tap it to call Icarus, live through three days in one game, play alone against the Owl or the Fox, and open the game from an icon on the home screen | accepted |
 | 20 | Build labyrinths. The first one that is finished lets the Minotaur out, who gets in everybody's way until a temple brings Circe, and she turns him into a princess | accepted |
 | 21 | Play the same game on cleaner code, with a moon that glides and smaller points on the cards | accepted |
-| 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | in implementation |
+| 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
