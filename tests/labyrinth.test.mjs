@@ -1,0 +1,62 @@
+// The labyrinth: its cards, its maze and its points.
+import test from "node:test";
+import assert from "node:assert/strict";
+import { html, loadPageClass, loadRules } from "./load.mjs";
+
+const { Board, Card, Landscape, Pile, Score } = loadRules();
+const Page = loadPageClass();
+const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
+
+test("D249: 12 of the 96 cards have a labyrinth", () => {
+  const { cards } = new Pile(), count = {};
+  assert.equal(cards.length, 96);
+  for (const edges of cards.filter((edges) => edges.includes("H"))) count[edges] = (count[edges] ?? 0) + 1;
+  assert.deepEqual(count, { HRPR: 2, HPRP: 2, HPHP: 2, HHHP: 1, HHPP: 1, HRHR: 1, HHHR: 1, HCPO: 1, HLPM: 1 });
+});
+
+test("D250: a labyrinth fits only beside a labyrinth", () => {
+  for (const land of "HCLOMPR") assert.equal(new Card("HPPP").fitsBeside(new Card(`PP${land}P`), 0), land === "H", land);
+});
+
+test("D251: one can walk from every room of a maze to every other, and through the gates to the next card", () => {
+  for (const seed of [5, 12.3, 77, 304.1]) {
+    const doors = Page.doorsOf(seed), reached = new Set(["0,0"]), toVisit = [[0, 0]];
+    while (toVisit.length > 0) {
+      const [row, column] = toVisit.pop();
+      for (const [down, right] of [[-1, 0], [0, 1], [1, 0], [0, -1]]) {
+        const next = [row + down, column + right];
+        if (reached.has(next.join()) || !doors.has([2 * row + down, 2 * column + right].join())) continue;
+        reached.add(next.join());
+        toVisit.push(next);
+      }
+    }
+    assert.equal(reached.size, 64);
+    const outside = Page.wallsOf(seed).filter(([x, y, right, down]) => (right > 0 && y % 100 === 0) || (down > 0 && x % 100 === 0));
+    assert.equal(outside.length, 4 * 6);
+    for (const [x, y, right] of outside) assert.ok(![25, 62.5].includes(right > 0 ? x : y), "a gate is closed");
+  }
+  assert.notDeepEqual([...Page.doorsOf(5)], [...Page.doorsOf(12.3)]);
+});
+
+test("D253: a labyrinth goes on from card to card", () => {
+  const board = new Board(new Card("PPHP"));
+  board.put(new Card("HPHP"), 1, 0, 1);
+  const open = new Landscape(board, 0, 0, "H");
+  same([open.size, open.finished, open.holes.size], [2, false, 1]);
+  board.put(new Card("HRPR"), 2, 0, 2);
+  same(Landscape.finishedAt(board, 2, 0).map(({ land, size }) => [land, size]), [["H", 3]]);
+});
+
+test("D254: it gives 3 points a card, 6 from 5 cards on, and 2 extra for the last card", () => {
+  const score = new Score(2), labyrinth = (...owners) => ({ land: "H", owners, size: owners.length });
+  same(score.pointsFor(labyrinth(1, 2, 2), 1), [8, 6]);
+  same(score.pointsFor(labyrinth(1, 1, 2, 2, 2), 2), [12, 20]);
+});
+
+test("D275: What scores? has a line for the labyrinth, the Minotaur and Circe, with pictures", () => {
+  assert.match(html, /<td>Labyrinth<\/td><td>3 points a card<\/td>/);
+  for (const [id, words] of [["beast", /Minotaur/], ["circe", /Circe[\s\S]*5 points/]]) {
+    assert.match(html.match(new RegExp(`<p id="${id}">[\\s\\S]*?</p>`))[0], words);
+    assert.match(html, new RegExp(`querySelector\\("#${id} svg"\\)\\.innerHTML = \\w+`));
+  }
+});

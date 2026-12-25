@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca</title>
-<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -263,8 +263,8 @@
   dialog::backdrop { background: #0009; }
   dialog p { margin: 12px 0; }
   dialog td { padding: 3px 18px 3px 0; }
-  #ferry, #bridge, #balloon, #market { display: flex; gap: 12px; align-items: center; }
-  #ferry svg, #bridge svg, #balloon svg, #market svg { flex: none; width: 58px; }
+  #ferry, #bridge, #balloon, #market, #beast, #circe { display: flex; gap: 12px; align-items: center; }
+  #ferry svg, #bridge svg, #balloon svg, #market svg, #beast svg, #circe svg { flex: none; width: 58px; }
   @media (max-width: 480px) { dialog { padding: 14px 20px; font-size: 15px; } dialog p { margin: 8px 0; } }
   #players { width: min(430px, 92vw); text-align: center; }
   #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: var(--paper); color: var(--dark); font-size: 19px; text-align: left; }
@@ -348,6 +348,7 @@
     <tr><td>City</td><td>2 points a card</td></tr>
     <tr><td>Lake</td><td>2 points a card</td></tr>
     <tr><td>Olive grove</td><td>3 points a card</td></tr>
+    <tr><td>Labyrinth</td><td>3 points a card</td></tr>
     <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
   </table>
   <p id="whose"></p>
@@ -358,6 +359,8 @@
   <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does that card have <b>a road of its own</b>? Then it needs a <b>bridge</b>, and <b>meadow on both sides</b>. None shall pass the guard, but for <b>1 coin</b> he lets your road over. The two roads stay two roads.</span></p>
   <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>mountains</b> in the way? Then your road takes the <b>balloon</b> instead of the boat. It costs <b>1 coin</b> too.</span></p>
   <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>market</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
+  <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close the first <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>.</span></p>
+  <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <p>The card that is crossed counts as a card of your road. Where the ferryman starts, the land is closed.</p>
   <button id="close">Back to the game</button>
 </dialog>
@@ -367,10 +370,13 @@
 // Each component of docs/architecture.md is one class with the same name.
 
 // Values worth tuning. Why they were chosen is in docs/design.md, under "Numbers".
-const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1 };  // city, lake, olive grove, mountain, road
+const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1, H: 3 };  // city, lake, olive grove, mountain, road, labyrinth
 const BIG_LANDSCAPE = 5;                             // from this many cards, every card counts double
 const LAST_CARD_EXTRA = 2;
 const COINS = 3;                                     // for the ferryman and for bridges: each player, for the whole game
+const CIRCE_STEPS = 2;                               // cards she walks in a turn. The Minotaur walks one
+const MINOTAUR_REMEMBERS = 4;                        // turns: where he was in these he does not go again, if he has another goal
+const REWARD = 5;                                    // for the temple of Circe, when she reaches him
 const MEADOW = "P";                                  // the land that does nothing
 const STARTING_CARD = "CRPR";
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
@@ -394,6 +400,8 @@ const CARDS_IN_PILE = {                              // edges clockwise from the
   CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1, CLCO: 1, LOLM: 1, OMOC: 1, MCML: 1,
   // One land has two sides that touch. Keep these few: they make the map look diagonal.
   CCRR: 1, OORR: 1, MMRR: 1,
+  // The labyrinth.
+  HRPR: 2, HPRP: 2, HPHP: 2, HHHP: 1, HHPP: 1, HRHR: 1, HHHR: 1, HCPO: 1, HLPM: 1,
 };
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
@@ -447,6 +455,11 @@ class Card {
   get hasMarket() {
     return this.edges.split("R").length > 3;
   }
+  // The end of a road in a meadow, or the middle of a card that is all city.
+  get hasTemple() {
+    const road = this.edges.indexOf("R");
+    return this.edges === "CCCC" || (this.edges.split("R").length === 2 && this.edges[opposite(road)] === MEADOW);
+  }
   // The parts of one land that do not touch each other on this card: the three roads at a market, or the road on a bridge and the one below it.
   partsOf(land) {
     const over = (side) => land === "R" && this.hasBridge && side % 2 === this.ferry % 2, sides = this.sidesOf(land);
@@ -491,9 +504,11 @@ class Pile {
 }
 
 // The map: which card lies on which square, who placed it, and which cards a road crosses for a coin. Player 0 is nobody.
+// It asks the Minotaur which squares he refuses.
 class Board {
   constructor(startingCard) {
     this.squares = new Map();
+    this.minotaur = new Minotaur();
     this.put(startingCard, 0, 0, 0);
   }
   // Another map with the same cards, to try things out.
@@ -501,6 +516,7 @@ class Board {
     const copy = new Board(null);
     copy.squares.clear();
     for (const { card, row, column, player } of this.cards) copy.put(Object.assign(new Card(card.edges), card), row, column, player);
+    copy.minotaur = this.minotaur.copy();
     return copy;
   }
   put(card, row, column, player) {
@@ -525,10 +541,19 @@ class Board {
     return sides.length === 0 ? null : sides.filter((side) => !card.fitsBeside(this.beside({ row, column }, side).card, side));
   }
   fits(card, row, column) {
+    return this.matches(card, row, column) && !this.minotaur.refuses(this, card, { row, column });
+  }
+  // The same without the Minotaur.
+  matches(card, row, column) {
     return this.misfits(card, row, column)?.length === 0;
   }
   // Where a road would cross for a coin if the card were laid here: the square of the crossed card, and the side where the road comes. Otherwise null.
   crossingAt(card, row, column) {
+    const crossing = this.matchingCrossing(card, row, column);
+    return crossing && !this.minotaur.refuses(this, card, { row, column }, crossing) ? crossing : null;
+  }
+  // The same without the Minotaur.
+  matchingCrossing(card, row, column) {
     const misfits = this.misfits(card, row, column);
     if (misfits?.length !== 1) return null;
     const [side] = misfits, here = { card, row, column }, next = this.beside(here, side);
@@ -548,6 +573,13 @@ class Board {
   // Every square where it fits only with a coin.
   coinPlaces(card) {
     return this.squaresWhere((row, column) => this.crossingAt(card, row, column) !== null);
+  }
+  // Every square where only the Minotaur is in the way of this card, as it is turned now.
+  refusedPlaces(card, hasCoin = false) {
+    return this.squaresWhere((row, column) => {
+      const crossing = hasCoin ? this.matchingCrossing(card, row, column) : null;
+      return (crossing !== null || this.matches(card, row, column)) && this.minotaur.refuses(this, card, { row, column }, crossing);
+    });
   }
   squaresWhere(works) {
     const found = new Map();
@@ -580,7 +612,7 @@ class Board {
   }
   // Lays a card that needs a coin, and lets the road cross from now on.
   layAcross(card, row, column, player) {
-    const crossing = this.crossingAt(card, row, column);
+    const crossing = this.matchingCrossing(card, row, column);
     this.put(card, row, column, player);
     this.at(crossing.row, crossing.column).card.ferry = crossing.side;
   }
@@ -672,11 +704,145 @@ class Landscape {
   }
 }
 
+// The Minotaur, who gets out of the first finished labyrinth and is in everybody's way, and Circe, who turns him into a princess.
+// Each of them stands on a square of the map, or is null. "story" tells the page what the last turn changed.
+class Minotaur {
+  constructor(chance = Math.random) {
+    this.chance = chance;       // gives a number from 0 to 1, for the walks of the princess
+    this.place = null;
+    this.circe = null;
+    this.princess = null;
+    this.temple = null;         // the card that brought Circe: its square and its player
+    this.goal = null;           // the card he walks to
+    this.trail = [];            // the cards where he was, the last one first
+    this.closing = new Set();   // the squares where a card could finish a land on his card
+    this.isMild = false;        // then he refuses nothing
+    this.story = {};
+  }
+  // Another one in the same place, to try things out. Nothing in here is ever changed, only replaced.
+  copy() {
+    return Object.assign(new Minotaur(), this);
+  }
+  static key({ row, column }) {
+    return row + "," + column;
+  }
+  static isSame(one, other) {
+    return one.row === other.row && one.column === other.column;
+  }
+
+  // Does nobody dare to lay this card here? It is beside him, or it would finish a land that lies on his card.
+  refuses(board, card, square, crossing = null) {
+    if (!this.place || this.isMild) return false;
+    const isBeside = Math.max(Math.abs(square.row - this.place.row), Math.abs(square.column - this.place.column)) === 1;
+    return isBeside || (this.closing.has(Minotaur.key(square)) && this.wouldFinish(board, card, square, crossing));
+  }
+  wouldFinish(board, card, { row, column }, crossing) {
+    if (crossing) board.layAcross(card, row, column, 0);
+    else board.put(card, row, column, 0);
+    const finished = Landscape.finishedAt(board, row, column, crossing);
+    board.takeBack(row, column, crossing);
+    return finished.some((landscape) => this.standsIn(landscape));
+  }
+  standsIn({ cards }) {
+    return [...cards].some((placed) => Minotaur.isSame(placed, this.place));
+  }
+
+  // After every card. First he goes, then she goes. "cardsLeft" are the cards that can still come.
+  turnIsOver(board, newest, finished, cardsLeft) {
+    this.story = {};
+    if (this.princess) return this.stroll(board);
+    if (this.place) this.walk(board, newest);
+    else if (finished.some(({ land }) => land === "H")) this.getOut(newest, finished.find(({ land }) => land === "H"));
+    else return;
+    if (this.circe) this.follow(board);
+    else this.bringCirce(board, newest, cardsLeft);
+    if (this.circe && Minotaur.isSame(this.circe, this.place)) this.becomePrincess();
+    else this.lookAround(board, cardsLeft);
+  }
+  // On the last card of the labyrinth. A road that crosses can finish it from outside, and then he is on the card inside.
+  getOut(newest, { cards }) {
+    const { row, column } = cards.has(newest) ? newest : [...cards][0];
+    this.place = { row, column };
+    this.story = { isOut: true, beast: [this.place] };
+  }
+  walk(board, newest) {
+    const from = this.place;
+    this.trail = [from, ...this.trail].slice(0, MINOTAUR_REMEMBERS);
+    this.goal = this.chooseGoal(board);
+    this.place = Minotaur.nextStep(board, from, this.goal ?? newest);
+    this.story = { beast: [from, this.place] };
+  }
+  // The nearest card of a land that is nearly finished and that he does not stand in. He keeps his goal as long as it is one.
+  chooseGoal(board) {
+    const lands = Landscape.open(board).filter(({ holes }) => holes.size === 1);
+    const isIn = ({ cards }, square) => [...cards].some((placed) => Minotaur.isSame(placed, square));
+    if (this.goal && !Minotaur.isSame(this.goal, this.place) && lands.some((land) => isIn(land, this.goal))) return this.goal;
+    const far = Minotaur.distancesTo(board, this.place), others = lands.filter((land) => !this.standsIn(land));
+    const fresh = others.filter((land) => !this.trail.some((square) => isIn(land, square)));
+    const cards = (fresh.length > 0 ? fresh : others).flatMap((land) => [...land.cards]);
+    if (cards.length === 0) return null;
+    const { row, column } = cards.reduce((best, one) => far.get(Minotaur.key(one)) < far.get(Minotaur.key(best)) ? one : best);
+    return { row, column };
+  }
+  // How many cards one walks from each card to this square.
+  static distancesTo(board, square) {
+    const far = new Map([[Minotaur.key(square), 0]]), toVisit = [square];
+    for (const here of toVisit) for (const next of Minotaur.neighbours(board, here)) {
+      if (far.has(Minotaur.key(next))) continue;
+      far.set(Minotaur.key(next), far.get(Minotaur.key(here)) + 1);
+      toVisit.push(next);
+    }
+    return far;
+  }
+  static neighbours(board, square) {
+    return [0, 1, 2, 3].map((side) => board.beside(square, side)).filter(Boolean).map(({ row, column }) => ({ row, column }));
+  }
+  // One card further on the shortest way.
+  static nextStep(board, from, to) {
+    const far = Minotaur.distancesTo(board, to), farFrom = (square) => far.get(Minotaur.key(square));
+    return Minotaur.neighbours(board, from).reduce((best, next) => farFrom(next) < farFrom(best) ? next : best, from);
+  }
+  // A new temple brings Circe. If no other one can come, she takes the last temple on the map.
+  bringCirce(board, newest, cardsLeft) {
+    const isLastChance = !this.story.isOut && !cardsLeft.some((edges) => new Card(edges).hasTemple);
+    const temple = newest.card.hasTemple ? newest : isLastChance ? board.cards.findLast(({ card, player }) => card.hasTemple && player !== 0) : undefined;
+    if (!temple) return;
+    const { row, column, player } = temple;
+    this.temple = { row, column, player };
+    this.circe = { row, column };
+    this.story = { ...this.story, isMagic: true, circe: [this.circe] };
+  }
+  follow(board) {
+    const way = [this.circe];
+    while (way.length <= CIRCE_STEPS && !Minotaur.isSame(way.at(-1), this.place)) way.push(Minotaur.nextStep(board, way.at(-1), this.place));
+    this.circe = way.at(-1);
+    this.story = { ...this.story, circe: way };
+  }
+  becomePrincess() {
+    this.princess = this.place;
+    this.story = { ...this.story, hasMet: true, princess: [this.princess], reward: this.temple };
+    this.place = this.circe = null;
+  }
+  stroll(board) {
+    const from = this.princess, ways = Minotaur.neighbours(board, from);
+    this.princess = ways[Math.floor(this.chance() * ways.length)];
+    this.story = { princess: [from, this.princess] };
+  }
+  // Which squares are dangerous now? If then no card fits anywhere, he lets them build.
+  lookAround(board, cardsLeft) {
+    const around = Landscape.open(board).filter((landscape) => landscape.holes.size === 1 && this.standsIn(landscape));
+    this.closing = new Set(around.flatMap(({ holes }) => [...holes.keys()]));
+    this.isMild = false;
+    this.isMild = !cardsLeft.some((edges) => board.fitsSomewhere(new Card(edges)));
+  }
+}
+
 // The points of all players.
 class Score {
   constructor(players = 2) {
     this.totals = Array(players).fill(0);
     this.lastFinished = [];
+    this.lastReward = null;  // the player and the points, for the temple of Circe
   }
   // The points for the own cards.
   ownPoints({ land, owners, size }) {
@@ -715,7 +881,13 @@ class Score {
   }
   add(landscapes, lastPlayer) {
     this.lastFinished = this.describe(landscapes, lastPlayer);
+    this.lastReward = null;
     for (const { points } of this.lastFinished) this.totals = this.totals.map((total, i) => total + points[i]);
+  }
+  // For the player who laid the temple of Circe.
+  reward(player) {
+    this.totals = this.totals.map((total, i) => i === player - 1 ? total + REWARD : total);
+    this.lastReward = { player, points: REWARD };
   }
   // Everybody with the most points.
   get winners() {
@@ -740,7 +912,7 @@ class Rival {
   // The same in small pieces, so that the page can draw in between. After each piece it gives the best move so far.
   // It thinks on its own copy of the map.
   *think({ board, edges, player, coins, kinds }) {
-    const table = { board: board.copy(), coins: [...coins], player, me: player };
+    const table = { board: board.copy(), coins: [...coins], player, me: player, left: Object.keys(kinds), countsCirce: this.name === "Fox" };
     const moves = Rival.movesFor(table.board, edges, coins[player - 1] > 0);
     return this.name === "Owl" ? this.easyMove(table, moves) : yield* this.slyMove(table, moves, kinds);
   }
@@ -763,8 +935,23 @@ class Rival {
     else board.put(card, row, column, player);
     if (crossing) coins[player - 1]--;
     const finished = Landscape.finishedAt(board, row, column, crossing).map((landscape) => score.pointsFor(landscape, player));
+    if (table.countsCirce && card.hasTemple && board.minotaur.place && !board.minotaur.circe) finished.push([0, 1].map((i) => i === player - 1 ? REWARD : 0));
     table.player = 3 - player;
     return [0, 1].map((i) => finished.reduce((sum, points) => sum + points[i], 0));
+  }
+  // Lays a card to play on from there: the Minotaur and Circe go on too.
+  static play(table, move) {
+    const { board, left } = table, { row, column, crossing } = move, before = board.minotaur;
+    Rival.lay(table, move);
+    board.minotaur = before.copy();
+    board.minotaur.turnIsOver(board, board.at(row, column), Landscape.finishedAt(board, row, column, crossing), left);
+    table.before = [...(table.before ?? []), before];
+  }
+  // Takes back a move that was played.
+  static undo(table, move) {
+    table.board.minotaur = table.before.at(-1);
+    table.before = table.before.slice(0, -1);
+    Rival.takeBack(table, move);
   }
   static takeBack(table, { row, column, crossing }) {
     table.player = 3 - table.player;
@@ -805,9 +992,9 @@ class Rival {
     for (let i = 0; i < FOX.orders; i++) {
       this.shuffle(hidden);
       for (const [n, { move, points }] of best.entries()) {
-        Rival.lay(table, move);
+        Rival.play(table, move);
         sums[n] += Rival.lead(points, me) + this.playOn(table, hidden, outlook);
-        Rival.takeBack(table, move);
+        Rival.undo(table, move);
         yield bestSoFar;
       }
       bestSoFar = best[sums.indexOf(Math.max(...sums))].move;
@@ -832,12 +1019,12 @@ class Rival {
       const { player } = table, moves = Rival.movesFor(table.board, edges, false);
       if (moves.length === 0) continue;
       const [{ move, points }] = Rival.rank(table, moves, (gain) => Rival.lead(gain, player) + this.chance());
-      Rival.lay(table, move);
+      Rival.play(table, move);
       laid.push(move);
       lead += Rival.lead(points, table.me);
     }
     lead += outlook();
-    for (const move of laid.reverse()) Rival.takeBack(table, move);
+    for (const move of laid.reverse()) Rival.undo(table, move);
     return lead;
   }
   // Makes the function that says what the open landscapes and the coins promise: above 0 is good for the Fox.
@@ -922,6 +1109,10 @@ class Game {
   get coinPlaces() {
     return this.coinTaken ? this.board.coinPlaces(this.hand) : [];
   }
+  // The squares where only the Minotaur is in the way.
+  get refusedPlaces() {
+    return this.hand ? this.board.refusedPlaces(this.hand, this.coinTaken) : [];
+  }
   get canPay() {
     return this.hand !== null && this.coins[this.player - 1] > 0 && this.board.coinHelps(this.hand);
   }
@@ -956,7 +1147,10 @@ class Game {
       this.board.layAcross(this.hand, row, column, this.player);
       this.coins[this.player - 1]--;
     } else this.board.place(this.hand, row, column, this.player);
-    this.score.add(Landscape.finishedAt(this.board, row, column, crossing), this.player);
+    const finished = Landscape.finishedAt(this.board, row, column, crossing), { minotaur } = this.board;
+    this.score.add(finished, this.player);
+    minotaur.turnIsOver(this.board, this.board.at(row, column), finished, this.pile.cards);
+    if (minotaur.story.reward) this.score.reward(minotaur.story.reward.player);
     this.newest = crossing ? { row, column, crossing } : { row, column };
     this.coinTaken = false;
     this.hand = null;
@@ -1000,7 +1194,7 @@ const FADE_OUT = 350;       // milliseconds: the texts of the banner disappear
 const FADE_IN = 900;        // milliseconds: they appear on the other side
 const GLIDE = 1200;         // milliseconds: the map moves to make room
 const JAGGED = 5.5;         // how far a cape or an inlet reaches, on a card of 100. 0 is smooth
-const JAGGED_LAND = { L: 1, M: 0.7, O: 0.5, C: 0.28 };  // so the kind of border also tells the lands apart
+const JAGGED_LAND = { L: 1, M: 0.7, O: 0.5, C: 0.28, H: 0.12 };  // so the kind of border also tells the lands apart
 // Seconds, and for the walkers a hundredth of a card a second.
 const LEAP_EVERY = 7, LEAP_TIME = 2.1;
 const CIRCLE_TIME = 13;
@@ -1071,9 +1265,15 @@ const RIVAL_TIME = { waits: 1100, Owl: 1000, Fox: 1500, coin: 900, square: 600 }
 const RIVAL_THINKS = 1000;  // milliseconds: then it takes the best move it has found
 const THINK_PIECE = 8;      // milliseconds between two pictures
 const CLEAR_STARS = 0.7;    // from this strength on it counts as night
+// The labyrinth: so many rooms in a row on each card, and in which of them the gates in its sides are. So the ways of two cards meet.
+const ROOMS = 8, GATE_ROOMS = [2, 5];
+// The Minotaur, Circe and the princess, in seconds after the card: when he gets out, when each one walks, and when he turns into her.
+const CAST = { out: 2.7, walks: [0.4, 2], strolls: [0.4, 2.8], comes: 2.6, smoke: 2.9, turns: 3.9, leaves: 4.6, reward: 3.5, rewardStays: 3, over: 99 };
+const CAST_SIZE = { beast: 1.35, circe: 1.2, princess: 1.2 };
+const FEAR = 75;            // hundredths of a card: whoever is nearer to him runs away
 
 const PLAYER_COLOR = ["", "#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"];
-const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
+const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road", H: "Labyrinth" };
 const INK = "#14233f", GOLD = "#ffc93c", TEAL = "#1f5f73", RED = "#d5513f", SAND = "#efe2a6", WOOD = "#7a4a2c";
 const byId = (id) => document.getElementById(id);
 const ALL_SIDES = [0, 1, 2, 3];
@@ -1206,6 +1406,10 @@ const BOAT = stroke("#5a3325", 1.2, "M0,-11V3") + fill("#e9a33b", "M-5.5,-9.5H6L
   + fill(WOOD, "M-10,1C-6,3 6,3 10,-1C9,5 6,7 0,7C-6,7 -9,5 -10,1z") + stroke("#cfeeea", 1.5, "M-9,8.5H10");
 const FIELD = fill("#d6d592", "M-50,-14C-20,-18 20,-10 50,-14V15C20,19 -20,11 -50,15z");
 
+// The horns of a bull on a red pillar, as on the walls of Knossos.
+const HORNS = `<ellipse cx="1" cy="9" rx="10" ry="2.4" fill="#4f3d66" opacity=".35"/>` + fill("#b8371f", "M-6,9V2H6V9z") + fill("#fff", "M-7.5,3.5V0H7.5V3.5z")
+  + `<path d="M-9,-11Q-8,-2 0,-3Q8,-2 9,-11Q12,0 6.5,.5H-6.5Q-12,0 -9,-11z" fill="#fff" stroke="#4f3d66" stroke-width=".9" stroke-linejoin="round"/>`;
+
 // Each land: its colour, the lines of its border from the lowest to the highest, and its things as [drawing, size].
 // "coast" is drawn on the land only. "scene" is for a card with this land on all sides, and leaves room for its animal.
 const LAND = {
@@ -1224,6 +1428,7 @@ const LAND = {
     things: [[PEAK, 1.1], [HILL, 0.8], [HILL, 0.8], ...times(4, () => [PEAK, 0.75])],
     scene: [[HILL, 1.2, 12, 44], [HILL, 1.2, 88, 48], [PEAK, 1.5, 25, 28], [PEAK, 1.3, 76, 25], [PEAK, 1.7, 51, 42], [HILL, 1.2, 48, 68],
       [PEAK, 1.3, 18, 80], [PEAK, 1.6, 83, 77], [PEAK, 1.05, 50, 90]] },
+  H: { color: "#ddd3e4", border: [["#4f3d66", 5], ["#a893bd", 2]], things: [[HORNS, 0.8]], scene: [[HORNS, 1, 50, 50]] },
 };
 
 // ---------- Animals and people, around the point 0,0. Two groups "leg" swing against each other.
@@ -1402,8 +1607,24 @@ const CELEBRATION = {
     + `<g opacity="${visibleAt(age)}" transform="translate(${x},${y - 9 * jump(age + i * 0.2)}) rotate(${8 * Math.sin(age * 5)}) scale(${i % 2 ? -0.85 : 0.85},.85)">${BOAR}</g>`,
   M: (x, y, age, i) => times(2, (n) => `<g opacity="${visibleAt(age)}" transform="translate(${x},${y - age * 4})
     rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BUZZARD}</g>`).join(""),
+  H: (x, y, age, i) => [0, 0.35, 0.8].map((start, n) => burst(x + (n - 1) * 18, y + 10 * (n % 2), age - start - 0.1 * i, ["#fff", "#c9b9d6"], 22)).join(""),  // dust of old stones
   R: (x, y, age) => [0.3, 1.6].map((start) => burst(x, y - 12, age - start, ["#d8412f", "#1c4f9e", GOLD], 28)).join(""),
 };
+
+// Two small clouds, as from the nose of a bull.
+const steam = (x, y, age, lasts) => age < 0 || age > lasts ? "" : [-1, 1].map((side) =>
+  `<circle cx="${x + side * (5 + age * 13)}" cy="${y - age * 6}" r="${2 + age * 4}" fill="#fff" stroke="#a893bd" stroke-width=".5" opacity="${0.85 * limit(lasts - age)}"/>`).join("");
+// A round cloud that grows and rises.
+function smoke(x, y, age, colors, size = 1) {
+  if (age < 0 || age > 1.7) return "";
+  return times(15, (i) => {
+    const turn = i * 2.4, far = size * (8 + 26 * softly(limit(age / 1.3))) * (0.4 + 0.6 * luck(i + 0.2)), wide = size * (6 + 7 * luck(i)) * limit(age * 5);
+    return dot(x + far * Math.cos(turn), y - 6 + far * 0.8 * Math.sin(turn) - 12 * age, wide, wide, colors[i % colors.length], 0.92 * limit((1.7 - age) * 1.4));
+  }).join("");
+}
+const HEART = "M0,5C-8,-1 -4,-6 0,-2.5C4,-6 8,-1 0,5z";
+const hearts = (x, y, age) => age < 0 || age > 1.6 ? "" : [-1, 0, 1].map((i) =>
+  `<g opacity="${limit((1.6 - age) * 2)}">${at(x + i * 14, y - 16 * age - (i === 0 ? 5 : 0), i === 0 ? 1.1 : 0.8, fill(RED, HEART))}</g>`).join("");
 
 // What a touch adds for a moment: water, snow, dust, olives, grass. Never a person or an animal.
 const snowball = (x, y, size, i) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${i % 3 === 0 ? "#dbe9f2" : "#fff"}" stroke="#a9c3d4" stroke-width=".7"/>`;
@@ -1419,6 +1640,7 @@ const TOUCHED = {
     return rings.concat(drops).join("");
   },
   O: (x, y, age) => burst(x, y - 6, age, ["#3f4f1c", "#6b3a5c"], 20),
+  H: (x, y, age) => steam(x, y, age, 1.4),  // somebody snorts in there
   // Snow breaks off above the finger, gets wider and faster, and ends in a white cloud.
   M(x, y, age) {
     const cardTop = Math.floor(y / 100) * 100 + 8;
@@ -1642,6 +1864,34 @@ const GUARD = dot(0, 9.5, 9, 2.2, "#5a4a3059") + stroke("#e3ab7f", 2.8, "M-2.5,2
   + `<g class="helmet"><path d="M-4.6,-8.5Q-5.5,-16 0,-16.3Q5.5,-16 4.6,-8.5L1.3,-7.8V-11.5H-1.3V-7.8z" fill="${BRONZE}" stroke="#6b4a10" stroke-width=".9"/>`
   + `<path d="M-6.5,-14Q-6.5,-22 1,-21.5Q7.5,-21 7.5,-13.5Q5,-17 0,-17Q-4,-17 -6.5,-14z" fill="${RED}" stroke="#8a2a20" stroke-width=".8"/></g>`;
 
+// ---------- The Minotaur, Circe and the princess. She still has two very small horns.
+const HIDE = "#6b3a22", DARK_HIDE = "#5a2f1c", IVORY = "#fff3d6", ROBE = "#3f7f5f", ORANGE_HAIR = "#e2952b";
+const HUMAN_EYES = dot(-1.8, -11.5, 0.7, 0.7, "#231d2b") + dot(1.8, -11.5, 0.7, 0.7, "#231d2b");
+const HEAD_OF_BULL = `<path d="M-8,-23Q-20,-22 -19,-33Q-15,-27 -6,-28zM8,-23Q20,-22 19,-33Q15,-27 6,-28z" fill="${IVORY}" stroke="#6b5a3a" stroke-width=".8"/>`
+  + fill(DARK_HIDE, "M-9,-21L-16,-19L-9,-16zM9,-21L16,-19L9,-16z") + fill(HIDE, "M-9,-27Q0,-32 9,-27L6.5,-12Q0,-7 -6.5,-12z") + fill("#3a2015", "M-5,-30Q0,-22 5,-30L2,-24H-2z")
+  + dot(0, -12.5, 6.6, 4.4, "#d9a07c") + dot(-2.6, -13, 1.1, 1.1, "#3a2015") + dot(2.6, -13, 1.1, 1.1, "#3a2015") + stroke(GOLD, 1.3, "M-2.2,-10.5a2.4,2.4 0 1 0 4.4,0")
+  + dot(-4.2, -20.5, 2, 2, "#fff") + dot(4.2, -20.5, 2, 2, "#fff") + dot(-3.8, -20, 1, 1, "#231d2b") + dot(3.8, -20, 1, 1, "#231d2b") + stroke("#3a2015", 1.5, "M-7,-23.5L-2,-21.5M7,-23.5L2,-21.5");
+const MINOTAUR = dot(0, 21, 17, 3.6, "#3a2418", 0.35)
+  + leg(stroke(DARK_HIDE, 7.5, "M-6,8L-7,18"), fill("#231d2b", "M-11,17H-3.5V21H-11z")) + leg(stroke(HIDE, 7.5, "M6,8L7,18"), fill("#231d2b", "M3.5,17H11V21H3.5z"))
+  + stroke(DARK_HIDE, 2, "M10,8Q20,10 18,0") + fill("#231d2b", "M16,1l4,-1l-1,-5l-3,2z") + stroke("#7c4429", 6.5, "M-12,-9Q-20,-3 -16,6M12,-9Q20,-3 16,6")
+  + fill("#8a4c2e", "M-15,-12Q0,-18 15,-12Q14,0 8.5,8H-8.5Q-14,0 -15,-12z") + stroke(DARK_HIDE, 1.3, "M-6,-6Q-3,-3 0,-6Q3,-3 6,-6M0,-5V4")
+  + fill("#b8371f", "M-9.5,5H9.5L8,14H-8z") + fill(GOLD, "M-9.5,5H9.5V8H-9.5z") + HEAD_OF_BULL;
+const CIRCE = dot(0, 15, 9, 2.2, "#3a2418", 0.3) + fill(ORANGE_HAIR, "M-6,-14Q-10,-4 -7,4L7,4Q10,-4 6,-14z") + fill(ROBE, "M-4,-6H4L9,15Q0,18 -9,15z")
+  + stroke(GOLD, 1.8, "M-4.5,1H4.5") + stroke(GOLD, 1.2, "M-7,12Q0,15 8,12") + stroke("#e3ab7f", 2.2, "M-3.5,-4L-8,3M3.5,-4L10,-8") + stroke(WOOD, 1.5, "M8.5,-4L13,-17")
+  + `<path d="M13,-23l1.5,3.8l4,.3l-3.1,2.6l1,4l-3.4,-2.2l-3.4,2.2l1,-4l-3.1,-2.6l4,-.3z" fill="#ffe38a" stroke="#c78f22" stroke-width=".6"/>`
+  + dot(0, -12, 5, 5, "#e3ab7f") + fill(ORANGE_HAIR, "M-5.5,-10Q-7,-19 0,-19Q7,-19 5.5,-10Q3,-15 0,-15Q-3,-15 -5.5,-10z") + fill(GOLD, "M-5,-17L-3,-21L0,-18.5L3,-21L5,-17z")
+  + HUMAN_EYES + stroke("#a83a33", 0.8, "M-1.5,-9.3q1.5,1.2 3,0");
+const PRINCESS = dot(0, 15, 11, 2.4, "#3a2418", 0.3) + fill(HIDE, "M-5.5,-14Q-9,-4 -6,2H6Q9,-4 5.5,-14z") + fill("#e27a9c", "M-4,-6H4L11,14Q0,18 -11,14z")
+  + fill("#f6b6c9", "M-7.5,7Q-3,10 0,7Q3,10 7.5,7L11,14Q0,18 -11,14z") + stroke(GOLD, 1.6, "M-4.5,0H4.5") + stroke("#d9a07c", 2.1, "M-3.5,-4L-8.5,2M3.5,-4L9,-9")
+  + dot(0, -12, 5, 5, "#d9a07c") + fill(HIDE, "M-5.5,-10Q-6.5,-18.5 0,-18.5Q6.5,-18.5 5.5,-10Q3.5,-15 0,-15Q-3.5,-15 -5.5,-10z")
+  + `<path d="M-5,-16.5Q-9,-17 -8,-21Q-6.5,-18.5 -3.5,-18.5zM5,-16.5Q9,-17 8,-21Q6.5,-18.5 3.5,-18.5z" fill="${IVORY}" stroke="#6b5a3a" stroke-width=".5"/>`
+  + `<path d="M-4,-17.5V-22.5L-2,-20L0,-23.5L2,-20L4,-22.5V-17.5z" fill="${GOLD}" stroke="#c78f22" stroke-width=".6"/>`
+  + HUMAN_EYES + stroke("#a83a33", 0.9, "M-1.6,-9.5q1.6,1.6 3.2,0") + dot(-3.2, -10, 0.9, 0.9, "#e27a7a", 0.7) + dot(3.2, -10, 0.9, 0.9, "#e27a7a", 0.7);
+const ACTORS = { princess: PRINCESS, beast: MINOTAUR, circe: CIRCE };  // from the back to the front
+// A square where the card would fit, but nobody dares to build.
+const REFUSED = `<rect x="4" y="4" width="92" height="92" rx="6" fill="#4b2a20" fill-opacity=".5" stroke="#f0b49a" stroke-width="2.5" stroke-dasharray="7 6"/>
+  <svg x="18" y="16" width="64" height="64" viewBox="-21 -36 42 32" opacity=".92">${HEAD_OF_BULL}</svg>`;
+
 const FLAT_ENDS = `style="stroke-linecap: butt"`;  // a line that ends exactly at its last point
 const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#e8eff5" stroke-opacity=".4" stroke-dasharray="6 5"/>`;
 
@@ -1672,6 +1922,7 @@ class Page {
     this.living = [];
     this.hired = 0;           // how many people have come to the roads
     this.fallers = [];
+    this.cast = null;         // see startCast
     this.flights = new Map(); // of the balloons that were tapped: see flightOf
     this.clearShot();
     this.clearIcarus();
@@ -1940,7 +2191,7 @@ class Page {
   static landShape({ edges, turns }, land, seed, corners = [true, true, true, true]) {
     const own = (side) => (side + turns) % 4;  // the lines are made for the card before it was turned
     const sides = ALL_SIDES.filter((side) => edges[own(side)] === land);
-    const passes = (side) => "CLOM".includes(edges[own(side + 1)]) && edges[own(side + 1)] === edges[own(side + 3)];
+    const passes = (side) => "CLOMH".includes(edges[own(side + 1)]) && edges[own(side + 1)] === edges[own(side + 3)];
     const borders = [], area = [];
     for (const side of sides) {
       const { guide, aroundCorner } = borderFrom(side, sides, passes(side));
@@ -1991,10 +2242,43 @@ class Page {
     const { shape, area, borders, places } = Page.landShape(card, land, this.seedOf(card), corners);
     const ground = pathOf(area) + "Z", id = this.newId();
     const lines = (layers) => layers.flatMap(([paint, width, more]) => borders.map((line) => stroke(paint, width, pathOf(line), more))).join("");
-    const water = coast.length === 0 ? "" : `<clipPath id="${id}"><path d="${ground}"/></clipPath><g clip-path="url(#${id})">${lines(coast)}</g>`;
-    const standing = shape === "all" ? scene : places.flatMap((place, i) => Page.isDry(card, place) ? [[...things[i], ...place]] : []).sort((one, other) => one[3] - other[3]);
-    return `<g data-land="${land}">${fill(color, ground)}${water}${lines(border)}${
+    const inside = land === "H" ? Page.mazePicture(this.seedOf(card), card.turns) : lines(coast);
+    const filling = inside === "" ? "" : `<clipPath id="${id}"><path d="${ground}"/></clipPath><g clip-path="url(#${id})">${inside}</g>`;
+    const standing = shape === "all" ? scene : places.slice(0, things.length).flatMap((place, i) => Page.isDry(card, place) ? [[...things[i], ...place]] : []).sort((one, other) => one[3] - other[3]);
+    return `<g data-land="${land}">${fill(color, ground)}${filling}${lines(border)}${
       standing.map(([drawing, size, x, y]) => `<g class="thing">${at(x, y, size, drawing)}</g>`).join("")}</g>`;
+  }
+  // The doors of a real maze: from its first room a way goes on by chance to a new room, and turns back where there is none.
+  // Rooms have even numbers for row and column, and the door between two rooms has the number between them.
+  static doorsOf(seed) {
+    const doors = new Set(), seen = new Set(["6,6"]), way = [[6, 6]], last = 2 * ROOMS - 2;
+    for (let step = 0; way.length > 0; step++) {
+      const [row, column] = way.at(-1);
+      const next = SIDES.map((side) => [row + 2 * side.row, column + 2 * side.column])
+        .filter((room) => room.every((at) => at >= 0 && at <= last) && !seen.has(room.join()));
+      if (next.length === 0) { way.pop(); continue; }
+      const room = next[Math.floor(luck(seed * 3.1 + step * 1.7) * next.length)];
+      seen.add(room.join());
+      doors.add([(row + room[0]) / 2, (column + room[1]) / 2].join());
+      way.push(room);
+    }
+    return doors;
+  }
+  // Its walls as [x, y, how far to the right, how far down], on a card of 100.
+  static wallsOf(seed) {
+    const doors = Page.doorsOf(seed), wide = 100 / ROOMS, all = times(ROOMS, (i) => i), walls = [];
+    for (const i of all) for (const j of all) {
+      if (i < ROOMS - 1 && !doors.has([2 * i + 1, 2 * j].join())) walls.push([j * wide, (i + 1) * wide, wide, 0]);
+      if (i < ROOMS - 1 && !doors.has([2 * j, 2 * i + 1].join())) walls.push([(i + 1) * wide, j * wide, 0, wide]);
+    }
+    for (const i of all.filter((room) => !GATE_ROOMS.includes(room))) for (const edge of [0, 100]) walls.push([i * wide, edge, wide, 0], [edge, i * wide, 0, wide]);
+    return walls;
+  }
+  // The maze turns with its card.
+  static mazePicture(seed, turns) {
+    const walls = Page.wallsOf(seed).map(([x, y, right, down]) => `M${x},${y}l${right},${down}`).join("");
+    const drawn = (color, width) => `<g transform="rotate(${turns % 4 * 90} 50 50)">${stroke(color, width, walls)}</g>`;
+    return `<g transform="translate(1,1.6)">${drawn("#b9a9c8", 3.4)}</g>${drawn("#6d5788", 2.7)}`;
   }
   // A road with one end on this card ends in a land, or in the meadow at a temple.
   static roadEnd({ edges }) {
@@ -2166,7 +2450,8 @@ class Page {
   }
   // The flag, name, points and gain of everybody. "mine" is whose bar it is, and "now" whose turn it shows. 0 is nobody.
   chips(mine, now = 0) {
-    const { score: { totals, lastFinished }, hand, players } = this.game, gains = Page.gainOf(hand ? [] : lastFinished, players);
+    const { score: { totals, lastFinished, lastReward }, hand, players } = this.game, gains = Page.gainOf(hand ? [] : lastFinished, players);
+    if (!hand && lastReward) gains[lastReward.player - 1] += lastReward.points;
     return this.everybody().map((player) => `<div class="player player${player}${player === mine ? " mine" : ""}${player === now ? " now" : ""}">${
       Page.flag(player)}${this.headOf(player, gains)}<span class="name">${Page.nameOf(player, this.rivalName)}</span><b>${totals[player - 1]}</b><i>${gains[player - 1] ? `+${gains[player - 1]}` : ""}</i></div>`).join("");
   }
@@ -2180,14 +2465,14 @@ class Page {
     return `<g transform="translate(${column * 100},${row * 100})">${picture}</g>`;
   }
   // From below to above: the edge of the earth, who falls, the cards, who walks below a bridge, the bridges, who walks elsewhere,
-  // the flags, the animals, the guards, the signs, and the marked squares.
+  // the flags, the animals, the guards, the squares that the Minotaur refuses, he and the others, the signs, and the marked squares.
   drawMap() {
     const { board, newest, chosen } = this.game, [places, coinPlaces] = this.marked();
     this.calmDown();
     this.effects = [];
     const landscapes = this.landscapes();
     const walkers = landscapes.filter(({ land }) => land === "R").flatMap((road) => this.walkersOn(road));
-    const animals = landscapes.filter(({ land }) => land !== "R").flatMap((landscape) => this.animalsIn(landscape));
+    const animals = landscapes.filter(({ land }) => land in ANIMAL).flatMap((landscape) => this.animalsIn(landscape));
     const finished = board.cards.length > 1 ? Landscape.finishedAt(board, newest.row, newest.column, newest.crossing) : [];
     const cards = board.cards.map((placed) => this.onSquare(placed,
       `<g class="card">${this.cardPicture(placed.card, (land) => this.cornersOf(placed, land))}</g>`));
@@ -2197,9 +2482,11 @@ class Page {
     const water = board.cards.map((placed) => this.onSquare(placed, Page.waterfalls(board, placed).map(waterfallPicture).join("")));
     const boatsFirst = ["hasBoat", "hasBalloon"].map((kind) => board.cards.filter(({ card }) => card[kind])), crossed = boatsFirst.flat(), bridges = board.cards.filter(({ card }) => card.hasBridge);
     const pictures = (living) => living.map(({ picture }) => picture).join("");
+    this.startCast();
+    const refused = this.game.rivalsTurn ? [] : this.game.refusedPlaces;
     byId("map").innerHTML = `${MIST}<g pointer-events="none">${edge.join("")}${water.join("")}<g id="fallers"></g></g>
       ${cards.join("")}<g pointer-events="none">${Page.workPicture(board)}<g id="below"></g>${bridges.map((placed) => this.onSquare(placed, `<svg width="100" height="100">${Page.bridgePicture(placed.card)}</svg>`)).join("")}<g id="above">${pictures(walkers)}</g>${boatsFirst[0].map(() => `<g class="boat">${FERRY_BOAT}</g>`).join("")}${flags.join("")}${pictures(animals)}${boatsFirst[1].map(() => `<g class="boat balloon" pointer-events="auto">${BALLOON}</g>`).join("")}${bridges.map(() => `<g class="guard" pointer-events="auto">${GUARD}</g>`).join("")}
-      ${this.goldLines(finished)}<g id="effects"></g></g>
+      ${this.goldLines(finished)}<g id="effects"></g>${refused.map((place) => this.onSquare(place, REFUSED)).join("")}${this.castPicture()}</g>
       ${this.rivalsCard()}${places.map((place) => this.squarePicture(place, chosen)).join("")}${coinPlaces.map((place) => this.squarePicture(place, chosen, true)).join("")}`;
     const boats = byId("map").querySelectorAll(".boat");
     this.boats = crossed.map((placed, i) => ({ placed, element: boats[i] }));
@@ -2243,8 +2530,9 @@ class Page {
     clearTimeout(this.pointsEnd);
     const { chosen, wouldGive, newest, board, score } = this.game;
     const left = POINTS_STAY - (performance.now() - this.placedAt);
-    if (!chosen && (finished.length === 0 || left <= 0)) return;
-    const list = chosen ? wouldGive : score.perCard(finished, board.at(newest.row, newest.column));
+    const { reward } = board.minotaur.story, rewards = reward && !this.moving ? [Page.rewardOn(reward)] : [];  // when he moves, it waits for the smoke
+    if (!chosen && (finished.length + rewards.length === 0 || left <= 0)) return;
+    const list = chosen ? wouldGive : [...score.perCard(finished, board.at(newest.row, newest.column)), ...rewards];
     byId("map").insertAdjacentHTML("beforeend", list.map((one) => this.pointsPicture(one, chosen !== null)).join(""));
     if (chosen) return;
     const signs = [...byId("map").querySelectorAll(".points")];
@@ -2465,6 +2753,7 @@ class Page {
   stopEverybody() {
     this.effects = [];
     this.fallers = [];
+    if (this.cast) this.cast.age = CAST.over;
     this.clearShot();
     this.clearIcarus();
     for (const flight of this.flights.values()) flight.age = Infinity;
@@ -2480,6 +2769,7 @@ class Page {
     this.effects = this.effects.filter(({ age, lasts }) => age < lasts);
     if (this.touched) this.touched.age += seconds;
     if (this.touched?.age > TOUCH_TIME) this.calmDown();
+    this.stepCast(seconds);
     this.stepShot(seconds);
     this.stepIcarus(seconds);
     this.stepGuards(seconds);
@@ -2500,6 +2790,7 @@ class Page {
     const effects = this.effects.map(({ draw, spots, age }) => spots.map(([x, y], i) => draw(x, y, age, i)).join("")).join("");
     if (effects !== this.drawnEffects) byId("effects").innerHTML = effects;
     this.drawnEffects = effects;
+    this.drawCast();
   }
   moveBoat({ placed, element }) {
     const { card: { ferry }, row, column } = placed, { at: along, away } = this.boatNow(placed), [x, y] = quarterTurns([50, along], ferry);
@@ -2666,15 +2957,18 @@ class Page {
   // One moment in the life of somebody on a road: away after a fall, looking down at the edge, running, or walking.
   stepWalker(walker, seconds) {
     if (!this.moving) return;
-    const { route, ends, flees } = walker, length = route.at(-1).far;
+    const { route, ends } = walker, length = route.at(-1).far, fear = this.fearOf(walker);
+    if (fear) walker.flees = fear;
+    const { flees } = walker;
     if (walker.away > 0) {
       walker.away -= seconds;
       if (walker.away <= 0) this.walkAgain(walker);
       return;
     }
     walker.seen = limit(walker.seen + 2 * seconds);
-    const runs = flees !== 0 && runsAway(this.touched?.age ?? Infinity);
+    const runs = walker.runs = Boolean(fear) || (flees !== 0 && runsAway(this.touched?.age ?? Infinity));
     if (flees !== 0 && !runs) this.turnBack(walker);
+    if (fear === 0 && !this.onWater(route, walker.far)) return;  // nowhere to go
     if (!runs && this.joyOf(walker).glad > 0 && !this.onWater(route, walker.far)) return;  // stands still to rejoice
     if (walker.post !== null && !runs) return this.goToPost(walker, seconds * WALKING_SPEED * 1.5);
     if (walker.wait > 0 && !runs) {
@@ -2735,7 +3029,7 @@ class Page {
     const builds = Page.builds(walker) && flees === 0;
     const { back, returns, leans } = useTool(element, builds, walker, this.time), place = far + 14 * back;  // forwards on the route leads away from the end
     const { x, y, toTheRight } = Page.placeOn(route, place);
-    const backwards = builds ? !returns : flees === -1 && runsAway(this.touched?.age ?? Infinity);
+    const backwards = builds ? !returns : flees === -1 && walker.runs;
     const sway = wait > 0 && !builds ? 13 * Math.sin((LOOK_DOWN_TIME - wait) * 11) : leans;
     const layer = byId(this.isBelow(route, place) ? "below" : "above");
     if (element.parentNode !== layer) layer.append(element);
@@ -2782,6 +3076,17 @@ class Page {
     const farAt = (distance) => { const place = Page.placeOn(walker.route, distance); return Math.hypot(place.x - x, place.y - y); };
     if (walker.away <= 0 && farAt(now) < 75 && !this.onWater(walker.route, now)) walker.flees = farAt(now + 12) >= farAt(now - 12) ? 1 : -1;
   }
+  // Where a walker near the Minotaur runs: forwards 1, backwards -1, and 0 when both ways lead towards him. null: he is far away.
+  fearOf({ route, far, flees, away }) {
+    const beast = this.beastAt();
+    if (!beast || away > 0 || this.onWater(route, far)) return null;
+    const farAt = (distance) => { const { x, y } = Page.placeOn(route, distance); return Math.hypot(x - beast[0], y - beast[1]); };
+    const here = farAt(far), gain = (way) => farAt(far + 8 * way) - here;
+    if (here > FEAR) return null;
+    if (flees && gain(flees) > 0) return flees;  // on in the same direction
+    const best = gain(1) >= gain(-1) ? 1 : -1;
+    return gain(best) > 1 ? best : 0;
+  }
   // Who ran forwards turns round, so that they come back.
   turnBack(walker) {
     if (walker.flees === 1) walker.far = remainder(-walker.far, walker.route.at(-1).far);
@@ -2797,6 +3102,94 @@ class Page {
     this.effects = this.effects.filter(({ byTouch }) => !byTouch);
     for (const one of this.living) if (one.flees) this.turnBack(one);
   }
+  // ---------- The Minotaur, Circe and the princess. "story" is what the last turn changed, and "age" are the seconds since then.
+  startCast() {
+    const { story } = this.game.board.minotaur;
+    if (this.cast?.story !== story) this.cast = { story, age: this.moving ? 0 : CAST.over, tapped: null };
+  }
+  castPicture() {
+    const { story } = this.cast;
+    return `<g id="cast">${Object.keys(ACTORS).filter((who) => story[who]).map((who) => `<g class="actor" data-who="${who}" pointer-events="auto">${ACTORS[who]}</g>`).join("")}<g class="magic"></g></g>`;
+  }
+  stepCast(seconds) {
+    if (!this.cast) return;
+    this.cast.age += seconds;
+    if (this.cast.tapped) this.cast.tapped.age += seconds;
+  }
+  // Somebody tapped one of them. This is only for fun.
+  greet(element) {
+    if (this.moving) this.cast.tapped = { who: element.dataset.who, age: 0 };
+  }
+  // The seconds since somebody tapped this one, or -1.
+  tapAge(who) {
+    return this.cast.tapped?.who === who ? this.cast.tapped.age : -1;
+  }
+  // The place on a way from the middle of one card to the middle of the next, and whether it leads to the left. "part" goes from 0 to 1.
+  static onWay(way, part) {
+    const far = limit(part) * (way.length - 1), i = Math.max(0, Math.min(way.length - 2, Math.floor(far))), from = way[i], to = way[i + 1] ?? from;
+    return { x: 100 * blend(from.column, to.column, far - i) + 50, y: 100 * blend(from.row, to.row, far - i) + 50, toTheLeft: to.column < from.column };
+  }
+  static castPart(age, [from, to]) {
+    return softly(limit((age - from) / (to - from)));
+  }
+  // Where the Minotaur is on the map now, or null.
+  beastAt() {
+    if (!this.cast?.story.beast) return null;
+    const { age, story: { beast, isOut, hasMet } } = this.cast;
+    if ((isOut && age < CAST.out) || (hasMet && age > CAST.smoke)) return null;
+    const { x, y } = Page.onWay(beast, Page.castPart(age, CAST.walks));
+    return [x, y];
+  }
+  drawCast() {
+    if (!this.cast) return;
+    const layer = byId("cast"), { story, age } = this.cast;
+    const magic = Object.keys(ACTORS).filter((who) => story[who]).map((who) => {
+      const { x, y, toTheLeft, lean = 0, seen = 1, wide = 1, size = 1, walks = false, magic } = this[who + "Now"]();
+      const element = layer.querySelector(`[data-who="${who}"]`), large = CAST_SIZE[who] * size;
+      setPlace(element, `translate(${x},${y}) rotate(${lean}) scale(${large * wide * (toTheLeft ? -1 : 1)},${large})`);
+      element.setAttribute("opacity", seen);
+      element.querySelectorAll(".leg").forEach((one, i) => setPlace(one, `translate(0,${walks ? -3.5 * limit(Math.sin(this.time * 9 + i * Math.PI)) : 0})`));
+      return magic;
+    });
+    const showsReward = story.reward && age > CAST.reward && age < CAST.reward + CAST.rewardStays;
+    layer.querySelector(".magic").innerHTML = magic.join("") + (showsReward ? this.pointsPicture(Page.rewardOn(story.reward), false) : "");
+  }
+  static rewardOn({ row, column, player }) {
+    return { row, column, player, points: 0, extra: REWARD };
+  }
+  // He leaps out of the labyrinth and roars. When Circe finds him he makes room for her, and is gone in the smoke.
+  beastNow() {
+    const { age, story: { beast, isOut, hasMet } } = this.cast, { x, y, toTheLeft } = Page.onWay(beast, Page.castPart(age, CAST.walks));
+    const out = isOut ? Page.castPart(age, [CAST.out, CAST.out + 0.9]) : 1, tapped = this.tapAge("beast");
+    const walks = beast.length > 1 && !Page.isSamePlace(beast) && age > CAST.walks[0] && age < CAST.walks[1];
+    const roars = isOut && age > CAST.out + 0.8 && age < CAST.out + 2.2, snorts = tapped >= 0 && tapped < 1.2;
+    const breath = tapped >= 0 ? tapped : this.moving ? this.time % 5 : -1, gone = hasMet ? limit((age - CAST.smoke) * 4) : 0;
+    const dust = isOut ? smoke(x, y + 14, age - CAST.out + 0.2, ["#efe8f3", "#c9b9d6", "#fff"], 1.2) : "";
+    return { x: x + (hasMet ? 10 * limit((age - 1.8) * 2) : 0), y: y - (isOut ? 26 * Math.sin(Math.PI * out) : 0), toTheLeft: toTheLeft || hasMet, walks,
+      size: 0.3 + 0.7 * out, seen: limit(out * 6) * (1 - gone), lean: roars || snorts ? 4 * Math.sin(age * 30 + tapped * 30) : walks ? 3 * Math.sin(this.time * 9) : 0,
+      magic: dust + (out === 1 && gone === 0 ? steam(x, y - 15, breath, 1) : "") };
+  }
+  static isSamePlace([from, to]) {
+    return from.row === to.row && from.column === to.column;
+  }
+  // She appears in a golden cloud, walks, and stands beside him when she casts her spell. Then she goes home in another one.
+  circeNow() {
+    const { age, story: { circe, isMagic, hasMet } } = this.cast, { x, y, toTheLeft } = Page.onWay(circe, Page.castPart(age, [CAST.walks[0], CAST.comes - 0.2]));
+    const place = x - (hasMet ? 22 * limit((age - 1.6) * 1.5) : 0), cloud = (start, size) => smoke(place, y + 4, age - start, ["#ffe38a", "#fff", "#f3c55a"], size);
+    const spell = hasMet && age < CAST.smoke ? burst(place + 34, y - 6, age - CAST.comes + 0.5, [GOLD, "#fff"], 26, true) : "";
+    return { x: place, y: y + 4 - (this.moving ? 2 * Math.abs(Math.sin(this.time * 2.2)) : 0), toTheLeft: toTheLeft && !hasMet,
+      seen: (isMagic ? limit((age - 0.7) * 3) : 1) * (hasMet ? 1 - limit((age - CAST.leaves) * 2) : 1),
+      magic: (isMagic ? cloud(0.3, 0.8) : "") + spell + (hasMet ? cloud(CAST.leaves - 0.2, 0.7) : "") + burst(place + 16, y - 20, this.tapAge("circe"), [GOLD, "#fff"], 22, true) };
+  }
+  // She turns round with hearts when she comes out of the smoke, and when somebody taps her.
+  princessNow() {
+    const { age, story: { princess, hasMet } } = this.cast, { x, y, toTheLeft } = Page.onWay(princess, Page.castPart(age, CAST.strolls));
+    const tapped = this.tapAge("princess"), glad = tapped >= 0 ? tapped : hasMet ? age - CAST.turns : -1, dances = glad >= 0 && glad < 1.6;
+    const place = x + (hasMet ? 10 : 0), hops = dances ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.6 - glad) : age < CAST.strolls[1] && !hasMet ? 1.5 * Math.abs(Math.sin(this.time * 7)) : 0;
+    return { x: place, y: y + 4 - hops, toTheLeft, wide: dances && glad < 1 ? Math.cos(glad * 2 * Math.PI) || 0.1 : 1, seen: hasMet ? limit((age - CAST.smoke - 0.3) * 2) : 1,
+      magic: (hasMet ? smoke(place, y, age - CAST.smoke + 0.2, ["#f6b6c9", "#fff", "#c9b9d6", "#ffe38a"], 1.4) : "") + hearts(place, y - 26, glad) };
+  }
+
   // The sky. The cards that are laid say how late it is, and the sky creeps to that hour.
   hourOfGame() {
     const { board, pile, hand, over } = this.game, laid = board.cards.length - 1;  // the starting card does not count
@@ -3121,6 +3514,7 @@ class Page {
     this.fallers = [];
     this.living = [];
     this.streams = [];
+    this.cast = null;
     this.boats = [];
     this.bridges = [];
     const pieces = this.piecesOfTheWorld();
@@ -3286,6 +3680,8 @@ class Controls {
     document.querySelector("#bridge svg").innerHTML = GUARD;
     document.querySelector("#balloon svg").innerHTML = BALLOON;
     document.querySelector("#market svg").innerHTML = page.cardPicture(new Card("PRRR"));
+    document.querySelector("#beast svg").innerHTML = MINOTAUR;
+    document.querySelector("#circe svg").innerHTML = CIRCE;
     setPlace(document.querySelector("#bridge .spear"), "translate(7,-2)");
     setPlace(document.querySelector("#bridge .shield"), "translate(-6,-2)");
     byId("new").onclick = byId("again").onclick = () => this.askWhoPlays();
@@ -3463,6 +3859,7 @@ class Controls {
   tapMap({ target, clientX, clientY }) {
     if (this.dragged) return;
     if (target.closest(".square")) this.chooseSquare(target);
+    else if (target.closest(".actor")) this.page.greet(target.closest(".actor"));
     else if (target.closest(".balloon")) this.page.sendToSpace(target.closest(".balloon"));
     else if (target.closest(".guard")) this.page.knockHelmet(target.closest(".guard"));
     else if (target === byId("map") && this.page.isOnMoon(clientX, clientY)) this.page.shootAtMoon();

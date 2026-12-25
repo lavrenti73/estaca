@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A clickable mock-up of Estaca, a card-laying game for two, three or four players around one tablet, set in Greece on a flat earth in the sky. By day a sun with a face crosses the sky, and a tap on it brings Icarus, who flies too close, loses his feathers, falls into the sea and swims home. By night there is a moon. One can also play alone against an owl or a fox. Buttons above the game go to dawn, day, dusk and night and change how many days one game has. The game is a recording and the scores are false.">
+<meta name="claude:search" content="A clickable mock-up of Estaca, a card-laying game for two, three or four players around one tablet, set in Greece on a flat earth in the sky. A finished labyrinth lets the Minotaur out: he walks over the map and nobody can build beside him, until a temple brings Circe, who turns him into a princess. Buttons above the game show each of these moments. One can also play alone against an owl or a fox. The game is a recording and the scores are false.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;600;700&family=GFS+Didot&display=swap">
 <style>
@@ -213,8 +213,8 @@
   @media (prefers-reduced-motion: reduce) { #purse.ready { animation: none; box-shadow: 0 0 0 3px #ffc93c66; } }
   .square.coin > rect { stroke: #ffc93c; stroke-dasharray: none; fill: #4a3d14e6; }
   .square.shown > rect { fill: none; stroke-width: 5; }
-  #ferryRule, #bridgeRule, #balloonRule, #marketRule { display: flex; gap: 12px; align-items: center; }
-  #ferryRule svg, #bridgeRule svg, #balloonRule svg, #marketRule svg { flex: none; width: 58px; }
+  #ferryRule, #bridgeRule, #balloonRule, #marketRule, #beastRule, #circeRule { display: flex; gap: 12px; align-items: center; }
+  #ferryRule svg, #bridgeRule svg, #balloonRule svg, #marketRule svg, #beastRule svg, #circeRule svg { flex: none; width: 58px; }
   .guard { cursor: pointer; }
   @media (min-width: 760px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
     #purse { position: static; grid-area: menu; justify-self: start; height: 38px; padding: 0 4px; }
@@ -290,8 +290,7 @@
 </style>
 </head>
 <body>
-<div id="try"><span>Go to</span><button data-hour="1.25">dawn</button><button data-hour="1.5">day</button><button data-hour="1.75">dusk</button><button data-hour="2">night</button>
-  <span>Days in one game</span><button data-days="1">1</button><button data-days="3">3</button><button data-days="5">5</button>
+<div id="try"><span>Show</span><button data-show="19">He gets out</button><button data-show="23" data-hold="1">He is in the way</button><button data-show="26">Circe comes</button><button data-show="29">The princess</button>
   <span>Players</span><button data-players="2">2</button><button data-players="3">3</button><button data-players="4">4</button><button data-foe="owl">Owl</button><button data-foe="fox">Fox</button><button id="sides">Around the table</button></div>
 <div id="toast" role="status"></div>
 <main>
@@ -337,6 +336,7 @@
     <tr><td>City</td><td>2 points a card</td></tr>
     <tr><td>Lake</td><td>2 points a card</td></tr>
     <tr><td>Olive grove</td><td>3 points a card</td></tr>
+    <tr><td>Labyrinth</td><td>3 points a card</td></tr>
     <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
   </table>
   <p id="whose"></p>
@@ -348,14 +348,16 @@
   <p id="balloonRule"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>mountains</b> in the way? Then your road takes the <b>balloon</b> instead of the boat. It costs <b>1 coin</b> too.</span></p>
   <p>The card that is crossed counts as a card of your road.</p>
   <p id="marketRule"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>market</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
+  <p id="beastRule"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close the first <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>.</span></p>
+  <p id="circeRule"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <button id="close">Back to the game</button>
 </dialog>
 
 <script>
 // A mock-up: pictures and a recorded game. It holds no rules.
-const SCENE = [{"e":"RRCR","row":-1,"column":0,"p":1,"f":[{"land":"C","size":2,"x":[4,0],"cells":[[-1,0],[0,0]]}]},{"e":"ORPR","row":-1,"column":1,"p":2,"f":[]},{"e":"PLLL","row":1,"column":0,"p":1,"f":[]},{"e":"POOO","row":-2,"column":1,"p":2,"f":[]},{"e":"PMPR","row":-1,"column":2,"p":1,"f":[{"land":"R","size":3,"x":[4,1],"cells":[[-1,2],[-1,1],[-1,0]]}]},{"e":"MRRM","row":-1,"column":-1,"p":2,"f":[]},{"e":"RRRP","row":0,"column":-1,"p":1,"f":[{"land":"R","size":3,"x":[4,1],"cells":[[0,-1],[-1,-1],[-1,0]]}]},{"e":"PPRR","row":0,"column":1,"p":2,"f":[]},{"e":"RLPM","row":1,"column":-1,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[1,-1],[0,-1]]}]},{"e":"OORR","row":-2,"column":0,"p":2,"f":[]},{"e":"RMRP","row":1,"column":-2,"p":1,"f":[{"land":"M","size":2,"x":[4,0],"cells":[[1,-2],[1,-1]]}]},{"e":"CCOO","row":-3,"column":0,"p":2,"f":[]},{"e":"RRLL","row":1,"column":1,"p":1,"f":[]},{"e":"PMPM","row":-1,"column":3,"p":2,"f":[]},{"e":"PPCM","row":-1,"column":4,"p":1,"f":[{"land":"M","size":3,"x":[4,1],"cells":[[-1,4],[-1,3],[-1,2]]}]},{"e":"RCCR","row":1,"column":2,"p":2,"f":[]},{"e":"CPRP","row":0,"column":4,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[0,4],[-1,4]]}]},{"e":"RROR","row":1,"column":4,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[1,4],[0,4]]}]},{"e":"PMMM","row":-1,"column":-2,"p":1,"f":[]},{"e":"LPCL","row":2,"column":1,"p":2,"f":[]},{"e":"PPRP","row":0,"column":2,"p":1,"f":[{"land":"R","size":6,"x":[8,4],"cells":[[0,2],[1,2],[1,1],[0,1],[0,0],[0,-1]]}]},{"e":"CPCP","row":2,"column":2,"p":2,"f":[]},{"e":"RRLR","row":1,"column":5,"p":1,"f":[{"land":"R","size":2,"x":[3,1],"cells":[[1,5],[1,4]]}]},{"e":"RRRP","row":0,"column":5,"p":2,"f":[{"land":"R","size":2,"x":[1,3],"cells":[[0,5],[1,5]]}]},{"e":"RPLP","row":0,"column":3,"p":1,"f":[],"pay":{"at":[-1,3],"near":2},"n":[[2,-2],[1,-3],[2,3]]},{"e":"PRPC","row":-2,"column":3,"p":2,"f":[],"pay":{"at":[-2,3],"near":2},"n":[[-3,1],[2,-1],[-2,4],[-2,-2]]},{"e":"MPRP","row":-3,"column":3,"p":1,"f":[{"land":"R","size":4,"x":[4,2],"cells":[[-3,3],[-2,3],[-1,3],[0,3]]}]},{"e":"CPPM","row":2,"column":-2,"p":2,"f":[{"land":"C","size":1,"x":[0,4],"cells":[[2,-2]]}],"pay":{"at":[2,-2],"near":0},"n":[[1,-3],[-2,-2],[3,1],[3,2],[-3,2]]},{"e":"RRMR","row":-2,"column":-1,"p":1,"f":[{"land":"R","size":3,"x":[4,1],"cells":[[-2,-1],[-2,0],[-1,0]]}]},{"e":"LRPR","row":2,"column":5,"p":2,"f":[{"land":"L","size":2,"x":[2,4],"cells":[[2,5],[1,5]]}]},{"e":"PRPO","row":-2,"column":-2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[-2,-2],[-2,-1]]}]},{"e":"POLP","row":-2,"column":-3,"p":2,"f":[{"land":"O","size":2,"x":[3,5],"cells":[[-2,-3],[-2,-2]]}]},{"e":"LPLP","row":1,"column":-3,"p":1,"f":[]},{"e":"CRPR","row":3,"column":1,"p":2,"f":[{"land":"C","size":2,"x":[0,6],"cells":[[3,1],[2,1]]}]},{"e":"POPR","row":-2,"column":4,"p":1,"f":[{"land":"R","size":2,"x":[3,1],"cells":[[-2,4],[-2,3]]}]},{"e":"CPLO","row":-2,"column":5,"p":2,"f":[{"land":"O","size":2,"x":[3,5],"cells":[[-2,5],[-2,4]]}]},{"e":"RPRP","row":3,"column":-2,"p":1,"f":[]},{"e":"LPRP","row":-1,"column":5,"p":2,"f":[{"land":"L","size":2,"x":[0,6],"cells":[[-1,5],[-2,5]]},{"land":"R","size":2,"x":[0,4],"cells":[[-1,5],[0,5]]}]},{"e":"CCPC","row":-3,"column":1,"p":1,"f":[]}];
+const SCENE = [{"e":"MRLR","row":0,"column":-1,"p":1,"f":[]},{"e":"HRPR","row":0,"column":-2,"p":2,"f":[]},{"e":"PHPH","row":1,"column":0,"p":1,"f":[]},{"e":"RPCP","row":-1,"column":0,"p":2,"f":[{"land":"C","size":2,"x":[0,4],"cells":[[-1,0],[0,0]]}]},{"e":"MRPR","row":0,"column":1,"p":1,"f":[]},{"e":"MPMP","row":-1,"column":-1,"p":2,"f":[]},{"e":"PRMR","row":-2,"column":-1,"p":1,"f":[{"land":"M","size":3,"x":[4,1],"cells":[[-2,-1],[-1,-1],[0,-1]]}]},{"e":"LPPO","row":0,"column":2,"p":2,"f":[{"land":"O","size":1,"x":[0,5],"cells":[[0,2]]}],"pay":{"at":[0,2],"near":3},"n":[[-3,-1]]},{"e":"OCLC","row":-1,"column":2,"p":1,"f":[{"land":"L","size":2,"x":[4,2],"cells":[[-1,2],[0,2]]}]},{"e":"RPOP","row":-2,"column":2,"p":2,"f":[{"land":"O","size":2,"x":[3,5],"cells":[[-2,2],[-1,2]]}]},{"e":"MRRR","row":-2,"column":0,"p":1,"f":[{"land":"R","size":2,"x":[3,1],"cells":[[-2,0],[-1,0]]}]},{"e":"HPHP","row":-1,"column":-2,"p":2,"f":[]},{"e":"LCPP","row":0,"column":-3,"p":1,"f":[{"land":"C","size":1,"x":[4,0],"cells":[[0,-3]]}],"pay":{"at":[0,-3],"near":1},"n":[[-3,-1],[-2,3]]},{"e":"ORCR","row":0,"column":3,"p":2,"f":[]},{"e":"CRRR","row":1,"column":3,"p":1,"f":[{"land":"C","size":2,"x":[4,2],"cells":[[1,3],[0,3]]}]},{"e":"PRLR","row":0,"column":-4,"p":2,"f":[]},{"e":"PRCR","row":1,"column":4,"p":1,"f":[]},{"e":"CLLP","row":2,"column":4,"p":2,"f":[{"land":"C","size":2,"x":[2,4],"cells":[[2,4],[1,4]]}]},{"e":"HRHR","row":-2,"column":-2,"p":1,"f":[]},{"e":"PRHR","row":-3,"column":-2,"p":2,"f":[{"land":"H","size":4,"x":[3,11],"cells":[[-3,-2],[-2,-2],[-1,-2],[0,-2]]}],"w":[-3,-2],"out":1},{"e":"PRRR","row":1,"column":2,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[1,2],[1,3]]}],"no":[[-2,-3,0],[-3,-3,0]],"w":[-2,-2]},{"e":"POLL","row":1,"column":-2,"p":2,"f":[],"w":[-2,-1]},{"e":"RPOP","row":2,"column":3,"p":1,"f":[{"land":"R","size":2,"x":[4,0],"cells":[[2,3],[1,3]]}],"w":[-2,0]},{"e":"RPPR","row":2,"column":2,"p":2,"f":[],"no":[[-2,1,0],[-3,-1,0]],"w":[-1,0]},{"e":"LRPR","row":1,"column":-4,"p":1,"f":[{"land":"L","size":2,"x":[4,2],"cells":[[1,-4],[0,-4]]}],"w":[0,0]},{"e":"PCCC","row":2,"column":0,"p":2,"f":[],"w":[0,-1]},{"e":"CCCC","row":3,"column":0,"p":1,"f":[],"w":[0,0],"c":[[3,0]],"magic":1},{"e":"LPRP","row":-3,"column":2,"p":2,"f":[{"land":"R","size":2,"x":[0,4],"cells":[[-3,2],[-2,2]]}],"w":[0,1],"c":[[2,0],[1,0]]},{"e":"CRPR","row":0,"column":4,"p":1,"f":[],"w":[0,2],"c":[[0,0],[0,1]]},{"e":"RPMP","row":-3,"column":0,"p":2,"f":[{"land":"M","size":2,"x":[1,3],"cells":[[-3,0],[-2,0]]}],"w":[0,3],"c":[[0,2],[0,3]],"met":1},{"e":"PRRR","row":-2,"column":-3,"p":1,"f":[{"land":"R","size":4,"x":[6,0],"cells":[[-2,-3],[-2,-2],[-2,-1],[-2,0]]}]},{"e":"CCMC","row":2,"column":-1,"p":2,"f":[]},{"e":"LLLL","row":3,"column":4,"p":1,"f":[]},{"e":"OLML","row":3,"column":3,"p":2,"f":[{"land":"O","size":2,"x":[3,5],"cells":[[3,3],[2,3]]}]},{"e":"MRPR","row":-1,"column":-4,"p":1,"f":[]},{"e":"MOPP","row":-2,"column":3,"p":2,"f":[]},{"e":"MOCO","row":-1,"column":4,"p":1,"f":[{"land":"C","size":2,"x":[6,0],"cells":[[-1,4],[0,4]]}]},{"e":"PHHH","row":2,"column":-4,"p":2,"f":[]},{"e":"PLPL","row":3,"column":2,"p":1,"f":[]},{"e":"ORPR","row":-3,"column":-3,"p":2,"f":[]}];
 let players = 2;         // how many play: 2, 3 or 4
-const START_WITH = 24;   // cards on the map when the page opens
+const START_WITH = 19;   // cards on the map when the page opens
 const INK = "#14233f";
 const byId = (id) => document.getElementById(id);
 
@@ -366,7 +368,7 @@ const turnAll = (points, quarter) => points.map((point) => turnPoint(point, quar
 // How jagged the borders are. Every card gets its own line from its number, the "seed".
 const wildness = 5.5;   // how far a cape or an inlet can reach, about: 0 is smooth
 // Water is the most jagged, walls the least. So the kind of border also tells the lands apart.
-const JAGGED = { L: 1, M: .7, O: .5, C: .28 };
+const JAGGED = { L: 1, M: .7, O: .5, C: .28, H: .12 };
 const chance = (seed) => { const x = Math.sin(seed * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
 // A smooth line through these points, as many small steps.
@@ -485,13 +487,39 @@ const LANDS = {
   L: { name: "Lake", color: "#7fcdc9", line: [TEAL, 2.6], coast: ["#b5e4df", 21, "#7fcdc9", 15.5, "#b5e4df", 11], thing: (x, y, i) => i === 1 ? islet(x, y) : ripple(x, y, i ? .85 : 1.1) },
   O: { name: "Olive grove", color: "#c3c67c", line: ["#8b9450", 2.4], thing: (x, y, i) => i === 1 ? cypress(x, y, .85) : olive(x, y, i ? .85 : 1.05) },
   M: { name: "Mountains", color: "#e6bd83", line: ["#c1905a", 2.4], thing: (x, y, i) => i === 1 || i === 2 ? hill(x, y, .8) : peak(x, y, i ? .75 : 1.1) },
+  H: { name: "Labyrinth", color: "#ddd3e4", line: ["#4f3d66", 5, "#a893bd", 2] },
   P: { name: "Meadow", color: SAND },
 };
+// A labyrinth: every card has its own real maze of 8 by 8 little rooms. The gates in the sides are always at the same two places, so the ways go on from card to card.
+const ROOM = 12.5, GATES = [2, 5];
+function mazePicture(seed) {
+  const seen = new Set(["3,3"]), open = new Set(), stack = [[3, 3]];
+  for (let n = 0; stack.length; n++) {
+    const [r, c] = stack.at(-1), ways = [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([a, b]) => [r + a, c + b]).filter(([a, b]) => a >= 0 && b >= 0 && a < 8 && b < 8 && !seen.has(a + "," + b));
+    if (!ways.length) { stack.pop(); continue; }
+    const [a, b] = ways[Math.floor(chance(seed * 3.1 + n * 1.7) * ways.length)];
+    seen.add(a + "," + b); stack.push([a, b]); open.add([r + a, c + b].join());
+  }
+  let walls = "";
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (r < 7 && !open.has([2 * r + 1, 2 * c].join())) walls += `M${c * ROOM},${(r + 1) * ROOM}h${ROOM}`;
+    if (c < 7 && !open.has([2 * r, 2 * c + 1].join())) walls += `M${(c + 1) * ROOM},${r * ROOM}v${ROOM}`;
+  }
+  for (let i = 0; i < 8; i++) if (!GATES.includes(i)) walls += `M${i * ROOM},0h${ROOM}M${i * ROOM},100h${ROOM}M0,${i * ROOM}v${ROOM}M100,${i * ROOM}v${ROOM}`;
+  return `<path d="${walls}" transform="translate(1,1.6)" fill="none" stroke="#b9a9c8" stroke-width="3.4" stroke-linecap="square"/><path d="${walls}" fill="none" stroke="#6d5788" stroke-width="2.7" stroke-linecap="square"/>`;
+}
+// The horns of a bull on a red pillar, as on the walls of Knossos.
+const HORNS = `<ellipse cx="1" cy="9" rx="10" ry="2.4" fill="#4f3d66" opacity=".35"/><path d="M-6,9V2H6V9z" fill="#b8371f"/><path d="M-7.5,3.500V0H7.500V3.500z" fill="#fff"/><path d="M-9,-11Q-8,-2 0,-3Q8,-2 9,-11Q12,0 6.500,.5H-6.500Q-12,0 -9,-11z" fill="#fff" stroke="#4f3d66" stroke-width=".9" stroke-linejoin="round"/>`;
 
 function landPicture(edges, land, seed, corners, ferry) {
   const { count, area, borders: lines, spots } = regionOf(edges, land, seed, corners);
   const { color, line, thing, coast = [], more } = LANDS[land];
   const border = [];
+  if (land === "H") {
+    const clip = "maze" + clipNumber++, [x, y] = count === 4 ? [50, 50] : spots[0];
+    return `<g data-land="H"><clipPath id="${clip}"><path d="${area}"/></clipPath><path d="${area}" fill="${color}"/><g clip-path="url(#${clip})">${mazePicture(seed)}</g>${
+      [0, 2].map((i) => lines.map((path) => `<path d="${path}" fill="none" stroke="${line[i]}" stroke-width="${line[i + 1]}" stroke-linejoin="round"/>`).join("")).join("")}<g class="thing">${put(x, y, .8, HORNS)}</g></g>`;
+  }
   if (coast.length > 0 && lines.length > 0) {
     const clip = "coast" + clipNumber++;
     const rings = lines.flatMap((path) => coast.map((value, i) => i % 2 ? "" : `<path d="${path}" fill="none" stroke="${value}" stroke-width="${coast[i + 1]}" stroke-linejoin="round"/>`));
@@ -642,7 +670,7 @@ function drawGuard(element) {
 let clipNumber = 0;
 function cardPicture(edges, seed = 1, cornersOf = () => undefined, near) {
   const isBridge = near !== undefined && edges.includes("R"), ferry = isBridge ? undefined : near, deck = isBridge ? bridgeShadow(near) + bridgePicture(near) : "";
-  const lands = [...new Set(edges)].filter((land) => "CLOM".includes(land)), flown = isFlown(edges, ferry);
+  const lands = [...new Set(edges)].filter((land) => "CLOMH".includes(land)), flown = isFlown(edges, ferry);
   const clip = "card" + clipNumber++;
   const chapelHere = [...edges].filter((e) => e === "R").length === 1 && edges[(edges.indexOf("R") + 2) % 4] === "P";
   return `<clipPath id="${clip}"><rect width="100" height="100" /></clipPath><g clip-path="url(#${clip})">
@@ -906,6 +934,8 @@ const PARTY = {
     + `<g opacity="${appear(age)}" transform="translate(${x},${y - 9 * hop(age + i * .2)}) rotate(${8 * Math.sin(age * 5)}) scale(${i % 2 ? -.85 : .85},.85)">${BOAR}</g>`,
   // A pair of buzzards climbs in a circle.
   M: (x, y, age, i) => [0, 1].map((n) => `<g opacity="${appear(age)}" transform="translate(${x},${y - age * 4}) rotate(${age * 100 + i * 50 + n * 180}) translate(${10 + age * 4},0) rotate(180) scale(.6)">${BIRD}</g>`).join(""),
+  // The walls of the labyrinth shake, and dust rises.
+  H: (x, y, age, i) => [0, .35, .8].map((start, n) => burst(x + (n - 1) * 18, y + 10 * (n % 2), age - start - .1 * i, ["#fff", "#c9b9d6"], 22, "drop")).join(""),
   // Confetti. The people who walk there jump and wave; nobody is added.
   R: (x, y, age) => [.3, 1.6].map((start) => burst(x, y - 12, age - start, ["#d8412f", "#1c4f9e", "#ffc93c"], 28, "drop")).join(""),
 };
@@ -913,6 +943,8 @@ const PARTY = {
 const lump = (x, y, size, shade) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${shade ? "#dbe9f2" : "#fff"}" stroke="#a9c3d4" stroke-width=".7"/>`;
 const TOUCH = {
   C: () => "",
+  // Something breathes in there.
+  H: (x, y, age) => [-1, 1].map((i) => `<circle cx="${x + i * (4 + age * 12)}" cy="${y - age * 7}" r="${2 + age * 5}" fill="#fff" stroke="#a893bd" stroke-width=".7" opacity="${.85 * between(1.4 - age)}"/>`).join(""),
   // On a road that is empty here, only dust.
   R: (x, y, age) => [-1, 0, 1].map((i) => `<circle cx="${x + i * (5 + age * 7)}" cy="${y - age * 5}" r="${3 + age * 4}" fill="#cfae78" opacity="${.6 * between(1 - age)}"/>`).join(""),
   L: (x, y, age) => [0, .25, .5].map((wait) => { const a = between((age - wait) / 1.2); return a > 0 && a < 1 ? `<ellipse cx="${x}" cy="${y}" rx="${30 * a}" ry="${13 * a}" fill="none" stroke="#fff" stroke-width="2.4" opacity="${1 - a}"/>` : ""; }).join("")
@@ -1073,7 +1105,7 @@ function moveWalker(walker, seconds) {
     walker.far += .5;
     return;
   }
-  const flee = scare?.walkers.get(walker.element) && scare.age < 1.5 ? scare.walkers.get(walker.element) : 0;
+  const flee = scare?.walkers.get(walker.element) && scare.age < 1.5 ? scare.walkers.get(walker.element) : fleesFromBeast(walker);
   const ride = flee || walker.rush ? null : rideOf(walker, seconds);
   if (ride !== null) { walker.far = (walker.far + ride) % long; return; }
   const step = seconds * (flee ? 62 * flee : walker.rush ? 60 : 9);
@@ -1146,7 +1178,7 @@ function skyPicture() {
   return `<g id="stars" opacity=".7">${stars}</g>` + [[8, 14, .9], [88, 9, 1.1], [94, 62, .8], [4, 58, 1.2], [20, 88, 1.7], [58, 95, 2.2], [90, 90, 1.6]].map((one) => cloud(...one)).join("");
 }
 // ---------- The effects in the sky: a moon that creeps, and seldom a faint shooting star.
-const GAME_TIME = 84 * 18;       // seconds: a real game has 84 cards, and a turn takes about 18 seconds
+const GAME_TIME = 96 * 18;       // seconds: a real game has 96 cards, and a turn takes about 18 seconds
 // The colours of the sky at some hours of the day: top, middle, bottom, clouds, and how clear stars, moon and sun are.
 // 0 is midnight, .25 the crimson dawn, .5 noon, .75 the crimson dusk. Then the next day begins.
 const NIGHT = ["#0f2138", "#183951", "#21506a", "#6f9db0", 1, 1, 0];
@@ -1474,7 +1506,7 @@ const seedOf = (card) => SCENE.indexOf(card) * 7.3 + 5;   // a card keeps its ow
 let time = 0, last = 0;
 let coinTaken = false, shownThere = false;   // whether a coin is in the hand, and whether the card is shown on its square
 let shown = START_WITH, inHand = false, tours = [], moving = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-const NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road" };
+const NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road", H: "Labyrinth" };
 
 const FIRST = { e: "CRPR", row: 0, column: 0, p: 0, f: [] };
 // The cards of each connected land, for example each mountain range.
@@ -1539,7 +1571,7 @@ function showGain(won, table, here) {
 // ---------- What each card gives when something is finished, on the card itself.
 // Together the numbers of one player are always exactly what is added to the score of that player.
 const POINTS_STAY = 3000;   // milliseconds
-const EACH_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1 };
+const EACH_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1, H: 3 };
 let pointsShown = { card: null, since: 0 };
 function pointsPicture(cards, last, won, seats, pale) {
   const own = new Map();
@@ -1580,7 +1612,7 @@ const everybody = () => Array.from({ length: players }, (_, i) => i + 1);
 const ownerOf = (i) => i === 0 ? 0 : (i - 1) % players + 1;
 function sharesOf({ land, size, cells, x }, cards, last) {
   if (players === 2) return x;
-  const points = everybody().map(() => 0), each = { C: 2, L: 2, O: 3, M: 1, R: 1 }[land] * (size >= 5 ? 2 : 1);
+  const points = everybody().map(() => 0), each = EACH_CARD[land] * (size >= 5 ? 2 : 1);
   cards.forEach((card, i) => { if (i > 0 && cells.some(([row, column]) => row === card.row && column === card.column)) points[ownerOf(i) - 1] += each; });
   points[ownerOf(cards.indexOf(last)) - 1] = Math.max(...points) + 2;
   return points;
@@ -1663,7 +1695,9 @@ function draw() {
   // False scores: with three or four players the recorded cards are dealt out again in turn.
   const totals = everybody().map(() => 0), wonAt = (card) => everybody().map((n) => card.f.reduce((sum, one) => sum + sharesOf(one, cards, card)[n - 1], 0));
   cards.forEach((card) => wonAt(card).forEach((points, i) => { totals[i] += points; }));
-  const won = wonAt(newest), over = shown === SCENE.length, player = shown % players + 1, main = document.querySelector("main");
+  const tale = taleAt(shown);
+  if (tale.reward) totals[ownerOf(tale.reward.by + 1) - 1] += REWARD;
+  const won = wonAt(newest).map((points, i) => points + (tale.met && ownerOf(tale.reward.by + 1) === i + 1 ? REWARD : 0)), over = shown === SCENE.length, player = shown % players + 1, main = document.querySelector("main");
   const table = players > 2 && byId("face").checked && roomForTable();
   main.classList.toggle("many", players > 2);
   main.classList.toggle("table", table);
@@ -1699,7 +1733,7 @@ function draw() {
   }
   showGain(won, table, here);
   // The small print: why it gave so many points.
-  const EACH = { C: 2, L: 2, O: 3, M: 1, R: 1 };
+  const EACH = EACH_CARD;
   const why = newest.f.map(({ land, size }) => { const each = EACH[land] * (size >= 5 ? 2 : 1);
     return `${size >= 5 ? "Big " + NAMES[land].toLowerCase() : NAMES[land]}: ${each} point${each > 1 ? "s" : ""} a card. Last card: 2 extra.`; }).join(" ");
   const small = why ? `<small>${why}</small>` : "";
@@ -1727,7 +1761,9 @@ function draw() {
   if (byCoin && !preview && !isFoesTurn()) next.n.filter(([row, column]) => row >= top && row <= Math.max(...rows) && column >= left && column <= Math.max(...columns)).forEach(([row, column]) => square({ row, column }, "other"));
   // Playing alone: a blue line shows which card the computer has just laid, until the next one is revealed.
   if (foe && !inHand && shown > 0 && shown % 2 === 0) byId("map").insertAdjacentHTML("beforeend", place(newest, `<rect x="3" y="3" width="94" height="94" rx="5" fill="none" stroke="#2f6cc4" stroke-width="4" pointer-events="none"/>`));
-  if (!preview) showPoints(pointsPicture(cards, newest, won, seats), newest);
+  if (!preview) showPoints(pointsPicture(cards, newest, wonAt(newest), seats) + (moving ? "" : rewardPicture(tale, seats)), newest);
+  if (inHand && next?.no) byId("map").insertAdjacentHTML("beforeend", next.no.map(([row, column]) => place({ row, column }, REFUSED)).join(""));
+  startCast(tale, seats);
   // The guard of a bridge that is only shown stands over the square, and takes no tap.
   if (byCoin && coinTaken) square(next, preview ? "coin right shown" : "coin", preview ? `<g opacity=".8">${cardPicture(next.e, seedOf(next), undefined, next.ferry)}</g>` : `<g transform="translate(50,50) scale(1.9)">${COIN}</g>`);
   if (preview) byId("map").insertAdjacentHTML("beforeend", "" + pointsPicture([...cards, next], next, everybody().map((n) => next.f.reduce((sum, one) => sum + sharesOf(one, [...cards, next], next)[n - 1], 0)), seats, true));
@@ -1763,6 +1799,120 @@ async function playFoe() {
 }
 function playAlone(who) { foe = who; players = 2; byId("face").checked = false; }
 
+// ---------- The Minotaur, Circe and the princess. "w" on a recorded card says where he stands after it, "c" where Circe goes.
+const REWARD = 5;
+const MINOTAUR = `<ellipse cy="21" rx="17" ry="3.600" fill="#3a2418" opacity=".35"/>
+  <g class="leg"><path d="M-6,8L-7,18" stroke="#5a2f1c" stroke-width="7.500" stroke-linecap="round"/><path d="M-11,17H-3.500V21H-11z" fill="#231d2b"/></g><g class="leg"><path d="M6,8L7,18" stroke="#6b3a22" stroke-width="7.500" stroke-linecap="round"/><path d="M3.500,17H11V21H3.500z" fill="#231d2b"/></g>
+  <path d="M10,8Q20,10 18,0" fill="none" stroke="#5a2f1c" stroke-width="2"/><path d="M16,1l4,-1l-1,-5l-3,2z" fill="#231d2b"/>
+  <path class="armL" d="M-12,-9Q-20,-3 -16,6" fill="none" stroke="#7c4429" stroke-width="6.500" stroke-linecap="round"/><path class="armR" d="M12,-9Q20,-3 16,6" fill="none" stroke="#7c4429" stroke-width="6.500" stroke-linecap="round"/>
+  <path d="M-15,-12Q0,-18 15,-12Q14,0 8.500,8H-8.500Q-14,0 -15,-12z" fill="#8a4c2e"/><path d="M-6,-6Q-3,-3 0,-6Q3,-3 6,-6M0,-5V4" fill="none" stroke="#5a2f1c" stroke-width="1.300" stroke-linecap="round"/>
+  <path d="M-9.500,5H9.500L8,14H-8z" fill="#b8371f"/><path d="M-9.500,5H9.500V8H-9.500z" fill="#ffc93c"/>
+  <g class="headOf"><path d="M-8,-23Q-20,-22 -19,-33Q-15,-27 -6,-28zM8,-23Q20,-22 19,-33Q15,-27 6,-28z" fill="#fff3d6" stroke="#6b5a3a" stroke-width=".8"/><path d="M-9,-21L-16,-19L-9,-16zM9,-21L16,-19L9,-16z" fill="#5a2f1c"/>
+  <path d="M-9,-27Q0,-32 9,-27L6.500,-12Q0,-7 -6.500,-12z" fill="#6b3a22"/><path d="M-5,-30Q0,-22 5,-30L2,-24H-2z" fill="#3a2015"/><ellipse cy="-12.500" rx="6.600" ry="4.400" fill="#d9a07c"/><circle cx="-2.600" cy="-13" r="1.100" fill="#3a2015"/><circle cx="2.600" cy="-13" r="1.100" fill="#3a2015"/>
+  <path d="M-2.200,-10.500a2.400,2.400 0 1 0 4.400,0" fill="none" stroke="#ffc93c" stroke-width="1.300"/><circle cx="-4.200" cy="-20.500" r="2" fill="#fff"/><circle cx="4.200" cy="-20.500" r="2" fill="#fff"/><circle cx="-3.800" cy="-20" r="1" fill="#231d2b"/><circle cx="3.800" cy="-20" r="1" fill="#231d2b"/><path d="M-7,-23.500L-2,-21.500M7,-23.500L2,-21.500" stroke="#3a2015" stroke-width="1.500" stroke-linecap="round"/></g>`;
+const CIRCE = `<ellipse cy="15" rx="9" ry="2.200" fill="#3a2418" opacity=".3"/><path d="M-6,-14Q-10,-4 -7,4L7,4Q10,-4 6,-14z" fill="#e2952b"/>
+  <path d="M-4,-6H4L9,15Q0,18 -9,15z" fill="#3f7f5f"/><path d="M-4.500,1H4.500" stroke="#ffc93c" stroke-width="1.800"/><path d="M-7,12Q0,15 8,12" fill="none" stroke="#ffc93c" stroke-width="1.200"/>
+  <path d="M-3.500,-4L-8,3" stroke="#e3ab7f" stroke-width="2.200" stroke-linecap="round"/><g class="wand"><path d="M3.500,-4L10,-8" stroke="#e3ab7f" stroke-width="2.200" stroke-linecap="round"/><path d="M8.500,-4L13,-17" stroke="#7a4a2c" stroke-width="1.500" stroke-linecap="round"/><path d="M13,-23l1.500,3.800l4,.3l-3.100,2.600l1,4l-3.400,-2.200l-3.400,2.200l1,-4l-3.100,-2.600l4,-.3z" fill="#ffe38a" stroke="#c78f22" stroke-width=".6"/></g>
+  <circle cy="-12" r="5" fill="#e3ab7f"/><path d="M-5.500,-10Q-7,-19 0,-19Q7,-19 5.500,-10Q3,-15 0,-15Q-3,-15 -5.500,-10z" fill="#e2952b"/><path d="M-5,-17L-3,-21L0,-18.500L3,-21L5,-17z" fill="#ffc93c"/><circle cx="-1.800" cy="-11.500" r=".7" fill="#231d2b"/><circle cx="1.800" cy="-11.500" r=".7" fill="#231d2b"/><path d="M-1.500,-9.300q1.500,1.200 3,0" fill="none" stroke="#a83a33" stroke-width=".8" stroke-linecap="round"/>`;
+// She still has two very small horns.
+const PRINCESS = `<ellipse cy="15" rx="11" ry="2.400" fill="#3a2418" opacity=".3"/><path d="M-5.500,-14Q-9,-4 -6,2H6Q9,-4 5.500,-14z" fill="#6b3a22"/>
+  <path d="M-4,-6H4L11,14Q0,18 -11,14z" fill="#e27a9c"/><path d="M-7.500,7Q-3,10 0,7Q3,10 7.500,7L11,14Q0,18 -11,14z" fill="#f6b6c9"/><path d="M-4.500,0H4.500" stroke="#ffc93c" stroke-width="1.600"/>
+  <path d="M-3.500,-4L-8.500,2" stroke="#d9a07c" stroke-width="2.100" stroke-linecap="round"/><path class="wave" d="M3.500,-4L9,-9" stroke="#d9a07c" stroke-width="2.100" stroke-linecap="round"/>
+  <circle cy="-12" r="5" fill="#d9a07c"/><path d="M-5.500,-10Q-6.500,-18.500 0,-18.500Q6.500,-18.500 5.500,-10Q3.500,-15 0,-15Q-3.500,-15 -5.500,-10z" fill="#6b3a22"/><path d="M-5,-16.500Q-9,-17 -8,-21Q-6.500,-18.500 -3.500,-18.500zM5,-16.500Q9,-17 8,-21Q6.500,-18.500 3.500,-18.500z" fill="#fff3d6" stroke="#6b5a3a" stroke-width=".5"/>
+  <path d="M-4,-17.500V-22.500L-2,-20L0,-23.500L2,-20L4,-22.500V-17.500z" fill="#ffc93c" stroke="#c78f22" stroke-width=".6"/><circle cx="-1.800" cy="-11.500" r=".7" fill="#231d2b"/><circle cx="1.800" cy="-11.500" r=".7" fill="#231d2b"/><path d="M-1.600,-9.500q1.600,1.600 3.200,0" fill="none" stroke="#a83a33" stroke-width=".9" stroke-linecap="round"/><circle cx="-3.200" cy="-10" r=".9" fill="#e27a7a" opacity=".7"/><circle cx="3.200" cy="-10" r=".9" fill="#e27a7a" opacity=".7"/>`;
+// A square where the card would fit, but nobody dares to build.
+const REFUSED = `<g pointer-events="none"><rect x="4" y="4" width="92" height="92" rx="6" fill="#4b2a20" fill-opacity=".5" stroke="#f0b49a" stroke-width="2.500" stroke-dasharray="7 6"/><svg x="18" y="16" width="64" height="64" viewBox="-21 -36 42 32" opacity=".92"><style>.no .leg{display:none}</style>${MINOTAUR.slice(MINOTAUR.indexOf(`<g class="headOf">`))}</svg></g>`;
+
+// Where everybody is after so many cards. "way" is the way of the last turn, card by card.
+function taleAt(count) {
+  const tale = { beast: null, circe: null, princess: null, reward: null, met: false, out: false, magic: false };
+  SCENE.slice(0, count).forEach((card, i) => {
+    tale.met = tale.out = tale.magic = false;
+    if (card.w) { tale.out = card.out === 1; tale.beast = { way: [tale.beast?.way.at(-1) ?? card.w, card.w] }; }
+    if (card.c) { tale.magic = card.magic === 1; tale.circe = { way: [...(tale.circe ? [tale.circe.way.at(-1)] : []), ...card.c] }; if (tale.magic) tale.temple = i; }
+    if (card.met) { tale.met = true; tale.reward = { by: tale.temple, now: i }; tale.princess = { way: [card.w] }; }
+    else if (tale.princess) {
+      tale.beast = tale.circe = null;
+      const from = tale.princess.way.at(-1), cards = [FIRST, ...SCENE.slice(0, i + 1)], ways = STEP.map(([a, b]) => [from[0] + a, from[1] + b]).filter(([row, column]) => has(cards, row, column));
+      tale.princess = { way: [from, ways[Math.floor(chance(i * 1.3) * ways.length)] ?? from] };
+    }
+  });
+  return tale;
+}
+let cast = { age: 99, tale: taleAt(0), tapped: null }, castFor = -1;
+function startCast(tale, seats) {
+  const isNew = castFor !== shown;
+  castFor = shown;
+  cast = { age: isNew && moving && !inHand ? 0 : isNew ? 99 : cast.age, tale, seats, tapped: null };
+  const actor = (who, picture) => `<g class="actor" data-who="${who}"><g class="figure">${picture}</g></g>`;
+  byId("map").insertAdjacentHTML("beforeend", `<g id="cast">${tale.princess ? actor("princess", PRINCESS) : ""}${tale.beast ? actor("beast", MINOTAUR) : ""}${tale.circe ? actor("circe", CIRCE) : ""}<g class="magic" pointer-events="none"></g></g>`);
+}
+function moveCast(seconds) {
+  cast.age += seconds;
+  if (cast.tapped && (cast.tapped.age += seconds) > 2) cast.tapped = null;
+}
+// A place on the way, from 0 to 1. They walk from the middle of one card to the middle of the next.
+function onWay(way, part) {
+  const far = between(part) * (way.length - 1), i = Math.min(way.length - 2, Math.floor(far)), [a, b] = way.length === 1 ? [way[0], way[0]] : [way[i], way[i + 1]], t = way.length === 1 ? 0 : far - i;
+  return [100 * (a[1] + (b[1] - a[1]) * t) + 50, 100 * (a[0] + (b[0] - a[0]) * t) + 50, b[1] - a[1]];
+}
+const MEET = 2.6, SMOKE = 2.9;   // seconds after the card: she is there, and the smoke is thickest
+const beastPlace = () => { const { tale, age } = cast; return tale.beast && !(tale.met && age > SMOKE) ? onWay(tale.beast.way, smooth(between((age - .4) / 1.6))) : null; };
+function smoke(x, y, age, colors, size = 1) {
+  if (age < 0 || age > 1.7) return "";
+  return Array.from({ length: 15 }, (_, i) => { const turn = i * 2.4, far = size * (8 + 26 * smooth(between(age / 1.3))) * (.4 + .6 * chance(i + .2)); return `<circle cx="${x + far * Math.cos(turn)}" cy="${y - 6 + far * .8 * Math.sin(turn) - 12 * age}" r="${size * (6 + 7 * chance(i)) * between(age * 5)}" fill="${colors[i % colors.length]}" opacity="${.92 * between((1.7 - age) * 1.4)}"/>`; }).join("");
+}
+function drawCast() {
+  const layer = byId("cast"); if (!layer) return;
+  const { tale, age, tapped } = cast, hit = (who) => tapped?.who === who ? tapped.age : -1, find = (who) => layer.querySelector(`[data-who="${who}"]`);
+  const set = (who, [x, y, right], size, { walks = 0, up = 0, clear = 1, lean = 0, wide = 1 } = {}) => {
+    const one = find(who);
+    one.setAttribute("transform", `translate(${x},${y - up})`); one.setAttribute("opacity", clear);
+    one.firstElementChild.setAttribute("transform", `rotate(${lean}) scale(${size * wide * (right < 0 ? -1 : 1)},${size})`);
+    one.querySelectorAll(".leg").forEach((leg, i) => leg.setAttribute("transform", `translate(0,${-3.500 * walks * between(Math.sin(time * 9 + i * Math.PI))})`));
+  };
+  let magic = "";
+  if (tale.beast) {
+    const place = onWay(tale.beast.way, smooth(between((age - .4) / 1.6))), way = tale.beast.way, walks = way[0].join() !== way[1].join() && age > .4 && age < 2 ? 1 : 0, roar = hit("beast");
+    const out = tale.out ? smooth(between((age - 2.7) / .9)) : 1, angry = tale.out && age > 3.5 && age < 4.9 ? Math.sin(age * 30) * 4 : roar >= 0 && roar < 1.2 ? Math.sin(roar * 30) * 5 : 0, clear = tale.met ? 1 - between((age - SMOKE) * 4) : 1;
+    set("beast", [place[0] + (tale.met ? 10 * between((age - 1.8) * 2) : 0), place[1], tale.met ? -1 : place[2]], 1.35 * (.3 + .7 * out), { walks, up: 26 * Math.sin(Math.PI * out) * (tale.out ? 1 : 0), clear: clear * between(out * 6), lean: angry + walks * 3 * Math.sin(time * 9) });
+    if (tale.out) magic += smoke(place[0], place[1] + 14, age - 2.5, ["#efe8f3", "#c9b9d6", "#fff"], 1.2);
+    // Steam from his nose, when somebody touches him and now and then by himself.
+    const puff = roar >= 0 ? roar : (time % 5) - .2;
+    if (moving && puff > 0 && puff < 1 && clear === 1 && out === 1) magic += [-1, 1].map((i) => `<circle cx="${place[0] + i * (6 + 16 * puff)}" cy="${place[1] - 15 - 5 * puff}" r="${2 + 4 * puff}" fill="#fff" opacity="${.85 * (1 - puff)}"/>`).join("");
+  }
+  if (tale.circe) {
+    const place = onWay(tale.circe.way, smooth(between((age - .4) / (MEET - .6)))), comes = tale.magic ? between((age - .7) * 3) : 1, goes = tale.met ? 1 - between((age - 4.6) / .5) : 1, spell = hit("circe");
+    const x = place[0] - (tale.met ? 22 * between((age - 1.6) * 1.5) : tale.magic || age > 50 ? 0 : 0);
+    set("circe", [x, place[1] + 4, tale.met ? 1 : place[2]], 1.2, { up: 2 * Math.abs(Math.sin(time * 2.2)), clear: comes * goes });
+    if (tale.magic) magic += smoke(x, place[1] + 4, age - .3, ["#ffe38a", "#fff", "#f3c55a"], .8);
+    if (tale.met) magic += smoke(x, place[1] + 4, age - 4.4, ["#ffe38a", "#fff", "#f3c55a"], .7);
+    if (spell >= 0) magic += burst(x + 16, place[1] - 20, spell, ["#ffc93c", "#fff"], 22, "ray");
+    if (tale.met && age > MEET - .5 && age < SMOKE) magic += burst(x + 34, place[1] - 6, age - MEET + .5, ["#ffc93c", "#fff"], 26, "ray");
+  }
+  if (tale.princess) {
+    const place = onWay(tale.princess.way, smooth(between((age - .4) / 2.4))), joy = hit("princess"), born = tale.met ? smooth(between((age - SMOKE - .3) / .5)) : 1;
+    const glad = joy >= 0 ? joy : tale.met && age > SMOKE + 1 && age < SMOKE + 2.6 ? age - SMOKE - 1 : -1;
+    set("princess", [place[0] + (tale.met ? 10 : 0), place[1] + 4, place[2]], 1.2, { up: glad >= 0 ? 9 * Math.abs(Math.sin(glad * 6)) * between(1.6 - glad) : age < 2.8 && !tale.met ? 1.5 * Math.abs(Math.sin(time * 7)) : 0, clear: born, wide: glad >= 0 && glad < 1 ? Math.cos(glad * 2 * Math.PI) || .1 : 1 });
+    if (tale.met) magic += smoke(place[0] + 10, place[1], age - SMOKE + .2, ["#f6b6c9", "#fff", "#c9b9d6", "#ffe38a"], 1.4);
+    if (glad >= 0 && glad < 1.6) magic += [-1, 0, 1].map((i) => `<path transform="translate(${place[0] + 10 * (tale.met ? 1 : 0) + i * 14},${place[1] - 26 - 16 * glad - 5 * (i === 0)}) scale(${.8 + .3 * (i === 0)})" d="M0,5C-8,-1 -4,-6 0,-2.500C4,-6 8,-1 0,5z" fill="#d8412f" opacity="${between((1.6 - glad) * 2)}"/>`).join("");
+  }
+  if (tale.met && age > SMOKE + .6 && age < SMOKE + 3.6) magic += rewardPicture(tale, cast.seats);
+  layer.querySelector(".magic").innerHTML = magic;
+}
+// Who walks on a road near the Minotaur runs away from him.
+function fleesFromBeast({ tour, far }) {
+  const place = beastPlace(); if (!place) return 0;
+  const away = (d) => { const { x, y } = placeOnTour(tour, d + tour.lengths.at(-1)); return Math.hypot(x - place[0], y - place[1]); };
+  return away(far) > 75 ? 0 : away(far + 12) >= away(far - 12) ? 1 : -1;
+}
+// Whoever laid the temple gets five points when Circe has found him. They stand on that card.
+function rewardPicture({ reward }, seats) {
+  if (!reward || reward.now !== shown - 1) return "";
+  const card = SCENE[reward.by], player = ownerOf(reward.by + 1), turn = seats[player]?.turn ?? (players === 2 && byId("face").checked && player === 2 ? 180 : 0);
+  return `<g class="points" pointer-events="none" transform="translate(${card.column * 100 + 50},${card.row * 100 + 50}) rotate(${turn})"><g class="pop"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="#ffc93c" stroke-width="4"/><path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(-19,0)" fill="#ffc93c" stroke="#14233f" stroke-width="1"/><text x="15" y="10.500" fill="${player === 3 ? "#14233f" : "#fff"}">+${REWARD}</text></g></g>`;
+}
+
 // ---------- The clock
 function frame() {
   for (const element of document.querySelectorAll(".animal")) {
@@ -1780,6 +1930,7 @@ function frame() {
     }
     element.setAttribute("transform", `translate(${card.column * 100 + x},${card.row * 100 + y + 1}) rotate(${moving ? 2.500 * Math.sin(time * 1.7) : 0}) scale(${(out || 1) * (there ? 1 : -1)},1)`);
   });
+  drawCast();
   document.querySelectorAll(".stream").forEach((stream) => stream.setAttribute("stroke-dashoffset", -time * 38));
 }
 function tick(now) {
@@ -1792,6 +1943,7 @@ function tick(now) {
   passTime(Math.min(.1, (now - last) / 1000));
   moveShot(Math.min(.1, (now - last) / 1000));
   moveFlight(Math.min(.1, (now - last) / 1000));
+  moveCast(Math.min(.1, (now - last) / 1000));
   last = now;
   frame();
   if (moving) requestAnimationFrame(tick);
@@ -1807,6 +1959,8 @@ byId("pile").onclick = () => { inHand = true; coinTaken = shownThere = false; dr
 byId("purse").onclick = () => { if (isFoesTurn() || !byId("purse").className) return; coinTaken = !coinTaken; shownThere = false; draw(); };
 const lay = (event) => {
   if (isFoesTurn() && event.target.closest(".square")) return;
+  const actor = event.target.closest(".actor");
+  if (actor && moving) { cast.tapped = { who: actor.dataset.who, age: 0 }; return; }
   const guard = event.target.closest(".guard");
   if (guard && moving) { const his = guardOf([FIRST, ...SCENE][guard.dataset.card]); if (his.hit > HELMET_TIME) his.hit = 0; return; }
   if (!event.target.closest(".square")) {
@@ -1943,10 +2097,7 @@ addEventListener("pointerdown", ({ target }) => { const menu = document.querySel
 byId("sky").innerHTML = skyPicture();
 // The strip above the game: try each number of players, a card that finishes something, and the end.
 const play = (count) => { foe = null; players = count; byId("face").checked = true; draw(); placeMoon(); };
-document.querySelectorAll("#try [data-hour]").forEach((button) => { button.onclick = () => goTo(+button.dataset.hour); });
-const showDays = () => document.querySelectorAll("#try [data-days]").forEach((button) => { button.setAttribute("aria-pressed", +button.dataset.days === days); });
-document.querySelectorAll("#try [data-days]").forEach((button) => { button.onclick = () => { days = +button.dataset.days; showDays(); }; });
-showDays();
+document.querySelectorAll("#try [data-show]").forEach((button) => { button.onclick = () => { shown = +button.dataset.show; inHand = button.dataset.hold === "1"; coinTaken = shownThere = false; castFor = shown; if (!inHand) shown++; else castFor = -1; draw(); }; });
 document.querySelectorAll("#try [data-foe]").forEach((button) => { button.onclick = () => { playAlone(button.dataset.foe); inHand = false; shown = START_WITH; draw(); placeMoon(); }; });
 document.querySelectorAll("#foes button").forEach((button) => {
   button.firstElementChild.innerHTML = headOf(button.dataset.foe);
@@ -1962,6 +2113,8 @@ byId("keep").onclick = () => byId("players").close();
 byId("ferryRule").firstElementChild.innerHTML = COIN;
 byId("bridgeRule").firstElementChild.innerHTML = GUARD;
 byId("balloonRule").firstElementChild.innerHTML = BALLOON;
+byId("beastRule").firstElementChild.innerHTML = MINOTAUR;
+byId("circeRule").firstElementChild.innerHTML = CIRCE;
 byId("marketRule").firstElementChild.innerHTML = cardPicture("PRRR", 3);
 byId("bridgeRule").querySelector(".spear").setAttribute("transform", "translate(7,-2)");
 byId("bridgeRule").querySelector(".shield").setAttribute("transform", "translate(-6,-2)");

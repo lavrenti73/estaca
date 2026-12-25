@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { loadPageClass, loadRules } from "./load.mjs";
 
 const Page = loadPageClass();
-const { Game } = loadRules();
+const { Game, Pile } = loadRules();
 const rgb = (color) => [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
 const brightness = (color) => rgb(color).reduce((sum, value, i) => sum + value * [0.299, 0.587, 0.114][i], 0);
 const hours = Array.from({ length: 1001 }, (_, i) => i / 1000);
@@ -41,13 +41,21 @@ test("D115: the stars are gone by day", () => {
   assert.equal(Page.skyAt(0.5).stars, 0);
 });
 
-test("D224: with 84 cards it is midnight after cards 28, 56 and 84", () => {
+test("D252: with 96 cards it is midnight after cards 32, 64 and 96", () => {
   const hourAfter = (laid) => {
     const page = pageAt(0, 0);
-    page.game = { board: { cards: Array(laid + 1) }, pile: { left: 84 - laid }, hand: null, over: laid === 84 };
+    page.game = { board: { cards: Array(laid + 1) }, pile: { left: 96 - laid }, hand: null, over: laid === 96 };
     return page.hourOfGame();
   };
-  assert.deepEqual([0, 28, 56, 84].map(hourAfter), [0, 1, 2, 3]);
+  assert.deepEqual([0, 32, 64, 96].map(hourAfter), [0, 1, 2, 3]);
+});
+
+test("D224: one game has three days, by the cards of a real pile", () => {
+  const { left } = new Pile();
+  assert.equal(left % 3, 0);
+  const page = pageAt(0, 0);
+  page.game = { board: { cards: Array(left / 3 + 1) }, pile: { left: 2 * left / 3 }, hand: null, over: false };
+  assert.equal(page.hourOfGame(), 1);
 });
 
 test("D116: the cards that are laid give the hour, three days in one game, also when the game ends with cards left", () => {

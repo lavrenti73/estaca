@@ -39,7 +39,7 @@ function playAll(game, chance) {
 for (const name of ["Owl", "Fox"]) {
   test(`D236, D237: the ${name} plays by the rules until the game ends`, () => {
     const game = Game.for(2, new Rival(name, chanceFrom(5))), chance = chanceFrom(8);
-    game.pile.cards = game.pile.cards.slice(0, name === "Fox" ? 24 : 84);
+    game.pile.cards = game.pile.cards.slice(0, name === "Fox" ? 24 : 96);
     const before = { cards: game.board.cards.length, left: game.pile.left };
     playAll(game, chance);
     assert.equal(game.board.cards.length - before.cards, before.left - game.pile.left);
@@ -120,7 +120,7 @@ test("D243: the rival gets the kinds that are left, and not the pile", () => {
   game.player = 2;
   game.playRival();
   assert.deepEqual(Object.keys(seen[0]).sort(), ["board", "coins", "edges", "kinds", "player"]);
-  assert.equal(Object.values(seen[0].kinds).reduce((sum, count) => sum + count, 0), 83);
+  assert.equal(Object.values(seen[0].kinds).reduce((sum, count) => sum + count, 0), 95);
 });
 
 test("D244: the order of the hidden cards does not change what it does", () => {

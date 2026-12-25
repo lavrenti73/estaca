@@ -12,7 +12,7 @@ const turns = (edges) => [0, 1, 2, 3].map((n) => edges.slice(n) + edges.slice(0,
 // How often each shape of a land is in the pile.
 function shapes() {
   const found = { touching: [], opposite: [], three: [], four: [] };
-  for (const edges of cards()) for (const land of "CLOM") {
+  for (const edges of cards()) for (const land of "CLOMH") {
     const sides = [0, 1, 2, 3].filter((side) => edges[side] === land);
     if (sides.length === 2) found[sides[1] - sides[0] === 2 ? "opposite" : "touching"].push(edges);
     if (sides.length === 3) found.three.push(edges);
@@ -23,12 +23,12 @@ function shapes() {
 
 test("D220: few lands have two sides that touch, more go straight across or have three sides", () => {
   const { touching, opposite, three, four } = shapes();
-  same(touching.toSorted(), ["CCRR", "CLLP", "MMRR", "OLLP", "OORR"]);
-  same([opposite.length, three.length, four.length], [8, 12, 4]);
+  same(touching.toSorted(), ["CCRR", "CLLP", "HHPP", "MMRR", "OLLP", "OORR"]);
+  same([opposite.length, three.length, four.length], [11, 14, 4]);
 });
 
 test("D221: at least 150 of the 216 holes with three sides have a card, and so have the pictures", () => {
-  assert.equal(cards().length, 84);
+  assert.equal(cards().length, 96);
   const filled = new Set(cards().flatMap(turns).map((edges) => edges.slice(0, 3)));
   assert.ok(filled.size >= 150, `${filled.size}`);
   for (const hole of ["OLLP", "CLLP", "CPPM"]) assert.ok(turns(hole).some((edges) => cards().includes(edges)), hole);

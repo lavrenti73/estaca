@@ -95,6 +95,8 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 19. Back from Implementation | An icon for the home screen, with a temple on an island, and full screen (N29, R131, D248) | A shortcut with a photo of the page | Student: "can we add an icon so i can add a shortcut on ipad and iphone?" On the temple and the full screen: "perfect" | None given |
 | Design, step 19. Back from Implementation | The moon fades a little earlier at dawn and dusk, so that never both moon and sun are clear | Leave both clear for a moment | Claude | |
 | Implementation and Validation, step 19 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
+| Requirements, Architecture and Design, step 20 | "Yes, build it": 96 cards, 12 with a labyrinth. The Minotaur refuses the 8 squares around him and the end of the land he stands in. An eleventh component, Minotaur | Only the land he stands in, so that he is gentler; change something first | Student, as Claude proposed, by pressing the card | None given. On the Minotaur before: "get in the way" |
+| Implementation and Validation, step 20 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

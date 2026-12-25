@@ -34,14 +34,14 @@ function cityOf(size, lastPlayer) {
   return mapOf("MCMM", ...middle, [0, size - 1, "MMMC", lastPlayer]);
 }
 
-test("D1: a new game has 84 cards in a random order", () => {
-  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 84 }, () => pile.next().edges); };
+test("D1: a new game has 96 cards in a random order", () => {
+  const drawAll = () => { const pile = new Pile(); return Array.from({ length: 96 }, () => pile.next().edges); };
   const one = drawAll(), two = drawAll();
-  assert.equal(new Pile().left, 84);
+  assert.equal(new Pile().left, 96);
   assert.notDeepEqual(one, two);
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { // the table "The 84 cards" in docs/design.md
+  assert.deepEqual(count, { // the table "The 96 cards" in docs/design.md
     CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
     CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 1, CCRR: 1, OORR: 1,
     MMRR: 1, CRLR: 1, ORMR: 1, CROR: 1,
@@ -50,14 +50,15 @@ test("D1: a new game has 84 cards in a random order", () => {
     MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1, RRRP: 2, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
     CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1,
     CCCM: 1, LLLC: 1, OOOL: 1, MMMO: 1, CCCR: 1, LLLR: 1, OOOR: 1, MMMR: 1, CLCO: 1, LOLM: 1, OMOC: 1, MCML: 1,
+    HRPR: 2, HPRP: 2, HPHP: 2, HHHP: 1, HHPP: 1, HRHR: 1, HHHR: 1, HCPO: 1, HLPM: 1,
   });
 });
 
 test("D2: the pile gives one card at a time and knows how many are left", () => {
   const pile = new Pile();
   assert.equal(pile.next().edges.length, 4);
-  assert.equal(pile.left, 83);
-  for (let i = 0; i < 83; i++) pile.next();
+  assert.equal(pile.left, 95);
+  for (let i = 0; i < 95; i++) pile.next();
   assert.equal(pile.left, 0);
 });
 
@@ -290,7 +291,7 @@ test("D93: in whole games every revealed card fits, and no card is lost", () => 
       assert.equal(game.pile.left, before - 1);
       while (!game.places.length) game.turn();
       play(game, game.places[0].row, game.places[0].column);
-      assert.equal(game.board.cards.length + game.pile.left, 85);
+      assert.equal(game.board.cards.length + game.pile.left, 97);
     }
   }
 });
@@ -337,7 +338,7 @@ test("D36: a new game starts with only the starting card", () => {
   const game = new Game();
   assert.equal(game.board.cards.length, 1);
   assert.equal(game.board.at(0, 0).card.edges, "CRPR");
-  assert.equal(game.pile.left, 84);
+  assert.equal(game.pile.left, 96);
 });
 
 test("D37: a chosen square tells what the card would finish, and nothing counts yet", () => {
@@ -352,7 +353,7 @@ test("D37: a chosen square tells what the card would finish, and nothing counts 
 
 test("D50: one card of each land has only that land on all its edges", () => {
   const pile = new Pile();
-  const all = Array.from({ length: 84 }, () => pile.next().edges);
+  const all = Array.from({ length: 96 }, () => pile.next().edges);
   for (const land of "CLOM") assert.equal(all.filter((edges) => edges === land.repeat(4)).length, 1, land);
 });
 
