@@ -386,17 +386,19 @@
     #prices .part svg { margin: 2px; }
   }
   /* The three ages: the statue that everybody builds, and the welcome to a new age. */
-  #statue { position: absolute; z-index: 1; width: 108px; height: 154px; overflow: visible; pointer-events: none; }
+  /* Its box also holds the offering below her, because Safari takes no tap outside the box of a picture. The box itself lets taps through to the map. */
+  #statue { position: absolute; z-index: 1; width: 164px; height: 298px; margin: -2px 0 0 -20px; overflow: visible; pointer-events: none; }
   #statue .offer, #statue .gift { pointer-events: auto; cursor: pointer; }
   #statue .halo { fill: none; stroke: none; }
   #statue .offer .halo { fill: #fff8e222; stroke: var(--mark); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
   #statue .offer:focus, #statue .gift:focus { outline: none; }
   #statue .offer:focus-visible .halo { stroke-width: 9; }
-  #statue.small { width: 74px; height: 106px; }
+  #statue.small { width: 112px; height: 204px; margin: -1px 0 0 -14px; }
   body:not(.civ) #statue { display: none; }
   #statue .poke { pointer-events: auto; cursor: pointer; }
   #statue .thanks, #statue .mason { pointer-events: none; }
   .owl .wings { visibility: hidden; }
+  .dusk { position: fixed; z-index: 2; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
   .flyingOwl { left: -38px; top: -38px; width: 76px; height: 76px; }
   .still #statue .offer .halo { animation: none; }
   @media (prefers-reduced-motion: reduce) { #statue .offer .halo { animation: none; } }
@@ -463,7 +465,7 @@
   <svg id="sky" aria-hidden="true"></svg>
   <div id="night" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
-  <svg id="statue" viewBox="-6 -16 108 154" role="group" aria-label="The statue of Athena that everybody builds"></svg>
+  <svg id="statue" viewBox="-26 -18 164 298" role="group" aria-label="The statue of Athena that everybody builds"></svg>
   <div id="zoom">
     <button id="all" aria-label="Show the whole map">All</button>
   </div>
@@ -556,7 +558,7 @@
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one great <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she grows by <b>3 stones</b> in your colour. You get <b>3 points</b>. Everything that somebody builds gives her <b>1</b> white stone.</span></p>
   <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>8 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
   <p><b>The Archaic Age:</b> ships sail. Every harbour has a ship, and so has every new card. Each brings its owner <b>1 point</b> every evening.</p>
-  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. No ship brings points, nobody builds a harbour, and she snatches the fish of every lake that you close. She is only hungry! <b>Tap her</b> and throw her a fish instead of building: <b>2 points</b>. With her <b>third fish</b> she is a <b>nymph</b> again, and the last fish brings <b>5</b>.</span></p>
+  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. No ship brings points, nobody builds a harbour, and she snatches the fish of every lake that you close, but only as many as she still needs. She is just hungry! <b>Tap her</b> and throw her a fish instead of building: <b>2 points</b>. With her <b>third fish</b> she is a <b>nymph</b> again, and the last fish brings <b>5</b>.</span></p>
   <p><b>The Classical Age:</b> any <b>3 different goods</b> now pay for a <b>wonder</b> on closed land with a card of yours, where nothing stands yet: a <b>lighthouse</b> in a lake, an <b>oracle</b> in the mountains, a <b>stadium</b> in a grove. Each gives <b>12 points</b> and can stand only once. New cards have a treasury: it gives you the good that you have least of.</p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. What stands on her land is <b>stone</b> and brings nothing, and nobody builds beside her. She needs a <b>mirror</b>: lay a card with a <b>lake</b> in her row, in her column or beside her. Then she is a <b>girl</b> again, and you get <b>5 points</b>.</span></p>
   <p>There is <b>never more than one</b> of them: Minotaur, Scylla or Medusa. Whoever turns Scylla or Medusa back also gives Athena <b>1</b> white stone.</p>
@@ -1322,7 +1324,7 @@ class Civilisation {
     const square = { row, column };
     for (const { land } of finished)
       for (const good of BRINGS[land] ?? "")
-        if (good === FISH && this.scourges.out === "scylla") this.snatched.push({ good, player, ...square });
+        if (good === FISH && this.snatched.length < this.scourges.hunger) this.snatched.push({ good, player, ...square });
         else this.bring(good, player, square);
     if (card?.hasTreasury) this.bring(this.rarestGood(player), player, square);
     if (card?.hasShip) this.newShips.push({ player, ...square });
@@ -1553,6 +1555,10 @@ class Scourges {
     this.eaten = Math.min(this.eaten + count, HUNGER.fish);
     if (count > 0) this.story = { ...this.story, eaten: this.eaten };
     return this.eaten === HUNGER.fish;
+  }
+  // How many fish does she still need? None if she is not there.
+  get hunger() {
+    return this.out === "scylla" ? HUNGER.fish - this.eaten : 0;
   }
   get isHungryForLast() {
     return this.eaten === HUNGER.fish - 1;
@@ -2275,7 +2281,8 @@ const WATER_SPEED = 38;
 const GOLD_STAYS = 1000; // the line around a new card, in milliseconds
 const POINTS_STAY = 3000; // milliseconds: how long the points stand on the cards
 const POINTS_SIZE = 0.65; // of the sign with the points, which is drawn 72 by 40 on a card of 100
-const EVENING_STAYS = 4000; // the same for those of the trade roads. They come after the points of the last card
+const SUN_SETS = 1200; // in the evening a small sun sets first, after the points of the last card
+const EVENING_STAYS = 4000; // and then the points of the day stand there for so long
 const POINTS_APART = 15; // from the middle of the card to the points above it and to the extra points below it
 // A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
 const CRUMBLE_WAIT = 900;
@@ -3610,6 +3617,12 @@ function pointsSign(player, points, y, isExtra = false) {
     : `<rect x="-32" y="-14" width="27" height="28" rx="6" fill="#f6ecca"/><g transform="translate(-28.5,-10)">${flagShape(player)}</g>`;
   return `<g transform="translate(0,${y}) scale(${POINTS_SIZE})"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="${isExtra ? GOLD : "#fff"}" stroke-width="${isExtra ? 4 : 2.5}"/>${mark}<text x="15" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
 }
+// The points of an evening: a little sun sets behind the sign, because it is the day that pays and not the last card.
+function eveningSign(player, points) {
+  const rays = [-60, -30, 0, 30, 60].map((turn) => `<path d="M0,-15V-20" transform="rotate(${turn})"/>`).join("");
+  const sun = `<g class="day" transform="translate(0,-12)"><path d="M-12,1a12,12 0 0 1 24,0z" fill="#ff9c3c" stroke="${INK}" stroke-width="1.2"/><g stroke="${INK}" stroke-width="4.5" stroke-linecap="round">${rays}</g><g stroke="#ff9c3c" stroke-width="2.6" stroke-linecap="round">${rays}</g></g>`;
+  return sun + pointsSign(player, points, 0);
+}
 function flagShape(player) {
   return (
     `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>` +
@@ -3836,6 +3849,8 @@ const SIZE_ON_MAP = { theatre: 1, agora: 0.78, harbour: 0.95, taverna: 0.95, tem
 const TREASURY_PICTURE = `${GROUND}<path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/>`;
 const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g class="leg"><path d="M-6,1V8M5,1V8" stroke="#5b5560" stroke-width="2"/></g><g class="leg"><path d="M-4,1V8M7,1V8" stroke="#7d7683" stroke-width="2"/></g><path d="M-9,-6Q0,-3 7,-6L11,-13L14.500,-12L16,-8L12,-6.500L9,1.500H-8Q-11,-1 -9,-6z" fill="#8f8895" stroke="#4b4650" stroke-width=".8"/><path d="M10.500,-12L9,-18L12.500,-13z" fill="#5b5560"/><path d="M-9.500,-5q-4,3 -2.500,7" fill="none" stroke="#4b4650" stroke-width="1.300"/>
   <path d="M-5,-7Q-1,-9 3,-7V-2H-5z" fill="${RED}"/><path d="M-4,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500zM1,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500z" fill="#c9582f" stroke="#5a2a18" stroke-width=".7"/><g class="arms"></g><g class="tool"></g>`;
+// The sun that sets in the evening before the points of the day come.
+const DUSK = `<clipPath id="duskRound"><circle r="46"/></clipPath><clipPath id="duskSky"><path d="M-50,-50H50V12H-50z"/></clipPath><g clip-path="url(#duskRound)"><path d="M-50,-50H50V50H-50z" fill="#5b2f66"/><path d="M-50,-14H50V12H-50z" fill="#a8456a"/><path d="M-50,2H50V12H-50z" fill="#e0705a"/><g clip-path="url(#duskSky)"><g class="sinks"><circle r="21" fill="#ff9c3c"/><circle r="15" fill="#ffc45e"/></g></g><path d="M-50,12H50V50H-50z" fill="#26335c"/><path d="M-14,20H14M-9,27H9M-5,34H5" stroke="#ff9c3c" stroke-width="3" stroke-linecap="round"/></g><circle r="46" fill="none" stroke="#fff8e2" stroke-width="4"/>`;
 // The evening, for what comes again every day.
 const SUNSET = `<svg viewBox="-10 -8 20 11" aria-hidden="true"><path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.800"/></svg>`;
 // Where each building belongs, for the price list: a card that shows it, and the part of the card that one sees.
@@ -4515,21 +4530,21 @@ class Painter {
     const others = paid.filter(({ isShip }) => !isShip);
     const aboveShips = ships.map((ship) => {
       const { x, y } = this.shipSpot(ship);
-      return this.signsAt({ x, y: y - 34 }, ship.player, pointsSign(ship.player, ship.points, 0));
+      return this.signsAt({ x, y: y - 34 }, ship.player, eveningSign(ship.player, ship.points));
     });
-    const atSites = others.filter(({ site }) => site).map(({ site, player, points }) => this.pointsAt(site, site.building.kind, player, points));
+    const atSites = others.filter(({ site }) => site).map(({ site, player, points }) => this.pointsAt(site, site.building.kind, player, eveningSign(player, points)));
     for (const { row, column, player, points } of others.filter(({ site }) => !site)) {
       const known = cards.get(squareKey(row, column));
-      cards.set(squareKey(row, column), { row, column, player, points: points + (known?.points ?? 0), extra: 0 });
+      cards.set(squareKey(row, column), { row, column, player, points: points + (known?.points ?? 0) });
     }
     const roads = new Set(paid.flatMap((one) => (one.cards ? [one.cards] : [])));
     const lines = [...roads].map((road) => this.goldLine({ cards: road }));
-    return `<g pointer-events="none">${lines.join("")}</g>${[...cards.values()].map((one) => this.pointsPicture(one)).join("")}${[...atSites, ...aboveShips].join("")}`;
+    return `<g pointer-events="none">${lines.join("")}</g>${[...cards.values()].map((one) => this.signsAt(middleOf(one), one.player, eveningSign(one.player, one.points))).join("")}${[...atSites, ...aboveShips].join("")}`;
   }
   // The points for what was built here, below it.
-  pointsAt(site, kind, player, points) {
+  pointsAt(site, kind, player, sign) {
     const { x, y } = Painter.middleOf(site, kind);
-    return this.signsAt({ x, y: y + 40 }, player, pointsSign(player, points, 0));
+    return this.signsAt({ x, y: y + 40 }, player, sign);
   }
   markedSquares() {
     const { chosen } = this.game;
@@ -7272,10 +7287,10 @@ class Statue {
     if (missing === 0) return "";
     return `<g transform="translate(48,122) rotate(${turn})"><rect x="-17" y="-12" width="34" height="24" rx="7" fill="#fff8e2" stroke="${INK}"/><text y="7.500" text-anchor="middle" font-size="22" font-weight="700" fill="${INK}">${missing}</text></g>`;
   }
-  // The goods and the stones that they bring, below her and turned to the player.
+  // The goods and the stones that they bring, below her and turned to the player. A tap just beside the plate counts too.
   pricePicture(player) {
     const stones = times(GIFT.stones, (i) => `<path d="M${-17 + i * 3},${-9 - i * 11}h${34 - i * 6}v10h${-34 + i * 6}z" fill="${PLAYER_COLOR[player]}" stroke="${INK}"/>`);
-    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,196) rotate(${this.view.turnOf(player)})"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, stones.join(""))}${this.page.painter.offeringPicture(28)}</g>`;
+    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,196) rotate(${this.view.turnOf(player)})"><circle class="reach" r="62" fill="transparent"/><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, stones.join(""))}${this.page.painter.offeringPicture(28)}</g>`;
   }
   get canMove() {
     return this.page.moving && !wantsLessMotion();
@@ -7771,17 +7786,38 @@ class Page {
     const pictures = list.map((one) => this.painter.pointsPicture(one, chosen !== null)).join("");
     this.putSigns("points", pictures, chosen ? Infinity : left, isNew);
   }
-  // In the evening the points of the trade roads come, after those of the last card.
+  // What the evening shows, so many milliseconds after the points of the last card, and how long that still lasts.
+  static eveningStage(age) {
+    if (age < 0) return { name: "before", left: -age };
+    if (age < SUN_SETS) return { name: "sun", left: SUN_SETS - age };
+    const left = SUN_SETS + EVENING_STAYS - age;
+    return left > 0 ? { name: "points", left } : { name: "over", left: 0 };
+  }
+  // In the evening a small sun sets, after the points of the last card. Then come the points of the day.
   showEvening() {
     clearTimeout(this.timers.evening);
     const paid = this.game.civilisation?.paid ?? [];
     if (paid.length === 0) return;
     const start = this.game.score.lastFinished.length > 0 ? POINTS_STAY : 0;
-    const age = performance.now() - this.placedAt - start;
-    if (age < 0) this.timers.evening = setTimeout(() => this.showEvening(), -age);
-    else if (age < EVENING_STAYS)
-      this.putSigns("evening", this.painter.eveningPicture(paid), EVENING_STAYS - age, this.eveningSeen !== paid);
-    if (age >= 0) this.eveningSeen = paid;
+    const { name, left } = Page.eveningStage(performance.now() - this.placedAt - start);
+    if (name === "sun" && this.sunSeen !== paid) this.letSunSet(left);
+    if (name === "sun") this.sunSeen = paid;
+    if (name === "before" || name === "sun") this.timers.evening = setTimeout(() => this.showEvening(), left);
+    if (name !== "points") return;
+    this.putSigns("evening", this.painter.eveningPicture(paid), left, this.eveningSeen !== paid);
+    this.eveningSeen = paid;
+  }
+  // In the middle of the free part of the map, turned to whoever has the turn. It takes no tap.
+  letSunSet(time) {
+    const map = byId("map").getBoundingClientRect();
+    const { left, top, width, height } = this.view.freePart();
+    const place = `left:${map.left + left + width / 2}px;top:${map.top + top + height / 2}px;rotate:${this.view.turnOf(this.game.player)}deg`;
+    document.body.insertAdjacentHTML("beforeend", `<svg class="dusk" viewBox="-50 -50 100 100" style="${place}" aria-hidden="true">${DUSK}</svg>`);
+    const dusk = document.body.lastElementChild;
+    setTimeout(() => dusk.remove(), time);
+    if (!this.moving || wantsLessMotion()) return;
+    dusk.animate([{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: time });
+    dusk.querySelector(".sinks").animate([{ transform: "translateY(-16px)" }, { transform: "translateY(22px)" }], { duration: time, easing: "ease-in" });
   }
   // Puts signs with points on the map, and takes them away after a while. "name" is their timer.
   putSigns(name, pictures, left, isNew) {
@@ -7852,7 +7888,7 @@ class Page {
     const left = POINTS_STAY - (performance.now() - start);
     if (left <= 0) return;
     const points = kind in WONDERS ? WONDER_POINTS : BUILDINGS[kind].points;
-    this.putSigns("building", this.painter.pointsAt(site, kind, player, points), left, isNew);
+    this.putSigns("building", this.painter.pointsAt(site, kind, player, pointsSign(player, points, 0)), left, isNew);
     this.built.isNew = false;
     if (!isNew || !this.moving || wantsLessMotion()) return;
     const number = this.game.civilisation.sites.indexOf(site);
@@ -7865,7 +7901,7 @@ class Page {
       .querySelector(`.building[data-site="${number}"][data-kind="${kind}"]`)
       .animate(steps, { duration: BUILDING_GROWS, easing: "ease-out" });
   }
-  // New goods rise from their land, wait a moment, and fly to their owner. While Scylla is out, the fish fly to her.
+  // New goods rise from their land, wait a moment, and fly to their owner. The fish that Scylla snatches fly to her.
   flyGoods() {
     const { civilisation } = this.game;
     const { brought, snatched } = civilisation ?? {};
@@ -7877,7 +7913,7 @@ class Page {
     if (brought === this.flown) return;
     this.flown = brought;
     brought.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, i), this.banner.placeInChest(one.player, one.good)));
-    snatched.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, i), scylla));
+    snatched.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, brought.length + i), scylla));
   }
   // Where a good rises, in pixels of the screen.
   riseOf({ good, row, column }, i) {

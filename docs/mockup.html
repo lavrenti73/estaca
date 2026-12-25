@@ -8295,7 +8295,7 @@ function look(at, cards = 5) {
 }
 const says = (text) => { byId("says").innerHTML = text; };
 const SCENES = {
-  scylla: ["Scylla", () => { mock.fish = 0; look(lakeSpot(), 3.6); says("The Archaic Age wakes <b>Scylla</b>. Ships bring nothing, nobody builds a harbour, and she snatches the fish of new lakes. <b>Tap her</b>: you throw her a fish from your chest."); }],
+  scylla: ["Scylla", () => { mock.fish = 0; look(lakeSpot(), 3.6); says("The Archaic Age wakes <b>Scylla</b>. Ships bring nothing, nobody builds a harbour, and she snatches the fish of new lakes, but only as many as she still needs. <b>Tap her</b>: you throw her a fish from your chest."); }],
   medusa: ["Medusa", () => { mock.wasTamed = false; mock.mirror = findMirror(); const m = medusaSpot(); look(mock.mirror ? { x: (m.x + mock.mirror.column * 100 + 50) / 2, y: (m.y + mock.mirror.row * 100 + 50) / 2 } : m, 5.5); says("The Classical Age wakes <b>Medusa</b>. What stands on her land turns to stone and pays nothing. <b>Tap the marked square</b>: a lake in her row or column is her mirror."); }],
   village: ["Village", () => { look(centre("agora"), 3.4); says("Where <b>three roads meet</b> there is a village now. Its one building is the <b>agora</b>: 3 points, and 1 every evening."); }],
   theatre: ["City", () => { look(centre("theatre"), 4.2); says("The <b>theatre</b> stands in the middle of the whole city, and not at its edge. Fewer people walk around."); }],
