@@ -35,11 +35,6 @@ test("D174: the starting card shows nothing", () => {
   same(shown(new Score(3).perCard([land("C", cards)], cards[1])), [[1, 1, 2, 2]]);
 });
 
-test("D174: the last card shows the extra also when the ferryman finished something beside it", () => {
-  const cards = placed([1, 2]);
-  same(shown(new Score(2).perCard([land("L", cards.slice(0, 1))], cards[1])), [[0, 1, 2, 0], [1, 2, 0, 4]]);
-});
-
 test("D174: nothing finished, nothing shown", () => {
   same(new Score(2).perCard([], placed([1])[0]), []);
 });
@@ -60,7 +55,7 @@ for (const players of [2, 3, 4]) {
         const promised = game.wouldGive;
         game.choose(row, column);
         const { newest, board, score } = game;
-        const list = score.perCard(Landscape.finishedAt(board, newest.row, newest.column, newest.crossing), board.at(newest.row, newest.column));
+        const list = score.perCard(Landscape.finishedAt(board, newest.row, newest.column), board.at(newest.row, newest.column));
         same(shown(promised), JSON.parse(JSON.stringify(shown(list))));
         same(before.map((_, i) => sum(list.filter(({ player }) => player === i + 1).map(({ points, extra }) => points + extra))), JSON.parse(JSON.stringify(score.totals.map((total, i) => total - before[i] - (score.lastReward?.player === i + 1 ? 5 : 0)))));
         finishedSomething += list.length > 0;

@@ -11,7 +11,16 @@ test("D249: 12 of the 96 cards have a labyrinth", () => {
   const { cards } = new Pile(), count = {};
   assert.equal(cards.length, 96);
   for (const edges of cards.filter((edges) => edges.includes("H"))) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { HRPR: 2, HPRP: 2, HPHP: 2, HHHP: 1, HHPP: 1, HRHR: 1, HHHR: 1, HCPO: 1, HLPM: 1 });
+  assert.deepEqual(count, { HRPR: 2, HPRP: 2, HPHP: 3, HRHR: 2, HPPP: 1, HCPO: 1, HLPM: 1 });
+});
+
+test("D385: a labyrinth touches one side of a card, or two opposite sides, so it stays small", () => {
+  const cards = new Pile().cards.filter((edges) => edges.includes("H"));
+  assert.equal(cards.length, 12);
+  for (const edges of cards) {
+    const sides = [0, 1, 2, 3].filter((i) => edges[i] === "H");
+    assert.ok(sides.length === 1 || (sides.length === 2 && sides[1] - sides[0] === 2), edges);
+  }
 });
 
 test("D250: a labyrinth fits only beside a labyrinth", () => {
@@ -31,7 +40,7 @@ test("D251: one can walk from every room of a maze to every other, and through t
       }
     }
     assert.equal(reached.size, 64);
-    const outside = Painter.wallsOf(seed).filter(([x, y, right, down]) => (right > 0 && y % 100 === 0) || (down > 0 && x % 100 === 0));
+    const outside = Painter.wallsOf(doors).filter(([x, y, right, down]) => (right > 0 && y % 100 === 0) || (down > 0 && x % 100 === 0));
     assert.equal(outside.length, 4 * 6);
     for (const [x, y, right] of outside) assert.ok(![25, 62.5].includes(right > 0 ? x : y), "a gate is closed");
   }

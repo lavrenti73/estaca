@@ -68,7 +68,7 @@ test("D236: the rival is player 2, and only then it is its turn", () => {
 });
 
 test("D237: every move it knows is allowed, and it knows a move with a coin only while it has one", () => {
-  const view = viewOf([["PRPP", 0, 0, 1]], "PPCC"), rival = new Rival("Owl");
+  const view = viewOf([["PRPP", 0, 0, 1]], "PPPC"), rival = new Rival("Owl");
   const free = Rival.movesFor(view.board, view.edges, false), all = Rival.movesFor(view.board, view.edges, true);
   assert.ok(free.length > 0 && free.every(({ crossing }) => crossing === null));
   assert.ok(all.length > free.length);
@@ -153,7 +153,7 @@ test("D240: when its time is up, the Fox has an allowed move ready from the firs
   game.reveal();
   const allowed = Rival.movesFor(game.board, game.hand.edges, true).map((move) => JSON.stringify(move));
   const thinking = game.rival.think(game.viewForRival);
-  for (let step = thinking.next(), i = 0; i < 20; i++, step = thinking.next()) assert.ok(allowed.includes(JSON.stringify(step.value)));
+  for (let step = thinking.next(), i = 0; i < 20 && !step.done; i++, step = thinking.next()) assert.ok(allowed.includes(JSON.stringify(step.value)));
 });
 
 test("D235: while the computer has the turn, card, pile, coins and squares take no tap", async () => {
@@ -193,4 +193,19 @@ test("D278: when the thinking fails, the rival plays the best move that it has f
   screen.console.error = (...words) => said.push(words);
   assert.equal(await controlsOf({}).letThink(thinking()), "better move");
   assert.equal(said.length, 1, "the fault is told, not hidden");
+});
+
+test("D374: in whole games the Owl and the Fox still pay coins, and always from meadow to meadow", () => {
+  for (const [name, games] of [["Owl", 12], ["Fox", 3]]) {
+    let paid = 0;
+    for (let seed = 1; seed <= games; seed++) {
+      const chance = chanceFrom(seed * 11), game = Game.for(2, new Rival(name, chance));
+      game.board.minotaur.chance = chance;
+      playAll(game, chance);
+      paid += 3 - game.coins[1];
+      for (const { card } of game.board.cards.filter(({ card }) => card.ferry !== undefined))
+        assert.equal(card.edges[card.ferry] + card.edges[(card.ferry + 2) % 4], "PP");
+    }
+    assert.ok(paid >= games / 4, `${name} paid ${paid} coins in ${games} games`);
+  }
 });

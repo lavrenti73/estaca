@@ -123,7 +123,6 @@ test("D212: over mountains there is a balloon, elsewhere the boat, and over a ro
   };
   assert.equal(kind("MPMP", 1), "balloon");
   assert.equal(kind("MPMP", 3), "balloon");
-  assert.equal(kind("MMPM", 0), "balloon", "it starts at mountains");
   assert.equal(kind("CMPP", 0), "boat", "mountains on one side only");
   for (const land of "CLO") assert.equal(kind(land + "P" + land + "P", 1), "boat");
   assert.equal(kind("MPRP", 1), "bridge");

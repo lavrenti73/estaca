@@ -53,15 +53,15 @@ flowchart LR
 | Component | Responsible for | Does not do | Answers for |
 |---|---|---|---|
 | Controls | Reads mouse, touch and keys, also to move the map on the screen | Does not decide what is allowed | R2, R5, R8, R9, R19, R22, R31, R33, R37, R38, R41, R43, R44, R45, R46, R49, R71, R73, R80, R81, R87, R96, R101, R103, R105, R117, R16, R122, R124, R142, R145, R149, R153, R162, R165, R174, R179, R182, R188, R189, R190 |
-| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49, R50, R51, R52, R53, R54, R55, R58, R59, R60, R61, R62, R63, R64, R65, R66, R67, R68, R72, R74, R75, R76, R77, R79, R80, R81, R82, R85, R87, R88, R90, R91, R92, R93, R94, R95, R96, R97, R100, R101, R102, R103, R104, R105, R106, R107, R109, R110, R111, R113, R116, R117, R120, R16, R121, R122, R123, R124, R125, R129, R130, R131, R132, R134, R137, R140, R141, R142, R144, R145, R146, R147, R148, R149, R150, R151, R152, R153, R154, R155, R157, R158, R159, R161, R162, R165, R166, R167, R168, R173, R174, R176, R178, R179, R180, R181, R182, R183, R184, R185, R186, R188, R189, R190, R191 |
+| Page | Draws the sky, the flat earth with its edge, the animals and people, also when they fall, the marked squares, who placed each card, and the panel with the pile, the scores and the messages, on the side of the player whose turn it is | Does not decide or change anything in the game | R4, R5, R6, R8, R9, R13, R18, R19, R22, R23, R24, R25, R27, R30, R31, R32, R34, R36, R37, R38, R39, R40, R41, R42, R43, R44, R46, R47, R48, R49, R50, R51, R52, R53, R54, R55, R58, R59, R60, R61, R62, R63, R64, R65, R66, R67, R68, R72, R74, R75, R76, R77, R79, R80, R81, R82, R85, R87, R88, R90, R91, R92, R93, R94, R95, R96, R97, R100, R101, R102, R103, R104, R105, R106, R107, R109, R110, R111, R113, R116, R117, R120, R16, R121, R122, R123, R124, R125, R129, R130, R131, R132, R134, R137, R140, R141, R142, R144, R145, R146, R147, R148, R149, R150, R151, R152, R153, R154, R155, R157, R158, R159, R161, R162, R165, R166, R167, R168, R173, R174, R176, R178, R179, R180, R181, R182, R183, R184, R185, R186, R188, R189, R190, R191, R192, R193, R195 |
 | Game | Knows whose turn it is and how many coins each player has, leads each turn from reveal to place, and ends the game | Does not know which edges match, and does not count points | R1, R6, R7, R8, R19, R48, R73, R74, R82, R84, R87, R89, R98, R16, R128, R134, R138, R139, R141, R149, R151, R153, R155, R158, R162, R164, R167, R174 |
-| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R7, R8, R26, R57, R69, R70, R78, R110, R111, R114, R115, R118, R119, R128, R132, R164, R166 |
+| Pile | Keeps the hidden cards in a random order and gives one at a time | Does not know whether a card fits | R1, R7, R8, R26, R57, R69, R70, R78, R110, R111, R114, R115, R118, R119, R128, R132, R164, R166, R194 |
 | Card | Knows the land on its four edges and turns | Does not know where it lies | R2, R3, R27, R28, R108, R113, R166, R167, R168 |
 | Board | Knows which card lies on which square, who placed it, where a card fits, also with a coin, and which cards the ferryman or a bridge crosses | Does not know points or whose turn it is | R3, R4, R5, R7, R18, R20, R83, R84, R85, R97, R98, R112, R132, R136, R186 |
 | Landscape | One connected city, lake, olive grove, mountain range or road: knows its cards, who placed them, and whether it is finished | Does not count points | R10, R11, R12, R21, R27, R29, R35, R85, R86, R98, R99, R108, R111, R112, R133, R186 |
 | Score | Counts the points of each player and names the winner | Does not decide when a landscape is finished | R10, R11, R12, R13, R14, R17, R21, R29, R56, R78, R79, R94, R99, R108, R133, R141, R152, R155, R163, R167, R168, R174, R178 |
 | Rival | The Owl or the Fox: chooses the turn, the square and the coin for the card in its hand | Does not lay the card, never sees the order of the pile, and draws nothing | R16, R126, R127, R128, R143, R158, R172, R177, R174, R187 |
-| Minotaur | Knows whether he is out, where he and Circe stand, where they go next and how fast, also with a larger temple, and which squares and lands he refuses | Does not lay cards, does not count points, and draws nothing | R134, R135, R136, R138, R139, R140, R175 |
+| Minotaur | Knows whether one is out, where he and Circe stand, where the princesses are, where they go next and how fast, also with a larger temple, and which squares and lands he refuses | Does not lay cards, does not count points, and draws nothing | R134, R135, R136, R138, R139, R140, R175, R195 |
 | Civilisation | The extension: knows the goods of each player, the building place of each finished city and lake, what one can build there, how far each temple has grown, the wonders, the ships, and the trade roads with what they pay in the evening | Does not lay cards, does not keep the points, and draws nothing. Without the extension it is not there | R149, R150, R151, R152, R153, R154, R155, R156, R160, R162, R167, R168, R171, R174, R178, R189 |
 | Ages | Knows which age it is, how many stones the statue of Athena has and whose they are, when a new age begins, and what each gift brings then | Does not know goods, cards or cities, and draws nothing. Without the extension it is not there | R160, R161, R163, R164, R169, R170, R162 |
 
@@ -69,7 +69,7 @@ The map of the game is called Board here, because "Map" already means something 
 
 ## Inside Page
 
-Page is one box on the diagram, and six classes in the code since step 21, eight since step 23, ten with step 24. Before, one class had 1,763 lines, almost half of the code. No other box sees the difference, except Controls, which asks the class that knows the answer.
+Page is one box on the diagram, and six classes in the code since step 21, eight since step 23, eleven with step 24. Before, one class had 1,763 lines, almost half of the code. No other box sees the difference, except Controls, which asks the class that knows the answer.
 
 | Class | Its one job | Does not do |
 |---|---|---|
@@ -81,7 +81,8 @@ Page is one box on the diagram, and six classes in the code since step 21, eight
 | Banner | Writes the panel and the bars: names, points, pile, card, coins and messages | Does not decide where they stand |
 | Statue | Shows Athena, the price of a gift, the thanks for it, and what happens when somebody pokes her | Does not know who may give |
 | Welcome | Shows the welcome to a new age, turns it to the next player, and lets the game wait until somebody enters | Does not decide when an age begins |
-| Maze | Ariadne, her thread and the eyes of the Minotaur in the newest labyrinth: the rooms, the ways between them, and who goes where | Does not know the rules, only which labyrinth is the newest, whether it is finished, and whether he is out |
+| Rooms | The rooms of one labyrinth, over all its cards: which ones are joined, the way from one to another, and where one can hide | Does not know Ariadne or the Minotaur |
+| Maze | Ariadne, her thread and the eyes of the Minotaur in the newest labyrinth: who goes where, and what a tap does | Does not know the rules, only which labyrinth is the newest, whether it is finished, and whether a Minotaur is out |
 | PriceList | Shows one player the price list, turned to them | Does not know what one can pay: it asks Civilisation |
 
 ## Things in the app
@@ -96,7 +97,7 @@ Page is one box on the diagram, and six classes in the code since step 21, eight
 | Coins | How many each player has left, and whether one is taken for this card | Game |
 | Crossing | Which card a road crosses for a coin, and from which side. A card with a road of its own has a bridge, mountains have a balloon, any other card has the ferryman | Board |
 | Players | How many play: 2, 3 or 4. It never changes during a game | Game |
-| Minotaur | Whether he is in his labyrinth, out, or a princess. Where he stands and where he is going. Where Circe is, and who laid her temple | Minotaur |
+| Minotaur | Whether one is out, where he stands and where he is going. Where Circe is, and who laid her temple. Where each princess is | Minotaur |
 | Goods | How many pieces of wood, oil, fish and stone each player has | Civilisation |
 | Buildings | Which finished city or lake has which building, how far each small temple has grown, and whose they are | Civilisation |
 | Statue of Athena | Which age it is, and who gave each stone | Ages |

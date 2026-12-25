@@ -50,7 +50,7 @@ test("D1: a new game has 96 cards in a random order", () => {
     MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1, RRRP: 2, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
     CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1,
     CCCM: 1, LLLC: 1, OOOL: 1, MMMO: 1, CCCR: 1, LLLR: 1, OOOR: 1, MMMR: 1, CLCO: 1, LOLM: 1, OMOC: 1, MCML: 1,
-    HRPR: 2, HPRP: 2, HPHP: 2, HHHP: 1, HHPP: 1, HRHR: 1, HHHR: 1, HCPO: 1, HLPM: 1,
+    HRPR: 2, HPRP: 2, HPHP: 3, HRHR: 2, HPPP: 1, HCPO: 1, HLPM: 1,
   });
 });
 

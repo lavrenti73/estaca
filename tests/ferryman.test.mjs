@@ -14,8 +14,8 @@ function pileOf(...edges) {
   return pile;
 }
 const gameWith = (start, cards, players = 2) => new Game(pileOf(...cards), new Card(start), players);
-// The road of the first card leaves to the right. The second card has a lake there, and a meadow behind it.
-const roadThenLake = (players) => gameWith("PRPP", ["PPPL", "PRPR", "PRPR", "PPPR"], players);
+// The road of the first card leaves to the right. The second card has a meadow there and behind it, and a lake above.
+const roadThenMeadow = (players) => gameWith("PRPP", ["LPPP", "PRPR", "PRPR", "PPPR"], players);
 function lay(game, row, column) {
   game.choose(row, column);
   game.choose(row, column);
@@ -27,8 +27,8 @@ function payAt(game, row, column) {
 }
 
 test("D148: everybody has 3 coins, and only a gold square costs one", () => {
-  for (const players of [2, 3, 4]) same(roadThenLake(players).coins, Array(players).fill(3));
-  const game = roadThenLake(3);
+  for (const players of [2, 3, 4]) same(roadThenMeadow(players).coins, Array(players).fill(3));
+  const game = roadThenMeadow(3);
   payAt(game, 0, 1);
   same(game.coins, [2, 3, 3]);
   game.reveal();
@@ -38,7 +38,7 @@ test("D148: everybody has 3 coins, and only a gold square costs one", () => {
 });
 
 test("D148: without coins nobody can pay", () => {
-  const game = roadThenLake();
+  const game = roadThenMeadow();
   game.coins[0] = 0;
   game.reveal();
   assert.equal(game.canPay, false);
@@ -53,18 +53,17 @@ test("D149: he crosses only a card without a road, towards a meadow where no car
     for (const [row, column, other] of more) board.put(new Card(other), row, column, 1);
     return board.crossingAt(new Card(edges), 0, 1);
   };
-  same(crossing("PPPL"), { row: 0, column: 1, side: 3 });
-  for (const land of "CLOMP") assert.ok(crossing("CPC" + land), land);
-  assert.equal(crossing("PCPL"), null, "a city lies opposite");
-  assert.equal(crossing("RPPL"), null, "the card has a road");
+  same(crossing("LPPP"), { row: 0, column: 1, side: 3 });
+  assert.equal(crossing("LCPP"), null, "a city lies opposite");
+  assert.equal(crossing("RPPL"), null, "the card has a road, and a lake where he would start");
   assert.equal(crossing("PPPR"), null, "a road needs no coin");
-  assert.equal(crossing("PPPL", [[0, 2, "PPPP"]]), null, "a card lies on the other side");
+  assert.equal(crossing("LPPP", [[0, 2, "PPPP"]]), null, "a card lies on the other side");
 });
 
 test("D150: it works both ways round, and all other sides must fit", () => {
-  const board = new Board(new Card("CPPL"));
+  const board = new Board(new Card("CPLP"));
   same(board.crossingAt(new Card("PRPP"), 0, -1), { row: 0, column: 0, side: 3 });
-  assert.equal(board.crossingAt(new Card("RPPP"), 0, -1), null, "a meadow does not fit a lake");
+  assert.equal(board.crossingAt(new Card("RPPP"), 0, -1), null, "meadow beside meadow needs no coin");
   board.put(new Card("OPPP"), -1, -1, 1);
   assert.equal(board.crossingAt(new Card("LRPP"), 0, -1), null, "the lake does not fit the meadow above");
   assert.ok(board.crossingAt(new Card("PRPP"), 0, -1));
@@ -72,22 +71,23 @@ test("D150: it works both ways round, and all other sides must fit", () => {
 });
 
 test("D151: a card is crossed only once", () => {
-  const board = new Board(new Card("LPPL"));
+  const board = new Board(new Card("PPPP"));
+  assert.ok(board.crossingAt(new Card("PPRP"), -1, 0));
   board.layAcross(new Card("PRPP"), 0, -1, 1);
   assert.equal(board.at(0, 0).card.ferry, 3);
   assert.equal(board.crossingAt(new Card("PPRP"), -1, 0), null);
 });
 
 test("D152: on the far side only a road fits, and needs no coin", () => {
-  const game = roadThenLake();
+  const game = roadThenMeadow();
   payAt(game, 0, 1);
   assert.equal(game.board.fits(new Card("PRPR"), 0, 2), true);
   assert.equal(game.board.fits(new Card("PPPP"), 0, 2), false);
-  assert.ok(game.board.crossingAt(new Card("PPPC"), 0, 2), "a second ferryman may go on from there");
+  assert.ok(game.board.crossingAt(new Card("CPPP"), 0, 2), "a second ferryman may go on from there");
 });
 
 test("D153: the road goes on across the card, which counts for its owner", () => {
-  const game = roadThenLake();
+  const game = roadThenMeadow();
   payAt(game, 0, 1);
   const road = new Landscape(game.board, 0, 0, "R");
   assert.equal(road.size, 2);
@@ -99,30 +99,38 @@ test("D153: the road goes on across the card, which counts for its owner", () =>
   same(Landscape.finishedAt(game.board, 0, 2).map(({ land, size }) => [land, size]), [["R", 3]]);
 });
 
-test("D154: the landing stage closes the lake, also when the lake lay there first", () => {
-  const board = new Board(new Card("PPPL"));
-  board.put(new Card("LLPP"), 0, -1, 1);   // the lake goes on, and is open at its top
-  assert.equal(new Landscape(board, 0, 0, "L").finished, false);
-  const crossing = board.crossingAt(new Card("PPRP"), -1, -1);
-  assert.equal(crossing.side, 0);
-  board.layAcross(new Card("PPRP"), -1, -1, 2);
-  same(Landscape.finishedAt(board, -1, -1, crossing).map(({ land, size }) => [land, size]), [["L", 2]]);
-  assert.equal(new Landscape(board, -1, -1, "R").cards.size, 2);
+test("D371: the way over a card leads from meadow to meadow, for the boat, the balloon and the bridge", () => {
+  const above = { C: "CPCP", L: "LPLP", O: "OPOP", H: "HPHP", M: "MPMP", R: "RPRP" };
+  for (const land of "CLOMHR") {
+    const road = new Board(new Card("PRPP"));
+    same(road.crossingAt(new Card(above[land]), 0, 1), { row: 0, column: 1, side: 3 }, land);
+    same(new Board(new Card(above[land])).crossingAt(new Card("PRPP"), 0, -1), { row: 0, column: 0, side: 3 }, land);
+    if (land === "R") continue; // a road needs no coin
+    for (const edges of ["PPP" + land, "P" + land + "PP", "P" + land + "P" + land]) {
+      assert.equal(road.crossingAt(new Card(edges), 0, 1), null, edges);
+      assert.equal(new Board(new Card(edges)).crossingAt(new Card("PRPP"), 0, -1), null, edges + " lies there already");
+    }
+  }
 });
 
-test("D154: a landscape that both cards finish is counted once", () => {
-  // The new road card has a lake below, and the lake goes around to the card that the ferryman crosses.
-  const board = new Board(new Card("PPLL"));
-  board.put(new Card("LPPL"), 1, 0, 0);
-  board.put(new Card("LLPP"), 1, -1, 0);
-  const crossing = board.crossingAt(new Card("PRLP"), 0, -1);
-  same(crossing, { row: 0, column: 0, side: 3 });
-  board.layAcross(new Card("PRLP"), 0, -1, 1);
-  same(Landscape.finishedAt(board, 0, -1, crossing).map(({ land, size }) => [land, size]), [["L", 4]]);
+test("D154: the ferryman closes nothing, because a land of one card always goes on", () => {
+  const game = roadThenMeadow();
+  payAt(game, 0, 1);
+  same(game.score.lastFinished, []);
+  assert.equal(new Landscape(game.board, 0, 1, "L").finished, false);
+});
+
+test("D372: a card that needs a coin can still finish another land by itself", () => {
+  const board = new Board(new Card("PRPP"));
+  board.put(new Card("PPLP"), -1, 1, 1);
+  const crossing = board.crossingAt(new Card("LPPP"), 0, 1);
+  same(crossing, { row: 0, column: 1, side: 3 });
+  board.layAcross(new Card("LPPP"), 0, 1, 2);
+  same(Landscape.finishedAt(board, 0, 1).map(({ land, size }) => [land, size]), [["L", 2]]);
 });
 
 test("D155: a coin can be taken when one of the four turns allows it, and put back", () => {
-  const game = gameWith("PRPP", ["LPPP"]);
+  const game = gameWith("PRPP", ["PLPP"]);
   game.reveal();
   assert.equal(game.coinPlaces.length, 0);
   assert.equal(game.canPay, true);
@@ -146,40 +154,48 @@ test("D155: no coin lights up where it does not help, or before a card is reveal
 });
 
 test("D156: the first choice only shows the ferryman, the second one pays", () => {
-  const game = roadThenLake();
+  const game = roadThenMeadow();
   game.reveal();
   game.choose(0, 1);
   assert.equal(game.chosen, null, "without a coin the square is not marked");
   game.takeCoin();
   game.choose(0, 1);
   same(game.chosen, { row: 0, column: 1 });
-  same(game.wouldFinish.map(({ land, size, points }) => [land, size, points]), [["L", 1, [4, 0]]]);
+  same(game.wouldFinish, []);
   assert.equal(game.board.at(0, 1), undefined, "nothing is laid yet");
   assert.equal(game.hand.ferry, undefined);
   same(game.coins, [3, 3]);
   game.choose(0, 1);
   assert.equal(game.board.at(0, 1).card.ferry, 3);
   same(game.coins, [2, 3]);
-  same(game.score.totals, [4, 0]);
+  same(game.score.totals, [0, 0]);
   assert.equal(game.coinTaken, false);
   assert.equal(game.player, 2);
 });
 
 test("D156: looking at a square leaves no trace on the card that lies there", () => {
-  const game = gameWith("CPPL", ["PRPP"]);
+  const game = gameWith("CPLP", ["PRPP"]);
   game.reveal();
   game.takeCoin();
   game.choose(0, -1);
-  assert.equal(game.wouldFinish.length, 1);
+  assert.ok(game.chosen);
+  same(game.wouldFinish, []);
   assert.equal(game.board.at(0, 0).card.ferry, undefined);
 });
 
 test("D157: a card that fits only with a coin is not revealed", () => {
-  const game = gameWith("RRRR", ["LPPL", "PRPR"]);
+  const game = gameWith("RRRR", ["LPLP", "PRPR"]);
   game.reveal();
   assert.equal(game.hand.edges, "PRPR");
-  const last = gameWith("RRRR", ["LPPL"]);
+  const last = gameWith("RRRR", ["LPLP"]);
   assert.equal(last.over, true);
+});
+
+test("D372: in whole games every finished land has at least two cards", () => {
+  for (const players of [2, 4]) for (let n = 0; n < 8; n++)
+    playWithCoins(players, ({ score }) => {
+      for (const { land, size } of score.lastFinished) assert.ok(size > 1, land);
+    });
 });
 
 // Plays a game by chance, and pays whenever it is possible.
@@ -202,7 +218,7 @@ test("D148: in whole games as many cards are crossed as coins are paid, and ever
   for (const players of [2, 3, 4]) for (let n = 0; n < 8; n++) {
     const game = playWithCoins(players, ({ board }) => {
       for (const { card, row, column } of crossed(board)) {
-        if (card.edges.includes("R")) assert.equal(card.edges[card.ferry], "P", "a card with a road has a bridge, from meadow to meadow");
+        assert.equal(card.edges[card.ferry], "P", "D371: from meadow to meadow");
         assert.equal(card.edges[(card.ferry + 2) % 4], "P");
         const next = [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([down, right]) => board.at(row + down, column + right));
         assert.ok(next[card.ferry].card.sidesOf("R").includes((card.ferry + 2) % 4), "a road comes to the ferryman");
@@ -219,7 +235,7 @@ test("D148: in whole games as many cards are crossed as coins are paid, and ever
 const lifeOn = (board) => pageWith({ board }).life;
 function longCrossing() {
   const board = new Board(new Card("PRPR"));
-  board.layAcross(new Card("CPPL"), 0, 1, 1);
+  board.layAcross(new Card("CPLP"), 0, 1, 1);
   board.put(new Card("PRPR"), 0, 2, 1);
   board.put(new Card("PPPR"), 0, 3, 1);
   board.put(new Card("PRPP"), 0, -1, 1);
@@ -227,11 +243,11 @@ function longCrossing() {
 }
 
 test("D161: no house, tree or peak stands in the water of the ferryman", () => {
-  for (const edges of ["CLLP", "OLLP", "CMPP", "MOPP", "COPP", "LCPP", "CMOP", "LMPP", "CCCP", "LLLP", "OOOP", "CPCP", "LPLP", "OPOP", "LPPO", "CPLO"]) for (let turns = 0; turns < 4; turns++) {
+  for (const edges of [...new Set(new Pile().cards)].filter((one) => !one.includes("R"))) for (let turns = 0; turns < 4; turns++) {
     const card = new Card(edges);
     for (let i = 0; i < turns; i++) card.turn();
     for (let side = 0; side < 4; side++) {
-      if (card.edges[(side + 2) % 4] !== "P") continue;
+      if (card.edges[side] !== "P" || card.edges[(side + 2) % 4] !== "P") continue;
       card.ferry = side;
       if (card.hasBalloon) continue;  // it flies over the peaks
       for (let seed = 1; seed < 20; seed++) for (const land of card.lands) if (land !== "R")
@@ -313,7 +329,7 @@ test("D164: who is on the boat when something is finished or touched stays on it
 
 test("D165: an open far side has stones and one worker, on dry land", () => {
   const board = new Board(new Card("PRPP"));
-  board.layAcross(new Card("PPPL"), 0, 1, 1);
+  board.layAcross(new Card("LPPP"), 0, 1, 1);
   board.put(new Card("PPPR"), 5, 5, 1);
   same(Painter.openSides(board, "R").filter(({ row }) => row === 0).map(({ column, side }) => [column, side]), [[1, 1]]);
   const workers = lifeOn(board).walkersOn(new Landscape(board, 0, 0, "R")).filter(({ post }) => post !== null);
