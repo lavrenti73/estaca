@@ -86,6 +86,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Implementation and Validation, step 16 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements, Architecture and Design, step 17 | "Yes, build it with 84 cards", and "Perfect.. and not every hole needs a solution": three roads end at a market, lands on three sides and from side to side, the balloon, four cards for holes (N21 to N23, R108 to R116, D201 to D216), and no new box | Stay at 72 cards with swaps: fewer big landscapes; change something first | Student, as Claude proposed, by pressing the card | "Everything looks diagonal ;)" On the T: "yes roads end there" |
 | Requirements and Design, step 17. Back from Implementation | A tap sends the balloon into space (N24, R117). It comes back, and riders fly along (D217 to D219) | It stays away | Student. The way back and the riders as Claude proposed, to be judged at Validation | "Click on the hot air balloon makes it go into space?" |
+| Implementation and Validation, step 17 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 

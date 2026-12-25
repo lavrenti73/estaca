@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 17, new card shapes, T roads and a balloon, is in implementation. Steps 1 and 4 to 16 are accepted. Steps 2 and 3 are planned and not asked for yet.
+**Now:** No step is open. Steps 1 and 4 to 17 are accepted. Steps 2 and 3 are planned and not asked for yet.
 
 ## Steps
 
@@ -20,7 +20,7 @@
 | 14 | Play with silent bars that never change size, and read the points on the cards that gave them | accepted |
 | 15 | Pay one of your coins for a bridge, so that your road goes over another road, past a guard who lets nobody through for free | accepted |
 | 16 | Tap the moon at night, and a shell in the style of Jules Verne lands in its eye | accepted |
-| 17 | Lay cards where three roads meet, where one land has three sides or goes from side to side, and cross mountains in a balloon for a coin | in implementation |
+| 17 | Lay cards where three roads meet, where one land has three sides or goes from side to side, and cross mountains in a balloon for a coin | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 | 3 | Play against the computer | next |
 
