@@ -85,6 +85,10 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N69 | "the wonders should be clearer in the build preview box". "and the build icon for a wonder should be different, right?" | (not asked yet) |
 | N70 | "if I can't build more than I , I should be. able to" (read as: if I can build more than one thing, I should be able to) | (not asked yet) |
 | N71 | "the distruciotn of the world should come before the new game selection ..." | (not asked yet) |
+| N72 | On the panel beside the map when one plays alone on an iPad: "ugly the box" | (not asked yet) |
+| N73 | "the blocks are not.. blocky in the tiptool" (read as: the stones on Athena's plate) | (not asked yet) |
+| N74 | "we should have workers building, scaffolding et al." | (not asked yet) |
+| N75 | "can we add a timestamp somewhere … so I see the version.. maybe in the … dots" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -330,5 +334,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R234 | 29 | In the box where a player chooses what to build, a wonder looks special: a large plate with a gold frame, its name, a large picture, its points and its price in one row. The other buildings keep their round plates. On the map, a gold star with the picture of the wonder stands where one can be built, in place of the hammer. | N69 | A player with the box open cannot say which wonder it is, what it brings or what it costs, a part of the plate lies outside the screen, or a wonder looks like the other buildings there or on the map. |
 | R235 | 29 | Before they reveal a card, players can build, give and throw fish as often as their chest can pay. The Owl and the Fox may do the same. | N70, N40 | A player has the goods and a place, and the game offers no second building, or a player builds with a card in the hand. |
 | R236 | 29 | After "New game" the old world falls apart first, and then "Who plays?" appears. In the middle of a game a short question comes before that. | N71, N6 | One wrong tap destroys a running game, "Who plays?" appears while the old world still stands, or a finished game asks whether one is sure. |
+| R237 | 30 | Alone on a tablet or a computer, the player has one slim bar at the bottom edge, with their points, their chest, the card, the pile and the menu. It is theirs all the time, also while the Owl or the Fox plays. (It replaces the panel beside the map, and for these screens R227.) | N72, N62 | The old box stands beside the map, the bar shows the goods of the computer, or it changes its size. |
+| R238 | 30 | The Owl or the Fox has a small plate at the top right: its flag, head, points and goods. While it plays, its card is shown there, and its plate has the ivory border. No card and no marked square lies below this plate when the whole map is shown. | N72, N28 | A player cannot say what the Fox has or whose turn it is, or the plate covers a square. |
+| R239 | 30 | The stones on the plates of Athena look like hewn blocks with three visible sides, in the colour of sand. They cannot be mistaken for the marble in the chest. | N73, N64 | A stone is a flat rectangle, or a player takes it for marble. |
+| R240 | 30 | As long as Athena is not finished she stands in a scaffold, and people build there. When she is finished, the scaffold is gone. | N74, N38 | She has no scaffold while stones are missing, or one while none is, or a worker hides the number of missing stones. |
+| R241 | 30 | A new building or wonder first stands in a scaffold with workers for about three seconds and grows behind it. Then the scaffold goes, and the points appear. It counts from the first moment, nobody has to wait, and with "Animals move" off it is there at once. | N74, N39 | A building appears without workers, the game waits for them, or the points differ. |
+| R242 | 30 | At the bottom of the menu "⋯" stands the version: the number of the step, and the day and time in Warsaw when this file was made. | N75 | After a new file is on the website the menu shows the old version, or a new step still has the number of the last one. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
