@@ -509,6 +509,23 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D505 | Page | The plate of the computer has small heads of their own, for each mood: eyes about twice as large as before, no small lines, and a light edge. "Who plays?" keeps the large heads. | R256 | By eye |
 | D506 | Page | Two goats stand on finished mountains, three from `BIG_LANDSCAPE` cards on, each on another card and beside the peaks, always at the same place. They are about as large as the boar. Two are white and one is dark. They graze and look up now and then, each at its own time. Without moving animals they stand still. | R257 | Test |
 | D507 | Page | A touch on finished mountains makes the goats look up, hop and ring for 3 seconds, with the sound of finished mountains, besides the avalanche. A new touch in this time does not start a second bell. | R257 | Test |
+| D508 | Scourges | It says which squares are grey: hers and the eight around her. A land with a card there is stone, and nobody builds on it. (It changes D426 to D428 where they say "her land".) | R258, R259 | Test |
+| D509 | Civilisation | A land of stone pays nothing in the evening: no agora, no doubled trade road, and no ship on a grey card. | R259 | Test |
+| D510 | Scourges | Any new card with a lake turns Medusa back, wherever it lies. | R260, R261 | Test |
+| D511 | Rival | The Owl and the Fox count 5 points for every card with a lake while Medusa is out. | R260 | Test |
+| D512 | Page | Grey cards, buildings and animals are drawn with grey colours, and with cracks. No CSS filter does it, because Safari shows none inside a drawing. | R258 | Test |
+| D513 | Page | Who stands on a grey card when she comes there stands still until she has gone on. | R258 | Test |
+| D514 | Page | When she is turned back, the beam comes first, and after 1.3 seconds the colours come back card by card, from her outwards. | R260 | By eye |
+| D515 | Page | Medusa is 1.9 times her drawing instead of 1.45. The mirrors stand on every marked square while a card with a lake is in the hand. | R258, R260 | Test |
+| D516 | Page | The welcome to the Classical Age and "What scores?" say: what is grey is stone; lay any card with a lake. | R260 | Test |
+| D517 | Controls | A touch that stays 0.45 seconds and moves less than 8 pixels, with one finger, opens the plate. The click that follows it is swallowed. | R262, R263 | Test |
+| D518 | Page | The class Explainer finds what lies there, in this order: own card, creature, building, land, meadow. It asks the rules for all numbers and has none of its own. | R262 | Test |
+| D519 | Page | The plate stands above the finger, or below it where no room is, turned to the player at turn. It goes with the next touch, or after 9 seconds. | R262 | Test |
+| D520 | Page | A tap on Medusa makes her snakes snap and opens the same plate. Scylla keeps her plate in pictures on a tap, and has one in words when held. | R263 | Test |
+| D521 | Page | One runner goes round the stadium in 7 seconds. After a tap three run two rounds in about 6 seconds, chance decides who wins, and the winner jumps with a wreath, with petals and the crowd of a city. | R264, R265 | Test |
+| D522 | Page | Six puffs rise from the oracle. After a tap they are 16 and violet, the priestess rises, and one of her sentences stands above her for 6.5 seconds, never the same twice in a row. | R264, R265 | Test |
+| D523 | Page | The fire of the lighthouse flickers. A touch still lights the beams of D460. | R264, R265 | By eye |
+| D524 | Page | Wonders of stone, or with "Animals move" off, stand still. The plate of a held wonder comes also then. | R264, R262 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -599,6 +616,19 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | New cards with a grove in the Archaic Age | 3 of 6 | 0 as before, 2, 4 | Before there was none, and the six even took the place of old cards with a grove. With 3 groves close 1.0 times in 10 cards of the second age instead of 0.8. 4 brought no more, and 2 a little less |
 | Stones of Athena, step 28 | 7 and 15 | 6 and 12; 6 and 15; 6 and 18; 8 and 16; 8 and 18 | With 6 and 12 the last age nearly always came, even if nobody gave (94 of 100). With 8 and 16 it came as seldom as before (72). With 7 and 15 it comes in 89 of 100 games of two who mix (68 before), at card 73 instead of 79; in 57 to 63 if nobody gives (5 before), and in 99 if all give. With three and four players: 75 and 73 (57 and 48 before) |
 | What a gift brings when the age begins, step 28 | 6 | 8 as before; 5 | The ages come more surely now, so with 8 always giving beat always building 70 to 30. With 6 it is about 61 to 39 in 510 games, just over the limit of 60, and with 5 it was 52 to 48 in 160 games. The other pairs are 46 to 52, a grove hunter wins 55 (54 before), and a middling player beats the Owl 74 of 100 and the Fox 55 |
+
+### Step 33: how one turns Medusa back
+
+200 games of each kind, by players who lay cards like the Owl and mix their ways to spend goods. The numbers are for the games in which Medusa comes, first for 2 and then for 4 players. Rules changed from outside, with `notes/medusa-simulation/medusa.mjs` in the project files.
+
+| | Before | Chosen: grey around her, any lake | Grey around her, a lake must be closed |
+|---|---|---|---|
+| Turns that she is out | 7.1, 6.1 | 5.3, 4.2 | 10.0, 8.1 |
+| Turned back before the end | 84%, 72% | 93%, 76% | 71%, 55% |
+| Games in which any building was ever stone | 49%, 41% | 53%, 43% | 63%, 54% |
+| Turns in which she stops somebody from building | 1.1, 0.6 | 1.0, 0.5 | 1.5, 0.9 |
+
+So before this step more than half of the games with Medusa never showed anything of stone: she walked about and nobody saw what she did.
 
 ## The 96 cards
 
