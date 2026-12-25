@@ -197,15 +197,21 @@ test("D426: Medusa starts in the mountains that were finished last", () => {
   same([all.out, all.place], ["medusa", { row: 5, column: 5 }]);
 });
 
-test("D426: she walks one card a turn to the nearest land with a building or with room for one, and stays at a building", () => {
+test("D426: she walks one card a turn to the nearest land with a building or with room for one, and never stays", () => {
   const { board } = gameWith(), all = Object.assign(new Scourges(), { out: "medusa", place: { row: 0, column: 5 } });
   const theatre = { ...siteOn("C", placed("CPPP", 0, 8)), building: { kind: "theatre", player: 1 } }, ways = [];
   const far = siteOn("C", placed("CPPP", 0, 0)), empty = range(0, 4);
-  for (let i = 0; i < 5; i++) { all.walk(board, [far, theatre, empty]); ways.push(all.place.column); }
-  same(ways, [6, 7, 8, 8, 8]);
-  Object.assign(all, { place: { row: 0, column: 2 } });
-  all.walk(board, [theatre, far]);
-  assert.equal(all.place.column, 1);
+  for (let i = 0; i < 11; i++) { all.walk(board, [far, theatre, empty]); ways.push(all.place.column); }
+  same(ways, [6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+});
+
+test("D534: she goes to a place where she has not been yet, not to and fro between two near ones, and then begins anew", () => {
+  const { board } = gameWith(), all = Object.assign(new Scourges(), { out: "medusa", place: { row: 0, column: 4 } });
+  const cities = [2, 4, 8].map((column) => siteOn("C", placed("CPPP", 0, column))), ways = [];
+  for (let i = 0; i < 14; i++) { all.walk(board, cities); ways.push(all.place.column); }
+  same(ways.slice(0, 8), [3, 2, 3, 4, 5, 6, 7, 8]);
+  for (const goal of [4, 2]) assert.ok(ways.slice(8).includes(goal), `${ways}`);
+  assert.ok(ways.every((column, i) => Math.abs(column - [4, ...ways][i]) === 1), "one step after every card");
 });
 
 test("D427: buildings on her land pay nothing, and a trade road past it pays 1", () => {

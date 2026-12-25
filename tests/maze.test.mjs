@@ -74,17 +74,14 @@ test("D360: every room lies inside the outer wall, and all of them hang together
   same([[50, 50], [120, 50], [1, 99]].map((place) => Rooms.isInside(square, place)), [true, false, true]);
 });
 
-test("D360: nobody lives in the ferryman's water", () => {
-  let dry = 0;
-  for (let seed = 1; seed < 30; seed++) {
-    const board = new Board(new Card("HPHP")), painter = pageWith({ board }).painter;
-    painter.seeds.set(board.at(0, 0).card, seed * 7.3);
-    const inTheMiddle = () => new Rooms(new Landscape(board, 0, 0, "H"), painter).list.filter(({ row }) => row === 3 || row === 4).length;
-    dry += inTheMiddle();
-    board.layAcross(new Card("PRPP"), 0, -1, 1);
-    assert.equal(inTheMiddle(), 0);
-  }
-  assert.ok(dry > 30, `${dry}`);
+test("D533: a balloon flies over a labyrinth, so all its rooms stay", () => {
+  const board = new Board(new Card("HPHP")), painter = pageWith({ board }).painter;
+  painter.seeds.set(board.at(0, 0).card, 7.3);
+  const rooms = () => new Rooms(new Landscape(board, 0, 0, "H"), painter).list.length;
+  const before = rooms();
+  board.layAcross(new Card("PRPP"), 0, -1, 1);
+  assert.ok(board.at(0, 0).card.hasBalloon);
+  assert.equal(rooms(), before);
 });
 
 test("D361, D362: she goes only through doors, not past him, and her thread always leads back to her door", () => {
@@ -265,7 +262,7 @@ test("D370: without a labyrinth nobody is there, and one that is almost all wall
 });
 
 test("D361: in many labyrinths she and he always find a place, and nothing breaks", () => {
-  const shapes = ["HPPP", "HPHP", "HRPR", "HPRP", "HCPO", "HLPM", "HRHR"];
+  const shapes = ["HPPP", "HPHP", "HRPR", "HPRP", "HCPO", "HLPM"];
   shapes.forEach((edges, i) => {
     for (let turns = 0; turns < 4; turns++) {
       const maze = mazeWith(1, { cards: [[edges, 0, 0, turns]], seed: i * 4 + turns + 1 });

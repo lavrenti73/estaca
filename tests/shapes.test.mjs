@@ -88,8 +88,8 @@ test("D206: each land has one card with that land on three sides and a meadow on
   for (const land of "CLOM") assert.equal(count(land.repeat(3) + "P"), 1, land);
 });
 
-test("D208: each land has one card from side to side, with meadow on the other two", () => {
-  for (const land of "CLOM") assert.equal(count(land + "P" + land + "P"), 1, land);
+test("D208: each land has a card from side to side, with meadow on the other two, and lake and grove have two (D532)", () => {
+  for (const land of "CLOM") assert.equal(count(land + "P" + land + "P"), "LO".includes(land) ? 2 : 1, land);
 });
 
 test("D209: a land from side to side is one landscape, also when a road crosses it", () => {
@@ -115,7 +115,7 @@ test("D211: a coin lets a road cross from meadow to meadow, if no card lies on t
   }
 });
 
-test("D502: over mountains and cities there is a balloon (D212), elsewhere the boat, and over a road the bridge", () => {
+test("D502: the boat goes over water and groves, the bridge over a road, and the balloon over everything else (D533)", () => {
   const kind = (edges, ferry) => {
     const { hasBalloon, hasBoat, hasBridge } = Object.assign(new Card(edges), { ferry });
     same([hasBalloon, hasBoat, hasBridge].filter(Boolean).length, 1);
@@ -123,11 +123,12 @@ test("D502: over mountains and cities there is a balloon (D212), elsewhere the b
   };
   assert.equal(kind("MPMP", 1), "balloon");
   assert.equal(kind("MPMP", 3), "balloon");
-  assert.equal(kind("CMPP", 0), "boat", "mountains on one side only");
+  assert.equal(kind("CMPP", 0), "balloon", "mountains on one side only");
   for (const land of "LO") assert.equal(kind(land + "P" + land + "P", 1), "boat");
   assert.equal(kind("MPRP", 1), "bridge");
   for (const edges of ["CPCP", "CPMP", "MPCP"]) for (const ferry of [1, 3]) assert.equal(kind(edges, ferry), "balloon", edges);
-  for (const edges of ["CPPP", "CPLP", "OPMP", "HPHP", "PPPP"]) assert.equal(kind(edges, 1), "boat", edges);
+  for (const edges of ["CPPP", "CPLP", "OPMP", "HPHP", "HPPP", "PPPP"]) assert.equal(kind(edges, 1), "balloon", edges);
+  assert.equal(kind("LPOP", 1), "boat");
   assert.equal(kind("CPRP", 1), "bridge");
   const card = new Card("MPMP");
   same([card.hasBalloon, card.hasBoat, card.hasFerry], [false, false, false], "nobody paid");
@@ -160,7 +161,7 @@ test("D214: the pile has 96 cards, and two, three or four players share them", (
   for (const edges of ["CPRP", "LPRP", "OPRP", "MPRP"]) assert.equal(count(edges), 3, edges);
   same([count("PPRP"), count("RRRP")], [1, 2]);
   const edges = cards().join("");
-  same([..."CLOM"].map((land) => edges.split(land).length - 1), [42, 41, 41, 41]);
+  same([..."CLOM"].map((land) => edges.split(land).length - 1), [40, 42, 41, 40]);
 });
 
 test("D215: at least 140 of the 216 holes with three sides have a card, also both of the pictures", () => {
@@ -258,4 +259,12 @@ test("D219: a tap on a balloon goes to it, but a marked square in front gets the
   const thing = (...selectors) => ({ closest: (asked) => selectors.includes(asked) ? {} : null });
   for (const target of [thing(".balloon"), thing(".square", ".balloon"), thing(".card")]) controls.tapMap({ target, clientX: 0, clientY: 0 });
   assert.deepEqual(calls, ["balloon", "square", "card"]);
+});
+
+test("D532: the road bends on 15 of the 96 cards, for each land to the left and to the right", () => {
+  const bends = (edges) => edges.split("R").length === 3 && turns(edges).some((one) => one.startsWith("RR"));
+  assert.equal(cards().filter(bends).length, 15);
+  assert.equal(count("PPRR"), 4);
+  for (const land of "CLOM") same([count(`RR${land}P`), count(`RRP${land}`)], [1, 1], land);
+  assert.equal(count("HRHR"), 0);
 });

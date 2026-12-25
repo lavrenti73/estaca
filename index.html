@@ -586,7 +586,7 @@
   <p>Cards can only touch where they show the same land. But you have <b>3 coins</b> for the whole game!<span id="moreCoins"> (With "Civilisation" you have 3 again in every new age.)</span></p>
   <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Your road meets a card <b>without a road</b>? Pay <b>the ferryman 1 coin</b>, and he carries the road straight across. There must be <b>meadow on both sides</b> of his way, and no card yet behind it. There the road goes on, for everybody! He never goes where a land touches the road.</span></p>
   <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does that card have <b>a road of its own</b>? Then it needs a <b>bridge</b>, and <b>meadow on both sides</b>. None shall pass the guard, but for <b>1 coin</b> he lets your road over. The two roads stay two roads.</span></p>
-  <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>mountains or a city</b> in the way? Then your road takes the <b>balloon</b> instead of the boat. It costs <b>1 coin</b> too.</span></p>
+  <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>He only takes his boat over <b>lakes and groves</b>. Over everything else your road takes the <b>balloon</b>. It costs <b>1 coin</b> too.</span></p>
   <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>village</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
   <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds on the 8 squares around him</b>. Everywhere else you can. Before that he hides in there. Do you see his <b>eyes</b>? Tap him, but do not frighten <b>Ariadne</b> too much!</span></p>
   <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>. Then the next closed labyrinth lets a <b>new Minotaur</b> out, but there is <b>never more than one</b>.</span></p>
@@ -694,21 +694,27 @@ const CARDS_IN_PILE = {
   LLLL: 1,
   OOOO: 1,
   MMMM: 1,
-  CRPR: 4,
-  LRPR: 4,
-  ORPR: 4,
-  MRPR: 4,
+  CRPR: 2,
+  LRPR: 2,
+  ORPR: 2,
+  MRPR: 2,
   CPRP: 3,
   LPRP: 3,
   OPRP: 3,
   MPRP: 3,
   PPRP: 1,
   PRPR: 1,
-  PPRR: 1,
-  CRLR: 1,
-  ORMR: 1,
-  CROR: 1,
+  PPRR: 4,
   LRMR: 1,
+  // A road bends, and one land lies on one of the other two sides: once with the bend to the left, and once to the right.
+  RRCP: 1,
+  RRPC: 1,
+  RRLP: 1,
+  RRPL: 1,
+  RROP: 1,
+  RRPO: 1,
+  RRMP: 1,
+  RRPM: 1,
   // These fill holes that no other card fits.
   CLLP: 1,
   OLLP: 1,
@@ -747,8 +753,8 @@ const CARDS_IN_PILE = {
   MMMR: 1,
   // One land goes from side to side.
   CPCP: 1,
-  LPLP: 1,
-  OPOP: 1,
+  LPLP: 2,
+  OPOP: 2,
   MPMP: 1,
   CLCO: 1,
   LOLM: 1,
@@ -762,7 +768,6 @@ const CARDS_IN_PILE = {
   HRPR: 2,
   HPRP: 2,
   HPHP: 3,
-  HRHR: 2,
   HPPP: 1,
   HCPO: 1,
   HLPM: 1,
@@ -804,7 +809,7 @@ function shuffle(cards, chance) {
 
 // One card: the land on its four edges, and how often it was turned. When a road crosses it for a coin,
 // "ferry" is the side where that road comes. The opposite side is then a road side.
-// A card with a road of its own has a bridge over that road. Over mountains and cities there is a balloon, and any other card has the ferryman with his boat.
+// A card with a road of its own has a bridge over that road. The ferryman takes his boat over lakes and groves, and a balloon flies over everything else.
 // A card of a new age holds a ship or a treasury.
 class Card {
   constructor(edges, holds = null) {
@@ -856,13 +861,13 @@ class Card {
   get hasFerry() {
     return this.ferry !== undefined && this.ownRoads.length === 0;
   }
-  // It has something high on both sides of its way: mountains or a city.
-  get hasBalloon() {
-    const isHigh = (side) => [MOUNTAINS, CITY].includes(this.edges[side % 4]);
-    return this.hasFerry && isHigh(this.ferry + 1) && isHigh(this.ferry + 3);
-  }
+  // The boat needs water or trees on both sides of its way. The balloon flies over everything else.
   get hasBoat() {
-    return this.hasFerry && !this.hasBalloon;
+    const isWet = (side) => [LAKE, GROVE].includes(this.edges[side % 4]);
+    return this.hasFerry && isWet(this.ferry + 1) && isWet(this.ferry + 3);
+  }
+  get hasBalloon() {
+    return this.hasFerry && !this.hasBoat;
   }
   // Where three roads meet they all end, in a village.
   get hasVillage() {
@@ -1611,6 +1616,7 @@ class Scourges {
     this.out = null; // "scylla", "medusa" or null: never two at a time
     this.place = null; // the square where she is
     this.eaten = 0; // the fish that Scylla has had
+    this.visited = []; // the lands where Medusa has been
     this.turned = {}; // where the nymph and the girl are
     this.story = {}; // tells the page what the last card or the last deed changed: "woke", "turned", "way" and "eaten"
   }
@@ -1647,14 +1653,18 @@ class Scourges {
   seesHerself(finished) {
     return this.out === "medusa" && finished.some(({ land }) => land === LAKE);
   }
-  // Medusa goes one card towards the nearest land with a building or with room for one. At a building she stays.
+  // After every card Medusa goes one card on, to the nearest land with a building or with room for one where she has not been yet.
+  // When she has been everywhere, she begins anew.
   walk(board, sites) {
     if (this.out !== "medusa") return;
     const isHere = ({ cards }) => isOnCards(cards, this.place);
     const isBuilt = (site) => !Civilisation.isFree(site);
-    if (sites.some((site) => isHere(site) && isBuilt(site))) return;
     const hasRoom = (site) => Object.keys(BUILDINGS).some((kind) => Civilisation.hasRoom(site, kind));
-    const goals = sites.filter((site) => !isHere(site) && (isBuilt(site) || hasRoom(site)));
+    const isGoal = (site) => !isHere(site) && (isBuilt(site) || hasRoom(site));
+    const isNew = (site) => isGoal(site) && !this.visited.includes(site);
+    this.visited.push(...sites.filter(isHere));
+    if (!sites.some(isNew)) this.visited = sites.filter(isHere);
+    const goals = sites.filter(isNew);
     if (goals.length === 0) return;
     const far = Minotaur.distancesTo(board, this.place);
     const goal = leastBy(
@@ -2467,7 +2477,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 33, made: "25 Dec 2026, 23:22" };
+const VERSION = { step: 33, made: "25 Dec 2026, 23:37" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
@@ -3885,7 +3895,7 @@ const HULL =
   dot(10, 1.3, 0.8, 0.8, INK);
 const FERRY_BOAT =
   stroke("#fff", 1.6, "M-17,8.5h34", `stroke-dasharray="7 4" opacity=".8"`) + at(-6.5, -1.5, 1, FERRYMAN) + HULL;
-// Over mountains and cities a balloon takes the place of the boat. "under" is its shadow.
+// Over everything but lakes and groves a balloon takes the place of the boat. "under" is its shadow.
 const BALLOON =
   `<ellipse class="under" rx="11" ry="3.4" fill="#4b3a2c" opacity=".3"/>` +
   stroke("#5a3325", 0.9, "M-4.8,-3L-9.5,-20M4.8,-3L9.5,-20M0,-3V-16") +
@@ -4053,7 +4063,7 @@ const CREATURES = {
   circe: { title: "Circe", picture: CIRCE, box: "-20 -28 40 46", does: `She looks for the <b>Minotaur</b> and walks ${CIRCE_STEPS.alone} cards after every card, or ${CIRCE_STEPS.withTemple} with a great temple. Her glitter shows from where she came.`, now: `When she finds him, he turns into a princess, and whoever laid her temple gets <b>${REWARD} points</b>.` },
   princess: { title: "The princess", picture: PRINCESS, box: "-20 -28 40 46", does: "This was the <b>Minotaur</b>, until Circe found the princess in him.", now: "She walks about and stops nobody." },
   guard: { title: "The guard", picture: GUARD, box: "-17 -26 34 40", does: "None shall pass his bridge, but for <b>1 coin</b> he lets a road over.", now: "The two roads stay two roads." },
-  balloon: { title: "The balloon", picture: BALLOON, box: "-24 -54 48 64", does: "It carries a road over mountains or a city, for <b>1 coin</b>.", now: "Tap it, and it flies very high." },
+  balloon: { title: "The balloon", picture: BALLOON, box: "-24 -54 48 64", does: "It carries a road over mountains, a city, a labyrinth or open meadow, for <b>1 coin</b>.", now: "Tap it, and it flies very high." },
 };
 // A square where the card would fit, but nobody dares to build.
 const REFUSED = `<rect x="4" y="4" width="92" height="92" rx="6" fill="#4b2a20" fill-opacity=".5" stroke="#f0b49a" stroke-width="2.5" stroke-dasharray="7 6"/>
@@ -4125,7 +4135,7 @@ const CHEST_OF_GOLD =
   `<ellipse cy="13" rx="24" ry="4.500" fill="#3a2418" opacity=".35"/><path d="M-20,-7L-17,-18Q0,-24 17,-18L20,-7z" fill="#8a4f2c" stroke="#4b2a20" stroke-width="1.600"/><path d="M-15,-8L-13,-15Q0,-19 13,-15L15,-8z" fill="#4b2a20"/>` +
   `<path d="M-18,-3Q-14,-12 -7,-11Q0,-17 7,-11Q14,-12 18,-3z" fill="${GOLD}" stroke="#c78f22" stroke-width="1.400"/><g fill="#ffe38a" stroke="#c78f22"><circle cx="-8" cy="-6.500" r="3.200"/><circle cx="1" cy="-10" r="3.200"/><circle cx="9" cy="-6" r="3.200"/></g>` +
   `<path d="M-20,-4H20L18,13H-18z" fill="#a8622f" stroke="#4b2a20" stroke-width="1.600"/><path d="M-20,-4H20V0H-20z" fill="${GOLD}" stroke="#c78f22"/><path d="M-13,0L-12,13M13,0L12,13" stroke="${GOLD}" stroke-width="3"/><path d="M-4,-1H4V6Q0,9 -4,6z" fill="${GOLD}" stroke="#8a5a2b"/><path d="M0,2V5" stroke="#4b2a20" stroke-width="1.600"/>`;
-const TREASURY_PICTURE = `${GROUND}<path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/>${at(0, 17, 0.95, CHEST_OF_GOLD)}`;
+const TREASURY_PICTURE = `<g transform="translate(9,-12) scale(.78)"><path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/></g>${at(-4, 11, 1.12, CHEST_OF_GOLD)}`;
 const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g class="leg"><path d="M-6,1V8M5,1V8" stroke="#5b5560" stroke-width="2"/></g><g class="leg"><path d="M-4,1V8M7,1V8" stroke="#7d7683" stroke-width="2"/></g><path d="M-9,-6Q0,-3 7,-6L11,-13L14.500,-12L16,-8L12,-6.500L9,1.500H-8Q-11,-1 -9,-6z" fill="#8f8895" stroke="#4b4650" stroke-width=".8"/><path d="M10.500,-12L9,-18L12.500,-13z" fill="#5b5560"/><path d="M-9.500,-5q-4,3 -2.500,7" fill="none" stroke="#4b4650" stroke-width="1.300"/>
   <path d="M-5,-7Q-1,-9 3,-7V-2H-5z" fill="${RED}"/><path d="M-4,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500zM1,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500z" fill="#c9582f" stroke="#5a2a18" stroke-width=".7"/><g class="arms"></g><g class="tool"></g>`;
 // The sun that sets in the evening before the points of the day come.
@@ -6478,14 +6488,13 @@ class Rooms {
   static middleOf({ row, column }) {
     return { x: (column + 0.5) * ROOM, y: (row + 0.5) * ROOM };
   }
-  // A room counts if it lies inside the outer wall, and not in the ferryman's water.
+  // A room counts if it lies inside the outer wall.
   addCard(placed, painter) {
     const { card, row, column } = placed;
     const { area } = Painter.landShape(card, LABYRINTH, painter.seedOf(card), painter.cornersOf(placed, LABYRINTH));
-    const isWet = (place) => card.hasBoat && Math.abs(Painter.wayAcross(card, place).across - 50) < CHANNEL + ROOM / 2;
     for (const down of times(ROOMS, (i) => i))
       for (const across of times(ROOMS, (i) => i)) {
-        if (!Rooms.fits(area, across, down) || isWet([(across + 0.5) * ROOM, (down + 0.5) * ROOM])) continue;
+        if (!Rooms.fits(area, across, down)) continue;
         const room = { row: row * ROOMS + down, column: column * ROOMS + across, ways: [] };
         this.all.set(Rooms.key(room), room);
       }

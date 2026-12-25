@@ -98,6 +98,11 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N82 | "When clicking long on a turned tile, a tooltip could explain what it is and what it does?" | (not asked yet) |
 | N83 | "Not all the wonders have an animation… the runner should run in the stadium for example" | (not asked yet) |
 | N84 | "The liberating / killing magician (name).. should leave a trail of glitter not an arrow" | (not asked yet) |
+| N85 | "I think there might be no bending roads with an element on the other side (half lake, half city…)", "and so we [have] simple road bends?", "one????" | (not asked yet) |
+| N86 | "I don't like the 2-opposite-side labyrinth with the road crossing it." | (not asked yet) |
+| N87 | "Labyrinths are crossed by water? I don't think so… balloon please. Water is for water and grove. Bridge for road. And the rest balloon" | (not asked yet) |
+| N88 | "The 3rd monster doesn't move around a lot… shouldn't it?" each turn | (not asked yet) |
+| N89 | "Can I have a nice summary page with all the sounds and different tiles and their number, special monuments and where they are placed?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -375,5 +380,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R266 | 33 | Circe leaves a trail of glitter where she walked, which lies there until the next card. It is finer behind her and richer near her, so one sees where she came from and where she goes. No arrow and no line shows it. | N84 | Circe has walked and one cannot say from where, or an arrow or a line stands on the map for her. |
 | R267 | 33 | The sounds stay clear until the end of a long game, and each one comes together with its picture, also in the first minute. (It adds to R251.) | N77 | Late in the game all sounds crackle, as if the iPad were overwhelmed, or the first tiles are heard late. |
 | R268 | 33 | What one taps or holds is what the plate explains, also when Medusa is out. Scylla and the nymph do not stand on a building where their lake has room beside it. (It adds to R262.) | N82, N81 | A tap on the nymph shows the plate of Medusa, or the nymph and the lighthouse cover each other in a lake with room. |
+| R269 | 33 | The road bends on 15 of the 96 cards, not on 4: four plain ones, and for city, lake, grove and mountains one with the bend to the left and one to the right, with that land on one side. The pile stays at 96, and each kind of land keeps 40 to 42 edges. (It changes R118 and R119.) | N85 | A road that has to go round a corner waits for one single card, or games get longer. |
+| R270 | 33 | No card has a labyrinth on two opposite sides with a road straight through it. 10 cards have a labyrinth. (It changes R194.) | N86 | A road runs into a labyrinth and out on the other side. |
+| R271 | 33 | The ferryman takes his boat over a lake and over a grove, a bridge leads over a road, and the balloon flies over everything else: city, mountains, labyrinth and open meadow. He has four cards in the pile instead of two. (It changes R255.) | N87, N15 | Water runs through a labyrinth or a meadow, or one never meets the ferryman. |
+| R272 | 33 | Medusa goes one step after every card and never stays. She goes from one place with a building, or with room for one, to the next where she has not been yet. (It changes R214 and R215.) | N88, N81 | She stands on the same square after a card, or walks to and fro between two squares. |
+| R273 | 33 | In front of a treasury the chest of gold is larger than the house, so that nobody takes it for a small temple. (It adds to R232.) | N67, N82 | Somebody holds a treasury and thinks that it is a temple. |
+| R274 | 33 | A page of its own shows everything in the game: each sound to listen to and when one hears it, each kind of card with its number, and each building and wonder with its place, its price and its points. It takes all this from the game itself. | N89 | A number or a picture on the page differs from the game, or a sound is missing. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
