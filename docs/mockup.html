@@ -297,6 +297,28 @@
   .choice:focus, .site:focus { outline: none; }
   .site:focus-visible .glow { stroke-width: 9; }
   @media (prefers-reduced-motion: reduce) { .site .glow { animation: none; stroke-width: 6; } }
+  /* What a player has: the coins, and below them the goods with their number. The place is always the same, also for none. */
+  .store { display: flex; flex-direction: column; gap: 3px; align-items: flex-end; justify-content: center; }
+  .over #store { display: none; }
+  #store { grid-area: message; justify-self: end; }
+  .store #purse { position: static; height: 32px !important; }
+  .store #purse svg, .store .purse svg { width: 26px !important; height: 26px !important; }
+  .goods { display: flex; gap: 3px; }
+  .goods:empty { display: none; }
+  .goods span { display: flex; align-items: center; gap: 1px; height: 30px; padding: 0 5px 0 2px; border-radius: 8px; background: #fff8e2; color: #14233f; font-size: 17px; font-weight: 700; line-height: 1; }
+  .goods span.none { background: #fff8e222; color: #e8eff599; }
+  .goods span.none svg { opacity: .4; }
+  .goods svg, #panel .goods svg { display: block; width: 25px; height: 25px; }
+  .flying { position: fixed; z-index: 7; left: -26px; top: -26px; width: 52px; height: 52px; pointer-events: none; }
+  @media (min-width: 760px) and (orientation: landscape), (orientation: landscape) and (max-height: 500px) {
+    #store { grid-area: purse; justify-self: start; }
+    main:not(.face):not(.table) #store { grid-area: purse / purse / menu / menu; align-items: flex-start; }
+    main:not(.over):not(.face):not(.table) details { align-self: start; z-index: 1; margin-top: 2px; }
+    main:not(.over):not(.face):not(.table) #panel { height: min(282px, 100% - 12px); }
+  }
+  @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) { main.face #store { grid-area: purse; justify-self: end; } }
+  main.table #store { grid-area: purse; justify-self: end; }
+  main.table .bar .store { grid-area: 1 / 2; }
   .civRule { display: flex; gap: 12px; align-items: center; }
   .civRule > svg { flex: none; width: 58px; }
   #players #keep { margin-top: 14px; background: none; color: #14233f; text-decoration: underline; }
@@ -319,7 +341,7 @@
     <button id="hand" aria-label="Your card"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
     <button id="again" hidden>New game</button>
-    <button id="purse"></button>
+    <div id="store" class="store"><button id="purse"></button><div class="goods"></div></div>
     <details><summary aria-label="Menu">⋯</summary><div id="menu">
       <label id="faceLabel"><input type="checkbox" id="face"> <span>Face to face</span></label>
       <label><input type="checkbox" id="animals"> Animals move</label>
@@ -365,7 +387,7 @@
   <p id="beastRule"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close the first <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>.</span></p>
   <p id="circeRule"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <div id="civRules"><h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-good="O"></svg><span>Close an <b>olive grove</b> and you get <b>oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>marble</b>. It stands on the map, with your flag.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-good="O"></svg><span>Close an <b>olive grove</b> and you get <b>oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>marble</b>. It flies into your bar, and the number says how many you have.</span></p>
   <p class="civRule"><svg viewBox="-34 -36 68 62" data-building="LM"></svg><span>Is a <b>city</b> closed, and one of its cards is yours? Then you may <b>build</b> there when it is your turn. It costs <b>two different goods</b> and gives <b>6 points</b>. Each city has room for <b>one</b> building, so be quick!</span></p>
   <p>Fish and marble make a <b>harbour</b>, oil and marble a <b>theatre</b>, oil and fish a <b>sports ground</b>.</p>
   <p class="civRule"><svg viewBox="-20 -20 40 40" data-donkey></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>2 points</b> to everyone with a card in it, and <b>4 points</b> if there is a building in the city.</span></p></div>
@@ -1629,10 +1651,27 @@ function spotOf(cards, cells, land) {
   return [card.column * 100 + x, card.row * 100 + y];
 }
 const facingOf = (seats, player) => seats[player]?.turn ?? (players === 2 && byId("face").checked && player === 2 ? 180 : 0);
-function goodPicture({ kind, owner, card }) {
-  const [x, y] = turnPoint([50, 24], card.e.indexOf(kind));
-  return `<g pointer-events="none" transform="translate(${card.column * 100 + x},${card.row * 100 + y})"><circle r="19" fill="#fff8e2" stroke="${CLOTH_COLOR[owner]}" stroke-width="3.500"/>${put(0, 1, 1, GOODS[kind])}<g transform="translate(9,-28) scale(.85)">${flagShape(owner)}</g></g>`;
+// The goods of a player, for the bar.
+const goodsOf = (land, player) => !land ? "" : [..."OLM"].map((kind) => { const count = land.goods.filter((good) => good.kind === kind && good.owner === player).length;
+  return `<span data-kind="${kind}" class="${count ? "" : "none"}"><svg viewBox="-16 -16 32 32" aria-hidden="true">${GOODS[kind]}</svg>${count}</span>`; }).join("");
+// A new good rises from its land and flies into the bar of its owner. Where one panel is for all, it flies to the flag of a player who is not at turn.
+let flownFor = START_WITH;
+function flyGoods(land, here) {
+  if (flownFor === shown || inHand) return;
+  flownFor = shown;
+  if (!moving) return;
+  for (const { kind, owner, card } of land.goods.filter(({ at }) => at === shown)) {
+    const bar = owner === here ? "#store" : byId("bar" + owner) ? `#bar${owner}` : document.querySelector("main").classList.contains("face") ? "#other" : null;
+    const goal = document.querySelector(bar ? `${bar} [data-kind="${kind}"]` : `#panel .p${owner} .flag`), to = goal.getBoundingClientRect();
+    const [x, y] = turnPoint([50, 24], card.e.indexOf(kind)), from = new DOMPoint(card.column * 100 + x, card.row * 100 + y).matrixTransform(byId("map").getScreenCTM());
+    const end = [to.left + to.width / 2, to.top + to.height / 2], at = ([a, b], size) => `translate(${a}px,${b}px) scale(${size})`, turn = ` rotate(${facingOf(seatsNow, owner)}deg)`;
+    document.body.insertAdjacentHTML("beforeend", `<svg class="flying" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" fill="#fff8e2" stroke="${CLOTH_COLOR[owner]}" stroke-width="3"/>${GOODS[kind]}</svg>`);
+    const flying = document.body.lastElementChild;
+    flying.animate([{ transform: at([from.x, from.y], .2) + turn, opacity: 0 }, { transform: at([from.x, from.y - 14], 1.25) + turn, opacity: 1, offset: .15 }, { transform: at([from.x, from.y - 14], 1.25) + turn, opacity: 1, offset: .55, easing: "ease-in-out" },
+      { transform: at(end, .6) + turn, opacity: 1 }], { duration: 2400 }).finished.then(() => { flying.remove(); goal.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 350, easing: "ease-out" }); });
+  }
 }
+let seatsNow = {};
 function sitePicture(land, site, i, canBuild) {
   const [x, y] = spotOf(land.cards, site.cells, "C");
   if (site.built) return `<g pointer-events="none" transform="translate(${x},${y})"><g class="raise" data-site="${i}">${BUILDINGS[site.built.key].picture}<g transform="translate(24,-42)">${flagShape(site.built.by)}</g></g></g>`;
@@ -1651,7 +1690,8 @@ const chipPicture = (seats, player, points, x, y) => `<g pointer-events="none" c
 let civEnds, justBuilt = null;
 function showCiv(land, evening, player, seats, over) {
   const canAct = !inHand && !over && !builds.some(({ at }) => at === shown), add = (picture) => byId("map").insertAdjacentHTML("beforeend", picture);
-  byId("cast").insertAdjacentHTML("beforebegin", land.sites.map((site, i) => sitePicture(land, site, i, canAct && optionsAt(land, site, player).length > 0)).join("") + land.goods.map(goodPicture).join(""));
+  byId("cast").insertAdjacentHTML("beforebegin", land.sites.map((site, i) => sitePicture(land, site, i, canAct && optionsAt(land, site, player).length > 0)).join(""));
+  seatsNow = seats; flyGoods(land, over ? 1 : player);
   const site = land.sites[siteOpen], options = site && canAct ? optionsAt(land, site, player) : [];
   if (options.length) add(fanPicture(land, site, options, facingOf(seats, player)));
   const chips = [];
@@ -1887,9 +1927,10 @@ function draw() {
     return `${size >= 5 ? "Big " + NAMES[land].toLowerCase() : NAMES[land]}: ${each} point${each > 1 ? "s" : ""} a card. Last card: 2 extra.`; }).join(" ");
   const small = why ? `<small>${why}</small>` : "";
   const spent = (n) => cards.filter((card, i) => card.pay && ownerOf(i) === n).length, purse = byId("purse");
-  document.querySelectorAll(".bar").forEach((bar) => bar.insertAdjacentHTML("beforeend", `<div class="purse">${purseOf(3 - spent(+bar.id.slice(3)))}</div>`));
-  document.querySelectorAll("#other .purse").forEach((old) => old.remove());
-  byId("other").insertAdjacentHTML("beforeend", `<div class="purse">${purseOf(3 - spent(3 - here))}</div>`);
+  document.querySelectorAll(".bar").forEach((bar) => bar.insertAdjacentHTML("beforeend", `<div class="store"><div class="purse">${purseOf(3 - spent(+bar.id.slice(3)))}</div><div class="goods">${goodsOf(land, +bar.id.slice(3))}</div></div>`));
+  document.querySelectorAll("#other .store").forEach((old) => old.remove());
+  byId("other").insertAdjacentHTML("beforeend", `<div class="store"><div class="purse">${purseOf(3 - spent(3 - here))}</div><div class="goods">${goodsOf(land, 3 - here)}</div></div>`);
+  document.querySelector("#store .goods").innerHTML = goodsOf(land, here);
   purse.innerHTML = purseOf(3 - spent(here));
   purse.className = byCoin ? (coinTaken ? "taken" : "ready") : "";
   purse.hidden = over;
@@ -2249,7 +2290,7 @@ byId("sky").innerHTML = skyPicture();
 // The strip above the game: try each number of players, a card that finishes something, and the end.
 const play = (count) => { foe = null; players = count; byId("face").checked = true; draw(); placeMoon(); };
 document.querySelectorAll("#try [data-show]").forEach((button) => { button.onclick = () => {
-  civOn = true; siteOpen = null; shown = +button.dataset.show; builds = RECORDED.filter(({ at }) => at < shown); inHand = coinTaken = shownThere = false; pointsShown.card = null; eveningSeen = -1; castFor = -1; draw(); goTo([0, .55, .78][shown === 24 || shown === 37 ? 2 : 1]); }; });
+  civOn = true; siteOpen = null; shown = +button.dataset.show; builds = RECORDED.filter(({ at }) => at < shown); inHand = coinTaken = shownThere = false; pointsShown.card = null; eveningSeen = -1; castFor = flownFor = -1; draw(); goTo([0, .55, .78][shown === 24 || shown === 37 ? 2 : 1]); }; });
 byId("with").onclick = () => { civOn = !civOn; siteOpen = null; draw(); };
 byId("civ").onchange = () => { civOn = byId("civ").checked; };
 document.querySelectorAll("#try [data-foe]").forEach((button) => { button.onclick = () => { playAlone(button.dataset.foe); inHand = false; shown = START_WITH; draw(); placeMoon(); }; });
