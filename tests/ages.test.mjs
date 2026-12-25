@@ -237,10 +237,10 @@ test("D351: theatre, agora, harbour and a temple that grows each add a white sto
   }
 });
 
-test("D357: a growing temple is the one deed of the turn", () => {
+test("D357: a growing temple is a deed, and does not end the turn", () => {
   const game = gameWithTemple({ W: 3, O: 3, L: 3, M: 3 }), temple = game.civilisation.sites.at(-1);
   game.build(temple, "temple");
-  same([game.sitesToBuild, game.canGive, game.player], [[], false, 1]);
+  same([temple.building.kind, game.canGive, game.player], ["temple", true, 1]);
 });
 
 test("D352: a temple that grows gives 6 points", () => {
@@ -278,17 +278,18 @@ test("D354: around a great temple the Minotaur stops nobody", () => {
 
 // ---------- Game, Pile, Card and Score
 
-test("D323: one deed a turn, before the card, and then the turn goes on", () => {
+test("D323: after a deed the turn goes on, and once the card is revealed nobody gives", () => {
   const deeds = [["C", 1, (game) => game.build(game.sitesToBuild[0], "theatre")], ["C", 1, (game) => game.give()], ["M", 3, (game) => game.build(game.sitesToBuild[0], "oracle")]];
   for (const [land, age, act] of deeds) {
     const game = gameWithLand(land, { W: 4, O: 4, L: 4, M: 4 }, { age });
     act(game);
     const totals = plain(game.score.totals);
     assert.ok(totals[0] > 0);
-    game.give();
-    same([game.canGive, game.sitesToBuild, game.player, game.score.totals], [false, [], 1, totals]);
+    assert.equal(game.player, 1);
     game.reveal();
     assert.ok(game.hand);
+    game.give();
+    same([game.canGive, game.sitesToBuild, game.player, game.score.totals], [false, [], 1, totals]);
   }
 });
 
@@ -592,7 +593,6 @@ test("D359: when Athena does not shine a tap is only a joke, and changes nothing
   controls.tapStatue({ target: thing(".poke") });
   same(said, ["poke"]);
   assert.equal(JSON.stringify([page.game.score.totals, page.game.civilisation, page.game.player]), before);
-  assert.equal(page.game.hasActed, false);
 });
 
 test("D347: the round arrow turns the welcome to the next player, and \"Enter the age\" closes it", () => {

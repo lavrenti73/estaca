@@ -145,14 +145,14 @@ test("D291: one builds before the card, once a turn, and then the turn goes on",
   assert.ok(game.hand);
 });
 
-test("D291: a second place waits for the next turn", () => {
+test("D291: a second place can be built in the same turn, while the goods last", () => {
   const game = gameWithCity({ W: 2, M: 2 });
   const [site] = game.civilisation.sites;
   game.civilisation.sites.push({ ...site });
   game.build(site, "theatre");
-  same(game.sitesToBuild, []);
-  for (const column of [1, 2]) { game.reveal(); for (let i = 0; i < 2; i++) game.choose(0, column); }
   same([game.player, game.sitesToBuild.length], [1, 1]);
+  game.build(game.sitesToBuild[0], "theatre");
+  same([game.sitesToBuild, game.score.totals], [[], [12, 0]]);
 });
 
 test("D291: with a card in the hand, or without the goods, nobody builds", () => {

@@ -149,16 +149,16 @@ test("D420: a lake that is finished can also bring the last fish", () => {
   assert.equal(game.score.lastExtras.length, 0, "a fish that she snatched brings no points");
 });
 
-test("D421: throwing a fish is the one deed of a turn", () => {
+test("D421: throwing a fish is a deed, and each fish is one more", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 0 } });
   assert.equal(game.canFeed, false, "no fish");
   fish(game, 1, 2);
   Object.assign(game.civilisation.goods[0], { W: 1, O: 1, M: 1 });
   same([game.canFeed, game.canGive], [true, true]);
   game.act({ isFish: true });
-  same([game.canFeed, game.canGive, game.civilisation.goods[0].L, game.player], [false, false, 1, 1]);
+  same([game.canFeed, game.canGive, game.civilisation.goods[0].L, game.player], [true, true, 1, 1]);
   game.feed();
-  assert.equal(game.civilisation.goods[0].L, 1);
+  same([game.canFeed, game.canGive, game.civilisation.goods[0].L], [false, true, 0]);
 });
 
 test("D421: with a card in the hand, or when she is not there, nobody throws", () => {
@@ -175,7 +175,7 @@ test("D421: with a card in the hand, or when she is not there, nobody throws", (
 test("D422: 2 points for a fish, and 5 for the last one", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 0 }, awaited: [] }), points = [];
   fish(game, 1, 3);
-  for (let i = 0; i < 3; i++) { game.feed(); points.push(game.score.totals[0]); game.hasActed = false; }
+  for (let i = 0; i < 3; i++) { game.feed(); points.push(game.score.totals[0]); }
   same(points, [2, 4, 9]);
 });
 

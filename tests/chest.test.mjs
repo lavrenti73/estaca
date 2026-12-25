@@ -51,7 +51,7 @@ test("D454: the bar changes at once when the player won nothing, the computer wo
 // What the computer does, and after how many milliseconds.
 async function rivalsStart(ownChest) {
   const start = performance.now(), said = {};
-  const page = { game: { rival: new Rival("Owl") }, ownChest, waitsForAge: false, crumbling: false };
+  const page = { game: { rival: new Rival("Owl"), rivalsDeed: {} }, ownChest, waitsForAge: false, crumbling: false };
   page.letChestGo = () => { said.chest = performance.now() - start; page.ownChest = null; };
   const controls = controlsOf(page);
   await new Promise((done) => {
