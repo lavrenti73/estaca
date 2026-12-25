@@ -240,10 +240,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D235 | Controls | A tap on the Owl or the Fox starts a new game against it. While the computer has the turn, card, pile, coins and squares take no tap. Moving the map, touching animals, moon and sun and the menu still work. | R16 | Test |
 | D236 | Game | It can have a rival, who is always player 2. When it is player 2's turn it asks the rival for a move and carries it out with the same steps as for a person: reveal, turn, coin, place. | R16 | Test |
 | D237 | Rival | It tries every turn of its card on every square where it fits, and with a coin, if it has one, on every square where that helps. It answers with one of these moves. | R16 | Test |
-| D238 | Rival | The Owl takes the move with the most points for itself now, plus something for each own card in what stays open, plus up to 6 points by chance. A coin must bring 3 points more. It never looks at the points of the player. | R126 | Test |
-| D239 | Rival | The Fox gives each move a value: its points minus the points of the player, and for every open landscape how likely the cards left can close it, who would close it, and what each would get. A coin it keeps is worth 2 points. | R127 | Test |
+| D238 | Rival | The Owl first notices only some squares: each with 4 chances in 10, but always at least one. Of these it takes the move with the most points for itself now, plus something for each own card in what stays open, plus up to 6 points by chance. A coin must bring 3 points more. It never looks at the points of the player. | R126, R177 | Test |
+| D239 | Rival | The Fox notices each square with 2 chances in 10, but in one turn of four all of them. It gives each move a value: its points minus the points of the player, and for every open landscape how likely the cards left can close it, who would close it, and what each would get. A coin it keeps is worth 2 points. | R127, R177 | Test |
 | D240 | Rival | With its 6 best moves the Fox looks further: 12 times it imagines an order of the cards left, plays the next turn of the player and its own, and takes the average. It uses the same 12 for all 6 moves. After about one second it stops and takes the best move so far. | R127 | Test |
-| D241 | Rival | In simulated games the Fox wins at least 70 of 100 against the Owl, and the Owl wins at least 90 of 100 against moves by chance. | R126, R127 | By eye, in a simulation: too slow for the tests |
+| D241 | Rival | In simulated games the Fox wins at least 60 of 100 against the Owl, and the Owl wins at least 80 of 100 against moves by chance. An Owl that notices half of the squares stands in for a person: it wins 55 to 80 of 100 against the Owl and 40 to 60 against the Fox. | R126, R127, R177 | By eye, in a simulation: too slow for the tests |
 | D242 | Pile | It tells how many of each kind are left, in the order of the alphabet, so nobody can learn the order of the cards from it. | R128 | Test |
 | D243 | Game | It gives the rival the kinds of card that are left, and not the pile. | R128 | Test |
 | D244 | Rival | With the same map, card and kinds left, and the same chance, it chooses the same move, whatever order the hidden cards have. | R128 | Test |
@@ -285,45 +285,45 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D280 | Page | Page is made of six classes with one job each: Page, View, Painter, Life, Sky and Banner. No function has more than 50 lines. | R145 | By eye |
 | D281 | Page | Recorded games on eight kinds of screens show the same after every step as before the clean-up. | R146 | By eye: a program compares them, and it is not part of the repository |
 | D282 | Civilisation | It is there only when a game starts with the extension, and stays until the game ends. Without it nothing in the rules asks for it. | R149 | Test |
-| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 1 oil, for a lake 1 fish, for mountains 1 marble. One card that finishes two gives two. A city, a road and a labyrinth give nothing. | R150 | Test |
-| D284 | Civilisation | A finished city has one building place, also a city that the ferryman closes. A player can build there if one of its cards is theirs and nothing stands there yet. | R151 | Test |
-| D285 | Civilisation | Oil and fish make a sports ground, oil and marble a theatre, fish and marble a harbour. Building takes the two pieces away. | R152 | Test |
-| D286 | Civilisation | It says what a player can build in a city: up to three buildings, and none without two different goods. | R153 | Test |
+| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 1 wood and 1 oil, for a lake 1 fish, for mountains 2 stones. One card that finishes two lands gives the goods of both. A city, a road or a labyrinth gives none. | R150 | Test |
+| D284 | Civilisation | A finished city and a finished lake have one building place each, also if the ferryman closes them. A player can build there if one of its cards is theirs and nothing stands there yet. | R151 | Test |
+| D285 | Civilisation | A theatre costs stone and wood, an agora stone and fish, both in a city. A harbour costs wood and fish, at a lake. Building takes the goods away. | R152 | Test |
+| D286 | Civilisation | It says what a player can build at a place: only what belongs to this kind of land and what they can pay for. | R153 | Test |
 | D287 | Civilisation | A finished road is a trade road if its cards show a city and a grove, a lake or mountains. A card that the road crosses for a coin counts too. A labyrinth does not. | R154 | Test |
 | D288 | Civilisation | In the evening each trade road gives 2 points to every player with a card in it, once for each road. It gives 4 if one of its cards belongs to a city with a building, whoever built it. | R155 | Test |
 | D289 | Civilisation | In 300 simulated games of two it gives between a sixth and a third of all points, and who leads after half the cards wins at most 5 in 100 games more often than without it. | R156 | By eye: a simulation, because it takes too long for a test |
 | D290 | Game | It starts with or without the extension, for two, three and four players and against the computer. | R149, R158 | Test |
 | D291 | Game | A player builds before they reveal a card, and at most once a turn. Building does not end the turn, and whoever reveals a card builds no more in this turn. | R151, R153 | Test |
 | D292 | Game | Evening comes three times: when a quarter of a day is left, with 96 cards after card 24, 56 and 88. First the card counts, then the trade roads, also a road that this card has just finished. | R155 | Test |
-| D293 | Score | A building adds 6 points for its owner. | R152 | Test |
+| D293 | Score | A theatre adds 6 points for its owner, an agora 3 and a harbour 4. | R152 | Test |
 | D294 | Score | The points of an evening are added for each player, apart from those of the last card. | R155 | Test |
 | D295 | Rival | The Owl builds as soon as it can, with the goods it has most of. | R158 | Test |
-| D296 | Rival | The Fox builds first in a city that the other player can also use, or on the best trade road. When it lays a card it also counts goods, building places and trade roads, for itself and for the other. It still wins at least 70 of 100 games against the Owl. | R158 | Test |
+| D296 | Rival | The Fox builds first in a city that the other player can also use, or on the best trade road. When it lays a card it also counts goods, building places and trade roads, for itself and for the other. It still wins at least 60 of 100 games against the Owl. | R158 | Test |
 | D297 | Page | "Who plays?" has a checkbox "Civilisation: goods, buildings and trade". It is off at first, and remembers the last choice on this device. | R149 | Test |
 | D298 | Page | A new good rises from its land, waits a moment and flies to its place in its owner's chest in about 2.4 seconds. The next player can go on at once. Where all share one panel, it flies to the flag of its owner. | R150 | By eye |
-| D299 | Page | The chest is one line in the bar: a coin, oil, fish and marble, each with its number behind it. A 0 is grey, and a coin that is spent is a dashed ring. When a coin helps, only the coin glows, and a coin that is taken stands higher. Without the extension the three coins stay as they were. Where all share one panel, it shows the goods of the player whose turn it is. | R150, R157 | By eye |
-| D300 | Page | A finished city shows a small building place. On the turn of a player who can build there it is larger, with a ring in their colour that swells and shrinks. | R151, R153 | By eye |
-| D301 | Page | After a tap on the place, the buildings that one can pay for stand in a fan over the city, turned to the player, each with its two goods. | R153 | By eye |
-| D302 | Page | The new building grows out of the ground in about a second, with the flag of its owner and +6. It stays until the end of the game. | R152 | By eye |
+| D299 | Page | The chest is one line in the bar: a coin, wood, oil, fish and stone, each with its number behind it. A 0 is grey, and a coin that is spent is a dashed ring. When a coin helps, only the coin glows, and a coin that is taken stands higher. Without the extension the three coins stay as they were. Where all share one panel, it shows the goods of the player whose turn it is. | R150, R157 | By eye |
+| D300 | Page | On the turn of a player who can build at a place, a hammer in a ring stands there, which swells and shrinks. Nothing else marks a place. | R151, R153 | By eye |
+| D301 | Page | After a tap on the hammer, the buildings that one can pay for stand in a fan over the place, turned to the player, each with its price in goods and its points. | R153 | By eye |
+| D302 | Page | The new building grows out of the ground in about a second, with the flag of its owner and its points. It stands on the map as a real building until the end of the game. | R152, R176 | By eye |
 | D303 | Page | On every trade road a donkey with two jars walks up and down. With "Animals move" off it stands still. | R154 | By eye |
-| D304 | Page | In the evening the points of the trade roads stand on the cards of the roads for 4 seconds, turned to their owners, with a gold line around the road. The points of the last card come first, for their 3 seconds. | R155 | By eye |
+| D304 | Page | In the evening the points of the trade roads stand on the cards of the roads for 4 seconds, turned to their owners, with a gold line around the road. The points of the last card come first, for their 3 seconds. | R155, R178 | By eye |
 | D305 | Page | The bars have the same size on every turn, with and without goods, on all layouts. The panel at the side of a wide screen is 40 pixels higher in a game with the extension, because the chest needs its whole width. | R157 | By eye |
 | D306 | Page | The head of the Owl or the Fox stays as it is. One sees its city shine for a moment before it builds. | R158 | By eye |
 | D307 | Page | "What scores?" has a part "Civilisation" with goods, buildings and trade roads, only when the extension is on. Its numbers are those of the rules. | R159 | Test |
 | D308 | Controls | The checkbox works with a mouse, a finger and the keyboard. | R149 | Test |
-| D309 | Controls | A tap on a shining place opens the fan, and a tap on a building builds it. A tap anywhere else, or on the pile, closes the fan and builds nothing. The keys Tab, Enter and Escape do the same. | R153 | Test |
+| D309 | Controls | A tap on a shining place opens the fan, and a tap on a building builds it. A tap anywhere else, or on the pile, closes the fan and builds nothing. The keys Tab, Enter and Escape do the same. | R153, R174 | Test |
 | D310 | Ages | A game with the extension starts in the Bronze Age. The Archaic Age follows, then the Classical Age. The age is the same for everybody and never goes back. | R160 | Test |
-| D311 | Ages | The temple needs 6 columns for the Archaic Age, and then 8 new ones for the Classical Age. Columns that are too many do not count for the next temple. After the Classical Age there is no other temple. | R161 | Test |
-| D312 | Ages | A building puts up 1 white column, a gift 2 in the colour of the giver. A wonder puts up none. | R161 | Test |
-| D313 | Ages | A gift brings 2 points at once. When the age begins for which it was given, it brings 5 more. If that age never begins, it brings nothing more. | R163 | Test |
+| D311 | Ages | Athena needs 6 stones for the Archaic Age, and then 12 new ones for the Classical Age. Stones that are too many do not count for the next age. After the Classical Age she needs nothing more. | R161 | Test |
+| D312 | Ages | Anything built adds 1 white stone, a gift 3 in the colour of the giver. A wonder adds none. | R161, R162 | Test |
+| D313 | Ages | A gift brings 3 points at once. When the age begins for which it was given, it brings 8 more. If that age never begins, it brings nothing more. | R163 | Test |
 | D314 | Ages | It names whoever gave most for the age that begins. If two gave the same, or nobody gave, it names nobody. The gifts are counted from 0 again for the next age. | R164 | Test |
 | D315 | Ages | In simulated games neither a player who only builds nor one who only gives wins more than 60 of 100 against the other, or against the four mixed ways. | R169 | By eye: a simulation, because it takes too long for a test |
-| D316 | Ages | In simulated games without gifts the Classical Age never comes. If all give whenever they can, it comes in at least 90 of 100. | R170 | By eye: the same simulation |
+| D316 | Ages | In simulated games of two without gifts the Classical Age comes in fewer than 15 of 100. If all give whenever they can, it comes in at least 80 of 100. | R170 | By eye: the same simulation |
 | D317 | Civilisation | It has an age only with the extension. After every building and every gift it tells Ages. | R160 | Test |
-| D318 | Civilisation | A gift takes two different goods from the player at turn, also when no city has a place. It is refused without them, and in the Classical Age. | R162 | Test |
-| D319 | Civilisation | Harbours are those that somebody built and those on new cards, which belong to whoever laid the card. From the Archaic Age on, every evening each one gives its owner 2 points if there are at least two on the map. | R167 | Test |
-| D320 | Civilisation | In the Classical Age a player with oil, fish and marble can build a wonder in a finished city with a card of their own that has no wonder yet, also beside a building. It takes one of each. There are three, the great temple, the oracle and the giant statue, each once in a game. | R168 | Test |
-| D321 | Civilisation | A treasury gives whoever lays its card one good: the one they have least of. Of two that are equal it is oil before fish before marble. | R168 | Test |
+| D318 | Civilisation | A gift takes one stone, one oil and one wood from the player at turn, also when they have no place to build. It is refused without them, and in the Classical Age. | R162 | Test |
+| D319 | Civilisation | Ships are those of the harbours that somebody built and those on new cards, which belong to whoever laid the card. From the Archaic Age on, every evening each one gives its owner 2 points if there are at least two on the map. | R167 | Test |
+| D320 | Civilisation | In the Classical Age a player with stone, oil and wood can build a wonder on finished land with a card of their own: the lighthouse in a lake, the oracle in mountains, the stadium in a grove, also beside a harbour. It takes one of each. Each wonder comes once in a game. | R168 | Test |
+| D321 | Civilisation | A treasury gives whoever lays its card one good: the one they have least of. Of two that are equal it is wood before oil before fish before stone. | R168 | Test |
 | D322 | Civilisation | In 300 simulated games of two it gives at most two fifths of all points, and who leads after half the cards wins at most 5 in 100 games more often than without the ages. | R171 | By eye: a simulation |
 | D323 | Game | Before they reveal a card, a player can do one thing: build, give or build a wonder. None of them ends the turn. | R162 | Test |
 | D324 | Game | When an age begins it brings the new cards into the pile. Whoever gave most reveals one of them on their next turn, also if that is this one, if one fits anywhere. | R164 | Test |
@@ -331,25 +331,35 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D326 | Pile | When an age begins, 6 of the next 12 cards, chosen by chance, are replaced by the 6 new ones, in a random order. With fewer than 12 cards left it is half of them. The number of cards stays the same. | R166 | Test |
 | D327 | Pile | It can give the next new card that fits, before the others. | R164 | Test |
 | D328 | Card | A new card fits like any other, by its four edges. | R166 | Test |
-| D329 | Card | It knows whether a harbour stands on it. All 6 cards of the Archaic Age have a lake and a harbour. | R167 | Test |
+| D329 | Card | It knows whether a ship lies on it. All 6 cards of the Archaic Age have a lake and a ship. | R167 | Test |
 | D330 | Card | It knows whether a treasury stands on it. All 6 cards of the Classical Age have a meadow side and a treasury there. | R168 | Test |
-| D331 | Score | The 2 points of a gift count at once, and the 5 when the age begins, before anybody reveals the next card. | R163 | Test |
-| D332 | Score | The points of the harbours are added in the evening, with those of the trade roads. | R167 | Test |
+| D331 | Score | The 3 points of a gift count at once, and the 8 when the age begins, before anybody reveals the next card. | R163 | Test |
+| D332 | Score | The points of ships and agoras are added in the evening, with those of the trade roads. | R167, R178 | Test |
 | D333 | Score | A wonder adds 12 points for its owner. | R168 | Test |
-| D334 | Rival | The Owl gives as long as it has not given more than the other player. Otherwise it builds. | R172 | Test |
-| D335 | Rival | The Fox gives early in the game as long as the other keeps up, and later only when the temple is nearly full, at most three gifts away. Otherwise it builds. | R172 | Test |
+| D334 | Rival | The Owl gives as long as it has not given more than the other player. Otherwise it builds what gives it most. | R172 | Test |
+| D335 | Rival | The Fox gives early in the game as long as the other keeps up, and later only when Athena is nearly finished, at most three gifts away. Otherwise it builds. | R172 | Test |
 | D336 | Rival | In the Classical Age both save for a wonder as long as one is left and at least 8 cards are hidden. | R172 | Test |
-| D337 | Page | The temple stands on a small island in the sky, at the top left of the map, with an outline for each missing column. It has one step more in each age. In the Classical Age it stands finished, with a red roof. | R161 | By eye |
-| D338 | Page | The temple has a ring in the colour of the player at turn when they can give. After a tap, the pairs of goods that they have stand below it, turned to them, each with two columns. | R162 | By eye |
-| D339 | Page | New columns grow in about a second, and +2 stands below the temple for 4 seconds. When the age begins, the 5 points for each gift stand there after the welcome. | R161, R162 | By eye |
+| D337 | Page | Athena stands on a small island in the sky, at the top left of the map, built from rows of stones, with an outline for what is missing. In the Archaic Age she gets her spear and shield. In the Classical Age she stands finished, in gold. | R161 | By eye |
+| D338 | Page | Athena has a ring in the colour of the player at turn when they can give. After a tap, the three goods stand below her, turned to them, with three stones of their colour. | R162 | By eye |
+| D339 | Page | New stones grow in about a second, and +3 stands below Athena for 4 seconds. When the age begins, the 8 points for each gift stand there after the welcome. | R161, R162 | By eye |
 | D340 | Page | The welcome opens 1.3 seconds after the last column, turned to the player at turn. It shows the name of the age, three of the new cards, what one can do now, what each player gets for gifts, and who gets the first new card. | R165 | By eye |
 | D341 | Page | While the welcome is open the game waits, also the Owl and the Fox. It never closes by itself. | R165 | Test |
-| D342 | Page | A new card shows its harbour or its treasury in the hand, on the squares and on the map. | R166 | By eye |
-| D343 | Page | From two harbours on, dotted lines join them and a ship sails to and fro. In the evening their points stand there for 4 seconds. With "Animals move" off the ship stands still. | R167 | By eye |
-| D344 | Page | A city where one can build a wonder shines, also if a building stands there. The wonders that are left stand in the fan above the buildings, each with its three goods. A wonder is half as large again as a building. | R168 | By eye |
-| D345 | Page | "What scores?" explains the temple, gifts, ships and wonders, only when the extension is on. Its numbers are those of the rules. | R173 | Test |
-| D346 | Controls | A tap on the shining temple opens the choice, and a tap on a pair gives it. A tap anywhere else closes it and gives nothing. The keys Tab, Enter and Escape do the same. | R162 | Test |
+| D342 | Page | A new card shows its ship or its treasury in the hand, on the squares and on the map. | R166 | By eye |
+| D343 | Page | From two ships on, dotted lines join them and a ship sails to and fro. In the evening their points stand there for 4 seconds. With "Animals move" off the ship stands still. | R167 | By eye |
+| D344 | Page | A land where one can build a wonder shows a hammer, a lake also if a harbour stands there. The wonder stands in the fan with its three goods. It is half as large again as a building. | R168 | By eye |
+| D345 | Page | "What scores?" explains buildings, temples, Athena, gifts, ships and wonders, only when the extension is on. Its numbers are those of the rules. | R173 | Test |
+| D346 | Controls | A tap on Athena, when she shines, opens the price, and a tap on the price gives. A tap anywhere else closes it and gives nothing. The keys Tab, Enter and Escape do the same. | R162 | Test |
 | D347 | Controls | The round arrow turns the welcome to the next player: half a turn for two players, a quarter turn for three and four around the table. "Enter the age" closes it. | R165 | Test |
+| D348 | Rival | The Owl and the Fox choose between a building and a temple that grows by the points they still get from it, also in the evenings to come. | R172, R174 | Test |
+| D349 | Civilisation | Every evening an agora gives its owner 2 points, in every age. | R178 | Test |
+| D350 | Civilisation | A player who laid a card with a small temple can make it grow for one stone and one oil, first to a larger temple, then to a great temple. The road does not have to be finished. After that it does not grow. | R174 | Test |
+| D351 | Civilisation | Theatre, agora, harbour and each growth of a temple add a white stone to Athena. | R174 | Test |
+| D352 | Score | Each growth of a temple adds 4 points for its owner. | R174 | Test |
+| D353 | Minotaur | With a larger or a great temple on the map, whoever it belongs to, Circe goes three cards a turn instead of two. | R175 | Test |
+| D354 | Minotaur | He refuses no square that is one of the eight around a great temple. A land where he stands still cannot be finished. | R175 | Test |
+| D355 | Page | The small temple becomes a larger one on steps, and then a great one with fires and gold, on the same card. | R174, R176 | By eye |
+| D356 | Page | An agora stands on a card of the city with a road, or on another one if no card has a road. No building covers a small temple. | R176 | Test |
+| D357 | Game | A turn has one deed before the card: a building, one growth of a temple, a gift or a wonder. | R162, R174 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -387,8 +397,8 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | Points on the cards | 40 of 100 high, for 3 s | until the next card | The student: the map and the fireworks are free again sooner |
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
 | Length of a day | 400 s at least, three days in one game | 1000 s and one day (step 8); one and five days can be tried in the mock-up | At 18 seconds a turn a day takes about 8 minutes, and sun and moon move about 4 pixels a second on a tablet. Before it was about 1 |
-| The Owl | up to 6 points by chance | 0.5, 2, 3, 4 | With 3 the Fox won 69% of 96 games. With 6 it won 49 of 56 (88%), and the Owl still won all 40 games against moves by chance. In the finished game the Fox won 50 of 56, with 1 draw |
-| The Fox | 6 moves, 12 imagined orders, 2 turns ahead | no look ahead: 60 to 65% against the exact Owl; 3 to 10 turns ahead: slower and not clearly better | Against the exact Owl 75% of 40 games. It thinks 0.1 seconds on average here, 0.35 at most. Not measured on an iPad |
+| The Owl | notices 4 of 10 squares, and up to 6 points by chance | all squares, as before; half | A middling player (an Owl that notices half) lost 86 to 90 of 100 to the old Owl. Against the new one they win 64 to 68 of 100, in 600 games |
+| The Fox | notices 2 of 10 squares, but everything in one turn of four; 6 moves, 12 imagined orders, 2 turns ahead | everything on every turn, as before | A middling player won 0 of 24 against the old Fox. Against the new one they win 48 of 100, in 60 games. It wins 67 of 100 against the new Owl, in 60 games |
 | Crimson | #33254f, #7e2c4b, #bb4244 | | The student: "nice crimson colours" |
 | Day | #3a6479, #557f8d, #7d9c98 | #2b6289, #3f7d9c, #5795a8, a clearer blue | Soft, like an old painted map, and darker than the land |
 | Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |
@@ -410,17 +420,18 @@ The mock-up you signed off is `mockup.html`, in this folder.
 | The way of the Minotaur | to the next land that is nearly finished, one card a turn | by chance; to the newest card; to the most valuable land; staying at the nearest land | By chance and to the newest card he was hardly ever in the way. Staying was more in the way, but he moved only once or twice a game |
 | What he refuses | the eight squares around him, and finishing where he stands | only finishing where he stands | The best square of a player is refused 0.8 times a game instead of 0.3. A person who uses him on purpose will do it more often |
 | Circe | two cards a turn, 5 points | one card a turn | With one card he can keep away from her for long |
-| Price and worth of a building | two different goods, 6 points | 8 points | With 6 a building is worth as much as a finished grove of two cards. With 8 buildings gave twice as much as trade, and trade seemed not worth the way |
+| Price and worth of a building | two goods: theatre 6 points, agora 3 and 2 every evening, harbour 4 and from the Archaic Age 2 every evening, a temple 4 each time | 8 points for each | The prices are those of the student. An early agora is worth more than a theatre, a late one less, so the choice in a city is a real one |
 | Buildings in a city | one | one for each player with a card | 300 and 150 simulated games of two: 8.7 and 9.8 buildings a game. With one place, waiting is a risk in every third city |
 | What makes a trade road | it passes a city and a grove, a lake or mountains | it must end in both | 7 roads a game instead of 1.3 |
 | When trade pays | in the evening, 3 times a game | at dawn and dusk, 6 times; every round | Fewer interruptions. At dawn the first time comes before there is a road. Every round would reward the first road most |
 | What a trade road pays | 2, and 4 with a building | 1, and 2 with a building | With 2 and 4 trade gives about 33 points and buildings 26 to each of two players, of 221 in all. The leader after half the cards wins 70% of the games with and without the extension. It changes the winner in 11% of the games of two, 18% of three and 24% of four |
 | What the Fox thinks it is worth when it lays a card | a good 2.5 points, a building place 2, a trade road 2.8 for each evening that is left | nothing, as in the game without the extension | A pair of goods pays a building of 6. It won 92 of 102 simulated games against the Owl. In the last 12 cards goods and places are worth less |
-| What a gift brings | 2 points now, 5 more when the age begins | 2 and nothing more; 2 and 3 more; 2 and 6 more | 1800 recorded games of two, replayed. How often a player who only gives beats one who only builds: 53 of 100; with nothing more 29, with 3 more 43, with 6 more 58. With 5, every way wins 45 to 55 of 100 against every other |
-| Columns | 6, then 8 | 8 and 10, 10 and 10, 9 and 8, 6 and 7 | The Archaic Age begins at about card 33 if all give, 44 if one does, 66 if nobody does. The Classical Age at 63, 82 and never. With more columns there were hardly any cards left for wonders |
+| What a gift brings | 3 points now, 8 more when the age begins | 2 and 5, with the old prices | 600 recorded games of two, replayed with six ways to play. Every way wins 43 to 57 of 100 against every other; always building against always giving is 54 to 47. Three players: 27 to 41, a fair share is 33. Four: 20 to 29, a fair share is 25 |
+| What the lands give | grove wood and oil, lake one fish, mountains two stones | grove wood or oil, by choice; mountains one stone | With a choice there was too little for everything: always building beat always giving 70 to 30, and the Classical Age nearly never came. A choice is also one more tap |
+| Stones of Athena | 6, then 12; a gift 3, a building 1 | 6 and 8, with the old prices | The Archaic Age begins at about card 50 if nobody gives and 37 if all give. The Classical Age comes in 9 of 100 games if nobody gives, in 73 if both give as long as the other does, and in 88 if all always give |
 | New cards | 6 among the next 12 | added on top of the pile | The game keeps its length, and the evenings stay where they are |
-| A harbour each evening | 2 points, from two harbours on | 3 | With 3 the extension gives up to 36% of all points, with 2 up to 34% |
-| A wonder | 12 points for three goods, three in a game | 10 | 2 to 3 wonders a game when the Classical Age comes early, about 1.5 when it comes late |
+| A ship each evening | 2 points, from two ships on | 3 | With 3 the extension gave more than a third of all points |
+| A wonder | 12 points, for the price of a gift to Athena, three in a game | all three in a city, for oil, fish and marble | Each wonder has its own land, like each building, and nobody confuses it with a temple or with Athena |
 | Treasury | the good one has least of | double points for the lands on the new cards | With double points only 0.2 to 1 wonder a game was built |
 
 ## The 96 cards
@@ -478,7 +489,7 @@ Most labyrinths have two cards, and about 6 pieces stay open at the end. A large
 
 They are not in the pile at the start. Each comes once, when its age begins.
 
-- Archaic Age, a harbour on the lake side: LRCR, LPCP, LRPR, LPRP, LCPP, LPLP.
+- Archaic Age, a ship on the lake side: LRCR, LPCP, LRPR, LPRP, LCPP, LPLP.
 - Classical Age, a treasury on a meadow side: CRPR, CPRP, ORPR, OPRP, MRPR, MPRP.
 
 All are shapes that are easy to lay, so that nobody waits long to use the new things.

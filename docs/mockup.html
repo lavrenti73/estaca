@@ -303,7 +303,7 @@
   #store { grid-area: message; justify-self: end; }
   .store #purse { position: static; height: 32px !important; }
   .store #purse svg, .store .purse svg { width: 25px !important; height: 25px !important; }
-  /* With the extension everything that a player owns stands in one line: coins, oil, fish and marble, each with its number. */
+  /* With the extension everything that a player owns stands in one line: coins, wood, oil, fish and stone, each with its number. */
   .chest #purse { padding: 0 !important; border-color: transparent; background: none; }
   .chest #purse.taken .chestCoin { transform: translateY(-7px) scale(1.15); }
   .chestCoin { transition: transform .25s; }
@@ -333,14 +333,14 @@
   @media (min-width: 760px) and (min-height: 500px) and (orientation: landscape) { main.face #store { grid-area: purse; justify-self: end; } }
   main.table #store { grid-area: purse; justify-self: end; }
   main.table .bar .store { grid-area: 1 / 2; }
-  /* The three ages: the temple that everybody builds, and the welcome to a new age. */
-  #shared { position: absolute; z-index: 1; left: calc(var(--left, 0px) + 12px); top: calc(var(--above) + 10px); width: 132px; height: 104px; overflow: visible; pointer-events: none; }
+  /* The three ages: the statue that everybody builds, and the welcome to a new age. */
+  #shared { position: absolute; z-index: 1; left: calc(var(--left, 0px) + 12px); top: calc(var(--above) + 10px); width: 108px; height: 154px; overflow: visible; pointer-events: none; }
   #shared .open, #shared .choice { pointer-events: auto; cursor: pointer; }
   #shared .halo { fill: none; stroke: none; }
   #shared .open .halo { fill: #fff8e222; stroke: var(--mark); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
   #shared .open:focus, #shared .choice:focus { outline: none; }
   #shared .open:focus-visible .halo { stroke-width: 9; }
-  @media (max-width: 480px) { #shared { width: 99px; height: 78px; left: 66px; } }
+  @media (max-width: 480px) { #shared { width: 74px; height: 106px; left: 66px; } }
   @media (prefers-reduced-motion: reduce) { #shared .open .halo { animation: none; } }
   #welcome { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: visible; transition: rotate .4s; }
   #welcome h2 { font-size: 27px; padding: 0 48px; }
@@ -362,7 +362,7 @@
 </style>
 </head>
 <body>
-<div id="try"><span>Show</span><button data-scene="choose">Build or give?</button><button data-scene="archaic">A new age</button><button data-scene="ships">Ships</button><button data-scene="classical">The last age</button><button data-scene="wonder">Wonder</button>
+<div id="try"><span>Show</span><button data-scene="choose">Build or give?</button><button data-scene="built">All built</button><button data-scene="archaic">A new age</button><button data-scene="ships">Ships</button><button data-scene="classical">The last age</button><button data-scene="wonder">Wonder</button>
   <span>Players</span><button data-players="2">2</button><button data-players="3">3</button><button data-players="4">4</button><button id="sides">Around the table</button></div>
 <div id="toast" role="status"></div>
 <main>
@@ -370,7 +370,7 @@
   <div id="effects" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
   <div id="other" aria-hidden="true"><div class="who"><div class="player p1"><span class="flag"></span><span class="name">Player 1</span><b></b><i></i></div><div class="player p2"><span class="flag"></span><span class="name">Player 2</span><b></b><i></i></div></div><div id="waiting"></div></div>
-  <svg id="shared" viewBox="0 0 132 104" role="group" aria-label="The temple that everybody builds"></svg>
+  <svg id="shared" viewBox="-6 -16 108 154" role="group" aria-label="The statue of Athena that everybody builds"></svg>
   <div id="gain" aria-hidden="true" hidden></div>
   <div id="zoom"><button aria-label="Show the whole map">All</button></div>
   <aside id="panel">
@@ -435,15 +435,21 @@
   <p id="beastRule"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close the first <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds beside him</b>, and the land where he stands <b>cannot be finished</b>.</span></p>
   <p id="circeRule"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <div id="civRules"><h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-good="O"></svg><span>Close an <b>olive grove</b> and you get <b>oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>marble</b>. It flies into your bar, and the number says how many you have.</span></p>
-  <p class="civRule"><svg viewBox="-34 -36 68 62" data-building="LM"></svg><span>Is a <b>city</b> closed, and one of its cards is yours? Then you may <b>build</b> there when it is your turn. It costs <b>two different goods</b> and gives <b>6 points</b>. Each city has room for <b>one</b> building, so be quick!</span></p>
-  <p>Fish and marble make a <b>harbour</b>, oil and marble a <b>theatre</b>, oil and fish a <b>sports ground</b>.</p>
-  <p class="civRule"><svg viewBox="-20 -20 40 40" data-donkey></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>2 points</b> to everyone with a card in it, and <b>4 points</b> if there is a building in the city.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-good="W"></svg><span>Close an <b>olive grove</b> and you get <b>wood and oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>2 stones</b>. They fly into your bar, and the numbers say how many you have.</span></p>
+  <p class="civRule"><svg viewBox="-40 -34 80 62" data-building="agora"></svg><span>Before you reveal a card you may <b>build</b>, on closed land where one of the cards is yours. Every land has its own building, and room for only one.</span></p>
+  <table>
+    <tr><td>City: <b>theatre</b></td><td>stone + wood</td><td>6 points</td></tr>
+    <tr><td>City: <b>agora</b></td><td>stone + fish</td><td>3 points, and 2 every evening</td></tr>
+    <tr><td>Lake: <b>harbour</b></td><td>wood + fish</td><td>4 points</td></tr>
+    <tr><td><b>Your temple</b> grows</td><td>stone + oil</td><td>4 points, twice</td></tr>
+  </table>
+  <p>A <b>larger temple</b> makes Circe faster. Beside a <b>great temple</b> the Minotaur stops nobody.</p>
+  <p class="civRule"><svg viewBox="-20 -20 40 40" data-donkey></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>2 points</b> to everyone with a card in it, and <b>4 points</b> if there is a theatre or an agora in the city.</span></p>
   <h2>The three ages</h2>
-  <p class="civRule"><svg viewBox="0 0 132 104" data-temple></svg><span>With two different goods you can also <b>give</b>. Your gift puts <b>2 columns</b> on the temple that belongs to all of us, and brings you <b>2 points</b>. A building of your own puts up <b>1</b>.</span></p>
-  <p>Is the temple full? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>5 points</b> more. If it never gets full, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
-  <p><b>The Archaic Age:</b> ships sail. As soon as there are two harbours, each gives its owner <b>2 points</b> every evening. New cards have a harbour on them.</p>
-  <p><b>The Classical Age:</b> oil, fish <b>and</b> marble together pay for a <b>wonder</b> in a closed city with a card of yours. It gives <b>12 points</b>, and there are only three. New cards have a treasury: it gives you the good that you have least of.</p></div>
+  <p class="civRule"><svg viewBox="-6 -16 108 154" data-temple></svg><span>We all build one great <b>statue of Athena</b>. Give <b>stone, oil and wood</b>, and she grows by <b>3 stones</b> in your colour. You get <b>3 points</b>. Everything that somebody builds gives her <b>1</b> white stone.</span></p>
+  <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>8 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
+  <p><b>The Archaic Age:</b> ships sail. Every harbour has a ship, and so has every new card. As soon as there are two, each brings its owner <b>2 points</b> every evening.</p>
+  <p><b>The Classical Age:</b> stone, oil and wood now pay for a <b>wonder</b> on closed land with a card of yours: a <b>lighthouse</b> in a lake, an <b>oracle</b> in the mountains, a <b>stadium</b> in a grove. Each gives <b>12 points</b> and can stand only once. New cards have a treasury: it gives you the good that you have least of.</p></div>
   <button id="close">Back to the game</button>
 </dialog>
 
@@ -1639,40 +1645,49 @@ function residents(cards) {
 let civOn = true, siteOpen = null, eveningSeen = -1;
 const RECORDED = [{ at: 21, key: "LO", near: 21 }, { at: 28, key: "MO", near: 1 }, { at: 29, key: "LM", near: 29 }];   // "near": the card that closed the city
 let builds = RECORDED.filter(({ at }) => at < START_WITH);
-// The ages. A gift puts up two columns, a building one. "at" is how many cards lay then, as for the buildings.
-const GIFT = { now: 2, later: 5, columns: 2 }, NEED = [6, 8], SHIP_POINTS = 2, WONDER_POINTS = 12;
+// The ages. A gift is three stones of the statue of Athena, a building one. "at" is how many cards lay then, "near" is the finished land: its letter and the card that finished it.
+const GIFT = { now: 3, later: 8, stones: 3, cost: "MOW" }, NEED = [6, 12], SHIP_POINTS = 2, AGORA_POINTS = 2, WONDER_POINTS = 12;
+const LATE = [{ at: 22, key: "harbour", near: "L2" }, { at: 24, key: "theatre", near: "C17" }, { at: 26, key: "temple", near: "T13" }, { at: 29, key: "agora", near: "C21" }];
 const SCENES = {
-  choose: { shown: 21, builds: [], gifts: [7, 10], hour: .55 },
-  archaic: { shown: 21, builds: [], gifts: [7, 10, 21], hour: .55, welcome: 2 },
-  ships: { shown: 24, builds: [{ at: 22, key: "LM", near: 17 }], gifts: [7, 10, 21], hour: .78 },
-  classical: { shown: 31, builds: [{ at: 22, key: "LM", near: 17 }, { at: 29, key: "LO", near: 1 }], gifts: [7, 10, 21, 25, 28, 31], hour: .55, welcome: 3 },
-  wonder: { shown: 35, builds: [{ at: 22, key: "LM", near: 17 }, { at: 29, key: "LO", near: 1 }], gifts: [7, 10, 21, 25, 28, 31], hour: .55 },
+  choose: { shown: 21, builds: [], gifts: [10], hour: .55 },
+  built: { shown: 30, builds: [...LATE, { at: 30, key: "temple", near: "T13" }], gifts: [10, 21, 25], hour: .55 },
+  archaic: { shown: 21, builds: [], gifts: [10, 21], hour: .55, welcome: 2 },
+  ships: { shown: 24, builds: [LATE[0]], gifts: [10, 21], hour: .78 },
+  classical: { shown: 31, builds: LATE, gifts: [10, 21, 25, 28, 31], hour: .55, welcome: 3 },
+  wonder: { shown: 35, builds: LATE, gifts: [10, 21, 25, 28, 31], hour: .55 },
 };
-const HARBOUR_CARDS = [22, 28, 37], TREASURE_CARDS = [32, 35, 38];   // the recorded cards that are new ones, once their age has begun
+const SHIP_CARDS = [22, 28, 37], TREASURE_CARDS = [32, 35, 38];   // the recorded cards that are new ones, once their age has begun
 const giftsOf = (scene) => scene.gifts.map((at) => ({ at }));
 let gifts = giftsOf(SCENES.choose), wonders = [], giving = false, justGiven = false, owed = null;
 builds = [];
-const EVENINGS = [10, 24, 37], BUILD_POINTS = 6, TRADE_POINTS = 2;
+const EVENINGS = [10, 24, 37], TRADE_POINTS = 2;
 const PLATE = `<ellipse cx="1" cy="12" rx="10" ry="2.600" fill="#3a2418" opacity=".3"/>`;
 const GOODS = {
+  W: `${PLATE}<g stroke="#4b2a20" stroke-width="1.200"><path d="M-12,4L6,1V9L-12,12z" fill="#8a5a3a"/><path d="M-10,-4L8,-7V1L-10,4z" fill="#a06a42"/><ellipse cx="7" cy="5" rx="3.200" ry="4" fill="#e3bd86"/><ellipse cx="9" cy="-3" rx="3.200" ry="4" fill="#e3bd86"/></g><circle cx="7" cy="5" r="1.300" fill="none" stroke="#8a5a3a"/><circle cx="9" cy="-3" r="1.300" fill="none" stroke="#8a5a3a"/>`,
   O: `${PLATE}<path d="M-3,-12H3L3.500,-8Q9,-5 7,3Q5,9 2.500,12H-2.500Q-5,9 -7,3Q-9,-5 -3.500,-8z" fill="#c9582f" stroke="#5a2a18" stroke-width="1.200"/><path d="M-3.200,-9Q-10,-10 -7.500,-2M3.200,-9Q10,-10 7.500,-2" fill="none" stroke="#5a2a18" stroke-width="1.800"/><path d="M-7.400,0H7.400L6.600,4.500H-6.600z" fill="#231d2b"/><path d="M-5,2.200q2,-3 4,0q-2,2 -4,0M1,2.200q2,-3 4,0q-2,2 -4,0" fill="#b9c46a"/><path d="M-4,-12.500H4" stroke="#5a2a18" stroke-width="2.400" stroke-linecap="round"/>`,
   L: `${PLATE}<path d="M-12,3H12L9,12H-9z" fill="#b9793f" stroke="#5a3325" stroke-width="1.200"/><path d="M-11,6.500H11M-10,9.500H10" stroke="#7a4a2c" stroke-width="1"/><g stroke="#1f5f73" stroke-width="1"><path d="M-9,3Q-12,-6 -5,-10L-7,-14H1L-1.500,-10Q3,-4 -1,3z" fill="#8fc7d6"/><path d="M0,3Q-1,-5 5,-8L4,-12.500L11,-10L8,-7Q11,-1 8,3z" fill="#5fa3bb"/></g><circle cx="-5" cy="0" r="1.100" fill="#231d2b"/><circle cx="4" cy="0" r="1.100" fill="#231d2b"/>`,
   M: `${PLATE}<path d="M-12,-2L-4,-8L12,-4L4,2z" fill="#fff" stroke="#6f7f88" stroke-width="1.100" stroke-linejoin="round"/><path d="M-12,-2L4,2V12L-12,8z" fill="#dfe6e8" stroke="#6f7f88" stroke-width="1.100" stroke-linejoin="round"/><path d="M4,2L12,-4V6L4,12z" fill="#aebcc2" stroke="#6f7f88" stroke-width="1.100" stroke-linejoin="round"/><path d="M-10,2q4,-1 6,2t6,2" fill="none" stroke="#8fa2ab" stroke-width="1"/>`,
 };
 const GROUND = `<ellipse cx="2" cy="20" rx="33" ry="6" fill="#3a2418" opacity=".3"/>`;
 const pillars = (from, count, step, top, high) => Array.from({ length: count }, (_, i) => `<path d="M${from + i * step},${top}h3.400v${high}h-3.400z" fill="#fff" stroke="#8d8370" stroke-width=".5"/>`).join("");
+// Each building belongs to one kind of land. "every" is what it gives each evening. The pictures are as large as they stand on the map.
+const SHIP = `<path d="M-1,-19V2" stroke="#5a3325" stroke-width="1.600"/><path d="M-10,-17H9L7,-3H-11z" fill="#fff6e4" stroke="#5a3325"/><path d="M-10.500,-12H8.300L7.600,-7.500H-10.800z" fill="#d5513f"/><path d="M-16,0Q-8,5 11,2L15,-5Q16,10 8,10H-9Q-15,9 -16,0z" fill="#8a4f2c" stroke="#4b2a20"/><circle cx="9.500" cy="5" r="1.800" fill="#fff"/>`;
+const hall = (x, y, wide, high, count) => `<path d="M${x},${y}h${wide}v${high}h${-wide}z" fill="#6f8c93"/>${pillars(x + 1, count, (wide - 5.4) / (count - 1), y, high)}<path d="M${x - 2},${y + high}h${wide + 4}v3h${-wide - 4}z" fill="#fff" stroke="#7d6a55" stroke-width=".7"/><path d="M${x - 2},${y}l4,-8h${wide - 4}l4,8z" fill="#d5513f" stroke="#8a2a20" stroke-width=".8"/>`;
+const temple2 = (gold) => `${gold ? `<ellipse cy="14" rx="47" ry="13" fill="#efe2a6" stroke="#b98a52" stroke-width="1.200"/>` : `<ellipse cy="16" rx="40" ry="6" fill="#8d8347" opacity=".4"/>`}<path d="M-33,13H33V17H-33zM-30,9H30V13H-30z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-26,-14H26V9H-26z" fill="#6f8c93"/>${gold ? `<path d="M-4,-8H4V9H-4z" fill="#ffc93c"/>` : ""}${pillars(-27, 7, 8.4, -14, 23)}<path d="M-30,-18H30V-14H-30z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-32,-18L0,-34L32,-18z" fill="#d5513f" stroke="#8a2a20"/><path d="M-21,-19.500L0,-30L21,-19.500z" fill="#fff"/>${gold ? `<circle cy="-23" r="3" fill="#ffc93c"/><path d="M-32,-18l-3,-7l6,4zM32,-18l3,-7l-6,4zM0,-34l-3,-7h6z" fill="#ffc93c" stroke="#c78f22" stroke-width=".7"/><path d="M-41,21h9v-8h-9zM32,21h9v-8h-9z" fill="#fff" stroke="#8d8370"/><path d="M-36.500,13q-5,-5 0,-12q5,7 0,12zM36.500,13q-5,-5 0,-12q5,7 0,12z" fill="#ff9c3c" stroke="#d5513f" stroke-width=".8"/>` : ""}`;
 const BUILDINGS = {
-  // fish and marble: a lighthouse on a mole, and a ship
-  LM: { name: "harbour", picture: `${GROUND}<path d="M-32,8Q-30,22 -8,22H12Q32,22 32,8z" fill="#7fcdc9" stroke="#1f5f73" stroke-width="1.500"/><path d="M-32,3H0V12H-32z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1.200"/><path d="M-26,3L-23.500,-22H-14.500L-12,3z" fill="#fff" stroke="#7d6a55" stroke-width="1.200"/><path d="M-25,-7H-13L-12.500,-1H-25.600z" fill="${RED}"/><path d="M-26,-22H-12V-25H-26z" fill="#7d6a55"/><path d="M-19,-35Q-13,-29 -19,-25Q-25,-29 -19,-35z" fill="#ffc93c" stroke="#c9582f" stroke-width="1"/>
-    <path d="M16,-20V10" stroke="#5a3325" stroke-width="1.600"/><path d="M6,-17H27L24.500,0H4z" fill="#fff6e4" stroke="#5a3325" stroke-width="1"/><path d="M5.200,-11.500H26.200L25.400,-6H4.600z" fill="${RED}"/><path d="M1,5Q8,10 28,7L32,2Q32,17 24,17H8Q2,16 1,5z" fill="#8a4f2c" stroke="#4b2a20" stroke-width="1"/><circle cx="26" cy="11" r="1.900" fill="#fff"/><path d="M-26,17h8M-10,19h8" stroke="#fff" stroke-width="1.400" stroke-linecap="round"/>` },
-  // oil and marble: a half circle of steps around a stage
-  MO: { name: "theatre", picture: `${GROUND}<path d="M-33,14A33,33 0 0 1 33,14z" fill="#dcd2ba" stroke="#7d6a55" stroke-width="1.400"/>${[27.5, 22, 16.5].map((r, i) => `<path d="M${-r},14A${r},${r} 0 0 1 ${r},14z" fill="${["#fff", "#e4dac3", "#fff"][i]}" stroke="#a89a80" stroke-width="1"/>`).join("")}<path d="M0,3V-19M-8,5L-23,-10M8,5L23,-10" stroke="#a89a80" stroke-width="1.800"/><path d="M-11,14A11,11 0 0 1 11,14z" fill="#e9b872" stroke="#a87a3a" stroke-width="1"/>
+  theatre: { name: "theatre", land: "C", cost: "MW", points: 6, size: 1.25, picture: `${GROUND}<path d="M-33,14A33,33 0 0 1 33,14z" fill="#dcd2ba" stroke="#7d6a55" stroke-width="1.400"/>${[27.5, 22, 16.5].map((r, i) => `<path d="M${-r},14A${r},${r} 0 0 1 ${r},14z" fill="${["#fff", "#e4dac3", "#fff"][i]}" stroke="#a89a80" stroke-width="1"/>`).join("")}<path d="M0,3V-19M-8,5L-23,-10M8,5L23,-10" stroke="#a89a80" stroke-width="1.800"/><path d="M-11,14A11,11 0 0 1 11,14z" fill="#e9b872" stroke="#a87a3a" stroke-width="1"/>
     <path d="M-20,14H20V21H-20z" fill="#fff" stroke="#7d6a55" stroke-width="1.200"/><path d="M-20,14H20V16.500H-20z" fill="${RED}"/><g transform="translate(0,7)"><path d="M-6,-6Q0,-9 6,-6Q6,4 0,6Q-6,4 -6,-6z" fill="#ffd75e" stroke="#6b4a10" stroke-width="1"/><path d="M-3.500,-2.500h2M1.500,-2.500h2" stroke="#231d2b" stroke-width="1.500"/><path d="M-3,.5Q0,5 3,.5z" fill="#231d2b"/></g>` },
-  // oil and fish: a running track and a small hall
-  LO: { name: "sports ground", picture: `${GROUND}<path d="M-18,-2H18A11,11 0 0 1 18,21H-18A11,11 0 0 1 -18,-2z" fill="#d98b55" stroke="#8a4a26" stroke-width="1.400"/><path d="M-17,2H17A7.500,7.500 0 0 1 17,17H-17A7.500,7.500 0 0 1 -17,2z" fill="#a9b563" stroke="#fff" stroke-width="1.200"/>
-    <path d="M-22,-8H22V-4H-22z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1"/><path d="M-20,-22H20V-8H-20z" fill="#6f8c93"/>${pillars(-20, 6, 7.3, -22, 14)}<path d="M-24,-22L0,-33L24,-22z" fill="${RED}" stroke="#8a2a20" stroke-width="1"/>
-    <g fill="none" stroke="#7a3f22" stroke-width="2.200" stroke-linecap="round"><path d="M1,6L-1,11L-6,13M-1,11L4,16M1,7L6,9M1,7L-4,6"/></g><circle cx="2.500" cy="2.500" r="2.500" fill="#7a3f22"/>` },
+  // a market place: two halls with columns, a paved square between them, stalls and a well
+  agora: { name: "agora", land: "C", cost: "ML", points: 3, every: 2, size: 1.3, picture: `<path d="M-34,-12H34L38,22H-38z" fill="#efe2c4" stroke="#b99a62" stroke-width="1.200"/><path d="M-36,2H36M-37,12H37M-18,-12L-20,22M0,-12V22M18,-12L20,22" stroke="#d6c190" stroke-width=".8"/>${hall(-32, -21, 27, 13, 5)}${hall(6, -21, 26, 13, 5)}
+    <path d="M-31,6h15v9h-15z" fill="#a9793f" stroke="#5a3325" stroke-width=".7"/><path d="M-33,6l3,-6h13l3,6z" fill="#3f8f96" stroke="#1f5f73" stroke-width=".7"/><circle cx="-27" cy="9" r="1.900" fill="#c9582f"/><circle cx="-23" cy="9" r="1.900" fill="#e9b03c"/><circle cx="-19" cy="9" r="1.900" fill="#75874a"/><path d="M15,8h16v9h-16z" fill="#a9793f" stroke="#5a3325" stroke-width=".7"/><path d="M13,8l3,-6h14l3,6z" fill="#e9a33b" stroke="#8a5a2b" stroke-width=".7"/><path d="M18,12q3,-3 6,0q-3,3 -6,0zM25,12q2,-2 5,0q-2,2 -5,0z" fill="#8fc7d6" stroke="#1f5f73" stroke-width=".5"/>
+    <ellipse cy="10" rx="7.500" ry="4" fill="#fff" stroke="#7d6a55"/><ellipse cy="9.500" rx="5" ry="2.300" fill="#7fcdc9"/><path d="M-1.200,9V0h2.400v9z" fill="#fff" stroke="#7d6a55" stroke-width=".6"/><circle cy="-1.500" r="2.200" fill="#ffc93c" stroke="#8a5a2b" stroke-width=".6"/>` },
+  // a mole with a store house, a wooden pier, a crane and a ship
+  harbour: { name: "harbour", land: "L", cost: "WL", points: 4, size: 1.3, picture: `<path d="M-36,4L-30,-2H2V5H34V10H2L-2,16H-34z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1.200"/><path d="M4,5V13M12,5V14M20,5V13M28,5V14" stroke="#5a3325" stroke-width="2"/><path d="M2,4.500H34V8.500H2z" fill="#a9793f" stroke="#5a3325" stroke-width=".8"/>${hall(-30, -13, 24, 12, 4)}<path d="M-1,4V-17M-1,-17L10,-9M10,-9V-2" stroke="#5a3325" stroke-width="1.800" fill="none"/><path d="M7,-2h6v5h-6z" fill="#fff" stroke="#7d6a55" stroke-width=".7"/><g transform="translate(22,-9)">${SHIP}</g><path d="M-26,22h12M-8,20h9M10,19h14" stroke="#fff" stroke-width="1.500" stroke-linecap="round"/>` },
+  temple: { name: "larger temple", land: "T", cost: "MO", points: 4, size: 1, picture: temple2(false), second: temple2(true) },
 };
+const sports = `${GROUND}<path d="M-18,-2H18A11,11 0 0 1 18,21H-18A11,11 0 0 1 -18,-2z" fill="#d98b55" stroke="#8a4a26" stroke-width="1.400"/><path d="M-17,2H17A7.500,7.500 0 0 1 17,17H-17A7.500,7.500 0 0 1 -17,2z" fill="#a9b563" stroke="#fff" stroke-width="1.200"/>
+    <path d="M-22,-8H22V-4H-22z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1"/><path d="M-20,-22H20V-8H-20z" fill="#6f8c93"/>${pillars(-20, 6, 7.3, -22, 14)}<path d="M-24,-22L0,-33L24,-22z" fill="${RED}" stroke="#8a2a20" stroke-width="1"/>
+    <g fill="none" stroke="#7a3f22" stroke-width="2.200" stroke-linecap="round"><path d="M1,6L-1,11L-6,13M-1,11L4,16M1,7L6,9M1,7L-4,6"/></g><circle cx="2.500" cy="2.500" r="2.500" fill="#7a3f22"/>`;
 // A donkey with two jars walks on every trade road.
 const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g class="leg"><path d="M-6,1V8M5,1V8" stroke="#5b5560" stroke-width="2"/></g><g class="leg"><path d="M-4,1V8M7,1V8" stroke="#7d7683" stroke-width="2"/></g><path d="M-9,-6Q0,-3 7,-6L11,-13L14.500,-12L16,-8L12,-6.500L9,1.500H-8Q-11,-1 -9,-6z" fill="#8f8895" stroke="#4b4650" stroke-width=".8"/><path d="M10.500,-12L9,-18L12.500,-13z" fill="#5b5560"/><path d="M-9.500,-5q-4,3 -2.500,7" fill="none" stroke="#4b4650" stroke-width="1.300"/>
   <path d="M-5,-7Q-1,-9 3,-7V-2H-5z" fill="${RED}"/><path d="M-4,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500zM1,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500z" fill="#c9582f" stroke="#5a2a18" stroke-width=".7"/><g class="arms"></g><g class="tool"></g>`;
@@ -1684,55 +1699,56 @@ function civAt(count) {
   const cards = [FIRST, ...SCENE.slice(0, count)], goods = [], sites = [], roads = [];
   SCENE.slice(0, count).forEach((card, i) => card.f.forEach(({ land, cells }) => {
     const here = { at: i + 1, cells, owners: new Set(cells.map((cell) => ownerOf(cards.indexOf(cardAt(cards, cell)))).filter(Boolean)) };
-    if (GOODS[land]) goods.push({ ...here, kind: land, owner: ownerOf(i + 1), card });
-    if (land === "C") sites.push(here);
+    for (const kind of { O: "WO", L: "L", M: "MM" }[land] ?? "") goods.push({ ...here, kind, land, owner: ownerOf(i + 1), card });
+    if ("CLOM".includes(land)) sites.push({ ...here, id: land + (i + 1), land });
     const lands = cells.map((cell) => cardAt(cards, cell).e).join("");
     if (land === "R" && lands.includes("C") && /[LOM]/.test(lands)) roads.push(here);
   }));
+  // The small temples: a road that ends in the meadow. Each belongs to whoever laid the card, and can grow twice.
+  cards.forEach((card, i) => { const from = card.e.indexOf("R"); if (i && card.e.split("R").length === 2 && card.e[(from + 2) % 4] === "P") sites.push({ at: i, id: "T" + i, land: "T", level: 0, cells: [[card.row, card.column]], owners: new Set([ownerOf(i)]) }); });
   // False goods, so that the button "Build or give?" works for every number of players.
   const chooser = SCENES.choose.shown % players + 1;
-  if (count >= SCENES.choose.shown) for (const kind of "OLM") if (!goods.some((good) => good.kind === kind && good.owner === chooser && good.at <= SCENES.choose.shown)) goods.push({ at: 0, kind, owner: chooser, card: FIRST });
+  if (count >= SCENES.choose.shown) for (const kind of "WOLM") if (!goods.some((good) => good.kind === kind && good.owner === chooser && good.at <= SCENES.choose.shown)) goods.push({ at: 0, kind, land: kind, owner: chooser, card: FIRST });
   const points = everybody().map(() => 0), used = new Set();
   for (const one of builds.filter(({ at }) => at <= count)) {
-    const site = sites.find(({ at }) => at === one.near), by = one.at % players + 1;
+    const site = sites.find(({ id }) => id === one.near), by = one.at % players + 1;
     if (!site) continue;
-    site.built = { ...one, by }; points[by - 1] += BUILD_POINTS;
-    for (const kind of one.key) { const good = goods.find((jar) => !used.has(jar) && jar.at <= one.at && jar.kind === kind && jar.owner === by); if (good) used.add(good); }
+    site.built = { ...one, by }; points[by - 1] += BUILDINGS[one.key].points;
+    if (site.land === "T") site.level++;
+    for (const kind of BUILDINGS[one.key].cost) { const good = goods.find((jar) => !used.has(jar) && jar.at <= one.at && jar.kind === kind && jar.owner === by); if (good) used.add(good); }
   }
   const ages = agesAt(count);
   ages.shares.forEach((share, i) => { points[i] += share; });
   for (const { at } of gifts.filter(({ at }) => at <= count)) {
     const by = at % players + 1;
     points[by - 1] += GIFT.now;
-    let paid = 0;
-    for (const good of goods) if (paid < 2 && !used.has(good) && good.at <= at && good.owner === by && goodsOfGift(at)?.includes(good.kind)) { used.add(good); paid++; }
+    for (const kind of gifts.find((gift) => gift.at === at)?.chosen ? GIFT.cost : "") { const good = goods.find((one) => !used.has(one) && one.kind === kind && one.at <= at && one.owner === by); if (good) used.add(good); }
   }
   const land = { cards, sites, roads, points, ages, goods: goods.filter((good) => !used.has(good)) };
   // Who comes to the last age with the button "Wonder" has all three goods, and pays one of each.
   if (count === SCENES.wonder.shown && ages.age === 3) {
     const by = count % players + 1, one = (kind) => land.goods.findIndex((good) => good.kind === kind && good.owner === by);
-    for (const kind of "OLM") if (one(kind) < 0) land.goods.push({ at: 0, kind, owner: by, card: FIRST });
-    if (wonders.some(({ at }) => at === count)) for (const kind of "OLM") land.goods.splice(one(kind), 1);
+    for (const kind of GIFT.cost) if (one(kind) < 0) land.goods.push({ at: 0, kind, land: kind, owner: by, card: FIRST });
+    if (wonders.some(({ at }) => at === count)) for (const kind of GIFT.cost) land.goods.splice(one(kind), 1);
   }
   for (const { at, near, key } of wonders.filter(({ at }) => at <= count)) {
-    const site = sites.find((one) => one.at === near);
+    const site = sites.find((one) => one.id === near);
     if (site) { site.wonder = { key, by: at % players + 1 }; points[at % players] += WONDER_POINTS; }
   }
-  land.harbours = ages.age < 2 ? [] : [...sites.filter(({ built }) => built?.key === "LM").map((site) => ({ player: site.built.by, at: site.built.at, spot: spotOf(cards, site.cells, "C") })),
-    ...HARBOUR_CARDS.filter((n) => n <= count && n > ages.began[0]).map((n) => ({ player: ownerOf(n), at: n, spot: quayOf(cards[n]) }))];
+  land.harbours = ages.age < 2 ? [] : [...sites.filter(({ built }) => built?.key === "harbour").map((site) => ({ player: site.built.by, at: site.built.at, spot: standOf(cards, site) })),
+    ...SHIP_CARDS.filter((n) => n <= count && n > ages.began[0]).map((n) => ({ player: ownerOf(n), at: n, spot: quayOf(cards[n]) }))];
   for (const evening of EVENINGS.filter((at) => at <= count)) for (const pay of payAt(land, evening)) points[pay.player - 1] += pay.points;
   for (const evening of EVENINGS.filter((at) => at <= count && at > (ages.began[0] ?? 99))) for (const pay of shipsPay(land, evening)) points[pay.player - 1] += pay.points;
   return land;
 }
-const goodsOfGift = (at) => gifts.find((gift) => gift.at === at)?.key;
-// The ages so far: who put up each column of the open temple (0: a building), when each age began, and what the gifts have brought.
+// The ages so far: whose each stone of the statue is (0: a building), when each age began, and what the gifts have brought.
 function agesAt(count) {
   const deeds = [...builds.map(({ at }) => ({ at, by: 0 })), ...gifts.map(({ at }) => ({ at, by: at % players + 1 }))].filter(({ at }) => at <= count).sort((a, b) => a.at - b.at);
   const result = { age: 1, columns: [], began: [], shares: everybody().map(() => 0), last: null };
   let given = everybody().map(() => 0);
   for (const { at, by } of deeds) {
     if (result.age === 3) break;
-    result.columns.push(...Array(by ? GIFT.columns : 1).fill(by));
+    result.columns.push(...Array(by ? GIFT.stones : 1).fill(by));
     if (by) given[by - 1]++;
     if (result.columns.length < NEED[result.age - 1]) continue;
     result.age++; result.began.push(at);
@@ -1743,18 +1759,20 @@ function agesAt(count) {
   }
   return result;
 }
-// The harbour of a new card stands at the shore of its lake, a treasury on the meadow.
+// The ship of a new card lies at the shore of its lake, a treasury stands on the meadow.
 const quayOf = (card) => { const side = card.e.indexOf("L"), [x, y] = turnPoint([50, 24], side); return [card.column * 100 + x, card.row * 100 + y]; };
 const shipsPay = ({ harbours }, evening) => { const there = harbours.filter(({ at }) => at <= evening); return there.length > 1 ? there.map(({ player, spot }) => ({ player, points: SHIP_POINTS, spot })) : []; };
 // What the trade roads give on this evening: to each player once for each road, on one of their cards.
 function payAt({ cards, roads, sites }, evening) {
-  return roads.filter(({ at }) => at <= evening).flatMap((road) => {
-    const rich = sites.some(({ built, cells }) => built && built.at < evening && cells.some((cell) => isIn(road.cells, cell)));
+  const markets = sites.filter(({ built }) => built?.key === "agora" && built.at <= evening).map((site) => ({ player: site.built.by, points: AGORA_POINTS, spot: standOf(cards, site) }));
+  return markets.concat(roads.filter(({ at }) => at <= evening).flatMap((road) => {
+    const rich = sites.some(({ land, built, cells }) => land === "C" && built && built.at < evening && cells.some((cell) => isIn(road.cells, cell)));
     return [...road.owners].map((player) => ({ player, points: TRADE_POINTS * (rich ? 2 : 1), cell: road.cells.find((cell) => ownerOf(cards.indexOf(cardAt(cards, cell))) === player) }));
-  });
+  }));
 }
 const isTrade = (tour, cards) => civOn && civAt(cards.length - 1).roads.some(({ cells }) => { const { x, y } = placeOnTour(tour, 30); return isIn(cells, [Math.floor(y / 100), Math.floor(x / 100)]); });
-const optionsAt = (land, site, player) => site.built || !site.owners.has(player) ? [] : ["LM", "MO", "LO"].filter((key) => [...key].every((kind) => land.goods.some((good) => good.kind === kind && good.owner === player)));
+const canPay = (land, player, cost) => [...cost].every((kind) => land.goods.some((good) => good.kind === kind && good.owner === player));
+const optionsAt = (land, site, player) => (site.land === "T" ? site.level > 1 : site.built) || !site.owners.has(player) ? [] : Object.keys(BUILDINGS).filter((key) => BUILDINGS[key].land === site.land && canPay(land, player, BUILDINGS[key].cost));
 // Where a thing of this land stands: on the card with most of it, inside.
 function spotOf(cards, cells, land) {
   const card = cells.map((cell) => cardAt(cards, cell)).reduce((best, one) => one.e.split(land).length > best.e.split(land).length ? one : best);
@@ -1762,9 +1780,17 @@ function spotOf(cards, cells, land) {
   const [x, y] = [0, 1].map((i) => points.reduce((sum, point) => sum + point[i], 0) / points.length);
   return [card.column * 100 + x, card.row * 100 + y];
 }
+// Where the building of a site stands. The agora takes a card with a road if there is one, and a temple grows where the small one stood.
+function standOf(cards, site) {
+  if (site.land === "T") { const card = cardAt(cards, site.cells[0]), [x, y] = turnPoint([50, 72], card.e.indexOf("R")); return [card.column * 100 + x, card.row * 100 + y]; }
+  const byRoad = site.built?.key === "agora" ? site.cells.filter((cell) => cardAt(cards, cell).e.includes("R")) : [];
+  // Not on the card of a small temple, so that both have room.
+  const free = site.cells.filter((cell) => { const { e } = cardAt(cards, cell), from = e.indexOf("R"); return !(e.split("R").length === 2 && e[(from + 2) % 4] === "P"); });
+  return spotOf(cards, byRoad.length ? byRoad : free.length ? free : site.cells, site.land);
+}
 const facingOf = (seats, player) => seats[player]?.turn ?? (players === 2 && byId("face").checked && player === 2 ? 180 : 0);
 // The goods of a player, for the bar.
-const goodsOf = (land, player) => !land ? "" : [..."OLM"].map((kind) => { const count = land.goods.filter((good) => good.kind === kind && good.owner === player).length;
+const goodsOf = (land, player) => !land ? "" : [..."WOLM"].map((kind) => { const count = land.goods.filter((good) => good.kind === kind && good.owner === player).length;
   return `<span data-kind="${kind}" class="${count ? "" : "none"}"><svg viewBox="-16 -16 32 32" aria-hidden="true">${GOODS[kind]}</svg>${count}</span>`; }).join("");
 // A new good rises from its land and flies into the bar of its owner. Where one panel is for all, it flies to the flag of a player who is not at turn.
 let flownFor = START_WITH;
@@ -1772,10 +1798,10 @@ function flyGoods(land, here) {
   if (flownFor === shown || inHand) return;
   flownFor = shown;
   if (!moving) return;
-  for (const { kind, owner, card } of land.goods.filter(({ at }) => at === shown)) {
+  for (const { kind, land: from0, owner, card } of land.goods.filter(({ at }) => at === shown)) {
     const bar = owner === here ? "#store" : byId("bar" + owner) ? `#bar${owner}` : document.querySelector("main").classList.contains("face") ? "#other" : null;
     const goal = document.querySelector(bar ? `${bar} [data-kind="${kind}"]` : `#panel .p${owner} .flag`), to = goal.getBoundingClientRect();
-    const [x, y] = turnPoint([50, 24], card.e.indexOf(kind)), from = new DOMPoint(card.column * 100 + x, card.row * 100 + y).matrixTransform(byId("map").getScreenCTM());
+    const [x, y] = turnPoint([50, 24], Math.max(0, card.e.indexOf(from0))), from = new DOMPoint(card.column * 100 + x, card.row * 100 + y).matrixTransform(byId("map").getScreenCTM());
     const end = [to.left + to.width / 2, to.top + to.height / 2], at = ([a, b], size) => `translate(${a}px,${b}px) scale(${size})`, turn = ` rotate(${facingOf(seatsNow, owner)}deg)`;
     document.body.insertAdjacentHTML("beforeend", `<svg class="flying" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="18" fill="#fff8e2" stroke="${CLOTH_COLOR[owner]}" stroke-width="3"/>${GOODS[kind]}</svg>`);
     const flying = document.body.lastElementChild;
@@ -1785,78 +1811,82 @@ function flyGoods(land, here) {
 }
 let seatsNow = {};
 function sitePicture(land, site, i, canBuild) {
-  const [x, y] = spotOf(land.cards, site.cells, "C");
-  if (site.wonder) return `<g pointer-events="none" transform="translate(${x},${y})">${site.built ? `<g transform="translate(-34,18) scale(.62)">${BUILDINGS[site.built.key].picture}</g>` : ""}<g class="raise" data-site="${i}">${put(0, -4, 1.5, WONDERS[site.wonder.key].picture)}<g transform="translate(34,-62)">${flagShape(site.wonder.by)}</g></g></g>`;
-  if (site.built && canBuild) return `<g class="site" data-site="${i}" role="button" tabindex="0" aria-label="Build a wonder in this city" transform="translate(${x},${y})"><circle class="glow" r="36"/>${BUILDINGS[site.built.key].picture}<g transform="translate(24,-42)">${flagShape(site.built.by)}</g></g>`;
-  if (site.built) return `<g pointer-events="none" transform="translate(${x},${y})"><g class="raise" data-site="${i}">${BUILDINGS[site.built.key].picture}<g transform="translate(24,-42)">${flagShape(site.built.by)}</g></g></g>`;
-  const ground = `<path d="M-22,-10L-14,-17H16L23,-9L20,13L-19,14z" fill="#e6cfa0" stroke="#7d6a55" stroke-width="2" stroke-dasharray="6 4"/><path d="M-13,6h9v-6h-9zM-3,6h9v-6h-9zM-8,-1h9v-6h-9z" fill="#fff" stroke="#7d6a55" stroke-width="1"/><path d="M12,8V-9M7,-9H17" stroke="#7a4a2c" stroke-width="2.400" stroke-linecap="round"/>`;
-  return canBuild ? `<g class="site" data-site="${i}" role="button" tabindex="0" aria-label="Build in this city" transform="translate(${x},${y})"><circle class="glow" r="33"/><circle r="31" fill="#fff8e2"/>${ground}</g>`
-    : `<g pointer-events="none" transform="translate(${x},${y}) scale(.72)">${ground}</g>`;
+  const [x, y] = standOf(land.cards, site), { built, wonder } = site, what = built && BUILDINGS[built.key], flag = (by, right, up) => `<g transform="translate(${right},${up})">${flagShape(by)}</g>`;
+  const picture = wonder ? `<g class="raise" data-site="${i}">${put(0, -4, 1.5, WONDERS[wonder.key].picture)}${flag(wonder.by, 34, -62)}</g>`
+    : built ? `<g class="raise" data-site="${i}">${put(0, 0, site.level > 1 ? 1.25 : what.size, site.level > 1 ? what.second : what.picture)}${flag(built.by, site.level > 1 ? 40 : 34, site.level > 1 ? -52 : -46)}</g>` : "";
+  const shine = canBuild ? `<circle r="${built ? 46 : 30}" fill="transparent"/><circle class="glow" r="${built ? 46 : 30}"/>${built ? "" : put(0, 0, .95, HAMMER)}` : "";
+  return !picture && !shine ? "" : `<g ${canBuild ? `class="site" data-site="${i}" role="button" tabindex="0" aria-label="Build here"` : `pointer-events="none"`} transform="translate(${x},${y})">${picture}${shine}</g>`;
 }
+const HAMMER = `<circle r="27" fill="#fff8e2"/><path d="M-9,15L5,-5" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M-5,-12L3,-18L17,-6L10,3z" fill="#8fa2ab" stroke="#14233f" stroke-width="1.500" stroke-linejoin="round"/>`;
 // The buildings one can pay for, in a fan over the city, turned to the player.
 function fanPicture(land, site, options, turn) {
-  const [x, y] = spotOf(land.cards, site.cells, "C");
-  return `<g transform="translate(${x},${y}) rotate(${turn})">${options.map((key, i) => { const row = WONDERS[key] ? options.filter((one) => WONDERS[one]) : options.filter((one) => BUILDINGS[one]), right = (row.indexOf(key) - (row.length - 1) / 2) * 112, high = row.length < options.length && WONDERS[key] ? -212 : -92;
-    return `<g class="choice" data-key="${key}" role="button" tabindex="0" aria-label="Build ${(BUILDINGS[key] ?? WONDERS[key]).name}" transform="translate(${right},${high})"><circle class="plate" r="52" fill="#fff8e2" stroke="var(--mark)" stroke-width="4"/>${put(0, -9, 1.05, (BUILDINGS[key] ?? WONDERS[key]).picture)}
-      ${[...(WONDERS[key] ? "OLM" : key)].map((kind, j, all) => `<g transform="translate(${(j - (all.length - 1) / 2) * (all.length > 2 ? 35 : 42)},42)"><circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.500"/>${put(0, 1, .85, GOODS[kind])}</g>`).join("")}</g>`; }).join("")}</g>`;
+  const [x, y] = standOf(land.cards, site);
+  return `<g transform="translate(${x},${y}) rotate(${turn})">${options.map((key, i) => { const { name, picture, second, cost = GIFT.cost, points = WONDER_POINTS, every } = BUILDINGS[key] ?? WONDERS[key], right = (i - (options.length - 1) / 2) * 116;
+    return `<g class="choice" data-key="${key}" role="button" tabindex="0" aria-label="Build ${name}" transform="translate(${right},-96)"><circle class="plate" r="54" fill="#fff8e2" stroke="var(--mark)" stroke-width="4"/>${put(0, -8, 1, site.level ? second : picture)}${costPicture(cost, 44)}
+      <g transform="translate(0,-54)"><rect x="${every ? -36 : -20}" y="-13" width="${every ? 72 : 40}" height="26" rx="9" fill="#14233f" stroke="#ffc93c" stroke-width="2"/><text x="${every ? -17 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">+${points}</text>${every ? `<path d="M-1,5a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-4,6H16" stroke="#ffc93c" stroke-width="1.800"/><text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text>` : ""}</g></g>`; }).join("")}</g>`;
 }
+const costPicture = (cost, y) => [...cost].map((kind, j, all) => `<g transform="translate(${(j - (all.length - 1) / 2) * (all.length > 2 ? 35 : 42)},${y})"><circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.500"/>${put(0, 1, .85, GOODS[kind])}</g>`).join("");
 // ---------- The three ages
 const WONDERS = {
-  // a wide temple with a golden goddess in the middle
-  W1: { name: "the great temple", picture: `${GROUND}<path d="M-34,16H34V21H-34z" fill="#e9dfcb" stroke="#7d6a55"/><path d="M-31,11H31V16H-31z" fill="#fff" stroke="#7d6a55"/><path d="M-28,-14H28V11H-28z" fill="#8a4c4c"/><circle cy="-6" r="3.600" fill="#ffc93c"/><path d="M-4,-2H4L7,11H-7z" fill="#ffc93c" stroke="#c78f22"/><path d="M9,-9V11" stroke="#ffe38a" stroke-width="1.600"/>${pillars(-29, 8, 7.8, -14, 25)}<path d="M-32,-19H32V-14H-32z" fill="#fff" stroke="#7d6a55"/><path d="M-34,-19L0,-34L34,-19z" fill="${"#d5513f"}" stroke="#8a2a20"/><circle cy="-24" r="3.400" fill="#ffc93c"/>` },
+  // a tall white tower with a fire on top, on a rock in the lake
+  W1: { name: "the lighthouse", land: "L", picture: `<ellipse cx="2" cy="20" rx="30" ry="6" fill="#4ea9ad"/><path d="M-27,19L-20,9L-8,6L12,7L22,11L27,19Q0,25 -27,19z" fill="#cdb98e" stroke="#7d6a55"/><path d="M-13,9L-11,-9H11L13,9z" fill="#fff" stroke="#7d6a55"/><path d="M-13,-12H13V-8H-13z" fill="#d5513f"/><path d="M-9,-12L-7.500,-27H7.500L9,-12z" fill="#fff" stroke="#7d6a55"/><path d="M-9.500,-30H9.500V-26H-9.500z" fill="#d5513f"/><path d="M-5,-30V-37M5,-30V-37" stroke="#7d6a55" stroke-width="2"/><path d="M0,-46Q9,-38 0,-30Q-9,-38 0,-46z" fill="#ffc93c" stroke="#e2742b" stroke-width="1.500"/><path d="M-7,-39L-26,-45M7,-39L26,-45" stroke="#ffe38a" stroke-width="2.500" stroke-linecap="round" opacity=".8"/><path d="M-3,9V1a3,3 0 0 1 6,0V9z" fill="#5a3325"/><path d="M-1.500,-17h3v5h-3z" fill="#5a3325"/>` },
   // a round temple over a cleft in the rock, with rising smoke
-  W2: { name: "the oracle", picture: `${GROUND}<path d="M-34,21L-28,2L-19,-7L-12,4H13L21,-11L29,1L34,21z" fill="#b98a6a" stroke="#6b452b" stroke-width="1.200"/><path d="M-3,21L-1,9L2,14L4,21z" fill="#3a2418"/><path d="M-19,5H19V10H-19z" fill="#fff" stroke="#7d6a55"/><path d="M-15,-15H15V5H-15z" fill="#6f8c93"/>${pillars(-17, 5, 7.6, -15, 20)}<path d="M-20,-20H20V-15H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-17,-20Q0,-36 17,-20z" fill="#e2952b" stroke="#8a5a2b"/><path d="M-2,8q-7,-7 0,-13t0,-13t2,-13" fill="none" stroke="#e3d3f0" stroke-width="3" stroke-linecap="round" opacity=".9"/>` },
-  // a seated giant of gold and ivory
-  W3: { name: "the giant statue", picture: `${GROUND}<path d="M-24,14H24V21H-24z" fill="#fff" stroke="#7d6a55"/><path d="M-17,-17H15V14H-17z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-17,-17V-23M15,-17V-23" stroke="#ffc93c" stroke-width="3"/><path d="M-9,-11Q0,-16 9,-11L11,2H15V14H-11V2z" fill="#ffc93c" stroke="#c78f22"/><path d="M-8,-10Q0,-13 7,-10L4,0H-6z" fill="#fff3d6"/><circle cy="-19" r="6" fill="#fff3d6" stroke="#c78f22" stroke-width=".8"/><path d="M-6,-18Q-6,-9 0,-10Q6,-9 6,-18Q0,-13 -6,-18z" fill="#c78f22"/><path d="M-6.500,-21Q0,-30 6.500,-21" fill="none" stroke="#7a9a3c" stroke-width="3"/><path d="M9,-8L21,-12M21,-32V14" stroke="#ffc93c" stroke-width="2.600" stroke-linecap="round"/><circle cx="21" cy="-33" r="3" fill="#ffe38a"/>` },
+  W2: { name: "the oracle", land: "M", picture: `${GROUND}<path d="M-34,21L-28,2L-19,-7L-12,4H13L21,-11L29,1L34,21z" fill="#b98a6a" stroke="#6b452b" stroke-width="1.200"/><path d="M-3,21L-1,9L2,14L4,21z" fill="#3a2418"/><path d="M-19,5H19V10H-19z" fill="#fff" stroke="#7d6a55"/><path d="M-15,-15H15V5H-15z" fill="#6f8c93"/>${pillars(-17, 5, 7.6, -15, 20)}<path d="M-20,-20H20V-15H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-17,-20Q0,-36 17,-20z" fill="#e2952b" stroke="#8a5a2b"/><path d="M-2,8q-7,-7 0,-13t0,-13t2,-13" fill="none" stroke="#e3d3f0" stroke-width="3" stroke-linecap="round" opacity=".9"/>` },
+  // the race track of the games, in a holy grove
+  W3: { name: "the stadium", land: "O", picture: sports },
 };
 const TREASURY = `${GROUND}<path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/>`;
-const has3 = (land, player) => [..."OLM"].every((kind) => land.goods.some((good) => good.kind === kind && good.owner === player));
-const wondersAt = (land, site, player) => land.ages.age < 3 || site.wonder || !site.owners.has(player) || !has3(land, player) ? [] : Object.keys(WONDERS).filter((key) => !wonders.some((one) => one.key === key));
+const wondersAt = (land, site, player) => land.ages.age < 3 || site.wonder || !site.owners.has(player) || !canPay(land, player, GIFT.cost) ? [] : Object.keys(WONDERS).filter((key) => WONDERS[key].land === site.land && !wonders.some((one) => one.key === key));
 const treasuryAt = (card) => { const side = Math.max(0, card.e.indexOf("P")), [x, y] = turnPoint([50, 24], side); return [x, y]; };
 // What stands on the new cards, and the ship that sails from harbour to harbour.
 function newCardsPicture(land) {
   const { ages, cards, harbours } = land, isNew = (from) => (n) => cards[n] && from !== undefined && n > from;
   const treasuries = TREASURE_CARDS.filter(isNew(ages.began[1])).map((n) => { const [x, y] = treasuryAt(cards[n]); return `<g pointer-events="none">${put(cards[n].column * 100 + x, cards[n].row * 100 + y, .8, TREASURY)}</g>`; });
-  const quays = HARBOUR_CARDS.filter(isNew(ages.began[0])).map((n) => { const [x, y] = quayOf(cards[n]); return `<g pointer-events="none">${put(x, y, .85, BUILDINGS.LM.picture)}</g>`; });
+  const quays = SHIP_CARDS.filter(isNew(ages.began[0])).map((n) => { const [x, y] = quayOf(cards[n]); return `<g pointer-events="none">${put(x, y, 1.35, SHIP)}<g transform="translate(${x + 14},${y - 34}) scale(.8)">${flagShape(ownerOf(n))}</g></g>`; });
   const ways = harbours.slice(1).map(({ spot: [x, y] }, i) => { const [a, b] = harbours[i].spot, way = `M${a},${b}Q${(a + x) / 2},${Math.min(b, y) - 70} ${x},${y}`;
     return `<g pointer-events="none"><path d="${way}" fill="none" stroke="#fff8e2" stroke-width="2.500" stroke-dasharray="2 9" stroke-linecap="round" opacity=".85"/><g>${put(0, 0, 1.3, SHIP)}${moving ? `<animateMotion dur="14s" repeatCount="indefinite" calcMode="linear" keyPoints="0;1;1;0;0" keyTimes="0;.45;.5;.95;1" path="${way}"/>` : ""}</g></g>`; });
   return quays.join("") + treasuries.join("") + (ages.age > 1 ? ways.join("") : "");
 }
-const SHIP = `<path d="M-1,-19V2" stroke="#5a3325" stroke-width="1.600"/><path d="M-10,-17H9L7,-3H-11z" fill="#fff6e4" stroke="#5a3325"/><path d="M-10.500,-12H8.300L7.600,-7.500H-10.800z" fill="#d5513f"/><path d="M-16,0Q-8,5 11,2L15,-5Q16,10 8,10H-9Q-15,9 -16,0z" fill="#8a4f2c" stroke="#4b2a20"/><circle cx="9.500" cy="5" r="1.800" fill="#fff"/>`;
-// The temple on its own little island in the sky. Each gift is two columns in the colour of the giver, each building one white column.
+// Athena stands on her own little island in the sky. Every gift is three stones in the colour of the giver, every building one white stone.
+const ATHENA = {
+  robe: `<path d="M29,100L35,62Q32,54 36,46Q33,38 40,34H56Q63,38 60,46Q64,54 61,62L67,100z"/>`,
+  head: `<path d="M40,28Q38,14 48,13Q58,14 56,28L53,36H43z"/><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z"/>`,
+  arms: `<path d="M56,34L69,40L77,31L81,35L70,49L57,45z"/><path d="M40,34L28,43L23,58L29,60L34,49L41,45z"/>`,
+  shield: `<circle cx="22" cy="74" r="17"/>`,
+};
 function templePicture({ age, columns }) {
-  const need = NEED[age - 1] ?? 8, step = 108 / need, full = age === 3;
-  const island = `<path d="M2,76H130L118,88L100,91L84,102L66,96L48,103L32,91L14,88z" fill="#8a5a3a" stroke="#5a3325"/><path d="M0,72H132V79H0z" fill="#efe2a6" stroke="#b98a52"/>`;
-  const steps = Array.from({ length: age }, (_, i) => `<path d="M${6 + i * 3},${67 - i * 5}H${126 - i * 3}V${72 - i * 5}H${6 + i * 3}z" fill="#fff" stroke="#8d8370"/>`).join(""), floor = 72 - age * 5;
-  const posts = Array.from({ length: need }, (_, i) => { const by = full ? 0 : columns[i], x = 12 + step * (i + .5), wide = step * .56, there = full || by !== undefined;
-    return there ? `<g class="post" data-post="${i}"><path d="M${x - wide / 2},28h${wide}V${floor}h${-wide}z" fill="${by ? CLOTH_COLOR[by] : "#fff"}" stroke="${by === 4 ? "#fff" : INK}" stroke-width="1"/><path d="M${x - wide / 2 - 1.500},26h${wide + 3}v4h${-wide - 3}z" fill="#fff" stroke="${INK}" stroke-width=".7"/></g>`
-      : `<path d="M${x - wide / 2},28h${wide}V${floor}h${-wide}z" fill="#e8eff51c" stroke="#e8eff5" stroke-width="1.200" stroke-dasharray="3 3" opacity=".75"/>`; }).join("");
-  const sign = age === 1 ? put(66, 17, .5, SHIP) : put(66, 17, 1, `<path d="M0,-8l2.300,5.200l5.700,.5l-4.300,3.700l1.300,5.500l-5,-3l-5,3l1.300,-5.500l-4.300,-3.700l5.700,-.5z" fill="#ffc93c" stroke="#c78f22"/>`);
-  const roof = `<path d="M8,26L66,0L124,26z" ${full ? `fill="#d5513f" stroke="#8a2a20"` : `fill="#e8eff51c" stroke="#e8eff5" stroke-width="1.200" stroke-dasharray="4 4"`}/>`;
-  return island + steps + posts + roof + sign;
+  const need = NEED[age - 1] ?? 12, full = age === 3, high = 100 / need, floor = 100 - (age - 1) * 3, body = Object.values(ATHENA).join("");
+  const island = `<path d="M-2,112H98L88,122L74,125L62,135L48,129L34,136L22,125L8,122z" fill="#8a5a3a" stroke="#5a3325"/><path d="M-4,107H100V114H-4z" fill="#efe2a6" stroke="#b98a52"/>`;
+  const steps = Array.from({ length: age }, (_, i) => `<path d="M${6 + i * 5},${103 - i * 5}H${90 - i * 5}V${108 - i * 5}H${6 + i * 5}z" fill="#fff" stroke="#8d8370"/>`).join("");
+  const stones = Array.from({ length: need }, (_, i) => { const by = full ? 0 : columns[i], y = 100 - (i + 1) * high, there = full || by !== undefined;
+    return `<g ${there ? `class="post" data-post="${i}"` : ""}><rect x="0" y="${y}" width="96" height="${high + .4}" fill="${!there ? "#3a5273" : full ? "#fff3d6" : by ? CLOTH_COLOR[by] : "#fff"}"/>${there && by === 4 ? `<path d="M0,${y + .6}H96" stroke="#fff" stroke-width="1.200"/>` : `<path d="M0,${y}H96" stroke="${there ? (full ? "#e3cf9a" : INK) : "#e8eff5"}" stroke-width="${full ? .5 : 1}" ${there ? "" : `stroke-dasharray="3 3" opacity=".8"`}/>`}</g>`; }).join("");
+  const top = full ? 0 : 100 - columns.length * high, folds = `<path d="M37,98L41,64M44,99L45,64M52,99L51,64M59,98L55,64M36,62Q48,67 60,62M41,38Q48,47 55,38" fill="none" stroke="${INK}" stroke-width="1.100" opacity=".6"/><path d="M44,22h2.500M50,22h2.500" stroke="${INK}" stroke-width="1.700"/><path d="M48,22V27" stroke="${INK}"/><path d="M45.500,30Q48,31.500 50.500,30" fill="none" stroke="#a83a33" stroke-width="1.200"/><circle cx="22" cy="74" r="12" fill="none" stroke="${INK}" stroke-width="1.200" opacity=".7"/><path d="M17,71q2.500,-3 5,0q2.500,-3 5,0v5q-5,7 -10,0z" fill="#fff8e2" stroke="${INK}" stroke-width=".9"/><path d="M19.500,73h.1M24.500,73h.1" stroke="${INK}" stroke-width="2.200" stroke-linecap="round"/>`;
+  const gold = full ? `<g fill="#ffc93c" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/><circle cx="22" cy="74" r="17"/><path d="M35,60H61V64H35z"/></g>` : "";
+  const spear = `<path d="M80,2V104" stroke="${full ? "#c78f22" : "#e8eff5"}" stroke-width="2.600" ${full ? "" : `stroke-dasharray="4 4" opacity=".6"`}/><path d="M80,-12L84,2H76z" fill="${full ? "#ffc93c" : "none"}" stroke="${full ? "#c78f22" : "#e8eff5"}" stroke-width="1.200"/>`;
+  return `<clipPath id="athena">${body}</clipPath><clipPath id="athenaBuilt"><path d="M0,${top}H96V100H0z"/></clipPath>${island}${steps}<g transform="translate(0,${floor - 97})">${spear}<g fill="none" stroke="${full ? "#8a5a2b" : "#e8eff5"}" stroke-width="3.500" stroke-linejoin="round">${body}</g><g clip-path="url(#athena)">${stones}</g>${gold}<g clip-path="url(#athenaBuilt)">${folds}</g></g>`;
 }
-// It shines when the player at turn can give. A tap shows the pairs of goods to give, and a tap on a pair gives them.
+// It shines when the player at turn can give. A tap shows the price, and a tap on that gives it.
 function showTemple(land, player, seats, canAct) {
-  const { ages } = land, pairs = canAct && ages.age < 3 ? ["LM", "MO", "LO"].filter((key) => [...key].every((kind) => land.goods.some((good) => good.kind === kind && good.owner === player))) : [];
-  const turn = facingOf(seats, player), columns = `<path d="M-9,-10h6v20h-6zM3,-10h6v20h-6zM-11,-13h10v3h-10zM1,-13h10v3h-10z" fill="${CLOTH_COLOR[player]}" stroke="${player === 4 ? "#fff" : INK}"/>`;
-  const fan = giving ? pairs.map((key, i) => `<g class="choice" data-gift="${key}" role="button" tabindex="0" aria-label="Give these two goods" transform="translate(${50 + i * 100},158) rotate(${turn})"><circle class="plate" r="46" fill="#fff8e2" stroke="var(--mark)" stroke-width="4"/>${put(0, -14, 1.35, columns)}${[...key].map((kind, j) => `<g transform="translate(${j ? 19 : -19},27)"><circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.500"/>${put(0, 1, .85, GOODS[kind])}</g>`).join("")}</g>`).join("") : "";
-  byId("shared").innerHTML = `<g class="${pairs.length ? "open" : ""}" ${pairs.length ? `role="button" tabindex="0" aria-label="Give to the temple of everybody"` : ""}><rect class="halo" x="-6" y="-8" width="144" height="116" rx="16"/>${templePicture(ages)}</g>${fan}`;
+  const { ages } = land, able = canAct && ages.age < 3 && canPay(land, player, GIFT.cost), turn = facingOf(seats, player);
+  const stones = [0, 1, 2].map((i) => `<path d="M${-17 + i * 3},${-9 - i * 11}h${34 - i * 6}v10h${-34 + i * 6}z" fill="${CLOTH_COLOR[player]}" stroke="${player === 4 ? "#fff" : INK}"/>`).join("");
+  const fan = giving && able ? `<g class="choice" data-gift="1" role="button" tabindex="0" aria-label="Give stone, oil and wood" transform="translate(56,196) rotate(${turn})"><circle class="plate" r="54" fill="#fff8e2" stroke="var(--mark)" stroke-width="4"/>${put(0, 6, 1, stones)}${costPicture(GIFT.cost, 30)}</g>` : "";
+  byId("shared").innerHTML = `<g class="${able ? "open" : ""}" ${able ? `role="button" tabindex="0" aria-label="Give something for the statue of Athena"` : ""}><rect class="halo" x="-10" y="-16" width="116" height="156" rx="16"/>${templePicture(ages)}</g>${fan}`;
   byId("shared").style.display = "";
-  const chip = (who, points, x) => `<g class="gift" transform="translate(${x},122) rotate(${facingOf(seats, who)}) scale(.8)">${chipPicture({}, who, points, 0, 0).replace("scale(.8)", "").replace(/rotate\([^)]*\)/, "")}</g>`;
+  const chip = (who, points, x) => `<g class="gift" transform="translate(${x},156) rotate(${facingOf(seats, who)}) scale(.8)">${chipPicture({}, who, points, 0, 0).replace("scale(.8)", "").replace(/rotate\([^)]*\)/, "")}</g>`;
   const chips = [];
   if (justGiven) {
-    if (ages.last === null || ages.began.at(-1) !== shown) chips.push(chip(player, GIFT.now, 66));
-    if (moving) [...document.querySelectorAll("#shared .post")].slice(-GIFT.columns).forEach((post) => { post.style.transformOrigin = "0 62px"; post.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1.08)", offset: .8 }, { transform: "none" }], { duration: 900, easing: "ease-out" }); });
+    if (ages.last === null || ages.began.at(-1) !== shown) chips.push(chip(player, GIFT.now, 48));
+    if (moving) [...document.querySelectorAll("#shared .post")].slice(-GIFT.stones).forEach((post) => post.animate([{ transform: "translateY(-30px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 900, easing: "ease-in" }));
     justGiven = false;
   }
-  if (owed) { owed.shares.forEach((points, i) => { if (points) chips.push(chip(i + 1, points, 36 + chips.length * 74)); }); owed = null; }
+  if (owed) { owed.shares.forEach((points, i) => { if (points) chips.push(chip(i + 1, points, 30 + chips.length * 74)); }); owed = null; }
   if (!chips.length) return;
   byId("shared").insertAdjacentHTML("beforeend", chips.join(""));
   setTimeout(() => document.querySelectorAll("#shared .gift").forEach((one) => one.remove()), 4000);
 }
 const AGES = {
-  2: { name: "the Archaic Age", what: "Ships can sail!", can: "Whoever lays one of these has <b>a harbour</b> at once. Every evening each harbour gives its owner <b>2 points</b>, as soon as there are two.", cards: ["LRCR", "LPLP", "LCPP"] },
-  3: { name: "the Classical Age", what: "We can build wonders!", can: "Each <b>treasury</b> gives you a good that you need. Oil, fish and marble together pay for <b>a wonder</b> in a city: <b>12 points</b>. There are only three!", cards: ["CRPR", "OPRP", "MPRP"] },
+  2: { name: "the Archaic Age", what: "Ships can sail!", can: "Whoever lays one of these has <b>a ship</b> at once, and every harbour has one too. Each evening every ship brings its owner <b>2 points</b>, as soon as there are two.", cards: ["LRCR", "LPLP", "LCPP"] },
+  3: { name: "the Classical Age", what: "We can build wonders!", can: "Each <b>treasury</b> gives you a good that you need. Stone, oil and wood now pay for <b>a wonder</b>: a lighthouse in a lake, an oracle in the mountains or a stadium in a grove. <b>12 points</b>, and each only once!", cards: ["CRPR", "OPRP", "MPRP"] },
 };
 let turned = 0;
 // One welcome for everybody: it starts towards the player at turn, and the round arrow turns it to the next one.
@@ -1864,9 +1894,9 @@ function welcome(age) {
   const { name, what, can, cards } = AGES[age], { last } = civAt(shown).ages, box = byId("welcome");
   box.querySelector("h2").innerHTML = `Welcome to ${name}<small>${what}</small>`;
   box.querySelector(".newCards").innerHTML = cards.map((e, i) => { const card = { e, row: 0, column: 0 }, [x, y] = age === 2 ? quayOf(card) : treasuryAt(card);
-    return `<svg viewBox="0 0 100 100">${GRAIN}${cardPicture(e, i + 5)}${put(x, y + 2, .95, age === 2 ? BUILDINGS.LM.picture : TREASURY)}</svg>`; }).join("");
+    return `<svg viewBox="0 0 100 100">${GRAIN}${cardPicture(e, i + 5)}${put(x, y + 2, age === 2 ? 1.5 : .95, age === 2 ? SHIP : TREASURY)}</svg>`; }).join("");
   box.querySelector(".can").innerHTML = can;
-  box.querySelector(".thanks").innerHTML = last.shares.map((points, i) => points ? `<span><span class="flag">${flagOf(i + 1)}</span>+${points}${last.first === i + 1 ? `<small>and the first new card</small><svg class="first" viewBox="0 0 100 100" aria-hidden="true">${cardPicture(cards[0], 5)}${put(50, 50, 1.500, age === 2 ? BUILDINGS.LM.picture : TREASURY)}</svg>` : ""}</span>` : "").join("");
+  box.querySelector(".thanks").innerHTML = last.shares.map((points, i) => points ? `<span><span class="flag">${flagOf(i + 1)}</span>+${points}${last.first === i + 1 ? `<small>and the first new card</small><svg class="first" viewBox="0 0 100 100" aria-hidden="true">${cardPicture(cards[0], 5)}${put(50, 50, age === 2 ? 2.2 : 1.5, age === 2 ? SHIP : TREASURY)}</svg>` : ""}</span>` : "").join("");
   turned = facingOf(seatsNow, shown % players + 1);
   box.style.rotate = turned + "deg";
   if (!box.open) box.showModal();
@@ -1882,8 +1912,8 @@ function showCiv(land, evening, player, seats, over) {
   if (options.length) add(fanPicture(land, site, options, facingOf(seats, player)));
   const chips = [];
   if (justBuilt !== null) {
-    const [x, y] = spotOf(land.cards, land.sites[justBuilt].cells, "C"), by = (land.sites[justBuilt].wonder ?? land.sites[justBuilt].built).by;
-    chips.push(chipPicture(seats, by, land.sites[justBuilt].wonder ? WONDER_POINTS : BUILD_POINTS, x, y + 46));
+    const [x, y] = standOf(land.cards, land.sites[justBuilt]), by = (land.sites[justBuilt].wonder ?? land.sites[justBuilt].built).by;
+    chips.push(chipPicture(seats, by, land.sites[justBuilt].wonder ? WONDER_POINTS : BUILDINGS[land.sites[justBuilt].built.key].points, x, y + 46));
     if (moving) document.querySelector(`.raise[data-site="${justBuilt}"]`)?.animate([{ transform: "translateY(26px) scale(1,.05)" }, { transform: "scale(1.06,1.12)", offset: .75 }, { transform: "none" }], { duration: 900, easing: "ease-out" });
     justBuilt = null;
   }
@@ -1908,7 +1938,7 @@ function openAge() {
 function tapCiv(target) {
   const site = target.closest(".site"), choice = target.closest(".choice");
   if (choice?.dataset.gift) {
-    gifts = [...gifts, { at: shown, key: choice.dataset.gift }];
+    gifts = [...gifts, { at: shown, chosen: true }];
     giving = false; siteOpen = null; justGiven = true; draw();
     openAge();
     return true;
@@ -1916,13 +1946,12 @@ function tapCiv(target) {
   if (target.closest("#shared .open")) { giving = !giving; siteOpen = null; draw(); return true; }
   if (giving) { giving = false; draw(); }
   if (choice && WONDERS[choice.dataset.key]) {
-    wonders = [...wonders, { at: shown, key: choice.dataset.key, near: civAt(shown).sites[siteOpen].at }];
+    wonders = [...wonders, { at: shown, key: choice.dataset.key, near: civAt(shown).sites[siteOpen].id }];
     justBuilt = siteOpen; siteOpen = null; draw();
     return true;
   }
   if (choice) {
-    const { at } = civAt(shown).sites[siteOpen];
-    builds = [...builds, { at: shown, key: choice.dataset.key, near: at }];
+    builds = [...builds, { at: shown, key: choice.dataset.key, near: civAt(shown).sites[siteOpen].id }];
     justBuilt = siteOpen; siteOpen = null; draw();
     openAge();
     return true;
@@ -2497,14 +2526,14 @@ byId("sky").innerHTML = skyPicture();
 const play = (count) => { foe = null; players = count; byId("face").checked = true; draw(); placeMoon(); };
 document.querySelectorAll("#try [data-scene]").forEach((button) => { button.onclick = () => {
   const scene = SCENES[button.dataset.scene];
-  civOn = true; siteOpen = null; giving = false; owed = null; wonders = []; shown = scene.shown; builds = [...scene.builds]; gifts = giftsOf(scene); inHand = coinTaken = shownThere = false; pointsShown.card = null; eveningSeen = -1; castFor = flownFor = -1; draw(); goTo(scene.hour);
+  civOn = true; siteOpen = null; giving = false; owed = null; wonders = []; shown = scene.shown; builds = [...scene.builds]; gifts = giftsOf(scene); inHand = coinTaken = shownThere = false; pointsShown = { card: [FIRST, ...SCENE][scene.shown], since: -1e6 }; eveningSeen = -1; castFor = flownFor = -1; draw(); goTo(scene.hour);
   if (scene.welcome) welcome(scene.welcome); }; });
 byId("shared").onclick = (event) => { event.stopPropagation(); tapCiv(event.target); };
 byId("shared").onkeydown = (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); tapCiv(event.target); } };
 byId("turnIt").onclick = () => { turned += players === 2 ? 180 : 90; byId("welcome").style.rotate = turned + "deg"; };
 byId("enter").onclick = () => byId("welcome").close();
 byId("welcome").onclose = () => { owed = civAt(shown).ages.last; draw(); };
-document.querySelector("[data-temple]").innerHTML = templePicture({ age: 1, columns: [2, 2, 1, 1] });
+document.querySelector("[data-temple]").innerHTML = templePicture({ age: 1, columns: [2, 2, 2, 0] });
 byId("civ").onchange = () => { civOn = byId("civ").checked; };
 document.querySelectorAll("#try [data-foe]").forEach((button) => { button.onclick = () => { playAlone(button.dataset.foe); inHand = false; shown = START_WITH; draw(); placeMoon(); }; });
 document.querySelectorAll("#foes button").forEach((button) => {
@@ -2519,7 +2548,7 @@ document.querySelectorAll("#players .count").forEach((button) => {
 });
 byId("keep").onclick = () => byId("players").close();
 byId("ferryRule").firstElementChild.innerHTML = COIN;
-document.querySelector("[data-good]").innerHTML = GOODS.O; document.querySelector("[data-building]").innerHTML = BUILDINGS.LM.picture; document.querySelector("[data-donkey]").innerHTML = put(0, 4, 1.5, DONKEY);
+document.querySelector("[data-good]").innerHTML = GOODS.W; document.querySelector("[data-building]").innerHTML = BUILDINGS.agora.picture; document.querySelector("[data-donkey]").innerHTML = put(0, 4, 1.5, DONKEY);
 byId("bridgeRule").firstElementChild.innerHTML = GUARD;
 byId("balloonRule").firstElementChild.innerHTML = BALLOON;
 byId("beastRule").firstElementChild.innerHTML = MINOTAUR;

@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 23, the three ages, has its Requirements signed off. Architecture and Design wait for the student (a new box Ages, D310 to D347). Steps 1 and 4 to 22 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 23, the three ages, is back at Requirements. While it was being built, the student gave each building its own land and price, chose a statue of Athena, and asked for an easier Owl and Fox. The changed requirements, architecture and design, and the mock-up, wait for the student. index.html holds the first version of the rules and is not finished. Steps 1 and 4 to 22 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -26,7 +26,7 @@
 | 20 | Build labyrinths. The first one that is finished lets the Minotaur out, who gets in everybody's way until a temple brings Circe, and she turns him into a princess | accepted |
 | 21 | Play the same game on cleaner code, with a moon that glides and smaller points on the cards | accepted |
 | 22 | Switch on "Civilisation" for a longer game: win oil, fish and marble, build in your cities, and earn from trade roads every evening | accepted |
-| 23 | Build a temple together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders | in architecture |
+| 23 | Build a statue of Athena together, by giving goods or building, and enter two new ages with new cards: first ships, then wonders. Each building has its own land, temples grow, and the Owl and the Fox are easier | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

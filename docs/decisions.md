@@ -109,6 +109,9 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Design, step 22 | "ok let's build it": D282 to D309 | None offered | Student | None given |
 | Implementation and Validation, step 22 | "Accept": one card asked for both | Change something; a code review first | Student, as Claude proposed, by pressing the card | None given |
 | Requirements, step 23 | "Yes, sign off": one temple for everybody, a gift of two goods brings 2 points now and 5 more when the age begins, then ships and wonders (R160 to R173) | "Yes, but giving should be braver" with 3 points later; change something first | Student, as Claude proposed, by pressing the card | "Let's to be sure.. the balance between egoistic and altruistic but be good...like in game theory :)" |
+| Architecture and Design, step 23 | "Yes, build it": a new box Ages (D310 to D347) | Ages inside Civilisation; change something first | Student, as Claude proposed, by pressing the card | None given |
+| Requirements, step 23. Back from Implementation | Each building belongs to one kind of land, with its own price: agora stone and fish, theatre stone and wood, temple stone and oil, Athena stone, oil and wood, harbour wood and something. The shared thing is a statue of Athena. What is built stands on the map as a real building | Three buildings for a city, and a shared temple in the sky | Student. "Athena nice" to a proposal of Claude | "When something is build it should appear as a new structure… not the icon that shows it is build" |
+| Requirements, step 23. Back from Implementation | The Owl and the Fox become easier | Keep them as they were | Student | "One remark fox and owl are two strong" |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
