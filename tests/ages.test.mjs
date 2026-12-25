@@ -261,7 +261,7 @@ test("D354: around a great temple the Minotaur stops nobody", () => {
     board.minotaur.place = { row: 0, column: 4 };
     const temple = game.civilisation.sites.at(-1);
     if (grows) game.build(temple, "temple");
-    return [[-1, 4], [0, 5]].map(([row, column]) => board.minotaur.refuses(board, new Card("PPPP"), { row, column }));
+    return [[-1, 4], [0, 5]].map(([row, column]) => board.minotaur.refuses({ row, column }));
   };
   same([false, true].map(refusedWith), [[true, true], [false, true]]);
 });

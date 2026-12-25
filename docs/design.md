@@ -259,7 +259,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D255 | Minotaur | He gets out when a labyrinth is finished, on the card that finished it. While he is out another labyrinth gives only points. | R134, R195 | Test |
 | D256 | Game | After a card is laid and its points are counted, it tells the Minotaur that the turn is over. On the turn when he gets out he does not walk yet. | R134, R139 | Test |
 | D257 | Minotaur | He chooses the nearest open land with one free square that he does not stand in, counted in cards to walk. He takes one where he was in the last four turns only if there is no other. He keeps this goal until he is there or the land is no longer nearly finished. Without a goal he goes to the newest card. The same map gives the same way. | R135 | Test |
-| D258 | Minotaur | He refuses a card on the eight squares around him, and a card that would finish a land that lies on his card. | R136 | Test |
+| D258 | Minotaur | He refuses a card on the eight squares around him, and on no other square (D436). | R136 | Test |
 | D259 | Board | It does not count a square that he refuses as one where a card fits, neither without nor with a coin. | R136 | Test |
 | D260 | Page | On a square that only he refuses it shows a dark square with a dashed line and the head of a bull. It takes no tap. | R137 | By eye |
 | D261 | Minotaur | He refuses nothing while no card of the pile and not the one in the hand would fit anywhere else. | R138 | Test |
@@ -355,7 +355,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D351 | Civilisation | Theatre, agora, harbour, taverna and a temple that grows add a white stone to Athena. | R174 | Test |
 | D352 | Score | A temple that grows adds 6 points for its owner. | R174 | Test |
 | D353 | Minotaur | With a great temple on the map, whoever it belongs to, Circe goes three cards a turn instead of two. | R175 | Test |
-| D354 | Minotaur | He refuses no square that is one of the eight around a great temple. A land where he stands still cannot be finished. | R175 | Test |
+| D354 | Minotaur | He refuses no square that is one of the eight around a great temple. | R175 | Test |
 | D355 | Page | The small temple becomes a larger one on steps, and then a great one with fires and gold, on the same card. | R174, R176 | By eye |
 | D356 | Page | A wonder or a harbour stands on the card with most of its land, and not on one with a small temple if there is another card. | R176 | Test |
 | D357 | Game | A turn has one deed before the card: a building, one growth of a temple, a gift or a wonder. | R162, R174 | Test |
@@ -437,6 +437,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D433 | Page | The welcome names the new scourge in one sentence. "What scores?" has new lines for Scylla, Medusa, the village, the taverna and any three goods. | R216 | Test |
 | D434 | Rival | The Owl and the Fox build in the new places, give the three goods they have most of, throw a fish when it brings points and no good building needs it, and count 5 points for a mirror. | R217 | Test |
 | D435 | Page | A new game takes away the bars of the last one before it gives out the seats. | R218 | Test |
+| D436 | Minotaur | The land he stands in can be finished on any square that is not one of the eight around him. | R219 | Test |
+| D437 | Page | The line about the Minotaur in "What scores?" says that nobody builds on the 8 squares around him, and that everywhere else one can. | R219 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -498,7 +500,7 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | Which holes get a card | MCPP for the student's picture; LPPO, LPMR and CPLO | 300 other cards | These four of the best fitted the most dead holes in 880 simulated games. LPPO alone fits one in every second game |
 | Cards in the pile, step 20 | 96: 12 with a labyrinth on top of the 84 | 92 with 8 new ones: not the same number of turns for three players | A game is 12 turns longer, about 4 minutes. 96 is the next number after 84 that 2, 3 and 4 divide |
 | The way of the Minotaur | to the next land that is nearly finished, one card a turn | by chance; to the newest card; to the most valuable land; staying at the nearest land | By chance and to the newest card he was hardly ever in the way. Staying was more in the way, but he moved only once or twice a game |
-| What he refuses | the eight squares around him, and finishing where he stands | only finishing where he stands | The best square of a player is refused 0.8 times a game instead of 0.3. A person who uses him on purpose will do it more often |
+| What he refuses | only the eight squares around him (since step 26) | the eight squares and finishing where he stands (steps 20 to 25); only finishing where he stands | Step 26: a player asked why a square two cards away was closed. In 60 simulated games the old rule closed a square further away in 7 games, so he is hardly weaker. Step 20: The best square of a player is refused 0.8 times a game instead of 0.3. A person who uses him on purpose will do it more often |
 | Circe | two cards a turn, 5 points | one card a turn | With one card he can keep away from her for long |
 | Price and worth of a building | two goods: theatre 6 points, agora 3 and 2 every evening, harbour 4 and from the Archaic Age 2 every evening, a temple 4 each time | 8 points for each | The prices are those of the student. An early agora is worth more than a theatre, a late one less, so the choice in a city is a real one |
 | Buildings in a city | one | one for each player with a card | 300 and 150 simulated games of two: 8.7 and 9.8 buildings a game. With one place, waiting is a risk in every third city |

@@ -1,7 +1,7 @@
 // The Minotaur, Circe and the princess.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPage, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Minotaur, Pile, Rival, Score } = loadRules();
 const { Life, controlsOf } = loadPage();
@@ -96,7 +96,7 @@ test("D257: without a goal he goes to the newest card", () => {
   assert.equal(lay(board, [0, -1, "PPPP"]).place.column, 1);
 });
 
-test("D258, D259: nobody builds on the eight squares around him", () => {
+test("D258: nobody builds on the eight squares around him", () => {
   const board = mapOf(meadows(4), [0, 0]), card = new Card("PPPP");
   board.minotaur.lookAround(board, ["PPPP"]);
   same(board.places(card).map(square).sort(), [[-1, 2], [-1, 3], [0, 4], [1, 2], [1, 3]]);
@@ -104,14 +104,13 @@ test("D258, D259: nobody builds on the eight squares around him", () => {
   assert.equal(board.place(card, 0, -1, 1), false);
 });
 
-test("D258: nobody finishes the land he stands in, but everybody may make it larger", () => {
-  const board = mapOf(row("PCPP", "PCPC", "PCPC"), [0, 0]);
+test("D436: the land he stands in can be finished on any square that is not beside him", () => {
+  const board = mapOf(row("PCPP", "PCPC", "PCPC"), [0, 0]), card = new Card("PPPC");
   board.minotaur.lookAround(board, ["PPPP"]);
-  assert.equal(board.fits(new Card("PPPC"), 0, 3), false);
-  assert.equal(board.fits(new Card("PCPC"), 0, 3), true);
-  same(board.cards.length, 3);
-  board.minotaur.place = null;
-  assert.equal(board.fits(new Card("PPPC"), 0, 3), true);
+  assert.equal(board.refusedPlaces(card).some(({ column }) => column === 3), false);
+  assert.equal(board.fits(card, 0, 3), true);
+  board.minotaur.place = { row: 0, column: 2 };
+  assert.equal(board.fits(card, 0, 3), false);
 });
 
 test("D259: a coin does not help beside him", () => {
@@ -253,4 +252,10 @@ test("D262, D273: whole games with him end, and nobody ever lays a refused card"
     assert.ok(out - met <= 1, "never two at once");
     [met, out] = [0, 0];
   }
+});
+
+test("D437: the help says that he stops only the 8 squares around him", () => {
+  const [, line] = html.match(/<p id="beast">([\s\S]*?)<\/p>/);
+  assert.match(line, /Nobody builds on the 8 squares around him/);
+  assert.doesNotMatch(line, /cannot be finished/);
 });

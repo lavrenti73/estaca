@@ -70,6 +70,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N54 | "The monument in the city.. can it be placed in the city "centre" rather than on the edge?" On the temple of Circe: "it must be there.. but I could be more visible" | (not asked yet) |
 | N55 | "One place = one upgrade ... that should be the rule." "Village: agora, city: theatre." The taverna in the olive grove: "I love the idea". "Athena doesn't care .. she just wants goods" | (not asked yet) |
 | N56 | "How about "every evening" - do they days need to pass faster?" "We should get full coins again when the new age enters." | (not asked yet) |
+| N57 | On a square two cards away from the Minotaur, next to the olive grove: "the one next to the grove is to far!! only the ones around" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -214,7 +215,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R133 | 20 | A labyrinth is finished like every land and gives 3 points a card, as much as an olive grove, by the same rules for the last card and for big ones. | N30, N1 | A closed labyrinth gives no points. |
 | R134 | 20 | When the first labyrinth of a game is finished, the Minotaur gets out, on the last card of it. (Since step 24 a new one can follow him, R195.) | N30 | The labyrinth is closed and nobody comes out, or he is there from the start. |
 | R135 | 20 | After every turn he goes one card further, over the cards of the map. He goes to the nearest land that needs only one more card, and then to the next one. Where nothing is nearly finished, he goes to the newest card. | N30, N31 | He stands still while there is somewhere to go, jumps over a card, or walks on the sky. |
-| R136 | 20 | He gets in the way: nobody can lay a card on the eight squares around him, and a land where he stands cannot be finished. It holds for everybody, also with a coin, also for the one who let him out. | N31 | A card is laid beside him, a land is finished under his feet, or nobody notices during a whole game that he is there. |
+| R136 | 20 | He gets in the way: nobody can lay a card on the eight squares around him, and nowhere else is anybody stopped (changed in step 26, R219). It holds for everybody, also with a coin, also for the one who let him out. | N31 | A card is laid beside him, or nobody notices during a whole game that he is there. |
 | R137 | 20 | A square where the card would fit without him shows the head of a bull. | N31, N3 | A player asks "why can't I put it there?" |
 | R138 | 20 | He never takes away or changes a card, a point or a coin. If no card of the pile fits anywhere but beside him, he lets the players build there, so the game never ends because of him. | N31, N1 | Something a player has built is gone, or the game ends early because of him. |
 | R139 | 20 | While he is out, a card with a temple brings Circe. She starts at that temple and goes two cards after every turn, the shortest way to him. If no temple is left in the pile, she comes by herself from the newest temple on the map. | N32 | A temple is laid and nobody comes, she never reaches him, or he can never be freed because all the temples were laid before. |
@@ -297,5 +298,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R216 | 25 | Each scourge has its own picture, and the welcome to an age says in one sentence what it does and what helps. "What scores?" explains all of them, the village, the taverna and the free choice for Athena in words that a child understands. | N52, N39 | A child who read it cannot say what Scylla or Medusa wants. |
 | R217 | 25 | The Owl and the Fox play by all these rules: they build in the new places, choose three goods, throw fish and lay a lake for Medusa. The balance stays as in R169 to R171 and R177. | N52, N28, N40, N41 | The computer never helps against a scourge, or one of the limits of R169 to R171 or R177 is broken. |
 | R218 | 25 | A new game can start with fewer players around the table than the last one. | N14, N3 | After a game of four the game of three does not start. |
+| R219 | 26 | The Minotaur stops cards only on the eight squares around him. A land can be finished on any other square, also the land where he stands. "What scores?" says so. (It changes R136.) | N57, N31 | The head of a bull stands on a square that does not touch his card, not even at a corner. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
