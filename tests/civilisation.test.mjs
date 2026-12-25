@@ -186,14 +186,15 @@ test("D293: a building gives 6 points", () => {
 
 test("D294: the points of the evening are added, apart from those of the last card", () => {
   const score = new Score(2);
-  score.addEvening([{ player: 1, points: 2 }, { player: 2, points: 4 }, { player: 1, points: 2 }]);
+  score.addExtras([{ player: 1, points: 2 }, { player: 2, points: 4 }, { player: 1, points: 2 }]);
   same([score.totals, score.lastFinished, score.lastExtras.length], [[4, 4], [], 3]);
   score.add([], 1);
   same(score.lastExtras, []);
 });
 
-test("D295: the Owl builds as soon as it can, with the goods it has most of", () => {
+test("D295: the Owl builds with the goods it has most of, when it does not give", () => {
   const game = gameWithCity({}, { rival: new Rival("Owl", chanceFrom(3)), player: 2 });
+  game.civilisation.ages.gifts = [0, 1];
   rich(game, 2, { O: 1, L: 3, M: 2 });
   game.playRival();
   same([game.civilisation.sites[0].building, game.score.totals[1]], [{ kind: "LM", player: 2 }, 6]);
