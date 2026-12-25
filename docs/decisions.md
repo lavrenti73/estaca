@@ -164,3 +164,4 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
 When you go back to an earlier phase, the first cell says so: "Requirements, step 1. Back from Architecture". The reason says what you discovered.
+| Implementation and Validation, step 32 | "Accept": sounds, cicadas and owl, goats, plate, balloon and small heads, as played | Change something first; a code review first | Student, as Claude proposed | (none given) |

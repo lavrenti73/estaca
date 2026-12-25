@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1 and 4 to 31 are accepted. Step 32, sounds, with goats and small wishes for the picture, is built and waits for the student at Implementation and Validation. Step 2 is planned and not asked for yet.
+**Now:** Steps 1 and 4 to 32 are accepted. No step is open. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -35,7 +35,7 @@
 | 29 | Playing alone, see your new goods arrive in your own chest before the Owl or the Fox plays, and read its points when they have three digits. Poke Athena to see how to finish her, touch the lighthouse to make it shine, be offered only the wonder where one is possible, see that a treasury is full of gold, and tap Medusa or Scylla to see how to calm her, and choose a wonder from a large golden plate, build as often as the chest can pay, and see the old world fall before "Who plays?" | accepted |
 | 30 | Play alone with one slim bar of your own and a small plate for the Owl or the Fox, see workers and scaffolds where something is built, and read the version in the menu | accepted |
 | 31 | Play the same game on cleaner code, that also starts where the browser blocks saving, never passes a choice to the next player, and never stops in the turn of the Owl or the Fox | accepted |
-| 32 | Hear the game: stone cards, each land with its own voice, cicadas by day and an owl at night, with a switch. See a balloon over cities, goats on finished mountains, a tidier plate of Athena and better heads for the Fox and the Owl | in implementation |
+| 32 | Hear the game: stone cards, each land with its own voice, cicadas by day and an owl at night, with a switch. See a balloon over cities, goats on finished mountains, a tidier plate of Athena and better heads for the Fox and the Owl | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
