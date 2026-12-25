@@ -134,6 +134,7 @@ One row per decision, newest last. A later decision gets a new row; the old row 
 | Requirements, step 25 | Athena takes any three different goods (R209) | Stone, oil and wood | Student | "Athena should be any 3 different", "Athena doesn't care .. she just wants goods" |
 | Requirements, step 25 | More scourges for each age, always one at a time (R211). Who they are and what helps is a proposal by Claude (R212 to R215) | Two at a time | Student | "we will add more "fléaux" per age :)", "yes.. always one at the time.. but yet :)" |
 | Requirements, Architecture and Design, step 25 | "Yes, build it with bar B, Nameplate": the bars, the colours, six days, one upgrade for each place, Scylla and Medusa, as in the mock-up (R196 to R218, D387 to D435) | Bar A or bar C; change something first | Student, as Claude proposed, by pressing the card | None given |
+| Implementation and Validation, step 25 | "Accept": one card asked for both | Change something first; a code review first | Student, as Claude proposed, by pressing the card | None given |
 
 "Decided by" is "Student", "Student, as Claude proposed" or "Claude".
 
