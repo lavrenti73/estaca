@@ -126,7 +126,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D118 | Page | A shooting star comes 1 to 2 minutes after the one before, by chance, and only while the stars are clear. It starts where the sky is empty, takes 1.3 seconds, and is less than half as bright as white. | R63 | Test |
 | D119 | Page | The sky lies behind the map and takes no tap, except the moon (D193). With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
 | D120 | Page | At a new game the moon fades out, the sky gets dark in less than two seconds, and the moon fades in where it rises. Time never runs back. | R60, R62 | By eye |
-| D121 | Page | The moon is a picture of its own, and new colours come twice a second, so nothing on the map is drawn again. | R65 | By eye |
+| D121 | Page | The moon is a picture of its own. New colours come twice a second, and its place changes with every picture (D276). Nothing on the map is drawn again for it. | R65 | By eye |
 | D122 | Page | One drawing makes the flag on the cards, in the bars, in the sentences and in the big points: a red triangle for player 1, a blue square for player 2. | R66 | Test |
 | D123 | Page | In a bar the flag stands on a small light square before the name, so that the red flag is also clear while the name has a red background. It is there from the first moment to the end. | R66 | By eye |
 | D124 | Page | Face to face, the bar on the side of player 2 names player 2 first, and the bar on the side of player 1 names player 1 first. | R67 | By eye |
@@ -177,7 +177,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D171 | Page | The bar of the player whose turn it is has the lighter blue #356a94, the waiting ones the dark blue of before. In the one shared panel only the filled name shows whose turn it is. | R92 | By eye |
 | D172 | Page | A small round arrow on the card in the hand shows that a tap turns it. When the card fits nowhere as it is turned now, the arrow is gold and pulses. | R93 | By eye |
 | D174 | Score | For what was finished last it tells the points of each card. A card in two finished landscapes gives one sum. Everything else that the finisher gets, the 2 extra (D14) and what raises them (D110), is one more number for the last card, also when that card is not a part of what the ferryman finished. | R94 | Test |
-| D175 | Page | Each card with points shows "+" and its number in the middle, on the colour of its owner and with the flag, 72 by 40 on a card of 100. Below it the last card shows the extra points, with a star and a gold line. | R94, R50 | By eye |
+| D175 | Page | Each card with points shows "+" and its number in the middle, on the colour of its owner and with the flag, 47 by 26 on a card of 100 (72 by 40 before step 21). Below it the last card shows the extra points, with a star and a gold line. | R94, R50 | By eye |
 | D176 | Page | Around the table and face to face, each number is turned to the player who gets it. | R94 | By eye |
 | D177 | Page | The numbers stay for 3 seconds, also when the next card is revealed sooner. They take no tap and lie only on cards, never on a square. The gain beside the total stays as in D102. There are no big signs beside the bars any more. | R95 | By eye |
 | D178 | Page | While the card is only shown on a square, the same numbers show, paler, what it would give there. Nothing counts yet. | R94 | By eye |
@@ -278,6 +278,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D273 | Rival | It lays no card that he refuses. On its copy of the map the Minotaur and Circe go on after every move from which it plays on. | R143 | Test |
 | D274 | Rival | The Fox counts the 5 points of a temple that brings Circe while he is out. | R143 | Test |
 | D275 | Page | "What scores?" has a line for the labyrinth, one for the Minotaur and one for Circe, with their pictures. | R144 | Test |
+| D276 | Page | The moon and the sun get a new place with every picture, and never go more than 0.3 pixels at once on a tablet. Only the colours of the sky wait for half a second. | R147 | Test |
+| D277 | Page | The points on a card are 65% of their former size. On the last card, points and extra points stand one above the other and do not cover each other. | R148 | Test |
+| D278 | Controls | When the thinking of the Owl or the Fox fails, it plays the best move that it has found so far, and the console names the fault. | R145 | Test |
+| D279 | Page | The numbers in "What scores?" are those of the rules: points a card, how many cards are big, the 2 extra, the coins and the reward for a temple. | R145 | Test |
+| D280 | Page | Page is made of six classes with one job each: Page, View, Painter, Life, Sky and Banner. No function has more than 50 lines. | R145 | By eye |
+| D281 | Page | Recorded games on eight kinds of screens show the same after every step as before the clean-up. | R146 | By eye: a program compares them, and it is not part of the repository |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 

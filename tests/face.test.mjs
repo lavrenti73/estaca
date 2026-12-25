@@ -1,9 +1,9 @@
 // Tests for "Face to face": which side the banner is on, and when the map may move.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPageClass } from "./load.mjs";
+import { loadPage } from "./load.mjs";
 
-const Page = loadPageClass();
+const { Banner, View, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
 // A view of the map: the point in the middle, and the size of a card in pixels.
@@ -13,22 +13,22 @@ const room = { width: 500, height: 500 };
 const need = (x, y, columns, rows) => ({ x, y, columns, rows });
 
 test("D48: the banner is on the side of the player whose turn it is", () => {
-  assert.equal(Page.bannerSide({ player: 1, over: false }, true), 1);
-  assert.equal(Page.bannerSide({ player: 2, over: false }, true), 2);
+  assert.equal(View.bannerSide({ player: 1, over: false }, true), 1);
+  assert.equal(View.bannerSide({ player: 2, over: false }, true), 2);
 });
 
 test("D48: the banner is on the side of player 1 when the game is over, or when face to face is off", () => {
-  assert.equal(Page.bannerSide({ player: 2, over: true }, true), 1);
-  assert.equal(Page.bannerSide({ player: 2, over: false }, false), 1);
+  assert.equal(View.bannerSide({ player: 2, over: true }, true), 1);
+  assert.equal(View.bannerSide({ player: 2, over: false }, false), 1);
 });
 
 test("D46: the map does not move while there is room around the cards", () => {
-  same(Page.calmView(view, need(50, 50, 3, 3), room), view);
-  same(Page.calmView(view, need(100, 50, 4, 3), room), view);
+  same(View.calmView(view, need(50, 50, 3, 3), room), view);
+  same(View.calmView(view, need(100, 50, 4, 3), room), view);
 });
 
 test("D46: the map moves only in the direction that needs room, and the cards keep their size", () => {
-  const next = Page.calmView(view, need(250, 50, 3, 3), room);
+  const next = View.calmView(view, need(250, 50, 3, 3), room);
   assert.equal(next.cardSize, 100);
   assert.equal(next.middle.y, 50);
   assert.ok(next.middle.x > 50 && next.middle.x < 250, `x is ${next.middle.x}`);
@@ -37,47 +37,47 @@ test("D46: the map moves only in the direction that needs room, and the cards ke
 });
 
 test("D46: the cards become smaller only when the needed part is larger than the room", () => {
-  const next = Page.calmView(view, need(50, 50, 8, 3), room);
+  const next = View.calmView(view, need(50, 50, 8, 3), room);
   assert.equal(next.cardSize, 500 / 8);
   same(next.middle, view.middle);
 });
 
 test("D46: the cards never become smaller than a finger needs", () => {
-  assert.equal(Page.calmView(view, need(50, 50, 20, 20), room).cardSize, 56);
+  assert.equal(View.calmView(view, need(50, 50, 20, 20), room).cardSize, 56);
 });
 
 test("D46: after \"All\" made the cards tiny, the next card brings them back to a size for a finger", () => {
-  assert.equal(Page.calmView({ middle: { x: 50, y: 50 }, cardSize: 18 }, need(50, 50, 3, 3), room).cardSize, 56);
+  assert.equal(View.calmView({ middle: { x: 50, y: 50 }, cardSize: 18 }, need(50, 50, 3, 3), room).cardSize, 56);
 });
 
 test("D92: face to face on a sideways tablet, the panels are low, along the long sides", () => {
-  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, true), "low");
-  assert.equal(Page.layoutFor({ width: 760, height: 500 }, true), "low");
+  assert.equal(View.layoutFor({ width: 1180, height: 690 }, true), "low");
+  assert.equal(View.layoutFor({ width: 760, height: 500 }, true), "low");
 });
 
 test("D92: every other screen keeps the layout it had", () => {
-  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, false), "beside");
-  assert.equal(Page.layoutFor({ width: 844, height: 340 }, true), "beside", "a phone held sideways");
+  assert.equal(View.layoutFor({ width: 1180, height: 690 }, false), "beside");
+  assert.equal(View.layoutFor({ width: 844, height: 340 }, true), "beside", "a phone held sideways");
   for (const faceToFace of [true, false]) {
-    assert.equal(Page.layoutFor({ width: 820, height: 1040 }, faceToFace), "below");
-    assert.equal(Page.layoutFor({ width: 390, height: 700 }, faceToFace), "below");
+    assert.equal(View.layoutFor({ width: 820, height: 1040 }, faceToFace), "below");
+    assert.equal(View.layoutFor({ width: 390, height: 700 }, faceToFace), "below");
   }
 });
 
 test("D98: the big number is the sum of all points that a player gained with one card", () => {
-  same(Page.gainOf([{ land: "R", size: 2, points: [1, 3] }, { land: "C", size: 3, points: [0, 8] }]), [1, 11]);
-  same(Page.gainOf([]), [0, 0]);
+  same(Banner.gainOf([{ land: "R", size: 2, points: [1, 3] }, { land: "C", size: 3, points: [0, 8] }]), [1, 11]);
+  same(Banner.gainOf([]), [0, 0]);
 });
 
 test("D101: the small print says the points a card, and the 2 extra", () => {
-  assert.equal(Page.smallPrint([{ land: "R", size: 2 }]), "Road: 1 point a card. Last card: 2 extra.");
-  assert.equal(Page.smallPrint([{ land: "O", size: 3 }]), "Olive grove: 3 points a card. Last card: 2 extra.");
-  assert.equal(Page.smallPrint([{ land: "R", size: 3, raised: true }]), "Road: 1 point a card. Last card: never less, and 2 extra.");
-  assert.equal(Page.smallPrint([]), "");
+  assert.equal(Banner.smallPrint([{ land: "R", size: 2 }]), "Road: 1 point a card. Last card: 2 extra.");
+  assert.equal(Banner.smallPrint([{ land: "O", size: 3 }]), "Olive grove: 3 points a card. Last card: 2 extra.");
+  assert.equal(Banner.smallPrint([{ land: "R", size: 3, raised: true }]), "Road: 1 point a card. Last card: never less, and 2 extra.");
+  assert.equal(Banner.smallPrint([]), "");
 });
 
 test("D101: the small print says when a landscape is big, with the doubled points", () => {
-  assert.equal(Page.smallPrint([{ land: "C", size: 5 }]), "Big city: 4 points a card. Last card: 2 extra.");
-  assert.equal(Page.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
+  assert.equal(Banner.smallPrint([{ land: "C", size: 5 }]), "Big city: 4 points a card. Last card: 2 extra.");
+  assert.equal(Banner.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
     "Road: 1 point a card. Big mountain range: 2 points a card. Last card: 2 extra for each.");
 });

@@ -1,10 +1,10 @@
 // The labyrinth: its cards, its maze and its points.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPageClass, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules } from "./load.mjs";
 
-const { Board, Card, Landscape, Pile, Score } = loadRules();
-const Page = loadPageClass();
+const { Board, Card, Game, Landscape, Pile, Score } = loadRules();
+const { Painter } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
 test("D249: 12 of the 96 cards have a labyrinth", () => {
@@ -20,7 +20,7 @@ test("D250: a labyrinth fits only beside a labyrinth", () => {
 
 test("D251: one can walk from every room of a maze to every other, and through the gates to the next card", () => {
   for (const seed of [5, 12.3, 77, 304.1]) {
-    const doors = Page.doorsOf(seed), reached = new Set(["0,0"]), toVisit = [[0, 0]];
+    const doors = Painter.doorsOf(seed), reached = new Set(["0,0"]), toVisit = [[0, 0]];
     while (toVisit.length > 0) {
       const [row, column] = toVisit.pop();
       for (const [down, right] of [[-1, 0], [0, 1], [1, 0], [0, -1]]) {
@@ -31,11 +31,11 @@ test("D251: one can walk from every room of a maze to every other, and through t
       }
     }
     assert.equal(reached.size, 64);
-    const outside = Page.wallsOf(seed).filter(([x, y, right, down]) => (right > 0 && y % 100 === 0) || (down > 0 && x % 100 === 0));
+    const outside = Painter.wallsOf(seed).filter(([x, y, right, down]) => (right > 0 && y % 100 === 0) || (down > 0 && x % 100 === 0));
     assert.equal(outside.length, 4 * 6);
     for (const [x, y, right] of outside) assert.ok(![25, 62.5].includes(right > 0 ? x : y), "a gate is closed");
   }
-  assert.notDeepEqual([...Page.doorsOf(5)], [...Page.doorsOf(12.3)]);
+  assert.notDeepEqual([...Painter.doorsOf(5)], [...Painter.doorsOf(12.3)]);
 });
 
 test("D253: a labyrinth goes on from card to card", () => {
@@ -59,4 +59,17 @@ test("D275: What scores? has a line for the labyrinth, the Minotaur and Circe, w
     assert.match(html.match(new RegExp(`<p id="${id}">[\\s\\S]*?</p>`))[0], words);
     assert.match(html, new RegExp(`querySelector\\("#${id} svg"\\)\\.innerHTML = \\w+`));
   }
+});
+
+test("D279: the numbers in \"What scores?\" are those of the rules", () => {
+  const text = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
+  const names = { R: "Road", M: "Mountains", C: "City", L: "Lake", O: "Olive grove", H: "Labyrinth" };
+  for (const [land, name] of Object.entries(names)) assert.ok(text.includes(`${name}${Score.eachCard(land, 1)} point`), name);
+  const big = Number(text.match(/with (\d+) cards or more/)[1]);
+  assert.ok(Score.isBig(big) && !Score.isBig(big - 1));
+  assert.equal(Score.finisherGets([3, 3]) - 3, Number(text.match(/always gets (\d+) extra/)[1]));
+  assert.equal(Game.for(2).coins[0], Number(text.match(/you have (\d+) coins/)[1]));
+  const score = new Score(2);
+  score.reward(1);
+  assert.equal(score.totals[0], Number(text.match(/you get (\d+) points/)[1]));
 });

@@ -1,10 +1,10 @@
 // The points on the cards, and bars that keep their size.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPageClass, loadRules } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Game, Score, Landscape } = loadRules();
-const Page = loadPageClass();
+const { View, pageWith, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 const sum = (numbers) => numbers.reduce((a, b) => a + b, 0);
 
@@ -72,8 +72,18 @@ for (const players of [2, 3, 4]) {
 
 test("D170: all bars around the table have one length, on every screen", () => {
   for (const [width, height] of [[1180, 690], [1024, 620], [744, 1040], [1366, 950]]) for (const players of [3, 4]) {
-    const lengths = new Set(Page.seatsFor({ width, height }, players).map(({ long }) => long));
+    const lengths = new Set(View.seatsFor({ width, height }, players).map(({ long }) => long));
     assert.equal(lengths.size, 1);
     assert.ok([...lengths][0] <= 680);
   }
+});
+
+test("D277: the points on a card are small, and those of the finisher do not cover each other", () => {
+  const { painter } = pageWith({});
+  const both = painter.pointsPicture({ row: 0, column: 0, player: 1, points: 4, extra: 8 }, false);
+  const signs = [...both.matchAll(/translate\(0,(-?[\d.]+)\) scale\(([\d.]+)\)/g)].map(([, y, size]) => [Number(y), Number(size)]);
+  assert.equal(signs.length, 2);
+  for (const [, size] of signs) assert.ok(72 * size <= 50, `${72 * size} wide on a card of 100`);
+  const [[above, size], [below]] = signs;
+  assert.ok(below - above >= 40 * size + 2);
 });

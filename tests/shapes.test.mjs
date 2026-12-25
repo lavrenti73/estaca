@@ -1,11 +1,10 @@
 // The cards of step 17: three roads that end at a market, lands on three sides or from side to side, and the balloon.
 import test from "node:test";
 import assert from "node:assert/strict";
-import vm from "node:vm";
-import { html, loadPageClass, loadRules } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Pile, Score } = loadRules();
-const Page = loadPageClass();
+const { Life, Painter, controlsOf, pageWith, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 const cards = () => new Pile().cards;
 const turns = (edges) => [0, 1, 2, 3].map((n) => edges.slice(n) + edges.slice(0, n));
@@ -53,15 +52,14 @@ test("D203: one T can finish three roads, and gives a point in each", () => {
   same(shown.map(({ player, points, extra }) => [player, points, extra]).toSorted(), [[1, 3, 6], [2, 1, 0], [2, 1, 0]]);
 });
 
-// A page without a screen: enough to let people walk.
-const pageWith = (board) => Object.assign(Object.create(Page.prototype),
-  { game: { board }, seeds: new Map(), living: [], fallers: [], effects: [], guards: new Map(), hired: 0, moving: true, touched: null, time: 0 });
+// Everybody on this map, on a page without a screen.
+const lifeOn = (board) => pageWith({ board }).life;
 
 test("D205: people turn back at the square, and every road has its own people", () => {
   for (const [n, edges] of turns("PRRR").entries()) {
-    const board = mapOf(edges), page = pageWith(board);
+    const board = mapOf(edges), life = lifeOn(board);
     for (const road of roadsAt(board, 0, 0)) {
-      const side = road.parts[0].sides[0], { route, ends } = page.routeOf(road);
+      const side = road.parts[0].sides[0], { route, ends } = life.routeOf(road);
       same(ends.map((end) => end.side), [side]);
       for (const { x, y } of route) {
         const deep = [y, 100 - x, 100 - y, x][side];
@@ -69,19 +67,19 @@ test("D205: people turn back at the square, and every road has its own people", 
       }
     }
   }
-  const board = mapOf("PRRR", LEFT, RIGHT, BELOW), page = pageWith(board);
-  const people = roadsAt(board, 0, 0).flatMap((road) => page.walkersOn(road));
+  const board = mapOf("PRRR", LEFT, RIGHT, BELOW), life = lifeOn(board);
+  const people = roadsAt(board, 0, 0).flatMap((road) => life.walkersOn(road));
   assert.equal(people.length, 3);
-  page.living = people.map((one) => ({ ...one, element: {} }));
-  const again = roadsAt(board, 0, 0).map((road) => page.walkersOn(road));
+  life.living = people.map((one) => ({ ...one, element: {} }));
+  const again = roadsAt(board, 0, 0).map((road) => life.walkersOn(road));
   same(again.map((some) => some.length), [1, 1, 1], "nobody is on two roads when the map is drawn again");
 });
 
 test("D205: the three roads of a T are three different lines that turn with the card", () => {
-  const card = new Card("PRRR"), before = JSON.parse(JSON.stringify(Page.roadLines(card, 7)));
+  const card = new Card("PRRR"), before = JSON.parse(JSON.stringify(Painter.roadLines(card, 7)));
   assert.equal(before.length, 3);
   card.turn();
-  const quarter = ([x, y]) => [100 - y, x], after = JSON.parse(JSON.stringify(Page.roadLines(card, 7)));
+  const quarter = ([x, y]) => [100 - y, x], after = JSON.parse(JSON.stringify(Painter.roadLines(card, 7)));
   const text = (lines) => lines.map((line) => line.map((point) => point.map((n) => (Math.round(n * 1000) / 1000 + 0).toFixed(3)).join()).join(" ")).toSorted();
   same(text(after), text(before.map((line) => line.map(quarter))));
 });
@@ -138,17 +136,17 @@ test("D212: people wait for the balloon and ride with it", () => {
   board.layAcross(new Card("MPMP"), 0, 1, 1);
   board.put(new Card("PRPR"), 0, 2, 1);
   board.put(new Card("PPPR"), 0, 3, 1);
-  const page = pageWith(board), placed = board.at(0, 1), people = page.walkersOn(new Landscape(board, 0, 0, "R"));
-  page.living = people;
+  const life = lifeOn(board), placed = board.at(0, 1), people = life.walkersOn(new Landscape(board, 0, 0, "R"));
+  life.living = people;
   let rides = 0;
   for (let i = 0; i < 30 * 200; i++) {
-    page.time += 1 / 30;
+    life.time += 1 / 30;
     for (const one of people) {
-      page.stepWalker(one, 1 / 30);
-      const along = Page.placeOn(one.route, one.far).x - 100;
+      life.stepWalker(one, 1 / 30);
+      const along = Life.placeOn(one.route, one.far).x - 100;
       if (along <= 24 || along >= 76) continue;
       rides++;
-      assert.ok(Math.abs(along - Page.boatAt(placed, page.time).at) < 2.5);
+      assert.ok(Math.abs(along - Life.boatAt(placed, life.time).at) < 2.5);
     }
   }
   assert.ok(rides > 200, `${rides}`);
@@ -193,52 +191,56 @@ function balloonMap() {
   board.layAcross(new Card("MPMP"), 0, 1, 1);
   board.put(new Card("PRPR"), 0, 2, 1);
   board.put(new Card("PPPR"), 0, 3, 1);
-  const page = Object.assign(pageWith(board), { flights: new Map(), middle: { x: 0, y: 0 }, cardSize: 100, room: () => ({ height: 700 }), lessMotion: () => false });
+  const life = lifeOn(board);
+  Object.assign(life.view, { middle: { x: 0, y: 0 }, cardSize: 100, room: () => ({ height: 700 }) });
   const element = {}, placed = board.at(0, 1);
-  page.boats = [{ placed, element }];
-  return { board, page, element, placed };
+  life.boats = [{ placed, element }];
+  return { board, life, element, placed };
 }
 
 test("D217: a tapped balloon flies into space and comes back to the same place", () => {
-  const { page, element, placed } = balloonMap(), before = JSON.stringify(page.boatNow(placed));
-  assert.equal(page.intoSpace(placed), "", "nobody tapped it");
-  page.sendToSpace(element);
+  const { life, element, placed } = balloonMap(), before = JSON.stringify(life.boatNow(placed));
+  assert.equal(life.intoSpace(placed), "", "nobody tapped it");
+  life.sendToSpace(element);
   let farthest = 0;
   for (let i = 0; i < 30 * 9.9; i++) {
-    page.time += 1 / 30;
-    page.stepFlights(1 / 30);
-    farthest = Math.max(farthest, Page.partOfFlight(page.flightOf(placed).age));
+    life.time += 1 / 30;
+    life.stepFlights(1 / 30);
+    farthest = Math.max(farthest, Life.partOfFlight(life.flightOf(placed).age));
   }
   assert.equal(farthest, 1);
-  for (let i = 0; i < 6; i++) { page.time += 1 / 30; page.stepFlights(1 / 30); }
-  assert.equal(page.intoSpace(placed), "");
-  assert.ok(Math.abs(JSON.parse(before).at - page.boatNow(placed).at) < 1.5);
+  for (let i = 0; i < 6; i++) { life.time += 1 / 30; life.stepFlights(1 / 30); }
+  assert.equal(life.intoSpace(placed), "");
+  assert.ok(Math.abs(JSON.parse(before).at - life.boatNow(placed).at) < 1.5);
 });
 
 test("D217: a second tap in space does nothing, and none without motion", () => {
-  const { page, element, placed } = balloonMap();
-  page.sendToSpace(element);
-  page.stepFlights(2);
-  page.sendToSpace(element);
-  assert.ok(page.flightOf(placed).age > 2);
-  for (const off of [{ moving: false }, { lessMotion: () => true }]) {
+  const { life, element, placed } = balloonMap();
+  life.sendToSpace(element);
+  life.stepFlights(2);
+  life.sendToSpace(element);
+  assert.ok(life.flightOf(placed).age > 2);
+  for (const [moving, lessMotion] of [[false, false], [true, true]]) {
     const other = balloonMap();
-    Object.assign(other.page, off).sendToSpace(other.element);
-    assert.equal(other.page.flights.size, 0);
+    other.life.page.moving = moving;
+    screen.lessMotion = lessMotion;
+    other.life.sendToSpace(other.element);
+    screen.lessMotion = false;
+    assert.equal(other.life.flights.size, 0);
   }
 });
 
 test("D218: who rides flies along, nobody gets on or off in space, and the map stays the same", () => {
-  const { board, page, element, placed } = balloonMap(), people = page.walkersOn(new Landscape(board, 0, 0, "R"));
-  page.living = people;
-  const map = JSON.stringify(board.cards), riders = () => people.filter(({ route, far }) => page.balloonOf(route, far));
+  const { board, life, element, placed } = balloonMap(), people = life.walkersOn(new Landscape(board, 0, 0, "R"));
+  life.living = people;
+  const map = JSON.stringify(board.cards), riders = () => people.filter(({ route, far }) => life.balloonOf(route, far));
   let flights = 0, withRiders = 0;
   for (let i = 0; i < 30 * 600; i++) {
-    page.time += 1 / 30;
-    if (page.flightOf(placed).age > 12 && riders().length > 0) { page.sendToSpace(element); flights++; }
-    page.stepFlights(1 / 30);
-    const inSpace = Page.partOfFlight(page.flightOf(placed).age) > 0, before = riders().map(({ far }) => far);
-    for (const one of people) page.stepWalker(one, 1 / 30);
+    life.time += 1 / 30;
+    if (life.flightOf(placed).age > 12 && riders().length > 0) { life.sendToSpace(element); flights++; }
+    life.stepFlights(1 / 30);
+    const inSpace = Life.partOfFlight(life.flightOf(placed).age) > 0, before = riders().map(({ far }) => far);
+    for (const one of people) life.stepWalker(one, 1 / 30);
     if (!inSpace) continue;
     if (before.length > 0) withRiders++;
     assert.equal(riders().map(({ far }) => far.toFixed(1)).join(), before.map((far) => far.toFixed(1)).join());
@@ -249,9 +251,8 @@ test("D218: who rides flies along, nobody gets on or off in space, and the map s
 
 test("D219: a tap on a balloon goes to it, but a marked square in front gets the tap first", () => {
   // Controls runs here with a small stand-in for the page.
-  const code = html.match(/\n  tapMap\(([\s\S]*?)\n  }/)[0], calls = [];
-  const controls = vm.runInContext(`({${code}})`, vm.createContext({ byId: () => ({}) }));
-  Object.assign(controls, { dragged: false, chooseSquare: () => calls.push("square"), page: { sendToSpace: () => calls.push("balloon"), touch: () => calls.push("card") } });
+  const calls = [];
+  const controls = Object.assign(controlsOf({ life: { sendToSpace: () => calls.push("balloon"), touch: () => calls.push("card") } }), { chooseSquare: () => calls.push("square") });
   const thing = (...selectors) => ({ closest: (asked) => selectors.includes(asked) ? {} : null });
   for (const target of [thing(".balloon"), thing(".square", ".balloon"), thing(".card")]) controls.tapMap({ target, clientX: 0, clientY: 0 });
   assert.deepEqual(calls, ["balloon", "square", "card"]);

@@ -1,10 +1,10 @@
 // The ferryman: where a coin helps, who pays, what he closes and opens, and the people who ride with him.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPageClass, loadRules } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Pile, Score } = loadRules();
-const Page = loadPageClass();
+const { Life, Painter, pageWith } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
 // A pile that gives these cards, one after the other.
@@ -215,11 +215,8 @@ test("D148: in whole games as many cards are crossed as coins are paid, and ever
   }
 });
 
-// A page without a screen: enough to let people walk.
-function pageWith(board) {
-  const page = Object.create(Page.prototype);
-  return Object.assign(page, { game: { board }, seeds: new Map(), living: [], fallers: [], effects: [], hired: 0, moving: true, touched: null, time: 0 });
-}
+// Everybody on this map, on a page without a screen.
+const lifeOn = (board) => pageWith({ board }).life;
 function longCrossing() {
   const board = new Board(new Card("PRPR"));
   board.layAcross(new Card("CPPL"), 0, 1, 1);
@@ -238,24 +235,24 @@ test("D161: no house, tree or peak stands in the water of the ferryman", () => {
       card.ferry = side;
       if (card.hasBalloon) continue;  // it flies over the peaks
       for (let seed = 1; seed < 20; seed++) for (const land of card.lands) if (land !== "R")
-        for (const [x, y] of Page.landShape(card, land, seed * 7.3).places.filter((place) => Page.isDry(card, place)))
+        for (const [x, y] of Painter.landShape(card, land, seed * 7.3).places.filter((place) => Painter.isDry(card, place)))
           assert.ok(Math.abs((side % 2 === 0 ? x : y) - 50) >= 20, `${card.edges} from ${side}: ${land} at ${x}, ${y}`);
     }
   }
 });
 
 test("D164: nobody walks on the water: they wait, and ride with the boat", () => {
-  const board = longCrossing(), page = pageWith(board), placed = board.at(0, 1);
-  const people = page.walkersOn(new Landscape(board, 0, 0, "R"));
-  page.living = people;
+  const board = longCrossing(), life = lifeOn(board), placed = board.at(0, 1);
+  const people = life.walkersOn(new Landscape(board, 0, 0, "R"));
+  life.living = people;
   let rides = 0, waits = 0;
   for (let i = 0; i < 30 * 200; i++) {
-    page.time += 1 / 30;
+    life.time += 1 / 30;
     for (const one of people) {
       const before = one.far;
-      page.stepWalker(one, 1 / 30);
-      const { x } = Page.placeOn(one.route, one.far);
-      const at = x - 100, now = Page.boatAt(placed, page.time).at;
+      life.stepWalker(one, 1 / 30);
+      const { x } = Life.placeOn(one.route, one.far);
+      const at = x - 100, now = Life.boatAt(placed, life.time).at;
       if (at > 24 && at < 76) {
         rides++;
         assert.ok(Math.abs(at - now) < 2.5, `at ${at}, and the boat at ${now}`);
@@ -267,15 +264,15 @@ test("D164: nobody walks on the water: they wait, and ride with the boat", () =>
 });
 
 test("D164: the boat takes everybody who waits, again and again", () => {
-  const board = longCrossing(), page = pageWith(board), people = page.walkersOn(new Landscape(board, 0, 0, "R"));
-  page.living = people;
+  const board = longCrossing(), life = lifeOn(board), people = life.walkersOn(new Landscape(board, 0, 0, "R"));
+  life.living = people;
   const still = people.map(() => 0), way = people.map(() => 0);
   for (let i = 0; i < 30 * 900; i++) {
-    page.time += 1 / 30;
+    life.time += 1 / 30;
     people.forEach((one, k) => {
       const before = one.far;
-      page.stepWalker(one, 1 / 30);
-      way[k] += Math.abs(Page.shortWay(before, one.far, one.route.at(-1).far));
+      life.stepWalker(one, 1 / 30);
+      way[k] += Math.abs(Life.shortWay(before, one.far, one.route.at(-1).far));
       still[k] = one.far === before ? still[k] + 1 / 30 : 0;
       assert.ok(still[k] < 25, `somebody stands still for ${still[k]} seconds`);
     });
@@ -284,30 +281,30 @@ test("D164: the boat takes everybody who waits, again and again", () => {
 });
 
 test("D164: who is on the boat when something is finished or touched stays on it", () => {
-  const board = longCrossing(), page = pageWith(board), placed = board.at(0, 1);
-  const people = page.walkersOn(new Landscape(board, 0, 0, "R"));
-  page.living = people;
-  const along = (one) => Page.placeOn(one.route, one.far).x - 100, onBoat = (one) => along(one) >= 24 && along(one) <= 76;
+  const board = longCrossing(), life = lifeOn(board), placed = board.at(0, 1);
+  const people = life.walkersOn(new Landscape(board, 0, 0, "R"));
+  life.living = people;
+  const along = (one) => Life.placeOn(one.route, one.far).x - 100, onBoat = (one) => along(one) >= 24 && along(one) <= 76;
   let seen = 0, disturbed = 0, calmUntil = 0;
   for (let i = 0; i < 30 * 900; i++) {
-    page.time += 1 / 30;
-    if (page.time > calmUntil && people.some(onBoat)) {
-      calmUntil = page.time + 15;
-      page.effects = [];
-      if (disturbed++ % 2 === 0) page.effects = [{ land: "R", cards: people[0].cards, age: 0 }];
+    life.time += 1 / 30;
+    if (life.time > calmUntil && people.some(onBoat)) {
+      calmUntil = life.time + 15;
+      life.effects = [];
+      if (disturbed++ % 2 === 0) life.effects = [{ land: "R", cards: people[0].cards, age: 0 }];
       else {
-        page.touched = { age: 0, things: [] };
-        for (const one of people) page.fleeFrom(one, 150, 50);
+        life.touched = { age: 0, things: [] };
+        for (const one of people) life.fleeFrom(one, 150, 50);
       }
     }
-    for (const effect of page.effects) effect.age += 1 / 30;
-    page.effects = page.effects.filter(({ age }) => age < 3.6);
-    if (page.touched) page.touched.age += 1 / 30;
+    for (const effect of life.effects) effect.age += 1 / 30;
+    life.effects = life.effects.filter(({ age }) => age < 3.6);
+    if (life.touched) life.touched.age += 1 / 30;
     for (const one of people) {
-      page.stepWalker(one, 1 / 30);
+      life.stepWalker(one, 1 / 30);
       if (!onBoat(one)) continue;
       seen++;
-      assert.ok(Math.abs(along(one) - Page.boatAt(placed, page.time).at) < 2.5);
+      assert.ok(Math.abs(along(one) - Life.boatAt(placed, life.time).at) < 2.5);
     }
   }
   assert.ok(disturbed > 3, `${disturbed} times`);
@@ -318,8 +315,8 @@ test("D165: an open far side has stones and one worker, on dry land", () => {
   const board = new Board(new Card("PRPP"));
   board.layAcross(new Card("PPPL"), 0, 1, 1);
   board.put(new Card("PPPR"), 5, 5, 1);
-  same(Page.openSides(board, "R").filter(({ row }) => row === 0).map(({ column, side }) => [column, side]), [[1, 1]]);
-  const workers = pageWith(board).walkersOn(new Landscape(board, 0, 0, "R")).filter(({ post }) => post !== null);
+  same(Painter.openSides(board, "R").filter(({ row }) => row === 0).map(({ column, side }) => [column, side]), [[1, 1]]);
+  const workers = lifeOn(board).walkersOn(new Landscape(board, 0, 0, "R")).filter(({ post }) => post !== null);
   assert.equal(workers.length, 1);
-  assert.ok(Page.placeOn(workers[0].route, workers[0].far).x > 185);
+  assert.ok(Life.placeOn(workers[0].route, workers[0].far).x > 185);
 });
