@@ -1,10 +1,10 @@
 // The bridge: where a coin gets one, the two roads on its card, and the guard whom nobody passes without waiting.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPageClass, loadRules } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Pile, Score } = loadRules();
-const Page = loadPageClass();
+const { Life, pageWith } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
 // A map of these cards, each with its row, column and player. The first one lies at 0, 0.
@@ -122,37 +122,34 @@ test("D185: a card in two roads that are finished together shows both points", (
   assert.equal(list.find(({ row, column }) => row === 0 && column === 1).points, 2);
 });
 
-// A page without a screen: enough to let people walk.
-function pageWith(board) {
-  const page = Object.create(Page.prototype);
-  return Object.assign(page, { game: { board }, seeds: new Map(), guards: new WeakMap(), living: [], fallers: [], effects: [], hired: 0, moving: true, touched: null, time: 0 });
-}
+// Everybody on this map, on a page without a screen.
+const lifeOn = (board) => pageWith({ board }).life;
 function longBridge() {
   const board = mapOf("PRPR", [0, -1, "PRPP"]);
   board.layAcross(new Card("RPRP"), 0, 1, 1);
   for (const [row, column, edges] of [[0, 2, "PRPR"], [0, 3, "PPPR"], [-1, 1, "PPRP"], [1, 1, "RPPP"]]) board.put(new Card(edges), row, column, 1);
   return board;
 }
-function walk(page, people, seconds, look) {
-  page.living = people;
+function walk(life, people, seconds, look) {
+  life.living = people;
   for (let i = 0; i < 30 * seconds; i++) {
-    page.time += 1 / 30;
-    page.stepGuards(1 / 30);
+    life.time += 1 / 30;
+    life.stepGuards(1 / 30);
     people.forEach((one, k) => {
       const before = one.far;
-      page.stepWalker(one, 1 / 30);
+      life.stepWalker(one, 1 / 30);
       look(one, k, before);
     });
   }
 }
 
 test("D187: who walks over the bridge never comes to the road below, and the other way round", () => {
-  const board = longBridge(), page = pageWith(board), [below, above] = roadsAt(board, 0, 1);
-  same(page.landscapes().filter(({ land }) => land === "R").length, 2);
-  const people = [...page.walkersOn(below), ...page.walkersOn(above)];
+  const board = longBridge(), life = lifeOn(board), [below, above] = roadsAt(board, 0, 1);
+  same(Landscape.all(board).filter(({ land }) => land === "R").length, 2);
+  const people = [...life.walkersOn(below), ...life.walkersOn(above)];
   let under = 0, over = 0;
-  walk(page, people, 120, (one) => {
-    const { x, y } = Page.placeOn(one.route, one.far), goesUnder = page.isBelow(one.route, one.far);
+  walk(life, people, 120, (one) => {
+    const { x, y } = Life.placeOn(one.route, one.far), goesUnder = life.isBelow(one.route, one.far);
     if (one.route === people[0].route) assert.ok(Math.abs(x - 150) < 12, `${x}`);
     else assert.ok(Math.abs(y - 50) < 12, `${y}`);
     if (x < 105 || x > 195 || y < 5 || y > 95) return;  // on the card with the bridge
@@ -163,30 +160,30 @@ test("D187: who walks over the bridge never comes to the road below, and the oth
 });
 
 test("D187: when the map is drawn again, everybody stays on their own road", () => {
-  const board = longBridge(), page = pageWith(board), [below, above] = roadsAt(board, 0, 1);
-  const count = () => [below, above].map((road) => page.walkersOn(road).length);
-  page.living = [...page.walkersOn(below), ...page.walkersOn(above)];
+  const board = longBridge(), life = lifeOn(board), [below, above] = roadsAt(board, 0, 1);
+  const count = () => [below, above].map((road) => life.walkersOn(road).length);
+  life.living = [...life.walkersOn(below), ...life.walkersOn(above)];
   const first = count();
   for (let i = 0; i < 40; i++) {
-    walk(page, page.living, 3, () => {});
-    page.living = [...page.walkersOn(below), ...page.walkersOn(above)];
+    walk(life, life.living, 3, () => {});
+    life.living = [...life.walkersOn(below), ...life.walkersOn(above)];
     same(count(), first);
   }
 });
 
 test("D187: only the road that was finished rejoices", () => {
-  const board = longBridge(), page = pageWith(board), [below, above] = roadsAt(board, 0, 1);
-  page.effects = [{ land: "R", cards: above.cards, age: 1 }];
-  assert.ok(page.joyOf(page.walkersOn(above)[0]).glad > 0);
-  assert.equal(page.joyOf(page.walkersOn(below)[0]).glad, 0);
+  const board = longBridge(), life = lifeOn(board), [below, above] = roadsAt(board, 0, 1);
+  life.effects = [{ land: "R", cards: above.cards, age: 1 }];
+  assert.ok(life.joyOf(life.walkersOn(above)[0]).glad > 0);
+  assert.equal(life.joyOf(life.walkersOn(below)[0]).glad, 0);
 });
 
 test("D189: nobody passes before the guard steps aside, and he lets everybody through in the end", () => {
-  const board = longBridge(), page = pageWith(board), [, above] = roadsAt(board, 0, 1), placed = board.at(0, 1);
-  const people = page.walkersOn(above), still = people.map(() => 0), along = people.map(() => null);
+  const board = longBridge(), life = lifeOn(board), [, above] = roadsAt(board, 0, 1), placed = board.at(0, 1);
+  const people = life.walkersOn(above), still = people.map(() => 0), along = people.map(() => null);
   let passed = 0, longest = 0, barred = 0;
-  walk(page, people, 400, (one, k, before) => {
-    const now = Page.placeOn(one.route, one.far).x - 100, guard = page.guardOf(placed);
+  walk(life, people, 400, (one, k, before) => {
+    const now = Life.placeOn(one.route, one.far).x - 100, guard = life.guardOf(placed);
     if (along[k] !== null && (along[k] < 13) !== (now < 13) && Math.abs(now - along[k]) < 5) {
       passed++;
       assert.ok(guard.aside >= 0.9, `the guard was only ${guard.aside} aside`);
@@ -202,13 +199,13 @@ test("D189: nobody passes before the guard steps aside, and he lets everybody th
 });
 
 test("D189: people who run after a touch do not wait for him", () => {
-  const board = longBridge(), page = pageWith(board), [, above] = roadsAt(board, 0, 1), [one] = page.walkersOn(above);
+  const board = longBridge(), life = lifeOn(board), [, above] = roadsAt(board, 0, 1), [one] = life.walkersOn(above);
   one.post = null;
-  one.far = Array.from({ length: 1000 }, (_, i) => i).find((far) => { const { x, toTheRight } = Page.placeOn(one.route, far); return toTheRight && x > 98 && x < 100; });
+  one.far = Array.from({ length: 1000 }, (_, i) => i).find((far) => { const { x, toTheRight } = Life.placeOn(one.route, far); return toTheRight && x > 98 && x < 100; });
   one.flees = 1;
-  page.touched = { age: 0, things: [], fallen: new Set() };
-  walk(page, [one], 0.5, () => {});
-  assert.ok(Page.placeOn(one.route, one.far).x > 120);
+  life.touched = { age: 0, things: [], fallen: new Set() };
+  walk(life, [one], 0.5, () => {});
+  assert.ok(Life.placeOn(one.route, one.far).x > 120);
 });
 
 test("D183: whole games with bridges end, and every coin made one crossing", () => {

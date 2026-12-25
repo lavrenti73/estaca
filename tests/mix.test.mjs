@@ -1,10 +1,10 @@
 // The mix of cards of step 18: few lands on two sides that touch, more straight across or on three sides.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPageClass, loadRules } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Board, Card, Landscape, Pile } = loadRules();
-const Page = loadPageClass();
+const { Painter } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 const cards = () => new Pile().cards;
 const turns = (edges) => [0, 1, 2, 3].map((n) => edges.slice(n) + edges.slice(0, n));
@@ -45,7 +45,7 @@ test("D220: a land between two others is one landscape, and a road into a land i
 
 test("D223: beside a land from side to side, another land reaches less far into the card", () => {
   const depth = (edges) => {
-    const all = Array.from({ length: 40 }, (_, seed) => Math.max(...Page.landShape(new Card(edges), "L", seed * 7.3).area.map(([, y]) => y)));
+    const all = Array.from({ length: 40 }, (_, seed) => Math.max(...Painter.landShape(new Card(edges), "L", seed * 7.3).area.map(([, y]) => y)));
     return all.reduce((sum, one) => sum + one, 0) / all.length;
   };
   for (const land of "COM") {

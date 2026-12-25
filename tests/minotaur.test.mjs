@@ -1,10 +1,10 @@
 // The Minotaur, Circe and the princess.
 import test from "node:test";
 import assert from "node:assert/strict";
-import vm from "node:vm";
-import { html, loadRules } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Minotaur, Pile, Rival, Score } = loadRules();
+const { controlsOf } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const pileOf = (...cards) => Object.assign(new Pile(), { cards });
@@ -187,9 +187,8 @@ test("D267: whoever laid her temple gets 5 points when she reaches him", () => {
 });
 
 test("D272: a marked square gets the tap first, then he, Circe or the princess", () => {
-  const code = html.match(/\n  tapMap\(([\s\S]*?)\n  }/)[0], calls = [];
-  const controls = vm.runInContext(`({${code}})`, vm.createContext({ byId: () => ({}) }));
-  Object.assign(controls, { dragged: false, chooseSquare: () => calls.push("square"), page: { greet: () => calls.push("actor"), touch: () => calls.push("card") } });
+  const calls = [];
+  const controls = Object.assign(controlsOf({ life: { greet: () => calls.push("actor"), touch: () => calls.push("card") } }), { chooseSquare: () => calls.push("square") });
   const thing = (...selectors) => ({ closest: (asked) => selectors.includes(asked) ? {} : null });
   for (const target of [thing(".square", ".actor"), thing(".actor", ".card"), thing(".card")]) controls.tapMap({ target });
   assert.deepEqual(calls, ["square", "actor", "card"]);

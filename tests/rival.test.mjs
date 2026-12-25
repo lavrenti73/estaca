@@ -1,11 +1,10 @@
 // Tests for playing alone against the Owl or the Fox.
 import test from "node:test";
 import assert from "node:assert/strict";
-import vm from "node:vm";
-import { loadPageClass, loadRules, html } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Game, Pile, Card, Board, Rival } = loadRules();
-const Page = loadPageClass();
+const { Banner, controlsOf, pageWith } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
 // Numbers between 0 and 1 that are always the same for the same seed.
@@ -146,11 +145,9 @@ test("D240: when its time is up, the Fox has an allowed move ready from the firs
 });
 
 test("D235: while the computer has the turn, card, pile, coins and squares take no tap", async () => {
-  const start = html.indexOf("class Controls {"), code = html.slice(start, html.indexOf("\n}\n", start) + 2);
-  const Controls = vm.runInContext(`${code}; Controls`, vm.createContext({ byId: () => ({ focus() {} }), document: { querySelector: () => ({ focus() {} }) } }));
   const calls = [], game = { rivalsTurn: true, hand: {}, over: false };
   for (const name of ["reveal", "turn", "takeCoin", "choose"]) game[name] = () => calls.push(name);
-  const controls = Object.assign(Object.create(Controls.prototype), { page: { game, changing: false, draw() {}, afterCard() {} } });
+  const controls = controlsOf({ game, changing: false, draw() {}, afterCard() {} });
   const tapAll = async () => { controls.reveal(); controls.turn(); controls.takeCoin(); controls.chooseSquare({ closest: () => ({ dataset: { row: 0, column: 1 } }) }); };
   await tapAll();
   assert.deepEqual(calls, []);
@@ -160,14 +157,14 @@ test("D235: while the computer has the turn, card, pile, coins and squares take 
 });
 
 test("D247: alone, the bar has the head of the rival, and names it instead of Player 2", () => {
-  const page = (rival) => Object.assign(Object.create(Page.prototype), { game: Game.for(2, rival) });
-  const alone = page(new Rival("Fox")), chips = alone.chips(0, 1);
+  const banner = (rival) => pageWith(Game.for(2, rival)).banner;
+  const alone = banner(new Rival("Fox")), chips = alone.chips(0, 1);
   assert.match(chips, /class="head"/);
   assert.match(chips, />You</);
   assert.ok(!chips.includes("Player"));
-  assert.ok(!page(null).chips(0, 1).includes('class="head"') && page(null).chips(0, 1).includes("Player 2"));
+  assert.ok(!banner(null).chips(0, 1).includes('class="head"') && banner(null).chips(0, 1).includes("Player 2"));
   const words = (text) => text.replace(/<[^>]*>/g, "");
-  assert.equal(words(Page.withFlags("Player 1 +3, Player 2 +4.", "The Fox")), "You +3, The Fox +4.");
+  assert.equal(words(Banner.withFlags("Player 1 +3, Player 2 +4.", "The Fox")), "You +3, The Fox +4.");
   Object.assign(alone.game.score, { totals: [90, 80] });
   assert.equal(alone.result(), "Player 1 win, 90 to 80.");
   Object.assign(alone.game.score, { totals: [80, 90] });

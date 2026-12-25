@@ -1,10 +1,10 @@
 // Three and four players: turns, points, who wins, the bars at the edges, and the two new flags.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPageClass, loadRules } from "./load.mjs";
+import { loadPage, loadRules } from "./load.mjs";
 
 const { Game, Score, Pile } = loadRules();
-const Page = loadPageClass();
+const { Banner, View, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 const land = (name, ...owners) => ({ land: name, owners, size: owners.length });
 
@@ -77,10 +77,10 @@ const apart = (a, b) => a.right <= b.left || b.right <= a.left || a.bottom <= b.
 
 for (const [name, screen] of Object.entries(SCREENS)) for (const players of [3, 4]) {
   test(`D138: ${players} bars with their buttons fit on a ${name}, and none covers another or the map`, () => {
-    const seats = Page.seatsFor(screen, players);
+    const seats = View.seatsFor(screen, players);
     assert.equal(seats.length, players);
     const boxes = seats.flatMap((seat) => [box(seat, seat.long, 76, seat.turn), box(seat.corner, 44, 76, seat.turn)]);
-    const { left, top, width, height } = Page.tableMiddle(screen, players);
+    const { left, top, width, height } = View.tableMiddle(screen, players);
     boxes.push({ left, top, right: left + width, bottom: top + height });
     boxes.forEach((one, i) => {
       assert.ok(one.left >= 0 && one.top >= 0 && one.right <= screen.width && one.bottom <= screen.height, `box ${i} leaves the screen`);
@@ -90,33 +90,33 @@ for (const [name, screen] of Object.entries(SCREENS)) for (const players of [3, 
 }
 
 test("D138: the players sit clockwise, each bar turned to its edge", () => {
-  same(Page.seatsFor(SCREENS["sideways tablet"], 4).map(({ turn }) => turn), [0, 90, 180, -90]);
-  const [one, two, three, four] = Page.seatsFor(SCREENS["sideways tablet"], 4);
+  same(View.seatsFor(SCREENS["sideways tablet"], 4).map(({ turn }) => turn), [0, 90, 180, -90]);
+  const [one, two, three, four] = View.seatsFor(SCREENS["sideways tablet"], 4);
   assert.ok(one.y > 600 && two.x < 100 && three.y < 100 && four.x > 1000);
 });
 
 test("D138: with four players the map is as high as with two face to face", () => {
-  assert.equal(Page.tableMiddle({ width: 1180, height: 690 }, 4).height, 690 - 2 * 88);
+  assert.equal(View.tableMiddle({ width: 1180, height: 690 }, 4).height, 690 - 2 * 88);
 });
 
 test("D142: four flags with four shapes and four colours", () => {
-  const flags = [1, 2, 3, 4].map((player) => Page.flag(player));
+  const flags = [1, 2, 3, 4].map((player) => Banner.flag(player));
   const cloths = flags.map((flag) => flag.match(/<path d="([^"]+)" fill="([^"]+)"/));
   assert.equal(new Set(cloths.map(([, shape]) => shape)).size, 4);
   same(cloths.map(([, , color]) => color), ["#b8371f", "#1c4f9e", "#f2b21b", "#231d2b"]);
-  assert.match(Page.withFlags("Player 4, reveal a card."), /#231d2b/);
+  assert.match(Banner.withFlags("Player 4, reveal a card."), /#231d2b/);
 });
 
 test("D144: each player reads how they did", () => {
-  same([1, 2, 3, 4].map((player) => Page.standing([20, 40, 30, 10], player)), ["You are third.", "You win!", "You are second.", "You are fourth."]);
-  same([1, 2, 3].map((player) => Page.standing([40, 40, 30], player)), ["You win together!", "You win together!", "You are third."]);
+  same([1, 2, 3, 4].map((player) => Banner.standing([20, 40, 30, 10], player)), ["You are third.", "You win!", "You are second.", "You are fourth."]);
+  same([1, 2, 3].map((player) => Banner.standing([40, 40, 30], player)), ["You win together!", "You win together!", "You are third."]);
 });
 
 test("D145: bars at every edge only on a screen with enough room, and only when the players want them", () => {
-  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, true, 4), "table");
-  assert.equal(Page.layoutFor({ width: 744, height: 1040 }, true, 3), "table");
-  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, false, 4), "beside");
-  assert.equal(Page.layoutFor({ width: 390, height: 700 }, true, 4), "below");
-  assert.equal(Page.layoutFor({ width: 844, height: 340 }, true, 4), "beside");
-  assert.equal(Page.layoutFor({ width: 1180, height: 690 }, true, 2), "low", "two players sit as before");
+  assert.equal(View.layoutFor({ width: 1180, height: 690 }, true, 4), "table");
+  assert.equal(View.layoutFor({ width: 744, height: 1040 }, true, 3), "table");
+  assert.equal(View.layoutFor({ width: 1180, height: 690 }, false, 4), "beside");
+  assert.equal(View.layoutFor({ width: 390, height: 700 }, true, 4), "below");
+  assert.equal(View.layoutFor({ width: 844, height: 340 }, true, 4), "beside");
+  assert.equal(View.layoutFor({ width: 1180, height: 690 }, true, 2), "low", "two players sit as before");
 });
