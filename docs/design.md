@@ -447,6 +447,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D443 | Page | If the evening brings points: after those of the last card a small round picture of a setting sun stands in the middle of the map for 1.2 seconds. Then the points of the day stand there for 4 seconds. | R222 | Test |
 | D444 | Page | A little sun sets behind the upper edge of every number of the evening, at ships, agoras and trade roads. The points of a card or a building have none. | R222 | Test |
 | D445 | Page | The sun sinks behind the sea. With "Animals move" off it stands still. It takes no tap, and the game does not wait for it. | R222 | By eye |
+| D446 | Civilisation | A finished olive grove brings 2 wood and 1 oil. (It changes D283.) | R223 | Test |
+| D447 | Page | "What scores?" says "2 wood and 1 oil", and "6 points" for each gift when the age begins. The welcome to the Archaic Age says that three of the six new cards have an olive grove, and shows these three. | R223, R224, R225 | Test |
+| D448 | Pile | The new cards of the Archaic Age are LROR, LPOP, OPPL, PRLR, RPLP and PLPL. Each has a lake with a ship. | R224 | Test |
+| D449 | Ages | Athena needs 7 stones for the Archaic Age and then 15 for the Classical Age. A gift brings 3 points now and 6 when the age begins. (It changes D311, D313 and D410.) | R225 | Test |
+| D450 | Ages | In simulated games of two who mix their ways, at least 80 of 100 reach the Classical Age, and at most 70 if nobody gives. No pure way wins more than 60 of 100. (It changes D316.) | R225 | By eye: a simulation, because it takes too long for a test |
+| D451 | Page | With two players and before anybody chose, "Face to face" is on when the main pointer is a finger and the screen is at least 600 wide on its shorter side and 760 on its longer side. (It changes D41.) | R226 | Test |
+| D452 | Controls | A tap on the checkbox is a choice. It holds until the page is loaded again, also after a new game or a turn of the tablet. | R226 | Test |
+| D453 | Rival | The Fox counts a grove with three goods, so it values one more than before. | R225 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -533,6 +541,10 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | Turns with a scourge | 25 to 32 of 96 | 22 with the Minotaur alone | Only the Minotaur stops cards, so laying cards is not harder than before |
 | Coins again at a new age | 3 | keep what is left; add 3 | The student: "full coins again". In the simulation players use only about 1.6 coins a game, so it changes little there. Real players may use more |
 | Green of player 4 | #00915a | #00a06a, #12b886, #0b7a4b | Distance to the nearest colour (red, blue, yellow, sand, grove, lake), at worst for normal and three kinds of colour-blind sight: 20. Black had 45. Under 10 two colours look alike. The nearest one is red, so the shapes of the flags matter more than before |
+| What a grove gives, step 28 | 2 wood and 1 oil | 1 and 1; 2 and 2; 1 and 1 with new grove cards | In a simulation of two players who mix their ways a player of today is stuck in 52 of 100 turns of the second age: two goods or more, and nothing to do with them. One more wood would free them in 50, one more oil in 21. With 2 wood and three new grove cards it is 37. 2 and 2 left oil over |
+| New cards with a grove in the Archaic Age | 3 of 6 | 0 as before, 2, 4 | Before there was none, and the six even took the place of old cards with a grove. With 3 groves close 1.0 times in 10 cards of the second age instead of 0.8. 4 brought no more, and 2 a little less |
+| Stones of Athena, step 28 | 7 and 15 | 6 and 12; 6 and 15; 6 and 18; 8 and 16; 8 and 18 | With 6 and 12 the last age nearly always came, even if nobody gave (94 of 100). With 8 and 16 it came as seldom as before (72). With 7 and 15 it comes in 89 of 100 games of two who mix (68 before), at card 73 instead of 79; in 57 to 63 if nobody gives (5 before), and in 99 if all give. With three and four players: 75 and 73 (57 and 48 before) |
+| What a gift brings when the age begins, step 28 | 6 | 8 as before; 5 | The ages come more surely now, so with 8 always giving beat always building 70 to 30. With 6 it is 58 to 42. The other pairs are 46 to 52, a grove hunter wins 55 (54 before), and a middling player beats the Owl 74 of 100 and the Fox 55 |
 
 ## The 96 cards
 

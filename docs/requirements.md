@@ -73,6 +73,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N57 | On a square two cards away from the Minotaur, next to the olive grove: "the one next to the grove is to far!! only the ones around" | (not asked yet) |
 | N58 | On the offering to Athena, on an iPad: "clicking makes the offering go away but in many cases it is not given… aera too small?" On Scylla, who had two fish already: "2 went to the monster instead of 1 to me and 1 to the v monster… no ?" | (not asked yet) |
 | N59 | After laying an olive grove: "suddenly pointes appeared on the 2 left tiles… why ?" It was the evening: "it was confusing" | (not asked yet) |
+| N60 | "How do we produce wood? We don't produce enough." "Not enough groves because in the 2nd age, we can't produce wood and oil.., so we are going nowhere" | (not asked yet) |
+| N61 | "Can we make face to face option automatic on iPads? (viewport size)" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -304,5 +306,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R220 | 27 | A tap anywhere on the offering below Athena gives it, also a little beside the plate, on every device and wherever a player sits. (It makes R162 hold in Safari.) | N58 | A tap on the goods or the stones below her makes them go away, and nothing is given. |
 | R221 | 27 | From a lake that is finished Scylla snatches only the fish that she still needs. The others go to whoever finished it. "What scores?" says so. (It changes R212.) | N58, N52 | She has had two fish, a lake is finished, and its player gets no fish. |
 | R222 | 27 | When the evening pays, a small setting sun comes first, and only then the points, each with a little sun of its own. So everybody sees that the day pays, and not the card just laid. | N59, N37, N39 | A player asks why points appear on cards that they did not touch. |
+| R223 | 28 | Whoever finishes an olive grove gets 2 wood and 1 oil. "What scores?" says so. (It changes R150.) | N60, N37 | A finished grove gives another number of goods, or the text says something else. |
+| R224 | 28 | Three of the six new cards of the Archaic Age have an olive grove. They still have a lake with a ship. (It changes R167.) | N60, N39 | The Archaic Age brings no new grove, or a new card of this age has no ship. |
+| R225 | 28 | In the second age players are stuck less often, and more games reach the third age, but it still depends on the players. In simulated games of two who mix their ways, at least 80 of 100 reach the Classical Age; if nobody gives, clearly fewer do, at most 70. For this Athena needs 7 stones and then 15, and a gift brings 3 points now and 6 when the age begins. (It changes R161, R163 and R170; R169, R171 and R177 stay.) | N60, N40, N38 | In simulated games the third age comes as seldom as before, or just as often without gifts, or always giving or always building wins more than 60 of 100 against any other way. |
+| R226 | 28 | With two players "Face to face" is on by itself on a touch screen of the size of a tablet. It is off on phones, on computers, and alone against the Owl or the Fox. Once somebody switches it by hand, their choice stays. (It changes R22.) | N61, N4 | On an iPad somebody must switch it on, it is on in a laptop window of the same size, or it comes back after somebody switched it off. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

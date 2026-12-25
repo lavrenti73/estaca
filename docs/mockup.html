@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Estaca: mock-up of step 25</title>
+<title>Estaca: mock-up of step 28</title>
 <meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
@@ -595,7 +595,7 @@
   <p>The card that is crossed counts as a card of your road.</p>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>wood and oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>2 stones</b>. They fly into your chest, and the numbers say how many you have.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>fish</b>, and <b>mountains</b> give <b>2 stones</b>. They fly into your chest, and the numbers say how many you have.</span></p>
   <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>Before you reveal a card you may <b>build</b>, on closed land where one of the cards is yours. Every land has its own building, and room for only one.</span></p>
   <table>
     <tr><td>City: <b>theatre</b></td><td>stone + wood</td><td>6 points</td></tr>
@@ -607,7 +607,7 @@
   <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>2 points</b> to everyone with a card in it, and <b>4 points</b> if there is a theatre or an agora in the city.</span></p>
   <h2>The three ages</h2>
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one great <b>statue of Athena</b>. Give <b>stone, oil and wood</b>, and she grows by <b>3 stones</b> in your colour. You get <b>3 points</b>. Everything that somebody builds gives her <b>1</b> white stone.</span></p>
-  <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>8 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
+  <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>6 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
   <p><b>The Archaic Age:</b> ships sail. Every harbour has a ship, and so has every new card. As soon as there are two, each brings its owner <b>2 points</b> every evening.</p>
   <p><b>The Classical Age:</b> stone, oil and wood now pay for a <b>wonder</b> on closed land with a card of yours: a <b>lighthouse</b> in a lake, an <b>oracle</b> in the mountains, a <b>stadium</b> in a grove. Each gives <b>12 points</b> and can stand only once. New cards have a treasury: it gives you the good that you have least of.</p>
   </div><!-- the end of the extension -->
@@ -634,7 +634,7 @@ const STARTING_CARD = "CRPR";
 const DAYS = 6; // in one game
 // The extension "Civilisation".
 const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone" };
-const BRINGS = { O: "WO", L: "LL", M: "MM" }; // the goods that a finished grove, lake or range gives to whoever finishes it
+const BRINGS = { O: "WWO", L: "LL", M: "MM" }; // the goods that a finished grove, lake or range gives to whoever finishes it
 const GROWING = "T"; // the place of a small temple, which can grow. It is no land of the cards
 // Each building belongs to one kind of land. "every" is what it gives its owner every evening, "sizes" how often it can be built or grow.
 const BUILDINGS = {
@@ -647,15 +647,15 @@ const BUILDINGS = {
 const TRADE = { alone: 1, withBuilding: 2 }; // what a trade road gives in the evening to each player with a card in it
 const EVENING = 0.75; // when it comes, as a part of a day
 // The three ages. Everybody builds one great statue of Athena, and when it is finished, the next age begins.
-const STATUE = [6, 12]; // the stones that she needs for the second age, and then for the third one
-const GIFT = { cost: "MOW", stones: 3, now: 3, later: 8 }; // for Athena: the points at once, and those when the age begins
+const STATUE = [7, 15]; // the stones that she needs for the second age, and then for the third one
+const GIFT = { cost: "MOW", stones: 3, now: 3, later: 6 }; // for Athena: the points at once, and those when the age begins
 const NEW_CARDS_AMONG = 12; // half of the next so many cards are new ones when an age begins
 const SHIP = { points: 1, from: 1 }; // each evening for each ship, if there are at least so many
 const WONDERS = { lighthouse: "L", oracle: "M", stadium: "O" }; // each once in a game, and on which land
 const WONDER_POINTS = 12;
 // The new cards of each age, and what stands on them. They are turned as no card in the pile is, so that nobody takes one for the other.
 const NEW_CARDS = {
-  2: { holds: "ship", cards: ["LRCR", "LPCP", "PRLR", "RPLP", "CPPL", "PLPL"] },
+  2: { holds: "ship", cards: ["LROR", "LPOP", "OPPL", "PRLR", "RPLP", "PLPL"] },
   3: { holds: "treasury", cards: ["PRCR", "RPCP", "PROR", "RPOP", "PRMR", "RPMP"] },
 };
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
@@ -8212,7 +8212,7 @@ Statue.prototype.pricePicture = function (player) {
   const stones = times(GIFT.stones, (i) => `<path d="M${-17 + i * 3},${-9 - i * 11}h${34 - i * 6}v10h${-34 + i * 6}z" fill="${PLAYER_COLOR[player]}" stroke="${INK}"/>`);
   return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,196) rotate(${this.view.turnOf(player)})"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, 0, 1, stones.join(""))}${Painter.costPicture(goods, 28)}</g>`;
 };
-AGES[2].can = "Everybody has <b>3 coins</b> again. Every <b>harbour</b> has a ship now, and so has each of these cards. Each evening every ship brings its owner <b>1 point</b>. But <b>Scylla</b> wakes up in the newest lake. She is hungry!";
+AGES[2].can = "Everybody has <b>3 coins</b> again. Every <b>harbour</b> has a ship now, and so has each new card. <b>Three of the six new cards have an olive grove</b>, for wood and oil. Each evening every ship brings its owner <b>1 point</b>. But <b>Scylla</b> wakes up in the newest lake. She is hungry!";
 AGES[3].can = "Everybody has <b>3 coins</b> again. Any 3 different goods pay for <b>a wonder</b>: <b>12 points</b>, each only once. But <b>Medusa</b> wakes up in the mountains. Only a lake can be her mirror!";
 
 // ---- Who they are
@@ -8299,10 +8299,10 @@ const SCENES = {
   medusa: ["Medusa", () => { mock.wasTamed = false; mock.mirror = findMirror(); const m = medusaSpot(); look(mock.mirror ? { x: (m.x + mock.mirror.column * 100 + 50) / 2, y: (m.y + mock.mirror.row * 100 + 50) / 2 } : m, 5.5); says("The Classical Age wakes <b>Medusa</b>. What stands on her land turns to stone and pays nothing. <b>Tap the marked square</b>: a lake in her row or column is her mirror."); }],
   village: ["Village", () => { look(centre("agora"), 3.4); says("Where <b>three roads meet</b> there is a village now. Its one building is the <b>agora</b>: 3 points, and 1 every evening."); }],
   theatre: ["City", () => { look(centre("theatre"), 4.2); says("The <b>theatre</b> stands in the middle of the whole city, and not at its edge. Fewer people walk around."); }],
-  taverna: ["Taverna", () => { look(centre("taverna"), 3); says("The <b>taverna</b> in the olive grove: wood and oil, 3 points. The cat is free."); }],
+  taverna: ["Taverna", () => { look(centre("taverna"), 3); says("A closed <b>olive grove</b> now gives <b>2 wood and 1 oil</b>. After a <b>taverna</b> one wood is left for a theatre or a harbour."); }],
   temple: ["Circe's temples", () => { look(centre("temple"), 4); says("Circe's <b>small temple</b> stands on a hill with violet smoke. For stone and oil it grows once, to the <b>great temple</b>: 6 points."); }],
   ships: ["Ships", () => { look(centre("harbour"), 3.6); says("Each ship stays in its own lake. <b>Every evening</b> it brings 1 point, from the first one on."); }],
-  age: ["New age", () => { page.game.coins.fill(COINS); page.banner.draw(); page.view.showWholeMap(0); says(""); page.game.civilisation.ages.opening = { age: 2, shares: [{ player: 1, points: 16 }, { player: 3, points: 8 }], first: 1 }; page.welcome.open(); }],
+  age: ["New age", () => { page.game.coins.fill(COINS); page.banner.draw(); page.view.showWholeMap(0); says(""); page.game.civilisation.ages.opening = { age: 2, shares: [{ player: 1, points: 12 }, { player: 3, points: 6 }], first: 1 }; page.welcome.open(); }],
   prices: ["Prices", () => { says(""); page.priceList.open(page.game.player); }],
   map: ["Whole map", () => { says(""); page.view.showWholeMap(0); }],
 };
