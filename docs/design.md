@@ -589,12 +589,19 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D588 | Game | It says who will lose points this evening if nothing changes: who owes her a fish and had a turn, or still has one before the evening. | R303 | Test |
 | D589 | Page | A tap on a plate with the sign opens the plate of words, turned to that player: "Give her a fish today, or you lose 2 points this evening." Below it stands what they can do: a button "Give her a fish", or that they have to wait for their turn, or that they have no fish and can close a lake. For the Owl and the Fox it says what they will lose. | R306 | Test |
 | D590 | Page | When a player has fed her, a small puff of smoke stands for 0.9 seconds where the sign was. Without motion the sign is just gone. | R306 | Test |
+| D591 | Page | Points, signs and goods have the weight 500 instead of 700. The own plate on a tablet has a flag of 32 instead of 42, a number of 28 and 16 to 20 of room at its sides. The other plates and the signs have 2 to 4 more. (It changes D387.) | R309 | Test |
+| D592 | Page | On a phone held upright three or four plates share the row equally, at most 92 wide, with the flag and the number in the middle. | R309 | Test |
+| D593 | Page | Beside the map the panel is at most 306 high, and the two rows of plates stand 26 apart while Scylla is hungry, so that no sign lies on another one. | R309 | By eye |
 | D594 | Page | A card that is laid ends no scene, and those that wait keep their place. The Owl and the Fox do nothing until the last scene is over. (It changes D562.) | R307 | Test |
 | D595 | Page | Scenes follow each other. One that has not begun is dropped only when it is not true any more: that the Minotaur is out or that Circe comes, when she has found him, and that a creature woke, when it is turned back. | R307 | Test |
 | D596 | Page | A round button with an (x) stands at the upper right corner of the picture and turns with it: 48 wide to tap, 36 to see. It closes the picture in 0.45 seconds, and then the next one comes. The small picture of what helps stands at the left now. (It changes D565.) | R307 | Test |
 | D597 | Page | A scene takes 12 seconds the first time in a game and 4 seconds after that. (It changes D561.) | R307 | Test |
 | D598 | Page | The points for the temple come as soon as the scene has closed, by itself or with the (x). (It changes D561.) | R307 | Test |
 | D599 | Page | The scene says "She needs 5 fish. Everybody can help!" The welcome to the age, the rules and her plate say the same, and the plate and the rules add "You can give her 1 fish in a turn." (It changes D573.) | R308 | Test |
+| D600 | Page | The pile shows one back, however many are left: three browns of the cliff with jagged lines, the darkest in the middle, and on it the number, 23 high in a warm white. | R310 | Test |
+| D601 | Page | While a card can be taken, a warm light stands behind the pile and goes from 60 to 25 of 100 and back in 3.2 seconds. Without motion it stays at 60. It replaces the pink frame. | R311 | Test |
+| D602 | Page | The place beside the pile stays, so that nothing moves when a card comes, but it is only a little lighter than the bar and has no dashes. | R310 | Test |
+| D603 | Page | A card that a player takes slides from the pile to its place and turns over on the way, in 0.42 seconds. Without motion it is there at once. | R311 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |

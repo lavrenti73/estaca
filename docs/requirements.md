@@ -123,6 +123,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N107 | On the second mock-up, with a message box above the bar: "the top is not needed... the rest is nice but could it be... nicer? cleaner.. lighter ... the evening is not nice.. maybe not needed... maybe when clicking on it, it will explain .. (hydra -2) is enough?" And on a sign that disappears after a fish: "yes it goes pouffffff". | (not asked yet) |
 | N108 | On the pictures of the creatures: "the cards of the monsters go too quick.. longer but add and (x) for the impatient ones"; "it wasn't 6.5 seconds"; "it was interrupted"; "ha so the fox cut it off". | (not asked yet) |
 | N109 | On the words in Scylla's picture: ""she needs 5 fish one each turn" ??? no she just needs 5 fish right?" | (not asked yet) |
+| N110 | On the bar: "a bit more padding please and the font can be lighter to give more space?" | (not asked yet) |
+| N111 | On the pile: "it is ugly as hell.. the top card could be darker? ... because the world is flat and so we have stone below.. and we don't need to see tiles below.. just the top one is enough"; "it is not stone but earthy... but that's fine too"; on a soft glow only when it is time: "yes.. it can even pulsate a bit". | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -439,6 +441,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R306 | 37 | A tap on the sign explains it in easy words, turned to its player, and whoever can give her a fish now can do it there. When they have fed her, the sign goes in a small puff of smoke. | N107 | A tap shows nothing, the words tell a player to do what they cannot do, or the sign stays after the fish. |
 | R307 | 37 | The large picture of a creature stays 12 seconds the first time in a game, and 4 seconds later on. Only the time or an (x) ends it, never a card, and none is lost. The Owl and the Fox wait until it is over. (It changes R292 and R294.) | N108, N98 | A picture goes away while a card is laid, one that should come after it never comes, the Fox plays while a picture stands, or a player finds no way to close it. |
 | R308 | 37 | The texts say that Scylla needs five fish altogether and that everybody can help. That a player gives at most one in a turn stands only where one reads how to give. (It changes R298.) | N109 | Somebody reads that she needs a fish in every turn. |
+| R309 | 37 | The numbers in the bars are lighter, and the plates and signs have more room around them, on every screen. All numbers still fit, also with three digits. | N110, N39 | A number touches the edge of its plate, two plates or signs lie on each other, or something runs out of the bar. |
+| R310 | 37 | The pile is one dark tile seen from below, with the same brown earth as at the edge of the map, and the number of tiles that are left. No other tile and no empty frame is drawn. | N111 | One sees a second tile below it, a dashed place, or cannot read the number. |
+| R311 | 37 | When it is time to take a tile, the pile glows softly and slowly, and not at any other time. A tile that is taken turns over from earth to land. For who wants less motion both stand still. | N111 | The pile glows while a card is in the hand or while the Fox plays, a player finds it restless, or something moves without motion. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

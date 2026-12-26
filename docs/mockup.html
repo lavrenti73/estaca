@@ -239,7 +239,7 @@
   .tribute { position: absolute; right: -4px; bottom: -8px; z-index: 1; display: flex; align-items: center; gap: 2px; height: 18px; margin: 0; padding: 0 7px 0 3px; border: 0; border-radius: 9px; background: var(--dark); color: #fff; font: inherit; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
   .tribute svg, #panel .tribute svg { flex: none; display: block; width: 15px; height: 15px; overflow: hidden; }
   /* Plates in two rows need a little room for it, as long as she is there. */
-  .many.beside.hungry:not(.over) #panel .who { row-gap: 23px; }
+  .many.beside.hungry:not(.over) #panel .who { row-gap: 26px; }
   .beside:not(.over) .player > .tribute { bottom: -12px; }
   .player:has(> .tribute) { cursor: pointer; }
   .puff { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
@@ -257,24 +257,24 @@
   body:not(.over) .player > .head { width: 32px; height: 32px; margin: -3px 0; }
   body:not(.over) .player b { margin: 0; font-size: 19px; font-variant-numeric: tabular-nums; }
   body:not(.over) .player > .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  body:not(.over) .player > i:not(:empty) { position: absolute; right: -3px; top: auto; bottom: calc(100% - 3px); margin: 0; padding: 0 4px; border-radius: 8px; background: var(--dark); font-size: 12px; line-height: 14px; }
-  body:not(.over) .player.plate { padding: 5px 12px 5px 6px; background: var(--own); color: #fff; }
+  body:not(.over) .player > i:not(:empty) { position: absolute; right: -3px; top: auto; bottom: calc(100% - 3px); margin: 0; padding: 0 6px; border-radius: 8px; background: var(--dark); font-size: 12px; line-height: 16px; font-weight: 500; }
+  body:not(.over) .player.plate { padding: 7px 15px 7px 9px; background: var(--own); color: #fff; gap: 8px; border-radius: 12px; }
   body:not(.over) .player3.plate { color: var(--dark); }
   body:not(.over) .player.now { box-shadow: 0 0 0 3.5px var(--now); }
   /* Around the table and face to face on a tablet: the own plate, the others, the chest, the card and the pile. */
   :is(.table, .low):not(.over) :is(#panel, .bar, #other) { padding: 6px 12px; column-gap: 16px; align-items: center; }
-  :is(.table, .low):not(.over) .player.mine { height: 62px; padding: 0 14px 0 9px; gap: 9px; border-radius: 12px; }
-  :is(.table, .low):not(.over) .player.mine > .flag { width: 42px; height: 42px; }
-  :is(.table, .low):not(.over) .player.mine b { margin: 0; font-size: 31px; }
+  :is(.table, .low):not(.over) .player.mine { height: 62px; padding: 0 20px 0 16px; gap: 11px; border-radius: 14px; }
+  :is(.table, .low):not(.over) .player.mine > .flag { width: 32px; height: 32px; }
+  :is(.table, .low):not(.over) .player.mine b { margin: 0; font-size: 28px; }
   /* Four players: more points and less room. */
   .four.table:not(.over, .tight) :is(#panel, .bar) { padding-inline: 9px; column-gap: 10px; }
   .four.table:not(.over, .tight) :is(.who, .others) { gap: 8px; }
   .four.table:not(.over, .tight) .player { gap: 3px; }
   .four.table:not(.over, .tight) .player > .flag { width: 24px; height: 24px; }
   .four.table:not(.over, .tight) .player b { font-size: 17px; }
-  .four.table:not(.over, .tight) .player.mine { padding: 0 9px 0 7px; gap: 6px; }
-  .four.table:not(.over, .tight) .player.mine > .flag { width: 38px; height: 38px; }
-  .four.table:not(.over, .tight) .player.mine b { font-size: 28px; }
+  .four.table:not(.over, .tight) .player.mine { padding: 0 19px 0 15px; gap: 10px; }
+  .four.table:not(.over, .tight) .player.mine > .flag { width: 30px; height: 30px; }
+  .four.table:not(.over, .tight) .player.mine b { font-size: 26px; }
   .four.table:not(.over, .tight) .purse { gap: 1px; }
   .low:not(.over) :is(#panel, #other) { left: 50%; right: auto; width: 640px; translate: -50% 0; }
   .low:not(.over) #other { grid-template: 1fr / 1fr max-content 62px 62px 44px; }
@@ -286,26 +286,26 @@
   .tight:not(.over) .player { gap: 3px; }
   .tight:not(.over) .player > .flag { width: 20px; height: 20px; }
   .tight:not(.over) .player b { font-size: 16px; }
-  .tight:not(.over) .player.mine { padding: 0 7px 0 5px; gap: 4px; }
-  .tight:not(.over) .player.mine > .flag { width: 28px; height: 28px; }
-  .tight:not(.over) .player.mine b { font-size: 22px; }
+  .tight:not(.over) .player.mine { padding: 0 11px 0 9px; gap: 5px; }
+  .tight:not(.over) .player.mine > .flag { width: 20px; height: 20px; }
+  .tight:not(.over) .player.mine b { font-size: 21px; }
   /* One panel for everybody, below the map: all plates in one row, and below them the card, the pile and the chest. */
   body:not(.over, .table, .low, .beside) :is(#panel, #other) { height: 134px; }
   body:not(.over, .table, .low, .beside) #panel { grid-template: "who who who menu" 42px "hand pile purse purse" 1fr / 66px 66px 1fr 40px; padding: 8px 10px; gap: 6px 12px; }
   body:not(.over, .table, .low, .beside) #purse { grid-area: purse; justify-self: end; }
   body:not(.over, .table, .low, .beside) #panel .who { grid-column: 1 / 4; max-width: none; padding: 0; gap: 9px; }
-  body:not(.over, .table, .low, .beside) .player.plate { height: 38px; padding: 0 9px 0 5px; }
+  body:not(.over, .table, .low, .beside) .player.plate { height: 40px; padding: 0 14px 0 9px; }
   body:not(.over, .table, .low, .beside) #zoom { bottom: 146px; }
   body.turned:not(.over, .table, .low, .beside) #zoom { inset: 146px auto auto 8px; }
   body.many:not(.over, .table, .low, .beside) #panel .who { gap: 7px; justify-content: start; }
-  body.many:not(.over, .table, .low, .beside) .player.plate { gap: 3px; padding: 0 6px 0 4px; }
+  body.many:not(.over, .table, .low, .beside) .player.plate { gap: 6px; padding: 0 4px; flex: 1 1 0; justify-content: center; max-width: 92px; }
   body.many:not(.over, .table, .low, .beside) .player > .flag { width: 24px; height: 24px; }
   body.many:not(.over, .table, .low, .beside) .player b { font-size: 17px; }
   body:not(.over, .table, .low, .beside) #hand:not(:disabled)::after { right: -5px; top: -5px; }
   /* One panel beside the map: the plates two by two. */
-  .beside:not(.over) #panel { width: 190px; height: min(292px, 100% - 12px); grid-template: "who who" auto "hand pile" 76px "purse purse" 60px "menu menu" 30px / 1fr 1fr; gap: 9px 14px; align-content: center; }
+  .beside:not(.over) #panel { width: 190px; height: min(306px, 100% - 12px); grid-template: "who who" auto "hand pile" 76px "purse purse" 60px "menu menu" 30px / 1fr 1fr; gap: 9px 14px; align-content: center; }
   .beside:not(.over) .who { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; }
-  .beside:not(.over) .player.plate { padding: 4px 8px 4px 5px; }
+  .beside:not(.over) .player.plate { padding: 7px 6px 7px 8px; gap: 7px; }
   .beside:not(.over) #panel #purse { grid-area: purse; justify-self: center; }
   /* Alone, the head of the computer needs more room than a flag, also beside points of three digits. */
   .solo.beside:not(.over) #panel { width: 218px; }
@@ -318,7 +318,7 @@
   .ownbar:not(.over) #panel { width: 566px; }
   .ownbar #other { display: none; }
   .ownbar:not(.over) #other { left: auto; right: 6px; width: 346px; height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 4px 12px 4px 5px; overflow: visible; rotate: none; translate: none; }
-  .ownbar:not(.over) #other .player.plate { height: 42px; padding: 0 11px 0 6px; gap: 6px; }
+  .ownbar:not(.over) #other .player.plate { height: 42px; padding: 0 14px 0 9px; gap: 8px; }
   .ownbar:not(.over) #other .player.plate b { font-size: 22px; }
   .ownbar:not(.over) #other .purse { gap: 7px; cursor: default; }
   .ownbar:not(.over) #other .token { min-width: 0; display: flex; align-items: center; gap: 2px; font-size: 14px; }
@@ -329,27 +329,11 @@
   #theirs svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
   /* Light numbers, small flags and room around them, in every bar. */
   body:not(.over) :is(.player b, .token) { font-weight: 500; }
-  body:not(.over) .player > i:not(:empty) { padding: 0 6px; font-weight: 500; line-height: 16px; }
-  body:not(.over) .player.plate { padding: 7px 15px 7px 9px; gap: 8px; border-radius: 12px; }
   body:not(.over) .player.plate > .flag { width: 25px; height: 25px; }
-  :is(.table, .low):not(.over) .player.mine { padding: 0 20px 0 16px; gap: 11px; border-radius: 14px; }
-  :is(.table, .low):not(.over) .player.mine > .flag { width: 32px; height: 32px; }
-  :is(.table, .low):not(.over) .player.mine b { font-size: 28px; }
-  .four.table:not(.over, .tight) .player.mine { padding: 0 19px 0 15px; gap: 10px; }
-  .four.table:not(.over, .tight) .player.mine > .flag { width: 30px; height: 30px; }
-  .four.table:not(.over, .tight) .player.mine b { font-size: 26px; }
   .four.table:not(.over, .tight) #panel .who { column-gap: 14px; }
-  .tight:not(.over) .player.mine { padding: 0 11px 0 9px; gap: 5px; }
-  .tight:not(.over) .player.mine > .flag { width: 20px; height: 20px; }
-  .tight:not(.over) .player.mine b { font-size: 21px; }
-  .ownbar:not(.over) #other .player.plate { padding: 0 14px 0 9px; gap: 8px; }
-  body:not(.over, .table, .low, .beside) .player.plate { height: 40px; padding: 0 14px 0 9px; }
-  body.many:not(.over, .table, .low, .beside) .player.plate { flex: 1 1 0; justify-content: center; max-width: 92px; gap: 6px; padding: 0 4px; }
   body.many:not(.over, .table, .low, .beside) .player.plate > .flag { width: 22px; height: 22px; }
-  .beside:not(.over) .player.plate { gap: 7px; padding: 7px 6px 7px 8px; }
   .beside:not(.over) .player.plate > .flag { width: 22px; height: 22px; }
   .beside:not(.over) .player.plate b { font-size: 18px; }
-  .beside:not(.over) #panel { height: min(306px, 100% - 12px); }
   /* Whose turn it is: that bar is a lighter blue. */
   :is(.face, .table):not(.over) #panel { background: var(--panel-now); border-color: #a9cdea; }
   /* The card in the hand shows that a tap turns it, and more clearly when it fits nowhere this way. */
@@ -4212,8 +4196,7 @@ const REFUSED = `<rect x="4" y="4" width="92" height="92" rx="6" fill="#4b2a20" 
 
 const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="6" fill="#fff" fill-opacity=".05"/>`;
 // A card from below: the brown earth that lies under the flat world, the deepest in the middle.
-const PILES = { A: `<path d="M3.7,3.1L13.1,1.9L24.0,2.5L31.8,1.0L46.5,1.6L53.9,3.4L65.8,3.0L76.4,2.5L85.3,2.5L95.4,3.7L97.2,12.9L98.8,24.4L97.6,35.4L98.9,43.6L97.9,57.3L96.9,67.1L96.8,77.7L97.1,86.6L96.3,96.4L84.9,96.9L78.7,98.7L67.4,96.7L55.7,97.5L45.7,97.8L34.7,98.2L23.0,97.6L10.7,97.4L4.7,96.3L3.4,85.3L1.4,75.6L3.3,64.0L2.4,53.2L1.5,43.6L2.4,32.3L1.2,24.6L3.4,10.9z" fill="#a87b4a"/><path d="M8.5,8.3L15.5,8.2L23.8,6.5L33.0,5.2L41.4,7.0L51.3,4.9L57.8,4.9L68.7,7.3L74.1,8.4L86.8,7.1L91.0,8.5L95.4,13.7L95.3,24.0L94.5,31.3L93.6,39.3L92.1,49.7L92.9,58.8L92.9,67.4L94.4,75.9L91.5,87.0L91.5,90.1L83.9,94.2L77.3,94.3L69.3,92.4L59.1,92.1L50.5,91.7L39.8,95.5L33.9,91.9L24.0,91.6L15.6,95.2L9.0,91.5L5.6,83.6L5.8,77.9L7.5,65.4L5.5,60.4L4.7,51.7L5.2,40.0L6.3,32.3L7.4,25.2L7.1,16.8z" fill="#8a5a3a"/><path d="M21.0,24.0L28.5,19.7L33.9,17.6L44.9,17.2L53.0,14.8L63.9,15.0L73.4,13.7L81.9,21.0L83.6,27.4L81.4,35.9L86.1,44.6L82.4,56.0L82.2,64.9L84.0,75.8L79.0,77.2L74.2,82.5L63.4,84.3L56.7,83.2L44.3,82.4L36.1,82.0L27.9,85.3L19.8,79.0L14.9,72.1L14.2,66.0L15.4,56.9L19.2,44.9L16.1,36.7L15.6,27.4z" fill="#5f3d2b"/><ellipse cx="30" cy="30" rx="3" ry="2.2" fill="#6f4933"/><ellipse cx="70" cy="75" rx="3.6" ry="2.6" fill="#6f4933"/><ellipse cx="76" cy="32" rx="2.2" ry="1.6" fill="#6f4933"/><ellipse cx="27" cy="70" rx="2" ry="1.4" fill="#6f4933"/><ellipse cx="12" cy="52" rx="1.8" ry="1.3" fill="#c08f55"/><ellipse cx="55" cy="10" rx="1.6" ry="1.2" fill="#c08f55"/><ellipse cx="89" cy="66" rx="2" ry="1.4" fill="#c08f55"/>`, B: `<path d="M8,2H92Q98,2 98,8V92Q98,98 92,98H8Q2,98 2,92V8Q2,2 8,2z" fill="#5f3d2b"/><path d="M2,8Q2,2 8,2H92Q98,2 98,8V20L88,24L74,17L60,22L45,15L30,21L15,16L2,24z" fill="#6d4732"/><path d="M2,80L14,84L29,78L46,85L63,79L80,86L98,79V92Q98,98 92,98H8Q2,98 2,92z" fill="#51331f"/><path d="M80,2C78,10 84,14 81,24M82,15C87,18 87,22 91,24M20,2C22,8 17,12 20,18" fill="none" stroke="#8a6244" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="14" cy="33" rx="3.4" ry="2.4" fill="#b08a5e"/><ellipse cx="86" cy="70" rx="4" ry="2.9" fill="#b08a5e"/><ellipse cx="24" cy="89" rx="3" ry="2.2" fill="#b08a5e"/><ellipse cx="70" cy="91" rx="2.2" ry="1.6" fill="#b08a5e"/><ellipse cx="20" cy="38" rx="2" ry="1.4" fill="#8a6244"/><ellipse cx="80" cy="75" rx="2.2" ry="1.6" fill="#8a6244"/><ellipse cx="87" cy="40" rx="2.6" ry="1.9" fill="#8a6244"/><ellipse cx="12" cy="66" rx="2.4" ry="1.7" fill="#8a6244"/><ellipse cx="50" cy="90" rx="2.4" ry="1.7" fill="#8a6244"/>`, C: `<path d="M8,2H92Q98,2 98,8V92Q98,98 92,98H8Q2,98 2,92V8Q2,2 8,2z" fill="#39424f"/><path d="M8,2H92Q98,2 98,8V89Q98,95 92,95H8Q2,95 2,89V8Q2,2 8,2z" fill="#566170"/><path d="M21.0,18.0L21.0,8.0L30.0,8.0L30.0,15.0L25.5,15.0L25.5,12.0M33.0,18.0L33.0,8.0L42.0,8.0L42.0,15.0L37.5,15.0L37.5,12.0M45.0,18.0L45.0,8.0L54.0,8.0L54.0,15.0L49.5,15.0L49.5,12.0M57.0,18.0L57.0,8.0L66.0,8.0L66.0,15.0L61.5,15.0L61.5,12.0M69.0,18.0L69.0,8.0L78.0,8.0L78.0,15.0L73.5,15.0L73.5,12.0M82.0,21.0L92.0,21.0L92.0,30.0L85.0,30.0L85.0,25.5L88.0,25.5M82.0,33.0L92.0,33.0L92.0,42.0L85.0,42.0L85.0,37.5L88.0,37.5M82.0,45.0L92.0,45.0L92.0,54.0L85.0,54.0L85.0,49.5L88.0,49.5M82.0,57.0L92.0,57.0L92.0,66.0L85.0,66.0L85.0,61.5L88.0,61.5M82.0,69.0L92.0,69.0L92.0,78.0L85.0,78.0L85.0,73.5L88.0,73.5M79.0,82.0L79.0,92.0L70.0,92.0L70.0,85.0L74.5,85.0L74.5,88.0M67.0,82.0L67.0,92.0L58.0,92.0L58.0,85.0L62.5,85.0L62.5,88.0M55.0,82.0L55.0,92.0L46.0,92.0L46.0,85.0L50.5,85.0L50.5,88.0M43.0,82.0L43.0,92.0L34.0,92.0L34.0,85.0L38.5,85.0L38.5,88.0M31.0,82.0L31.0,92.0L22.0,92.0L22.0,85.0L26.5,85.0L26.5,88.0M18.0,79.0L8.0,79.0L8.0,70.0L15.0,70.0L15.0,74.5L12.0,74.5M18.0,67.0L8.0,67.0L8.0,58.0L15.0,58.0L15.0,62.5L12.0,62.5M18.0,55.0L8.0,55.0L8.0,46.0L15.0,46.0L15.0,50.5L12.0,50.5M18.0,43.0L8.0,43.0L8.0,34.0L15.0,34.0L15.0,38.5L12.0,38.5M18.0,31.0L8.0,31.0L8.0,22.0L15.0,22.0L15.0,26.5L12.0,26.5M9,9h8v8h-8zM9,83h8v8h-8zM83,9h8v8h-8zM83,83h8v8h-8z" fill="none" stroke="#8f9bab" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>` };
-let CARD_FROM_BELOW = `<path d="M3.7,3.1L13.1,1.9L24.0,2.5L31.8,1.0L46.5,1.6L53.9,3.4L65.8,3.0L76.4,2.5L85.3,2.5L95.4,3.7L97.2,12.9L98.8,24.4L97.6,35.4L98.9,43.6L97.9,57.3L96.9,67.1L96.8,77.7L97.1,86.6L96.3,96.4L84.9,96.9L78.7,98.7L67.4,96.7L55.7,97.5L45.7,97.8L34.7,98.2L23.0,97.6L10.7,97.4L4.7,96.3L3.4,85.3L1.4,75.6L3.3,64.0L2.4,53.2L1.5,43.6L2.4,32.3L1.2,24.6L3.4,10.9z" fill="#a87b4a"/><path d="M8.5,8.3L15.5,8.2L23.8,6.5L33.0,5.2L41.4,7.0L51.3,4.9L57.8,4.9L68.7,7.3L74.1,8.4L86.8,7.1L91.0,8.5L95.4,13.7L95.3,24.0L94.5,31.3L93.6,39.3L92.1,49.7L92.9,58.8L92.9,67.4L94.4,75.9L91.5,87.0L91.5,90.1L83.9,94.2L77.3,94.3L69.3,92.4L59.1,92.1L50.5,91.7L39.8,95.5L33.9,91.9L24.0,91.6L15.6,95.2L9.0,91.5L5.6,83.6L5.8,77.9L7.5,65.4L5.5,60.4L4.7,51.7L5.2,40.0L6.3,32.3L7.4,25.2L7.1,16.8z" fill="#8a5a3a"/><path d="M21.0,24.0L28.5,19.7L33.9,17.6L44.9,17.2L53.0,14.8L63.9,15.0L73.4,13.7L81.9,21.0L83.6,27.4L81.4,35.9L86.1,44.6L82.4,56.0L82.2,64.9L84.0,75.8L79.0,77.2L74.2,82.5L63.4,84.3L56.7,83.2L44.3,82.4L36.1,82.0L27.9,85.3L19.8,79.0L14.9,72.1L14.2,66.0L15.4,56.9L19.2,44.9L16.1,36.7L15.6,27.4z" fill="#5f3d2b"/><ellipse cx="30" cy="30" rx="3" ry="2.2" fill="#6f4933"/><ellipse cx="70" cy="75" rx="3.6" ry="2.6" fill="#6f4933"/><ellipse cx="76" cy="32" rx="2.2" ry="1.6" fill="#6f4933"/><ellipse cx="27" cy="70" rx="2" ry="1.4" fill="#6f4933"/><ellipse cx="12" cy="52" rx="1.8" ry="1.3" fill="#c08f55"/><ellipse cx="55" cy="10" rx="1.6" ry="1.2" fill="#c08f55"/><ellipse cx="89" cy="66" rx="2" ry="1.4" fill="#c08f55"/>`;
+const CARD_FROM_BELOW = `<path d="M3.7,3.1L13.1,1.9L24.0,2.5L31.8,1.0L46.5,1.6L53.9,3.4L65.8,3.0L76.4,2.5L85.3,2.5L95.4,3.7L97.2,12.9L98.8,24.4L97.6,35.4L98.9,43.6L97.9,57.3L96.9,67.1L96.8,77.7L97.1,86.6L96.3,96.4L84.9,96.9L78.7,98.7L67.4,96.7L55.7,97.5L45.7,97.8L34.7,98.2L23.0,97.6L10.7,97.4L4.7,96.3L3.4,85.3L1.4,75.6L3.3,64.0L2.4,53.2L1.5,43.6L2.4,32.3L1.2,24.6L3.4,10.9z" fill="#a87b4a"/><path d="M8.5,8.3L15.5,8.2L23.8,6.5L33.0,5.2L41.4,7.0L51.3,4.9L57.8,4.9L68.7,7.3L74.1,8.4L86.8,7.1L91.0,8.5L95.4,13.7L95.3,24.0L94.5,31.3L93.6,39.3L92.1,49.7L92.9,58.8L92.9,67.4L94.4,75.9L91.5,87.0L91.5,90.1L83.9,94.2L77.3,94.3L69.3,92.4L59.1,92.1L50.5,91.7L39.8,95.5L33.9,91.9L24.0,91.6L15.6,95.2L9.0,91.5L5.6,83.6L5.8,77.9L7.5,65.4L5.5,60.4L4.7,51.7L5.2,40.0L6.3,32.3L7.4,25.2L7.1,16.8z" fill="#8a5a3a"/><path d="M21.0,24.0L28.5,19.7L33.9,17.6L44.9,17.2L53.0,14.8L63.9,15.0L73.4,13.7L81.9,21.0L83.6,27.4L81.4,35.9L86.1,44.6L82.4,56.0L82.2,64.9L84.0,75.8L79.0,77.2L74.2,82.5L63.4,84.3L56.7,83.2L44.3,82.4L36.1,82.0L27.9,85.3L19.8,79.0L14.9,72.1L14.2,66.0L15.4,56.9L19.2,44.9L16.1,36.7L15.6,27.4z" fill="#5f3d2b"/><ellipse cx="30" cy="30" rx="3" ry="2.2" fill="#6f4933"/><ellipse cx="70" cy="75" rx="3.6" ry="2.6" fill="#6f4933"/><ellipse cx="76" cy="32" rx="2.2" ry="1.6" fill="#6f4933"/><ellipse cx="27" cy="70" rx="2" ry="1.4" fill="#6f4933"/><ellipse cx="12" cy="52" rx="1.8" ry="1.3" fill="#c08f55"/><ellipse cx="55" cy="10" rx="1.6" ry="1.2" fill="#c08f55"/><ellipse cx="89" cy="66" rx="2" ry="1.4" fill="#c08f55"/>`;
 
 // Lets these parts of the page fade or move, and says when it is over.
 function animate(elements, steps, time) {

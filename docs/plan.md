@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 37, with the hungry evenings of Scylla, is built and waits for the student. Before the "accept" come a lighter bar and a new pile of cards: three looks are in the mock-up and wait for a choice (back to Design). Steps 1 and 4 to 36 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 37, with the hungry evenings of Scylla, is built and waits for the student. Implementation and Validation are open. Steps 1 and 4 to 36 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
