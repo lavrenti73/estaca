@@ -41,7 +41,7 @@ test("D387: four players with points of three digits fit in the shortest bar aro
     return Number(rule.match(new RegExp(`[ ;{]${property}: (?:0 )?([\\d.]+)px`))[1]);
   };
   const { long } = View.seatsFor({ width: 760, height: 600 }, 4)[0], digits = (font) => 3 * 0.6 * font;
-  const own = size(".tight:not(.over) .player.mine > .flag", "width") + digits(size(".tight:not(.over) .player.mine b", "font-size")) + 16;
+  const own = size(".tight:not(.over) .player.mine > .flag", "width") + digits(size(".tight:not(.over) .player.mine b", "font-size")) + 25;
   const other = size(".tight:not(.over) .player > .flag", "width") + size(".tight:not(.over) .player", "gap") + digits(size(".tight:not(.over) .player b", "font-size"));
   const chest = 5 * size(".tight .token", "width") + 4 * size(".tight .purse", "gap"), gaps = 12 + 3 * 7 + 3 * size(".tight:not(.over) :is(.who, .others)", "gap");
   const needed = own + 3 * other + chest + 2 * 50 + gaps;

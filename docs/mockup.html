@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece, played in turns on one screen. It shows Circe's new violet temple, and seven short scenes that explain the Minotaur, Circe, Scylla and Medusa.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece, played in turns on one screen. It shows a new rule: while Scylla is hungry, each player who gave her no fish that day loses 2 points in the evening.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -93,8 +93,15 @@
   #hand { grid-area: hand; }
   #pile { grid-area: pile; position: relative; }
   #panel svg { display: block; width: 100%; overflow: visible; }
-  #pile span { position: absolute; inset: 0 7px 7px 0; display: grid; place-items: center; color: var(--dark); font-size: 20px; font-weight: 700; }
-  #pile:not(:disabled) .top { stroke: var(--mark); stroke-width: 7; }
+  #pile span { position: absolute; inset: 0; display: grid; place-items: center; color: #fff3d6; font-size: 23px; font-weight: 500; font-variant-numeric: tabular-nums; }
+  /* When it is time to take a card, the pile glows softly and slowly. */
+  #pile { isolation: isolate; }
+  #pile::before { content: ""; position: absolute; z-index: -1; inset: 3px; border-radius: 8px; box-shadow: 0 0 6px 3px #ffe2a0, 0 0 20px 8px #ffc46a; opacity: 0; transition: opacity .3s; }
+  #pile:not(:disabled)::before { opacity: .6; animation: breathes 3.2s ease-in-out infinite; }
+  @keyframes breathes { 50% { opacity: .25; } }
+  .still #pile:not(:disabled)::before { animation: none; }
+  @media (prefers-reduced-motion: reduce) { #pile:not(:disabled)::before { animation: none; } }
+  #hand .turning { position: absolute; inset: 0; }
   /* The coins for the ferryman. On a phone they stand at the edge of the panel, and turn with it. */
   .purse { display: flex; align-items: center; }
   #panel .purse svg, .purse svg { width: 30px; height: 30px; margin: 0 1px; overflow: visible; opacity: .75; }
@@ -228,6 +235,19 @@
   .player1 { --own: var(--player1); }
   .player2 { --own: var(--player2); }
   .player3 { --own: var(--player3); }
+  /* While Scylla is hungry: her small head and -2 at the lower corner of a plate, like the points won at the upper one. */
+  .tribute { position: absolute; right: -4px; bottom: -8px; z-index: 1; display: flex; align-items: center; gap: 2px; height: 18px; margin: 0; padding: 0 7px 0 3px; border: 0; border-radius: 9px; background: var(--dark); color: #fff; font: inherit; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+  .tribute svg, #panel .tribute svg { flex: none; display: block; width: 15px; height: 15px; overflow: hidden; }
+  /* Plates in two rows need a little room for it, as long as she is there. */
+  .many.beside.hungry:not(.over) #panel .who { row-gap: 26px; }
+  .beside:not(.over) .player > .tribute { bottom: -12px; }
+  .player:has(> .tribute) { cursor: pointer; }
+  .puff { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
+  .puff span { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #f4f1e6; }
+  /* The plate that explains takes no touch, but its button does. */
+  #plate button { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0 0; padding: 0 16px 0 10px; border: 0; border-radius: 10px; background: #1f5f73; color: #fff; font: inherit; font-weight: 700; pointer-events: auto; cursor: pointer; }
+  #plate button svg { width: 30px; height: 20px; }
+  body:not(.over) #other { overflow: visible; } /* it would cut the tag at the edge */
   .player4 { --own: var(--player4); }
   .others { display: contents; }
   body:not(.over) .others { display: flex; }
@@ -237,24 +257,24 @@
   body:not(.over) .player > .head { width: 32px; height: 32px; margin: -3px 0; }
   body:not(.over) .player b { margin: 0; font-size: 19px; font-variant-numeric: tabular-nums; }
   body:not(.over) .player > .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  body:not(.over) .player > i:not(:empty) { position: absolute; right: -3px; top: auto; bottom: calc(100% - 3px); margin: 0; padding: 0 4px; border-radius: 8px; background: var(--dark); font-size: 12px; line-height: 14px; }
-  body:not(.over) .player.plate { padding: 5px 12px 5px 6px; background: var(--own); color: #fff; }
+  body:not(.over) .player > i:not(:empty) { position: absolute; right: -3px; top: auto; bottom: calc(100% - 3px); margin: 0; padding: 0 6px; border-radius: 8px; background: var(--dark); font-size: 12px; line-height: 16px; font-weight: 500; }
+  body:not(.over) .player.plate { padding: 7px 15px 7px 9px; background: var(--own); color: #fff; gap: 8px; border-radius: 12px; }
   body:not(.over) .player3.plate { color: var(--dark); }
   body:not(.over) .player.now { box-shadow: 0 0 0 3.5px var(--now); }
   /* Around the table and face to face on a tablet: the own plate, the others, the chest, the card and the pile. */
   :is(.table, .low):not(.over) :is(#panel, .bar, #other) { padding: 6px 12px; column-gap: 16px; align-items: center; }
-  :is(.table, .low):not(.over) .player.mine { height: 62px; padding: 0 14px 0 9px; gap: 9px; border-radius: 12px; }
-  :is(.table, .low):not(.over) .player.mine > .flag { width: 42px; height: 42px; }
-  :is(.table, .low):not(.over) .player.mine b { margin: 0; font-size: 31px; }
+  :is(.table, .low):not(.over) .player.mine { height: 62px; padding: 0 20px 0 16px; gap: 11px; border-radius: 14px; }
+  :is(.table, .low):not(.over) .player.mine > .flag { width: 32px; height: 32px; }
+  :is(.table, .low):not(.over) .player.mine b { margin: 0; font-size: 28px; }
   /* Four players: more points and less room. */
   .four.table:not(.over, .tight) :is(#panel, .bar) { padding-inline: 9px; column-gap: 10px; }
   .four.table:not(.over, .tight) :is(.who, .others) { gap: 8px; }
   .four.table:not(.over, .tight) .player { gap: 3px; }
   .four.table:not(.over, .tight) .player > .flag { width: 24px; height: 24px; }
   .four.table:not(.over, .tight) .player b { font-size: 17px; }
-  .four.table:not(.over, .tight) .player.mine { padding: 0 9px 0 7px; gap: 6px; }
-  .four.table:not(.over, .tight) .player.mine > .flag { width: 38px; height: 38px; }
-  .four.table:not(.over, .tight) .player.mine b { font-size: 28px; }
+  .four.table:not(.over, .tight) .player.mine { padding: 0 19px 0 15px; gap: 10px; }
+  .four.table:not(.over, .tight) .player.mine > .flag { width: 30px; height: 30px; }
+  .four.table:not(.over, .tight) .player.mine b { font-size: 26px; }
   .four.table:not(.over, .tight) .purse { gap: 1px; }
   .low:not(.over) :is(#panel, #other) { left: 50%; right: auto; width: 640px; translate: -50% 0; }
   .low:not(.over) #other { grid-template: 1fr / 1fr max-content 62px 62px 44px; }
@@ -266,26 +286,26 @@
   .tight:not(.over) .player { gap: 3px; }
   .tight:not(.over) .player > .flag { width: 20px; height: 20px; }
   .tight:not(.over) .player b { font-size: 16px; }
-  .tight:not(.over) .player.mine { padding: 0 7px 0 5px; gap: 4px; }
-  .tight:not(.over) .player.mine > .flag { width: 28px; height: 28px; }
-  .tight:not(.over) .player.mine b { font-size: 22px; }
+  .tight:not(.over) .player.mine { padding: 0 11px 0 9px; gap: 5px; }
+  .tight:not(.over) .player.mine > .flag { width: 20px; height: 20px; }
+  .tight:not(.over) .player.mine b { font-size: 21px; }
   /* One panel for everybody, below the map: all plates in one row, and below them the card, the pile and the chest. */
   body:not(.over, .table, .low, .beside) :is(#panel, #other) { height: 134px; }
   body:not(.over, .table, .low, .beside) #panel { grid-template: "who who who menu" 42px "hand pile purse purse" 1fr / 66px 66px 1fr 40px; padding: 8px 10px; gap: 6px 12px; }
   body:not(.over, .table, .low, .beside) #purse { grid-area: purse; justify-self: end; }
   body:not(.over, .table, .low, .beside) #panel .who { grid-column: 1 / 4; max-width: none; padding: 0; gap: 9px; }
-  body:not(.over, .table, .low, .beside) .player.plate { height: 38px; padding: 0 9px 0 5px; }
+  body:not(.over, .table, .low, .beside) .player.plate { height: 40px; padding: 0 14px 0 9px; }
   body:not(.over, .table, .low, .beside) #zoom { bottom: 146px; }
   body.turned:not(.over, .table, .low, .beside) #zoom { inset: 146px auto auto 8px; }
   body.many:not(.over, .table, .low, .beside) #panel .who { gap: 7px; justify-content: start; }
-  body.many:not(.over, .table, .low, .beside) .player.plate { gap: 3px; padding: 0 6px 0 4px; }
+  body.many:not(.over, .table, .low, .beside) .player.plate { gap: 6px; padding: 0 4px; flex: 1 1 0; justify-content: center; max-width: 92px; }
   body.many:not(.over, .table, .low, .beside) .player > .flag { width: 24px; height: 24px; }
   body.many:not(.over, .table, .low, .beside) .player b { font-size: 17px; }
   body:not(.over, .table, .low, .beside) #hand:not(:disabled)::after { right: -5px; top: -5px; }
   /* One panel beside the map: the plates two by two. */
-  .beside:not(.over) #panel { width: 190px; height: min(292px, 100% - 12px); grid-template: "who who" auto "hand pile" 76px "purse purse" 60px "menu menu" 30px / 1fr 1fr; gap: 9px 14px; align-content: center; }
+  .beside:not(.over) #panel { width: 190px; height: min(306px, 100% - 12px); grid-template: "who who" auto "hand pile" 76px "purse purse" 60px "menu menu" 30px / 1fr 1fr; gap: 9px 14px; align-content: center; }
   .beside:not(.over) .who { display: grid; grid-template-columns: 1fr 1fr; gap: 9px 10px; }
-  .beside:not(.over) .player.plate { padding: 4px 8px 4px 5px; }
+  .beside:not(.over) .player.plate { padding: 7px 6px 7px 8px; gap: 7px; }
   .beside:not(.over) #panel #purse { grid-area: purse; justify-self: center; }
   /* Alone, the head of the computer needs more room than a flag, also beside points of three digits. */
   .solo.beside:not(.over) #panel { width: 218px; }
@@ -298,7 +318,7 @@
   .ownbar:not(.over) #panel { width: 566px; }
   .ownbar #other { display: none; }
   .ownbar:not(.over) #other { left: auto; right: 6px; width: 346px; height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 4px 12px 4px 5px; overflow: visible; rotate: none; translate: none; }
-  .ownbar:not(.over) #other .player.plate { height: 42px; padding: 0 11px 0 6px; gap: 6px; }
+  .ownbar:not(.over) #other .player.plate { height: 42px; padding: 0 14px 0 9px; gap: 8px; }
   .ownbar:not(.over) #other .player.plate b { font-size: 22px; }
   .ownbar:not(.over) #other .purse { gap: 7px; cursor: default; }
   .ownbar:not(.over) #other .token { min-width: 0; display: flex; align-items: center; gap: 2px; font-size: 14px; }
@@ -307,6 +327,13 @@
   .ownbar:not(.over) #theirs { display: block; }
   #theirs.shown { opacity: 1; }
   #theirs svg { display: block; width: 100%; height: 100%; border-radius: 4px; }
+  /* Light numbers, small flags and room around them, in every bar. */
+  body:not(.over) :is(.player b, .token) { font-weight: 500; }
+  body:not(.over) .player.plate > .flag { width: 25px; height: 25px; }
+  .four.table:not(.over, .tight) #panel .who { column-gap: 14px; }
+  body.many:not(.over, .table, .low, .beside) .player.plate > .flag { width: 22px; height: 22px; }
+  .beside:not(.over) .player.plate > .flag { width: 22px; height: 22px; }
+  .beside:not(.over) .player.plate b { font-size: 18px; }
   /* Whose turn it is: that bar is a lighter blue. */
   :is(.face, .table):not(.over) #panel { background: var(--panel-now); border-color: #a9cdea; }
   /* The card in the hand shows that a tap turns it, and more clearly when it fits nowhere this way. */
@@ -340,7 +367,7 @@
   @media (max-width: 380px) { .civ:not(.over) .token { width: 30px; } .civ:not(.over) .purse { gap: 2px; } }
   .site, .choice { cursor: pointer; pointer-events: auto; }
   :is(.site, .choice):focus { outline: none; }
-  .glow { fill: none; stroke: var(--mark); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
+  .glow { fill: none; stroke: #ffc93c; stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
   .site:focus-visible .glow { stroke-width: 9; }
   .site.wonder .glow { stroke: #ffd75e; }
   svg .plate { stroke: var(--mark); stroke-width: 4; }
@@ -350,17 +377,21 @@
   @keyframes call { 50% { stroke-width: 9; } }
   .still .glow { animation: none; stroke-width: 6; }
   @media (prefers-reduced-motion: reduce) { .glow, .civ #purse.helps [data-token="coin"] { animation: none; stroke-width: 6; } }
+  /* ---------- Circe's temple and the scenes, stone, and the scourges. */
+  .rests .flame { display: none; } /* this temple has called Circe already */
   .flame { animation: flares .9s ease-in-out infinite alternate; }
   @keyframes flares { from { transform: scale(.85, .8); } to { transform: scale(1.1, 1.25); } }
   .ray { animation: shines 2.4s ease-in-out infinite; }
   @keyframes shines { 50% { opacity: .55; } }
+  /* A round picture in front of the map. It takes no touch, so that nobody has to wait for its end. */
   #scene { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 6px 18px #0009); }
-  #scene[hidden] { display: none; }
+  #scene[hidden], #closeScene[hidden] { display: none; }
+  /* Large enough for a finger: 48 to tap, of which one sees 36. */
+  #closeScene { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
+  #closeScene svg { width: 36px; height: 36px; filter: drop-shadow(0 2px 5px #0007); }
+  /* The card in the hand would bring Circe. */
   .calls .square > rect { fill: #6d35b5d9; stroke: #ffc93c; }
   .calls #hand { border-radius: 8px; box-shadow: 0 0 0 4px #b06cff, 0 0 22px 8px #b06cff; }
-  /* ---------- Circe's smoke, stone, and the scourges. */
-  .violet { animation: rises 3.5s ease-in-out infinite; }
-  @keyframes rises { 0% { transform: translateY(5px); opacity: .25; } 50% { opacity: .95; } 100% { transform: translateY(-7px); opacity: .15; } }
   /* What a wonder does by itself is drawn anew all the time, so the picture of it that stands still goes meanwhile. */
   body:not(.still) .building.alive .byItself { display: none; }
   .still #wonders, .still #speech { display: none; }
@@ -372,8 +403,8 @@
   .snaps { animation: snaps .9s ease-in-out infinite alternate; }
   .snaps:nth-of-type(2n) { animation-delay: -.45s; }
   @keyframes snaps { from { transform: translateY(1.5px); } to { transform: translateY(-2px); } }
-  .still :is(.violet, .sways, .snaps) { animation: none; }
-  @media (prefers-reduced-motion: reduce) { .violet, .sways, .snaps { animation: none; } }
+  .still :is(.flame, .ray, .sways, .snaps) { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .flame, .ray, .sways, .snaps { animation: none; } }
   /* ---------- What is under the finger: the plate after a long press. It takes no touch itself. */
   #plate { position: fixed; z-index: 5; left: 0; top: 0; width: min(330px, 88vw); padding: 12px 14px; border: 2px solid #14233f; border-radius: 14px; background: #fff8e2; color: #14233f; box-shadow: 0 6px 22px #0008; font-size: 16px; line-height: 1.35; pointer-events: none; }
   #plate[hidden] { display: none; }
@@ -515,6 +546,8 @@
   <svg id="sky" aria-hidden="true"></svg>
   <div id="night" aria-hidden="true"></div>
   <svg id="map" role="group" aria-label="The map"></svg>
+  <svg id="scene" viewBox="-110 -110 220 276" aria-hidden="true" hidden></svg>
+  <button id="closeScene" aria-label="Close the picture" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.500" fill="#fff8e2" stroke="#d9a92e" stroke-width="2"/><path d="M12,12L24,24M24,12L12,24" stroke="#4a2a7a" stroke-width="3" stroke-linecap="round"/></svg></button>
   <svg id="statue" viewBox="-26 -18 164 298" role="group" aria-label="The statue of Athena that everybody builds"></svg>
   <div id="zoom">
     <button id="all" aria-label="Show the whole map">All</button>
@@ -530,7 +563,7 @@
     <div class="who"></div>
     <p id="message" aria-live="polite" tabindex="-1"><span></span><small></small></p>
     <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
-    <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
+    <button id="pile"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span></span></button>
     <button id="again" hidden>New game</button>
     <button id="purse" class="purse"></button>
     <details id="options">
@@ -540,7 +573,7 @@
         <label id="faceLabel"><input type="checkbox" id="face"> <span>Face to face</span></label>
         <label><input type="checkbox" id="animals"> Animals move</label>
         <label><input type="checkbox" id="sounds"> Sounds</label>
-        <button id="help">What scores?</button>
+        <button id="help">How to play</button>
         <button id="new">New game</button>
         <p id="soundState"></p>
         <p id="version"></p>
@@ -548,7 +581,7 @@
     </details>
   </aside>
 </main>
-<div id="wayback" role="status">The page is enlarged. Pinch two fingers together, anywhere, to see everything again.</div>
+<div id="wayback" role="status">The page is too big. Pinch with two fingers to see everything again.</div>
 <dialog id="players">
   <h2>Who plays?</h2>
   <button class="count" data-players="2"><span class="number">2 players</span></button>
@@ -558,12 +591,12 @@
   <p class="alone">Or play alone</p>
   <div id="rivals">
     <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
-    <button data-rival="Fox"><span class="head"></span>The Fox<small>Sly, thinks ahead</small></button>
+    <button data-rival="Fox"><span class="head"></span>The Fox<small>Clever, thinks ahead</small></button>
   </div>
 </dialog>
 <dialog id="sure">
   <h2>End this game?</h2>
-  <p>This world falls apart, and you start a new one.</p>
+  <p>This world falls apart. Then you start a new one.</p>
   <button id="end">Yes, a new game</button>
   <button id="keep">Go on with this game</button>
 </dialog>
@@ -580,31 +613,31 @@
 <dialog id="prices" aria-label="What each building costs"></dialog>
 <dialog id="rulebook">
   <h2>How to win points</h2>
-  <p>We build a land together, card by card. When something is <b>closed all around</b>, everyone gets points for <b>their own cards</b> in it.</p>
+  <p>Lay cards and build one land together. Is a road, a city or a lake <b>closed all around</b>? Then every player gets points for <b>their own cards</b> in it.</p>
   <table>
-    <tr><td>Road</td><td>1 point a card</td></tr>
-    <tr><td>Mountains</td><td>1 point a card</td></tr>
-    <tr><td>City</td><td>2 points a card</td></tr>
-    <tr><td>Lake</td><td>2 points a card</td></tr>
-    <tr><td>Olive grove</td><td>3 points a card</td></tr>
-    <tr><td>Labyrinth</td><td>3 points a card</td></tr>
-    <tr><td>Meadow</td><td>nothing, it is just pretty</td></tr>
+    <tr><td>Road</td><td>1 point for each card</td></tr>
+    <tr><td>Mountains</td><td>1 point for each card</td></tr>
+    <tr><td>City</td><td>2 points for each card</td></tr>
+    <tr><td>Lake</td><td>2 points for each card</td></tr>
+    <tr><td>Olive grove</td><td>3 points for each card</td></tr>
+    <tr><td>Labyrinth</td><td>3 points for each card</td></tr>
+    <tr><td>Meadow</td><td>no points, it is just pretty</td></tr>
   </table>
   <p id="whose"></p>
-  <p>Who puts the <b>last card</b> never gets less than any other player, and always gets <b>2 extra</b>.</p>
-  <p>Is it <b>big</b>, with 5 cards or more? Then each card counts <b>three times</b>!</p>
-  <p>Cards can only touch where they show the same land. But you have <b>3 coins</b> for the whole game!<span id="moreCoins"> (With "Civilisation" you have 3 again in every new age.)</span></p>
-  <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Your road meets a card <b>without a road</b>? Pay <b>the ferryman 1 coin</b>, and he carries the road straight across. There must be <b>meadow on both sides</b> of his way, and no card yet behind it. There the road goes on, for everybody! He never goes where a land touches the road.</span></p>
-  <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does that card have <b>a road of its own</b>? Then it needs a <b>bridge</b>, and <b>meadow on both sides</b>. None shall pass the guard, but for <b>1 coin</b> he lets your road over. The two roads stay two roads.</span></p>
-  <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Are there <b>cities, mountains or labyrinths</b> on both sides of the way? Then your road takes the <b>balloon</b>. It costs <b>1 coin</b> too.</span></p>
-  <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span>Where <b>three roads</b> meet there is a <b>village</b>. All three roads <b>end</b> there, and each one can be finished by itself.</span></p>
-  <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks one card further on every turn, to where something is almost finished. <b>Nobody builds on the 8 squares around him</b>. Everywhere else you can. Before that he hides in there. Do you see his <b>eyes</b>? Tap him, but do not frighten <b>Ariadne</b> too much!</span></p>
-  <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes. When she finds him, he turns into a <b>princess</b>, and you get <b>5 points</b>. Then the next closed labyrinth lets a <b>new Minotaur</b> out, but there is <b>never more than one</b>.</span></p>
-  <p>The card that is crossed counts as a card of your road.</p>
+  <p>Did you lay the <b>last card</b>? You get <b>2 extra</b> points, and never less than any other player.</p>
+  <p><b>Big</b> means 5 cards or more. Then each card counts <b>three times</b>!</p>
+  <p>A card fits where the same land touches. Is a card in the way of your road? Use a coin to cross it! You have <b>3 coins</b> for the whole game.<span id="moreCoins"> (With "Civilisation" you have 3 again in every new age.)</span></p>
+  <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Does the card have <b>no road</b>? Pay <b>the ferryman 1 coin</b>. He takes your road straight across. He needs <b>meadow on both sides</b> and an empty square behind the card. There the road goes on, for everybody. He cannot go where a land touches the road.</span></p>
+  <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does the card have <b>its own road</b>? Then you need a <b>bridge</b>, and <b>meadow on both sides</b>. The guard lets your road cross for <b>1 coin</b>. The two roads stay two roads.</span></p>
+  <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Is there a <b>city, mountains or a labyrinth</b> on both sides of the way? Then the <b>balloon</b> takes your road across. It costs <b>1 coin</b> too.</span></p>
+  <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span><b>Three roads</b> meet in a <b>village</b>. Each road <b>ends</b> there. So you can close each road by itself.</span></p>
+  <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks 1 square each turn, to a land that is almost closed. <b>Nobody can lay a card or build next to him</b>, on all 8 sides. Before he gets out, you can see his <b>eyes</b> in the labyrinth. Tap him! But do not scare <b>Ariadne</b> too much.</span></p>
+  <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes to help at once. Is there already a temple? Then she comes after <b>3 turns</b>. Each temple calls her only once. <span id="templeStages">(With "Civilisation" there is one temple at first. Two come in the second age, and one in the third.) </span>When she finds the Minotaur, he becomes a <b>princess</b>. The player who laid the temple gets <b>5 points</b>. The next closed labyrinth lets out a <b>new Minotaur</b>, but there is <b>never more than one</b>.</span></p>
+  <p>A card that you cross counts as a card of your road.</p>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>2 fish</b>, and <b>mountains</b> give <b>2 stones</b>. They fly into your chest, and the numbers say how many you have.</span></p>
-  <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>Before you reveal a card you may <b>build</b>, on closed land where one of the cards is yours, and in your own village. <b>One place, one building!</b> You can build again and again, as long as your goods last. Tap your chest to see what everything costs.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>2 fish</b>. <b>Mountains</b> give <b>2 stones</b>. Your chest shows how many you have.</span></p>
+  <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a card. Tap a hammer on the map. You can build on a closed land with one of your cards, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
   <table>
     <tr><td>City: <b>theatre</b></td><td>stone + wood</td><td>6 points</td></tr>
     <tr><td>Village: <b>agora</b></td><td>stone + fish</td><td>3 points, and 1 every evening</td></tr>
@@ -612,17 +645,19 @@
     <tr><td>Olive grove: <b>taverna</b></td><td>wood + oil</td><td>3 points</td></tr>
     <tr><td>Small temple: <b>great temple</b></td><td>stone + oil</td><td>6 points</td></tr>
   </table>
-  <p>A <b>village</b> is where three roads meet. It belongs to whoever laid it, and nothing has to be closed. The <b>great temple</b> makes Circe faster, and beside it the Minotaur stops nobody.</p>
-  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A closed road that passes a <b>city</b> and also <b>another city, a village, a grove, a lake or mountains</b> is a <b>trade road</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to everyone with a card in it, and <b>2 points</b> if there is a theatre in the city. A game has <b>six evenings</b>.</span></p>
+  <p>You can build in your <b>village</b> at once. You do not have to close anything. The <b>great temple</b> makes Circe faster. Next to it, the Minotaur stops nobody.</p>
+  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A <b>trade road</b> is a closed road that goes past a <b>city</b> and one more place: <b>another city, a village, a grove, a lake or mountains</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to each player with a card in it. With a theatre in the city it gives <b>2 points</b>. A game has <b>six evenings</b>.</span></p>
   <h2>The three ages</h2>
-  <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one great <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she grows by <b>3 stones</b> in your colour. You get <b>3 points</b>. Everything that somebody builds gives her <b>1</b> white stone.</span></p>
-  <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>6 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
-  <p><b>The Archaic Age:</b> ships sail. Every harbour has a ship, and so has every new card. Each brings its owner <b>1 point</b> every evening.</p>
-  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. No ship brings points, nobody builds a harbour, and she snatches the fish of every lake that you close, but only as many as she still needs. She is just hungry! <b>Tap her</b> and throw her a fish instead of building: <b>2 points</b>. With her <b>third fish</b> she is a <b>nymph</b> again, and the last fish brings <b>5</b>.</span></p>
-  <p><b>The Classical Age:</b> any <b>3 different goods</b> now pay for a <b>wonder</b> on closed land with a card of yours, where nothing stands yet: a <b>lighthouse</b> in a lake, an <b>oracle</b> in the mountains, a <b>stadium</b> in a grove. Each gives <b>12 points</b> and can stand only once. Where you can build one, nothing cheaper is offered. New cards have a treasury with a big <b>chest of gold</b>: out of it comes one good, the one that you have least of.</p>
-  <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>: a land with a grey card brings nothing, and nobody builds there. Cards can be laid everywhere. She needs a <b>mirror</b>: <b>close a lake</b>, anywhere on the map. <b>Tap her</b> to see where. Then she is a <b>girl</b> again, and you get <b>5 points</b>.</span></p>
-  <p><b>Hold your finger</b> on anything on the map, or on your own card, and you can read what it is and what it does.</p>
-  <p>There is <b>never more than one</b> of them: Minotaur, Scylla or Medusa. Whoever turns Scylla or Medusa back also gives Athena <b>1</b> white stone.</p>
+  <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one big <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she gets <b>3 stones</b> in your colour. You get <b>3 points</b>. Every new building gives her <b>1</b> white stone.</span></p>
+  <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>6 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new card</b>.</p>
+  <p><b>The Archaic Age:</b> ships sail. Every harbour and every new card has a ship. Each ship brings its owner <b>1 point</b> every evening.</p>
+  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>5 fish</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last fish. You can give her <b>1 fish in a turn</b>. Close a lake to get more fish.</span></p>
+  <p><b>Every evening</b> Scylla looks who gave her a fish that day. Did you give her none? Then you <b>lose 2 points</b>. Do you see her head and <b>−2</b> at your points? Then she still waits for your fish. <b>Tap it</b> to read more. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
+  <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>5 fish</b> she is a friendly <b>nymph</b> again.</span></p>
+  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your cards and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New cards have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of.</p>
+  <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. You can still lay cards. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a <b>girl</b> again, and you get <b>5 points</b>.</span></p>
+  <p><b>Hold your finger</b> on the map or on your card. Then you can read what it is and what it does.</p>
+  <p>There is <b>never more than one</b> of them on the map: the Minotaur, Scylla or Medusa. If you stop Scylla or Medusa, Athena gets <b>1</b> white stone too.</p>
   </div><!-- the end of the extension -->
   <button id="close">Back to the game</button>
 </dialog>
@@ -638,6 +673,7 @@ const BIG_COUNTS = 3;
 const LAST_CARD_EXTRA = 2;
 const COINS = 3; // for the ferryman and for bridges: each player, for the whole game
 const CIRCE_STEPS = { alone: 2, withTemple: 3 }; // cards she walks in a turn, and with a great temple on the map. The Minotaur walks one
+const CIRCE_WAITS = 3; // turns after he got out: then a temple that was there before calls her
 const MINOTAUR_REMEMBERS = 4; // turns: where he was in these he does not go again, if he has another goal
 const REWARD = 5; // for the temple of Circe, when she reaches him
 const MEADOW = "P"; // the land that does nothing
@@ -674,13 +710,16 @@ const STATUE = [5, 11]; // the stones that she needs for the second age, and the
 const GIFT = { kinds: 3, stones: 3, now: 3, later: 6 };
 const BUILDING_STONES = 1; // for Athena, from everything that somebody builds
 const THANKS_STONES = 1; // and for each scourge that is turned back
-const NEW_CARDS_AMONG = 12; // half of the next so many cards are new ones when an age begins
+// With the extension the temples of Circe come in stages: one card from the beginning, and these many more with each age.
+// Until then the cards of "instead" lie in the pile, so that it stays as high as it was.
+const TEMPLES = { card: "PPRP", later: { 2: 2, 3: 1 }, instead: ["CPRP", "CPRP", "RRRP"] };
 const SHIP = { points: 1 }; // each evening for each ship, from the second age on
 const WONDERS = { lighthouse: LAKE, oracle: MOUNTAINS, stadium: GROVE }; // each once in a game, and on which land
 const WONDER_POINTS = 12;
 // The scourges after the Minotaur: from which age on each one comes, and on which finished land she wakes.
 const SCOURGES = { scylla: { age: 2, land: LAKE }, medusa: { age: 3, land: MOUNTAINS } };
-const HUNGER = { fish: 3, each: 2, last: 5 }; // of Scylla: how many fish, and the points for one from a chest and for the last one
+const HUNGER = { fish: 5, each: 2, last: 5 }; // of Scylla: how many fish, and the points for one from a chest and for the last one
+const HUNGRY_EVENING = 2; // the points that each player loses in the evening who has not fed her that day
 const MIRROR_POINTS = 5; // for closing the lake in which Medusa sees herself
 const GREY_REACH = 1; // cards: so far around Medusa everything is stone
 // The new cards of each age, and what stands on them. The welcome shows the first three. They are turned as no card in the pile is, so that nobody takes one for the other.
@@ -879,6 +918,10 @@ class Pile {
     shuffle(this.cards, Math.random);
     this.newCards = []; // those of the age that began last
   }
+  // For a game with ages: the temples that come later leave the pile, and other cards take their places.
+  keepTemplesForLater() {
+    for (const edges of TEMPLES.instead) this.cards[this.cards.indexOf(TEMPLES.card)] = edges;
+  }
   get left() {
     return this.cards.length;
   }
@@ -894,12 +937,12 @@ class Pile {
   static whatStandsOn(edges) {
     return Object.values(NEW_CARDS).find(({ cards }) => cards.includes(edges))?.holds ?? null;
   }
-  // A new age: its cards take the place of half of the next cards. The pile stays as high as it was.
+  // A new age: its cards, and its temples, take the place of half of the next cards. The pile stays as high as it was.
   bringIn(age, chance = Math.random) {
     this.newCards = [...NEW_CARDS[age].cards];
-    const among = Math.min(NEW_CARDS_AMONG, this.left);
+    const coming = [...this.newCards, ...Array(TEMPLES.later[age]).fill(TEMPLES.card)];
+    const among = Math.min(2 * coming.length, this.left);
     const places = Array.from({ length: among }, (_, i) => this.left - 1 - i);
-    const coming = [...this.newCards];
     shuffle(places, chance);
     shuffle(coming, chance);
     for (const edges of coming.slice(0, Math.floor(among / 2))) this.cards[places.pop()] = edges;
@@ -1142,6 +1185,9 @@ class Minotaur {
     this.circe = null;
     this.princesses = []; // the squares where they are
     this.temple = null; // the card that brought Circe: its square and its player
+    this.turnsOut = 0; // since he got out
+    this.called = []; // the temples that have called Circe
+    this.helper = null; // the square of the temple that will call her soon
     this.goal = null; // the card he walks to
     this.trail = []; // the cards where he was, the last one first
     this.isMild = false; // then he refuses nothing
@@ -1158,6 +1204,12 @@ class Minotaur {
   refuses(square) {
     if (!this.place || this.isMild) return false;
     return Minotaur.isBeside(square, this.place) && !this.isProtected(square);
+  }
+  // Does nobody dare to build in this land? One card where he stands or beside him is enough.
+  forbids({ cards }) {
+    if (!this.place || this.isMild) return false;
+    const isNear = (square) => isSameSquare(square, this.place) || Minotaur.isBeside(square, this.place);
+    return [...cards].some((square) => isNear(square) && !this.isProtected(square));
   }
   static isBeside(one, other) {
     return Math.max(Math.abs(one.row - other.row), Math.abs(one.column - other.column)) === 1;
@@ -1179,16 +1231,19 @@ class Minotaur {
     else this.bringCirce(board, newest, cardsLeft);
     if (this.circe && isSameSquare(this.circe, this.place)) this.becomePrincess();
     else this.lookAround(board, cardsLeft);
+    this.helper = this.place && !this.circe ? this.waitingTemple(board, cardsLeft) : null;
   }
   // On the last card of the labyrinth.
   getOut({ row, column }) {
     this.place = { row, column };
+    this.turnsOut = 0;
     this.goal = null;
     this.trail = [];
     this.story = { ...this.story, isOut: true, beast: [this.place] };
   }
   walk(board, newest) {
     const from = this.place;
+    this.turnsOut++;
     this.trail = [from, ...this.trail].slice(0, MINOTAUR_REMEMBERS);
     this.goal = this.chooseGoal(board);
     this.place = Minotaur.nextStep(board, from, this.goal ?? newest);
@@ -1231,17 +1286,28 @@ class Minotaur {
       far.get(squareKey(square.row, square.column)),
     );
   }
-  // A new temple brings Circe. If no other one can come, she takes the last temple on the map.
+  // A new temple brings Circe at once, and one that was there before him after some turns.
   findTemple(board, newest, cardsLeft) {
     if (newest.card.hasTemple) return newest;
-    const isLastChance = !this.story.isOut && !cardsLeft.some((edges) => new Card(edges).hasTemple);
-    return isLastChance ? board.cards.findLast(({ card, player }) => card.hasTemple && player !== 0) : undefined;
+    return this.turnsToCirce > 0 ? null : this.waitingTemple(board, cardsLeft);
+  }
+  // As long as no temple is laid.
+  get turnsToCirce() {
+    return Math.max(0, CIRCE_WAITS - this.turnsOut);
+  }
+  // The newest temple that has not called her yet. If there is none, and no other one can come, the last one helps again.
+  waitingTemple(board, cardsLeft) {
+    const temples = board.cards.filter(({ card, player }) => card.hasTemple && player !== 0);
+    const isNew = ({ row, column }) => !this.called.includes(squareKey(row, column));
+    const isLastChance = !cardsLeft.some((edges) => new Card(edges).hasTemple);
+    return temples.findLast(isNew) ?? (isLastChance ? temples.at(-1) : null) ?? null;
   }
   bringCirce(board, newest, cardsLeft) {
     const temple = this.findTemple(board, newest, cardsLeft);
     if (!temple) return;
     const { row, column, player } = temple;
     this.temple = { row, column, player };
+    this.called = [...this.called, squareKey(row, column)];
     this.circe = { row, column };
     this.story = { ...this.story, isMagic: true, circe: [this.circe] };
   }
@@ -1323,7 +1389,8 @@ class Ages {
 
 // The extension: the goods of each player, the building place of each finished land and each small temple, ships, and trade roads.
 class Civilisation {
-  constructor(players, cardsInPile) {
+  constructor(players, cardsInPile, minotaur = new Minotaur()) {
+    this.minotaur = minotaur; // the one on this map: nobody builds beside him
     this.goods = Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0 }));
     this.ages = new Ages(players);
     this.scourges = new Scourges();
@@ -1334,8 +1401,8 @@ class Civilisation {
     // After how many cards evening comes.
     this.evenings = Array.from({ length: DAYS }, (_, day) => Math.round(((day + EVENING) / DAYS) * cardsInPile));
     this.brought = []; // the goods that the last card brought, for the page
-    this.snatched = []; // the fish of the last card that Scylla took, also for the page
     this.paid = []; // what the trade roads paid after the last card
+    this.unfed = []; // who gave Scylla nothing that day, when the last card brought the evening
   }
   // A closed road that passes a city and also a grove, a lake or mountains. Cards that it crosses for a coin count too.
   static isTradeRoad({ land, cards }) {
@@ -1353,20 +1420,18 @@ class Civilisation {
   cardLaid(finished, { row, column, card }, player) {
     this.laid++;
     this.brought = [];
-    this.snatched = [];
     this.paid = [];
+    this.unfed = [];
     const placed = { row, column, card, player };
     this.bringGoods(finished, placed);
     this.addNewCard(placed);
     for (const landscape of finished) this.addLand(landscape);
   }
-  // From each finished land, but first Scylla snatches her fish.
+  // From each finished land.
   bringGoods(finished, { row, column, card, player }) {
     const square = { row, column };
     for (const good of finished.flatMap(({ land }) => [...(BRINGS[land] ?? "")])) {
-      const isSnatched = good === FISH && this.snatched.length < this.scourges.hunger;
-      if (isSnatched) this.snatched.push({ good, player, ...square });
-      else this.bring(good, player, square);
+      this.bring(good, player, square);
     }
     if (card?.hasTreasury) this.bring(this.rarestGood(player), player, square, true);
   }
@@ -1385,7 +1450,9 @@ class Civilisation {
   }
   // After the scourges had their turn: perhaps it is evening.
   endTurn() {
-    if (this.isEvening) this.paid = this.payToday();
+    if (!this.isEvening) return;
+    this.paid = this.payToday();
+    this.unfed = this.scourges.endDay();
   }
   static get landsToBuildOn() {
     return new Set([...Object.values(BUILDINGS).map(({ land }) => land), ...Object.values(WONDERS)]);
@@ -1407,6 +1474,10 @@ class Civilisation {
   }
   get eveningsLeft() {
     return this.evenings.filter((cards) => cards > this.laid).length;
+  }
+  // How many cards are laid until the next evening. After the last one there is none.
+  get cardsToEvening() {
+    return Math.min(...this.evenings.filter((cards) => cards > this.laid)) - this.laid;
   }
   // The square is where the page shows the points.
   payToday() {
@@ -1490,12 +1561,13 @@ class Civilisation {
     this.pay(this.offeringOf(player, kept), player);
     this.ages.addGift(player);
   }
+  // One fish in a turn.
   canFeed(player) {
-    return this.scourges.out === "scylla" && this.goods[player - 1][FISH] > 0;
+    return this.scourges.out === "scylla" && !this.scourges.isFed && this.goods[player - 1][FISH] > 0;
   }
   // The buildings that this player can pay for and that belong here.
   buildingsFor(site, player, isSaving = false) {
-    if (this.scourges.forbids(site)) return [];
+    if (this.forbids(site)) return [];
     return Object.keys(BUILDINGS).filter(
       (kind) => Civilisation.hasRoom(site, kind) && this.canPay(BUILDINGS[kind].cost, player, isSaving),
     );
@@ -1513,7 +1585,7 @@ class Civilisation {
   }
   // The wonder that belongs on this land, in the last age, for whoever can pay for it. It costs the same as a gift.
   wondersFor(site, player) {
-    if (this.ages.missing > 0 || !this.hasOffering(player) || this.scourges.forbids(site)) return [];
+    if (this.ages.missing > 0 || !this.hasOffering(player) || this.forbids(site)) return [];
     return this.wondersLeft.filter((kind) => WONDERS[kind] === site.land && Civilisation.isFree(site));
   }
   // What this player can build at this place now: a wonder, and only where none is possible a building.
@@ -1539,9 +1611,13 @@ class Civilisation {
     });
     return [...buildings, ...wonders];
   }
-  // The first place of this player that is good for it and that no scourge forbids, or null.
+  // The first place of this player that is good for it and that nobody forbids, or null.
   siteFor(player, isGood) {
-    return this.sites.find((site) => site.owners.includes(player) && isGood(site) && !this.scourges.forbids(site)) ?? null;
+    return this.sites.find((site) => site.owners.includes(player) && isGood(site) && !this.forbids(site)) ?? null;
+  }
+  // Does a scourge or the Minotaur keep everybody from building here?
+  forbids(site) {
+    return this.scourges.forbids(site) || this.minotaur.forbids(site);
   }
   // Which of its goods this player has. Without a cost it takes any three of all four.
   priceOf(price, player, cost = Object.keys(GOODS)) {
@@ -1576,7 +1652,7 @@ class Civilisation {
   }
 }
 
-// The scourges that come after the Minotaur, each once in a game. Scylla sits in a lake until she has had three fish.
+// The scourges that come after the Minotaur, each once in a game. Scylla sits in a lake until she has had five fish.
 // Medusa walks over the map, and what is near her is stone, until somebody closes a lake and she sees herself in it. Nobody is killed: Scylla becomes a nymph again, and Medusa a girl.
 class Scourges {
   constructor() {
@@ -1584,6 +1660,9 @@ class Scourges {
     this.out = null; // "scylla", "medusa" or null: never two at a time
     this.place = null; // the square where she is
     this.eaten = 0; // the fish that Scylla has had
+    this.isFed = false; // has somebody thrown her a fish in this turn?
+    this.givers = new Set(); // who has fed her since the last evening
+    this.met = new Set(); // who has had a turn while she was there
     this.visited = []; // the lands where Medusa has been
     this.turned = {}; // where the nymph and the girl are
     this.story = {}; // tells the page what the last card or the last deed changed: "woke", "turned", "way" and "eaten"
@@ -1616,6 +1695,26 @@ class Scourges {
   }
   get isHungryForLast() {
     return this.eaten === HUNGER.fish - 1;
+  }
+  // This player threw her a fish.
+  thank(player) {
+    this.isFed = true;
+    this.givers.add(player);
+  }
+  // This player has laid a card. "wasOut" is who was out before it.
+  turnIsOver(player, wasOut) {
+    this.isFed = false;
+    if (wasOut === "scylla") this.met.add(player);
+  }
+  // Who has to feed her before the evening, or loses points.
+  owes(player) {
+    return this.out === "scylla" && !this.givers.has(player);
+  }
+  // The evening: who had a turn while she was hungry and gave her nothing that day. Then a new day begins.
+  endDay() {
+    const angryAt = [...this.met].filter((player) => this.owes(player)).toSorted();
+    this.givers.clear();
+    return angryAt;
   }
   // Does one of these lands, that were finished just now, show Medusa her own face? Any lake does, however far away.
   seesHerself(finished) {
@@ -1672,6 +1771,7 @@ class Score {
     this.lastFinished = [];
     this.lastReward = null; // the player and the points, for the temple of Circe
     this.lastExtras = []; // the same for each deed, each trade road, each agora and each ship since the last card
+    this.lastLosses = []; // who lost points to Scylla in the evening after the last card, and how many
   }
   // The points for the own cards.
   ownPoints({ land, owners, size }) {
@@ -1727,6 +1827,7 @@ class Score {
     this.lastFinished = this.describe(landscapes, lastPlayer);
     this.lastReward = null;
     this.lastExtras = [];
+    this.lastLosses = [];
     for (const { points } of this.lastFinished) this.totals = this.totals.map((total, i) => total + points[i]);
   }
   give(player, points) {
@@ -1751,6 +1852,12 @@ class Score {
   addExtras(paid) {
     for (const { player, points } of paid) this.give(player, points);
     this.lastExtras.push(...paid);
+  }
+  // The evening while Scylla is hungry. Nobody gets below 0.
+  loseToScylla(players) {
+    const losses = players.map((player) => ({ player, points: Math.min(HUNGRY_EVENING, this.totals[player - 1]) }));
+    this.lastLosses = losses.filter(({ points }) => points > 0);
+    for (const { player, points } of this.lastLosses) this.give(player, -points);
   }
   // For the player who laid the temple of Circe.
   reward(player) {
@@ -1867,7 +1974,9 @@ class Rival {
     if (building) return building;
     return canFeed && Rival.canSpareFish(civilisation, player) ? { isFish: true } : null;
   }
+  // The first fish of a day saves points in the evening, so it goes to her.
   static canSpareFish(civilisation, player) {
+    if (civilisation.scourges.owes(player) && civilisation.eveningsLeft > 0) return true;
     const needsIt = civilisation.siteFor(player, (site) => Civilisation.hasRoom(site, "agora")) !== null;
     return !needsIt || civilisation.goods[player - 1][FISH] >= FISH_TO_SPARE;
   }
@@ -2072,7 +2181,7 @@ class Game {
     this.players = players; // how many play: 2, 3 or 4
     this.rival = rival; // the computer, always player COMPUTER, or null when only people play
     this.score = new Score(players);
-    this.civilisation = withCivilisation ? new Civilisation(players, pile.left) : null; // the extension
+    this.civilisation = withCivilisation ? new Civilisation(players, pile.left, this.board.minotaur) : null; // the extension
     this.firstNewCard = null; // who may reveal the first card of the new age
     this.player = 1;
     this.hand = null; // the revealed card
@@ -2082,7 +2191,9 @@ class Game {
     this.coinTaken = false; // for the card in the hand
   }
   static for(players, rival, withCivilisation) {
-    return new Game(undefined, undefined, players, rival, withCivilisation);
+    const pile = new Pile();
+    if (withCivilisation) pile.keepTemplesForLater();
+    return new Game(pile, undefined, players, rival, withCivilisation);
   }
   get rivalsTurn() {
     return this.rival !== null && this.player === COMPUTER && !this.over;
@@ -2181,6 +2292,7 @@ class Game {
     this.finishDeed(() => {
       civilisation.pay(FISH, player);
       score.addFish(player, scourges.isHungryForLast);
+      scourges.thank(player);
       if (scourges.eat(1)) this.turnBack();
     });
   }
@@ -2194,7 +2306,7 @@ class Game {
     const { board, civilisation, scourges, score, player } = this;
     const before = civilisation.ages.age;
     const wasOut = scourges.out;
-    if (scourges.eat(civilisation.snatched.length) && wasOut === "scylla") this.turnBack();
+    scourges.turnIsOver(player, wasOut);
     if (scourges.seesHerself(finished)) {
       score.addMirror(player, scourges.place);
       this.turnBack();
@@ -2292,12 +2404,19 @@ class Game {
       this.scourgesTurn(finished);
       this.civilisation.endTurn();
       this.score.addExtras(this.civilisation.paid);
+      this.score.loseToScylla(this.civilisation.unfed);
     }
     this.newest = crossing ? { row, column, crossing } : { row, column };
     this.coinTaken = false;
     this.hand = null;
     this.chosen = null;
     this.player = (this.player % this.players) + 1;
+  }
+  // Would this player lose points to Scylla this evening, if nobody fed her any more? Not who has no turn until then.
+  willLose(player) {
+    const { civilisation, scourges, players } = this;
+    const cardsBefore = (player - this.player + players) % players;
+    return Boolean(scourges?.owes(player)) && (scourges.met.has(player) || cardsBefore < civilisation.cardsToEvening);
   }
   // What the card would finish on the chosen square, and what each card would give.
   get wouldFinish() {
@@ -2369,9 +2488,10 @@ const REST_TIME = 2;
 const WALKING_SPEED = 9;
 const WALKERS_AT_MOST = 2;
 const CARDS_A_WALKER = 4;
-const TEMPLE_AT = 60;
-const TEMPLE_LOWER = 9; // so that its star stays on the card
-const TEMPLE_SIZE = 1.1; // where a road in the meadow ends, from the side where it comes in
+const COUNTDOWN = 70; // pixels: on smaller cards the number above a waiting temple does not shrink with them
+const TEMPLE_AT = 60; // where a road in the meadow ends, from the side where it comes in
+const TEMPLE_LOWER = 9; // the temple stands so much lower than that, so that its star stays on the card
+const TEMPLE_SIZE = 1.1;
 const PERSON_SIZE = 1.05; // the same for everybody: in cities, on roads and in celebrations
 const CELEBRATION_TIME = 3.6;
 const TOUCH_TIME = 2.8;
@@ -2459,16 +2579,19 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: "36, mock-up", made: "26 Dec 2026" };
+const VERSION = { step: "37, mock-up", made: "26 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
+const STONE_LOOKS = 250; // so often it looks whether the way to her is free
+const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
+const STATUE_BOX = [-26, -18, 164, 298]; // the part of the picture of Athena that one sees, as in the page above
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
 const MASON_TIME = 5000; // also of the plate that says how to finish her
 const OWL_TIME = 5200;
 const OWL_STEPS = 9; // of its round over the map
 const AGES = {
-  2: { name: "the Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> has a ship now, and so has each new card. <b>Three of the six new cards</b> have an olive grove, for wood and oil. Each evening every ship brings its owner <b>1 point</b>. But <b>Scylla</b> wakes up in the newest lake. She is hungry: throw her <b>3 fish</b>!" },
-  3: { name: "the Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Any 3 different goods pay for <b>a wonder</b>: <b>12 points</b>, each only once! Each <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. All that is <b>grey</b> around her is stone and gives nothing! <b>Close a lake</b>, anywhere, and she sees herself in it." },
+  2: { name: "the Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> and every new card has a ship. Each ship brings its owner <b>1 point</b> every evening. <b>Three of the six new cards</b> have an olive grove, for wood and oil. Two more <b>temples</b> come too. But <b>Scylla</b> wakes up in a lake. She needs <b>5 fish</b>, and everybody can help. Give her one every day, or you <b>lose 2 points</b> in the evening!" },
+  3: { name: "the Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>! There is only one of each. A new card with a <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
 };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
 const HINT_STAYS = 5000; // milliseconds: the squares that help, and for Scylla how to turn her back, after a tap on her
@@ -2476,12 +2599,15 @@ const HINT_CARD = 84; // pixels: on smaller cards the plate is drawn larger
 const SCENE_STAYS = 3; // seconds: the smoke, the hearts and the glitter, when a scourge comes or is turned back
 const MEDUSA_WALKS = 1600; // milliseconds
 const COLORS_BACK = { after: 1300, each: 500, lasts: 900 }; // milliseconds: when she is a girl again, how much later a card farther away, and how long each takes
+const PUFF = { clouds: 8, far: 17, time: 900 }; // how many small clouds, how far they go in pixels, and for how many milliseconds
+const TURNS_OVER = 420; // milliseconds: how long a card that was taken needs to turn over
 const HOLD = { time: 450, moves: 8, stays: 9000, away: 34 }; // milliseconds and pixels: a touch that stays opens the plate, how far the finger may tremble, how long one can read, and how far the plate stands from the finger
 const GLITTER = { each: 12, wide: 9 }; // stars of Circe on each card of her way, and how far to each side
 const RUNS_ROUND = 7; // seconds: once round the stadium
 const RACE = { runs: 6.4, over: 9, start: 0.02, rounds: 2.24, behind: 0.05 }; // seconds, and the way in rounds: the first one is so much ahead of the next one
 const SAYS = 6.5; // seconds: how long the priestess speaks
 const WONDER_PLATE = { wide: 100, high: 112, card: 82 }; // half of its size in hundredths of a card, and on cards of fewer pixels it is drawn larger
+const STONE_SIGN = { wide: 42, high: 26 }; // on the plate of a building: the stone for Athena
 const FAN = { apart: 116, high: 96, plate: 54 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and how large
 const FINGER = 46; // pixels: no building to choose from is smaller
 // The bridge and its guard, in hundredths of a card and in seconds.
@@ -2543,8 +2669,6 @@ const CAST = {
   smoke: 2.9,
   turns: 3.9,
   leaves: 4.6,
-  reward: 7.5,
-  rewardStays: 3,
   over: 99,
 };
 const CAST_SIZE = { beast: 1.55, circe: 1.6, princess: 1.4 };
@@ -2569,7 +2693,7 @@ const WAVES = 3.2;
 const FEAR = 75; // hundredths of a card: whoever is nearer to him runs away
 
 const PLAYER_COLOR = ["", "#d62f1f", "#1f5fd0", "#f7b500", "#00915a"];
-const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountain range", R: "Road", H: "Labyrinth" };
+const LAND_NAME = { C: "City", L: "Lake", O: "Olive grove", M: "Mountains", R: "Road", H: "Labyrinth" };
 const INK = "#14233f";
 const GOLD = "#ffc93c";
 const TEAL = "#1f5f73";
@@ -4049,31 +4173,33 @@ const PYTHIA = `<g class="pythia"><path d="M-5.500,0Q-6.500,-10 -2.600,-14H2.600
 // ---------- What the plate of a long press says, beside the numbers.
 const LAND_NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountains", R: "Road", H: "Labyrinth" };
 const HOUSE_DOES = {
-  theatre: `A trade road past it pays <b>${TRADE.withBuilding}</b> every evening, instead of ${TRADE.alone}.`,
-  agora: `It pays <b>${BUILDINGS.agora.every} more every evening</b>.`,
-  harbour: `From the Archaic Age on its ship brings <b>${SHIP.points} every evening</b>.`,
+  theatre: `A trade road to this city gives <b>${TRADE.withBuilding} points</b> every evening, not ${TRADE.alone}.`,
+  agora: `It gives <b>${BUILDINGS.agora.every} more every evening</b>.`,
+  harbour: `It gets a ship in the Archaic Age. The ship brings <b>${SHIP.points} every evening</b>.`,
   taverna: "Everybody meets here in the evening.",
-  temple: "It makes <b>Circe</b> faster, and beside it the <b>Minotaur</b> stops nobody.",
-  lighthouse: "A <b>wonder</b>: it stands only once in a game. Tap it, and it shines.",
-  oracle: "A <b>wonder</b>: it stands only once in a game. Tap it, and she speaks.",
-  stadium: "A <b>wonder</b>: it stands only once in a game. Tap it for a race.",
+  temple: "It makes <b>Circe</b> faster. Next to it, the <b>Minotaur</b> stops nobody.",
+  lighthouse: "A <b>wonder</b>. There is only one in a game. Tap it to make it shine.",
+  oracle: "A <b>wonder</b>. There is only one in a game. Tap it to hear the priestess.",
+  stadium: "A <b>wonder</b>. There is only one in a game. Tap it to start a race.",
 };
 const CREATURES = {
-  medusa: { title: "Medusa", picture: SCOURGE_PICTURE.medusa, box: "-24 -36 48 56", does: "Everything <b>grey</b> around her is <b>stone</b>: a land with a grey card pays nothing, and nobody builds there. After every card she walks on.", now: `<b>Close a lake</b>, anywhere on the map. She sees herself in the water, and you get <b>${MIRROR_POINTS} points</b>.` },
-  scylla: { title: "Scylla", picture: SCOURGE_PICTURE.scylla, box: "-34 -30 68 54", does: "While she is hungry no ship brings points, and nobody builds in a lake.", now: `Give her <b>${HUNGER.fish} fish</b>: tap her when you have one. Each brings ${HUNGER.each} points, and the last one <b>${HUNGER.last}</b>. She also snatches the fish of a lake that is closed.` },
-  nymph: { title: "The nymph", picture: SCOURGE_PICTURE.nymph, box: "-24 -32 48 54", does: "This was <b>Scylla</b>. Now she is not hungry any more.", now: "She is friendly, and stays here." },
-  girl: { title: "The girl", picture: SCOURGE_PICTURE.girl, box: "-20 -28 40 48", does: "This was <b>Medusa</b>, until she saw herself in a lake.", now: "She is friendly, and stays here." },
-  beast: { title: "The Minotaur", picture: MINOTAUR, box: "-24 -34 48 58", does: "Nobody lays a card on the <b>8 squares around him</b>. After every card he walks on.", now: `A card with a <b>temple</b> brings Circe. When she finds him, whoever laid it gets <b>${REWARD} points</b>.` },
-  circe: { title: "Circe", picture: CIRCE, box: "-20 -28 40 46", does: `She looks for the <b>Minotaur</b> and walks ${CIRCE_STEPS.alone} cards after every card, or ${CIRCE_STEPS.withTemple} with a great temple. Her glitter shows from where she came.`, now: `When she finds him, he turns into a princess, and whoever laid her temple gets <b>${REWARD} points</b>.` },
-  princess: { title: "The princess", picture: PRINCESS, box: "-20 -28 40 46", does: "This was the <b>Minotaur</b>, until Circe found the princess in him.", now: "She walks about and stops nobody." },
-  guard: { title: "The guard", picture: GUARD, box: "-17 -26 34 40", does: "None shall pass his bridge, but for <b>1 coin</b> he lets a road over.", now: "The two roads stay two roads." },
-  balloon: { title: "The balloon", picture: BALLOON, box: "-24 -54 48 64", does: "It carries a road over mountains, a city or a labyrinth, for <b>1 coin</b>.", now: "Tap it, and it flies very high." },
+  medusa: { title: "Medusa", picture: SCOURGE_PICTURE.medusa, box: "-24 -36 48 56", does: "Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. She walks on after every card.", now: `<b>Close a lake</b>, anywhere on the map. Then she sees herself in the water, and you get <b>${MIRROR_POINTS} points</b>.` },
+  scylla: { title: "Scylla", picture: SCOURGE_PICTURE.scylla, box: "-34 -30 68 54", does: `She is hungry! Did you give her no fish today? Then you <b>lose ${HUNGRY_EVENING} points</b> this evening. Ships bring no points now, and nobody builds in a lake.`, now: `She needs <b>${HUNGER.fish} fish</b>, and everybody can help. Do you have one? <b>Tap her</b> before you take a card. You can give her 1 fish in a turn. You get <b>${HUNGER.each} points</b>, and <b>${HUNGER.last}</b> for the last fish. Close a lake to get fish.` },
+  nymph: { title: "The nymph", picture: SCOURGE_PICTURE.nymph, box: "-24 -32 48 54", does: "She was <b>Scylla</b>. Now she is not hungry any more.", now: "She is friendly and stays here." },
+  girl: { title: "The girl", picture: SCOURGE_PICTURE.girl, box: "-20 -28 40 48", does: "She was <b>Medusa</b>. Then she saw herself in a lake.", now: "She is friendly and stays here." },
+  beast: { title: "The Minotaur", picture: MINOTAUR, box: "-24 -34 48 58", does: "Nobody can lay a card or build on the <b>8 squares around him</b>. He walks on after every card.", now: `Lay a card with a <b>temple</b>, and Circe comes at once. A temple that is already there calls her after ${CIRCE_WAITS} turns. When she finds him, the player who laid the temple gets <b>${REWARD} points</b>.` },
+  circe: { title: "Circe", picture: CIRCE, box: "-20 -28 40 46", does: `She is looking for the <b>Minotaur</b>. She walks ${CIRCE_STEPS.alone} squares each turn, or ${CIRCE_STEPS.withTemple} with a great temple on the map. The glitter shows where she came from.`, now: `When she finds him, he becomes a princess. The player who laid the temple gets <b>${REWARD} points</b>.` },
+  princess: { title: "The princess", picture: PRINCESS, box: "-20 -28 40 46", does: "She was the <b>Minotaur</b>. Circe turned him into a princess.", now: "She walks around and stops nobody." },
+  guard: { title: "The guard", picture: GUARD, box: "-17 -26 34 40", does: "None shall pass! But for <b>1 coin</b> he lets your road cross the bridge.", now: "The two roads stay two roads." },
+  balloon: { title: "The balloon", picture: BALLOON, box: "-24 -54 48 64", does: "It takes a road over mountains, a city or a labyrinth. It costs <b>1 coin</b>.", now: "Tap it to make it fly." },
 };
 // A square where the card would fit, but nobody dares to build.
 const REFUSED = `<rect x="4" y="4" width="92" height="92" rx="6" fill="#4b2a20" fill-opacity=".5" stroke="#f0b49a" stroke-width="2.5" stroke-dasharray="7 6"/>
   <svg x="18" y="16" width="64" height="64" viewBox="-21 -36 42 32" opacity=".92">${HEAD_OF_BULL}</svg>`;
 
-const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="5" fill="none" stroke="#e8eff5" stroke-opacity=".4" stroke-dasharray="6 5"/>`;
+const EMPTY_PLACE = `<rect x="1" y="1" width="98" height="98" rx="6" fill="#fff" fill-opacity=".05"/>`;
+// A card from below: the brown earth that lies under the flat world, the deepest in the middle.
+const CARD_FROM_BELOW = `<path d="M3.7,3.1L13.1,1.9L24.0,2.5L31.8,1.0L46.5,1.6L53.9,3.4L65.8,3.0L76.4,2.5L85.3,2.5L95.4,3.7L97.2,12.9L98.8,24.4L97.6,35.4L98.9,43.6L97.9,57.3L96.9,67.1L96.8,77.7L97.1,86.6L96.3,96.4L84.9,96.9L78.7,98.7L67.4,96.7L55.7,97.5L45.7,97.8L34.7,98.2L23.0,97.6L10.7,97.4L4.7,96.3L3.4,85.3L1.4,75.6L3.3,64.0L2.4,53.2L1.5,43.6L2.4,32.3L1.2,24.6L3.4,10.9z" fill="#a87b4a"/><path d="M8.5,8.3L15.5,8.2L23.8,6.5L33.0,5.2L41.4,7.0L51.3,4.9L57.8,4.9L68.7,7.3L74.1,8.4L86.8,7.1L91.0,8.5L95.4,13.7L95.3,24.0L94.5,31.3L93.6,39.3L92.1,49.7L92.9,58.8L92.9,67.4L94.4,75.9L91.5,87.0L91.5,90.1L83.9,94.2L77.3,94.3L69.3,92.4L59.1,92.1L50.5,91.7L39.8,95.5L33.9,91.9L24.0,91.6L15.6,95.2L9.0,91.5L5.6,83.6L5.8,77.9L7.5,65.4L5.5,60.4L4.7,51.7L5.2,40.0L6.3,32.3L7.4,25.2L7.1,16.8z" fill="#8a5a3a"/><path d="M21.0,24.0L28.5,19.7L33.9,17.6L44.9,17.2L53.0,14.8L63.9,15.0L73.4,13.7L81.9,21.0L83.6,27.4L81.4,35.9L86.1,44.6L82.4,56.0L82.2,64.9L84.0,75.8L79.0,77.2L74.2,82.5L63.4,84.3L56.7,83.2L44.3,82.4L36.1,82.0L27.9,85.3L19.8,79.0L14.9,72.1L14.2,66.0L15.4,56.9L19.2,44.9L16.1,36.7L15.6,27.4z" fill="#5f3d2b"/><ellipse cx="30" cy="30" rx="3" ry="2.2" fill="#6f4933"/><ellipse cx="70" cy="75" rx="3.6" ry="2.6" fill="#6f4933"/><ellipse cx="76" cy="32" rx="2.2" ry="1.6" fill="#6f4933"/><ellipse cx="27" cy="70" rx="2" ry="1.4" fill="#6f4933"/><ellipse cx="12" cy="52" rx="1.8" ry="1.3" fill="#c08f55"/><ellipse cx="55" cy="10" rx="1.6" ry="1.2" fill="#c08f55"/><ellipse cx="89" cy="66" rx="2" ry="1.4" fill="#c08f55"/>`;
 
 // Lets these parts of the page fade or move, and says when it is over.
 function animate(elements, steps, time) {
@@ -4085,6 +4211,7 @@ const onSquare = ({ row, column }, picture) => `<g transform="translate(${column
 
 // The extension: the goods, drawn 32 by 32 around the middle, the buildings and wonders, and the donkey that walks on every trade road.
 const PLATE = `<ellipse cx="1" cy="12" rx="10" ry="2.600" fill="#3a2418" opacity=".3"/>`;
+const LOSS_RED = "#b3261e"; // only for points that somebody loses
 const GOOD_PICTURE = {
   W: `${PLATE}<g stroke="#4b2a20" stroke-width="1.200"><path d="M-12,4L6,1V9L-12,12z" fill="#8a5a3a"/><path d="M-10,-4L8,-7V1L-10,4z" fill="#a06a42"/><ellipse cx="7" cy="5" rx="3.200" ry="4" fill="#e3bd86"/><ellipse cx="9" cy="-3" rx="3.200" ry="4" fill="#e3bd86"/></g><circle cx="7" cy="5" r="1.300" fill="none" stroke="#8a5a3a"/><circle cx="9" cy="-3" r="1.300" fill="none" stroke="#8a5a3a"/>`,
   O: `${PLATE}<path d="M-3,-12H3L3.500,-8Q9,-5 7,3Q5,9 2.500,12H-2.500Q-5,9 -7,3Q-9,-5 -3.500,-8z" fill="#c9582f" stroke="#5a2a18" stroke-width="1.200"/><path d="M-3.200,-9Q-10,-10 -7.500,-2M3.200,-9Q10,-10 7.500,-2" fill="none" stroke="#5a2a18" stroke-width="1.800"/><path d="M-7.400,0H7.400L6.600,4.500H-6.600z" fill="#231d2b"/><path d="M-5,2.200q2,-3 4,0q-2,2 -4,0M1,2.200q2,-3 4,0q-2,2 -4,0" fill="#b9c46a"/><path d="M-4,-12.500H4" stroke="#5a2a18" stroke-width="2.400" stroke-linecap="round"/>`,
@@ -4107,7 +4234,7 @@ const hall = (x, y, wide, high, count) => `<path d="M${x},${y}h${wide}v${high}h$
 // The furniture of the taverna.
 const CHAIR = `<path d="M-3,-9V4M-3,-3H3V4M-3,-3H3" fill="none" stroke="#1f6fc0" stroke-width="1.900" stroke-linejoin="round"/><path d="M-3,-7.500H-1M-3,-5.500H-1" stroke="#1f6fc0" stroke-width="1.200"/>`;
 const SMALL_TABLE = `<path d="M-6,0V8M6,0V8" stroke="#5a3325" stroke-width="1.500"/><path d="M-9,-2H9L10,2.500H-10z" fill="#fff" stroke="#7d6a55" stroke-width=".7"/><path d="M-6,-2L-6.500,2.500M-2,-2V2.500M2,-2V2.500M6,-2L6.500,2.500M-9.500,.3H9.500" stroke="#1f6fc0" stroke-width=".8"/>`;
-const GREAT_TEMPLE = `<ellipse cy="14" rx="47" ry="13" fill="#b79be0" stroke="#4b1f86" stroke-width="1.200"/><path d="M-33,13H33V17H-33zM-30,9H30V13H-30z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-26,-14H26V9H-26z" fill="#4b1f86"/><path d="M-4,-8H4V9H-4z" fill="#ffc93c"/>${pillars(-27, 7, 8.4, -14, 23)}<path d="M-30,-18H30V-14H-30z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-32,-18L0,-34L32,-18z" fill="#8b45d6" stroke="#4b1f86"/><path d="M-21,-19.500L0,-30L21,-19.500z" fill="#d9bcff"/><g transform="translate(0,-22.500) scale(.6)"><path d="${CIRCES_STAR}" fill="#ffc93c" stroke="#8f6212"/></g><path d="M-32,-18l-3,-7l6,4zM32,-18l3,-7l-6,4zM0,-34l-3,-7h6z" fill="#ffc93c" stroke="#c78f22" stroke-width=".7"/><path d="M-41,21h9v-8h-9zM32,21h9v-8h-9z" fill="#fff" stroke="#8d8370"/><path d="M-36.500,13q-5,-5 0,-12q5,7 0,12zM36.500,13q-5,-5 0,-12q5,7 0,12z" fill="#c98bff" stroke="#8b45d6" stroke-width=".8"/>`;
+const GREAT_TEMPLE = `<ellipse cy="14" rx="47" ry="13" fill="#b79be0" stroke="${CIRCE_DARK}" stroke-width="1.200"/><path d="M-33,13H33V17H-33zM-30,9H30V13H-30z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-26,-14H26V9H-26z" fill="${CIRCE_DARK}"/><path d="M-4,-8H4V9H-4z" fill="#ffc93c"/>${pillars(-27, 7, 8.4, -14, 23)}<path d="M-30,-18H30V-14H-30z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-32,-18L0,-34L32,-18z" fill="${CIRCE_VIOLET}" stroke="${CIRCE_DARK}"/><path d="M-21,-19.500L0,-30L21,-19.500z" fill="${CIRCE_PALE}"/><g transform="translate(0,-22.500) scale(.6)"><path d="${CIRCES_STAR}" fill="${GOLD}" stroke="#8f6212"/></g><path d="M-32,-18l-3,-7l6,4zM32,-18l3,-7l-6,4zM0,-34l-3,-7h6z" fill="#ffc93c" stroke="#c78f22" stroke-width=".7"/><path d="M-41,21h9v-8h-9zM32,21h9v-8h-9z" fill="#fff" stroke="#8d8370"/><path d="M-36.500,13q-5,-5 0,-12q5,7 0,12zM36.500,13q-5,-5 0,-12q5,7 0,12z" fill="#c98bff" stroke="${CIRCE_VIOLET}" stroke-width=".8"/>`;
 const BUILDING_PICTURE = {
   theatre: `${GROUND}<path d="M-33,14A33,33 0 0 1 33,14z" fill="#dcd2ba" stroke="#7d6a55" stroke-width="1.400"/>${[27.5, 22, 16.5].map((r, i) => `<path d="M${-r},14A${r},${r} 0 0 1 ${r},14z" fill="${["#fff", "#e4dac3", "#fff"][i]}" stroke="#a89a80" stroke-width="1"/>`).join("")}<path d="M0,3V-19M-8,5L-23,-10M8,5L23,-10" stroke="#a89a80" stroke-width="1.800"/><path d="M-11,14A11,11 0 0 1 11,14z" fill="#e9b872" stroke="#a87a3a" stroke-width="1"/>
     <path d="M-20,14H20V21H-20z" fill="#fff" stroke="#7d6a55" stroke-width="1.200"/><path d="M-20,14H20V16.500H-20z" fill="${RED}"/><g transform="translate(0,7)"><path d="M-6,-6Q0,-9 6,-6Q6,4 0,6Q-6,4 -6,-6z" fill="#ffd75e" stroke="#6b4a10" stroke-width="1"/><path d="M-3.500,-2.500h2M1.500,-2.500h2" stroke="#231d2b" stroke-width="1.500"/><path d="M-3,.5Q0,5 3,.5z" fill="#231d2b"/></g>`,
@@ -4145,6 +4272,10 @@ const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g c
 // The sun that sets in the evening before the points of the day come.
 const DUSK = `<clipPath id="duskRound"><circle r="46"/></clipPath><clipPath id="duskSky"><path d="M-50,-50H50V12H-50z"/></clipPath><g clip-path="url(#duskRound)"><path d="M-50,-50H50V50H-50z" fill="#5b2f66"/><path d="M-50,-14H50V12H-50z" fill="#a8456a"/><path d="M-50,2H50V12H-50z" fill="#e0705a"/><g clip-path="url(#duskSky)"><g class="sinks"><circle r="21" fill="#ff9c3c"/><circle r="15" fill="#ffc45e"/></g></g><path d="M-50,12H50V50H-50z" fill="#26335c"/><path d="M-14,20H14M-9,27H9M-5,34H5" stroke="#ff9c3c" stroke-width="3" stroke-linecap="round"/></g><circle r="46" fill="none" stroke="#fff8e2" stroke-width="4"/>`;
 // The evening, for what comes again every day.
+// While Scylla is hungry: her face, a fish, and an empty place for one.
+const ONE_FISH = "M-11,0Q-3,-9 6,-1L12,-6V6L6,1Q-3,9 -11,0z";
+const FACE_OF_SCYLLA = `<svg viewBox="-11 -23 22 22" aria-hidden="true">${SCOURGE_PICTURE.scylla}</svg>`;
+const NO_FISH_TODAY = `<path d="${ONE_FISH}" fill="none" stroke="#5a6a78" stroke-width="2" stroke-dasharray="3 2.2"/>`;
 const SUNSET = `<svg viewBox="-10 -8 20 11" aria-hidden="true"><path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.800"/></svg>`;
 // Where each building belongs, for the price list: a card that shows it, and the part of the card that one sees.
 const PLACE_TO_BUILD = {
@@ -4403,12 +4534,28 @@ class Painter {
       `<g transform="rotate(${(turns % 4) * 90} 50 50)">${stroke(color, width, walls)}</g>`;
     return `<g transform="translate(1,1.6)">${drawn("#b9a9c8", 3.4)}</g>${drawn("#6d5788", 2.7)}`;
   }
-  // What stands on a card of a new age: a ship at its lake, or a treasury in its meadow.
-  templeLight(square) {
-    const { card, row, column } = this.page.game.board.at(square.row, square.column);
-    const [x, y] = quarterTurns([50, TEMPLE_AT], card.edges.indexOf(ROAD));
-    return `<defs>${LIGHT_COLORS}</defs>${at(column * 100 + x, row * 100 + y + TEMPLE_LOWER, TEMPLE_SIZE, CIRCES_LIGHT)}`;
+  // The violet light above the temple that called Circe, as long as she looks for the Minotaur, and above the one that will call her soon.
+  circesLight() {
+    const { temple, circe, helper } = this.game.board.minotaur;
+    const square = circe ? temple : helper;
+    if (!square) return "";
+    const { x, y } = this.footOfTemple(square);
+    return `<defs>${LIGHT_COLORS}</defs>${at(x, y, TEMPLE_SIZE, CIRCES_LIGHT)}`;
   }
+  footOfTemple(square) {
+    const { card, row, column } = this.game.board.at(square.row, square.column);
+    const [x, y] = card.canGrowTemple ? quarterTurns([50, TEMPLE_AT], card.edges.indexOf(ROAD)) : [50, 50];
+    return { x: column * 100 + x, y: row * 100 + y + TEMPLE_LOWER };
+  }
+  // Above a temple that was there before the Minotaur: in how many turns she comes out of it.
+  countdown() {
+    const { helper, turnsToCirce } = this.game.board.minotaur;
+    if (!helper || turnsToCirce === 0) return "";
+    const { x, y } = this.footOfTemple(helper);
+    const size = Math.max(1, COUNTDOWN / this.view.cardSize);
+    return `<g class="countdown" transform="translate(${x},${y - 62}) rotate(${this.view.turnOf(this.game.player)}) scale(${size})"><circle r="17" fill="${CIRCE_DARK}" stroke="${GOLD}" stroke-width="3"/><text y="8" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">${turnsToCirce}</text></g>`;
+  }
+  // What stands on a card of a new age: a ship at its lake, or a treasury in its meadow.
   static newThingPicture(card) {
     if (card.hasShip) return at(...Painter.quayOf(card), 1.35, SHIP_PICTURE);
     if (card.hasTreasury) return at(...quarterTurns([50, 24], card.edges.indexOf(MEADOW)), 0.8, TREASURY_PICTURE);
@@ -4652,7 +4799,9 @@ class Painter {
     return "clip" + this.lastId;
   }
   cardsOnMap() {
-    return this.onEachCard((placed) => `<g class="card">${this.isGrey(placed) ? this.stonePicture(placed) : this.pictureOf(placed)}</g>`);
+    const { called } = this.game.board.minotaur;
+    const rests = ({ row, column }) => (called.includes(squareKey(row, column)) ? " rests" : ""); // a temple that has called Circe
+    return this.onEachCard((placed) => `<g class="card${rests(placed)}">${this.isGrey(placed) ? this.stonePicture(placed) : this.pictureOf(placed)}</g>`);
   }
   pictureOf(placed) {
     return this.cardPicture(placed.card, (land) => this.cornersOf(placed, land), true);
@@ -4870,7 +5019,12 @@ class Painter {
   }
   choicePicture(kind, x) {
     const { cost, points, every } = BUILDINGS[kind];
-    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for ${Painter.inWords(cost)}" transform="translate(${x},0)"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, BUILDING_PICTURE[kind])}${Painter.costPicture(cost, 44)}${at(0, -54, 1, Painter.gainPicture(points, every))}</g>`;
+    const forAthena = this.game.civilisation.ages.missing > 0;
+    const half = Painter.gainHalf(every);
+    const brings = forAthena
+      ? at(-STONE_SIGN.wide / 2 - 2, 0, 1, Painter.gainPicture(points, every)) + at(half + 2, 0, 1, Painter.stoneSign())
+      : Painter.gainPicture(points, every);
+    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for ${Painter.inWords(cost)}${forAthena ? ". It gives Athena a stone" : ""}" transform="translate(${x},0)"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, BUILDING_PICTURE[kind])}${Painter.costPicture(cost, 44)}${at(0, -54, 1, brings)}</g>`;
   }
   // A wonder is something special: a large plate with a gold frame and rays, its points, its name, a large picture and the goods in one row.
   wonderPicture(kind) {
@@ -4912,8 +5066,16 @@ class Painter {
       .join("");
   }
   // The points at once, and beside a setting sun those of every evening.
+  static gainHalf(every) {
+    return every > 0 ? 36 : 20;
+  }
+  // A white stone with the helmet of Athena: what a building brings her.
+  static stoneSign() {
+    const { wide, high } = STONE_SIGN;
+    return `<g class="forAthena"><rect x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><g transform="translate(-9,0) scale(.6) translate(-50,-18)">${HEAD_OF_ATHENA}</g><text x="9" y="5.500" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">+${BUILDING_STONES}</text></g>`;
+  }
   static gainPicture(points, every) {
-    const half = every > 0 ? 36 : 20;
+    const half = Painter.gainHalf(every);
     const evening = `<path d="M-1,5a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-4,6H16" stroke="${GOLD}" stroke-width="1.8"/><text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text>`;
     return `<rect x="${-half}" y="-13" width="${2 * half}" height="26" rx="9" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="${every > 0 ? -17 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">+${points}</text>${every > 0 ? evening : ""}`;
   }
@@ -4943,7 +5105,6 @@ class Painter {
   markedSquares() {
     const { chosen } = this.game;
     const [places, coinPlaces] = this.marked();
-    document.body.classList.toggle("calls", this.callsCirce);
     return (
       places.map((place) => this.squarePicture(place, chosen)).join("") +
       coinPlaces.map((place) => this.squarePicture(place, chosen, true)).join("")
@@ -4951,8 +5112,8 @@ class Painter {
   }
   // Would the card in the hand bring Circe?
   get callsCirce() {
-    const { board, hand } = this.game;
-    return Boolean(hand?.hasTemple && board.minotaur.place && !board.minotaur.circe);
+    const { board, hand, rivalsTurn } = this.game;
+    return Boolean(hand?.hasTemple && !rivalsTurn && board.minotaur.place && !board.minotaur.circe);
   }
   // The squares that are marked: with a card and with a coin. When the computer plays, only the one that it has chosen.
   marked() {
@@ -5464,226 +5625,6 @@ class View {
     const turn = this.turnOf(this.side);
     const lower = turn % 180 === 0 ? 0 : (note.offsetWidth - note.offsetHeight) / 2; // a note on its side needs more room above its middle
     note.style.transform = `translate(${left}px, ${top + lower / scale}px) scale(${1 / scale}) translate(50%, 50%) rotate(${turn}deg) translate(-50%, -50%)`;
-  }
-}
-
-// The scene: a round picture in the middle of the map, for a few seconds. Times are in seconds.
-// "waits" is counted from the card. "still" is the moment that one sees when nothing may move.
-const SCENES = {
-  out: { waits: 2.7, still: 3, title: "The Minotaur is out!", does: "Nobody lays a card next to him.", helps: "A temple brings Circe. She can help." },
-  comes: { waits: 0.5, still: 3, title: "Circe is coming!", does: "She walks to the Minotaur.", helps: "She will turn him into a princess." },
-  meets: { waits: 1.2, still: 4, title: "Circe has found him!", does: "The Minotaur is a princess now.", helps: `Her temple brings ${REWARD} points.` },
-  scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", does: "Ships bring nothing. Nobody builds in a lake.", helps: `Give her ${HUNGER.fish} fish.` },
-  nymph: { waits: 1.2, still: 4, title: "Scylla is full!", does: "She is a friendly nymph now.", helps: "The ships sail again." },
-  medusa: { waits: 1.2, still: 4, title: "Medusa is here!", does: "Around her everything turns to stone.", helps: "Close a lake: then she sees herself." },
-  girl: { waits: 1.2, still: 4.2, title: "Medusa has seen herself!", does: "She is a girl now.", helps: "All the colours come back." },
-};
-const SCENE = { lasts: 6.5, opens: 0.35, closes: 0.45, helpsFrom: 2.6 };
-const SHORT_SCENE = { lasts: 2, from: 0.5, pace: 1.5 }; // from the second time in a game on: without the sentences, and faster
-const SCENE_SIZE = { most: 460, part: 0.8 };
-class Scene {
-  constructor(page) {
-    this.page = page;
-    byId("map").insertAdjacentHTML("afterend", `<svg id="scene" viewBox="-110 -110 220 276" aria-hidden="true" hidden></svg>`);
-    this.begin();
-  }
-  begin() {
-    this.seen = {}; // the stories that were told
-    this.known = new Set(); // what the players have seen in this game
-    this.stop();
-  }
-  // What the last turn changed is shown once. The next card ends it.
-  listen({ board, scourges, player }) {
-    const { story, temple } = board.minotaur;
-    if (story !== this.seen.minotaur) {
-      this.stop();
-      const { beast, circe, reward } = story;
-      if (story.isOut) this.add("out", beast.at(-1), player);
-      if (story.isMagic) this.add("comes", circe.at(-1), temple.player);
-      if (story.hasMet) this.add("meets", circe.at(-1), reward.player);
-    }
-    const news = scourges?.story;
-    if (news && news !== this.seen.scourges) {
-      if (news.turned) this.add(TURNS_INTO[news.turned], scourges.turned[news.turned], player);
-      if (news.woke) this.add(news.woke, scourges.place, player);
-    }
-    this.seen = { minotaur: story, scourges: news };
-  }
-  add(kind, square, player) {
-    this.waiting.push({ kind, square, player, isShort: this.known.has(kind) });
-    this.known.add(kind);
-    if (!this.playing) this.playNext();
-  }
-  playNext() {
-    this.playing = this.waiting.shift() ?? null;
-    if (!this.playing) return this.stop();
-    this.playing.age = -SCENES[this.playing.kind].waits;
-    this.last = performance.now();
-    cancelAnimationFrame(this.frame);
-    return this.step();
-  }
-  step() {
-    const now = performance.now();
-    const { playing } = this;
-    // It waits until everybody has read the welcome to a new age.
-    if (!this.page.waitsForAge) playing.age += (now - this.last) / 1000;
-    this.last = now;
-    if (playing.age > Scene.lengthOf(playing)) return this.playNext();
-    this.draw(playing);
-    this.frame = requestAnimationFrame(() => this.step());
-    return undefined;
-  }
-  static lengthOf({ isShort }) {
-    return isShort ? SHORT_SCENE.lasts : SCENE.lasts;
-  }
-  stop() {
-    cancelAnimationFrame(this.frame);
-    this.playing = null;
-    this.waiting = [];
-    byId("scene").setAttribute("hidden", "");
-  }
-  draw(playing) {
-    const { kind, square, player, age, isShort } = playing;
-    const scene = byId("scene");
-    scene.toggleAttribute("hidden", age < 0);
-    if (age < 0) return;
-    const { view } = this.page;
-    const free = view.freePart();
-    const wide = Math.min(SCENE_SIZE.most, SCENE_SIZE.part * Math.min(free.width, free.height * 0.92));
-    const calm = !this.page.canMove;
-    const open = calm ? 1 : softly(limit(age / SCENE.opens)) * softly(limit((Scene.lengthOf(playing) - age) / SCENE.closes));
-    // It grows out of the square where it happens, and goes back there.
-    const goal = middleOf(square);
-    const spot = view.onScreen(goal.x, goal.y);
-    const corner = byId("map").getBoundingClientRect();
-    const x = blend(spot.x - corner.left, free.left + free.width / 2, open);
-    const y = blend(spot.y - corner.top, free.top + free.height / 2, open);
-    scene.style.cssText = `width:${wide}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) rotate(${view.turnOf(player)}deg) scale(${Math.max(0.03, open)});opacity:${limit(open * 3)}`;
-    scene.innerHTML = Scene.picture(kind, calm ? SCENES[kind].still : isShort ? SHORT_SCENE.from + age * SHORT_SCENE.pace : age, isShort);
-  }
-  static picture(kind, age, isShort = false) {
-    const { title, does, helps } = SCENES[kind];
-    const isWater = kind === "scylla" || kind === "nymph";
-    const ground = isWater
-      ? `<path d="M-110,28H110V110H-110z" fill="#3f9fa6"/>${times(9, (i) => at(-90 + ((i * 47) % 180) + 5 * Math.sin(age * 2 + i), 38 + 7 * i, 1.7, RIPPLE)).join("")}`
-      : `<path d="M-110,52Q-40,34 10,42T110,46V110H-110z" fill="#cfd085"/><path d="M-110,70Q-30,56 30,64T110,66V110H-110z" fill="#b9bd6c"/>`;
-    const line = (y, size, weight, color, text) => `<text y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${color}">${text}</text>`;
-    const help = softly(limit((age - SCENE.helpsFrom) * 3));
-    const shown = isShort ? null : Scene.help(kind);
-    return `<defs><clipPath id="round"><circle r="100"/></clipPath><radialGradient id="dusk" cy=".62"><stop offset="0" stop-color="#b98af0"/><stop offset=".55" stop-color="#5c2f9c"/><stop offset="1" stop-color="#22124d"/></radialGradient>${LIGHT_COLORS}</defs>
-      <circle r="104" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g clip-path="url(#round)"><rect x="-100" y="-100" width="200" height="200" fill="url(#dusk)"/>${Scene.stars(age)}${ground}${Scene[kind](age)}</g>
-      <circle r="100" fill="none" stroke="#fff3d6" stroke-width="2"/>
-      ${shown ? `<g transform="translate(76,-70) scale(${help})"><circle r="31" fill="#fff8e2" stroke="${GOLD}" stroke-width="4"/>${shown}</g>` : ""}
-      ${isShort ? `<g transform="translate(0,118)"><rect x="-108" y="-20" width="216" height="38" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>${line(5, 17, 700, CIRCE_DARK, title)}</g>` : ""}
-      <g transform="translate(0,127)"${isShort ? ` display="none"` : ""}><rect x="-108" y="-27" width="216" height="64" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, "#17323f", does)}${line(25, 10.8, 700, "#17323f", helps)}</g>`;
-  }
-  // What helps, as a small picture: a temple against the Minotaur, fish for Scylla, a lake for Medusa.
-  static help(kind) {
-    if (kind === "out") return at(0, 5, 0.62, CIRCES_HOME);
-    if (kind === "scylla") return at(-11, -8, 0.75, GOOD_PICTURE[FISH]) + at(11, -8, 0.75, GOOD_PICTURE[FISH]) + at(0, 9, 0.75, GOOD_PICTURE[FISH]);
-    if (kind === "medusa") return `<ellipse rx="23" ry="15" fill="#7fcdc9" stroke="#1f7f86" stroke-width="2.500"/>${at(0, 1, 0.7, RIPPLE)}<path d="M-13,-5L-7,-9M-10,-1L0,-8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
-    return null;
-  }
-  static stars(age) {
-    return times(16, (i) => sparkle(-92 + 184 * luck(i + 0.3), -92 + 100 * luck(i * 3 + 0.7), 0.5 + 0.7 * luck(i), "#fff", 0.35 + 0.35 * Math.sin(age * 3 + i))).join("");
-  }
-  // He leaps out of the gate of the labyrinth in a cloud of dust, and roars.
-  static out(age) {
-    const leap = limit((age - 0.5) / 0.7);
-    const roars = age > 1.2 && age < 2.6;
-    const shakes = roars ? 4 * Math.sin(age * 38) : 0;
-    const wall = `<path d="M-84,58V-32H84V58H28V2H-28V58z" fill="#8b78ad" stroke="#4f3d66" stroke-width="3"/><path d="M-84,-14H84M-84,6H-28M28,6H84M-84,26H-28M28,26H84M-84,44H-28M28,44H84M-56,-32V-14M0,-32V-14M56,-32V-14M-66,-14V6M66,-14V6M-46,6V26M46,6V26M-66,26V44M66,26V44" stroke="#6a5a8c" stroke-width="1.800"/><path d="M-28,58V2H28V58z" fill="#231838"/>${at(-64, -40, 1.1, HORNS)}${at(64, -40, 1.1, HORNS)}`;
-    return `${wall}<g transform="translate(0,${blend(26, 30, leap) - 34 * Math.sin(Math.PI * leap)}) rotate(${shakes}) scale(${blend(0.7, 2.7, softly(leap))})" opacity="${limit(age * 3)}">${MINOTAUR}</g>
-      ${at(0, 66, 2, smoke(0, 0, age - 0.9, ["#efe8f3", "#c9b9d6", "#fff"], 1.3))}${roars ? times(3, (i) => `<path d="M${-34 - i * 11},${-34 - i * 5}q-8,14 0,28M${34 + i * 11},${-34 - i * 5}q8,14 0,28" fill="none" stroke="#ffe38a" stroke-width="3.500" stroke-linecap="round" opacity="${limit(0.5 + 0.5 * Math.sin(age * 14 - i * 1.4))}"/>`).join("") : ""}`;
-  }
-  // She steps out of the light of her temple, grows, and lifts her wand.
-  static comes(age) {
-    const light = limit((age - 0.3) * 2);
-    const out = softly(limit((age - 0.8) / 0.9));
-    const x = 0;
-    const y = blend(28, 50, out);
-    const lifts = age > 1.8 ? 2.5 * Math.sin((age - 1.8) * 5) : 0;
-    return `<g transform="translate(0,14) scale(2.050)"><g opacity="${light}">${CIRCES_LIGHT}</g>${CIRCES_HOME}</g>
-      ${smoke(x, y + 4, age - 0.75, ["#ffe38a", "#fff", "#c98bff"], 1.8)}
-      <g transform="translate(${x},${y - 2}) rotate(${lifts}) scale(${blend(0.5, 2.7, out)})" opacity="${limit((age - 0.8) * 4)}">${CIRCE}</g>
-      ${burst(x + 35, y - 57, age - 1.9, [GOLD, "#fff"], 46, true)}${burst(x + 35, y - 57, age - 2.7, ["#c98bff", "#fff"], 46, true)}`;
-  }
-  // Rays go from her wand to him, violet smoke hides him, and the princess turns round with hearts.
-  static meets(age) {
-    const comes = softly(limit(age / 0.9));
-    const spell = limit((age - 1) * 3) * limit((2.1 - age) * 3);
-    const gone = limit((age - 1.8) * 4);
-    const glad = age - 2.3;
-    const hops = glad > 0 && glad < 1.8 ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.8 - glad) : 0;
-    const turns = glad > 0 && glad < 1 ? Math.cos(glad * 2 * Math.PI) || 0.1 : 1;
-    const shakes = spell > 0 ? 4 * Math.sin(age * 40) : 0;
-    const rays = times(5, (i) => `<path d="M-22,-8Q8,${-34 + i * 14} 38,${-18 + i * 13}" fill="none" stroke="${["#ffe38a", "#fff", "#c98bff"][i % 3]}" stroke-width="${3 + 1.5 * Math.sin(age * 25 + i * 2)}" stroke-linecap="round" opacity="${spell}"/>`).join("");
-    return `<g transform="translate(${blend(-120, -46, comes)},36) scale(2.300)">${CIRCE}</g>
-      <g transform="translate(48,32) rotate(${shakes}) scale(${-2.35},2.35)" opacity="${1 - gone}">${MINOTAUR}</g>${rays}${burst(-16, -17, age - 1, [GOLD, "#fff"], 34, true)}
-      <g transform="translate(48,${36 - hops}) scale(${2.5 * turns},2.5)" opacity="${limit((age - 2.1) * 3)}">${PRINCESS}</g>
-      <g transform="translate(48,14) scale(2)">${smoke(0, 6, age - 1.7, ["#f6b6c9", "#fff", "#c98bff", "#ffe38a"], 1.1)}</g>
-      <g transform="translate(48,-28) scale(1.7)">${hearts(0, 0, glad)}</g>`;
-  }
-
-  // A ship sails happily, she comes out of the water, and it stops.
-  static scylla(age) {
-    const up = softly(limit((age - 0.7) / 0.7));
-    const sails = blend(-105, -58, softly(limit(age / 1.2)));
-    const afraid = age > 1.1 ? 5 * Math.sin(age * 16) * limit(3 - age) : 3 * Math.sin(age * 3);
-    const snaps = 1 + 0.06 * Math.max(0, Math.sin(age * 8));
-    const foam = times(9, (i) => dot(26 + (i - 4) * 13, 66 - 16 * up * luck(i) + 2 * Math.sin(age * 5 + i), 9, 6, "#e6fbf7", 0.85)).join("");
-    return `<g transform="translate(${sails},44) rotate(${afraid}) scale(1.900)">${age > 1.2 ? SHIP_AT_REST : SHIP_PICTURE}</g><g transform="translate(26,${blend(130, 40, up)}) scale(${2.1 * snaps})">${SCOURGE_PICTURE.scylla}</g><path d="M-110,72Q-50,64 0,72T110,70V110H-110z" fill="#2f8b93"/>${foam}`;
-  }
-  // Three fish fly to her, and she becomes what she was before.
-  static nymph(age) {
-    const fish = times(3, (i) => {
-      const part = limit((age - 0.3 - i * 0.45) / 0.7);
-      return part <= 0 || part >= 1 ? "" : at(blend(-100, 22, part), blend(40, 4, part) - 60 * Math.sin(Math.PI * part), 1.5, GOOD_PICTURE[FISH]);
-    }).join("");
-    const gone = limit((age - 2.1) * 4);
-    const glad = age - 2.6;
-    const sails = blend(-58, -44, softly(limit((age - 3) / 3)));
-    const picture = gone < 1 ? `<g transform="translate(26,40) scale(2.100)" opacity="${1 - gone}">${SCOURGE_PICTURE.scylla}</g>` : "";
-    return `<g transform="translate(${sails},44) rotate(${3 * Math.sin(age * 3)}) scale(1.900)">${age > 2.8 ? SHIP_PICTURE : SHIP_AT_REST}</g>${picture}<g transform="translate(34,${44 - Scene.hop(glad)}) scale(2.800)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.nymph}</g>
-      <path d="M-110,78Q-50,70 0,78T110,76V110H-110z" fill="#2f8b93"/>${fish}${Scene.magic(34, 30, age - 2)}${at(34, -44, 1.7, hearts(0, 0, glad))}`;
-  }
-  static hop(glad) {
-    return glad > 0 && glad < 1.8 ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.8 - glad) : 0;
-  }
-  static magic(x, y, age) {
-    return at(x, y, 2, smoke(0, 0, age, MAGIC_COLORS, 1.2));
-  }
-  // Houses, trees and a person around her. "isStone" says for each of them how far it is stone already.
-  static around(isStone) {
-    const things = [[-34, 46, 1.9, HOUSE], [38, 46, 1.9, HOUSE], [-68, 50, 2.1, OLIVE_TREE], [70, 48, 2.1, CYPRESS], [-52, 80, 1.7, RED_TREE], [58, 80, 1.8, OLIVE_TREE]];
-    return things
-      .map(([x, y, size, drawing], i) => {
-        const stone = isStone(i);
-        const picture = at(x, y, size, drawing);
-        return `${stone < 1 ? picture : ""}${stone > 0 ? `<g opacity="${stone}">${Painter.inGrey(picture)}</g>` : ""}`;
-      })
-      .join("");
-  }
-  // She walks in, and one thing after the other becomes stone.
-  static medusa(age) {
-    const comes = softly(limit((age - 0.2) / 1.1));
-    const grey = (i) => limit((age - 1.4 - i * 0.22) * 3);
-    const rays = age > 1.2 && age < 3 ? times(8, (i) => `<path d="M${26 * Math.cos(i * 0.785)},${26 * Math.sin(i * 0.785) - 6}L${(40 + 45 * limit(age - 1.2)) * Math.cos(i * 0.785)},${(40 + 45 * limit(age - 1.2)) * Math.sin(i * 0.785) - 6}" stroke="#d9e36a" stroke-width="3.500" stroke-linecap="round" opacity="${0.8 * limit((3 - age) * 2)}"/>`).join("") : "";
-    const ground = `<circle cy="60" r="${120 * softly(limit((age - 1.3) / 1.3))}" fill="#8d9298" opacity=".75"/>`;
-    return `${ground}${Scene.around(grey)}${rays}<g transform="translate(0,${blend(120, 38, comes)}) rotate(${age < 1.3 ? 3 * Math.sin(age * 9) : 0}) scale(${2.5 + 0.08 * Math.sin(age * 7)})">${SCOURGE_PICTURE.medusa}</g>`;
-  }
-  // The lake shines, she looks into it, and becomes a girl. Then the colours come back.
-  static girl(age) {
-    const gone = limit((age - 2.1) * 4);
-    const glad = age - 2.6;
-    const back = (i) => 1 - limit((age - 2.7 - i * 0.18) * 3);
-    const lake = `<ellipse cy="86" rx="62" ry="15" fill="#7fcdc9" stroke="#1f7f86" stroke-width="2.500"/><g opacity=".5" clip-path="url(#lakeOnly)"><g transform="translate(0,${gone < 1 ? 100 : 96}) scale(1.300,-.7)">${gone < 1 ? SCOURGE_PICTURE.medusa : SCOURGE_PICTURE.girl}</g></g>`;
-    const shines = times(14, (i) => {
-      const part = limit((age - 0.6 - i * 0.05) / 0.9);
-      return part <= 0 || part >= 1 ? "" : sparkle(blend(-50 + 100 * luck(i), 0, part), blend(86, 8, part), 2.2, GLITTER_COLORS[i % 3], 1);
-    }).join("");
-    return `<clipPath id="lakeOnly"><ellipse cy="86" rx="60" ry="14"/></clipPath><circle cy="60" r="120" fill="#8d9298" opacity="${0.75 * (1 - limit((age - 2.7) / 1.2))}"/>${Scene.around(back)}
-      <g transform="translate(0,26) scale(2.300)" opacity="${1 - gone}">${SCOURGE_PICTURE.medusa}</g><g transform="translate(0,${28 - Scene.hop(glad)}) scale(2.600)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.girl}</g>${lake}${shines}${Scene.magic(0, 14, age - 2)}${at(0, -40, 1.7, hearts(0, 0, glad))}`;
   }
 }
 
@@ -6540,7 +6481,7 @@ class Life {
     return all;
   }
   castPicture() {
-    return `<g id="cast"><g class="light"></g><g class="glitter"></g>${Life.actorsIn(this.cast.story)
+    return `<g id="cast">${this.painter.circesLight()}${this.painter.countdown()}<g class="glitter"></g>${Life.actorsIn(this.cast.story)
       .map(({ who, id }) => `<g class="actor ${who}" data-who="${id}" pointer-events="auto">${ACTORS[who]}</g>`)
       .join("")}<g class="magic"></g></g>`;
   }
@@ -6596,13 +6537,7 @@ class Life {
       return actor.magic;
     });
     layer.querySelector(".glitter").innerHTML = Life.glitter(story.circe ?? [], age, this.time);
-    const showsReward = story.reward && age > CAST.reward && age < CAST.reward + CAST.rewardStays;
-    const { temple, circe } = this.page.game.board.minotaur;
-    const calls = temple && circe ? this.painter.templeLight(temple) : "";
-    if (layer.dataset.calls !== calls) layer.querySelector(".light").innerHTML = calls;
-    layer.dataset.calls = calls;
-    layer.querySelector(".magic").innerHTML =
-      magic.join("") + (showsReward ? this.painter.pointsPicture(Life.rewardOn(story.reward), false) : "");
+    layer.querySelector(".magic").innerHTML = magic.join("");
   }
   // The stars that Circe leaves on her way until the next card, larger near her, so one sees from where she came. "way" are its squares.
   static glitter(way, age, time) {
@@ -7776,7 +7711,7 @@ class Banner {
     const { rival } = this.game;
     return rival ? `The ${rival.name}` : null;
   }
-  // The sentence about the flags in "What scores?" names everybody who plays.
+  // The sentence about the flags in "How to play" names everybody who plays.
   writeWhose() {
     const names = this.everybody().map((player) => `Player ${player}`);
     const last = names.pop();
@@ -7794,6 +7729,7 @@ class Banner {
     document.querySelector("#panel .who").innerHTML = hasOwnBar ? this.plateOf(PERSON) : this.chips(ownBar ? side : 0, over ? 0 : this.whoseTurn);
     if (players === 2) document.querySelector("#other .who").innerHTML = hasOwnBar ? this.plateOf(COMPUTER) : this.chips(ownBar ? 3 - side : 0);
     classList.toggle("over", over);
+    classList.toggle("hungry", this.game.scourges?.out === "scylla");
     classList.toggle("four", players === 4);
     style.setProperty("--mark", `var(--mark${player})`);
   }
@@ -7814,7 +7750,19 @@ class Banner {
     const hasPlate = mine === 0 || player === mine;
     const looks = [player === mine && "mine", hasPlate && "plate", hasPlate && player === now && "now"].filter(Boolean);
     const gain = gains[player - 1] ? `+${gains[player - 1]}` : "";
-    return `<div class="${["player", `player${player}`, ...looks].join(" ")}">${Banner.flag(player)}${this.headOf(player, gains)}<span class="name">${Banner.nameOf(player, this.rivalName)}</span><b>${this.game.score.totals[player - 1]}</b><i>${gain}</i></div>`;
+    return `<div class="${["player", `player${player}`, ...looks].join(" ")}" data-player="${player}">${Banner.flag(player)}${this.headOf(player, gains)}<span class="name">${Banner.nameOf(player, this.rivalName)}</span><b>${this.game.score.totals[player - 1]}</b><i>${gain}</i>${hasPlate ? this.tribute(player) : ""}</div>`;
+  }
+  // While Scylla is hungry: her head and the points that this player loses this evening, until they have fed her.
+  // It stays for a while when she has taken them. A tap explains it.
+  tribute(player) {
+    const { game } = this;
+    if (game.over) return "";
+    const lost = this.page.signs.lossOf(player);
+    const isDue = game.civilisation?.eveningsLeft > 0 && game.willLose(player);
+    if (lost === 0 && !isDue) return "";
+    const points = lost || HUNGRY_EVENING;
+    const words = lost > 0 ? `Scylla took ${lost} points` : `No fish for Scylla today: ${points} points less tonight`;
+    return `<button class="tribute${lost > 0 ? " lost" : ""}" aria-label="${words}">${FACE_OF_SCYLLA}−${points}</button>`;
   }
   // What each player got with the last card.
   get gains() {
@@ -7913,15 +7861,10 @@ class Banner {
   drawTray() {
     this.drawPurse();
     const { pile, hand, over, rivalsTurn, places, coinPlaces } = this.game;
-    const visibleBacks = Math.min(pile.left, 3);
-    const backs = times(visibleBacks, (i) => (visibleBacks - 1 - i) * 3).map(
-      (shift) =>
-        `<rect x="${shift}" y="${shift}" width="100" height="100" rx="5" fill="#f6ecca" stroke="#7a6a3c"${shift === 0 ? ` class="top"` : ""}/>`,
-    );
     byId("pile").disabled = hand !== null || over || rivalsTurn;
-    byId("pile").firstElementChild.innerHTML = pile.left > 0 ? backs.join("") : EMPTY_PLACE;
+    byId("pile").firstElementChild.innerHTML = pile.left > 0 ? CARD_FROM_BELOW : EMPTY_PLACE;
     byId("pile").lastElementChild.textContent = pile.left || "";
-    byId("pile").setAttribute("aria-label", `Reveal a card, ${pile.left} left`);
+    byId("pile").setAttribute("aria-label", `Take a card, ${pile.left} left`);
     byId("pile").hidden = over;
     byId("again").hidden = !over;
     const { own, theirs } = this.shownCards;
@@ -7939,40 +7882,40 @@ class Banner {
       return { toDo: this.result(), small: `${this.whyOver()} ${Banner.standing(game.score.totals, this.view.side)}` };
     if (game.over) return { toDo: this.ending(), small: "" };
     if (game.rivalsTurn) return { toDo: "Player 2 plays.", small: "" };
-    const build = game.sitesToBuild.length > 0 ? " Or tap a hammer first, to build there." : "";
-    const giveNow = game.canGive ? " Or tap Athena first, to give her something." : "";
-    const feedNow = game.canFeed ? " Or tap Scylla first, to throw her a fish." : "";
+    const build = game.sitesToBuild.length > 0 ? " Or tap a hammer to build first." : "";
+    const giveNow = game.canGive ? " Or tap Athena to give her a gift first." : "";
+    const feedNow = game.canFeed ? " Or tap Scylla to give her a fish first." : "";
     if (!game.hand)
       return {
-        toDo: `${name}, reveal a card.${build}${giveNow}${feedNow}`,
+        toDo: `${name}, take a card.${build}${giveNow}${feedNow}`,
         small: Banner.smallPrint(game.score.lastFinished, this.view.table),
       };
     if (game.chosen) return this.chosenMessage();
     if (game.coinTaken) return this.coinMessage(name);
-    const offer = game.canPay ? "Or take a coin for the ferryman or a bridge!" : "";
+    const offer = game.canPay ? "Or tap a coin to cross a card." : "";
     if (game.places.length === 0)
-      return { toDo: `${name}, the card fits nowhere this way. Tap your card to turn it.`, small: offer };
+      return { toDo: `${name}, your card does not fit this way. Tap it to turn it.`, small: offer };
     const hint = this.hintFor(game.places);
-    return { toDo: `${name}, tap a marked square. Tap your card to turn it.${hint}`, small: offer };
+    return { toDo: `${name}, tap a marked square to lay your card. Tap your card to turn it.${hint}`, small: offer };
   }
   chosenMessage() {
     const { chosen, wouldFinish } = this.game;
     const pays = this.game.crossingAt(chosen) !== null;
     const toDo = pays
-      ? "Tap the square again to place it. This costs 1 coin."
-      : "Tap the square again to place the card.";
+      ? "Tap the square again to lay the card. It costs 1 coin."
+      : "Tap the square again to lay the card.";
     return { toDo, small: Banner.preview(wouldFinish) };
   }
   coinMessage(name) {
     const { coinPlaces } = this.game;
-    const small = "Tap the coin again to keep it.";
+    const small = "Tap the coin again to put it back.";
     if (coinPlaces.length === 0)
-      return { toDo: `${name}, a coin cannot help this way. Tap your card to turn it.`, small };
+      return { toDo: `${name}, a coin does not help this way. Tap your card to turn it.`, small };
     return { toDo: `${name}, tap a gold square.${this.hintFor(coinPlaces)}`, small };
   }
   hintFor(places) {
     if (!places.some((place) => this.view.isOutside(place))) return "";
-    return this.view.table ? " Press All to see more squares." : " More squares fit outside the screen: press All.";
+    return this.view.table ? " Press All to see more squares." : " There are more squares. Press All to see them.";
   }
   // Why something gave so many points. The bars around the table have room only for the short form.
   static smallPrint(finished, short = false) {
@@ -7981,9 +7924,9 @@ class Banner {
       const name = Score.isBig(size) ? `Big ${LAND_NAME[land].toLowerCase()}` : LAND_NAME[land];
       const points = Score.eachCard(land, size);
       const unit = points > 1 ? " points" : " point";
-      return `${name}: ${points}${short ? "" : unit} a card.`;
+      return `${name}: ${points}${short ? "" : unit} for each card.`;
     });
-    return `${each.join(" ")} Last card: ${finished.some(({ raised }) => raised) ? "never less, and " : ""}${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
+    return `${each.join(" ")} Last card: ${finished.some(({ raised }) => raised) ? "never less than the others, and " : ""}${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
   }
   // Before the card is placed: what it would finish. Of three and four players only those who gain are named.
   static preview(finished) {
@@ -7991,14 +7934,14 @@ class Banner {
     const { length } = finished[0].points;
     const gains = Banner.gainOf(finished, length);
     const each = gains.flatMap((points, i) => (length > 2 && points === 0 ? [] : [`Player ${i + 1} +${points}`]));
-    return `This finishes: ${finished.map(({ land }) => LAND_NAME[land].toLowerCase()).join(", ")}. ${each.join(", ")}.`;
+    return `This closes: ${finished.map(({ land }) => LAND_NAME[land].toLowerCase()).join(", ")}. ${each.join(", ")}.`;
   }
   ending() {
     return `${this.whyOver()} ${this.result()}`;
   }
   whyOver() {
     const { left } = this.game.pile;
-    if (left === 0) return "The pile is empty.";
+    if (left === 0) return "No cards are left.";
     return left === 1 ? "Sorry, the last card fits nowhere." : `Sorry, the last ${left} cards fit nowhere.`;
   }
   result() {
@@ -8022,7 +7965,12 @@ const ATHENA = {
 };
 const ATHENA_ISLAND = `<path d="M-2,112H98L88,122L74,125L62,135L48,129L34,136L22,125L8,122z" fill="#8a5a3a" stroke="#5a3325"/><path d="M-4,107H100V114H-4z" fill="#efe2a6" stroke="#b98a52"/>`;
 const ATHENA_LINES = `<path d="M37,98L41,64M44,99L45,64M52,99L51,64M59,98L55,64M36,62Q48,67 60,62M41,38Q48,47 55,38" fill="none" stroke="${INK}" stroke-width="1.1" opacity=".6"/><path d="M44,22h2.5M50,22h2.5" stroke="${INK}" stroke-width="1.7"/><path class="brow" d="M49.4,19.6h3.8" stroke="${INK}" stroke-width="1"/><path d="M43.4,19.6h3.6" stroke="${INK}" stroke-width="1"/><path d="M48,22V27" stroke="${INK}"/><path d="M45.5,30Q48,31.5 50.5,30" fill="none" stroke="#a83a33" stroke-width="1.2"/><circle cx="22" cy="74" r="12" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".7"/><path d="M17,71q2.5,-3 5,0q2.5,-3 5,0v5q-5,7 -10,0z" fill="#fff8e2" stroke="${INK}" stroke-width=".9"/><path d="M19.5,73h.1M24.5,73h.1" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
-const ATHENA_GOLD = `<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/><circle cx="22" cy="74" r="17"/><path d="M35,60H61V64H35z"/></g>`;
+// A white stone, as each building sends her one.
+const WHITE_STONE = `<g class="block" transform="translate(-17,3.500) scale(1.300)" stroke="${INK}" stroke-linejoin="round"><path d="M0,-6H20V7H0z" fill="#f1efe6"/><path d="M0,-6L6,-12H26L20,-6z" fill="#fff"/><path d="M20,-6L26,-12V1L20,7z" fill="#c3c7cf"/></g>`;
+const HELMET = `<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/></g>`;
+// Her head, small, with the helmet and a face.
+const HEAD_OF_ATHENA = `<path d="M40,28Q38,14 48,13Q58,14 56,28L53,36H43z" fill="#f6dcb8" stroke="${INK}" stroke-width="1.8"/><path d="M44,23h3M51,23h3M47,30h4" stroke="${INK}" stroke-width="2"/>${HELMET}`;
+const ATHENA_GOLD = `${HELMET}<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><circle cx="22" cy="74" r="17"/><path d="M35,60H61V64H35z"/></g>`;
 // Her owl, 20 high, standing at 0,0. The wings are shown only when it flies.
 const ATHENA_OWL = `<g class="wings" fill="#8a6a45" stroke="${INK}" stroke-width=".8"><path d="M-5,-10Q-16,-19 -22,-9Q-14,-8 -5,-4z"/><path d="M5,-10Q16,-19 22,-9Q14,-8 5,-4z"/></g><path d="M-6,-17L-3.500,-15H3.500L6,-17Q9,-6 4,0H-4Q-9,-6 -6,-17z" fill="#a9845a" stroke="${INK}"/><path d="M-3.500,-7Q0,-9 3.500,-7Q3,-1 0,-.5Q-3,-1 -3.500,-7z" fill="#efe2a6"/><circle cx="-2.800" cy="-11.500" r="2.500" fill="#fff"/><circle cx="2.800" cy="-11.500" r="2.500" fill="#fff"/><circle cx="-2.500" cy="-11.500" r="1.200" fill="${INK}"/><circle cx="2.500" cy="-11.500" r="1.200" fill="${INK}"/><path d="M-1,-10L0,-7.500L1,-10z" fill="${GOLD}"/>`;
 // The stonemason who does not like it when somebody pokes her while he works.
@@ -8062,6 +8010,42 @@ class Statue {
     this.thanks = null; // the points for gifts, and until when they stand below her
     this.drawn = "";
     this.isPoked = false; // she answers one poke at a time
+    this.inAir = 0; // the stones of new buildings that still fly to her
+    this.unfinished = null; // how she looks until the stone lands that finishes her
+  }
+  // What one sees of her: without the stones that are in the air.
+  get shown() {
+    if (this.unfinished) return this.unfinished;
+    const { age, stones, missing } = this.page.game.civilisation.ages;
+    const landed = [...stones];
+    for (let i = 0; i < this.inAir && landed.includes(0); i++) landed.splice(landed.lastIndexOf(0), 1);
+    return { age, stones: landed, missing: missing + stones.length - landed.length };
+  }
+  // A building sends her a stone. "before" is how she looked, if this stone finishes her.
+  awaitStone(before) {
+    this.inAir++;
+    if (before) this.unfinished = { ...before };
+  }
+  // A stone has landed. The last one finishes her, and then the new age is welcomed.
+  land() {
+    this.inAir--;
+    if (this.unfinished && this.inAir === 0) {
+      this.unfinished = null;
+      this.page.welcome.comeSoon();
+    } else if (this.unfinished) {
+      const { stones, missing } = this.unfinished;
+      Object.assign(this.unfinished, { stones: [...stones, 0], missing: missing - 1 });
+    }
+    this.draw();
+  }
+  // The middle of the row where the next stone belongs, in pixels of the screen.
+  get placeForStone() {
+    const { age, stones, missing } = this.shown;
+    const { left, top, width } = this.box.getBoundingClientRect();
+    const [boxLeft, boxTop, boxWide] = STATUE_BOX;
+    const scale = width / boxWide;
+    const y = 106 - age * 3 - ((stones.length + 0.5) * 100) / (stones.length + missing);
+    return { x: left + (48 - boxLeft) * scale, y: top + (y - boxTop) * scale };
   }
   get box() {
     return byId("statue");
@@ -8089,7 +8073,8 @@ class Statue {
       ? `class="offer" role="button" tabindex="0" aria-label="Give something for the statue of Athena"`
       : `class="poke"`;
     const price = this.isAsked && !this.page.game.rivalsTurn ? this.pricePicture(player) : "";
-    const picture = `<g ${button}><rect class="halo" x="-10" y="-16" width="116" height="156" rx="16"/>${Statue.athena(civilisation.ages, true)}${Statue.missingPicture(civilisation.ages.missing, this.view.turnOf(player))}</g>${price}`;
+    const { shown } = this;
+    const picture = `<g ${button}><rect class="halo" x="-10" y="-16" width="116" height="156" rx="16"/>${Statue.athena(shown, true)}${Statue.missingPicture(shown.missing, this.view.turnOf(player))}</g>${price}`;
     if (picture !== this.drawn) this.box.innerHTML = `${picture}<g class="thanks"></g>`; // what moves goes on when nothing has changed
     this.drawn = picture;
     this.showThanks();
@@ -8305,11 +8290,11 @@ class ScourgeScene {
   actorPicture(name, { x, y }, more = "", isButton = "") {
     return `<g transform="translate(${x},${y})"><g class="scourge ${name}"${isButton}><g transform="scale(${SCOURGE_SIZE[name]})"><g class="sways">${SCOURGE_PICTURE[name]}</g></g>${more}</g></g>`;
   }
-  // How many of the three fish she has had, turned to whoever has the turn.
+  // How many of her fish she has had, turned to whoever has the turn.
   platesPicture() {
     const plates = times(HUNGER.fish, (i) => {
       const isFull = i < this.scourges.eaten;
-      return `<g class="fed${isFull ? " full" : ""}" transform="translate(${(i - 1) * 24},40)"><circle r="11" fill="${isFull ? "#fff8e2" : "#14233fcc"}" stroke="#fff8e2" stroke-width="1.5"/><g transform="scale(.6)" opacity="${isFull ? 1 : 0.4}">${GOOD_PICTURE[FISH]}</g></g>`;
+      return `<g class="fed${isFull ? " full" : ""}" transform="translate(${(i - (HUNGER.fish - 1) / 2) * 21},40)"><circle r="10" fill="${isFull ? "#fff8e2" : "#14233fcc"}" stroke="#fff8e2" stroke-width="1.5"/><g transform="scale(.6)" opacity="${isFull ? 1 : 0.4}">${GOOD_PICTURE[FISH]}</g></g>`;
     });
     return `<g transform="rotate(${this.view.turnOf(this.page.game.player)})">${plates.join("")}</g>`;
   }
@@ -8459,7 +8444,7 @@ class ScourgeScene {
   static hintText(x, text) {
     return `<text x="${x}" y="7" font-size="20" font-weight="700" text-anchor="middle" fill="${INK}">${text}</text>`;
   }
-  // The fish that she still needs; a finished lake gives fish; and so does a chest, for points.
+  // The fish that she still needs; a finished lake gives fish; and so does a chest, for points. Who gives none loses points in the evening.
   waysForScylla() {
     const { hunger, isHungryForLast } = this.scourges;
     const fish = (x, size = 0.8) => at(x, 0, size, GOOD_PICTURE[FISH]);
@@ -8467,10 +8452,277 @@ class ScourgeScene {
       `${ScourgeScene.hintText(-14, hunger)}<g opacity=".5">${fish(10)}</g>`,
       `${this.lakeCard(-40)}${ScourgeScene.hintText(-14, "=")}${BRINGS[LAKE].split("").map((_, i) => fish(12 + i * 26)).join("")}`,
       `${fish(-40)}${ScourgeScene.hintText(-14, "=")}${ScourgeScene.hintText(24, `+${isHungryForLast ? HUNGER.last : HUNGER.each}`)}`,
+      `${at(-40, 0, 1.05, NO_FISH_TODAY)}${at(-10, 3, 1.5, `<path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.8"/>`)}<text x="30" y="7" font-size="20" font-weight="700" text-anchor="middle" fill="${LOSS_RED}">\u2212${HUNGRY_EVENING}</text>`,
     ];
   }
   lakeCard(x) {
     return `<g transform="translate(${x - 14},-14) scale(.28)">${this.painter.cardPicture(new Card("PPLP"))}<rect width="100" height="100" fill="none" stroke="${INK}" stroke-width="4"/></g>`;
+  }
+}
+
+// The scene: a round picture in the middle of the map, for a few seconds. Times are in seconds.
+// "waits" is counted from the card. "still" is the moment that one sees when nothing may move.
+const SCENES = {
+  out: { waits: 2.7, still: 3, title: "The Minotaur is out!", does: "No cards and no building next to him.", helps: "Lay a temple card to call Circe." },
+  comes: { waits: 0.5, still: 3, title: "Circe is coming!", does: "She is looking for the Minotaur.", helps: "She turns him into a princess." },
+  meets: { waits: 1.2, still: 4, title: "Circe found him!", does: "The Minotaur is a princess now.", helps: `${REWARD} points for the temple!` },
+  scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", does: `Feed her every day, or lose ${HUNGRY_EVENING} points!`, helps: `She needs ${HUNGER.fish} fish. Everybody can help!` },
+  nymph: { waits: 1.2, still: 4, title: "Scylla is full!", does: "Now she is a friendly nymph.", helps: "Ships bring points again." },
+  medusa: { waits: 1.2, still: 4, title: "Medusa is here!", does: "Everything near her turns to stone.", helps: "Close a lake to stop her." },
+  girl: { waits: 1.2, still: 4.2, title: "Medusa saw herself!", does: "Now she is a friendly girl.", helps: "The stone is gone." },
+};
+const TEMPLE_WAITS = `Circe comes to help in ${CIRCE_WAITS} turns.`; // when one was there before him
+const SCENE = { lasts: 12, opens: 0.35, closes: 0.45, helpsFrom: 2.6 };
+const SHORT_SCENE = { lasts: 4, from: 0.5, pace: 1.2 }; // from the second time in a game on: without the sentences, and faster
+const CLOSE_AT = { x: 86, y: -86 }; // the (x), in the units of the picture
+const SCENE_SIZE = { most: 460, part: 0.8 };
+const FISH_ON_A_PLATE = [[-9, -13], [9, -13], [-14, 1], [14, 1], [0, 13]]; // as many as Scylla needs
+// Shows and explains the Minotaur, Circe, Scylla and Medusa: when one of them comes, and when one is turned back. It decides nothing.
+class Scene {
+  constructor(page) {
+    this.page = page;
+    this.playing = null; // the scene now: its kind, square, player and age, and whether it is short
+    this.waiting = []; // those that come after it
+    this.seen = {}; // the stories that were told
+    this.known = new Set(); // the scenes that the players have seen in this game
+    this.reward = null; // the points for the temple: they come when the last scene has closed
+    byId("closeScene").onclick = () => this.close();
+  }
+  begin() {
+    this.seen = {};
+    this.known = new Set();
+    this.reward = null;
+    this.stop();
+  }
+  // What the last turn changed is shown once. No later card ends it, only the time or the (x).
+  listen({ board, scourges, player }) {
+    const { story, temple, helper } = board.minotaur;
+    if (story !== this.seen.minotaur) {
+      const { beast, circe, reward } = story;
+      this.reward = reward ?? this.reward;
+      if (story.hasMet) this.forget("out", "comes");
+      if (story.isOut) this.add("out", beast.at(-1), player, helper ? TEMPLE_WAITS : undefined);
+      if (story.isMagic) this.add("comes", circe.at(-1), temple.player);
+      if (story.hasMet) this.add("meets", circe.at(-1), reward.player);
+    }
+    const news = scourges?.story;
+    if (news && news !== this.seen.scourges) {
+      if (news.turned) this.forget(news.turned);
+      if (news.turned) this.add(TURNS_INTO[news.turned], scourges.turned[news.turned], player);
+      if (news.woke) this.add(news.woke, scourges.place, player);
+    }
+    this.seen = { minotaur: story, scourges: news };
+  }
+  add(kind, square, player, helps = SCENES[kind].helps) {
+    this.waiting.push({ kind, square, player, helps });
+    if (!this.playing) this.playNext();
+  }
+  // Scenes that did not begin yet, and that are not true any more.
+  forget(...kinds) {
+    this.waiting = this.waiting.filter(({ kind }) => !kinds.includes(kind));
+  }
+  // The (x): the picture goes back to its square at once, and the next one can come.
+  close() {
+    if (!this.playing) return;
+    this.playing.age = Math.max(this.playing.age, Scene.lengthOf(this.playing) - SCENE.closes);
+  }
+  playNext() {
+    this.playing = this.waiting.shift() ?? null;
+    if (!this.playing) {
+      this.stop();
+      this.page.signs.showAfterScene(this.reward);
+      this.reward = null;
+      return;
+    }
+    const { kind } = this.playing;
+    this.playing.isShort = this.known.has(kind);
+    this.known.add(kind);
+    this.playing.age = -SCENES[kind].waits;
+    this.last = performance.now();
+    cancelAnimationFrame(this.frame);
+    this.frame = requestAnimationFrame((now) => this.tick(now));
+  }
+  tick(now) {
+    this.frame = requestAnimationFrame((next) => this.tick(next));
+    if (now - this.last < PICTURE_EVERY) return;
+    this.grow((now - this.last) / 1000);
+    this.last = now;
+  }
+  // Does one see a picture now?
+  get isOpen() {
+    return this.playing !== null && this.playing.age >= 0;
+  }
+  // So many seconds passed. A picture that is not open yet waits until everybody has read the welcome to a new age.
+  grow(seconds) {
+    if (this.page.waitsForAge && !this.isOpen) return;
+    this.playing.age += seconds;
+    if (this.playing.age > Scene.lengthOf(this.playing)) this.playNext();
+    else this.draw(this.playing);
+  }
+  static lengthOf({ isShort }) {
+    return isShort ? SHORT_SCENE.lasts : SCENE.lasts;
+  }
+  stop() {
+    cancelAnimationFrame(this.frame);
+    this.playing = null;
+    this.waiting = [];
+    for (const id of ["scene", "closeScene"]) byId(id).setAttribute("hidden", "");
+  }
+  draw(playing) {
+    const { kind, square, player, age, isShort, helps } = playing;
+    const scene = byId("scene");
+    const button = byId("closeScene");
+    for (const one of [scene, button]) one.toggleAttribute("hidden", age < 0);
+    if (age < 0) return;
+    const { view } = this.page;
+    const free = view.freePart();
+    const wide = Math.min(SCENE_SIZE.most, SCENE_SIZE.part * Math.min(free.width, free.height * 0.92));
+    const isCalm = !this.page.canMove;
+    const open = isCalm ? 1 : softly(limit(age / SCENE.opens)) * softly(limit((Scene.lengthOf(playing) - age) / SCENE.closes));
+    // It grows out of the square where it happens, and goes back there.
+    const goal = middleOf(square);
+    const spot = view.onScreen(goal.x, goal.y);
+    const corner = byId("map").getBoundingClientRect();
+    const x = blend(spot.x - corner.left, free.left + free.width / 2, open);
+    const y = blend(spot.y - corner.top, free.top + free.height / 2, open);
+    scene.style.cssText = `width:${wide}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) rotate(${view.turnOf(player)}deg) scale(${Math.max(0.03, open)});opacity:${limit(open * 3)}`;
+    const turn = view.turnOf(player);
+    // The picture is 220 by 276, and its middle lies 28 below the middle of the circle.
+    button.style.cssText = `transform:translate(${x}px,${y}px) translate(-50%,-50%) rotate(${turn}deg) translate(${(CLOSE_AT.x * wide * open) / 220}px,${((CLOSE_AT.y - 28) * wide * open) / 220}px) scale(${Math.max(0.03, open)})`;
+    scene.innerHTML = Scene.picture(kind, isCalm ? SCENES[kind].still : Scene.momentOf(age, isShort), isShort, helps);
+  }
+  // The moment of the picture. A short scene leaves out the beginning, and goes faster.
+  static momentOf(age, isShort) {
+    return isShort ? SHORT_SCENE.from + age * SHORT_SCENE.pace : age;
+  }
+  static picture(kind, age, isShort = false, helps = SCENES[kind].helps) {
+    const isWater = kind === "scylla" || kind === "nymph";
+    const ground = isWater
+      ? `<path d="M-110,28H110V110H-110z" fill="#3f9fa6"/>${times(9, (i) => at(-90 + ((i * 47) % 180) + 5 * Math.sin(age * 2 + i), 38 + 7 * i, 1.7, RIPPLE)).join("")}`
+      : `<path d="M-110,52Q-40,34 10,42T110,46V110H-110z" fill="#cfd085"/><path d="M-110,70Q-30,56 30,64T110,66V110H-110z" fill="#b9bd6c"/>`;
+    const help = softly(limit((age - SCENE.helpsFrom) * 3));
+    const shown = isShort ? null : Scene.help(kind);
+    return `<defs><clipPath id="round"><circle r="100"/></clipPath><radialGradient id="dusk" cy=".62"><stop offset="0" stop-color="#b98af0"/><stop offset=".55" stop-color="#5c2f9c"/><stop offset="1" stop-color="#22124d"/></radialGradient>${LIGHT_COLORS}</defs>
+      <circle r="104" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g clip-path="url(#round)"><rect x="-100" y="-100" width="200" height="200" fill="url(#dusk)"/>${Scene.stars(age)}${ground}${Scene[kind](age)}</g>
+      <circle r="100" fill="none" stroke="#fff3d6" stroke-width="2"/>
+      ${shown ? `<g transform="translate(-76,-70) scale(${help})"><circle r="31" fill="#fff8e2" stroke="${GOLD}" stroke-width="4"/>${shown}</g>` : ""}
+      ${Scene.plate(kind, isShort, helps)}`;
+  }
+  // Below the picture: who it is, and the first time also what she or he does, and what helps.
+  static plate(kind, isShort, helps) {
+    const { title, does } = SCENES[kind];
+    const line = (y, size, weight, color, text) => `<text y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${color}">${text}</text>`;
+    const plate = (y, high) => `<rect x="-108" y="${y}" width="216" height="${high}" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>`;
+    if (isShort) return `<g transform="translate(0,118)">${plate(-20, 38)}${line(5, 17, 700, CIRCE_DARK, title)}</g>`;
+    return `<g transform="translate(0,127)">${plate(-27, 64)}${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, INK, does)}${line(25, 10.8, 700, INK, helps)}</g>`;
+  }
+  // What helps, as a small picture: a temple against the Minotaur, fish for Scylla, a lake for Medusa.
+  static help(kind) {
+    if (kind === "out") return at(0, 5, 0.62, CIRCES_HOME);
+    if (kind === "scylla") return FISH_ON_A_PLATE.map(([x, y]) => at(x, y, 0.55, GOOD_PICTURE[FISH])).join("");
+    if (kind === "medusa") return `<ellipse rx="23" ry="15" fill="#7fcdc9" stroke="#1f7f86" stroke-width="2.500"/>${at(0, 1, 0.7, RIPPLE)}<path d="M-13,-5L-7,-9M-10,-1L0,-8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+    return null;
+  }
+  static stars(age) {
+    return times(16, (i) => sparkle(-92 + 184 * luck(i + 0.3), -92 + 100 * luck(i * 3 + 0.7), 0.5 + 0.7 * luck(i), "#fff", 0.35 + 0.35 * Math.sin(age * 3 + i))).join("");
+  }
+  // He leaps out of the gate of the labyrinth in a cloud of dust, and roars.
+  static out(age) {
+    const leap = limit((age - 0.5) / 0.7);
+    const roars = age > 1.2 && age < 2.6;
+    const shakes = roars ? 4 * Math.sin(age * 38) : 0;
+    const wall = `<path d="M-84,58V-32H84V58H28V2H-28V58z" fill="#8b78ad" stroke="#4f3d66" stroke-width="3"/><path d="M-84,-14H84M-84,6H-28M28,6H84M-84,26H-28M28,26H84M-84,44H-28M28,44H84M-56,-32V-14M0,-32V-14M56,-32V-14M-66,-14V6M66,-14V6M-46,6V26M46,6V26M-66,26V44M66,26V44" stroke="#6a5a8c" stroke-width="1.800"/><path d="M-28,58V2H28V58z" fill="#231838"/>${at(-64, -40, 1.1, HORNS)}${at(64, -40, 1.1, HORNS)}`;
+    return `${wall}<g transform="translate(0,${blend(26, 30, leap) - 34 * Math.sin(Math.PI * leap)}) rotate(${shakes}) scale(${blend(0.7, 2.7, softly(leap))})" opacity="${limit(age * 3)}">${MINOTAUR}</g>
+      ${at(0, 66, 2, smoke(0, 0, age - 0.9, ["#efe8f3", "#c9b9d6", "#fff"], 1.3))}${roars ? times(3, (i) => `<path d="M${-34 - i * 11},${-34 - i * 5}q-8,14 0,28M${34 + i * 11},${-34 - i * 5}q8,14 0,28" fill="none" stroke="#ffe38a" stroke-width="3.500" stroke-linecap="round" opacity="${limit(0.5 + 0.5 * Math.sin(age * 14 - i * 1.4))}"/>`).join("") : ""}`;
+  }
+  // She steps out of the light of her temple, grows, and lifts her wand.
+  static comes(age) {
+    const light = limit((age - 0.3) * 2);
+    const out = softly(limit((age - 0.8) / 0.9));
+    const x = 0;
+    const y = blend(28, 50, out);
+    const lifts = age > 1.8 ? 2.5 * Math.sin((age - 1.8) * 5) : 0;
+    return `<g transform="translate(0,14) scale(2.050)"><g opacity="${light}">${CIRCES_LIGHT}</g>${CIRCES_HOME}</g>
+      ${smoke(x, y + 4, age - 0.75, ["#ffe38a", "#fff", "#c98bff"], 1.8)}
+      <g transform="translate(${x},${y - 2}) rotate(${lifts}) scale(${blend(0.5, 2.7, out)})" opacity="${limit((age - 0.8) * 4)}">${CIRCE}</g>
+      ${burst(x + 35, y - 57, age - 1.9, [GOLD, "#fff"], 46, true)}${burst(x + 35, y - 57, age - 2.7, ["#c98bff", "#fff"], 46, true)}`;
+  }
+  // Rays go from her wand to him, violet smoke hides him, and the princess turns round with hearts.
+  static meets(age) {
+    const comes = softly(limit(age / 0.9));
+    const spell = limit((age - 1) * 3) * limit((2.1 - age) * 3);
+    const gone = limit((age - 1.8) * 4);
+    const glad = age - 2.3;
+    const hops = glad > 0 && glad < 1.8 ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.8 - glad) : 0;
+    const turns = glad > 0 && glad < 1 ? Math.cos(glad * 2 * Math.PI) || 0.1 : 1;
+    const shakes = spell > 0 ? 4 * Math.sin(age * 40) : 0;
+    const rays = times(5, (i) => `<path d="M-22,-8Q8,${-34 + i * 14} 38,${-18 + i * 13}" fill="none" stroke="${["#ffe38a", "#fff", "#c98bff"][i % 3]}" stroke-width="${3 + 1.5 * Math.sin(age * 25 + i * 2)}" stroke-linecap="round" opacity="${spell}"/>`).join("");
+    return `<g transform="translate(${blend(-120, -46, comes)},36) scale(2.300)">${CIRCE}</g>
+      <g transform="translate(48,32) rotate(${shakes}) scale(${-2.35},2.35)" opacity="${1 - gone}">${MINOTAUR}</g>${rays}${burst(-16, -17, age - 1, [GOLD, "#fff"], 34, true)}
+      <g transform="translate(48,${36 - hops}) scale(${2.5 * turns},2.5)" opacity="${limit((age - 2.1) * 3)}">${PRINCESS}</g>
+      <g transform="translate(48,14) scale(2)">${smoke(0, 6, age - 1.7, ["#f6b6c9", "#fff", "#c98bff", "#ffe38a"], 1.1)}</g>
+      <g transform="translate(48,-28) scale(1.7)">${hearts(0, 0, glad)}</g>`;
+  }
+
+  // A ship sails happily, she comes out of the water, and it stops.
+  static scylla(age) {
+    const up = softly(limit((age - 0.7) / 0.7));
+    const sails = blend(-105, -58, softly(limit(age / 1.2)));
+    const afraid = age > 1.1 ? 5 * Math.sin(age * 16) * limit(3 - age) : 3 * Math.sin(age * 3);
+    const snaps = 1 + 0.06 * Math.max(0, Math.sin(age * 8));
+    const foam = times(9, (i) => dot(26 + (i - 4) * 13, 66 - 16 * up * luck(i) + 2 * Math.sin(age * 5 + i), 9, 6, "#e6fbf7", 0.85)).join("");
+    return `<g transform="translate(${sails},44) rotate(${afraid}) scale(1.900)">${age > 1.2 ? SHIP_AT_REST : SHIP_PICTURE}</g><g transform="translate(26,${blend(130, 40, up)}) scale(${2.1 * snaps})">${SCOURGE_PICTURE.scylla}</g><path d="M-110,72Q-50,64 0,72T110,70V110H-110z" fill="#2f8b93"/>${foam}`;
+  }
+  // Her fish fly to her, and she becomes what she was before.
+  static nymph(age) {
+    const fish = times(HUNGER.fish, (i) => {
+      const part = limit((age - 0.3 - i * 0.25) / 0.7);
+      return part <= 0 || part >= 1 ? "" : at(blend(-100, 22, part), blend(40, 4, part) - 60 * Math.sin(Math.PI * part), 1.5, GOOD_PICTURE[FISH]);
+    }).join("");
+    const gone = limit((age - 2.1) * 4);
+    const glad = age - 2.6;
+    const sails = blend(-58, -44, softly(limit((age - 3) / 3)));
+    const picture = gone < 1 ? `<g transform="translate(26,40) scale(2.100)" opacity="${1 - gone}">${SCOURGE_PICTURE.scylla}</g>` : "";
+    return `<g transform="translate(${sails},44) rotate(${3 * Math.sin(age * 3)}) scale(1.900)">${age > 2.8 ? SHIP_PICTURE : SHIP_AT_REST}</g>${picture}<g transform="translate(34,${44 - Scene.hop(glad)}) scale(2.800)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.nymph}</g>
+      <path d="M-110,78Q-50,70 0,78T110,76V110H-110z" fill="#2f8b93"/>${fish}${Scene.magic(34, 30, age - 2)}${at(34, -44, 1.7, hearts(0, 0, glad))}`;
+  }
+  static hop(glad) {
+    return glad > 0 && glad < 1.8 ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.8 - glad) : 0;
+  }
+  static magic(x, y, age) {
+    return at(x, y, 2, smoke(0, 0, age, MAGIC_COLORS, 1.2));
+  }
+  // Houses, trees and a person around her. "isStone" says for each of them how far it is stone already.
+  static around(isStone) {
+    const things = [[-34, 46, 1.9, HOUSE], [38, 46, 1.9, HOUSE], [-68, 50, 2.1, OLIVE_TREE], [70, 48, 2.1, CYPRESS], [-52, 80, 1.7, RED_TREE], [58, 80, 1.8, OLIVE_TREE]];
+    return things
+      .map(([x, y, size, drawing], i) => {
+        const stone = isStone(i);
+        const picture = at(x, y, size, drawing);
+        return `${stone < 1 ? picture : ""}${stone > 0 ? `<g opacity="${stone}">${Painter.inGrey(picture)}</g>` : ""}`;
+      })
+      .join("");
+  }
+  // She walks in, and one thing after the other becomes stone.
+  static medusa(age) {
+    const comes = softly(limit((age - 0.2) / 1.1));
+    const grey = (i) => limit((age - 1.4 - i * 0.22) * 3);
+    const rays = age > 1.2 && age < 3 ? times(8, (i) => `<path d="M${26 * Math.cos(i * 0.785)},${26 * Math.sin(i * 0.785) - 6}L${(40 + 45 * limit(age - 1.2)) * Math.cos(i * 0.785)},${(40 + 45 * limit(age - 1.2)) * Math.sin(i * 0.785) - 6}" stroke="#d9e36a" stroke-width="3.500" stroke-linecap="round" opacity="${0.8 * limit((3 - age) * 2)}"/>`).join("") : "";
+    const ground = `<circle cy="60" r="${120 * softly(limit((age - 1.3) / 1.3))}" fill="#8d9298" opacity=".75"/>`;
+    return `${ground}${Scene.around(grey)}${rays}<g transform="translate(0,${blend(120, 38, comes)}) rotate(${age < 1.3 ? 3 * Math.sin(age * 9) : 0}) scale(${2.5 + 0.08 * Math.sin(age * 7)})">${SCOURGE_PICTURE.medusa}</g>`;
+  }
+  // The lake shines, she looks into it, and becomes a girl. Then the colours come back.
+  static girl(age) {
+    const gone = limit((age - 2.1) * 4);
+    const glad = age - 2.6;
+    const back = (i) => 1 - limit((age - 2.7 - i * 0.18) * 3);
+    const lake = `<ellipse cy="86" rx="62" ry="15" fill="#7fcdc9" stroke="#1f7f86" stroke-width="2.500"/><g opacity=".5" clip-path="url(#lakeOnly)"><g transform="translate(0,${gone < 1 ? 100 : 96}) scale(1.300,-.7)">${gone < 1 ? SCOURGE_PICTURE.medusa : SCOURGE_PICTURE.girl}</g></g>`;
+    const shines = times(14, (i) => {
+      const part = limit((age - 0.6 - i * 0.05) / 0.9);
+      return part <= 0 || part >= 1 ? "" : sparkle(blend(-50 + 100 * luck(i), 0, part), blend(86, 8, part), 2.2, GLITTER_COLORS[i % 3], 1);
+    }).join("");
+    return `<clipPath id="lakeOnly"><ellipse cy="86" rx="60" ry="14"/></clipPath><circle cy="60" r="120" fill="#8d9298" opacity="${0.75 * (1 - limit((age - 2.7) / 1.2))}"/>${Scene.around(back)}
+      <g transform="translate(0,26) scale(2.300)" opacity="${1 - gone}">${SCOURGE_PICTURE.medusa}</g><g transform="translate(0,${28 - Scene.hop(glad)}) scale(2.600)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.girl}</g>${lake}${shines}${Scene.magic(0, 14, age - 2)}${at(0, -40, 1.7, hearts(0, 0, glad))}`;
   }
 }
 
@@ -8665,9 +8917,9 @@ class Explainer {
     this.show(words, clientX, clientY);
     return true;
   }
-  show(words, x, y) {
+  show(words, x, y, reader = this.game.player) {
     const plate = byId("plate");
-    const turn = this.view.turnOf(this.game.player);
+    const turn = this.view.turnOf(reader);
     plate.innerHTML = words;
     plate.hidden = false;
     const spot = Explainer.placeFor({ x, y }, { wide: plate.offsetWidth, high: plate.offsetHeight }, turn, { width: innerWidth, height: innerHeight });
@@ -8723,9 +8975,24 @@ class Explainer {
   house(site, { kind, player }) {
     const isStone = this.game.scourges.turnsToStone(site);
     const box = kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
-    const points = `<b>${Explainer.count(pointsOf(kind), "point")}</b> for who built it.`;
-    const owner = `${Banner.flag(player)} built it.${isStone ? ` Now it is <b>stone</b>, because Medusa is near.` : ""}`;
+    const points = `<b>${Explainer.count(pointsOf(kind), "point")}</b> for the player who built it.`;
+    const owner = `${Banner.flag(player)} built it.${isStone ? ` It is <b>stone</b> now, because Medusa is near.` : ""}`;
     return Explainer.plate(BUILDING_PICTURE[kind], box, Explainer.nameOf(kind), `${points} ${HOUSE_DOES[kind]}`, owner);
+  }
+  // Scylla's sign at the points of this player: what it means, and what they can do now.
+  tribute(player) {
+    const { game } = this;
+    const { picture, box } = CREATURES.scylla;
+    const plate = (...lines) => Explainer.plate(picture, box, "Scylla is hungry", ...lines);
+    const lost = this.page.signs.lossOf(player);
+    const isRival = game.rival && player === COMPUTER;
+    const who = isRival ? `The ${game.rival.name}` : "You";
+    if (lost > 0) return plate(`${who} gave her no fish that day.`, `So she took <b>${Explainer.count(lost, "point")}</b>.`);
+    if (isRival) return plate(`${who} gave her no fish today.`, `Without a fish, the ${game.rival.name} loses <b>${HUNGRY_EVENING} points</b> this evening.`);
+    const rule = `Give her a fish today, or you lose <b>${HUNGRY_EVENING} points</b> this evening.`;
+    if (player === game.player && game.canFeed) return plate(rule, `<button data-feeds><svg viewBox="-13 -9 27 18" aria-hidden="true"><path d="${ONE_FISH}" fill="#8fd0e4"/></svg>Give her a fish</button>`);
+    if (game.civilisation.goods[player - 1].L === 0) return plate(rule, "You have no fish. <b>Close a lake</b> to get some.");
+    return plate(rule, "You have a fish. Give it in your turn, <b>before</b> you take a card.");
   }
   static nameOf(kind) {
     return kind === "temple" ? "Great temple" : kind[0].toUpperCase() + kind.slice(1);
@@ -8734,26 +9001,26 @@ class Explainer {
   placeToBuild(site) {
     const kinds = this.game.civilisation.choicesFor(site, this.game.player);
     const wonder = kinds.find((kind) => kind in WONDERS);
-    const tap = `Tap it to <b>build</b>, before you reveal a card.`;
+    const tap = `Tap it to <b>build</b>. Do it before you take a card.`;
     if (!wonder) {
       const all = kinds.map((kind) => `<b>${kind}</b> (${Explainer.costOf(kind)}): ${Explainer.count(pointsOf(kind), "point")}`);
-      return Explainer.plate(HAMMER, "-20 -20 40 40", "Room to build", all.join("<br>"), tap);
+      return Explainer.plate(HAMMER, "-20 -20 40 40", "You can build here", all.join("<br>"), tap);
     }
-    const points = `A <b>wonder</b>, worth <b>${Explainer.count(pointsOf(wonder), "point")}</b>. It costs any ${GIFT.kinds} different goods, and there is only one of each. ${HOUSE_DOES[wonder]}`;
-    return Explainer.plate(BUILDING_PICTURE[wonder], "-44 -50 88 78", `Room for ${wonder === "oracle" ? "an" : "a"} ${wonder}`, points, tap);
+    const points = `<b>${Explainer.count(pointsOf(wonder), "point")}</b>. It costs any ${GIFT.kinds} different goods. ${HOUSE_DOES[wonder]}`;
+    return Explainer.plate(BUILDING_PICTURE[wonder], "-44 -50 88 78", `You can build ${wonder === "oracle" ? "an" : "a"} ${wonder}`, points, tap);
   }
   // A village, a small temple, a treasury or a ship on this card, if the finger is there.
   special(card, [x, y]) {
     const isNear = ([right, down], far = 20) => Math.hypot(x - right, y - down) < far;
     const picture = this.painter.cardPicture(card);
     if (card.hasVillage && isNear(Painter.squareOf(card.edges)))
-      return Explainer.plate(picture, "0 0 100 100", "Village", "Three roads end here. It belongs to whoever laid it.", this.game.civilisation && `Its owner can build an <b>agora</b> here (${Explainer.costOf("agora")}).`);
-    if (card.canGrowTemple && isNear(quarterTurns([50, 60], card.edges.indexOf(ROAD)), 34))
-      return Explainer.plate(picture, "0 0 100 100", "Circe's temple", "When the Minotaur is out, this card brings <b>Circe</b>, who turns him into a princess.", this.game.civilisation && `It can grow into a <b>great temple</b> (${Explainer.costOf("temple")}).`);
+      return Explainer.plate(picture, "0 0 100 100", "Village", "Three roads end here. It belongs to the player who laid it.", this.game.civilisation && `This player can build an <b>agora</b> here (${Explainer.costOf("agora")}).`);
+    if (card.canGrowTemple && isNear(quarterTurns([50, TEMPLE_AT], card.edges.indexOf(ROAD)), 34))
+      return Explainer.plate(picture, "0 0 100 100", "Circe's temple", `It calls <b>Circe</b> when the Minotaur is out. She comes at once if you lay it then. If it is already there, she comes after ${CIRCE_WAITS} turns. Each temple calls her only once.`, this.game.civilisation && `The player who laid it can build a <b>great temple</b> here (${Explainer.costOf("temple")}).`);
     if (card.hasTreasury && isNear(quarterTurns([50, 26], card.edges.indexOf(MEADOW)), 26))
-      return Explainer.plate(TREASURY_PICTURE, "-26 -28 52 56", "Treasury", "A small house full of <b>gold</b>. Whoever laid this card got <b>1 good</b> out of the chest at once: the one they had the fewest of.", "It has given its good, and gives nothing more.");
+      return Explainer.plate(TREASURY_PICTURE, "-26 -28 52 56", "Treasury", "A small house full of <b>gold</b>. The player who laid this card got <b>1 good</b> from it.", "It gives nothing more.");
     if (card.hasShip && isNear(Painter.quayOf(card), 26))
-      return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It sails for whoever laid this card, and brings them <b>${Explainer.count(SHIP.points, "point")}</b> every evening.`, "While <b>Scylla</b> is out, or when it is stone, it brings nothing.");
+      return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It brings <b>${Explainer.count(SHIP.points, "point")}</b> every evening to the player who laid this card.`, "It brings nothing while <b>Scylla</b> is hungry, or when it is stone.");
     return null;
   }
   static costOf(kind) {
@@ -8765,15 +9032,16 @@ class Explainer {
     const each = Score.eachCard(land, found.size);
     const size = Explainer.count(found.size, "card");
     const points = `<b>${Explainer.count(each, "point")}</b>`;
-    const open = `<b>${size}, still ${Explainer.count(found.holes.size, "gap")}.</b> Close it all around, and every card brings its owner ${points}. The last card brings ${LAST_CARD_EXTRA} more.${Score.isBig(found.size) ? "" : ` From ${BIG_LANDSCAPE} cards on it counts three times.`}`;
-    const now = found.finished ? `<b>Closed</b>, with ${size}. Every card brought its owner ${points}.` : open;
+    const open = `<b>${size}, ${Explainer.count(found.holes.size, "gap")} left.</b> Close all the gaps. Then each card gives its owner ${points}. The last card gives ${LAST_CARD_EXTRA} extra.${Score.isBig(found.size) ? "" : ` With ${BIG_LANDSCAPE} cards or more, each card counts three times.`}`;
+    const now = found.finished ? `<b>Closed</b>, with ${size}. Each card gave its owner ${points}.` : open;
     const example = this.painter.cardPicture(this.page.priceList.cardFor(land === ROAD ? "RPRP" : land.repeat(4)));
-    const isStone = this.game.scourges?.turnsToStone(found) ? "Now it is <b>stone</b>, because Medusa is near: it pays nothing, and nobody builds here." : null;
-    return Explainer.plate(example, "0 0 100 100", LAND_NAMES[land], now, this.whatItGives(found), isStone, Explainer.ownersOf(found.owners));
+    const isStone = this.game.scourges?.turnsToStone(found) ? "It is <b>stone</b> now, because Medusa is near. It gives nothing, and nobody builds here." : null;
+    const isNearHim = this.game.board.minotaur.forbids(found) ? "The <b>Minotaur</b> is near. Nobody can build here until he walks on." : null;
+    return Explainer.plate(example, "0 0 100 100", LAND_NAMES[land], now, this.whatItGives(found), isStone ?? isNearHim, Explainer.ownersOf(found.owners));
   }
   meadow() {
     const example = this.painter.cardPicture(this.page.priceList.cardFor(MEADOW.repeat(4)));
-    return Explainer.plate(example, "0 0 100 100", "Meadow", "It gives nothing, it is just pretty.", "For a <b>coin</b> a road can cross it.");
+    return Explainer.plate(example, "0 0 100 100", "Meadow", "It gives no points. It is just pretty.", "A road can cross it for <b>1 coin</b>.");
   }
   // The landscape of this land on this card, or null. Where a card has two of them, the one that is nearer to the finger.
   landscapeAt(placed, land, [x, y]) {
@@ -8785,24 +9053,24 @@ class Explainer {
   // Goods and buildings, with the extension only. A labyrinth has the Minotaur in every game.
   whatItGives(found) {
     const { land, finished } = found;
-    if (land === LABYRINTH) return finished ? "The Minotaur came out of here." : "Careful: when it is closed, the <b>Minotaur</b> gets out.";
+    if (land === LABYRINTH) return finished ? "The Minotaur came out of here." : "Careful! When you close it, the <b>Minotaur</b> gets out.";
     if (!this.game.civilisation) return null;
     if (land === ROAD) return Explainer.trade(found);
     const kind = Object.keys(BUILDINGS).find((one) => BUILDINGS[one].land === land);
     const wonder = Object.keys(WONDERS).find((one) => WONDERS[one] === land);
-    const goods = BRINGS[land] ? `Whoever closes it gets <b>${Explainer.goodsIn(BRINGS[land])}</b>.` : "";
+    const goods = BRINGS[land] ? `The player who closes it gets <b>${Explainer.goodsIn(BRINGS[land])}</b>.` : "";
     const house = kind && `a <b>${kind}</b> (${Explainer.costOf(kind)})`;
     const built = [house, wonder && `in the Classical Age ${wonder === "oracle" ? "an" : "a"} <b>${wonder}</b>`].filter(Boolean).join(", or ");
-    return `${finished ? "" : goods} Once closed, it has room for ${built}.`;
+    return `${finished ? "" : goods} ${finished ? "Here" : "Then"} you can build ${built}, if you have a card in it.`;
   }
   static goodsIn(letters) {
     const kinds = [...new Set(letters)].map((good) => `${letters.split(good).length - 1} ${GOODS[good]}`);
     return kinds.join(" and ");
   }
   static trade(road) {
-    const pays = `every evening it pays everybody with a card in it ${Explainer.count(TRADE.alone, "point")}, or ${TRADE.withBuilding} past a theatre`;
-    if (!Civilisation.isTradeRoad(road)) return "If it passes a <b>city</b> and also another city, a village, a grove, a lake or mountains, it becomes a <b>trade road</b>, which pays every evening.";
-    return road.finished ? `It is a <b>trade road</b>: ${pays}.` : `Once closed it is a <b>trade road</b>: ${pays}.`;
+    const pays = `every evening each player with a card in it gets ${Explainer.count(TRADE.alone, "point")}, or ${TRADE.withBuilding} if the city has a theatre`;
+    if (!Civilisation.isTradeRoad(road)) return "Make it a <b>trade road</b>, and it gives points every evening. It must go past a <b>city</b> and one more place: another city, a village, a grove, a lake or mountains.";
+    return road.finished ? `It is a <b>trade road</b>: ${pays}.` : `Close it, and it is a <b>trade road</b>: ${pays}.`;
   }
   // The flags of everybody who has cards in it, with how many.
   static ownersOf(owners) {
@@ -8813,9 +9081,9 @@ class Explainer {
   ownCard() {
     const { hand, scourges } = this.game;
     const lands = [...new Set(hand.edges)].filter((land) => land !== MEADOW);
-    const points = lands.map((land) => `<b>${LAND_NAMES[land]}:</b> ${Explainer.count(POINTS_PER_CARD[land], "point")} a card`).join("<br>");
-    const helps = scourges?.out === "medusa" && hand.edges.includes(LAKE) ? ` Close a lake with it, and it frees everybody from <b>Medusa</b>.` : "";
-    return Explainer.plate(this.painter.cardPicture(hand), "0 0 100 100", "Your card", points || "<b>Meadow:</b> it gives nothing.", `Tap it to <b>turn</b> it. It fits where the same lands touch.${helps}`);
+    const points = lands.map((land) => `<b>${LAND_NAMES[land]}:</b> ${Explainer.count(POINTS_PER_CARD[land], "point")} for each card`).join("<br>");
+    const helps = scourges?.out === "medusa" && hand.edges.includes(LAKE) ? ` Close a lake with it to stop <b>Medusa</b>.` : "";
+    return Explainer.plate(this.painter.cardPicture(hand), "0 0 100 100", "Your card", points || "<b>Meadow:</b> no points.", `Tap it to <b>turn</b> it. It fits where the same land touches on every side.${helps}`);
   }
 }
 
@@ -8843,7 +9111,7 @@ class PriceList {
     const { game } = this.page;
     const mayBuild = game.mayAct && game.player === player;
     const lines = game.civilisation.pricesFor(player).map((price) => this.linePicture(price, mayBuild));
-    return `<div class="lines">${lines.join("")}</div><p>You build <b>before</b> you reveal a card, as often as your goods last.</p>`;
+    return `<div class="lines">${lines.join("")}</div><p>Build <b>before</b> you take a card. You can build more than once.</p>`;
   }
   linePicture({ kind, land, goods, site, isReady, takesAny }, mayBuild) {
     const isGold = isReady && mayBuild;
@@ -8896,6 +9164,10 @@ class Welcome {
     this.isComing = false;
     clearTimeout(this.timer);
     if (byId("welcome").open) byId("welcome").close();
+  }
+  // Nobody plays on, but the last stone still flies.
+  waitForStone() {
+    this.isComing = true;
   }
   // A moment later, so that one sees her finished.
   comeSoon() {
@@ -9299,6 +9571,9 @@ class Signs {
   begin() {
     this.clear();
     this.built = []; // the new buildings: their places, and when they came
+    this.evening = null; // see noteEvening
+    this.reward = null; // the points for the temple, and until when they stay
+    this.losing = []; // what Scylla takes this evening, while the plates show it: whose, and how many points
   }
   get game() {
     return this.page.game;
@@ -9312,10 +9587,8 @@ class Signs {
     this.cancel("points");
     const { chosen, wouldGive, newest, board, score } = this.game;
     const left = POINTS_STAY - (performance.now() - this.page.placedAt);
-    const { reward } = board.minotaur.story;
-    const rewards = reward && !this.page.moving ? [Life.rewardOn(reward)] : []; // when he moves, it waits for the smoke
-    if (!chosen && (finished.length + rewards.length === 0 || left <= 0)) return;
-    const list = chosen ? wouldGive : [...score.perCard(finished, board.at(newest.row, newest.column)), ...rewards];
+    if (!chosen && (finished.length === 0 || left <= 0)) return;
+    const list = chosen ? wouldGive : score.perCard(finished, board.at(newest.row, newest.column));
     const pictures = list.map((one) => this.page.painter.pointsPicture(one, chosen !== null)).join("");
     this.put("points", pictures, chosen ? Infinity : left, isNew);
   }
@@ -9326,19 +9599,65 @@ class Signs {
     const left = SUN_SETS + EVENING_STAYS - age;
     return left > 0 ? { name: "points", left } : { name: "over", left: 0 };
   }
+  // The last scene has closed: now comes what it would have covered.
+  showAfterScene(reward) {
+    if (reward) this.reward = { sign: Life.rewardOn(reward), until: performance.now() + POINTS_STAY };
+    if (this.evening?.from === null) this.evening.from = performance.now();
+    this.showReward(true);
+    this.showEvening();
+  }
+  // The points for the temple stay for a while, also when the next card comes.
+  showReward(isNew = false) {
+    this.cancel("reward");
+    const left = (this.reward?.until ?? 0) - performance.now();
+    if (left > 0) this.put("reward", this.page.painter.pointsPicture(this.reward.sign, false), left, isNew);
+  }
   // In the evening a small sun sets, after the points of the last card. Then come the points of the day.
   showEvening() {
     this.cancel("evening");
-    const paid = this.game.civilisation?.paid ?? [];
-    if (paid.length === 0) return;
-    const start = this.game.score.lastFinished.length > 0 ? POINTS_STAY : 0;
-    const { name, left } = Signs.eveningStage(performance.now() - this.page.placedAt - start);
-    if (name === "sun" && this.sunSeen !== paid) this.letSunSet(left);
-    if (name === "sun") this.sunSeen = paid;
+    this.noteEvening();
+    const { evening } = this;
+    if (!evening || evening.from === null) return;
+    const now = performance.now();
+    const { name, left } = Signs.eveningStage(now - evening.from);
+    if (evening.losses.length > 0) this.later("losses", evening.from + SUN_SETS - now, () => this.showLosses(evening.losses));
+    evening.losses = []; // they go only once
+    if (name === "sun" && !evening.hasSun) this.letSunSet(left);
+    if (name === "sun") evening.hasSun = true;
     if (name === "before" || name === "sun") this.later("evening", left, () => this.showEvening());
     if (name !== "points") return;
-    this.put("evening", this.page.painter.eveningPicture(paid), left, this.eveningSeen !== paid);
-    this.eveningSeen = paid;
+    this.put("evening", this.page.painter.eveningPicture(evening.paid), left, !evening.isSeen);
+    evening.isSeen = true;
+  }
+  // Did the last card bring an evening? "from" is when it begins, and null while a scene is in front of it.
+  // The next card ends it, but not one that had to wait.
+  noteEvening() {
+    const paid = this.game.civilisation?.paid ?? [];
+    const { lastLosses: losses, lastFinished } = this.game.score;
+    if (paid.length + losses.length === 0) {
+      if (!this.evening?.waited) this.evening = null;
+    } else if (this.evening?.paid !== paid) {
+      const waited = this.page.showsScene;
+      const start = this.page.placedAt + (lastFinished.length > 0 ? POINTS_STAY : 0);
+      this.evening = { paid, losses, waited, from: waited ? null : start };
+    }
+  }
+  // Scylla takes points: the signs at the plates stay for a while, and then they go. They stay also when the next card comes.
+  showLosses(losses) {
+    this.page.sounds.play("scylla");
+    this.losing = losses;
+    this.drawPlates();
+    this.later("losses", EVENING_STAYS, () => {
+      this.losing = [];
+      this.drawPlates();
+    });
+  }
+  // While the panels change sides, they are drawn anew at the end of that.
+  drawPlates() {
+    if (!this.page.changing) this.page.banner.draw();
+  }
+  lossOf(player) {
+    return this.losing.find((one) => one.player === player)?.points ?? 0;
   }
   // In the middle of the free part of the map, turned to whoever has the turn. It takes no tap.
   letSunSet(time) {
@@ -9431,6 +9750,34 @@ class Signs {
 
 // What flies over the screen: the coin that is paid, and the goods on their way into a chest. Alone, it keeps the own chest in the bar until they are there.
 class Flights {
+  // The card that was just taken: it slides from the pile to its place, and turns over from earth to land on the way.
+  static turnOver() {
+    const [hand, pile] = [byId("hand"), byId("pile")];
+    const back = document.createElement("div");
+    back.className = "turning";
+    back.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true">${CARD_FROM_BELOW}</svg>`;
+    hand.append(back);
+    const [x, y] = [pile.offsetLeft - hand.offsetLeft, pile.offsetTop - hand.offsetTop];
+    const timing = { duration: TURNS_OVER, fill: "backwards" };
+    back.animate([{ transform: `translate(${x}px,${y}px)`, easing: "ease-in" }, { transform: `translate(${x / 3}px,${y / 3}px) scaleX(0)`, offset: 0.55 }, { transform: "scaleX(0)" }], timing).onfinish = () => back.remove();
+    hand.firstElementChild.animate([{ transform: `translate(${x / 3}px,${y / 3}px) scaleX(0)` }, { transform: `translate(${x / 3}px,${y / 3}px) scaleX(0)`, offset: 0.55, easing: "ease-out" }, { transform: "none" }], timing);
+  }
+  // A small puff of smoke, where something is suddenly gone. It removes itself.
+  static puff(x, y) {
+    const smoke = document.createElement("span");
+    smoke.className = "puff";
+    smoke.style.transform = `translate(${x}px,${y}px)`;
+    smoke.innerHTML = "<span></span>".repeat(PUFF.clouds);
+    document.body.append(smoke);
+    [...smoke.children].forEach((cloud, i) => {
+      const angle = 0.4 + (2 * Math.PI * i) / PUFF.clouds;
+      const size = 0.8 + 0.5 * (i % 2);
+      const far = i === 0 ? 0 : PUFF.far; // the first one fills the middle
+      const place = (part, scale) => `translate(${part * far * Math.cos(angle)}px,${0.75 * part * far * Math.sin(angle)}px) scale(${scale * size})`;
+      cloud.animate([{ transform: place(0.1, 0.4) }, { transform: place(0.75, 1.1), offset: 0.4 }, { transform: place(1, 0.5) }], { duration: PUFF.time, easing: "ease-out", fill: "both" });
+    });
+    smoke.animate([{ opacity: 0.95 }, { opacity: 0.9, offset: 0.4 }, { opacity: 0 }], { duration: PUFF.time, fill: "both" }).onfinish = () => smoke.remove();
+  }
   constructor(page, view) {
     this.page = page;
     this.view = view;
@@ -9470,10 +9817,10 @@ class Flights {
     place.lastChild.data = banner.goodsOf(PERSON)[good];
     place.classList.remove("none");
   }
-  // New goods rise from their land, wait a moment, and fly to their owner. The fish that Scylla snatches fly to her.
+  // New goods rise from their land, wait a moment, and fly to their owner.
   flyGoods() {
     const { civilisation } = this.game;
-    const { brought, snatched } = civilisation ?? {};
+    const { brought } = civilisation ?? {};
     const { thrown } = this;
     this.thrown = null;
     if (!civilisation || !this.page.canMove) return;
@@ -9482,7 +9829,6 @@ class Flights {
     if (brought === this.flown) return;
     this.flown = brought;
     brought.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, i), this.page.banner.placeInChest(one.player, one.good)));
-    snatched.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, brought.length + i), scylla));
   }
   // Where a good comes from on its card: from its land, or out of the chest of the treasury.
   static sourceOf({ good, isTreasure }, { edges }) {
@@ -9532,6 +9878,34 @@ class Flights {
         goal.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 350, easing: "ease-out" });
       });
   }
+  // When a building is up, a white stone flies from it to Athena. It waits until no picture and no plate is in front of the map.
+  async sendStone(site, kind) {
+    const { page } = this;
+    const { game, statue } = page;
+    const isOver = () => page.game !== game || page.crumbling;
+    await after(SCAFFOLD_STANDS);
+    while (!isOver() && (page.scene.isOpen || dialogIsOpen())) await after(STONE_LOOKS);
+    if (isOver()) return;
+    try {
+      await this.flyStone(site, kind);
+    } finally {
+      if (!isOver()) statue.land(); // whatever happens, the next age can begin
+    }
+  }
+  async flyStone(site, kind) {
+    const { page, view } = this;
+    const middle = Painter.middleOf(site, kind);
+    const from = view.onScreen(middle.x, middle.y);
+    const to = page.statue.placeForStone;
+    const high = Math.min(from.y, to.y) - 40;
+    const step = ({ x, y }, size, more) => ({ transform: `translate(${x}px,${y}px) scale(${size})`, ...more });
+    document.body.insertAdjacentHTML("beforeend", `<svg class="flying" viewBox="-20 -20 40 40" aria-hidden="true">${WHITE_STONE}</svg>`);
+    const flying = document.body.lastElementChild;
+    const steps = [step(from, 0.2, { opacity: 0 }), step({ x: from.x, y: from.y - 24 }, 0.75, { opacity: 1, offset: 0.25, easing: "ease-out" }), step({ x: (from.x + to.x) / 2, y: Math.max(20, high) }, 0.7, { offset: 0.62, easing: "ease-in" }), step(to, 0.45)];
+    await flying.animate(steps, { duration: STONE_FLIES }).finished.catch(() => {});
+    flying.remove();
+    page.sounds.play("tile");
+  }
   // The coin that was paid turns in the air and falls into the boat, or to the guard of the bridge.
   tossCoin({ row, column, side }) {
     const [x, y] = this.game.board.at(row, column).card.hasBridge ? quarterTurns([50, GATE], side) : [50, 50];
@@ -9579,12 +9953,12 @@ class Page {
     this.banner = new Banner(this, this.view, this.painter);
     this.statue = new Statue(this, this.view);
     this.scourgeScene = new ScourgeScene(this, this.view, this.painter);
+    this.scene = new Scene(this);
     this.wonders = new Wonders(this);
     this.explainer = new Explainer(this, this.view, this.painter);
     this.priceList = new PriceList(this, this.view, this.painter);
     this.welcome = new Welcome(this);
     this.sounds = new Sounds();
-    this.scene = new Scene(this);
   }
   start(game) {
     byId("bars").innerHTML = ""; // those of the last game: it can have had more players
@@ -9606,6 +9980,7 @@ class Page {
     this.welcome.forget();
     byId("civRules").hidden = !game.civilisation;
     byId("moreCoins").hidden = !game.civilisation;
+    byId("templeStages").hidden = !game.civilisation;
     document.body.classList.toggle("civ", game.civilisation !== null);
     this.banner.writeWhose();
     this.settle();
@@ -9683,10 +10058,13 @@ class Page {
     this.life.effects = [];
     this.putTogether(finished, isNew);
     if (this.moving && isNew) finished.forEach((landscape) => this.life.celebrate(landscape));
+    this.scene.listen(this.game);
     this.signs.showPoints(finished, isNew);
+    this.signs.showReward();
     this.signs.showEvening();
     this.signs.showBuildings();
     this.scourgeScene.show();
+    document.body.classList.toggle("calls", this.painter.callsCirce);
     this.statue.draw();
     if (newest.crossing && isNew && this.canMove) this.flights.tossCoin(newest.crossing);
     this.celebrated = newest;
@@ -9705,7 +10083,6 @@ class Page {
     const picture = this.painter.cardsOnMap();
     if (isNew) this.placedAt = performance.now();
     this.life.startCast();
-    this.scene.listen(this.game);
     const crossed = {
       boats: cards.filter(({ card }) => card.hasBoat),
       balloons: cards.filter(({ card }) => card.hasBalloon),
@@ -9720,10 +10097,13 @@ class Page {
   // A building was chosen. The turn goes on.
   build(site, kind) {
     const { player } = this.game;
-    this.doDeed(() => this.game.build(site, kind, this.kept));
+    const { ages } = this.game.civilisation;
+    const shown = this.canMove && ages.missing > 0 ? this.statue.shown : null; // nothing flies to a finished Athena
+    this.doDeed(() => this.game.build(site, kind, this.kept), shown);
     this.openSite = null;
     this.signs.addBuilding(site, kind, player);
     this.sounds.play("build");
+    if (shown) this.flights.sendStone(site, kind);
     return this.draw();
   }
   give() {
@@ -9740,29 +10120,41 @@ class Page {
     const { place } = scourges;
     const before = score.totals[player - 1];
     const from = this.moving && this.banner.placeInChest(player, FISH)?.getBoundingClientRect();
+    const signs = this.canMove ? [...document.querySelectorAll(`.player[data-player="${player}"] > .tribute`)].map((one) => one.getBoundingClientRect()) : [];
+    const sign = signs.find(({ width }) => width > 0); // a bar that is not on the screen has one too
     this.doDeed(() => this.game.feed());
+    if (sign) Flights.puff(sign.left + sign.width / 2, sign.top + sign.height / 2);
     this.scourgeScene.isAsked = false;
     this.scourgeScene.thank(player, score.totals[player - 1] - before, place);
     this.flights.thrown = { player, from };
     return this.draw();
   }
-  doDeed(deed) {
+  // "shown" is how Athena looked before a building, if its stone flies to her. The stones of other deeds fall into their place.
+  doDeed(deed, shown = null) {
     const { ages } = this.game.civilisation;
     const { age, stones } = ages;
     const before = stones.length;
     deed();
     this.kept = null;
+    if (shown) this.statue.awaitStone(ages.age === age ? null : shown);
     this.welcomeNewAge();
-    if (ages.age === age) this.statue.grow(ages.stones.length - before);
+    if (ages.age === age && !shown) this.statue.grow(ages.stones.length - before);
   }
   // A deed or a card can finish Athena. Then the new age begins, and the game waits until everybody has read the welcome.
   welcomeNewAge() {
     const opening = this.game.civilisation?.ages.opening ?? null;
-    if (opening && opening !== this.opening) this.welcome.comeSoon();
+    if (opening && opening !== this.opening) {
+      if (this.statue.unfinished) this.welcome.waitForStone();
+      else this.welcome.comeSoon();
+    }
     this.opening = opening;
   }
   get waitsForAge() {
     return this.welcome.isComing;
+  }
+  // The Owl and the Fox wait until the player has seen it.
+  get showsScene() {
+    return this.scene.playing !== null;
   }
   // The clock. It moves the sky and everybody on the map, in seconds.
   setMoving(on) {
@@ -9812,6 +10204,7 @@ class Page {
     try {
       this.sky.clearIcarus();
       this.signs.clear();
+      this.scene.stop();
       this.view.stopGlide();
       this.life.clearTheMap();
       const pieces = this.painter.piecesOfTheWorld();
@@ -9869,6 +10262,8 @@ class Controls {
   }
   readChests() {
     byId("purse").onclick = ({ target }) => this.tapPurse(target);
+    for (const id of ["panel", "other", "bars"]) byId(id).addEventListener("click", ({ target }) => this.tapTribute(target));
+    byId("plate").onclick = ({ target }) => this.feedFromPlate(target);
     byId("other").onclick = ({ target }) => this.tapOther(target);
     byId("bars").onclick = ({ target }) => this.tapBars(target);
     byId("prices").onclick = ({ target }) => this.tapPrices(target);
@@ -9885,7 +10280,7 @@ class Controls {
       if (!byId("options").contains(target)) this.closeMenu();
     });
   }
-  // The pictures in "What scores?" are those of the game.
+  // The pictures in "How to play" are those of the game.
   readRulebook() {
     document.querySelector("#ferry svg").innerHTML = COIN;
     document.querySelector("#bridge svg").innerHTML = GUARD;
@@ -9996,7 +10391,9 @@ class Controls {
   reveal() {
     const { game } = this.page;
     this.forgetChoices();
+    const { hand } = game;
     this.play(() => game.reveal());
+    if (hand === null && game.hand && this.page.canMove) Flights.turnOver();
     if (this.mayPlay && game.hand) byId("hand").focus();
   }
   // Nobody finds a place, a price or a good that somebody else has chosen.
@@ -10021,6 +10418,20 @@ class Controls {
     const isOnGoods = target.closest(`[data-token]:not([data-token="coin"])`) !== null;
     if (!game.civilisation || (game.canPay && !isOnGoods)) this.takeCoin();
     else if (!changing) priceList.open(game.player);
+  }
+  // Scylla's sign at the points of a player, or the plate that it stands on: what it means, turned to that player.
+  tapTribute(target) {
+    const { explainer, changing } = this.page;
+    const plate = target.closest(".player:has(> .tribute)");
+    if (!plate || changing) return;
+    const player = Number(plate.dataset.player);
+    const { left, top, width, height } = plate.getBoundingClientRect();
+    explainer.show(explainer.tribute(player), left + width / 2, top + height / 2, player);
+  }
+  feedFromPlate(target) {
+    if (!target.closest("[data-feeds]")) return;
+    this.page.explainer.hide();
+    if (this.mayPlay && this.page.game.canFeed) this.page.feed();
   }
   // The chest of the other one of two players, and those around the table.
   tapOther(target) {
@@ -10166,7 +10577,7 @@ class Controls {
     page.kept = null;
     const pause = async (time) => {
       do await after(time);
-      while (dialogIsOpen() || page.waitsForAge);
+      while (dialogIsOpen() || page.waitsForAge || page.showsScene);
       return game === page.game && !page.crumbling;
     };
     const waitsForGoods = page.flights.ownChest !== null && !page.view.alone;
@@ -10279,6 +10690,7 @@ class Controls {
   }
   startHold({ target, clientX, clientY, button, isPrimary }) {
     this.endHold();
+    if (target.closest?.("#plate button")) return; // it goes when the button has done its work
     this.page.explainer.hide();
     this.held = false;
     if (!isPrimary || button !== 0) return;
@@ -10489,26 +10901,26 @@ const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
 new Controls(page).askWhoPlays();
-const watcher = new ResizeObserver(() => page.resized());
-watcher.observe(byId("map"));
-watcher.observe(document.body);
-// ---------- Only in the mock-up: a game that waits just before Circe comes, and three buttons.
+// ---------- Only in the mock-up: a real game, four cards before the evening, while Scylla is hungry.
 const DEMO = (() => {
   const usual = Math.random;
-  const ready = (seed) => {
+  const ready = (seed, players) => {
     let n = seed;
     Math.random = () => ((n = (n * 16807) % 2147483647) / 2147483647);
-    const g = Game.for(2, null, true);
+    const g = Game.for(players, null, true);
     const owl = new Rival("Owl");
-    for (let i = 0; i < 70 && !g.over; i++) {
-      const { minotaur } = g.board;
-      const isReady = minotaur.place && !minotaur.circe && minotaur.princesses.length === 0 && !g.scourges?.out;
-      if (isReady && g.player === 1 && i > 12) {
-        Math.random = () => 0.5;
-        g.reveal();
-        g.hand = new Card("PPRP");
+    for (let i = 0; i < 90 && !g.over; i++) {
+      const { civilisation: c, scourges: s } = g;
+      if (s.out === "scylla" && g.player === 1 && c.cardsToEvening === players * 2 && s.eaten < 3) {
+        s.givers.clear();
+        s.eaten = 1;
+        c.goods.forEach((goods) => (goods.L = Math.max(goods.L, 2)));
         return g;
       }
+      const gives = g.mayAct && c.canGive(g.player);
+      if (gives) g.give();
+      const [site] = g.sitesToBuild;
+      if (site) g.build(site, c.choicesFor(site, g.player)[0]);
       g.reveal();
       if (!g.hand) break;
       const moves = owl.notice(Rival.movesFor(g.board, g.hand.edges, false), 0.5);
@@ -10520,44 +10932,54 @@ const DEMO = (() => {
     }
     return null;
   };
-  const begin = (seed) => {
+  const begin = (players) => {
     try {
-      return ready(seed);
+      for (let seed = 1; seed < 200; seed++) {
+        const game = ready(seed, players);
+        if (game) return game;
+      }
+      return null;
     } finally {
       Math.random = usual;
     }
   };
   return { begin };
 })();
-const DEMO_SEED = 28;
 {
   const css = document.createElement("style");
-  css.textContent = `#demo { position: absolute; z-index: 3; right: 8px; top: 8px; display: flex; gap: 6px; padding: 6px; border-radius: 12px; background: #fff8e2; box-shadow: 0 3px 12px #0006; } #demo button { min-height: 40px; padding: 4px 10px; border-radius: 8px; background: #4b1f86; color: #fff; font-weight: 600; font-size: 13px; line-height: 1.15; white-space: nowrap; }`;
+  css.textContent = `#demo { position: absolute; z-index: 3; left: 92px; bottom: min(215px, 22vh); display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #fff8e2; box-shadow: 0 3px 12px #0006; } #demo button { min-height: 40px; padding: 4px 10px; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; line-height: 1.15; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="again">Start again</button><button data-do="next"></button></div>`);
-  const kinds = Object.keys(SCENES);
-  const names = ["the Minotaur", "Circe comes", "the princess", "Scylla", "the nymph", "Medusa", "the girl"];
-  let i = 0;
-  const label = () => (document.querySelector("#demo [data-do=next]").textContent = `Play scene ${i + 1} of ${kinds.length}: ${names[i]}`);
-  const answers = {
-    again() {
-      document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-      page.start(DEMO.begin(DEMO_SEED));
-    },
-    next() {
-      const { scene, game } = page;
-      scene.stop();
-      scene.waiting = [{ kind: kinds[i], square: game.newest, player: 1, isShort: false }];
-      scene.playNext();
-      scene.playing.age = 0;
-      i = (i + 1) % kinds.length;
-      label();
-    },
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="2">Scylla, 2 players</button><button data-do="4">4 players</button><button data-do="alone">Alone, the Fox</button><button data-do="evening">Jump to the evening</button></div>`);
+  const start = (players, rival) => {
+    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
+    const game = DEMO.begin(players);
+    if (rival) game.rival = new Rival(rival);
+    page.start(game);
+    page.opening = game.civilisation.ages.opening; // the welcome of this age was read already
+    byId("all").click();
   };
-  byId("demo").addEventListener("click", ({ target }) => answers[target.dataset.do]?.());
-  label();
-  answers.again();
+  // Lays cards for everybody, one after another, until the evening came.
+  const toEvening = () => {
+    const { game } = page;
+    if (game.over || game.scourges?.out !== "scylla" || game.civilisation.eveningsLeft === 0) return;
+    const goal = game.civilisation.cardsToEvening;
+    for (let i = 0; i < goal && !game.over; i++) {
+      game.reveal();
+      if (game.hand) game.layAnywhere();
+    }
+    page.draw();
+  };
+  byId("demo").addEventListener("click", ({ target }) => {
+    if (target.dataset.do === "evening") toEvening();
+    else if (target.dataset.do === "alone") start(2, "Fox");
+    else if (target.dataset.do) start(Number(target.dataset.do));
+  });
+  DEMO.start = start;
+  start(2);
 }
+const watcher = new ResizeObserver(() => page.resized());
+watcher.observe(byId("map"));
+watcher.observe(document.body);
 </script>
 </body>
 </html>

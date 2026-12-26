@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 36 is accepted. Steps 1 and 4 to 36 are accepted, and no step is open. Step 2 is planned and not asked for yet.
+**Now:** No step is open. Steps 1 and 4 to 37 are accepted. Step 38, four simple corner cards that fill holes, comes next. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -40,6 +40,8 @@
 | 34 | Play with calmer cards: no band with a land on every side and no land round a corner any more, but quiet ends, simple bands to cross with a coin, and one more village. Hear the game on every iPad, with a song at the start and crickets at night | accepted |
 | 35 | Hear a new song when a game begins, when a new age comes and at the end, play with a set of cards that brings more big moments, with big landscapes that count three times, and see the ferryman on a small river where a road crosses open meadow | accepted |
 | 36 | Build a city, a lake, a grove, mountains or a road alone: two thirds of the cards hold just one thing, roads wind between the lands on cards of their own and lead into cities, and two cities joined by a road trade with each other | accepted |
+| 37 | Feed Scylla every day, or lose 2 points in the evening, and see at each player who still has to do it | accepted |
+| 38 | Fill a hole between two lands of one kind: four simple corner cards, one for each land, in place of four frequent cards | next |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
