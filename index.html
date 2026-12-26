@@ -2579,8 +2579,9 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 37, made: "26 Dec 2026, 13:52" };
+const VERSION = { step: 37, made: "26 Dec 2026, 14:01" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
+const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
 const STATUE_BOX = [-26, -18, 164, 298]; // the part of the picture of Athena that one sees, as in the page above
 const STONE_FALLS = 900; // milliseconds, as all of these
@@ -2668,7 +2669,6 @@ const CAST = {
   smoke: 2.9,
   turns: 3.9,
   leaves: 4.6,
-  rewardStays: 3,
   over: 99,
 };
 const CAST_SIZE = { beast: 1.55, circe: 1.6, princess: 1.4 };
@@ -6537,10 +6537,7 @@ class Life {
       return actor.magic;
     });
     layer.querySelector(".glitter").innerHTML = Life.glitter(story.circe ?? [], age, this.time);
-    const from = this.page.scene.rewardFrom;
-    const showsReward = story.reward && age > from && age < from + CAST.rewardStays;
-    layer.querySelector(".magic").innerHTML =
-      magic.join("") + (showsReward ? this.painter.pointsPicture(Life.rewardOn(story.reward), false) : "");
+    layer.querySelector(".magic").innerHTML = magic.join("");
   }
   // The stars that Circe leaves on her way until the next card, larger near her, so one sees from where she came. "way" are its squares.
   static glitter(way, age, time) {
@@ -8488,12 +8485,13 @@ class Scene {
     this.waiting = []; // those that come after it
     this.seen = {}; // the stories that were told
     this.known = new Set(); // the scenes that the players have seen in this game
-    this.rewardFrom = Infinity; // when the points for the temple come, in seconds after the card: as soon as the scene has closed
+    this.reward = null; // the points for the temple: they come when the last scene has closed
     byId("closeScene").onclick = () => this.close();
   }
   begin() {
     this.seen = {};
     this.known = new Set();
+    this.reward = null;
     this.stop();
   }
   // What the last turn changed is shown once. No later card ends it, only the time or the (x).
@@ -8501,7 +8499,7 @@ class Scene {
     const { story, temple, helper } = board.minotaur;
     if (story !== this.seen.minotaur) {
       const { beast, circe, reward } = story;
-      this.rewardFrom = reward ? Infinity : 0;
+      this.reward = reward ?? this.reward;
       if (story.hasMet) this.forget("out", "comes");
       if (story.isOut) this.add("out", beast.at(-1), player, helper ? TEMPLE_WAITS : undefined);
       if (story.isMagic) this.add("comes", circe.at(-1), temple.player);
@@ -8516,9 +8514,7 @@ class Scene {
     this.seen = { minotaur: story, scourges: news };
   }
   add(kind, square, player, helps = SCENES[kind].helps) {
-    const scene = { kind, square, player, helps, isShort: this.known.has(kind) };
-    this.known.add(kind);
-    this.waiting.push(scene);
+    this.waiting.push({ kind, square, player, helps });
     if (!this.playing) this.playNext();
   }
   // Scenes that did not begin yet, and that are not true any more.
@@ -8531,13 +8527,17 @@ class Scene {
     this.playing.age = Math.max(this.playing.age, Scene.lengthOf(this.playing) - SCENE.closes);
   }
   playNext() {
-    if (this.playing?.kind === "meets") this.rewardFrom = this.page.life?.cast?.age ?? 0;
     this.playing = this.waiting.shift() ?? null;
     if (!this.playing) {
       this.stop();
+      this.page.signs.showAfterScene(this.reward);
+      this.reward = null;
       return;
     }
-    this.playing.age = -SCENES[this.playing.kind].waits;
+    const { kind } = this.playing;
+    this.playing.isShort = this.known.has(kind);
+    this.known.add(kind);
+    this.playing.age = -SCENES[kind].waits;
     this.last = performance.now();
     cancelAnimationFrame(this.frame);
     this.frame = requestAnimationFrame((now) => this.tick(now));
@@ -9571,6 +9571,8 @@ class Signs {
   begin() {
     this.clear();
     this.built = []; // the new buildings: their places, and when they came
+    this.evening = null; // see noteEvening
+    this.reward = null; // the points for the temple, and until when they stay
     this.losing = []; // what Scylla takes this evening, while the plates show it: whose, and how many points
   }
   get game() {
@@ -9585,10 +9587,8 @@ class Signs {
     this.cancel("points");
     const { chosen, wouldGive, newest, board, score } = this.game;
     const left = POINTS_STAY - (performance.now() - this.page.placedAt);
-    const { reward } = board.minotaur.story;
-    const rewards = reward && !this.page.moving ? [Life.rewardOn(reward)] : []; // when he moves, it waits for the smoke
-    if (!chosen && (finished.length + rewards.length === 0 || left <= 0)) return;
-    const list = chosen ? wouldGive : [...score.perCard(finished, board.at(newest.row, newest.column)), ...rewards];
+    if (!chosen && (finished.length === 0 || left <= 0)) return;
+    const list = chosen ? wouldGive : score.perCard(finished, board.at(newest.row, newest.column));
     const pictures = list.map((one) => this.page.painter.pointsPicture(one, chosen !== null)).join("");
     this.put("points", pictures, chosen ? Infinity : left, isNew);
   }
@@ -9599,22 +9599,48 @@ class Signs {
     const left = SUN_SETS + EVENING_STAYS - age;
     return left > 0 ? { name: "points", left } : { name: "over", left: 0 };
   }
+  // The last scene has closed: now comes what it would have covered.
+  showAfterScene(reward) {
+    if (reward) this.reward = { sign: Life.rewardOn(reward), until: performance.now() + POINTS_STAY };
+    if (this.evening?.from === null) this.evening.from = performance.now();
+    this.showReward(true);
+    this.showEvening();
+  }
+  // The points for the temple stay for a while, also when the next card comes.
+  showReward(isNew = false) {
+    this.cancel("reward");
+    const left = (this.reward?.until ?? 0) - performance.now();
+    if (left > 0) this.put("reward", this.page.painter.pointsPicture(this.reward.sign, false), left, isNew);
+  }
   // In the evening a small sun sets, after the points of the last card. Then come the points of the day.
   showEvening() {
     this.cancel("evening");
-    const paid = this.game.civilisation?.paid ?? [];
-    const { lastLosses } = this.game.score;
-    if (paid.length + lastLosses.length === 0) return;
-    const start = this.game.score.lastFinished.length > 0 ? POINTS_STAY : 0;
-    const { name, left } = Signs.eveningStage(performance.now() - this.page.placedAt - start);
-    if (name === "sun" && this.sunSeen !== paid) this.letSunSet(left);
-    if (name === "sun") this.sunSeen = paid;
+    this.noteEvening();
+    const { evening } = this;
+    if (!evening || evening.from === null) return;
+    const now = performance.now();
+    const { name, left } = Signs.eveningStage(now - evening.from);
+    if (evening.losses.length > 0) this.later("losses", evening.from + SUN_SETS - now, () => this.showLosses(evening.losses));
+    evening.losses = []; // they go only once
+    if (name === "sun" && !evening.hasSun) this.letSunSet(left);
+    if (name === "sun") evening.hasSun = true;
     if (name === "before" || name === "sun") this.later("evening", left, () => this.showEvening());
-    if (lastLosses.length > 0 && this.lossesSeen !== lastLosses) this.later("losses", start + SUN_SETS, () => this.showLosses(lastLosses));
-    this.lossesSeen = lastLosses;
     if (name !== "points") return;
-    this.put("evening", this.page.painter.eveningPicture(paid), left, this.eveningSeen !== paid);
-    this.eveningSeen = paid;
+    this.put("evening", this.page.painter.eveningPicture(evening.paid), left, !evening.isSeen);
+    evening.isSeen = true;
+  }
+  // Did the last card bring an evening? "from" is when it begins, and null while a scene is in front of it.
+  // The next card ends it, but not one that had to wait.
+  noteEvening() {
+    const paid = this.game.civilisation?.paid ?? [];
+    const { lastLosses: losses, lastFinished } = this.game.score;
+    if (paid.length + losses.length === 0) {
+      if (!this.evening?.waited) this.evening = null;
+    } else if (this.evening?.paid !== paid) {
+      const waited = this.page.showsScene;
+      const start = this.page.placedAt + (lastFinished.length > 0 ? POINTS_STAY : 0);
+      this.evening = { paid, losses, waited, from: waited ? null : start };
+    }
   }
   // Scylla takes points: the signs at the plates stay for a while, and then they go. They stay also when the next card comes.
   showLosses(losses) {
@@ -9857,8 +9883,8 @@ class Flights {
     const { page } = this;
     const { game, statue } = page;
     const isOver = () => page.game !== game || page.crumbling;
-    do await after(SCAFFOLD_STANDS);
-    while (!isOver() && (page.scene.isOpen || dialogIsOpen()));
+    await after(SCAFFOLD_STANDS);
+    while (!isOver() && (page.scene.isOpen || dialogIsOpen())) await after(STONE_LOOKS);
     if (isOver()) return;
     try {
       await this.flyStone(site, kind);
@@ -10032,11 +10058,12 @@ class Page {
     this.life.effects = [];
     this.putTogether(finished, isNew);
     if (this.moving && isNew) finished.forEach((landscape) => this.life.celebrate(landscape));
+    this.scene.listen(this.game);
     this.signs.showPoints(finished, isNew);
+    this.signs.showReward();
     this.signs.showEvening();
     this.signs.showBuildings();
     this.scourgeScene.show();
-    this.scene.listen(this.game);
     document.body.classList.toggle("calls", this.painter.callsCirce);
     this.statue.draw();
     if (newest.crossing && isNew && this.canMove) this.flights.tossCoin(newest.crossing);

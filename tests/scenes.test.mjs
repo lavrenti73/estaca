@@ -17,7 +17,8 @@ function withStories(minotaur = {}, scourges = {}) {
   screen.elements.scene = element;
   screen.elements.closeScene = { style: {}, hidden: true, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
   const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, turned: { scylla: HERE, medusa: HERE }, place: HERE } };
-  const page = { game, waitsForAge: false };
+  const rewards = [];
+  const page = { game, waitsForAge: false, signs: { showAfterScene: (reward) => rewards.push(reward) } };
   const scene = new Scene(page);
   scene.draw = () => {};
   scene.begin();
@@ -25,7 +26,7 @@ function withStories(minotaur = {}, scourges = {}) {
     for (let i = 0; i < seconds * 20 && scene.playing; i++) scene.grow(0.05);
   };
   const kinds = () => [scene.playing, ...scene.waiting].filter(Boolean).map(({ kind }) => kind);
-  return { game, page, scene, goOn, kinds, element };
+  return { game, page, scene, goOn, kinds, element, rewards };
 }
 
 test("D560: each of the seven scenes has a picture at every moment, and all of them are different", () => {
@@ -90,16 +91,14 @@ test("D561: a scene waits until everybody has read the welcome to a new age", ()
 });
 
 test("D598: the points for the temple come when the scene has closed", () => {
-  const { scene, page, game, goOn } = withStories({ hasMet: true, circe: [HERE], reward: { ...HERE, player: 2 } });
-  page.life = { cast: { age: 0 } };
+  const reward = { ...HERE, player: 2 };
+  const { scene, game, goOn, rewards } = withStories({ hasMet: true, circe: [HERE], reward });
   scene.listen(game);
-  assert.equal(scene.rewardFrom, Infinity);
   goOn(5);
-  page.life.cast.age = 5;
-  assert.equal(scene.rewardFrom, Infinity, "not while one sees it");
+  assert.deepEqual(rewards, [], "not while one sees it");
   scene.close();
   goOn(0.6);
-  assert.equal(scene.rewardFrom, 5, "at once after the (x)");
+  assert.deepEqual(rewards, [reward], "at once after the (x)");
 });
 
 test("D562: a scene is told once, and a gift does not end it", () => {

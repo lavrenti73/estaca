@@ -605,7 +605,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D604 | Page | On the plate of a building, a white sign of 42 by 26 with the head of Athena and +1 stands at the right of the points, as long as she needs stones. | R312 | Test |
 | D605 | Page | 3 seconds after somebody has built, when the scaffold goes, a white stone rises and flies to the next free row of Athena in 1.3 seconds. Until then she and her number stay as they were. Without motion the stone is there at once. | R313 | Test |
 | D606 | Page | If the stone finishes her, she stays unfinished until it has landed. Nobody can play, and then the welcome comes as before. | R313 | Test |
-| D607 | Page | The stone waits while a picture of a creature or a plate of words is open. A new game forgets it. If the flight fails, the stone counts all the same. A picture that is open goes on when the age changes. | R313 | Test |
+| D607 | Page | The stone waits while a picture of a creature or a plate of words is open, and looks every quarter of a second whether the way is free. A new game forgets it. If the flight fails, the stone counts all the same. A picture that is open goes on when the age changes. | R313 | Test |
+| D608 | Page | The points for the temple stand on the map for 3 seconds after the last scene has closed, also when the next card was laid during the scene. | R307 | Test |
+| D609 | Page | While a scene is there or about to come, the evening waits: its sun, the points of the day and what Scylla takes come when the last scene has closed. An evening that waited stays also when the next card is laid. | R302, R307 | Test |
+| D610 | Page | A creature counts as explained when its scene has begun, not when it is only waiting. | R307 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
