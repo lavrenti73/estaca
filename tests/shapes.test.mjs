@@ -88,8 +88,8 @@ test("D206: each land has one card with that land on three sides and a meadow on
   for (const land of "CLOM") assert.equal(count(land.repeat(3) + "P"), 1, land);
 });
 
-test("D208: each land has a card from side to side, with meadow on the other two, and lake and grove have two (D532)", () => {
-  for (const land of "CLOM") assert.equal(count(land + "P" + land + "P"), "LO".includes(land) ? 2 : 1, land);
+test("D208: each land has a card from side to side, with meadow on the other two, city and mountains two, lake and grove three (D537)", () => {
+  for (const land of "CLOM") assert.equal(count(land + "P" + land + "P"), "LO".includes(land) ? 3 : 2, land);
 });
 
 test("D209: a land from side to side is one landscape, also when a road crosses it", () => {
@@ -159,16 +159,15 @@ test("D214: the pile has 96 cards, and two, three or four players share them", (
   assert.equal(new Pile().left, 96);
   for (const players of [2, 3, 4]) assert.equal(96 % players, 0);
   for (const edges of ["CPRP", "LPRP", "OPRP", "MPRP"]) assert.equal(count(edges), 3, edges);
-  same([count("PPRP"), count("RRRP")], [1, 2]);
+  same([count("PPRP"), count("RRRP")], [1, 3]);
   const edges = cards().join("");
-  same([..."CLOM"].map((land) => edges.split(land).length - 1), [40, 42, 41, 40]);
+  same([..."CLOM"].map((land) => edges.split(land).length - 1), [35, 36, 36, 36]);
 });
 
-test("D215: at least 140 of the 216 holes with three sides have a card, also both of the pictures", () => {
+test("D215: at least 130 of the 216 holes with three sides have a card, also the one below the city", () => {
   const filled = new Set(cards().flatMap(turns).map((edges) => edges.slice(0, 3)));
-  assert.ok(filled.size >= 140, `${filled.size}`);
+  assert.ok(filled.size >= 130, `${filled.size}`);
   assert.ok(turns("CPPM").some((edges) => cards().includes(edges)), "city above, mountains left, meadow below");
-  assert.ok(filled.has("MMR"), "mountains right and below, road left");
 });
 
 test("D214: whole games with coins never break, and every T keeps its three roads", () => {
@@ -261,9 +260,9 @@ test("D219: a tap on a balloon goes to it, but a marked square in front gets the
   assert.deepEqual(calls, ["balloon", "square", "card"]);
 });
 
-test("D532: the road bends on 15 of the 96 cards, for each land to the left and to the right", () => {
+test("D532: the road bends on 13 of the 96 cards, for each land to the left and to the right", () => {
   const bends = (edges) => edges.split("R").length === 3 && turns(edges).some((one) => one.startsWith("RR"));
-  assert.equal(cards().filter(bends).length, 15);
+  assert.equal(cards().filter(bends).length, 13);
   assert.equal(count("PPRR"), 4);
   for (const land of "CLOM") same([count(`RR${land}P`), count(`RRP${land}`)], [1, 1], land);
   assert.equal(count("HRHR"), 0);

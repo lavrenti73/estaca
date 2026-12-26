@@ -186,7 +186,7 @@ test("D423: a scourge that is transformed adds a white stone, and an age that be
   same(ages.stones, [0]);
   const late = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 2, awaited: ["medusa"], sites: [range(0, 4)] });
   fish(late, 1, 1);
-  for (let i = 0; i < 14; i++) late.civilisation.ages.addBuilding();
+  for (let i = 0; i < 12; i++) late.civilisation.ages.addBuilding();
   late.feed();
   same([late.civilisation.ages.age, late.coins, scourgesOf(late).out], [3, [3, 3], "medusa"]);
 });

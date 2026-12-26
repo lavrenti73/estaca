@@ -658,7 +658,7 @@ const BUILDINGS = {
 const TRADE = { alone: 1, withBuilding: 2 }; // what a trade road gives in the evening to each player with a card in it
 const EVENING = 0.75; // when it comes, as a part of a day
 // The three ages. Everybody builds one great statue of Athena, and when it is finished, the next age begins.
-const STATUE = [7, 15]; // the stones that she needs for the second age, and then for the third one
+const STATUE = [6, 13]; // the stones that she needs for the second age, and then for the third one
 // For Athena: how many different goods, whichever they are, the points at once, and those when the age begins. A wonder costs the same goods.
 const GIFT = { kinds: 3, stones: 3, now: 3, later: 6 };
 const BUILDING_STONES = 1; // for Athena, from everything that somebody builds
@@ -705,7 +705,7 @@ const CARDS_IN_PILE = {
   PPRP: 1,
   PRPR: 1,
   PPRR: 4,
-  LRMR: 1,
+  LRRM: 1,
   // A road bends, and one land lies on one of the other two sides: once with the bend to the left, and once to the right.
   RRCP: 1,
   RRPC: 1,
@@ -716,8 +716,6 @@ const CARDS_IN_PILE = {
   RRMP: 1,
   RRPM: 1,
   // These fill holes that no other card fits.
-  CLLP: 1,
-  OLLP: 1,
   CMPP: 1,
   MOPP: 1,
   COPP: 1,
@@ -733,7 +731,7 @@ const CARDS_IN_PILE = {
   LPMR: 1,
   CPLO: 1,
   // Three roads meet.
-  RRRP: 2,
+  RRRP: 3,
   CRRR: 1,
   LRRR: 1,
   ORRR: 1,
@@ -752,25 +750,20 @@ const CARDS_IN_PILE = {
   OOOR: 1,
   MMMR: 1,
   // One land goes from side to side.
-  CPCP: 1,
-  LPLP: 2,
-  OPOP: 2,
-  MPMP: 1,
-  CLCO: 1,
-  LOLM: 1,
-  OMOC: 1,
-  MCML: 1,
-  // One land has two sides that touch. Keep these few: they make the map look diagonal.
-  CCRR: 1,
-  OORR: 1,
-  MMRR: 1,
+  CPCP: 2,
+  LPLP: 3,
+  OPOP: 3,
+  MPMP: 2,
+  // One land ends, with meadow all around it. No card has a land on just two sides that touch: those make the map look diagonal.
+  CPPP: 1,
+  LPPP: 1,
+  OPPP: 1,
+  MPPP: 1,
   // The labyrinth.
   HRPR: 2,
   HPRP: 2,
   HPHP: 3,
-  HPPP: 1,
-  HCPO: 1,
-  HLPM: 1,
+  HPPP: 3,
 };
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
@@ -2477,7 +2470,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 33, made: "25 Dec 2026, 23:37" };
+const VERSION = { step: 34, made: "26 Dec 2026, 09:04" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
