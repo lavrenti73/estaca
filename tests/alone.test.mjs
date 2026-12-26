@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Pile, Rival } = loadRules();
-const { View, controlsOf, pageWith } = loadPage();
+const { View, controlsOf, pageWith, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 const numbersIn = (chest) => [...chest.matchAll(/<\/svg>(\d+)<\/span>/g)].map(([, number]) => Number(number));
 
@@ -95,4 +95,52 @@ test("D477: the map gives up its upper part only when a card, or a square next t
   assert.equal(at(-6, 6), true, "a card below the plate");
   assert.equal(at(-5, 6), true, "the square above this card");
   assert.equal(at(-4, 3), false, "only a corner of its neighbours comes near");
+});
+
+// A card for which a coin helps in every game: its road comes to a meadow with a free square behind it.
+function coinTurn({ player, alone = true, withCivilisation = true }) {
+  const pile = Object.assign(new Pile(), { cards: Array(30).fill("PPPP") });
+  const game = new Game(pile, new Card("CPCP"), 2, new Rival("Fox"), withCivilisation);
+  game.player = player;
+  game.hand = new Card("RPPP");
+  const page = pageWith(game);
+  page.view.alone = alone;
+  const classes = new Set(), said = {};
+  screen.elements.purse = {
+    classList: { toggle: (name, isOn) => (isOn ? classes.add(name) : classes.delete(name)) },
+    setAttribute: (name, value) => (said[name] = String(value)),
+  };
+  const drawn = () => (page.banner.drawPurse(), [...classes].sort());
+  return { game, banner: page.banner, drawn, said };
+}
+
+test("D631: when the Fox takes a coin, the chest of the player stays quiet and that of the Fox shows it", () => {
+  for (const withCivilisation of [true, false]) {
+    const { game, banner, drawn, said } = coinTurn({ player: 2, withCivilisation });
+    assert.equal(game.canPay, true);
+    same(drawn(), []);
+    game.takeCoin();
+    assert.equal(game.coinTaken, true);
+    same(drawn(), []);
+    assert.equal(said["aria-pressed"], "false");
+    assert.doesNotMatch(said["aria-label"], /Put the coin back/);
+    same([banner.hasTaken(1), banner.hasTaken(2)], [false, true]);
+  }
+  assert.match(html, /#other \.purse\.taken/);
+});
+
+test("D631: the own coin still glows when it helps, and stands higher when it is taken", () => {
+  const { game, banner, drawn, said } = coinTurn({ player: 1 });
+  same(drawn(), ["helps"]);
+  game.takeCoin();
+  same(drawn(), ["helps", "taken"]);
+  assert.equal(said["aria-pressed"], "true");
+  same([banner.hasTaken(1), banner.hasTaken(2)], [true, false]);
+});
+
+test("D631: on a phone the one chest is that of the Fox in its turn, so its coin shows there", () => {
+  const { game, drawn } = coinTurn({ player: 2, alone: false });
+  same(drawn(), []);
+  game.takeCoin();
+  same(drawn(), ["helps", "taken"]);
 });

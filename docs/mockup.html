@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. One person plays against a new Fox that builds for itself, or against the Fox of the version before.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows the points of an evening and what a monster took.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -251,6 +251,13 @@
   .payday { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; }
   .payday svg, #panel .payday svg { flex: none; display: block; width: 26px; height: 15px; }
   .payday svg path { stroke: #fff8e2; }
+  /* What a scourge kept: her head and the number on a dark ground, beside the points of the whole day. */
+  .payday.robbed { gap: 4px; font-size: 16px; }
+  :is(.table, .low):not(.over) .player.mine > .payday.robbed { font-size: 21px; }
+  .tight:not(.over) .player.mine > .payday.robbed, .many:not(.over) .player:not(.mine) > .payday.robbed { font-size: 15px; gap: 2px; }
+  .beside:not(.over) .player > .payday.robbed { font-size: 13px; gap: 2px; }
+  .kept { display: flex; align-items: center; gap: .25em; padding: .12em .55em .12em .4em; border-radius: .6em; background: var(--dark); color: #fff; font-size: .8em; line-height: 1.45; }
+  .payday .kept svg, #panel .payday .kept svg { width: 1.25em; height: 1.25em; overflow: hidden; }
   .player:has(> .payday) > :is(.flag, .head, b) { visibility: hidden; }
   :is(.table, .low):not(.over) .player.mine > .payday { font-size: 28px; }
   :is(.table, .low):not(.over) .player.mine > .payday svg { width: 32px; height: 18px; }
@@ -335,6 +342,8 @@
   .ownbar:not(.over) #other .purse { gap: 7px; cursor: default; }
   .ownbar:not(.over) #other .token { min-width: 0; display: flex; align-items: center; gap: 2px; font-size: 14px; }
   .ownbar:not(.over) #other .purse svg { width: 22px; height: 22px; margin: 0; }
+  /* The coin that the computer takes stands higher in its own plate. */
+  #other .purse.taken :is([data-token="coin"], .next) { transform: translateY(-3px) scale(1.25); }
   #theirs { display: none; position: absolute; right: calc(100% + 8px); top: 0; width: 50px; height: 50px; opacity: 0; transition: opacity .25s; }
   .ownbar:not(.over) #theirs { display: block; }
   #theirs.shown { opacity: 1; }
@@ -532,8 +541,6 @@
   #civLabel { display: flex; gap: 12px; align-items: center; min-height: 60px; margin-top: 12px; padding: 6px 14px; border: 2px solid #c78f22; border-radius: 8px; text-align: left; font-size: 19px; cursor: pointer; }
   #civ { color-scheme: light; }
   #civLabel small { display: block; font-size: 14px; }
-  #rivals button.old { grid-column: 1 / -1; display: grid; grid-template-columns: 40px auto; column-gap: 10px; justify-content: center; align-items: center; text-align: left; padding: 6px 10px; }
-  #rivals .old .head { grid-row: 1 / 3; width: 40px; height: 40px; margin: 0; }
   #rivals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   #rivals button { padding: 10px 8px; background: var(--paper); color: var(--dark); font-size: 19px; }
   #rivals small { display: block; font-size: 14px; font-weight: 400; }
@@ -609,8 +616,7 @@
   <p class="alone">Or play alone</p>
   <div id="rivals">
     <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
-    <button data-rival="Fox" data-fox="new"><span class="head"></span>The new Fox<small>Builds for itself</small></button>
-    <button data-rival="Fox" data-fox="old" class="old"><span class="head"></span>The Fox as it was<small>To compare</small></button>
+    <button data-rival="Fox"><span class="head"></span>The Fox<small>Clever, thinks ahead</small></button>
   </div>
 </dialog>
 <dialog id="sure">
@@ -749,10 +755,8 @@ const NEW_CARDS = {
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
 const OWL = { sees: 0.4, luck: 6, open: 0.3, coin: 3 }; // "open": how much an own card in an open landscape counts. A coin must bring this many points more.
 // The Fox takes its best moves by a quick look, imagines so many orders of the cards that are left, and plays so many turns further in each.
-const FOX = { sees: 0.2, bright: 0.25, moves: 6, orders: 12, turns: 2, coin: 2, draws: 1.5 }; // "coin": what a coin that is left is worth. "draws": how many cards it waits for one that fits
-// Only in the mock-up: two Foxes. "care" is how much a point of the player counts for the Fox beside an own point.
-const FOXES = { new: { care: 0.25, draws: 4, bright: 0.33 }, old: { care: 1, draws: 1.5, bright: 0.25 } };
-Object.assign(FOX, FOXES.new);
+// "care": how much a point of the player counts beside an own point. With 1 it mostly ruined what the player built.
+const FOX = { care: 0.25, sees: 0.2, bright: 0.33, moves: 6, orders: 12, turns: 2, coin: 2, draws: 4 }; // "coin": what a coin that is left is worth. "draws": how many cards it waits for one that fits
 const FISH_TO_SPARE = 2; // from so many fish on they throw one to Scylla, although an agora could need it
 // What the extension is worth to the Fox when it lays a card: a good, a building place, and how much more a trade road brings when somebody builds.
 const FOX_TRADES = { good: 2.5, place: 2, road: 1.4, lastTurns: 12 }; // in the last turns goods and places are worth less
@@ -1429,6 +1433,7 @@ class Civilisation {
     this.evenings = Array.from({ length: DAYS }, (_, day) => Math.round(((day + EVENING) / DAYS) * cardsInPile));
     this.brought = []; // the goods that the last card brought, for the page
     this.paid = []; // what the trade roads paid after the last card
+    this.withheld = []; // the points that a scourge kept from their players in that evening
     this.unfed = []; // who gave Scylla nothing that day, when the last card brought the evening
   }
   // A closed road that passes a city and also a grove, a lake or mountains. Cards that it crosses for a coin count too.
@@ -1448,6 +1453,7 @@ class Civilisation {
     this.laid++;
     this.brought = [];
     this.paid = [];
+    this.withheld = [];
     this.unfed = [];
     const placed = { row, column, card, player };
     this.bringGoods(finished, placed);
@@ -1479,6 +1485,7 @@ class Civilisation {
   endTurn() {
     if (!this.isEvening) return;
     this.paid = this.payToday();
+    this.withheld = this.withheldToday();
     this.unfed = this.scourges.endDay();
   }
   static get landsToBuildOn() {
@@ -1513,6 +1520,13 @@ class Civilisation {
       return owners.map((player) => ({ ...Civilisation.squareOf(player, cards), points, ...(kind === "road" ? { cards } : { site }) }));
     });
   }
+  // What each player would have got too, if no scourge were out: Medusa's stone gives nothing, and Scylla stops the ships.
+  withheldToday() {
+    return this.payers
+      .map(({ owners, points, full = points, pays }) => ({ owners, points: full - (pays ? points : 0) }))
+      .filter(({ points }) => points > 0)
+      .flatMap(({ owners, points }) => owners.map((player) => ({ player, points, by: this.scourges.out })));
+  }
   // Everything that can pay in the evening: who gets how much, and whether it pays now. What is stone does not.
   get payers() {
     return [...this.payingRoads, ...this.payingBuildings, ...this.payingShips];
@@ -1520,8 +1534,10 @@ class Civilisation {
   // Each trade road pays every player with a card in it once.
   get payingRoads() {
     return this.roads.map((road) => {
-      const points = this.hasBuilding(road.cards) ? TRADE.withBuilding : TRADE.alone;
-      return { kind: "road", ...road, points, pays: !this.scourges.turnsToStone(road) };
+      const pointsWith = (hasBuilding) => (hasBuilding ? TRADE.withBuilding : TRADE.alone);
+      const points = pointsWith(this.hasBuilding(road.cards));
+      const full = pointsWith(this.hasBuilding(road.cards, true)); // without Medusa
+      return { kind: "road", ...road, points, full, pays: !this.scourges.turnsToStone(road) };
     });
   }
   get payingBuildings() {
@@ -1554,11 +1570,11 @@ class Civilisation {
     const { row, column } = [...cards].find((placed) => placed.player === player);
     return { player, row, column };
   }
-  // Does a building stand in a city on these cards? One of stone does not count.
-  hasBuilding(cards) {
+  // Does a building stand in a city on these cards? One of stone does not count, but "withStone" it does.
+  hasBuilding(cards, withStone = false) {
     return this.sites.some(
       (site) =>
-        site.land === CITY && site.building && Civilisation.touches(site, cards) && !this.scourges.turnsToStone(site),
+        site.land === CITY && site.building && Civilisation.touches(site, cards) && (withStone || !this.scourges.turnsToStone(site)),
     );
   }
   static touches(site, cards) {
@@ -2130,7 +2146,9 @@ class Rival {
     }
     return bestSoFar;
   }
-  static lead(points, me, care = me === COMPUTER ? FOX.care : 1) {
+  // What these points are worth to "me". The Fox thinks most of its own points. For the player whom it imagines both count the same.
+  static lead(points, me) {
+    const care = me === COMPUTER ? FOX.care : 1;
     return points[me - 1] - care * points[2 - me];
   }
   // Plays the next turns with these cards, looks at the map then, and takes everything back.
@@ -2615,7 +2633,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: "39, mock-up", made: "26 Dec 2026" };
+const VERSION = { step: "40, mock-up", made: "26 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
@@ -4316,6 +4334,7 @@ const DUSK = `<clipPath id="duskRound"><circle r="46"/></clipPath><clipPath id="
 // The evening, for what comes again every day.
 // While Scylla is hungry: her face, a fish, and an empty place for one.
 const ONE_FISH = "M-11,0Q-3,-9 6,-1L12,-6V6L6,1Q-3,9 -11,0z";
+const FACE_OF_MEDUSA = `<svg viewBox="-13 -27 26 26" aria-hidden="true">${SCOURGE_PICTURE.medusa}</svg>`;
 const FACE_OF_SCYLLA = `<svg viewBox="-11 -23 22 22" aria-hidden="true">${SCOURGE_PICTURE.scylla}</svg>`;
 const NO_FISH_TODAY = `<path d="${ONE_FISH}" fill="none" stroke="#5a6a78" stroke-width="2" stroke-dasharray="3 2.2"/>`;
 const SUNSET = `<svg viewBox="-10 -8 20 11" aria-hidden="true"><path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.800"/></svg>`;
@@ -7723,7 +7742,9 @@ class Banner {
     const next = game.over ? this.ending() : "";
     if (game.players === 2) {
       byId("waiting").innerHTML = Banner.withFlags(next, this.rivalName);
-      document.querySelector("#other .purse").innerHTML = game.over ? "" : this.coins(this.inOther);
+      const purse = document.querySelector("#other .purse");
+      purse.innerHTML = game.over ? "" : this.coins(this.inOther);
+      purse.classList.toggle("taken", this.hasTaken(this.inOther));
     }
     this.drawBars();
   }
@@ -7836,9 +7857,16 @@ class Banner {
     return this.game.over ? total : total - this.page.signs.heldBack(player);
   }
   // For a moment in the evening the plate shows the setting sun, and what the day gave to this player.
+  // If a scourge kept something, it shows the whole day, and then the head of the scourge and what she took.
   payPicture(player) {
-    const points = this.game.over ? 0 : this.page.signs.payOf(player);
-    return points > 0 ? `<span class="payday">${SUNSET}+${points}</span>` : "";
+    const { payday } = this.page.signs;
+    if (this.game.over || payday?.stage !== "shown") return "";
+    const [points, kept, lost] = [payday.gains, payday.kept, payday.lost].map((list) => list[player - 1]);
+    if (points + kept === 0) return ""; // what Scylla takes then stands at the corner: see tribute
+    const taken = kept + lost;
+    if (taken === 0) return `<span class="payday">${SUNSET}+${points}</span>`;
+    const [name, face] = kept > 0 && payday.by === "medusa" ? ["Medusa", FACE_OF_MEDUSA] : ["Scylla", FACE_OF_SCYLLA];
+    return `<span class="payday robbed">+${points + kept}<span class="kept" aria-label="${name} took ${taken}">${face}−${taken}</span></span>`;
   }
   // While Scylla is hungry: her head and the points that this player loses this evening, until they have fed her.
   // It stays for a while when she has taken them. A tap explains it.
@@ -7846,6 +7874,7 @@ class Banner {
     const { game } = this;
     if (game.over) return "";
     const lost = this.page.signs.lossOf(player);
+    if (lost > 0 && this.payPicture(player)) return ""; // the number of the evening has it already
     const isDue = this.page.signs.feeder === player || (game.civilisation?.eveningsLeft > 0 && game.willLose(player));
     if (lost === 0 && !isDue) return "";
     const points = lost || HUNGRY_EVENING;
@@ -7932,18 +7961,23 @@ class Banner {
       .map(([good, count]) => `${count} ${GOODS[good]}`)
       .join(", ");
   }
+  // Has this player taken a coin for the card in the hand? Only whoever has the turn can.
+  hasTaken(player) {
+    return this.game.coinTaken && this.game.player === player;
+  }
   drawPurse() {
     const { game } = this;
     const purse = byId("purse");
     const left = game.coins[this.inBar - 1];
     const goods = game.civilisation ? `, ${Banner.goodsInWords(this.goodsOf(this.inBar))}` : "";
-    const helps = game.canPay && (!game.rivalsTurn || game.coinTaken);
+    const isTaken = this.hasTaken(this.inBar);
+    const helps = isTaken || (game.canPay && !game.rivalsTurn);
     purse.innerHTML = this.coins(this.inBar);
     purse.disabled = game.civilisation ? game.rivalsTurn : !helps;
     purse.classList.toggle("helps", helps);
-    purse.classList.toggle("taken", game.coinTaken);
-    purse.setAttribute("aria-pressed", game.coinTaken);
-    const takes = game.coinTaken ? "Put the coin back" : "Take a coin for the ferryman or a bridge";
+    purse.classList.toggle("taken", isTaken);
+    purse.setAttribute("aria-pressed", isTaken);
+    const takes = isTaken ? "Put the coin back" : "Take a coin for the ferryman or a bridge";
     const does = helps || !game.civilisation ? `${takes}, ${left} left` : `What each building costs. You have ${left} coins`;
     purse.setAttribute("aria-label", does + goods);
   }
@@ -9764,21 +9798,21 @@ class Signs {
   // Did the last card bring an evening? "from" is when it begins, and null while a scene is in front of it.
   // The next card ends it, but not one that had to wait.
   noteEvening() {
-    const paid = this.game.civilisation?.paid ?? [];
+    const { paid = [], withheld = [] } = this.game.civilisation ?? {};
     const { lastLosses: losses, lastFinished } = this.game.score;
-    if (paid.length + losses.length === 0) {
+    if (paid.length + losses.length + withheld.length === 0) {
       if (!this.evening?.waited) this.evening = null;
     } else if (this.evening?.paid !== paid) {
       const waited = this.page.showsScene;
       const start = this.page.placedAt + (lastFinished.length > 0 ? POINTS_STAY : 0);
       this.evening = { paid, losses, waited, from: waited ? null : start };
-      this.payday = { stage: "waits", part: 0, ...Signs.totalsOf(paid, losses, this.game.players) };
+      this.payday = { stage: "waits", part: 0, ...Signs.totalsOf(paid, losses, this.game.players, withheld) };
     }
   }
-  // What the evening gives to each player, and what Scylla takes from them.
-  static totalsOf(paid, losses, players) {
+  // What the evening gives to each player, what Scylla takes from them, and what a scourge kept from them, and which one.
+  static totalsOf(paid, losses, players, withheld = []) {
     const sumOf = (list) => times(players, (i) => list.filter(({ player }) => player === i + 1).reduce((sum, { points }) => sum + points, 0));
-    return { gains: sumOf(paid), lost: sumOf(losses) };
+    return { gains: sumOf(paid), lost: sumOf(losses), kept: sumOf(withheld), by: withheld[0]?.by ?? null };
   }
   // The points rise on the map, fly to their players and add up there to one number. Then they count into the total.
   // It has its own timers, so nobody has to wait for it, and the next card does not end it.
@@ -9808,10 +9842,6 @@ class Signs {
     if (!this.payday) return 0;
     const { gains, lost, part } = this.payday;
     return Math.round((gains[player - 1] - lost[player - 1]) * (1 - part));
-  }
-  // The number of the evening for this player, while it stands there.
-  payOf(player) {
-    return this.payday?.stage === "shown" ? this.payday.gains[player - 1] : 0;
   }
   // Scylla takes points: the signs at the plates stay for a while, and then they go. They stay also when the next card comes.
   showLosses(losses) {
@@ -10564,10 +10594,7 @@ class Controls {
     for (const button of document.querySelectorAll("#rivals button")) {
       const { rival } = button.dataset;
       button.firstElementChild.innerHTML = headPicture(rival);
-      button.onclick = () => {
-        Object.assign(FOX, FOXES[button.dataset.fox ?? "new"]);
-        this.newGame(2, new Rival(rival));
-      };
+      button.onclick = () => this.newGame(2, new Rival(rival));
     }
   }
   // Nothing moves when the device asks for less motion, unless the players switch it on themselves.
@@ -11099,6 +11126,103 @@ const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
 new Controls(page).askWhoPlays();
+// ---------- Only in the mock-up: real games one round before an evening.
+const DEMO = (() => {
+  const usual = Math.random;
+  const SEEDS = { medusa2: 11, scylla2: 5, scylla4: 4, medusa4: 306 }; // found with seeds.mjs, so that nobody waits
+  const keptFrom = (c, player) => c.withheldToday().filter((one) => one.player === player).reduce((sum, { points }) => sum + points, 0);
+  const paidTo = (c, player) => c.payToday().filter((one) => one.player === player).reduce((sum, { points }) => sum + points, 0);
+  const isGood = {
+    medusa: (g, c, s) => s.out === "medusa" && keptFrom(c, 1) >= 2 && paidTo(c, 1) >= 3,
+    scylla: (g, c, s) => s.out === "scylla" && s.eaten < 4 && keptFrom(c, 1) >= 1 && paidTo(c, 1) >= 2,
+  };
+  const play = (seed, players, what) => {
+    let n = seed;
+    Math.random = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+    const g = Game.for(players, null, true), c = g.civilisation, s = g.scourges, owl = new Rival("Owl");
+    owl.sharpness = () => 0.5;
+    while (!g.over) {
+      if (g.player === 1 && !g.hand && c.cardsToEvening === players && isGood[what](g, c, s)) {
+        if (what === "scylla") s.givers.clear();
+        if (what === "scylla") s.met.add(1);
+        return g;
+      }
+      // The programs know only two players. With four they lay their cards and build.
+      if (players === 2) for (let deed = g.mayAct && owl.chooseDeed(c, g.player, g.pile.left); deed; deed = g.mayAct && owl.chooseDeed(c, g.player, g.pile.left)) g.act(deed);
+      else {
+        // Four programs reach the last age too seldom, so here everybody gets some goods as a present.
+        if (what !== "scylla" && !g.hand && c.laid % 3 === 0) for (const good of "WOLM") c.goods[g.player - 1][good] ||= 1;
+        if (g.canGive && c.ages.age < 3) g.give();
+        const [site] = g.sitesToBuild;
+        if (site) g.build(site, c.choicesFor(site, g.player)[0]);
+      }
+      g.reveal();
+      if (!g.hand) break;
+      const moves = owl.notice(Rival.movesFor(g.board, g.hand.edges, false), 0.5);
+      const move = leastBy(moves, (m) => -g.board.tryOut(Object.assign(g.hand.copy(), { edges: m.edges }), m, g.player, m.crossing, (f) => f.length) - Math.random());
+      g.prepare(move);
+      g.choose(move.row, move.column);
+      if (g.hand) g.choose(move.row, move.column);
+    }
+    return null;
+  };
+  const begin = (what, players) => {
+    try {
+      for (let seed = SEEDS[what + players] ?? 1; seed < 900; seed++) {
+        const game = play(seed, players, what);
+        if (game) return game;
+      }
+      return null;
+    } finally {
+      Math.random = usual;
+    }
+  };
+  return { begin };
+})();
+{
+  const css = document.createElement("style");
+  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 30%; width: 186px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
+  #demo summary { padding: 6px 4px; font-weight: 700; cursor: pointer; } #demo:not([open]) { width: auto; } #demo b { display: block; margin: 7px 2px 3px; font-size: 12px; } #demo div { display: flex; flex-wrap: wrap; gap: 4px; }
+  #demo button { flex: 1 1 auto; min-height: 36px; padding: 3px 7px; border: 2px solid transparent; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; } #demo button.on { background: #1f5f73; border-color: #f2b92e; }`;
+  document.head.append(css);
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 40</summary>
+    <b>Just before the evening</b><div><button data-start="medusa" class="on">Medusa took points</button><button data-start="scylla">Scylla, also −2</button></div>
+    <b>Who plays</b><div><button data-who="fox" class="on">The Fox</button><button data-who="2">2</button><button data-who="4">4</button></div>
+    <b>Then</b><div><button data-evening>Let it be evening</button></div></details>`);
+  if (innerWidth < 700) byId("demo").open = false;
+  const now = { what: "medusa", who: "fox" };
+  const start = (what = now.what, who = now.who) => {
+    Object.assign(now, { what, who });
+    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
+    const game = DEMO.begin(what, who === "4" ? 4 : 2) ?? DEMO.begin(what, 2);
+    if (who === "fox") game.rival = new Rival("Fox");
+    page.start(game);
+    page.opening = game.civilisation.ages.opening; // the welcome of this age was read already
+    page.scene.stop();
+    page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
+    byId("all").click();
+  };
+  const toEvening = () => {
+    const { game } = page;
+    if (game.over || game.civilisation.eveningsLeft === 0) return;
+    for (let left = game.civilisation.cardsToEvening; left > 0 && !game.over; left--) {
+      game.reveal();
+      if (game.hand) game.layAnywhere();
+    }
+    page.placedAt = performance.now();
+    page.draw();
+  };
+  byId("demo").addEventListener("click", ({ target }) => {
+    const { start: what, who, evening } = target.dataset;
+    if (what || who) {
+      target.closest("div").querySelectorAll("button").forEach((one) => one.classList.toggle("on", one === target));
+      start(what, who);
+    }
+    if (evening !== undefined) toEvening();
+  });
+  Object.assign(DEMO, { start, toEvening });
+  start();
+}
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));
 watcher.observe(document.body);

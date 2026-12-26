@@ -128,7 +128,7 @@ test("D618: each plate shows the sum of its signs beside a setting sun for 4 sec
   next();
   same(signs.losing, []);
   next();
-  same([1, 2].map((player) => wordsOf(page.banner.payPicture(player))), ["+3", "+1"]);
+  same([1, 2].map((player) => wordsOf(page.banner.payPicture(player))), ["+3", "+1 −2"]);
   assert.match(page.banner.payPicture(1), /<svg/);
   same(signs.losing, [{ player: 2, points: 2 }]);
   assert.equal(deeds[0].wait, 4000);
