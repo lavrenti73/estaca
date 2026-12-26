@@ -286,7 +286,7 @@ test("D308: the box decides about the next game", async () => {
   for (const checked of [true, false]) {
     let started = null;
     screen.elements = { civ: { checked }, players: { close() {} }, pile: { focus() {} } };
-    await controlsOf({ game: new Game(), start: (game) => { started = game; } }).newGame(2);
+    await controlsOf({ game: new Game(), start: (game) => { started = game; }, sounds: { play() {} } }).newGame(2);
     assert.equal(started.civilisation !== null, checked);
   }
   screen.elements = {};

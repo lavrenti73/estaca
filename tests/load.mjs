@@ -33,6 +33,7 @@ export function loadPage() {
   // A browser without sound has no AudioContext.
   Object.defineProperty(context, "AudioContext", { get: () => screen.AudioContext });
   Object.defineProperty(context, "OfflineAudioContext", { get: () => screen.OfflineAudioContext });
+  Object.defineProperty(context, "navigator", { get: () => screen.navigator });
   // As in a browser that blocks saving, "storage" can throw as soon as somebody asks for it.
   context.storageNow = () => (typeof screen.storage === "function" ? screen.storage() : screen.storage);
   vm.runInContext(`Object.setPrototypeOf(globalThis, Object.create(Object.getPrototypeOf(globalThis), { localStorage: { get: () => storageNow() } }))`, context);
