@@ -262,7 +262,7 @@ test("D370: without a labyrinth nobody is there, and one that is almost all wall
 });
 
 test("D361: in many labyrinths she and he always find a place, and nothing breaks", () => {
-  const shapes = ["HPPP", "HPHP", "HRPR", "HPRP", "HCPO", "HLPM"];
+  const shapes = ["HPPP", "HPHP", "HRPR", "HPRP"];
   shapes.forEach((edges, i) => {
     for (let turns = 0; turns < 4; turns++) {
       const maze = mazeWith(1, { cards: [[edges, 0, 0, turns]], seed: i * 4 + turns + 1 });

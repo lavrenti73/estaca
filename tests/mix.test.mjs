@@ -1,4 +1,4 @@
-// The mix of cards of step 18: few lands on two sides that touch, more straight across or on three sides.
+// The mix of cards: no land on just two sides that touch (step 34), more straight across or on three sides (step 18).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadPage, loadRules } from "./load.mjs";
@@ -21,18 +21,17 @@ function shapes() {
   return found;
 }
 
-test("D220: few lands have two sides that touch, more go straight across or have three sides", () => {
+test("D538: no land has just two sides that touch, more go straight across or have three sides", () => {
   const { touching, opposite, three, four } = shapes();
-  same(touching.toSorted(), ["CCRR", "CLLP", "MMRR", "OLLP", "OORR"]);
+  same(touching, []);
   same([opposite.length, three.length, four.length], [13, 12, 4]);
 });
 
-test("D221: at least 150 of the 216 holes with three sides have a card, and so have the pictures", () => {
+test("D221: at least 130 of the 216 holes with three sides have a card, and so have the pictures", () => {
   assert.equal(cards().length, 96);
   const filled = new Set(cards().flatMap(turns).map((edges) => edges.slice(0, 3)));
-  assert.ok(filled.size >= 150, `${filled.size}`);
-  for (const hole of ["OLLP", "CLLP", "CPPM"]) assert.ok(turns(hole).some((edges) => cards().includes(edges)), hole);
-  assert.ok(filled.has("MMR"), "mountains right and below, road left");
+  assert.ok(filled.size >= 130, `${filled.size}`);
+  assert.ok(turns("CPPM").some((edges) => cards().includes(edges)), "CPPM");
 });
 
 test("D220: a land between two others is one landscape, and a road into a land is finished there", () => {
@@ -52,4 +51,13 @@ test("D223: beside a land from side to side, another land reaches less far into 
     const beside = depth(`L${land}P${land}`), elsewhere = depth("LPPP");
     assert.ok(beside < elsewhere - 3, `${beside} ${elsewhere}`);
   }
+});
+
+test("D537: the crowded cards are gone, and the quiet ends, simple bands and villages are there", () => {
+  const count = (edges) => cards().filter((one) => turns(one).includes(edges)).length;
+  for (const gone of ["CLCO", "LOLM", "OMOC", "MCML", "CLLP", "OLLP", "CCRR", "OORR", "MMRR", "HCPO", "HLPM", "LRMR"]) same(count(gone), 0);
+  same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP", "RRRP"].map(count), [1, 1, 1, 1, 3, 3]);
+  same(["CPCP", "LPLP", "OPOP", "MPMP"].map(count), [2, 3, 3, 2]);
+  same(count("LRRM"), 1); // the only card for a corner with mountains and then a lake, clockwise
+  same(["CRRR", "LRRR", "ORRR", "MRRR"].map(count), [1, 1, 1, 1]); // the villages with a land stay
 });

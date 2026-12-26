@@ -97,13 +97,22 @@ test("D490: a snapshot knows the Minotaur, the princesses and the scourges of a 
 // ---------- The cicadas and the owl.
 
 test("D493: the cicadas begin after sunrise, are loudest at noon, fade towards sunset and are silent at night", () => {
-  for (const hour of [0, 0.1, 0.22, 0.8, 0.9, 1]) assert.equal(Sounds.strengthAt(hour), 0, `hour ${hour}`);
-  const day = Array.from({ length: 57 }, (_, i) => Sounds.strengthAt(0.23 + i / 100));
+  for (const hour of [0, 0.1, 0.22, 0.8, 0.9, 1]) assert.equal(Sounds.strengthAt(hour, "cicadas"), 0, `hour ${hour}`);
+  const day = Array.from({ length: 57 }, (_, i) => Sounds.strengthAt(0.23 + i / 100, "cicadas"));
   const top = day.indexOf(Math.max(...day));
   assert.ok(Math.abs(0.23 + top / 100 - 0.51) < 0.02 && Math.max(...day) > 0.99);
   assert.ok(day.every((one, i) => i === 0 || (i <= top ? one > day[i - 1] : one < day[i - 1])), "up, and then only down");
   assert.ok(day.every((one, i) => i === 0 || Math.abs(one - day[i - 1]) < 0.06), "never a jump");
-  assert.equal(Sounds.strengthAt(3.5), Sounds.strengthAt(0.5), "every day is the same");
+  assert.equal(Sounds.strengthAt(3.5, "cicadas"), Sounds.strengthAt(0.5, "cicadas"), "every day is the same");
+});
+
+test("D543: the crickets begin at dusk, sing over midnight, end after dawn and are silent by day", () => {
+  const at = (hour) => Sounds.strengthAt(hour, "crickets");
+  same([0.22, 0.3, 0.5, 0.7, 0.8].map(at), [0, 0, 0, 0, 0]);
+  same([0.95, 1, 1.05, 2].map(at), [1, 1, 1, 1], "loudest around midnight");
+  const night = Array.from({ length: 43 }, (_, i) => at(0.8 + i / 100));
+  assert.ok(night.every((one, i) => i === 0 || Math.abs(one - night[i - 1]) < 0.12), "never a jump, also not at midnight");
+  assert.ok(night.slice(1, -1).every((one) => one > 0));
 });
 
 test("D493: the sky tells the cicadas how late it is, and the owl calls only at night", async () => {
@@ -175,6 +184,12 @@ function studio({ fails = false, state = "suspended" } = {}) {
   Object.assign(screen, { AudioContext: Context, OfflineAudioContext: Offline });
   return log;
 }
+// The clock of the page, set by the test.
+function clock(now) {
+  const real = performance.now;
+  performance.now = now;
+  return () => { performance.now = real; };
+}
 const ready = async () => { const speaker = new Speaker(); speaker.wake(); await soon(5); return speaker; };
 
 test("D497: before the first touch nothing plays, then every touch wakes the sound if the device has stopped it", async () => {
@@ -212,18 +227,71 @@ test("D497: a sound that runs at once, as in Chrome after a touch, plays too", a
   assert.equal(said.length, 0);
 });
 
-test("D497: out of sight the game is silent, and in sight one hears it again", async () => {
+test("D497, D541: out of sight the game is silent, and in sight it begins with a new sound", async () => {
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.wake();
+  sounds.follow(0.5);
   await soon(5);
   sounds.setSeen(false);
-  assert.equal(log.contexts[0].state, "suspended");
+  assert.equal(log.contexts[0].state, "closed");
   const before = log.started.length;
   sounds.play("lay");
   await soon(5);
   assert.equal(log.started.length, before, "nothing waits to be heard later");
   sounds.setSeen(true);
-  assert.equal(log.contexts[0].state, "running");
+  await soon(5);
+  same(log.contexts.map(({ state }) => state), ["closed", "running"]);
+  assert.ok(log.started.at(-1).source.loop && log.started.length === before + 1, "the cicadas sing again");
+  sounds.play("lay");
+  await soon(5);
+  assert.equal(log.started.length, before + 2);
+});
+
+test("D541: a sound that says it runs but stands still is started anew by a touch, and a good one is left alone", async () => {
+  const log = studio(), speaker = new Speaker();
+  let now = 1000;
+  const restore = clock(() => now);
+  const touch = (later, moves) => { now += later; log.contexts.at(-1).currentTime += moves; speaker.wake(); };
+  speaker.wake();
+  await soon(5);
+  touch(100, 0.1);
+  touch(2000, 2);
+  touch(100, 0);
+  touch(2000, 2);
+  assert.equal(log.contexts.length, 1, "two events of one touch are no fault");
+  touch(2000, 0);
+  same(log.contexts.map(({ state }) => state), ["closed", "running"]);
+  restore();
+});
+
+test("D541: the game asks to be played like a film, and gives that back when it is silent", async () => {
+  studio();
+  screen.navigator = { audioSession: { type: "auto" } };
+  const sounds = new Sounds(new Speaker());
+  assert.equal(sounds.speaker.state, "waits for a touch");
+  sounds.wake();
+  await soon(5);
+  same([screen.navigator.audioSession.type, sounds.speaker.state], ["playback", "plays, also in silent mode"]);
+  sounds.setOn(false);
+  assert.equal(screen.navigator.audioSession.type, "auto");
+  screen.navigator = { audioSession: { set type(_) { throw new Error("not allowed"); } } };
+  screen.console.error = () => {};
+  sounds.setOn(true);
+  await soon(5);
+  assert.match(sounds.speaker.state, /^plays/, "a browser that refuses still plays");
+  screen.navigator = undefined;
+});
+
+test("D541: a sound that failed once is tried again at the next touch", async () => {
+  screen.console.error = () => {};
+  studio({ fails: true });
+  const speaker = new Speaker();
+  speaker.wake();
+  assert.equal(speaker.state, "this browser has none");
+  studio();
+  speaker.wake();
+  await soon(5);
+  assert.match(speaker.state, /^plays/);
 });
 
 test("D496: switched off, everything is silent at once, also what has begun, and a touch does not bring it back", async () => {
@@ -299,7 +367,7 @@ test("D493: the loudness of the cicadas glides to the hour, and is not said agai
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.wake();
   await soon(5);
-  assert.equal(log.started.length, 0, "at night nothing plays");
+  assert.equal(log.started.length, 0, "before the first hour nothing plays");
   sounds.follow(0.5);
   await soon(5);
   sounds.follow(0.5);
@@ -317,7 +385,7 @@ test("D493: the loudness of the cicadas glides to the hour, and is not said agai
 test("D493: the song of the cicadas goes round inside its recording", async () => {
   const log = studio();
   const speaker = await ready();
-  speaker.sing(1);
+  speaker.sing("cicadas", 1);
   await soon(5);
   const { source, from } = log.started.find(({ source: one }) => one.loop);
   assert.ok(Math.abs(source.loopEnd - source.loopStart - 8.86) < 0.001);
@@ -328,7 +396,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 18]);
+  same([log.contexts.length, log.decoded], [0, 19]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -338,12 +406,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [18, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [19, offline, 1], "nothing is calculated any more while one plays");
   assert.ok(log.started.length === 2 && log.started.every(({ source }) => source.buffer.made));
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 18, "who has switched them off needs none");
+  assert.equal(log.decoded, 19, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -365,26 +433,26 @@ test("D529: when a sound is over nothing of it stays, and the cicadas stop at ni
   const before = log.freed;
   log.started[0].source.onended();
   assert.equal(log.freed, before + 1);
-  speaker.sing(1);
+  speaker.sing("cicadas", 1);
   await soon(5);
   let stopped = 0;
-  speaker.song.source.stop = () => { stopped++; };
-  speaker.sing(0);
-  same([stopped, speaker.song], [1, null]);
+  speaker.songs.cicadas.source.stop = () => { stopped++; };
+  speaker.sing("cicadas", 0);
+  same([stopped, speaker.songs], [1, {}]);
 });
 
-test("D529: the cicadas get at most 80 orders in a day", () => {
-  let orders = 0;
-  const sounds = new Sounds({ play() {}, sing: () => { orders++; } });
+test("D529: the cicadas and the crickets each get at most 80 orders in a day, and one when the game begins", () => {
+  const orders = { cicadas: 0, crickets: 0 };
+  const sounds = new Sounds({ play() {}, sing: (name) => { orders[name]++; } });
   for (let i = 0; i <= 4000; i++) sounds.follow(i / 4000);
-  assert.ok(orders > 40 && orders <= 80, `${orders}`);
+  for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 350 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 400 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 18);
-  assert.ok(code.length < 350_000, `${code.length} signs`);
+  assert.equal(tapes.length, 19);
+  assert.ok(code.length < 400_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);
@@ -399,7 +467,7 @@ test("D495: the box is on until somebody switches it off, and the device remembe
   const saved = {};
   screen.storage = { getItem: (key) => saved[key] ?? null, setItem: (key, value) => { saved[key] = String(value); } };
   const asked = [];
-  const controls = controlsOf({ sounds: { setOn: (on) => asked.push(on) } });
+  const controls = controlsOf({ sounds: { setOn: (on) => asked.push(on), play() {}, speaker: {} } });
   assert.equal(controls.wantsSounds(), true);
   controls.switchSounds(false);
   assert.equal(controls.wantsSounds(), false);
@@ -411,6 +479,36 @@ test("D495: the box is on until somebody switches it off, and the device remembe
   assert.doesNotThrow(() => controls.switchSounds(false));
   screen.storage = null;
   assert.match(html, /id="animals"> Animals move<\/label>\s*<label><input type="checkbox" id="sounds"> Sounds<\/label>/);
+});
+
+test("D542: a game begins with the song that also ends it, and it may come late because the device is busy then", async () => {
+  const played = [], started = [];
+  screen.elements = { civ: { checked: false }, players: { close() {} }, pile: { focus() {} } };
+  const controls = controlsOf({ start: () => started.push(played.length), sounds: { play: (name) => played.push(name) } });
+  controls.newGame(2);
+  same([played, started], [["end"], [0]], "after the new game has begun");
+  screen.elements = {};
+  const log = studio(), speaker = new Speaker(), sounds = new Sounds(speaker);
+  sounds.wake();
+  let now = 0;
+  const restore = clock(() => now);
+  sounds.play("end");
+  sounds.play("lay");
+  now = 2500;
+  await soon(5);
+  restore();
+  assert.equal(log.started.length, 1, "the tile would come too late, the chime not");
+});
+
+test("D545: only one song plays at a time", async () => {
+  const log = studio(), speaker = await ready(), sounds = new Sounds(speaker);
+  sounds.play("end");
+  await soon(5);
+  let stopped = 0;
+  Object.assign(log.started[0].source, { context: log.contexts[0], stop: () => { stopped++; } });
+  sounds.play("end");
+  await soon(5);
+  same([stopped, log.started.length], [1, 2]);
 });
 
 // ---------- The goats.

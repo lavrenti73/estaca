@@ -45,20 +45,20 @@ test("D310: the three ages follow each other, for everybody, and never go back",
   same(seen, [1, 2, 3]);
 });
 
-test("D311: Athena needs 7 stones for the second age, 15 for the third one, and then nothing more", () => {
+test("D539: Athena needs 6 stones for the second age, 13 for the third one, and then nothing more", () => {
   const ages = new Ages(2), needed = [];
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addBuilding(); if (ages.age > age) needed.push(count); }
-  same([needed, ages.missing], [[7, 22], 0]);
+  same([needed, ages.missing], [[6, 19], 0]);
 });
 
 test("D311: a stone that is too many does not count for the next age", () => {
   const ages = new Ages(2);
-  for (let i = 0; i < 6; i++) ages.addBuilding();
+  for (let i = 0; i < 5; i++) ages.addBuilding();
   ages.addGift(1);
-  same([ages.age, ages.stones, ages.missing], [2, [], 15]);
+  same([ages.age, ages.stones, ages.missing], [2, [], 13]);
 });
 
-test("D449: with 7 and 15 stones two gifts and a building open the second age, and five gifts the third", () => {
+test("D449: with 6 and 13 stones two gifts and a building open the second age, and five gifts the third", () => {
   const ages = new Ages(2), given = [];
   ages.addBuilding();
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addGift(1); if (ages.age > age) given.push([count, ages.opening.shares[0].points]); }
@@ -520,7 +520,7 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
     }
     const { goods, ages } = game.civilisation;
     assert.ok(goods.every((own) => Object.values(own).every((count) => count >= 0)));
-    assert.ok(ages.stones.length < 15 && [1, 2, 3].includes(ages.age));
+    assert.ok(ages.stones.length < 13 && [1, 2, 3].includes(ages.age));
     assert.equal(game.board.cards.length - 1 + game.pile.left, 96);
   }
 });
@@ -613,4 +613,12 @@ test("D356: no wonder or harbour covers a small temple, if its land has another 
   const cards = ["LRPP", "LLPP", "LPPR"].map((edges, column) => ({ card: new Card(edges), row: 0, column, player: 1 }));
   const columnOf = (...columns) => Painter.homeOf({ land: "L", cards: new Set(columns.map((i) => cards[i])), building: null }).column;
   same([columnOf(0, 1, 2), columnOf(0), columnOf(2, 0)], [1, 0, 2]);
+});
+
+test("D540: everybody has 3 coins at the start, and again 3 when an age begins", () => {
+  const game = Game.for(3, null, true);
+  same(game.coins, [3, 3, 3]);
+  game.coins = [0, 1, 3];
+  game.finishDeed(() => { while (game.civilisation.ages.age < 2) game.civilisation.ages.addBuilding(); });
+  same(game.coins, [3, 3, 3]);
 });
