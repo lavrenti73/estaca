@@ -228,14 +228,36 @@
   .player1 { --own: var(--player1); }
   .player2 { --own: var(--player2); }
   .player3 { --own: var(--player3); }
-  /* While Scylla is hungry: has this player given her a fish today? */
-  .fishToday { position: absolute; left: -11px; top: -11px; z-index: 1; width: 30px; height: 30px; }
-  body:not(.over) #other { overflow: visible; } /* it would cut the fish at the edge */
-  .fishToday svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .fishToday.soon { animation: call 1s ease-in-out infinite; }
-  .still .fishToday.soon { animation: none; }
-  @media (prefers-reduced-motion: reduce) { .fishToday.soon { animation: none; } }
-  .loss { position: fixed; z-index: 2; width: 132px; height: 66px; margin: -33px 0 0 -66px; overflow: visible; pointer-events: none; }
+  /* While Scylla is hungry, a small tag at the lower edge of each plate. The points won stand at the upper edge, so they never meet. */
+  .tribute { position: absolute; left: 50%; bottom: -9px; z-index: 1; display: flex; align-items: center; gap: 3px; height: 18px; padding: 0 6px 0 2px; translate: -50% 0; border: 1.5px solid #fff; border-radius: 9px; background: var(--own); color: #fff; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .player3 .tribute:not(.fed) { color: var(--dark); }
+  .tribute svg, #panel .tribute svg { flex: none; display: block; width: 16px; height: 16px; overflow: hidden; }
+  .tribute.fed { padding: 0 4px; border-color: #2f7d4a; background: #fff8e2; }
+  .tribute.lost { height: 21px; bottom: -11px; font-size: 16px; }
+  .tribute .sunset, #panel .tribute .sunset { width: 13px; height: 9px; }
+  .tribute.soon { animation: calls 1.4s ease-in-out infinite; }
+  @keyframes calls { 50% { scale: 1.12; } }
+  .still .tribute.soon { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .tribute.soon { animation: none; } }
+  body:not(.over, .table, .low) .tribute { bottom: -8px; height: 16px; font-size: 11px; }
+  body:not(.over, .table, .low) .tribute.lost { height: 18px; font-size: 14px; }
+  :is(.table, .low):not(.over) .player.mine > i:not(:empty) { bottom: calc(100% - 8px); } /* clear of the message box */
+  .many.beside:not(.over) #panel { height: min(310px, 100% - 12px); }
+  .many.beside:not(.over) #panel .who { row-gap: 20px; } /* room for the tags between the plates */
+  /* The message box of whoever has the turn: it grows out of the upper edge of their bar when there is something to say, and the bar itself never changes. */
+  .notice { position: absolute; left: 14px; bottom: calc(100% + 1px); display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px 0 6px; border: 2px solid #fff; border-bottom: 0; border-radius: 13px 13px 0 0; background: var(--own); color: #fff; font-size: 15px; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .notice.player3 { color: var(--dark); }
+  .notice[hidden] { display: none; }
+  .notice:disabled { opacity: 1; cursor: default; }
+  .notice svg, #panel .notice svg { flex: none; width: 25px; height: 25px; overflow: hidden; }
+  .notice.calls > * { animation: calls 1.4s ease-in-out infinite; }
+  .beside:not(.turned) .notice { left: auto; right: 0; }
+  .beside.turned .notice { left: 0; }
+  /* A very low screen has no room above the panel. */
+  @media (max-height: 385px) { .beside:not(.turned) .notice { right: calc(100% + 1px); bottom: auto; top: 0; border: 2px solid #fff; border-right: 0; border-radius: 13px 0 0 13px; } }
+  .still .notice.calls > * { animation: none; }
+  @media (prefers-reduced-motion: reduce) { .notice.calls > * { animation: none; } }
+  body:not(.over) #other { overflow: visible; } /* it would cut the tag at the edge */
   .player4 { --own: var(--player4); }
   .others { display: contents; }
   body:not(.over) .others { display: flex; }
@@ -543,6 +565,7 @@
     <button id="pile"><svg viewBox="0 0 108 108" aria-hidden="true"></svg><span></span></button>
     <button id="again" hidden>New game</button>
     <button id="purse" class="purse"></button>
+    <button id="notice" class="notice" hidden></button>
     <details id="options">
       <summary aria-label="Menu">⋯</summary>
       <div id="menu">
@@ -629,7 +652,7 @@
   <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>6 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new card</b>.</p>
   <p><b>The Archaic Age:</b> ships sail. Every harbour and every new card has a ship. Each ship brings its owner <b>1 point</b> every evening.</p>
   <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She wants <b>5 fish</b>. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last fish. You can give her <b>1 fish each turn</b>. Close a lake to get more fish.</span></p>
-  <p><b>Every evening</b> Scylla looks who gave her a fish that day. Did you give her none? Then you <b>lose 2 points</b>. The small fish next to your points shows it: <b>!</b> means not yet. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
+  <p><b>Every evening</b> Scylla looks who gave her a fish that day. Did you give her none? Then you <b>lose 2 points</b>. Does your score say <b>−2 tonight</b>? Then she still waits for your fish. A <b>green tick</b> means that you are safe. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
   <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>5 fish</b> she is a friendly <b>nymph</b> again.</span></p>
   <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your cards and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New cards have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of.</p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. You can still lay cards. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a <b>girl</b> again, and you get <b>5 points</b>.</span></p>
@@ -2389,6 +2412,12 @@ class Game {
     this.chosen = null;
     this.player = (this.player % this.players) + 1;
   }
+  // Would this player lose points to Scylla this evening, if nobody fed her any more? Not who has no turn until then.
+  willLose(player) {
+    const { civilisation, scourges, players } = this;
+    const cardsBefore = (player - this.player + players) % players;
+    return Boolean(scourges?.owes(player)) && (scourges.met.has(player) || cardsBefore < civilisation.cardsToEvening);
+  }
   // What the card would finish on the chosen square, and what each card would give.
   get wouldFinish() {
     return this.tryOut((finished) => this.score.describe(finished, this.player));
@@ -4118,9 +4147,6 @@ const SCOURGE_PICTURE = {
 };
 const SCOURGE_SIZE = { scylla: 1.35, nymph: 1.25, medusa: 1.9, girl: 1.25 };
 const ROOM_FOR_HER = 60; // so far from the foot of a building Scylla or the nymph swims, where the lake has room
-// What a player loses to her in the evening: red, with a minus, so that nobody takes it for points won.
-const LOSS_AWAY = 44; // pixels: from the edge of a plate to the middle of the sign
-const LOSS_SIGN = (points) => `<rect x="-58" y="-27" width="116" height="54" rx="14" fill="${LOSS_RED}" stroke="#fff" stroke-width="3"/><circle cx="-31" r="21" fill="#fff8e2"/><g transform="translate(-31,3) scale(.68)">${SCOURGE_PICTURE.scylla}</g><text x="24" y="12" text-anchor="middle" font-size="34" font-weight="700" fill="#fff">\u2212${points}</text>`;
 const TURNS_INTO = { scylla: "nymph", medusa: "girl" };
 const MAGIC_COLORS = ["#f6b6c9", "#fff", "#c9b9d6", "#ffe38a"];
 // On every card of stone.
@@ -4239,10 +4265,11 @@ const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g c
 // The sun that sets in the evening before the points of the day come.
 const DUSK = `<clipPath id="duskRound"><circle r="46"/></clipPath><clipPath id="duskSky"><path d="M-50,-50H50V12H-50z"/></clipPath><g clip-path="url(#duskRound)"><path d="M-50,-50H50V50H-50z" fill="#5b2f66"/><path d="M-50,-14H50V12H-50z" fill="#a8456a"/><path d="M-50,2H50V12H-50z" fill="#e0705a"/><g clip-path="url(#duskSky)"><g class="sinks"><circle r="21" fill="#ff9c3c"/><circle r="15" fill="#ffc45e"/></g></g><path d="M-50,12H50V50H-50z" fill="#26335c"/><path d="M-14,20H14M-9,27H9M-5,34H5" stroke="#ff9c3c" stroke-width="3" stroke-linecap="round"/></g><circle r="46" fill="none" stroke="#fff8e2" stroke-width="4"/>`;
 // The evening, for what comes again every day.
-// Beside the points of a player, while Scylla is hungry: she had a fish from them today, or not yet.
+// While Scylla is hungry: her face, a fish with a tick, and an empty place for a fish.
 const ONE_FISH = "M-11,0Q-3,-9 6,-1L12,-6V6L6,1Q-3,9 -11,0z";
-const FISH_TODAY = `<circle r="15" fill="#fff8e2" stroke="#2f7d4a" stroke-width="3"/><path d="${ONE_FISH}" fill="#5fa3bb" stroke="#1f5f73" stroke-width="1.5"/><path d="M1,9L6,14L15,3" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M1,9L6,14L15,3" fill="none" stroke="#2f7d4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
-const NO_FISH_TODAY = `<circle r="15" fill="#fff8e2" stroke="${LOSS_RED}" stroke-width="3"/><path d="${ONE_FISH}" fill="none" stroke="#5a6a78" stroke-width="1.8" stroke-dasharray="3 2.2"/><circle cx="10" cy="-10" r="8" fill="${LOSS_RED}" stroke="#fff" stroke-width="1.5"/><path d="M10,-15V-9.500M10,-6.200V-6" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>`;
+const FACE_OF_SCYLLA = `<svg viewBox="-11 -23 22 22" aria-hidden="true">${SCOURGE_PICTURE.scylla}</svg>`;
+const FED_TODAY = `<svg viewBox="-13 -13 26 26" aria-hidden="true"><path d="${ONE_FISH}" fill="#5fa3bb" stroke="#1f5f73" stroke-width="1.5"/></svg><svg viewBox="-9 -9 18 18" aria-hidden="true"><path d="M-6,0L-1,5L7,-5" fill="none" stroke="#2f7d4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const NO_FISH_TODAY = `<path d="${ONE_FISH}" fill="none" stroke="#5a6a78" stroke-width="2" stroke-dasharray="3 2.2"/>`;
 const SUNSET = `<svg viewBox="-10 -8 20 11" aria-hidden="true"><path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.800"/></svg>`;
 // Where each building belongs, for the price list: a card that shows it, and the part of the card that one sees.
 const PLACE_TO_BUILD = {
@@ -7597,6 +7624,7 @@ class Banner {
   draw() {
     this.drawPlayers();
     this.drawTray();
+    this.page.notice.draw();
     this.writeMessage();
     const { game } = this;
     const next = game.over ? this.ending() : "";
@@ -7706,15 +7734,21 @@ class Banner {
     const hasPlate = mine === 0 || player === mine;
     const looks = [player === mine && "mine", hasPlate && "plate", hasPlate && player === now && "now"].filter(Boolean);
     const gain = gains[player - 1] ? `+${gains[player - 1]}` : "";
-    return `<div class="${["player", `player${player}`, ...looks].join(" ")}">${Banner.flag(player)}${this.headOf(player, gains)}<span class="name">${Banner.nameOf(player, this.rivalName)}</span><b>${this.game.score.totals[player - 1]}</b><i>${gain}</i>${hasPlate ? this.fishToday(player) : ""}</div>`;
+    return `<div class="${["player", `player${player}`, ...looks].join(" ")}">${Banner.flag(player)}${this.headOf(player, gains)}<span class="name">${Banner.nameOf(player, this.rivalName)}</span><b>${this.game.score.totals[player - 1]}</b><i>${gain}</i>${hasPlate ? this.tribute(player) : ""}</div>`;
   }
-  // While Scylla is hungry: a fish with a tick for who has fed her today, and an empty place with "!" for who has not. Before the last card that this player lays today it calls.
-  fishToday(player) {
+  // What Scylla takes from this player, on a tag at their plate: in the evening the points that they lose, and during the day
+  // "-2 tonight", until they have fed her. Before the last card that they lay that day it calls.
+  tribute(player) {
     const { civilisation, scourges, players, over } = this.game;
-    if (over || scourges?.out !== "scylla" || civilisation.eveningsLeft === 0) return "";
-    const owes = scourges.owes(player);
-    const isSoon = owes && civilisation.cardsToEvening <= players;
-    return `<span class="fishToday${owes ? " owes" : ""}${isSoon ? " soon" : ""}"><svg viewBox="-17 -17 34 34" role="img" aria-label="${owes ? "No fish for Scylla today" : "Scylla had a fish today"}">${owes ? NO_FISH_TODAY : FISH_TODAY}</svg></span>`;
+    if (over) return "";
+    const tag = (kind, words, inside) => `<span class="tribute ${kind}" role="img" aria-label="${words}">${inside}</span>`;
+    const lost = this.page.signs.lossOf(player);
+    if (lost > 0) return tag("lost", `Scylla takes ${lost} points`, `${FACE_OF_SCYLLA}−${lost}`);
+    if (scourges?.out !== "scylla" || civilisation.eveningsLeft === 0) return "";
+    if (!scourges.owes(player)) return tag("fed", "Scylla had a fish today", FED_TODAY);
+    if (!this.game.willLose(player) || (this.game.mayAct && !this.game.rivalsTurn && player === this.game.player)) return ""; // whoever has the turn reads it in the message box
+    const isSoon = civilisation.cardsToEvening <= players;
+    return tag(`owes${isSoon ? " soon" : ""}`, `No fish for Scylla today: ${HUNGRY_EVENING} points less tonight`, `${FACE_OF_SCYLLA}−${HUNGRY_EVENING}${players > 2 && !this.view.table ? SUNSET.replace("<svg", '<svg class="sunset"') : " tonight"}`);
   }
   // What each player got with the last card.
   get gains() {
@@ -7951,6 +7985,50 @@ const ATHENA_BUILDERS =
   `<g class="carries">${builderPicture({ who: 4, job: "carry", x: 98, y: 107, looksLeft: true })}</g>`;
 
 // Shows the statue of Athena beside the map: her stones, the price of a gift, the thanks for it, and what happens when somebody pokes her.
+// The message box in the bar of whoever has the turn: one small picture and one short sentence, and a tap can do what it says.
+// It is there only when there is something to say. A new kind of message is one more method in the list.
+class Notice {
+  constructor(page) {
+    this.page = page;
+    this.now = null; // the message that one sees
+  }
+  // Each kind of message, the most important first. Each answers with a message or null. Only one is shown:
+  // the first one that the player can do something about now, and otherwise the first one.
+  get messages() {
+    return [this.scylla()].filter(Boolean);
+  }
+  static choose(messages) {
+    return messages.find(({ act }) => act) ?? messages[0] ?? null;
+  }
+  // Before the card, while she had no fish from this player today.
+  scylla() {
+    const { game } = this.page;
+    const { player, players, civilisation } = game;
+    if (!game.mayAct || civilisation.eveningsLeft === 0 || !game.willLose(player)) return null;
+    const what = game.canFeed ? "Feed Scylla! Or" : "No fish!";
+    return {
+      picture: FACE_OF_SCYLLA,
+      text: `${what} \u2212${HUNGRY_EVENING} tonight`,
+      calls: civilisation.cardsToEvening <= players,
+      act: game.canFeed ? () => this.page.feed() : null,
+    };
+  }
+  draw() {
+    const { game } = this.page;
+    this.now = game.over || game.rivalsTurn ? null : Notice.choose(this.messages);
+    const box = byId("notice");
+    box.hidden = !this.now;
+    if (!this.now) return;
+    const { picture, text, calls, act } = this.now;
+    box.className = `notice player${game.player}${calls ? " calls" : ""}`;
+    box.disabled = !act;
+    box.innerHTML = `${picture}<span>${text}</span>`;
+  }
+  tap() {
+    this.now?.act?.();
+  }
+}
+
 class Statue {
   constructor(page, view) {
     this.page = page;
@@ -9443,6 +9521,7 @@ class Signs {
   begin() {
     this.clear();
     this.built = []; // the new buildings: their places, and when they came
+    this.losing = []; // what Scylla takes this evening, while the plates show it: whose, and how many points
   }
   get game() {
     return this.page.game;
@@ -9487,34 +9566,24 @@ class Signs {
     this.put("evening", this.page.painter.eveningPicture(paid), left, this.eveningSeen !== paid);
     this.eveningSeen = paid;
   }
-  // Scylla takes points: a red sign beside the plate of each player who loses, turned to them. It stays also when the next card comes.
+  // Scylla takes points: the tags at the plates say how many, for a while. They stay also when the next card comes.
   showLosses(losses) {
     this.page.sounds.play("scylla");
-    const { clientWidth, clientHeight } = document.documentElement;
-    for (const { player, points } of losses) {
-      const plates = [...document.querySelectorAll(`.player${player}.plate`)].map((one) => one.getBoundingClientRect());
-      const plate = plates.find(({ width }) => width > 0); // not the one in a bar that is not shown
-      if (!plate) continue;
-      const turn = this.view.turnOf(player);
-      const spot = Signs.besidePlate(plate, turn, { width: clientWidth, height: clientHeight });
-      document.body.insertAdjacentHTML("beforeend", `<svg class="loss" viewBox="-60 -30 120 60" style="left:${spot.x}px;top:${spot.y}px;rotate:${turn}deg" role="img" aria-label="Player ${player} loses ${points} points to Scylla">${LOSS_SIGN(points)}</svg>`);
-      const sign = document.body.lastElementChild;
-      setTimeout(() => sign.remove(), EVENING_STAYS);
-      if (this.page.canMove) sign.animate([{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.15, offset: 0.08 }, { opacity: 1, scale: 1, offset: 0.14 }, { opacity: 1, scale: 1, offset: 0.92 }, { opacity: 0, scale: 1 }], { duration: EVENING_STAYS });
-    }
+    this.losing = losses;
+    this.drawPlates();
+    this.later("losses", EVENING_STAYS, () => {
+      this.losing = [];
+      this.drawPlates();
+    });
+    if (!this.page.canMove) return;
+    for (const tag of document.querySelectorAll(".tribute.lost")) tag.animate([{ scale: 1 }, { scale: 1.5, offset: 0.4 }, { scale: 1 }], { duration: 700, easing: "ease-out" });
   }
-  // Above the plate as its player sees it, or below it where the screen ends.
-  static besidePlate({ left, top, width, height }, turn, screen) {
-    const [x, y] = [left + width / 2, top + height / 2];
-    const angle = (turn * Math.PI) / 180;
-    const up = [Math.round(Math.sin(angle)), -Math.round(Math.cos(angle))];
-    const far = (up[0] === 0 ? height : width) / 2 + LOSS_AWAY;
-    const at = (side) => ({ x: x + side * far * up[0], y: y + side * far * up[1] });
-    const isInside = (spot) => spot.x > LOSS_AWAY && spot.y > LOSS_AWAY && spot.x < screen.width - LOSS_AWAY && spot.y < screen.height - LOSS_AWAY;
-    const spot = isInside(at(1)) ? at(1) : at(-1);
-    const half = up[0] === 0 ? [70, 37] : [37, 70]; // of the sign, with a little room
-    const keep = (value, room, size) => Math.min(Math.max(value, room), size - room);
-    return { x: keep(spot.x, half[0], screen.width), y: keep(spot.y, half[1], screen.height) };
+  // While the panels change sides, they are drawn anew at the end of that.
+  drawPlates() {
+    if (!this.page.changing) this.page.banner.draw();
+  }
+  lossOf(player) {
+    return this.losing.find((one) => one.player === player)?.points ?? 0;
   }
   // In the middle of the free part of the map, turned to whoever has the turn. It takes no tap.
   letSunSet(time) {
@@ -9752,6 +9821,7 @@ class Page {
     this.maze = new Maze(this, this.painter);
     this.sky = new Sky(this, this.view);
     this.banner = new Banner(this, this.view, this.painter);
+    this.notice = new Notice(this);
     this.statue = new Statue(this, this.view);
     this.scourgeScene = new ScourgeScene(this, this.view, this.painter);
     this.scene = new Scene(this);
@@ -10047,6 +10117,7 @@ class Controls {
   }
   readChests() {
     byId("purse").onclick = ({ target }) => this.tapPurse(target);
+    byId("notice").onclick = () => this.mayPlay && this.page.notice.tap();
     byId("other").onclick = ({ target }) => this.tapOther(target);
     byId("bars").onclick = ({ target }) => this.tapBars(target);
     byId("prices").onclick = ({ target }) => this.tapPrices(target);
@@ -10713,12 +10784,15 @@ const DEMO = (() => {
 })();
 {
   const css = document.createElement("style");
-  css.textContent = `#demo { position: absolute; z-index: 3; left: 92px; bottom: 215px; display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #fff8e2; box-shadow: 0 3px 12px #0006; } #demo button { min-height: 40px; padding: 4px 10px; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; line-height: 1.15; }`;
+  css.textContent = `#demo { position: absolute; z-index: 3; left: 92px; bottom: min(215px, 22vh); display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #fff8e2; box-shadow: 0 3px 12px #0006; } #demo button { min-height: 40px; padding: 4px 10px; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; line-height: 1.15; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="2">Scylla, 2 players</button><button data-do="4">4 players</button><button data-do="evening">Jump to the evening</button></div>`);
-  const start = (players) => {
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="2">Scylla, 2 players</button><button data-do="4">4 players</button><button data-do="alone">Alone, the Fox</button><button data-do="evening">Jump to the evening</button></div>`);
+  const start = (players, rival) => {
     document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-    page.start(DEMO.begin(players));
+    const game = DEMO.begin(players);
+    if (rival) game.rival = new Rival(rival);
+    page.start(game);
+    page.opening = game.civilisation.ages.opening; // the welcome of this age was read already
     byId("all").click();
   };
   // Lays cards for everybody, one after another, until the evening came.
@@ -10734,8 +10808,10 @@ const DEMO = (() => {
   };
   byId("demo").addEventListener("click", ({ target }) => {
     if (target.dataset.do === "evening") toEvening();
+    else if (target.dataset.do === "alone") start(2, "Fox");
     else if (target.dataset.do) start(Number(target.dataset.do));
   });
+  DEMO.start = start;
   start(2);
 }
 const watcher = new ResizeObserver(() => page.resized());

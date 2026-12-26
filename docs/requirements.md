@@ -119,6 +119,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N103 | With four temples on the map after 27 cards: "too many temples… they should come in stages per age". | (not asked yet) |
 | N104 | On Scylla: "we should always feed her.. never take from fishing". | (not asked yet) |
 | N105 | "what is the negative effect of not getting rid of her?" To "every evening that she's still hungry, each player who hasn't fed her that day loses 2 points": "I agree". | (not asked yet) |
+| N106 | On the first mock-up: "not nice", "maybe we should indicate that the player hasn't fed yet and will lose points?", "the plates should have the colour of the player", "\"−2 tonight\" or feed the scylla :)", "maybe some kind of message box in the player's bar.. for future messages". | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -429,9 +430,10 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R300 | 36 | In a game with ages the four temples come in stages: one from the beginning, two more with the Archaic Age, one more with the Classical Age. The pile stays as high as it was. Without the extension there are no ages, and all four are in the pile. (It adds to R286.) | N103, N95 | A second temple comes before the Archaic Age, the pile gets higher or lower, or the Minotaur is out and no temple can ever come. |
 | R301 | 36 | Scylla takes no fish by herself. Only a player who gives her one feeds her. The fish of a closed lake always go to the chest. (It changes R212, R213 and R221.) | N104 | Somebody closes a lake while she is hungry, and gets fewer than two fish. |
 | R302 | 37 | In the evening each player who has given Scylla no fish since the evening before loses 2 points, while she is still hungry. Somebody without fish loses them too. Nobody gets below 0, and who had no turn since she woke loses nothing. | N105 | A player who gave her a fish that day loses points, one who gave none and had a turn keeps them, or a total gets below 0. |
-| R303 | 37 | One sees before the evening who has not fed her today, and in the evening who loses points. A loss looks different from every point that somebody wins. | N105, N39 | Somebody loses points and is surprised, does not notice it, or takes the loss for points won. |
+| R303 | 37 | One sees before the evening who has not fed her today and will lose points, and in the evening who loses them. The sign has the colour of its player, says so with a minus and her face, and never covers another sign or number. | N105, N106, N39 | Somebody loses points and is surprised, does not notice it, or takes the loss for points won, or a sign lies on another one. |
 | R304 | 37 | The Owl and the Fox know the rule: they give her the first fish of each day. | N105 | One of them has a fish before the card, has given her none that day, builds nothing with it, and keeps it. |
 | R305 | 37 | Her scene, her plate, the welcome to the Archaic Age and "How to play" say the rule in easy words. | N105, N102 | One of them does not say that one loses points, or says another number than the game takes. |
+| R306 | 37 | The bar of whoever has the turn has one place for messages. It is there only when there is something to say, shows one message at a time in the colour of the player, a small picture and one short sentence, and says what one can do now. In this step only Scylla uses it. | N106 | Two messages show at once, the bar changes its size, or the box is there with nothing to say. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
