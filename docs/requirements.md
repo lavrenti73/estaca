@@ -125,6 +125,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N109 | On the words in Scylla's picture: ""she needs 5 fish one each turn" ??? no she just needs 5 fish right?" | (not asked yet) |
 | N110 | On the bar: "a bit more padding please and the font can be lighter to give more space?" | (not asked yet) |
 | N111 | On the pile: "it is ugly as hell.. the top card could be darker? ... because the world is flat and so we have stone below.. and we don't need to see tiles below.. just the top one is enough"; "it is not stone but earthy... but that's fine too"; on a soft glow only when it is time: "yes.. it can even pulsate a bit". | (not asked yet) |
+| N112 | On building: "does a construction of a building also say (it says what it needed) what it adds to Athena?"; "should say before you build and when built a stone should fly to athena". | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -444,6 +445,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R309 | 37 | The numbers in the bars are lighter, and the plates and signs have more room around them, on every screen. All numbers still fit, also with three digits. | N110, N39 | A number touches the edge of its plate, two plates or signs lie on each other, or something runs out of the bar. |
 | R310 | 37 | The pile is one dark tile seen from below, with the same brown earth as at the edge of the map, and the number of tiles that are left. No other tile and no empty frame is drawn. | N111 | One sees a second tile below it, a dashed place, or cannot read the number. |
 | R311 | 37 | When it is time to take a tile, the pile glows softly and slowly, and not at any other time. A tile that is taken turns over from earth to land. For who wants less motion both stand still. | N111 | The pile glows while a card is in the hand or while the Fox plays, a player finds it restless, or something moves without motion. |
+| R312 | 37 | Before one builds, the plate of each building shows that it gives Athena a white stone, beside its points. When she is finished it shows nothing. | N112 | A player builds and did not know that Athena gets a stone, or takes the sign for points of their own. |
+| R313 | 37 | When a building is up, a white stone flies from it to Athena and lands in her, also from the Owl and the Fox. If it finishes her, the new age begins when it has landed. | N112 | She has the stone before it arrives, the welcome covers the flight, the stone flies behind a picture, or the game does not go on. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

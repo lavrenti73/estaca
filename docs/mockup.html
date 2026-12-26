@@ -2581,6 +2581,8 @@ const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
 const VERSION = { step: "37, mock-up", made: "26 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
+const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
+const STATUE_BOX = [-26, -18, 164, 298]; // the part of the picture of Athena that one sees, as in the page above
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
 const MASON_TIME = 5000; // also of the plate that says how to finish her
@@ -2604,6 +2606,7 @@ const RUNS_ROUND = 7; // seconds: once round the stadium
 const RACE = { runs: 6.4, over: 9, start: 0.02, rounds: 2.24, behind: 0.05 }; // seconds, and the way in rounds: the first one is so much ahead of the next one
 const SAYS = 6.5; // seconds: how long the priestess speaks
 const WONDER_PLATE = { wide: 100, high: 112, card: 82 }; // half of its size in hundredths of a card, and on cards of fewer pixels it is drawn larger
+const STONE_SIGN = { wide: 42, high: 26 }; // on the plate of a building: the stone for Athena
 const FAN = { apart: 116, high: 96, plate: 54 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and how large
 const FINGER = 46; // pixels: no building to choose from is smaller
 // The bridge and its guard, in hundredths of a card and in seconds.
@@ -5016,7 +5019,12 @@ class Painter {
   }
   choicePicture(kind, x) {
     const { cost, points, every } = BUILDINGS[kind];
-    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for ${Painter.inWords(cost)}" transform="translate(${x},0)"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, BUILDING_PICTURE[kind])}${Painter.costPicture(cost, 44)}${at(0, -54, 1, Painter.gainPicture(points, every))}</g>`;
+    const forAthena = this.game.civilisation.ages.missing > 0;
+    const half = Painter.gainHalf(every);
+    const brings = forAthena
+      ? at(-STONE_SIGN.wide / 2 - 2, 0, 1, Painter.gainPicture(points, every)) + at(half + 2, 0, 1, Painter.stoneSign())
+      : Painter.gainPicture(points, every);
+    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for ${Painter.inWords(cost)}${forAthena ? ". It gives Athena a stone" : ""}" transform="translate(${x},0)"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, BUILDING_PICTURE[kind])}${Painter.costPicture(cost, 44)}${at(0, -54, 1, brings)}</g>`;
   }
   // A wonder is something special: a large plate with a gold frame and rays, its points, its name, a large picture and the goods in one row.
   wonderPicture(kind) {
@@ -5058,8 +5066,16 @@ class Painter {
       .join("");
   }
   // The points at once, and beside a setting sun those of every evening.
+  static gainHalf(every) {
+    return every > 0 ? 36 : 20;
+  }
+  // A white stone with the helmet of Athena: what a building brings her.
+  static stoneSign() {
+    const { wide, high } = STONE_SIGN;
+    return `<g class="forAthena"><rect x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><g transform="translate(-9,0) scale(.6) translate(-50,-18)">${HEAD_OF_ATHENA}</g><text x="9" y="5.500" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">+${BUILDING_STONES}</text></g>`;
+  }
   static gainPicture(points, every) {
-    const half = every > 0 ? 36 : 20;
+    const half = Painter.gainHalf(every);
     const evening = `<path d="M-1,5a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-4,6H16" stroke="${GOLD}" stroke-width="1.8"/><text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text>`;
     return `<rect x="${-half}" y="-13" width="${2 * half}" height="26" rx="9" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="${every > 0 ? -17 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">+${points}</text>${every > 0 ? evening : ""}`;
   }
@@ -7952,7 +7968,12 @@ const ATHENA = {
 };
 const ATHENA_ISLAND = `<path d="M-2,112H98L88,122L74,125L62,135L48,129L34,136L22,125L8,122z" fill="#8a5a3a" stroke="#5a3325"/><path d="M-4,107H100V114H-4z" fill="#efe2a6" stroke="#b98a52"/>`;
 const ATHENA_LINES = `<path d="M37,98L41,64M44,99L45,64M52,99L51,64M59,98L55,64M36,62Q48,67 60,62M41,38Q48,47 55,38" fill="none" stroke="${INK}" stroke-width="1.1" opacity=".6"/><path d="M44,22h2.5M50,22h2.5" stroke="${INK}" stroke-width="1.7"/><path class="brow" d="M49.4,19.6h3.8" stroke="${INK}" stroke-width="1"/><path d="M43.4,19.6h3.6" stroke="${INK}" stroke-width="1"/><path d="M48,22V27" stroke="${INK}"/><path d="M45.5,30Q48,31.5 50.5,30" fill="none" stroke="#a83a33" stroke-width="1.2"/><circle cx="22" cy="74" r="12" fill="none" stroke="${INK}" stroke-width="1.2" opacity=".7"/><path d="M17,71q2.5,-3 5,0q2.5,-3 5,0v5q-5,7 -10,0z" fill="#fff8e2" stroke="${INK}" stroke-width=".9"/><path d="M19.5,73h.1M24.5,73h.1" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>`;
-const ATHENA_GOLD = `<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/><circle cx="22" cy="74" r="17"/><path d="M35,60H61V64H35z"/></g>`;
+// A white stone, as each building sends her one.
+const WHITE_STONE = `<g class="block" transform="translate(-17,3.500) scale(1.300)" stroke="${INK}" stroke-linejoin="round"><path d="M0,-6H20V7H0z" fill="#f1efe6"/><path d="M0,-6L6,-12H26L20,-6z" fill="#fff"/><path d="M20,-6L26,-12V1L20,7z" fill="#c3c7cf"/></g>`;
+const HELMET = `<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/></g>`;
+// Her head, small, with the helmet and a face.
+const HEAD_OF_ATHENA = `<path d="M40,28Q38,14 48,13Q58,14 56,28L53,36H43z" fill="#f6dcb8" stroke="${INK}" stroke-width="1.8"/><path d="M44,23h3M51,23h3M47,30h4" stroke="${INK}" stroke-width="2"/>${HELMET}`;
+const ATHENA_GOLD = `${HELMET}<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><circle cx="22" cy="74" r="17"/><path d="M35,60H61V64H35z"/></g>`;
 // Her owl, 20 high, standing at 0,0. The wings are shown only when it flies.
 const ATHENA_OWL = `<g class="wings" fill="#8a6a45" stroke="${INK}" stroke-width=".8"><path d="M-5,-10Q-16,-19 -22,-9Q-14,-8 -5,-4z"/><path d="M5,-10Q16,-19 22,-9Q14,-8 5,-4z"/></g><path d="M-6,-17L-3.500,-15H3.500L6,-17Q9,-6 4,0H-4Q-9,-6 -6,-17z" fill="#a9845a" stroke="${INK}"/><path d="M-3.500,-7Q0,-9 3.500,-7Q3,-1 0,-.5Q-3,-1 -3.500,-7z" fill="#efe2a6"/><circle cx="-2.800" cy="-11.500" r="2.500" fill="#fff"/><circle cx="2.800" cy="-11.500" r="2.500" fill="#fff"/><circle cx="-2.500" cy="-11.500" r="1.200" fill="${INK}"/><circle cx="2.500" cy="-11.500" r="1.200" fill="${INK}"/><path d="M-1,-10L0,-7.500L1,-10z" fill="${GOLD}"/>`;
 // The stonemason who does not like it when somebody pokes her while he works.
@@ -7992,6 +8013,42 @@ class Statue {
     this.thanks = null; // the points for gifts, and until when they stand below her
     this.drawn = "";
     this.isPoked = false; // she answers one poke at a time
+    this.inAir = 0; // the stones of new buildings that still fly to her
+    this.unfinished = null; // how she looks until the stone lands that finishes her
+  }
+  // What one sees of her: without the stones that are in the air.
+  get shown() {
+    if (this.unfinished) return this.unfinished;
+    const { age, stones, missing } = this.page.game.civilisation.ages;
+    const landed = [...stones];
+    for (let i = 0; i < this.inAir && landed.includes(0); i++) landed.splice(landed.lastIndexOf(0), 1);
+    return { age, stones: landed, missing: missing + stones.length - landed.length };
+  }
+  // A building sends her a stone. "before" is how she looked, if this stone finishes her.
+  awaitStone(before) {
+    this.inAir++;
+    if (before) this.unfinished = { ...before };
+  }
+  // A stone has landed. The last one finishes her, and then the new age is welcomed.
+  land() {
+    this.inAir--;
+    if (this.unfinished && this.inAir === 0) {
+      this.unfinished = null;
+      this.page.welcome.comeSoon();
+    } else if (this.unfinished) {
+      const { stones, missing } = this.unfinished;
+      Object.assign(this.unfinished, { stones: [...stones, 0], missing: missing - 1 });
+    }
+    this.draw();
+  }
+  // The middle of the row where the next stone belongs, in pixels of the screen.
+  get placeForStone() {
+    const { age, stones, missing } = this.shown;
+    const { left, top, width } = this.box.getBoundingClientRect();
+    const [boxLeft, boxTop, boxWide] = STATUE_BOX;
+    const scale = width / boxWide;
+    const y = 106 - age * 3 - ((stones.length + 0.5) * 100) / (stones.length + missing);
+    return { x: left + (48 - boxLeft) * scale, y: top + (y - boxTop) * scale };
   }
   get box() {
     return byId("statue");
@@ -8019,7 +8076,8 @@ class Statue {
       ? `class="offer" role="button" tabindex="0" aria-label="Give something for the statue of Athena"`
       : `class="poke"`;
     const price = this.isAsked && !this.page.game.rivalsTurn ? this.pricePicture(player) : "";
-    const picture = `<g ${button}><rect class="halo" x="-10" y="-16" width="116" height="156" rx="16"/>${Statue.athena(civilisation.ages, true)}${Statue.missingPicture(civilisation.ages.missing, this.view.turnOf(player))}</g>${price}`;
+    const { shown } = this;
+    const picture = `<g ${button}><rect class="halo" x="-10" y="-16" width="116" height="156" rx="16"/>${Statue.athena(shown, true)}${Statue.missingPicture(shown.missing, this.view.turnOf(player))}</g>${price}`;
     if (picture !== this.drawn) this.box.innerHTML = `${picture}<g class="thanks"></g>`; // what moves goes on when nothing has changed
     this.drawn = picture;
     this.showThanks();
@@ -8490,9 +8548,13 @@ class Scene {
     this.grow((now - this.last) / 1000);
     this.last = now;
   }
-  // So many seconds passed. It waits until everybody has read the welcome to a new age.
+  // Does one see a picture now?
+  get isOpen() {
+    return this.playing !== null && this.playing.age >= 0;
+  }
+  // So many seconds passed. A picture that is not open yet waits until everybody has read the welcome to a new age.
   grow(seconds) {
-    if (this.page.waitsForAge) return;
+    if (this.page.waitsForAge && !this.isOpen) return;
     this.playing.age += seconds;
     if (this.playing.age > Scene.lengthOf(this.playing)) this.playNext();
     else this.draw(this.playing);
@@ -9102,6 +9164,10 @@ class Welcome {
     this.isComing = false;
     clearTimeout(this.timer);
     if (byId("welcome").open) byId("welcome").close();
+  }
+  // Nobody plays on, but the last stone still flies.
+  waitForStone() {
+    this.isComing = true;
   }
   // A moment later, so that one sees her finished.
   comeSoon() {
@@ -9786,6 +9852,34 @@ class Flights {
         goal.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 350, easing: "ease-out" });
       });
   }
+  // When a building is up, a white stone flies from it to Athena. It waits until no picture and no plate is in front of the map.
+  async sendStone(site, kind) {
+    const { page } = this;
+    const { game, statue } = page;
+    const isOver = () => page.game !== game || page.crumbling;
+    do await after(SCAFFOLD_STANDS);
+    while (!isOver() && (page.scene.isOpen || dialogIsOpen()));
+    if (isOver()) return;
+    try {
+      await this.flyStone(site, kind);
+    } finally {
+      if (!isOver()) statue.land(); // whatever happens, the next age can begin
+    }
+  }
+  async flyStone(site, kind) {
+    const { page, view } = this;
+    const middle = Painter.middleOf(site, kind);
+    const from = view.onScreen(middle.x, middle.y);
+    const to = page.statue.placeForStone;
+    const high = Math.min(from.y, to.y) - 40;
+    const step = ({ x, y }, size, more) => ({ transform: `translate(${x}px,${y}px) scale(${size})`, ...more });
+    document.body.insertAdjacentHTML("beforeend", `<svg class="flying" viewBox="-20 -20 40 40" aria-hidden="true">${WHITE_STONE}</svg>`);
+    const flying = document.body.lastElementChild;
+    const steps = [step(from, 0.2, { opacity: 0 }), step({ x: from.x, y: from.y - 24 }, 0.75, { opacity: 1, offset: 0.25, easing: "ease-out" }), step({ x: (from.x + to.x) / 2, y: Math.max(20, high) }, 0.7, { offset: 0.62, easing: "ease-in" }), step(to, 0.45)];
+    await flying.animate(steps, { duration: STONE_FLIES }).finished.catch(() => {});
+    flying.remove();
+    page.sounds.play("tile");
+  }
   // The coin that was paid turns in the air and falls into the boat, or to the guard of the bridge.
   tossCoin({ row, column, side }) {
     const [x, y] = this.game.board.at(row, column).card.hasBridge ? quarterTurns([50, GATE], side) : [50, 50];
@@ -9976,10 +10070,13 @@ class Page {
   // A building was chosen. The turn goes on.
   build(site, kind) {
     const { player } = this.game;
-    this.doDeed(() => this.game.build(site, kind, this.kept));
+    const { ages } = this.game.civilisation;
+    const shown = this.canMove && ages.missing > 0 ? this.statue.shown : null; // nothing flies to a finished Athena
+    this.doDeed(() => this.game.build(site, kind, this.kept), shown);
     this.openSite = null;
     this.signs.addBuilding(site, kind, player);
     this.sounds.play("build");
+    if (shown) this.flights.sendStone(site, kind);
     return this.draw();
   }
   give() {
@@ -10005,19 +10102,24 @@ class Page {
     this.flights.thrown = { player, from };
     return this.draw();
   }
-  doDeed(deed) {
+  // "shown" is how Athena looked before a building, if its stone flies to her. The stones of other deeds fall into their place.
+  doDeed(deed, shown = null) {
     const { ages } = this.game.civilisation;
     const { age, stones } = ages;
     const before = stones.length;
     deed();
     this.kept = null;
+    if (shown) this.statue.awaitStone(ages.age === age ? null : shown);
     this.welcomeNewAge();
-    if (ages.age === age) this.statue.grow(ages.stones.length - before);
+    if (ages.age === age && !shown) this.statue.grow(ages.stones.length - before);
   }
   // A deed or a card can finish Athena. Then the new age begins, and the game waits until everybody has read the welcome.
   welcomeNewAge() {
     const opening = this.game.civilisation?.ages.opening ?? null;
-    if (opening && opening !== this.opening) this.welcome.comeSoon();
+    if (opening && opening !== this.opening) {
+      if (this.statue.unfinished) this.welcome.waitForStone();
+      else this.welcome.comeSoon();
+    }
     this.opening = opening;
   }
   get waitsForAge() {
@@ -10820,7 +10922,7 @@ const DEMO = (() => {
   const css = document.createElement("style");
   css.textContent = `#demo { position: absolute; z-index: 3; left: 92px; bottom: min(215px, 22vh); display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #fff8e2; box-shadow: 0 3px 12px #0006; } #demo button { min-height: 40px; padding: 4px 10px; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; line-height: 1.15; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="pile">Pile: A</button><button data-do="2">Scylla, 2 players</button><button data-do="4">4 players</button><button data-do="alone">Alone, the Fox</button><button data-do="evening">Jump to the evening</button></div>`);
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="2">Scylla, 2 players</button><button data-do="4">4 players</button><button data-do="alone">Alone, the Fox</button><button data-do="evening">Jump to the evening</button></div>`);
   const start = (players, rival) => {
     document.querySelectorAll("dialog[open]").forEach((one) => one.close());
     const game = DEMO.begin(players);
@@ -10841,12 +10943,7 @@ const DEMO = (() => {
     page.draw();
   };
   byId("demo").addEventListener("click", ({ target }) => {
-    if (target.dataset.do === "pile") {
-      const next = { A: "B", B: "C", C: "A" }[target.textContent.at(-1)];
-      target.textContent = `Pile: ${next}`;
-      CARD_FROM_BELOW = PILES[next];
-      page.banner.draw();
-    } else if (target.dataset.do === "evening") toEvening();
+    if (target.dataset.do === "evening") toEvening();
     else if (target.dataset.do === "alone") start(2, "Fox");
     else if (target.dataset.do) start(Number(target.dataset.do));
   });

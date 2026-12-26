@@ -602,6 +602,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D601 | Page | While a card can be taken, a warm light stands behind the pile and goes from 60 to 25 of 100 and back in 3.2 seconds. Without motion it stays at 60. It replaces the pink frame. | R311 | Test |
 | D602 | Page | The place beside the pile stays, so that nothing moves when a card comes, but it is only a little lighter than the bar and has no dashes. | R310 | Test |
 | D603 | Page | A card that a player takes slides from the pile to its place and turns over on the way, in 0.42 seconds. Without motion it is there at once. | R311 | Test |
+| D604 | Page | On the plate of a building, a white sign of 42 by 26 with the head of Athena and +1 stands at the right of the points, as long as she needs stones. | R312 | Test |
+| D605 | Page | 3 seconds after somebody has built, when the scaffold goes, a white stone rises and flies to the next free row of Athena in 1.3 seconds. Until then she and her number stay as they were. Without motion the stone is there at once. | R313 | Test |
+| D606 | Page | If the stone finishes her, she stays unfinished until it has landed. Nobody can play, and then the welcome comes as before. | R313 | Test |
+| D607 | Page | The stone waits while a picture of a creature or a plate of words is open. A new game forgets it. If the flight fails, the stone counts all the same. A picture that is open goes on when the age changes. | R313 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
