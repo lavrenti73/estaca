@@ -4,16 +4,18 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game } = loadRules();
-const { Painter, Scene, pageWith, screen } = loadPage();
+const { Page, Painter, Scene, controlsOf, pageWith, read, screen } = loadPage();
+const [AGES, CREATURES] = ["AGES", "CREATURES"].map(read);
 const KINDS = ["out", "comes", "meets", "scylla", "nymph", "medusa", "girl"];
 const HERE = { row: 0, column: 0 };
-const FIRST = 6.5; // seconds
-const LATER = 2;
+const FIRST = 12; // seconds
+const LATER = 4;
 
 // A game with these stories, and a scene that nobody sees. "goOn" lets so many seconds pass.
 function withStories(minotaur = {}, scourges = {}) {
   const element = { style: {}, hidden: true, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
   screen.elements.scene = element;
+  screen.elements.closeScene = { style: {}, hidden: true, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
   const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, turned: { scylla: HERE, medusa: HERE }, place: HERE } };
   const page = { game, waitsForAge: false };
   const scene = new Scene(page);
@@ -27,7 +29,7 @@ function withStories(minotaur = {}, scourges = {}) {
 }
 
 test("D560: each of the seven scenes has a picture at every moment, and all of them are different", () => {
-  for (const time of [0, 1, 2.3, 4, 6.4]) {
+  for (const time of [0, 1, 2.3, 4, 6.4, 11.9]) {
     const pictures = KINDS.map((kind) => Scene.picture(kind, time));
     for (const picture of pictures) assert.doesNotMatch(picture, /NaN|undefined|null/);
     assert.equal(new Set(pictures).size, KINDS.length);
@@ -50,7 +52,7 @@ test("D560: the story of the last turn chooses the scene", () => {
   assert.deepEqual(turn({ beast: [HERE, HERE], circe: [HERE, HERE] }), [], "they only walk on");
 });
 
-test("D561: the whole scene comes only the first time in a game, and then a short one", () => {
+test("D597: the whole scene comes only the first time in a game, and then a short one", () => {
   const { scene, goOn } = withStories();
   const long = () => {
     scene.stop();
@@ -65,13 +67,13 @@ test("D561: the whole scene comes only the first time in a game, and then a shor
   assert.ok(Math.abs(long() - FIRST) < 0.2, "a new game explains again");
 });
 
-test("D561: two scenes of one turn follow each other", () => {
+test("D595: two scenes of one turn follow each other", () => {
   const { scene, game, goOn, kinds } = withStories({ hasMet: true, circe: [HERE], reward: { ...HERE, player: 2 } }, { woke: "medusa" });
   scene.listen(game);
   assert.deepEqual(kinds(), ["meets", "medusa"]);
-  goOn(8);
+  goOn(13.5);
   assert.deepEqual(kinds(), ["medusa"]);
-  goOn(8);
+  goOn(13.5);
   assert.deepEqual(kinds(), []);
 });
 
@@ -87,16 +89,20 @@ test("D561: a scene waits until everybody has read the welcome to a new age", ()
   assert.deepEqual(kinds(), []);
 });
 
-test("D561: the points for the temple come when the scene has closed", () => {
-  const { scene } = withStories();
-  scene.add("meets", HERE, 2);
-  assert.ok(Math.abs(scene.rewardFrom - 7.7) < 0.01);
-  scene.stop();
-  scene.add("meets", HERE, 2);
-  assert.ok(Math.abs(scene.rewardFrom - 3.2) < 0.01);
+test("D598: the points for the temple come when the scene has closed", () => {
+  const { scene, page, game, goOn } = withStories({ hasMet: true, circe: [HERE], reward: { ...HERE, player: 2 } });
+  page.life = { cast: { age: 0 } };
+  scene.listen(game);
+  assert.equal(scene.rewardFrom, Infinity);
+  goOn(5);
+  page.life.cast.age = 5;
+  assert.equal(scene.rewardFrom, Infinity, "not while one sees it");
+  scene.close();
+  goOn(0.6);
+  assert.equal(scene.rewardFrom, 5, "at once after the (x)");
 });
 
-test("D562: a scene is told once, the next card ends it, and a gift does not", () => {
+test("D562: a scene is told once, and a gift does not end it", () => {
   const { scene, game, kinds } = withStories({ isOut: true, beast: [HERE] });
   scene.listen(game);
   scene.listen(game);
@@ -104,9 +110,92 @@ test("D562: a scene is told once, the next card ends it, and a gift does not", (
   game.scourges.story = {};
   scene.listen(game);
   assert.deepEqual(kinds(), ["out"], "after a gift");
-  game.board.minotaur.story = { beast: [HERE, HERE] };
+});
+
+test("D594: a card that is laid quickly ends no scene, and none that still waits is lost", () => {
+  const { scene, game, goOn, kinds } = withStories({ isOut: true, beast: [HERE] }, { woke: "scylla" });
   scene.listen(game);
-  assert.deepEqual(kinds(), [], "after the next card");
+  goOn(4);
+  for (let card = 0; card < 5; card++) {
+    game.board.minotaur.story = { beast: [HERE, HERE] };
+    scene.listen(game);
+    assert.deepEqual(kinds(), ["out", "scylla"]);
+  }
+  goOn(11);
+  assert.deepEqual(kinds(), ["scylla"], "after its time");
+  goOn(1.3);
+  assert.ok(scene.playing.age > 0);
+});
+
+test("D595: a scene that waits is dropped when it is not true any more", () => {
+  const { scene, game, kinds } = withStories({ isOut: true, beast: [HERE] }, { woke: "scylla" });
+  scene.listen(game);
+  game.board.minotaur.story = { isMagic: true, circe: [HERE] };
+  scene.listen(game);
+  assert.deepEqual(kinds(), ["out", "scylla", "comes"]);
+  game.board.minotaur.story = { hasMet: true, circe: [HERE, HERE], reward: { ...HERE, player: 2 } };
+  game.scourges.story = { turned: "scylla" };
+  scene.listen(game);
+  assert.deepEqual(kinds(), ["out", "meets", "nymph"], "the one that plays goes on");
+});
+
+test("D594: the Owl and the Fox wait until the scene is over", async () => {
+  const page = { game: { rival: { name: "Fox" }, rivalsDeed: {} }, showsScene: true, flights: { ownChest: null }, view: {} };
+  const controls = controlsOf(page);
+  let begins = 0;
+  const begun = new Promise((done) => {
+    controls.letRivalAct = async () => { begins = performance.now(); done(); return false; };
+  });
+  controls.playRival();
+  await new Promise((done) => setTimeout(done, 1500)); // it waits 1.1 seconds without a scene
+  assert.equal(begins, 0);
+  page.showsScene = false;
+  await begun;
+  const { scene } = withStories();
+  const showsScene = () => Object.getOwnPropertyDescriptor(Page.prototype, "showsScene").get.call({ scene });
+  assert.equal(showsScene(), false);
+  scene.add("out", HERE, 1);
+  assert.equal(showsScene(), true, "also before the picture opens");
+});
+
+test("D599: no text about Scylla sounds as if she needed a fish in every turn", () => {
+  assert.doesNotMatch(html, /fish(<\/b>)?,? (one )?each turn/);
+  for (const text of [html.match(/But <b>Scylla<\/b> wakes up in a lake\. She is hungry![^\n]*/)[0], JSON.stringify(AGES), CREATURES.scylla.now]) {
+    assert.match(text, /needs <b>5 fish<\/b>, and everybody can help/);
+  }
+  assert.match(CREATURES.scylla.now, /You can give her 1 fish in a turn/);
+});
+
+test("D596: the (x) closes the picture in half a second, and then the next one comes", () => {
+  const { scene, game, goOn, kinds } = withStories({ isOut: true, beast: [HERE] }, { woke: "scylla" });
+  scene.listen(game);
+  goOn(4);
+  screen.elements.closeScene.onclick();
+  goOn(0.6);
+  assert.deepEqual(kinds(), ["scylla"]);
+  scene.stop();
+  scene.close(); // nothing plays: nothing happens
+  assert.deepEqual(kinds(), []);
+  assert.match(html, /#closeScene \{[^}]*width: 48px; height: 48px/);
+  assert.match(html, /<button id="closeScene" aria-label="Close the picture" hidden>/);
+});
+
+test("D596: the (x) stands at the upper right corner of the picture, turned with it", () => {
+  const { page, scene } = withStories();
+  delete scene.draw;
+  screen.elements.map = { getBoundingClientRect: () => ({ left: 0, top: 0 }) };
+  page.canMove = true;
+  for (const turn of [0, 180]) {
+    page.view = { freePart: () => ({ left: 0, top: 0, width: 900, height: 700 }), turnOf: () => turn, onScreen: () => ({ x: 10, y: 10 }) };
+    scene.draw({ kind: "out", square: HERE, player: 1, age: 3, isShort: false });
+    const { style, hidden } = screen.elements.closeScene;
+    assert.equal(hidden, false);
+    const [, right, up] = style.cssText.match(/rotate\(\d+deg\) translate\(([-\d.]+)px,([-\d.]+)px\)/).map(Number);
+    assert.ok(right > 150 && up < -200);
+    assert.match(style.cssText, new RegExp(`rotate\\(${turn}deg\\)`));
+  }
+  scene.draw({ kind: "out", square: HERE, player: 1, age: -1, isShort: false });
+  assert.equal(screen.elements.closeScene.hidden, true);
 });
 
 test("D562: on every screen the picture lies inside the map, turned to whoever laid the temple", () => {
@@ -130,7 +219,7 @@ test("D562: without moving things the picture stands still", () => {
   screen.elements.map = { getBoundingClientRect: () => ({ left: 0, top: 0 }) };
   page.view = { freePart: () => ({ left: 0, top: 0, width: 900, height: 700 }), turnOf: () => 0, onScreen: () => ({ x: 10, y: 10 }) };
   page.canMove = false;
-  const pictures = [0.1, 2, 6.4].map((age) => {
+  const pictures = [0.1, 2, 11.4].map((age) => {
     scene.draw({ kind: "medusa", square: HERE, player: 1, age, isShort: false });
     return element.style.cssText + element.innerHTML;
   });
@@ -143,7 +232,7 @@ test("D565: the first scene says what the creature does and what helps, the shor
     assert.equal(texts(Scene.picture(kind, 4)).length, 3);
     assert.equal(texts(Scene.picture(kind, 4, true)).length, 1);
   }
-  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She wants 5 fish, one each turn/);
+  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She needs 5 fish\. Everybody can help!/);
   assert.match(texts(Scene.picture("medusa", 4)).join(" "), /Close a lake/);
   assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple card to call Circe/);
 });

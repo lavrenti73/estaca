@@ -121,6 +121,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N105 | "what is the negative effect of not getting rid of her?" To "every evening that she's still hungry, each player who hasn't fed her that day loses 2 points": "I agree". | (not asked yet) |
 | N106 | On the first mock-up: "not nice", "maybe we should indicate that the player hasn't fed yet and will lose points?", "the plates should have the colour of the player", "\"−2 tonight\" or feed the scylla :)", "maybe some kind of message box in the player's bar.. for future messages". | (not asked yet) |
 | N107 | On the second mock-up, with a message box above the bar: "the top is not needed... the rest is nice but could it be... nicer? cleaner.. lighter ... the evening is not nice.. maybe not needed... maybe when clicking on it, it will explain .. (hydra -2) is enough?" And on a sign that disappears after a fish: "yes it goes pouffffff". | (not asked yet) |
+| N108 | On the pictures of the creatures: "the cards of the monsters go too quick.. longer but add and (x) for the impatient ones"; "it wasn't 6.5 seconds"; "it was interrupted"; "ha so the fox cut it off". | (not asked yet) |
+| N109 | On the words in Scylla's picture: ""she needs 5 fish one each turn" ??? no she just needs 5 fish right?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -435,6 +437,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R304 | 37 | The Owl and the Fox know the rule: they give her the first fish of each day. | N105 | One of them has a fish before the card, has given her none that day, builds nothing with it, and keeps it. |
 | R305 | 37 | Her scene, her plate, the welcome to the Archaic Age and "How to play" say the rule in easy words. | N105, N102 | One of them does not say that one loses points, or says another number than the game takes. |
 | R306 | 37 | A tap on the sign explains it in easy words, turned to its player, and whoever can give her a fish now can do it there. When they have fed her, the sign goes in a small puff of smoke. | N107 | A tap shows nothing, the words tell a player to do what they cannot do, or the sign stays after the fish. |
+| R307 | 37 | The large picture of a creature stays 12 seconds the first time in a game, and 4 seconds later on. Only the time or an (x) ends it, never a card, and none is lost. The Owl and the Fox wait until it is over. (It changes R292 and R294.) | N108, N98 | A picture goes away while a card is laid, one that should come after it never comes, the Fox plays while a picture stands, or a player finds no way to close it. |
+| R308 | 37 | The texts say that Scylla needs five fish altogether and that everybody can help. That a player gives at most one in a turn stands only where one reads how to give. (It changes R298.) | N109 | Somebody reads that she needs a fish in every turn. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
