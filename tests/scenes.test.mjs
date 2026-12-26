@@ -1,10 +1,10 @@
 // Step 36: Circe's temple, and the scenes that show and explain the Minotaur, Circe, Scylla and Medusa.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPage, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game } = loadRules();
-const { Scene, pageWith, screen } = loadPage();
+const { Painter, Scene, pageWith, screen } = loadPage();
 const KINDS = ["out", "comes", "meets", "scylla", "nymph", "medusa", "girl"];
 const HERE = { row: 0, column: 0 };
 const FIRST = 6.5; // seconds
@@ -143,9 +143,9 @@ test("D565: the first scene says what the creature does and what helps, the shor
     assert.equal(texts(Scene.picture(kind, 4)).length, 3);
     assert.equal(texts(Scene.picture(kind, 4, true)).length, 1);
   }
-  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /Give her 3 fish/);
+  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /Give her 5 fish, one each turn/);
   assert.match(texts(Scene.picture("medusa", 4)).join(" "), /Close a lake/);
-  assert.match(texts(Scene.picture("out", 4)).join(" "), /temple brings Circe/);
+  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple card to call Circe/);
 });
 
 // The Minotaur stands on the first card, and Circe perhaps on the second one, where her temple is.
@@ -156,7 +156,9 @@ function withMinotaur(hasCirce) {
   minotaur.place = { row: 0, column: 0 };
   if (hasCirce) Object.assign(minotaur, { circe: { row: 0, column: 1 }, temple: { row: 0, column: 1, player: 1 } });
   minotaur.story = { beast: [minotaur.place], ...(hasCirce ? { circe: [minotaur.circe] } : {}) };
-  return { game, page: pageWith(game) };
+  const page = pageWith(game);
+  page.view.cardSize = 100;
+  return { game, page };
 }
 
 test("D563: a card with a temple calls Circe while the Minotaur is out and she is not there", () => {
@@ -179,4 +181,46 @@ test("D564: a violet light stands above the temple that called her, and only as 
   };
   assert.equal(lights(true), 1);
   assert.equal(lights(false), 0);
+});
+
+test("D569: the scene of the Minotaur says that a waiting temple will help, and a number above it counts the turns", () => {
+  const { game, page } = withMinotaur(false);
+  const { minotaur } = game.board;
+  const picture = () => {
+    page.life.startCast();
+    return page.life.castPicture();
+  };
+  assert.doesNotMatch(picture(), /class="countdown"/);
+  Object.assign(minotaur, { helper: { row: 0, column: 1 }, turnsOut: 1 });
+  assert.match(picture(), /class="countdown".*>2</);
+  const told = withStories({ isOut: true, beast: [HERE] });
+  told.game.board.minotaur.helper = { row: 0, column: 1 };
+  told.scene.listen(told.game);
+  assert.match(told.scene.playing.helps, /in 3 turns/);
+  assert.match(Scene.picture("out", 4, false, told.scene.playing.helps), /in 3 turns/);
+});
+
+test("D569: a temple that has called her has no fires any more", () => {
+  const { game, page } = withMinotaur(false);
+  const resting = () => page.painter.cardsOnMap().match(/class="card rests"/g)?.length ?? 0;
+  assert.equal(resting(), 0);
+  game.board.minotaur.called = ["0,1"];
+  assert.equal(resting(), 1);
+});
+
+test("D570: the sign for building has a gold ring for every player, and a wonder has a star", () => {
+  assert.match(html, /\.glow \{ fill: none; stroke: #ffc93c;/);
+  const { game, page } = withMinotaur(false);
+  const signs = [1, 2].map((player) => {
+    const site = { land: "C", cards: new Set([game.board.at(0, 1)]), owners: [1, 2], building: null, wonder: null };
+    game.civilisation.sites = [site];
+    game.civilisation.goods[player - 1] = { W: 4, O: 4, L: 4, M: 4 };
+    game.board.minotaur.place = null;
+    game.player = player;
+    return page.painter.hammersPicture();
+  });
+  assert.match(signs[0], /class="glow" r="30"/);
+  assert.doesNotMatch(signs[0], /polygon/);
+  assert.equal(signs[0], signs[1]);
+  assert.match(Painter.wonderSign("oracle"), /polygon/);
 });

@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 36, with Circe's temple and the scenes of the creatures, is built and waits for the student: Implementation and Validation. Steps 1 and 4 to 35 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 36, with Circe's temple, the scenes, a hungrier Scylla, temples that come age by age and easier texts, is built and waits for the student: Implementation and Validation. Steps 1 and 4 to 35 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 

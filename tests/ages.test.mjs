@@ -259,10 +259,10 @@ test("D353: with a great temple on the map Circe goes three cards a turn", () =>
   const stepsWith = (grows) => {
     const game = gameWithTemple({ W: 0, O: 2, M: 2 }), { board } = game, { minotaur } = board;
     for (let column = 1; column < 9; column++) board.put(new Card("PPPP"), 0, column, 2);
+    const temple = game.civilisation.sites.at(-1);
+    if (grows) game.build(temple, "temple"); // before he comes: beside him nobody builds
     minotaur.place = { row: 0, column: 8 };
     minotaur.circe = { row: 0, column: 0 };
-    const temple = game.civilisation.sites.at(-1);
-    if (grows) game.build(temple, "temple");
     minotaur.follow(board);
     return minotaur.circe.column;
   };
@@ -274,9 +274,9 @@ test("D354: around a great temple the Minotaur stops nobody", () => {
     const game = gameWithLand("C", { O: 2, M: 2 }), { board } = game;
     for (let column = 1; column < 5; column++) board.put(new Card(column === 3 ? "PPRP" : "PPPP"), 0, column, 1);
     game.civilisation.cardLaid([], board.at(0, 3), 1);
-    board.minotaur.place = { row: 0, column: 4 };
     const temple = game.civilisation.sites.at(-1);
-    if (grows) game.build(temple, "temple");
+    if (grows) game.build(temple, "temple"); // before he comes: beside him nobody builds
+    board.minotaur.place = { row: 0, column: 4 };
     return [[-1, 4], [0, 5]].map(([row, column]) => board.minotaur.refuses({ row, column }));
   };
   same([false, true].map(refusedWith), [[true, true], [false, true]]);
@@ -316,11 +316,11 @@ function gameThatOpens(givers, more) {
 }
 const isNew = (edges) => new Card(edges).edges !== "PPPP";
 
-test("D324: a new age brings its 6 new cards into the pile, and only once", () => {
+test("D324: a new age brings its 6 new cards and 2 temples into the pile, and only once", () => {
   const game = gameThatOpens([]);
-  same([game.civilisation.ages.age, game.pile.left, game.pile.cards.filter(isNew).length], [2, 30, 6]);
+  same([game.civilisation.ages.age, game.pile.left, game.pile.cards.filter(isNew).length], [2, 30, 8]);
   game.reveal();
-  assert.equal(game.pile.cards.filter(isNew).length + Number(isNew(game.hand.edges)), 6);
+  assert.equal(game.pile.cards.filter(isNew).length + Number(isNew(game.hand.edges)), 8);
 });
 
 test("D324: whoever gave most reveals a new card on their next turn, also if that is this one", () => {
@@ -358,16 +358,16 @@ test("D325: the evening comes after the same cards as before", () => {
   same([game.civilisation.ages.age, game.pile.left, game.civilisation.evenings], [2, 96, before]);
 });
 
-test("D326: 6 of the next 12 cards are new ones, by chance, and the pile stays as high as it was", () => {
+test("D326: half of the next cards are new ones or temples, by chance, and the pile stays as high as it was", () => {
   const seen = new Set();
   for (let i = 0; i < 60; i++) {
     const pile = pileOf(...times(40, () => "PPPP"));
     pile.bringIn(2);
     const at = pile.cards.flatMap((edges, n) => (isNew(edges) ? [n] : []));
-    same([pile.left, at.length, at.every((n) => n >= 28)], [40, 6, true]);
+    same([pile.left, at.length, at.every((n) => n >= 24)], [40, 8, true]);
     at.forEach((n) => seen.add(n));
   }
-  assert.equal(seen.size, 12);
+  assert.equal(seen.size, 16);
 });
 
 test("D326: with fewer than 12 cards left, half of them are new", () => {
@@ -383,11 +383,11 @@ test("D327: the pile can give the next new card that fits, before the others", (
   pile.bringIn(2);
   const hasLake = (card) => card.edges.includes("L");
   assert.equal(pile.next(() => true, true).hasShip, true);
-  assert.equal(pile.next((card) => !hasLake(card), true).edges, "PPPP");
+  assert.equal(pile.next((card) => !hasLake(card), true).hasShip, false);
   assert.equal(pile.next(hasLake, true).hasShip, true);
 });
 
-const newCards = (age) => { const pile = pileOf(...times(12, () => "PPPP")); pile.bringIn(age); return times(12, () => pile.next()).filter(({ edges }) => edges !== "PPPP"); };
+const newCards = (age) => { const pile = pileOf(...times(16, () => "PPPP")); pile.bringIn(age); return times(16, () => pile.next()).filter(({ edges }) => !["PPPP", "PPRP"].includes(edges)); };
 
 test("D328: a new card fits like any other card, by its edges", () => {
   const board = new Board(new Card("PPPP"));
@@ -561,12 +561,12 @@ test("D341: while the welcome is coming or open the game waits, also the Owl and
   other.page.waitsForAge = false;
 });
 
-test("D345: \"What scores?\" explains Athena, gifts, ships and wonders with the numbers of the rules", () => {
+test("D345: \"How to play\" explains Athena, gifts, ships and wonders with the numbers of the rules", () => {
   const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");
   const game = gameThatOpens([]);
   const [now, later] = [3, 6];
   same(game.score.totals, [now + later, 0]);
-  for (const text of ["any 3 different goods", "by 3 stones", `You get ${now} points`, `brings ${later} points more`, "gives her 1 white stone", "its owner 1 point every evening", "Each gives 12 points", "lighthouse in a lake", "oracle in the mountains", "stadium in a grove"]) assert.ok(part.includes(text), text);
+  for (const text of ["any 3 different goods", "she gets 3 stones", `You get ${now} points`, `gives you ${later} points more`, "gives her 1 white stone", "its owner 1 point every evening", "A wonder gives 12 points", "a lake for a lighthouse", "mountains for an oracle", "a grove for a stadium"]) assert.ok(part.includes(text), text);
 });
 
 test("D346: a tap on Athena when she shines shows the price, and a tap on the price gives", () => {
@@ -632,4 +632,19 @@ test("D540: everybody has 3 coins at the start, and again 3 when an age begins",
   game.coins = [0, 1, 3];
   game.finishDeed(() => { while (game.civilisation.ages.age < 2) game.civilisation.ages.addBuilding(); });
   same(game.coins, [3, 3, 3]);
+});
+
+test("D576: a game with ages begins with one temple, and the pile is as high as without them", () => {
+  const temples = (withAges) => { const { cards } = Game.for(2, null, withAges).pile; return [cards.length, cards.filter((edges) => new Card(edges).hasTemple).length]; };
+  same([temples(true), temples(false)], [[96, 1], [96, 4]]);
+});
+
+test("D577: an age brings its temples with its new cards, two and then one, and the pile stays as high", () => {
+  for (const [age, temples, among] of [[2, 2, 16], [3, 1, 14]]) {
+    const pile = pileOf(...times(40, () => "PPPP"));
+    pile.bringIn(age);
+    const next = times(among, () => pile.next().edges);
+    same([pile.left, next.filter((edges) => edges === "PPRP").length, next.filter((edges) => edges !== "PPPP").length], [40 - among, temples, 6 + temples]);
+    assert.ok(pile.cards.every((edges) => edges === "PPPP"), "all of them come soon");
+  }
 });

@@ -79,7 +79,7 @@ test("D518: every creature has its words, and Medusa's say what is grey and what
   const game = gameWith([], { out: "medusa", place: { row: 0, column: 0 } });
   const medusa = wordsAt(game, 50, 50, { inFront: ".medusa" });
   for (const part of ["Medusa", "grey", "Close a lake", "anywhere", "5 points"]) assert.ok(medusa.includes(part), medusa);
-  for (const [name, part] of [["scylla", "3 fish"], ["nymph", "Scylla"], ["girl", "Medusa"], ["beast", "Minotaur"], ["circe", "Circe"], ["princess", "princess"], ["guard", "1 coin"], ["balloon", "balloon"]])
+  for (const [name, part] of [["scylla", "5 fish"], ["nymph", "Scylla"], ["girl", "Medusa"], ["beast", "Minotaur"], ["circe", "Circe"], ["princess", "princess"], ["guard", "1 coin"], ["balloon", "balloon"]])
     assert.ok(wordsAt(game, 50, 50, { inFront: `.${name}` }).includes(part), name);
 });
 
@@ -87,7 +87,7 @@ test("D518: the own card says what each of its lands gives, and whether it can f
   const game = gameWith([["PLPP", 0, 1]], { out: "medusa", place: { row: 0, column: 0 } });
   const say = (edges) => { game.hand = new Card(edges); return plain(explainerOf(game).ownCard()); };
   const words = say("PPPL");
-  for (const part of ["Lake: 2 points a card", "turn", "Medusa"]) assert.ok(words.includes(part), words);
+  for (const part of ["Lake: 2 points for each card", "turn", "Medusa"]) assert.ok(words.includes(part), words);
   assert.doesNotMatch(say("CPPP"), /Medusa/);
   assert.match(say("PPPP"), /Meadow/);
 });
@@ -237,6 +237,6 @@ test("D531: a gold star or a hammer says what one can build there", () => {
   for (const land of Landscape.all(game.board)) if (land.finished) civilisation.addLand(land);
   const target = { closest: (selector) => (selector === ".site" ? { dataset: { site: "0" } } : null) };
   const says = (kinds) => { civilisation.choicesFor = () => kinds; return plain(explainerOf(game).wordsFor(target, { x: 176, y: 50 }, "L")); };
-  assert.match(says(["lighthouse"]), /Room for a lighthouse.*12 points.*3 different goods.*Tap it to build/);
-  assert.match(says(["harbour"]), /Room to build.*harbour.*wood \+ fish.*4 points/i);
+  assert.match(says(["lighthouse"]), /You can build a lighthouse.*12 points.*3 different goods.*Tap it to build/);
+  assert.match(says(["harbour"]), /You can build here.*harbour.*wood \+ fish.*4 points/i);
 });

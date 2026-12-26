@@ -154,11 +154,67 @@ test("D263: 4 of the 96 cards have a temple, and one of them brings Circe while 
   assert.equal(lay(mapOf(meadows(2)), [0, 2, "CCCC"]).circe, null);  // he is not out yet
 });
 
-test("D263: when no temple is left in the pile, she comes from the one that was laid last", () => {
-  const board = mapOf([...meadows(5), [1, 4, "PPRP", 1], [1, 3, "CCCC", 2], [1, 2, "PPPP", 1]], [0, 0]);
-  assert.equal(lay(board, [0, 5, "PPPP"], ["PPRP"]).circe, null);
-  const { circe, temple } = lay(board, [0, 6, "PPPP"], ["PPPP"]);
-  same([square(circe), temple.player], [[1, 3], 2]);
+// So many more meadows, far to the right of him.
+const waitTurns = (board, from, count, left) => {
+  for (let i = 0; i < count; i++) lay(board, [0, from + i, "PPPP"], left);
+  return board.minotaur;
+};
+
+test("D566: a temple that was there before him calls Circe three turns after he got out", () => {
+  const board = mapOf([[0, 0, "PPHP"], [0, 1, "PPPP"], [0, 2, "PPPP"], [0, 3, "PPPP"], [1, 3, "PPRP", 2]]);
+  const beast = lay(board, [1, 0, "HPPP"], ["PPRP"]);
+  same([beast.circe, square(beast.helper), beast.turnsToCirce], [null, [1, 3], 3]);
+  waitTurns(board, 4, 2, ["PPRP"]);
+  same([beast.circe, beast.turnsToCirce], [null, 1]);
+  waitTurns(board, 6, 1, ["PPRP"]);
+  same([square(beast.circe), beast.temple.player, beast.story.isMagic, beast.helper], [[1, 3], 2, true, null]);
+});
+
+test("D566: the newest temple goes first, and a temple that is laid now calls her at once", () => {
+  const board = mapOf([...meadows(5), [1, 4, "PPRP", 1], [1, 3, "PPRP", 2]], [0, 0], { helper: null });
+  assert.deepEqual(square(waitTurns(board, 5, 1, ["PPRP"]).helper), [1, 3]);
+  const { circe, temple } = lay(board, [1, 5, "PPRP", 1], ["PPRP"]);
+  same([square(circe), temple.player], [[1, 5], 1]);
+});
+
+test("D567: each temple calls her only once, but when no other is left on the map or in the pile, the last one helps again", () => {
+  const cards = [...meadows(5), [1, 4, "PPRP", 1], [1, 3, "PPRP", 2]];
+  const board = mapOf(cards, [0, 0], { called: ["1,3"] });
+  same(square(waitTurns(board, 5, 3, ["PPRP"]).circe), [1, 4]);
+  const used = mapOf(cards, [0, 0], { called: ["1,3", "1,4"] });
+  same([waitTurns(used, 5, 4, ["PPRP"]).circe, used.minotaur.helper], [null, null]);
+  same(square(waitTurns(used, 9, 1, ["PPPP"]).circe), [1, 3]);
+});
+
+test("D571: he forbids to build in a land of which one card is near him, but not while he is mild", () => {
+  const board = mapOf(meadows(5), [0, 0]), { minotaur } = board;
+  const land = (...columns) => ({ cards: new Set(columns.map((column) => board.at(0, column))) });
+  same([[0], [1], [2], [1, 2, 3], [2, 3]].map((columns) => minotaur.forbids(land(...columns))), [true, true, false, true, false]);
+  minotaur.isMild = true;
+  assert.equal(minotaur.forbids(land(0)), false);
+});
+
+test("D568: nobody builds in a land with a card where he stands or beside him, and the price list knows it", () => {
+  const game = new Game(pileOf("PPPP"), new Card("CPPP"), 2, null, true);
+  game.board.put(new Card("PPCP"), -1, 0, 1);
+  const { civilisation, board } = game;
+  const site = { land: "C", cards: new Set([board.at(0, 0), board.at(-1, 0)]), owners: [1], building: null, wonder: null };
+  civilisation.sites.push(site);
+  civilisation.goods[0] = Object.fromEntries(Object.keys(civilisation.goods[0]).map((good) => [good, 3]));
+  const canBuild = () => [civilisation.buildingsFor(site, 1).length > 0, civilisation.placesFor(1).length > 0, civilisation.pricesFor(1).some(({ isReady, land }) => land === "C" && isReady)];
+  same(canBuild(), [true, true, true]);
+  for (const [row, column, free] of [[0, 0, false], [1, 1, false], [2, 0, true], [-2, 1, false], [0, 2, true]]) {
+    board.minotaur.place = { row, column };
+    same(canBuild(), [free, free, free]);
+  }
+  board.minotaur.place = { row: 1, column: 1 };
+  board.minotaur.temples = [{ row: 0, column: 1 }];
+  same(canBuild(), [true, true, true]); // a great temple protects its neighbours
+  board.minotaur.temples = [];
+  civilisation.ages.age = 3;
+  assert.equal(civilisation.wondersFor(site, 1).length, 0);
+  board.minotaur.place = null;
+  assert.equal(civilisation.choicesFor(site, 1).length > 0, true);
 });
 
 test("D264: he goes one card, then she goes up to two, and stops on his card", () => {
@@ -254,8 +310,8 @@ test("D262, D273: whole games with him end, and nobody ever lays a refused card"
   }
 });
 
-test("D437: the help says that he stops only the 8 squares around him", () => {
+test("D437: the help says that he stops only what is next to him", () => {
   const [, line] = html.match(/<p id="beast">([\s\S]*?)<\/p>/);
-  assert.match(line, /Nobody builds on the 8 squares around him/);
+  assert.match(line, /Nobody can lay a card or build next to him/);
   assert.doesNotMatch(line, /cannot be finished/);
 });

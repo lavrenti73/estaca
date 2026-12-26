@@ -21,7 +21,7 @@ test("D463: a card that finishes a land and has a treasury brings goods from bot
   assert.deepEqual(plain(civilisation.brought).map(({ good, isTreasure }) => [good, isTreasure]), [["W", false], ["W", false], ["O", false], ["L", true]]);
 });
 
-test("D463: \"What scores?\" and the welcome speak of the chest of gold", () => {
+test("D463: \"How to play\" and the welcome speak of the chest of gold", () => {
   assert.match(html, /treasury with a big <b>chest of gold<\/b>/);
-  assert.match(html, /Each <b>chest of gold<\/b> gives you a good/);
+  assert.match(html, /A new card with a <b>chest of gold<\/b> gives you a good/);
 });

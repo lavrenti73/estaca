@@ -51,5 +51,5 @@ export function loadPage() {
     for (const [name, part] of Object.entries(parts())) if (!(name in page)) page[name] = part;
     return Object.assign(Object.create(classes.Controls.prototype), { page, dragged: false });
   };
-  return { ...classes, screen, pageWith, controlsOf };
+  return { ...classes, screen, pageWith, controlsOf, read: (name) => vm.runInContext(name, context) }; // "read" gives a constant of the page
 }

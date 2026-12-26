@@ -62,8 +62,8 @@ test("D254: it gives 3 points a card, 9 from 5 cards on, and 2 extra for the las
   same(score.pointsFor(labyrinth(1, 1, 2, 2, 2), 2), [18, 29]);
 });
 
-test("D275: What scores? has a line for the labyrinth, the Minotaur and Circe, with pictures", () => {
-  assert.match(html, /<td>Labyrinth<\/td><td>3 points a card<\/td>/);
+test("D275: How to play has a line for the labyrinth, the Minotaur and Circe, with pictures", () => {
+  assert.match(html, /<td>Labyrinth<\/td><td>3 points for each card<\/td>/);
   for (const [id, words] of [["beast", /Minotaur/], ["circe", /Circe[\s\S]*5 points/]]) {
     assert.match(html.match(new RegExp(`<p id="${id}">[\\s\\S]*?</p>`))[0], words);
     assert.match(html, new RegExp(`querySelector\\("#${id} svg"\\)\\.innerHTML = \\w+`));
@@ -74,19 +74,19 @@ test("D552: no text of the game says double any more, and all say how often a ca
   const text = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
   assert.match(text, /each card counts three times!/);
   assert.equal(Score.eachCard("R", 5) / Score.eachCard("R", 1), 3);
-  assert.match(html, /cards on it counts three times\./);
+  assert.match(html, /cards or more, each card counts three times\./);
   assert.doesNotMatch(html, /counts? (<b>)?double/);
 });
 
-test("D279: the numbers in \"What scores?\" are those of the rules", () => {
+test("D279: the numbers in \"How to play\" are those of the rules", () => {
   const text = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
   const names = { R: "Road", M: "Mountains", C: "City", L: "Lake", O: "Olive grove", H: "Labyrinth" };
   for (const [land, name] of Object.entries(names)) assert.ok(text.includes(`${name}${Score.eachCard(land, 1)} point`), name);
-  const big = Number(text.match(/with (\d+) cards or more/)[1]);
+  const big = Number(text.match(/means (\d+) cards or more/)[1]);
   assert.ok(Score.isBig(big) && !Score.isBig(big - 1));
-  assert.equal(Score.finisherGets([3, 3]) - 3, Number(text.match(/always gets (\d+) extra/)[1]));
-  assert.equal(Game.for(2).coins[0], Number(text.match(/you have (\d+) coins/)[1]));
+  assert.equal(Score.finisherGets([3, 3]) - 3, Number(text.match(/You get (\d+) extra/)[1]));
+  assert.equal(Game.for(2).coins[0], Number(text.match(/have (\d+) coins/)[1]));
   const score = new Score(2);
   score.reward(1);
-  assert.equal(score.totals[0], Number(text.match(/you get (\d+) points/)[1]));
+  assert.equal(score.totals[0], Number(text.match(/laid the temple gets (\d+) points/)[1]));
 });

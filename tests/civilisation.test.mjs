@@ -267,7 +267,7 @@ test("D299: the chest is one line: coin, wood, oil, fish and stone with their nu
   same([banner.coins(1).match(/<svg/g).length, /\d<\/span>/.test(banner.coins(1))], [3, false]);
 });
 
-test("D307: the part \"Civilisation\" in \"What scores?\" has the numbers of the rules", () => {
+test("D307: the part \"Civilisation\" in \"How to play\" has the numbers of the rules", () => {
   const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<\/td><td>/g, " | ").replace(/<[^>]*>/g, "");
   const scoreFor = (kind) => { const score = new Score(2); score.addBuilding(1, kind); return score.totals[0]; };
   for (const [kind, cost] of [["theatre", "stone + wood"], ["agora", "stone + fish"], ["harbour", "wood + fish"], ["taverna", "wood + oil"], ["temple", "stone + oil"]]) {
@@ -276,7 +276,7 @@ test("D307: the part \"Civilisation\" in \"What scores?\" has the numbers of the
   }
   const civ = civOf(roadOver(["CRPR", "ORPR"]));
   assert.equal(civ.payToday()[0].points, Number(part.match(/evening it gives (\d+) point /)[1]));
-  assert.equal(civ.payToday()[0].points * 2, Number(part.match(/and (\d+) points if/)[1]));
+  assert.equal(civ.payToday()[0].points * 2, Number(part.match(/theatre in the city it gives (\d+) points/)[1]));
 });
 
 // A stand-in for the page that writes down what happens.
@@ -335,7 +335,7 @@ test("D309: Enter does the same as a tap", () => {
   assert.equal(page.game.civilisation.sites[0].building.kind, "theatre");
 });
 
-test("D447: \"What scores?\" says that a grove gives 2 wood and 1 oil", () => {
+test("D447: \"How to play\" says that a grove gives 2 wood and 1 oil", () => {
   assert.ok(html.replace(/<[^>]*>/g, "").includes("Close an olive grove and you get 2 wood and 1 oil"));
 });
 

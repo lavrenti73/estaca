@@ -85,41 +85,30 @@ test("D417: she sits in the lake that was finished last", () => {
   same(all.place, { row: 4, column: 4 });
 });
 
-test("D417: she takes the fish of a lake that is finished while she is out", () => {
-  const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, cards: ["LPPP"] });
+test("D417: she takes nothing from a lake that is finished while she is out", () => {
+  const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, eaten: 4, awaited: [], cards: ["LPPP"] });
   game.board.remove(0, 3);
   game.board.put(new Card("PPLP"), -1, 3, 1);
   lay(game, 0, 3);
-  same([game.civilisation.goods[0].L, scourgesOf(game).eaten, scourgesOf(game).out], [0, 2, "scylla"]);
+  same([game.civilisation.goods[0].L, scourgesOf(game).eaten, scourgesOf(game).out], [2, 4, "scylla"]);
 });
 
-test("D440: she takes only the fish that she still needs, and the others go to whoever finished the lake", () => {
-  const afterLake = (eaten) => {
-    const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, eaten, awaited: [], cards: ["LPPP"] });
-    game.board.remove(0, 3);
-    game.board.put(new Card("PPLP"), -1, 3, 1);
-    lay(game, 0, 3);
-    return [game.civilisation.goods[0].L, game.civilisation.snatched.length, scourgesOf(game).out];
-  };
-  same([0, 1, 2].map(afterLake), [[0, 2, "scylla"], [0, 2, null], [1, 1, null]]);
-});
-
-test("D440: one card that finishes two lakes gives her what she needs, and the rest to the player", () => {
-  const { civilisation } = gameWith({ out: "scylla", place: { row: 0, column: 9 } });
+test("D440: two lakes finished with one card give their player all four fish while she is hungry", () => {
+  const { civilisation } = gameWith({ out: "scylla", place: { row: 0, column: 9 }, eaten: 2 });
   const two = [0, 1].map((column) => ({ land: "L", cards: new Set([placed("LPPP", 0, column)]), owners: [1] }));
   civilisation.cardLaid(two, placed("LPLP", 0, 0), 1);
-  same([civilisation.goods[0].L, civilisation.snatched.length], [1, 3]);
+  assert.equal(civilisation.goods[0].L, 4);
 });
 
-test("D441: she needs three fish, one less after each, and none when she is not out", () => {
+test("D441: she needs five fish, one less after each, and none when she is not out", () => {
   const all = Object.assign(new Scourges(), { out: "scylla" }), needs = [all.hunger];
-  for (let i = 0; i < 3; i++) { all.eat(1); needs.push(all.hunger); }
-  same(needs, [3, 2, 1, 0]);
+  for (let i = 0; i < 5; i++) { all.eat(1); needs.push(all.hunger); }
+  same(needs, [5, 4, 3, 2, 1, 0]);
   same([new Scourges().hunger, Object.assign(new Scourges(), { out: "medusa" }).hunger], [0, 0]);
 });
 
-test("D442: \"What scores?\" says that she takes only as many as she still needs", () => {
-  assert.match(html.replace(/<[^>]*>/g, ""), /Scylla wakes up.*but only as many as she still needs/);
+test("D442: \"How to play\" says how to get fish for her", () => {
+  assert.match(html.replace(/<[^>]*>/g, ""), /Scylla wakes up.*Tap her to give her one.*Close a lake to get more fish/);
 });
 
 test("D418: while she is out no ship pays and no harbour can be built", () => {
@@ -131,34 +120,45 @@ test("D418: while she is out no ship pays and no harbour can be built", () => {
   same([civilisation.payToday().length, civilisation.choicesFor(free, 1), civilisation.placesFor(1)], [0, [], []]);
 });
 
-test("D420: with the third fish she becomes a nymph, who stays on her lake", () => {
+test("D420: with the fifth fish she becomes a nymph, who stays on her lake", () => {
   const all = new Scourges(), place = { row: 2, column: 2 };
   Object.assign(all, { out: "scylla", place });
-  same([all.eat(1), all.eat(1)], [false, false]);
+  same([all.eat(3), all.eat(1)], [false, false]);
   assert.equal(all.eat(1), true);
   all.transform();
   same([all.out, all.place, all.turned.scylla], [null, null, place]);
 });
 
-test("D420: a lake that is finished can also bring the last fish", () => {
-  const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, eaten: 2, awaited: [], cards: ["LPPP"] });
-  game.board.remove(0, 3);
-  game.board.put(new Card("PPLP"), -1, 3, 1);
-  lay(game, 0, 3);
-  same([scourgesOf(game).out, scourgesOf(game).story.turned], [null, "scylla"]);
-  assert.equal(game.score.lastExtras.length, 0, "a fish that she snatched brings no points");
-});
-
-test("D421: throwing a fish is a deed, and each fish is one more", () => {
+test("D421: throwing a fish is a deed, and other deeds can follow", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 0 } });
   assert.equal(game.canFeed, false, "no fish");
   fish(game, 1, 2);
   Object.assign(game.civilisation.goods[0], { W: 1, O: 1, M: 1 });
   same([game.canFeed, game.canGive], [true, true]);
   game.act({ isFish: true });
-  same([game.canFeed, game.canGive, game.civilisation.goods[0].L, game.player], [true, true, 1, 1]);
+  same([game.canFeed, game.canGive, game.civilisation.goods[0].L, game.player], [false, true, 1, 1]);
+});
+
+test("D572: one fish in a turn: a second one stays in the chest, and the next player can throw one again", () => {
+  const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, awaited: [], cards: ["PPPP"] });
+  fish(game, 1, 2);
+  fish(game, 2, 1);
   game.feed();
-  same([game.canFeed, game.canGive, game.civilisation.goods[0].L], [false, true, 0]);
+  game.feed();
+  same([game.civilisation.goods[0].L, scourgesOf(game).eaten, game.score.totals, game.canFeed], [1, 1, [2, 0], false]);
+  const { row, column } = (game.reveal(), game.places[0]);
+  lay(game, row, column);
+  same([game.player, game.canFeed], [2, true]);
+});
+
+test("D572: the Owl and the Fox throw one, and then take their card", () => {
+  for (const name of ["Owl", "Fox"]) {
+    const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, awaited: [] });
+    Object.assign(game, { rival: new Rival(name, () => 0), player: 2 });
+    fish(game, 2, 4);
+    game.act(game.rivalsDeed);
+    same([game.civilisation.goods[1].L, scourgesOf(game).eaten, game.rivalsDeed?.isFish ?? false], [3, 1, false]);
+  }
 });
 
 test("D421: with a card in the hand, or when she is not there, nobody throws", () => {
@@ -174,17 +174,17 @@ test("D421: with a card in the hand, or when she is not there, nobody throws", (
 
 test("D422: 2 points for a fish, and 5 for the last one", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 0 }, awaited: [] }), points = [];
-  fish(game, 1, 3);
-  for (let i = 0; i < 3; i++) { game.feed(); points.push(game.score.totals[0]); }
-  same(points, [2, 4, 9]);
+  fish(game, 1, 5);
+  for (let i = 0; i < 5; i++) { scourgesOf(game).isFed = false; game.feed(); points.push(game.score.totals[0]); }
+  same(points, [2, 4, 6, 8, 13]);
 });
 
 test("D423: a scourge that is transformed adds a white stone, and an age that begins with it counts", () => {
-  const game = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 2, awaited: [] }), { ages } = game.civilisation;
+  const game = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 4, awaited: [] }), { ages } = game.civilisation;
   fish(game, 1, 2);
   game.feed();
   same(ages.stones, [0]);
-  const late = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 2, awaited: ["medusa"], sites: [range(0, 4)] });
+  const late = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 4, awaited: ["medusa"], sites: [range(0, 4)] });
   fish(late, 1, 1);
   for (let i = 0; i < 10; i++) late.civilisation.ages.addBuilding();
   late.feed();
@@ -268,7 +268,7 @@ test("D431: the mirror brings 5 points, and what was stone pays the same evening
 
 test("D434: the Owl and the Fox throw the last fish, and close a lake for Medusa", () => {
   for (const name of ["Owl", "Fox"]) {
-    const rival = new Rival(name, () => 0), { civilisation } = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 2 });
+    const rival = new Rival(name, () => 0), { civilisation } = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 4 });
     civilisation.goods[1].L = 1;
     same(rival.chooseDeed(civilisation, 2, 30), { isFish: true });
     const game = openLake(gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, awaited: [], cards: ["LPPP"] }));
@@ -311,4 +311,12 @@ test("D434: whole games with every scourge and every rival end, and never two sc
     }
   }
   assert.ok(seen.has("scylla"));
+});
+
+test("D575: it knows that she needs five fish, and whether somebody has thrown one in this turn", () => {
+  const game = gameWith({ out: "scylla", place: { row: 0, column: 9 } });
+  fish(game, 1, 1);
+  const before = [scourgesOf(game).hunger, scourgesOf(game).isFed];
+  game.feed();
+  same([before, [scourgesOf(game).hunger, scourgesOf(game).isFed]], [[5, false], [4, true]]);
 });

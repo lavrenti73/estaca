@@ -327,7 +327,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D323 | Game | Before they reveal a card, a player can build, give and build a wonder. None of them ends the turn. | R162 | Test |
 | D324 | Game | When an age begins it brings the new cards into the pile. Whoever gave most reveals one of them on their next turn, also if that is this one, if one fits anywhere. | R164 | Test |
 | D325 | Game | The evening comes after the same cards as before, also with new cards in the pile. | R167 | Test |
-| D326 | Pile | When an age begins, 6 of the next 12 cards, chosen by chance, are replaced by the 6 new ones, in a random order. With fewer than 12 cards left it is half of them. The number of cards stays the same. | R166 | Test |
+| D326 | Pile | When an age begins, its new cards and its temples (D577) take the place of half of the next cards, chosen by chance, in a random order: 8 of 16, and 7 of 14. With fewer cards left it is half of them. The number of cards stays the same. | R166 | Test |
 | D327 | Pile | It can give the next new card that fits, before the others. | R164 | Test |
 | D328 | Card | A new card fits like any other, by its four edges. | R166 | Test |
 | D329 | Card | It knows whether a ship lies on it. All 6 cards of the Archaic Age have a lake and a ship. | R167 | Test |
@@ -418,14 +418,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D414 | Game | After every card, and when an age begins, the scourges get their turn: first the Minotaur, then Scylla or Medusa. | R211 | Test |
 | D415 | Minotaur | He gets out only if no other scourge is out. | R211 | Test |
 | D416 | Scourges | From the Archaic Age on Scylla comes once, from the Classical Age on Medusa comes once, as soon as nobody is out and there is a finished lake or finished mountains. If both could come, Scylla comes first. | R211 | Test |
-| D417 | Scourges | Scylla sits in the lake that was finished last. She takes the fish of a lake that is finished while she is out, as many as she still needs (D440). | R212 | Test |
+| D417 | Scourges | Scylla sits in the lake that was finished last. She takes nothing from a lake that is finished while she is out. | R212, R301 | Test |
 | D418 | Civilisation | While Scylla is out no ship pays and no harbour can be built. | R212 | Test |
 | D419 | Page | Scylla: a woman with sea-green scales and four dogs' heads on long necks, which snap. Ships near her stand still, and their sails are down. | R212 | By eye |
-| D420 | Scourges | With the third fish she becomes a nymph, who stays on her lake. | R213 | Test |
+| D420 | Scourges | With the fifth fish she becomes a nymph, who stays on her lake. | R213 | Test |
 | D421 | Game | Throwing a fish is a deed, like building or giving. | R213 | Test |
-| D422 | Score | 2 points for a fish from the chest, 5 for the last one, nothing for a fish that she snatched. | R213 | Test |
+| D422 | Score | 2 points for a fish from the chest, 5 for the last one. | R213 | Test |
 | D423 | Ages | A scourge that is transformed adds 1 white stone. | R213, R215 | Test |
-| D424 | Page | Three round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, hearts, and the nymph waves. | R213 | By eye |
+| D424 | Page | Five round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, hearts, and the nymph waves. | R213 | By eye |
 | D425 | Controls | The first tap on Scylla shows a fish and its points, the second one throws it. Who has no fish only gets a snap. | R213 | Test |
 | D426 | Scourges | Medusa starts in the mountains that were finished last and walks one card a turn over the cards, towards the nearest land with a building or with room for one. She stays there while it has a building. | R214 | Test |
 | D427 | Civilisation | Buildings on her land pay nothing, and a trade road past it pays 1, as without a building. Nobody builds on her land or on the eight squares around her. | R214 | Test |
@@ -441,9 +441,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D437 | Page | The line about the Minotaur in "What scores?" says that nobody builds on the 8 squares around him, and that everywhere else one can. | R219 | Test |
 | D438 | Page | The box of the statue also holds the whole offering, for three or four goods and turned to any edge, because Safari takes no tap outside the box of a picture. | R220 | Test |
 | D439 | Controls | A tap up to 8 beyond the edge of the round plate still gives. The plate itself looks the same. | R220 | Test |
-| D440 | Civilisation | A finished lake gives Scylla as many fish as she still needs to have three, and the rest to whoever finished it. | R221 | Test |
-| D441 | Scourges | It says how many fish Scylla still needs, and none when she is not out. | R221 | Test |
-| D442 | Page | "What scores?" says that she takes only as many fish as she still needs. When one lake feeds both, one fish flies to her and one to the chest. | R221 | Test |
+| D440 | Civilisation | All fish of a finished lake go to whoever finished it, also while Scylla is hungry. | R221, R301 | Test |
+| D441 | Scourges | It says how many fish Scylla still needs, and none when she is not out. | R213, R221 | Test |
+| D442 | Page | "How to play" says that a tap on Scylla gives her a fish, and that a closed lake gives fish. | R221, R301 | Test |
 | D443 | Page | If the evening brings points: after those of the last card a small round picture of a setting sun stands in the middle of the map for 1.2 seconds. Then the points of the day stand there for 4 seconds. | R222 | Test |
 | D444 | Page | A little sun sets behind the upper edge of every number of the evening, at ships, agoras and trade roads. The points of a card or a building have none. | R222 | Test |
 | D445 | Page | The sun sinks behind the sea. With "Animals move" off it stands still. It takes no tap, and the game does not wait for it. | R222 | By eye |
@@ -564,7 +564,19 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D560 | Page | Seven scenes in a round picture that opens out of the square where it happens: the Minotaur leaps out of the labyrinth and roars, Circe steps out of her temple, she turns him into the princess, Scylla rises and a ship stops, three fish make her a nymph, Medusa turns houses and trees to stone, and a lake makes her a girl again and the colours come back. | R292 | Test |
 | D561 | Page | A scene takes 6.5 seconds. From the second time in a game on it takes 2, goes faster and has only its name, without the sentences and the small picture of what helps. It begins 0.5 to 2.7 seconds after the card. Two in one turn follow each other. They wait until everybody has read the welcome to a new age. The 5 points for the temple come when the scene has closed. (It adds to D266.) | R292, R294 | Test |
 | D562 | Page | The picture is at most 460 wide, and four fifths of the shorter side of the map. It is turned to whoever had the turn, or laid the temple. It takes no tap, and the next card ends it. Without moving things it stands still. | R292 | Test |
-| D565 | Page | Below the picture stand its name, what the creature does and what helps. After 2.6 seconds a small round picture shows what helps: a temple, three fish or a lake. | R294 | Test |
+| D565 | Page | Below the picture stand its name, what the creature does and what helps. After 2.6 seconds a small round picture shows what helps: a temple, her five fish or a lake. | R294 | Test |
+| D566 | Minotaur | It counts the turns since he got out. A temple that is laid now brings Circe at once. After three turns the newest temple on the map that has not called her yet does. (It changes D263.) | R295 | Test |
+| D567 | Minotaur | It keeps which temples have called her. If none is left on the map that has not, and none in the pile, the one that was laid last helps again, so that he never stays for ever. | R295 | Test |
+| D568 | Civilisation | It asks the Minotaur before it lets anybody build: a land with one card where he stands or beside him allows no building and no wonder, and the price list knows it. | R296 | Test |
+| D569 | Page | Above the temple that will help stand the violet light and a number: 3, 2, 1. The scene in which he gets out says "The temple calls Circe. She comes in 3 turns." A temple that has called her has no fires any more. Who holds a finger on a land beside him reads that nobody builds there until he walks on. | R295, R296 | Test |
+| D570 | Page | The hammer has a gold ring for every player (the colour of the player until now). A wonder has a gold star with 12 points around its picture, and is larger. | R297 | Test |
+| D571 | Minotaur | He forbids to build in a land with one card where he stands or on the 8 squares around him, unless a great temple stands beside that card, or while he is mild (D261). | R296 | Test |
+| D572 | Game | A player throws Scylla one fish in a turn at most. After the next card somebody can throw one again. The Owl and the Fox do the same. | R298 | Test |
+| D573 | Page | The scene, her small picture, her plate, the five round plates below her, the hint, the welcome and the rules all say five fish, one in a turn. Five fish fly to her when she is full. | R298 | By eye |
+| D575 | Scourges | It says that Scylla needs five fish, and remembers whether somebody threw her one in this turn. | R298 | Test |
+| D576 | Pile | In a game with ages two cards CPRP and one RRRP lie in the pile instead of three temples (PPRP), so it has 96 cards and one temple. | R300 | Test |
+| D577 | Pile | An age brings its temples together with its new cards, two and then one. They take the place of half of the next cards: 8 of 16, and 7 of 14. | R300 | Test |
+| D574 | Page | Every text says first what one can do, then what one gets. A sentence has one idea and 20 words at most, counted up to a colon. The words are always the same: take a card, lay a card, close a land, each turn. | R299 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
 
@@ -648,7 +660,7 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | Fish of a lake | 2 | 1 | With 1 a game had only 0.2 to 1.4 harbours, with 2 it has 1 to 2.4 |
 | Stones of Athena, with any three goods | 6 and 12, as before | 9 and 12, 9 and 15 | With more stones the Classical Age came in only 8 to 51 of 100 games. With 6 and 12, of 100 games: 60 if both mix, 85 if both give as long as the other does, 12 if nobody gives, 97 if all always give |
 | Points from the extension, step 25 | 35 to 41 of 100 | | The limit of R171 is 45. Always building against always giving is 42 to 46, and the other 12 are draws; every other pair wins 40 to 62 of 100. Measured again with the finished game, 300 games of each pair: 40 to 60 |
-| Scylla | 3 fish, 2 points for one, 5 for the last | she comes with the next finished lake, not at once | She comes in nearly every game and stays 3 to 5 turns, because each lake that she snatches counts as its two fish. The rest of the time the lakes belong to the ships |
+| Scylla | 5 fish since step 36 (it was 3), one in a turn, 2 points for one, 5 for the last | she comes with the next finished lake, not at once | In step 36, about 450 games each, fed only by hand: with 5 fish she stays 22 turns, with 4 fish 16, with 3 as before 5.5. With 5 she is never full in 5 of 100 games, and Medusa comes in 80 instead of 89, with four players 53 instead of 65. Before: she comes in nearly every game and stays 3 to 5 turns, because each lake that she snatches counts as its two fish. The rest of the time the lakes belong to the ships |
 | What helps against Medusa | a lake in her row or column, or beside her | a mirror for stone and oil; a lake only beside her | The mirror for goods was never bought, and a lake only beside her helped once in five games. Now she is out for 2 to 6 turns, in a third to four fifths of the games. In 10 to 20 of 100 games she is still out at the end |
 | Turns with a scourge | 25 to 32 of 96 | 22 with the Minotaur alone | Only the Minotaur stops cards, so laying cards is not harder than before |
 | Coins again at a new age | 3 | keep what is left; add 3 | The student: "full coins again". In the simulation players use only about 1.6 coins a game, so it changes little there. Real players may use more |
