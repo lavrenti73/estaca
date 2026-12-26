@@ -2626,7 +2626,7 @@ const AGES = {
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
 const HINT_STAYS = 5000; // milliseconds: the squares that help, and for Scylla how to turn her back, after a tap on her
 const HINT_CARD = 84; // pixels: on smaller cards the plate is drawn larger
-const SCENE_STAYS = 3; // seconds: the smoke, the hearts and the glitter, when a scourge comes or is turned back
+const SCENE_STAYS = 3; // seconds: the smoke, the stars and the glitter, when a scourge comes or is turned back
 const MEDUSA_WALKS = 1600; // milliseconds
 const COLORS_BACK = { after: 1300, each: 500, lasts: 900 }; // milliseconds: when she is a girl again, how much later a card farther away, and how long each takes
 const PUFF = { clouds: 8, far: 17, time: 900 }; // how many small clouds, how far they go in pixels, and for how many milliseconds
@@ -3503,16 +3503,16 @@ function smoke(x, y, age, colors, size = 1) {
     );
   }).join("");
 }
-const HEART = "M0,5C-8,-1 -4,-6 0,-2.5C4,-6 8,-1 0,5z";
-const hearts = (x, y, age) =>
-  age < 0 || age > 1.6
-    ? ""
-    : [-1, 0, 1]
-        .map(
-          (i) =>
-            `<g opacity="${limit((1.6 - age) * 2)}">${at(x + i * 14, y - 16 * age - (i === 0 ? 5 : 0), i === 0 ? 1.1 : 0.8, fill(RED, HEART))}</g>`,
-        )
-        .join("");
+// Small golden stars that rise and turn a little, for somebody who is transformed.
+const JOY = { lasts: 1.6, rises: 16, stars: [[-17, 4, 0.5], [-8, -5, 0.7], [1, 2, 0.55], [9, -7, 0.8], [17, 3, 0.5]] }; // seconds, how fast they rise, and the place and the size of each star
+const joyStars = (x, y, age) => {
+  if (age < 0 || age > JOY.lasts) return "";
+  const star = ([right, down, size], i) => {
+    const turn = 25 * Math.sin(age * 4 + i * 2);
+    return `<g class="joy" opacity="${limit((JOY.lasts - age) * 2)}" transform="translate(${x + right},${y + down - JOY.rises * age}) rotate(${turn}) scale(${size * limit(age * 6)})"><path d="${CIRCES_STAR}" fill="${GLITTER_COLORS[i % 3]}" stroke="#8f6212" stroke-width=".9"/></g>`;
+  };
+  return JOY.stars.map(star).join("");
+};
 
 // What a touch adds for a moment: water, snow, dust, olives, grass. Never a person or an animal.
 const snowball = (x, y, size, i) =>
@@ -6691,7 +6691,7 @@ class Life {
         burst(place + 16, y - 20, this.tapAge("circe"), [GOLD, "#fff"], 22, true),
     };
   }
-  // She turns round with hearts when she comes out of the smoke, and when somebody taps her.
+  // She turns round with stars when she comes out of the smoke, and when somebody taps her.
   princessNow({ id, way, isNew }) {
     const { age } = this.cast;
     const { x, y, toTheLeft } = Life.onWay(way, Life.castPart(age, CAST.strolls));
@@ -6711,7 +6711,7 @@ class Life {
       seen: isNew ? limit((age - CAST.smoke - 0.3) * 2) : 1,
       magic:
         (isNew ? smoke(place, y, age - CAST.smoke + 0.2, ["#f6b6c9", "#fff", "#c9b9d6", "#ffe38a"], 1.4) : "") +
-        hearts(place, y - 26, glad),
+        joyStars(place, y - 26, glad),
     };
   }
   // Where a ship is at this time, and whether it goes to the right. It slows down before it turns.
@@ -8344,7 +8344,7 @@ class ScourgeScene {
   begin() {
     this.isAsked = false; // somebody looks at the points for a fish
     this.seen = null; // the story that was shown last
-    this.effects = []; // smoke, hearts and glitter: how to draw them, and when they started
+    this.effects = []; // smoke, stars and glitter: how to draw them, and when they started
     this.freed = null; // where Medusa was turned back, and when: from there the colours come back
     this.gain = null; // the last points for a fish or a mirror: whose, how many, where and when
     this.hint = null; // somebody tapped her: who she is, the squares that help, and until when one sees it
@@ -8446,7 +8446,7 @@ class ScourgeScene {
     if (woke) this.effects.push({ draw: (x, y, age) => smoke(x, y, age, ["#c9b9d6", "#7f6a96", "#fff"], 1.4), spot: this.spotOfScourge(woke, this.scourges.place), start });
     if (way && this.scourges.out === "medusa") this.walk(way);
   }
-  // Smoke and hearts. Medusa first sees glitter that flies from the lake to her.
+  // Smoke and stars. Medusa first sees glitter that flies from the lake to her.
   static magic(x, y, age, from) {
     const flies = (i) => {
       const part = age * 1.1 - i * 0.022;
@@ -8454,7 +8454,7 @@ class ScourgeScene {
       const bow = 26 * Math.sin(Math.PI * part) + 9 * (luck(i + 0.5) - 0.5);
       return sparkle(blend(from.x, x, part) + 9 * (luck(i) - 0.5), blend(from.y, y - 14, part) - bow, 1.6 - 0.03 * i, GLITTER_COLORS[i % 3], limit(part * 8) * limit((1 - part) * 8));
     };
-    return (from ? times(30, flies).join("") : "") + smoke(x, y, age, MAGIC_COLORS, 1.5) + hearts(x, y - 34, age - 0.4);
+    return (from ? times(30, flies).join("") : "") + smoke(x, y, age, MAGIC_COLORS, 1.5) + joyStars(x, y - 34, age - 0.4);
   }
   // Grey pictures lie over the cards and buildings that have their colours again, and go one after the other, from her outwards.
   showColorsComeBack(now) {
@@ -8755,7 +8755,7 @@ class Scene {
       <g transform="translate(${x},${y - 2}) rotate(${lifts}) scale(${blend(0.5, 2.7, out)})" opacity="${limit((age - 0.8) * 4)}">${CIRCE}</g>
       ${burst(x + 35, y - 57, age - 1.9, [GOLD, "#fff"], 46, true)}${burst(x + 35, y - 57, age - 2.7, ["#c98bff", "#fff"], 46, true)}`;
   }
-  // Rays go from her wand to him, violet smoke hides him, and the princess turns round with hearts.
+  // Rays go from her wand to him, violet smoke hides him, and the princess turns round with stars.
   static meets(age) {
     const comes = softly(limit(age / 0.9));
     const spell = limit((age - 1) * 3) * limit((2.1 - age) * 3);
@@ -8769,7 +8769,7 @@ class Scene {
       <g transform="translate(48,32) rotate(${shakes}) scale(${-2.35},2.35)" opacity="${1 - gone}">${MINOTAUR}</g>${rays}${burst(-16, -17, age - 1, [GOLD, "#fff"], 34, true)}
       <g transform="translate(48,${36 - hops}) scale(${2.5 * turns},2.5)" opacity="${limit((age - 2.1) * 3)}">${PRINCESS}</g>
       <g transform="translate(48,14) scale(2)">${smoke(0, 6, age - 1.7, ["#f6b6c9", "#fff", "#c98bff", "#ffe38a"], 1.1)}</g>
-      <g transform="translate(48,-28) scale(1.7)">${hearts(0, 0, glad)}</g>`;
+      <g transform="translate(48,-28) scale(1.7)">${joyStars(0, 0, glad)}</g>`;
   }
 
   // A ship sails happily, she comes out of the water, and it stops.
@@ -8792,7 +8792,7 @@ class Scene {
     const sails = blend(-58, -44, softly(limit((age - 3) / 3)));
     const picture = gone < 1 ? `<g transform="translate(26,40) scale(2.100)" opacity="${1 - gone}">${SCOURGE_PICTURE.scylla}</g>` : "";
     return `<g transform="translate(${sails},44) rotate(${3 * Math.sin(age * 3)}) scale(1.900)">${age > 2.8 ? SHIP_PICTURE : SHIP_AT_REST}</g>${picture}<g transform="translate(34,${44 - Scene.hop(glad)}) scale(2.800)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.nymph}</g>
-      <path d="M-110,78Q-50,70 0,78T110,76V110H-110z" fill="#2f8b93"/>${fish}${Scene.magic(34, 30, age - 2)}${at(34, -44, 1.7, hearts(0, 0, glad))}`;
+      <path d="M-110,78Q-50,70 0,78T110,76V110H-110z" fill="#2f8b93"/>${fish}${Scene.magic(34, 30, age - 2)}${at(34, -44, 1.7, joyStars(0, 0, glad))}`;
   }
   static hop(glad) {
     return glad > 0 && glad < 1.8 ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.8 - glad) : 0;
@@ -8830,7 +8830,7 @@ class Scene {
       return part <= 0 || part >= 1 ? "" : sparkle(blend(-50 + 100 * luck(i), 0, part), blend(86, 8, part), 2.2, GLITTER_COLORS[i % 3], 1);
     }).join("");
     return `<clipPath id="lakeOnly"><ellipse cy="86" rx="60" ry="14"/></clipPath><circle cy="60" r="120" fill="#8d9298" opacity="${0.75 * (1 - limit((age - 2.7) / 1.2))}"/>${Scene.around(back)}
-      <g transform="translate(0,26) scale(2.300)" opacity="${1 - gone}">${SCOURGE_PICTURE.medusa}</g><g transform="translate(0,${28 - Scene.hop(glad)}) scale(2.600)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.girl}</g>${lake}${shines}${Scene.magic(0, 14, age - 2)}${at(0, -40, 1.7, hearts(0, 0, glad))}`;
+      <g transform="translate(0,26) scale(2.300)" opacity="${1 - gone}">${SCOURGE_PICTURE.medusa}</g><g transform="translate(0,${28 - Scene.hop(glad)}) scale(2.600)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.girl}</g>${lake}${shines}${Scene.magic(0, 14, age - 2)}${at(0, -40, 1.7, joyStars(0, 0, glad))}`;
   }
 }
 
@@ -11148,6 +11148,7 @@ const DEMO = (() => {
     <b>Start with</b><div><button data-start="2">2 players</button><button data-start="4">4</button><button data-start="fox">Fox</button><button data-start="late">Full map</button></div>
     <b>Evening: the total</b><div><button data-look="A" class="on">A: on the plate</button><button data-look="B">B: large, on the map</button><button data-evening>Let it be evening</button></div>
     <b>Small suns on the map</b><div><button data-suns="day" class="on">All day</button><button data-suns="noon">Afternoon</button></div>
+    <b>New: stars, no hearts</b><div><button data-joy="meets">Minotaur</button><button data-joy="nymph">Scylla</button><button data-joy="girl">Medusa</button></div>
     <b>Sounds you chose</b><div><button data-sound="fish">A fish</button><button data-sound="full">Last fish</button></div></details>`);
   if (innerWidth < 700) byId("demo").open = false;
   const start = (what) => {
@@ -11201,7 +11202,12 @@ const DEMO = (() => {
     return undefined;
   };
   byId("demo").addEventListener("click", ({ target }) => {
-    const { start: what, look, suns, sound, evening } = target.dataset;
+    const { start: what, look, suns, sound, evening, joy } = target.dataset;
+    if (joy) {
+      page.scene.stop();
+      page.scene.known.delete(joy);
+      page.scene.add(joy, page.game.board.cards.at(-1), 1);
+    }
     const choose = (name) => target.closest("div").querySelectorAll(`[data-${name}]`).forEach((one) => one.classList.toggle("on", one === target));
     if (what) start(what);
     if (evening !== undefined) toEvening();

@@ -133,6 +133,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N117 | "and maybe we can idindicate what pays every evening, on the map!!!" | (not asked yet) |
 | N118 | "a sound effect when ew feed the beast?" | (not asked yet) |
 | N119 | On Medusa after she saw herself: "friendly girl -> friendly princess :)" | (not asked yet) |
+| N120 | On the moment when a creature is transformed: "please no hearts when a monster is transformed.. just stars :)" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -461,6 +462,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R318 | 38 | A small setting sun stands on everything that pays every evening: a trade road, an agora, a ship. It is grey while that pays nothing. A tap says how much it gives, to whom, and why it gives nothing now. | N117, N39 | Something pays without a sun, a sun stands where nothing pays, it says another number than the evening gives, or a full map looks restless. |
 | R319 | 38 | One hears when Scylla gets a fish: one splash, and after the last one a gulp with bubbles. The sign goes in its puff of smoke with the splash. | N118 | She eats without a sound, the smoke and the splash come apart, or the sound lies over another one. |
 | R320 | 38 | Medusa becomes a friendly princess, in her picture, on her plate and in the rules, with a small crown. Her plate says "Princess Medusa", because the Minotaur becomes a princess too. | N119 | One of the texts still says "girl", or one takes her for the princess of the labyrinth. |
+| R321 | 38 | When the Minotaur, Scylla or Medusa is transformed, stars rise, in the large picture and on the map. There is no heart anywhere in the game. | N120 | One sees a heart, or a creature is transformed without stars. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

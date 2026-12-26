@@ -267,7 +267,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D263 | Minotaur | A card with a temple brings Circe: the end of a road in a meadow, or the card that is all city. That is 4 of the 96 cards (11 in step 35). If the pile has none left and she is not there, she comes from the temple that was laid last, on his next turn. | R139 | Test |
 | D264 | Minotaur | After every turn first he goes one card, then she goes up to two, the shortest way. She stops when she is on his card. | R139, R140 | Test |
 | D265 | Minotaur | On the same card he becomes a princess and Circe goes home. He refuses nothing any more. Every princess goes to a neighbouring card after every turn, by chance. | R140 | Test |
-| D266 | Page | The meeting takes about 5 seconds: Circe is there after 2.6, sparks, pink smoke at 2.9, then the princess turns around once with hearts. She has a crown and still two very small horns. | R140 | By eye |
+| D266 | Page | The meeting takes about 5 seconds: Circe is there after 2.6, sparks, pink smoke at 2.9, then the princess turns around once with stars. She has a crown and still two very small horns. | R140 | By eye |
 | D267 | Game | When she reaches him, whoever laid her temple gets 5 points. | R141 | Test |
 | D268 | Score | It adds a reward to one player. | R141 | Test |
 | D269 | Page | The 5 points stand with a star on the card of the temple for 3 seconds, after the smoke. | R141 | By eye |
@@ -425,7 +425,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D421 | Game | Throwing a fish is a deed, like building or giving. | R213 | Test |
 | D422 | Score | 2 points for a fish from the chest, 5 for the last one. | R213 | Test |
 | D423 | Ages | A scourge that is transformed adds 1 white stone. | R213, R215 | Test |
-| D424 | Page | Five round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, hearts, and the nymph waves. | R213 | By eye |
+| D424 | Page | Five round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, stars, and the nymph waves. | R213 | By eye |
 | D425 | Controls | The first tap on Scylla shows a fish and its points, the second one throws it. Who has no fish only gets a snap. | R213 | Test |
 | D426 | Scourges | Medusa starts in the mountains that were finished last and walks one card a turn over the cards, towards the nearest land with a building or with room for one. She stays there while it has a building. | R214 | Test |
 | D427 | Civilisation | Buildings on her land pay nothing, and a trade road past it pays 1, as without a building. Nobody builds on her land or on the eight squares around her. | R214 | Test |
@@ -433,7 +433,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D429 | Scourges | A new card with a lake in her row, in her column or beside her transforms her. Cards and holes between them do not matter. | R215 | Test |
 | D430 | Game | After a card is laid: if it is a mirror for her, she is transformed at once. If not, she walks. | R215 | Test |
 | D431 | Score | 5 points for the mirror. | R215 | Test |
-| D432 | Page | With a lake card in the hand, the squares that would be her mirror carry a small mirror. When it works, a beam runs from the lake to her, then smoke, hearts, and a girl with brown curls. The stone gets its colours back. | R215 | By eye |
+| D432 | Page | With a lake card in the hand, the squares that would be her mirror carry a small mirror. When it works, a beam runs from the lake to her, then smoke, stars, and a princess with brown curls. The stone gets its colours back. | R215 | By eye |
 | D433 | Page | The welcome names the new scourge in one sentence. "What scores?" has new lines for Scylla, Medusa, the village, the taverna and any three goods. | R216 | Test |
 | D434 | Rival | The Owl and the Fox build in the new places, give the three goods they have most of, throw a fish when it brings points and no good building needs it, and count 5 points for a mirror. | R217 | Test |
 | D435 | Page | A new game takes away the bars of the last one before it gives out the seats. | R218 | Test |
@@ -625,6 +625,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D624 | Page | A fish flies 1.3 seconds. When it arrives one hears one splash of 0.6 seconds, cut from the first recording of the student, and the sign goes in its puff of smoke with it. | R319 | Test |
 | D625 | Page | After the last fish one hears a splash, a long gulp and bubbles (2.4 seconds, recording 5), and the harp only after it. | R319 | Test |
 | D626 | Page | The picture, the plate and the rules say "friendly princess", the title of the plate is "Princess Medusa", and she wears a small golden crown. | R320 | Test |
+| D627 | Page | Five small stars, golden and white with a brown line, rise from whoever is transformed for 1.6 seconds and turn a little: the princess of the labyrinth, the nymph and Princess Medusa. The same stars come when one taps the princess on the map. | R321 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
