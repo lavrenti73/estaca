@@ -10532,7 +10532,7 @@ const DEMO_SEED = 28;
   const kinds = Object.keys(SCENES);
   const names = ["the Minotaur", "Circe comes", "the princess", "Scylla", "the nymph", "Medusa", "the girl"];
   let i = 0;
-  const label = () => (document.querySelector("#demo [data-do=next]").textContent = `Scene ${i + 1} of ${kinds.length}: ${names[i]}`);
+  const label = () => (document.querySelector("#demo [data-do=next]").textContent = `Play scene ${i + 1} of ${kinds.length}: ${names[i]}`);
   const answers = {
     again() {
       document.querySelectorAll("dialog[open]").forEach((one) => one.close());
