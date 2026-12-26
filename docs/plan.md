@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 36 is built and the student loves the cards, but Circe and her temple are not visible enough. Back to Requirements and Design for that part: the mock-up shows it and waits for the student. Steps 1 and 4 to 35 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 36 is built and the student loves the cards, but Circe, her temple and the other creatures need to be seen and explained. Back to Requirements and Design for that part: the mock-up shows it and waits for the student. Steps 1 and 4 to 35 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 

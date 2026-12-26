@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece, played in turns on one screen. It shows Circe's new violet temple, and the short scenes in which she comes and turns the Minotaur into a princess.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece, played in turns on one screen. It shows Circe's new violet temple, and seven short scenes that explain the Minotaur, Circe, Scylla and Medusa.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2543,7 +2543,7 @@ const CAST = {
   smoke: 2.9,
   turns: 3.9,
   leaves: 4.6,
-  reward: 6.2,
+  reward: 7.5,
   rewardStays: 3,
   over: 99,
 };
@@ -5468,74 +5468,127 @@ class View {
 }
 
 // The scene: a round picture in the middle of the map, for a few seconds. Times are in seconds.
-const SCENE = { comes: { waits: 0.5, lasts: 4.2 }, meets: { waits: 1.2, lasts: 5 }, opens: 0.35, closes: 0.45, still: 2.9 };
-const SCENE_SIZE = { most: 460, part: 0.66 };
-const SCENE_TEXT = {
-  comes: ["Circe is coming!", "She looks for the Minotaur"],
-  meets: ["Circe has found him!", "The Minotaur is a princess now"],
+// "waits" is counted from the card. "still" is the moment that one sees when nothing may move.
+const SCENES = {
+  out: { waits: 2.7, still: 3, title: "The Minotaur is out!", does: "Nobody lays a card next to him.", helps: "A temple brings Circe. She can help." },
+  comes: { waits: 0.5, still: 3, title: "Circe is coming!", does: "She walks to the Minotaur.", helps: "She will turn him into a princess." },
+  meets: { waits: 1.2, still: 4, title: "Circe has found him!", does: "The Minotaur is a princess now.", helps: `Her temple brings ${REWARD} points.` },
+  scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", does: "Ships bring nothing. Nobody builds in a lake.", helps: `Give her ${HUNGER.fish} fish.` },
+  nymph: { waits: 1.2, still: 4, title: "Scylla is full!", does: "She is a friendly nymph now.", helps: "The ships sail again." },
+  medusa: { waits: 1.2, still: 4, title: "Medusa is here!", does: "Around her everything turns to stone.", helps: "Close a lake: then she sees herself." },
+  girl: { waits: 1.2, still: 4.2, title: "Medusa has seen herself!", does: "She is a girl now.", helps: "All the colours come back." },
 };
-class CirceScene {
+const SCENE = { lasts: 6.5, again: 1.7, opens: 0.35, closes: 0.45, helpsFrom: 2.6 }; // from the second time in a game on it goes so many times faster
+const SCENE_SIZE = { most: 460, part: 0.8 };
+class Scene {
   constructor(page) {
     this.page = page;
-    this.playing = null;
-    byId("map").insertAdjacentHTML("afterend", `<svg id="scene" viewBox="-110 -110 220 262" aria-hidden="true" hidden></svg>`);
+    byId("map").insertAdjacentHTML("afterend", `<svg id="scene" viewBox="-110 -110 220 276" aria-hidden="true" hidden></svg>`);
+    this.begin();
+  }
+  begin() {
+    this.seen = {}; // the stories that were told
+    this.known = new Set(); // what the players have seen in this game
+    this.stop();
   }
   // What the last turn changed is shown once. The next card ends it.
-  listen(story) {
-    if (story === this.seen) return;
-    this.seen = story;
-    this.stop();
-    const kind = story.hasMet ? "meets" : story.isMagic ? "comes" : null;
-    if (kind) this.play(kind, story.circe.at(-1), (story.reward ?? this.page.game.board.minotaur.temple).player);
+  listen({ board, scourges, player }) {
+    const { story, temple } = board.minotaur;
+    if (story !== this.seen.minotaur) {
+      this.stop();
+      const { beast, circe, reward } = story;
+      if (story.isOut) this.add("out", beast.at(-1), player);
+      if (story.isMagic) this.add("comes", circe.at(-1), temple.player);
+      if (story.hasMet) this.add("meets", circe.at(-1), reward.player);
+    }
+    const news = scourges?.story;
+    if (news && news !== this.seen.scourges) {
+      if (news.turned) this.add(TURNS_INTO[news.turned], scourges.turned[news.turned], player);
+      if (news.woke) this.add(news.woke, scourges.place, player);
+    }
+    this.seen = { minotaur: story, scourges: news };
   }
-  play(kind, square, player) {
-    this.stop();
-    this.playing = { kind, square, player, start: performance.now() + SCENE[kind].waits * 1000 };
-    const next = () => {
-      this.draw();
-      if (this.playing) this.frame = requestAnimationFrame(next);
-    };
-    next();
+  add(kind, square, player) {
+    this.waiting.push({ kind, square, player, pace: this.known.has(kind) ? SCENE.again : 1 });
+    this.known.add(kind);
+    if (!this.playing) this.playNext();
+  }
+  playNext() {
+    this.playing = this.waiting.shift() ?? null;
+    if (!this.playing) return this.stop();
+    this.playing.age = -SCENES[this.playing.kind].waits;
+    this.last = performance.now();
+    cancelAnimationFrame(this.frame);
+    return this.step();
+  }
+  step() {
+    const now = performance.now();
+    const { playing } = this;
+    // It waits until everybody has read the welcome to a new age.
+    if (!this.page.waitsForAge) playing.age += ((now - this.last) / 1000) * (playing.age < 0 ? 1 : playing.pace);
+    this.last = now;
+    if (playing.age > SCENE.lasts) return this.playNext();
+    this.draw(playing);
+    this.frame = requestAnimationFrame(() => this.step());
+    return undefined;
   }
   stop() {
     cancelAnimationFrame(this.frame);
     this.playing = null;
+    this.waiting = [];
     byId("scene").setAttribute("hidden", "");
   }
-  draw() {
-    const { kind, square, player, start } = this.playing;
-    const age = (performance.now() - start) / 1000;
-    const { lasts } = SCENE[kind];
-    if (age > lasts) return this.stop();
+  draw({ kind, square, player, age }) {
     const scene = byId("scene");
     scene.toggleAttribute("hidden", age < 0);
-    if (age < 0) return undefined;
+    if (age < 0) return;
     const { view } = this.page;
     const free = view.freePart();
     const wide = Math.min(SCENE_SIZE.most, SCENE_SIZE.part * Math.min(free.width, free.height * 0.92));
     const calm = !this.page.canMove;
-    const open = calm ? 1 : softly(limit(age / SCENE.opens)) * softly(limit((lasts - age) / SCENE.closes));
+    const open = calm ? 1 : softly(limit(age / SCENE.opens)) * softly(limit((SCENE.lasts - age) / SCENE.closes));
     // It grows out of the square where it happens, and goes back there.
     const goal = middleOf(square);
     const spot = view.onScreen(goal.x, goal.y);
     const corner = byId("map").getBoundingClientRect();
     const x = blend(spot.x - corner.left, free.left + free.width / 2, open);
     const y = blend(spot.y - corner.top, free.top + free.height / 2, open);
-    const offset = [byId("map").offsetLeft ?? 0, 0];
     scene.style.cssText = `width:${wide}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) rotate(${view.turnOf(player)}deg) scale(${Math.max(0.03, open)});opacity:${limit(open * 3)}`;
-    scene.innerHTML = CirceScene.picture(kind, calm ? SCENE.still : age);
-    return undefined;
+    scene.innerHTML = Scene.picture(kind, calm ? SCENES[kind].still : age);
   }
   static picture(kind, age) {
-    const [title, text] = SCENE_TEXT[kind];
+    const { title, does, helps } = SCENES[kind];
+    const isWater = kind === "scylla" || kind === "nymph";
+    const ground = isWater
+      ? `<path d="M-110,28H110V110H-110z" fill="#3f9fa6"/>${times(9, (i) => at(-90 + ((i * 47) % 180) + 5 * Math.sin(age * 2 + i), 38 + 7 * i, 1.7, RIPPLE)).join("")}`
+      : `<path d="M-110,52Q-40,34 10,42T110,46V110H-110z" fill="#cfd085"/><path d="M-110,70Q-30,56 30,64T110,66V110H-110z" fill="#b9bd6c"/>`;
+    const line = (y, size, weight, color, text) => `<text y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${color}">${text}</text>`;
+    const help = softly(limit((age - SCENE.helpsFrom) * 3));
+    const shown = Scene.help(kind);
     return `<defs><clipPath id="round"><circle r="100"/></clipPath><radialGradient id="dusk" cy=".62"><stop offset="0" stop-color="#b98af0"/><stop offset=".55" stop-color="#5c2f9c"/><stop offset="1" stop-color="#22124d"/></radialGradient>${LIGHT_COLORS}</defs>
-      <circle r="104" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g clip-path="url(#round)"><rect x="-100" y="-100" width="200" height="200" fill="url(#dusk)"/>${CirceScene.stars(age)}
-      <path d="M-110,52Q-40,34 10,42T110,46V110H-110z" fill="#cfd085"/><path d="M-110,70Q-30,56 30,64T110,66V110H-110z" fill="#b9bd6c"/>${kind === "comes" ? CirceScene.comes(age) : CirceScene.meets(age)}</g>
+      <circle r="104" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g clip-path="url(#round)"><rect x="-100" y="-100" width="200" height="200" fill="url(#dusk)"/>${Scene.stars(age)}${ground}${Scene[kind](age)}</g>
       <circle r="100" fill="none" stroke="#fff3d6" stroke-width="2"/>
-      <g transform="translate(0,121)"><rect x="-106" y="-21" width="212" height="46" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/><text y="-1" text-anchor="middle" font-size="18" font-weight="700" fill="${CIRCE_DARK}">${title}</text><text y="16" text-anchor="middle" font-size="11.500" font-weight="600" fill="#17323f">${text}</text></g>`;
+      ${shown ? `<g transform="translate(76,-70) scale(${help})"><circle r="31" fill="#fff8e2" stroke="${GOLD}" stroke-width="4"/>${shown}</g>` : ""}
+      <g transform="translate(0,127)"><rect x="-108" y="-27" width="216" height="64" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, "#17323f", does)}${line(25, 10.8, 700, "#17323f", helps)}</g>`;
+  }
+  // What helps, as a small picture: a temple against the Minotaur, fish for Scylla, a lake for Medusa.
+  static help(kind) {
+    if (kind === "out") return at(0, 5, 0.62, CIRCES_HOME);
+    if (kind === "scylla") return at(-11, -8, 0.75, GOOD_PICTURE[FISH]) + at(11, -8, 0.75, GOOD_PICTURE[FISH]) + at(0, 9, 0.75, GOOD_PICTURE[FISH]);
+    if (kind === "medusa") return `<ellipse rx="23" ry="15" fill="#7fcdc9" stroke="#1f7f86" stroke-width="2.500"/>${at(0, 1, 0.7, RIPPLE)}<path d="M-13,-5L-7,-9M-10,-1L0,-8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
+    return null;
   }
   static stars(age) {
     return times(16, (i) => sparkle(-92 + 184 * luck(i + 0.3), -92 + 100 * luck(i * 3 + 0.7), 0.5 + 0.7 * luck(i), "#fff", 0.35 + 0.35 * Math.sin(age * 3 + i))).join("");
+  }
+  // He leaps out of the gate of the labyrinth in a cloud of dust, and roars.
+  static out(age) {
+    const leap = limit((age - 0.5) / 0.7);
+    const roars = age > 1.2 && age < 2.6;
+    const shakes = roars ? 4 * Math.sin(age * 38) : 0;
+    const wall = `<path d="M-84,58V-32H84V58H28V2H-28V58z" fill="#8b78ad" stroke="#4f3d66" stroke-width="3"/><path d="M-84,-14H84M-84,6H-28M28,6H84M-84,26H-28M28,26H84M-84,44H-28M28,44H84M-56,-32V-14M0,-32V-14M56,-32V-14M-66,-14V6M66,-14V6M-46,6V26M46,6V26M-66,26V44M66,26V44" stroke="#6a5a8c" stroke-width="1.800"/><path d="M-28,58V2H28V58z" fill="#231838"/>${at(-64, -40, 1.1, HORNS)}${at(64, -40, 1.1, HORNS)}`;
+    return `${wall}<g transform="translate(0,${blend(26, 30, leap) - 34 * Math.sin(Math.PI * leap)}) rotate(${shakes}) scale(${blend(0.7, 2.7, softly(leap))})" opacity="${limit(age * 3)}">${MINOTAUR}</g>
+      ${at(0, 66, 2, smoke(0, 0, age - 0.9, ["#efe8f3", "#c9b9d6", "#fff"], 1.3))}${roars ? times(3, (i) => `<path d="M${-34 - i * 11},${-34 - i * 5}q-8,14 0,28M${34 + i * 11},${-34 - i * 5}q8,14 0,28" fill="none" stroke="#ffe38a" stroke-width="3.500" stroke-linecap="round" opacity="${limit(0.5 + 0.5 * Math.sin(age * 14 - i * 1.4))}"/>`).join("") : ""}`;
   }
   // She steps out of the light of her temple, grows, and lifts her wand.
   static comes(age) {
@@ -5564,6 +5617,67 @@ class CirceScene {
       <g transform="translate(48,${36 - hops}) scale(${2.5 * turns},2.5)" opacity="${limit((age - 2.1) * 3)}">${PRINCESS}</g>
       <g transform="translate(48,14) scale(2)">${smoke(0, 6, age - 1.7, ["#f6b6c9", "#fff", "#c98bff", "#ffe38a"], 1.1)}</g>
       <g transform="translate(48,-28) scale(1.7)">${hearts(0, 0, glad)}</g>`;
+  }
+
+  // A ship sails happily, she comes out of the water, and it stops.
+  static scylla(age) {
+    const up = softly(limit((age - 0.7) / 0.7));
+    const sails = blend(-105, -58, softly(limit(age / 1.2)));
+    const afraid = age > 1.1 ? 5 * Math.sin(age * 16) * limit(3 - age) : 3 * Math.sin(age * 3);
+    const snaps = 1 + 0.06 * Math.max(0, Math.sin(age * 8));
+    const foam = times(9, (i) => dot(26 + (i - 4) * 13, 66 - 16 * up * luck(i) + 2 * Math.sin(age * 5 + i), 9, 6, "#e6fbf7", 0.85)).join("");
+    return `<g transform="translate(${sails},44) rotate(${afraid}) scale(1.900)">${age > 1.2 ? SHIP_AT_REST : SHIP_PICTURE}</g><g transform="translate(26,${blend(130, 40, up)}) scale(${2.1 * snaps})">${SCOURGE_PICTURE.scylla}</g><path d="M-110,72Q-50,64 0,72T110,70V110H-110z" fill="#2f8b93"/>${foam}`;
+  }
+  // Three fish fly to her, and she becomes what she was before.
+  static nymph(age) {
+    const fish = times(3, (i) => {
+      const part = limit((age - 0.3 - i * 0.45) / 0.7);
+      return part <= 0 || part >= 1 ? "" : at(blend(-100, 22, part), blend(40, 4, part) - 60 * Math.sin(Math.PI * part), 1.5, GOOD_PICTURE[FISH]);
+    }).join("");
+    const gone = limit((age - 2.1) * 4);
+    const glad = age - 2.6;
+    const sails = blend(-58, -44, softly(limit((age - 3) / 3)));
+    const picture = gone < 1 ? `<g transform="translate(26,40) scale(2.100)" opacity="${1 - gone}">${SCOURGE_PICTURE.scylla}</g>` : "";
+    return `<g transform="translate(${sails},44) rotate(${3 * Math.sin(age * 3)}) scale(1.900)">${age > 2.8 ? SHIP_PICTURE : SHIP_AT_REST}</g>${picture}<g transform="translate(34,${44 - Scene.hop(glad)}) scale(2.800)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.nymph}</g>
+      <path d="M-110,78Q-50,70 0,78T110,76V110H-110z" fill="#2f8b93"/>${fish}${Scene.magic(34, 30, age - 2)}${at(34, -44, 1.7, hearts(0, 0, glad))}`;
+  }
+  static hop(glad) {
+    return glad > 0 && glad < 1.8 ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.8 - glad) : 0;
+  }
+  static magic(x, y, age) {
+    return at(x, y, 2, smoke(0, 0, age, MAGIC_COLORS, 1.2));
+  }
+  // Houses, trees and a person around her. "isStone" says for each of them how far it is stone already.
+  static around(isStone) {
+    const things = [[-34, 46, 1.9, HOUSE], [38, 46, 1.9, HOUSE], [-68, 50, 2.1, OLIVE_TREE], [70, 48, 2.1, CYPRESS], [-52, 80, 1.7, RED_TREE], [58, 80, 1.8, OLIVE_TREE]];
+    return things
+      .map(([x, y, size, drawing], i) => {
+        const stone = isStone(i);
+        const picture = at(x, y, size, drawing);
+        return `${stone < 1 ? picture : ""}${stone > 0 ? `<g opacity="${stone}">${Painter.inGrey(picture)}</g>` : ""}`;
+      })
+      .join("");
+  }
+  // She walks in, and one thing after the other becomes stone.
+  static medusa(age) {
+    const comes = softly(limit((age - 0.2) / 1.1));
+    const grey = (i) => limit((age - 1.4 - i * 0.22) * 3);
+    const rays = age > 1.2 && age < 3 ? times(8, (i) => `<path d="M${26 * Math.cos(i * 0.785)},${26 * Math.sin(i * 0.785) - 6}L${(40 + 45 * limit(age - 1.2)) * Math.cos(i * 0.785)},${(40 + 45 * limit(age - 1.2)) * Math.sin(i * 0.785) - 6}" stroke="#d9e36a" stroke-width="3.500" stroke-linecap="round" opacity="${0.8 * limit((3 - age) * 2)}"/>`).join("") : "";
+    const ground = `<circle cy="60" r="${120 * softly(limit((age - 1.3) / 1.3))}" fill="#8d9298" opacity=".75"/>`;
+    return `${ground}${Scene.around(grey)}${rays}<g transform="translate(0,${blend(120, 38, comes)}) rotate(${age < 1.3 ? 3 * Math.sin(age * 9) : 0}) scale(${2.5 + 0.08 * Math.sin(age * 7)})">${SCOURGE_PICTURE.medusa}</g>`;
+  }
+  // The lake shines, she looks into it, and becomes a girl. Then the colours come back.
+  static girl(age) {
+    const gone = limit((age - 2.1) * 4);
+    const glad = age - 2.6;
+    const back = (i) => 1 - limit((age - 2.7 - i * 0.18) * 3);
+    const lake = `<ellipse cy="86" rx="62" ry="15" fill="#7fcdc9" stroke="#1f7f86" stroke-width="2.500"/><g opacity=".5" clip-path="url(#lakeOnly)"><g transform="translate(0,${gone < 1 ? 100 : 96}) scale(1.300,-.7)">${gone < 1 ? SCOURGE_PICTURE.medusa : SCOURGE_PICTURE.girl}</g></g>`;
+    const shines = times(14, (i) => {
+      const part = limit((age - 0.6 - i * 0.05) / 0.9);
+      return part <= 0 || part >= 1 ? "" : sparkle(blend(-50 + 100 * luck(i), 0, part), blend(86, 8, part), 2.2, GLITTER_COLORS[i % 3], 1);
+    }).join("");
+    return `<clipPath id="lakeOnly"><ellipse cy="86" rx="60" ry="14"/></clipPath><circle cy="60" r="120" fill="#8d9298" opacity="${0.75 * (1 - limit((age - 2.7) / 1.2))}"/>${Scene.around(back)}
+      <g transform="translate(0,26) scale(2.300)" opacity="${1 - gone}">${SCOURGE_PICTURE.medusa}</g><g transform="translate(0,${28 - Scene.hop(glad)}) scale(2.600)" opacity="${limit((age - 2.4) * 3)}">${SCOURGE_PICTURE.girl}</g>${lake}${shines}${Scene.magic(0, 14, age - 2)}${at(0, -40, 1.7, hearts(0, 0, glad))}`;
   }
 }
 
@@ -9464,7 +9578,7 @@ class Page {
     this.priceList = new PriceList(this, this.view, this.painter);
     this.welcome = new Welcome(this);
     this.sounds = new Sounds();
-    this.circeScene = new CirceScene(this);
+    this.scene = new Scene(this);
   }
   start(game) {
     byId("bars").innerHTML = ""; // those of the last game: it can have had more players
@@ -9473,6 +9587,7 @@ class Page {
     this.kept = null;
     this.opening = null;
     this.scourgeScene.begin();
+    this.scene.begin();
     this.wonders.begin();
     this.painter.forget();
     this.life.begin();
@@ -9584,7 +9699,7 @@ class Page {
     const picture = this.painter.cardsOnMap();
     if (isNew) this.placedAt = performance.now();
     this.life.startCast();
-    this.circeScene.listen(this.game.board.minotaur.story);
+    this.scene.listen(this.game);
     const crossed = {
       boats: cards.filter(({ card }) => card.hasBoat),
       balloons: cards.filter(({ card }) => card.hasBalloon),
@@ -10413,18 +10528,29 @@ const DEMO_SEED = 28;
   const css = document.createElement("style");
   css.textContent = `#demo { position: absolute; z-index: 3; right: 8px; top: 8px; display: flex; gap: 6px; padding: 6px; border-radius: 12px; background: #fff8e2; box-shadow: 0 3px 12px #0006; } #demo button { min-height: 40px; padding: 4px 10px; border-radius: 8px; background: #4b1f86; color: #fff; font-weight: 600; font-size: 13px; line-height: 1.15; white-space: nowrap; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="again">Start again</button><button data-do="comes">She comes</button><button data-do="meets">She finds him</button></div>`);
-  const restart = () => {
-    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-    page.start(DEMO.begin(DEMO_SEED));
-  };
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="again">Start again</button><button data-do="next"></button></div>`);
+  const kinds = Object.keys(SCENES);
+  const names = ["the Minotaur", "Circe comes", "the princess", "Scylla", "the nymph", "Medusa", "the girl"];
+  let i = 0;
+  const label = () => (document.querySelector("#demo [data-do=next]").textContent = `Scene ${i + 1} of ${kinds.length}: ${names[i]}`);
   const answers = {
-    again: restart,
-    comes: () => page.circeScene.play("comes", page.game.board.minotaur.temple ?? page.game.newest, 1),
-    meets: () => page.circeScene.play("meets", page.game.board.minotaur.place ?? page.game.newest, 1),
+    again() {
+      document.querySelectorAll("dialog[open]").forEach((one) => one.close());
+      page.start(DEMO.begin(DEMO_SEED));
+    },
+    next() {
+      const { scene, game } = page;
+      scene.stop();
+      scene.waiting = [{ kind: kinds[i], square: game.newest, player: 1, pace: 1 }];
+      scene.playNext();
+      scene.playing.age = 0;
+      i = (i + 1) % kinds.length;
+      label();
+    },
   };
   byId("demo").addEventListener("click", ({ target }) => answers[target.dataset.do]?.());
-  restart();
+  label();
+  answers.again();
 }
 </script>
 </body>
