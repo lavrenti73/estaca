@@ -746,7 +746,8 @@ const NEW_CARDS = {
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
 const OWL = { sees: 0.4, luck: 6, open: 0.3, coin: 3 }; // "open": how much an own card in an open landscape counts. A coin must bring this many points more.
 // The Fox takes its best moves by a quick look, imagines so many orders of the cards that are left, and plays so many turns further in each.
-const FOX = { sees: 0.2, bright: 0.25, moves: 6, orders: 12, turns: 2, coin: 2, draws: 1.5 }; // "coin": what a coin that is left is worth. "draws": how many cards it waits for one that fits
+// "care": how much a point of the player counts beside an own point. With 1 it mostly ruined what the player built.
+const FOX = { care: 0.25, sees: 0.2, bright: 0.33, moves: 6, orders: 12, turns: 2, coin: 2, draws: 4 }; // "coin": what a coin that is left is worth. "draws": how many cards it waits for one that fits
 const FISH_TO_SPARE = 2; // from so many fish on they throw one to Scylla, although an agora could need it
 // What the extension is worth to the Fox when it lays a card: a good, a building place, and how much more a trade road brings when somebody builds.
 const FOX_TRADES = { good: 2.5, place: 2, road: 1.4, lastTurns: 12 }; // in the last turns goods and places are worth less
@@ -2124,8 +2125,10 @@ class Rival {
     }
     return bestSoFar;
   }
+  // What these points are worth to "me". The Fox thinks most of its own points. For the player whom it imagines both count the same.
   static lead(points, me) {
-    return points[me - 1] - points[2 - me];
+    const care = me === COMPUTER ? FOX.care : 1;
+    return points[me - 1] - care * points[2 - me];
   }
   // Plays the next turns with these cards, looks at the map then, and takes everything back.
   playOn(table, cards, outlook) {
@@ -2173,7 +2176,7 @@ class Rival {
     const theirs = ofPlayer(3 - me);
     const finisher = Score.finisherGets([mine, theirs]);
     const more = (player) => (worth ? Rival.lead(Rival.worthOf(landscape, player, worth), me) : 0);
-    return likely * ((1 - byOther) * (finisher - theirs + more(me)) + byOther * (mine - finisher + more(3 - me)));
+    return likely * ((1 - byOther) * (finisher - FOX.care * theirs + more(me)) + byOther * (mine - FOX.care * finisher + more(3 - me)));
   }
   // Makes the function that says which part of the hidden cards fits into a hole. It remembers what it has counted.
   static fittingIn(board, hidden) {
@@ -2609,7 +2612,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 38, made: "26 Dec 2026, 14:45" };
+const VERSION = { step: 39, made: "26 Dec 2026, 18:55" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
