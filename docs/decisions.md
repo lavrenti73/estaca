@@ -203,3 +203,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Back from Validation, step 36 | Easy texts for readers of 12 and older, straight into the game (N102, R299) | A list to approve first | Student | "they are a but cryptic.. keep them very easy to understand"; "they will do in the game, they are 12+" |
 | Back from Validation, step 36 | The temples come in stages, age by age (N103, R300) | All four from the beginning | Student | "too many temples… they should come in stages per age" |
 | Design, step 36 | One temple at first, two with the Archaic Age, one with the Classical Age | 2, 1, 1; 1, 1, 2 | Claude, told to the student | Simulated: the Minotaur stays 8 turns a visit instead of 9; with 1, 1, 2 fewer great temples are built |
+| Implementation and Validation, step 36 | Accept version 36 (12:22) | Accept with 4 fish for Scylla; change something first | Student, as Claude proposed | (none given) |
