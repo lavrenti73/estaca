@@ -30,6 +30,7 @@ export function loadPage() {
   const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {} }) };
   const context = vm.createContext({ matchMedia, document, performance, setTimeout, clearTimeout, console: screen.console, atob });
   context.requestAnimationFrame = () => 0; // the next picture never comes by itself
+  context.cancelAnimationFrame = () => {};
   // A browser without sound has no AudioContext.
   Object.defineProperty(context, "AudioContext", { get: () => screen.AudioContext });
   Object.defineProperty(context, "OfflineAudioContext", { get: () => screen.OfflineAudioContext });

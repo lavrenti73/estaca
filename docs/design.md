@@ -135,7 +135,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D127 | Pile | For every two lands beside each other or opposite each other on a hole, a card of the pile fits, but not between a road and a lake, a grove or mountains (D554). There a coin helps. | R69 | Test |
 | D128 | Pile | Of the 216 ways in which three sides of a hole can look, a card of the pile fits at least 65 (83 before step 10, 118 until step 34, 110 in step 35). The two cards for the holes of the first picture went in step 34. | R69 | Test |
 | D129 | Controls | No text on the page can be selected, and a long press opens no menu of the browser. | R71 | By eye |
-| D130 | Page | A road that ends in the meadow crosses the card to a small round temple near the far side, 81 of 100 from where it comes in. There the temple has room between the lands beside it, however far their capes reach. | R72 | Test |
+| D130 | Page | A road that ends in the meadow ends at a round temple a little behind the middle of the card, 60 of 100 from where it comes in (81 until step 35). No card of the pile has a land beside such a road any more, so there is room (D559). | R72 | Test |
 | D131 | Page | The foot of every house, tree and peak is in its own land or on the meadow, never in another land, and no other land covers it. | R72 | Test |
 | D132 | Page | A road lies above the lands beside it. Only a road that ends in a land goes below that land. | R72 | Test |
 | D133 | Game | A game is made for 2, 3 or 4 players. After each card it is the turn of the next number, and after the last player that of player 1. | R73, R74 | Test |
@@ -399,7 +399,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D395 | Game | When an age begins, every player has 3 coins. | R201 | Test |
 | D396 | Page | At most two walkers on a road, one for every four cards, a second worker only from nine cards on, and two people in a city. | R202 | Test |
 | D397 | Page | The theatre stands at the point of its city that is nearest to the middle of all its cards. A card with much city is preferred to the line between two cards. | R203 | Test |
-| D398 | Page | The small temple is 1.25 times as large as before, on a green hill, with violet smoke that rises slowly. | R204 | By eye |
+| D398 | Page | The small temple is 1.25 times as large as before, on a green hill, with violet smoke that rises slowly. Replaced by D559 in step 36. | R204 | By eye |
 | D399 | Civilisation | A place takes one building or one wonder: C theatre, village agora, L harbour, O taverna, small temple great temple. | R205 | Test |
 | D400 | Score | Points at once: theatre 6, agora 3, harbour 4, taverna 3, great temple 6, wonder 12. | R205 | Test |
 | D401 | Page | The price list has one line for each building, with its one place, then the gift or the wonders. The hammer and the choice work as before. | R205 | Test |
@@ -613,7 +613,7 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |
 | Light of a shooting star | 0.45, 2 pixels thick | 1, 3 pixels thick | The student: "not too bright" |
 | Flag | 30 pixels in a bar, 42 on a sideways tablet face to face, 44 with the big points, 19 in a sentence, 26 in the bar of a phone held sideways | | On the cards it is about 11 to 20 pixels, so the one in the bar is the clearest |
-| Temple at the end of a road | 81 of 100 from the side where the road comes in, size 1.5 | 52 (the middle) and size 1.7, before step 11; 77 and 79 | In the middle, a third of its places were partly covered. At 77 and 79 a cape still touched it in a few of 3200 tries, at 81 in none |
+| Temple at the end of a road | 60 of 100 from the side where the road comes in, size 1.1 of the larger drawing | 81 and size 1.5 until step 35; 52 (the middle) and size 1.7, before step 11; 77 and 79 | In the middle, a third of its places were partly covered. At 77 and 79 a cape still touched it in a few of 3200 tries, at 81 in none |
 | Cards for 3 and 4 players | 72, the same pile | 96 | Simulation of 4000 games for each number, players who like to finish things. Turns each: 36, 24, 18. Landscapes finished: 36, 37, 37. Average points each: 123, 85, 63. With 96 cards the map grows from 16 by 12 to 19 by 15 cards, too large for the height of a tablet |
 | Place at the table | player 1 starts | | In the same games the first to the last player win 52, 48% (two), 33, 35, 32% (three) and 26, 26, 25, 24% (four). Nobody needs a bonus for the place |
 | Last card, 3 and 4 players | at least as many points as the best other player, and 2 extra | 2 extra only | It raises somebody in 11% of the finished landscapes (5% with two in the same simulation), and gives each about 4 to 6 points a game more. The places stay equally good |

@@ -69,7 +69,7 @@ test("D435: a new game takes away the bars of the last one before it gives out t
   const order = [], bars = { set innerHTML(text) { order.push(`bars "${text}"`); } };
   screen.elements = { bars, civRules: {} };
   const page = pageWith(gameWith({ players: 3 }));
-  for (const [name, does] of [["painter", ["forget"]], ["life", ["begin"]], ["maze", ["begin"]], ["sky", ["beginNight", "raiseMoon"]], ["statue", ["begin"]], ["welcome", ["forget"]], ["banner", ["writeWhose"]]])
+  for (const [name, does] of [["painter", ["forget"]], ["life", ["begin"]], ["maze", ["begin"]], ["sky", ["beginNight", "raiseMoon"]], ["statue", ["begin"]], ["scene", ["begin"]], ["welcome", ["forget"]], ["banner", ["writeWhose"]]])
     page[name] = Object.fromEntries(does.map((one) => [one, () => {}]));
   page.settle = () => order.push("seats");
   try { page.start(gameWith({ players: 3 })); } catch (error) { if (!/classList/.test(error.message)) throw error; page.settle(); }

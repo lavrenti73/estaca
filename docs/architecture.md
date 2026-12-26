@@ -75,7 +75,7 @@ The map of the game is called Board here, because "Map" already means something 
 
 ## Inside Page
 
-Page is one box on the diagram, and six classes in the code since step 21. Today they are fourteen: the last two, Signs and Flights, came out of Page in step 31. Before, one class had 1,763 lines, almost half of the code. No other box sees the difference, except Controls, which asks the class that knows the answer.
+Page is one box on the diagram, and six classes in the code since step 21. Today there are more: Signs and Flights came out of Page in step 31, and Scene came in step 36. Before, one class had 1,763 lines, almost half of the code. No other box sees the difference, except Controls, which asks the class that knows the answer.
 
 | Class | Its one job | Does not do |
 |---|---|---|
@@ -91,6 +91,7 @@ Page is one box on the diagram, and six classes in the code since step 21. Today
 | Maze | Ariadne, her thread and the eyes of the Minotaur in the newest labyrinth: who goes where, and what a tap does | Does not know the rules, only which labyrinth is the newest, whether it is finished, and whether a Minotaur is out |
 | PriceList | Shows one player the price list, turned to them | Does not know what one can pay: it asks Civilisation |
 | ScourgeScene | Shows Scylla and Medusa, the nymph and the girl: where they are, how they change, and what a tap on them says | Does not decide who comes or what turns them back |
+| Scene | Shows and explains the Minotaur, Circe, Scylla and Medusa in a round picture for a few seconds, when one of them comes and when one is turned back | Does not decide who comes, and nobody waits for it |
 | Explainer | Shows the plate for what somebody holds: finds what lies there, and says what it is, what it does and how it stands now | Does not know a rule or a number: it asks the rules. Changes nothing |
 | Signs | Shows what stays on the map for a while: points, the evening, and the scaffold of a new building, and says when it goes | Does not count points |
 | Flights | Shows what flies over the screen: the coin that is paid, and goods on their way into a chest. Alone, it keeps the own chest in the bar until they are there | Does not know what a good is worth |
