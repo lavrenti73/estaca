@@ -77,8 +77,8 @@ test("D465: a tap on Medusa lights the squares that help, and the plate with wor
   assert.equal(parts.length, 1, "a second tap adds nothing");
 });
 
-test("D465: Scylla: how many fish are missing, and what brings them", (t) => {
-  for (const [eaten, expected] of [[0, ["5", "=", "=", "+2"]], [4, ["1", "=", "=", "+5"]]]) {
+test("D465, D587: Scylla: how many fish are missing, what brings them, and what an evening without a fish costs", (t) => {
+  for (const [eaten, expected] of [[0, ["5", "=", "=", "+2", "−2"]], [4, ["1", "=", "=", "+5", "−2"]]]) {
     const { page, parts } = tapped(gameWith("scylla", { eaten }));
     t.after(() => clearTimeout(page.signs.timers.hint));
     same(texts(parts[0]), expected);

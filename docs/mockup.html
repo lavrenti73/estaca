@@ -228,32 +228,16 @@
   .player1 { --own: var(--player1); }
   .player2 { --own: var(--player2); }
   .player3 { --own: var(--player3); }
-  /* While Scylla is hungry: her small head and -2 inside the plate, right of the points. The place for it stays free until she goes, so nothing moves when a sign goes. */
-  .tribute { position: absolute; right: 7px; top: 50%; z-index: 1; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 0; translate: 0 -50%; border: 0; background: none; color: inherit; font: inherit; font-size: 11px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
-  .tribute svg, #panel .tribute svg { flex: none; display: block; width: 18px; height: 18px; overflow: hidden; }
-  .hungry:not(.over) .player.plate { padding-right: 29px; }
-  :is(.table, .low).hungry:not(.over) .player.mine { gap: 6px; padding: 0 29px 0 7px; }
-  :is(.table, .low).hungry:not(.over) :is(.who, .others) { gap: 9px; }
-  .four.table.hungry:not(.over, .tight) .player.mine { padding-right: 29px; }
-  :is(.table, .low):not(.over) .player.mine > .tribute { right: 5px; font-size: 12px; }
-  :is(.table, .low):not(.over) .player.mine > .tribute svg { width: 21px; height: 21px; }
-  .tight.hungry:not(.over) .player.mine { gap: 4px; padding: 0 23px 0 5px; }
-  .tight:not(.over) .player.mine > .tribute { right: 3px; font-size: 11px; }
-  .tight:not(.over) .player.mine > .tribute svg { width: 18px; height: 18px; }
-  body.hungry:not(.over, .table, .low, .beside) .player.plate { padding-right: 27px; }
-  body.many.hungry:not(.over, .table, .low, .beside) .player.plate { padding-right: 25px; }
-  body.many:not(.over, .table, .low, .beside) .player > .tribute { right: 4px; }
-  .ownbar.hungry:not(.over) #other .player.plate { gap: 4px; padding-right: 25px; }
-  .ownbar.hungry:not(.over) #other .player > .tribute { right: 5px; }
-  .ownbar.hungry:not(.over) #panel .player.mine { gap: 4px; padding: 0 25px 0 6px; }
-  .ownbar.hungry:not(.over) #panel .player.mine > .tribute { right: 4px; }
-  /* Beside the map a plate is narrow: its flag and points give way a little. */
-  .beside.hungry:not(.over) .player.plate { gap: 3px; padding: 6px 20px 6px 4px; }
-  .beside.hungry:not(.over) .player.plate > .flag { width: 22px; height: 22px; }
-  .beside.hungry:not(.over) .player.plate b { font-size: 16px; letter-spacing: -.3px; }
-  .many.beside.hungry:not(.over) #panel .who { row-gap: 11px; }
-  .beside:not(.over) .player > .tribute { right: 2px; font-size: 10px; }
-  .beside:not(.over) .player > .tribute svg { width: 16px; height: 16px; }
+  /* While Scylla is hungry: her small head and -2 at the lower corner of a plate, like the points won at the upper one. */
+  .tribute { position: absolute; right: -4px; bottom: -8px; z-index: 1; display: flex; align-items: center; gap: 2px; height: 17px; margin: 0; padding: 0 5px 0 2px; border: 0; border-radius: 9px; background: var(--dark); color: #fff; font: inherit; font-size: 12px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; }
+  .tribute svg, #panel .tribute svg { flex: none; display: block; width: 15px; height: 15px; overflow: hidden; }
+  /* Small plates close together need a little room for it, as long as she is there. */
+  body.many.hungry:not(.over, .table, .low, .beside) .player.plate { padding-right: 22px; }
+  .beside.hungry:not(.over) .player.plate { gap: 4px; }
+  .beside.hungry:not(.over) .player.plate > .flag { width: 24px; height: 24px; }
+  .beside.hungry:not(.over) .player.plate b { font-size: 18px; }
+  .many.beside.hungry:not(.over) #panel .who { row-gap: 18px; }
+  .beside:not(.over) .player > .tribute { bottom: -9px; }
   .player:has(> .tribute) { cursor: pointer; }
   .puff { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
   .puff span { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #f4f1e6; }
@@ -10788,14 +10772,8 @@ const DEMO = (() => {
 {
   const css = document.createElement("style");
   css.textContent = `#demo { position: absolute; z-index: 3; left: 92px; bottom: min(215px, 22vh); display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 12px; background: #fff8e2; box-shadow: 0 3px 12px #0006; } #demo button { min-height: 40px; padding: 4px 10px; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; line-height: 1.15; }`;
-  // The other two looks of Scylla's sign: in the lower corner, dark like the points won (B), or in the player's colour (C).
-  css.textContent += `
-    body:is([data-look="B"], [data-look="C"]):not(.over) .player.plate > .tribute { inset: auto -4px -8px auto; flex-direction: row; gap: 2px; height: 17px; padding: 0 5px 0 2px; translate: none; border-radius: 9px; background: var(--dark); color: #fff; font-size: 12px; }
-    body[data-look="C"]:not(.over) .player.plate > .tribute { background: var(--own); }
-    body[data-look="C"]:not(.over) .player3.plate > .tribute { color: var(--dark); }
-    body:is([data-look="B"], [data-look="C"]):not(.over) .player.plate > .tribute svg { width: 15px; height: 15px; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="2">Scylla, 2 players</button><button data-do="4">4 players</button><button data-do="alone">Alone, the Fox</button><button data-do="evening">Jump to the evening</button><button data-do="look">Look A, tap for the next</button></div>`);
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo"><button data-do="2">Scylla, 2 players</button><button data-do="4">4 players</button><button data-do="alone">Alone, the Fox</button><button data-do="evening">Jump to the evening</button></div>`);
   const start = (players, rival) => {
     document.querySelectorAll("dialog[open]").forEach((one) => one.close());
     const game = DEMO.begin(players);
@@ -10816,16 +10794,11 @@ const DEMO = (() => {
     page.draw();
   };
   byId("demo").addEventListener("click", ({ target }) => {
-    if (target.dataset.do === "look") {
-      const look = { A: "B", B: "C", C: "A" }[document.body.dataset.look];
-      document.body.dataset.look = look;
-      target.textContent = `Look ${look}, tap for the next`;
-    } else if (target.dataset.do === "evening") toEvening();
+    if (target.dataset.do === "evening") toEvening();
     else if (target.dataset.do === "alone") start(2, "Fox");
     else if (target.dataset.do) start(Number(target.dataset.do));
   });
   DEMO.start = start;
-  document.body.dataset.look = "A";
   start(2);
 }
 const watcher = new ResizeObserver(() => page.resized());

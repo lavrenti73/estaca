@@ -143,7 +143,7 @@ test("D565: the first scene says what the creature does and what helps, the shor
     assert.equal(texts(Scene.picture(kind, 4)).length, 3);
     assert.equal(texts(Scene.picture(kind, 4, true)).length, 1);
   }
-  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /Give her 5 fish, one each turn/);
+  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She wants 5 fish, one each turn/);
   assert.match(texts(Scene.picture("medusa", 4)).join(" "), /Close a lake/);
   assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple card to call Circe/);
 });
