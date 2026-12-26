@@ -928,3 +928,5 @@ One player always gives, the other always builds. 240 games of two for each line
 | B: only gifts give her stones, 3 + 6 | 50 of 100 | 24% | never |
 
 So giving is already the better way today. One could not see it, because the plate of the gift showed no points.
+
+Four players, 160 games for each line (25 of 100 would be even, the error is about 4). With A one giver among three builders wins 29, and the third age comes in 42%. With B that giver wins 22, the second age comes in 59%, and the third never. If nobody gives, the second age always comes with A and never with B.
