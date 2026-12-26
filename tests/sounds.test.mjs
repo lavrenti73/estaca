@@ -396,7 +396,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 23]);
+  same([log.contexts.length, log.decoded], [0, 25]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -406,12 +406,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [23, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [25, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 23, "who has switched them off needs none");
+  assert.equal(log.decoded, 25, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -448,11 +448,11 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 600 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 650 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 23);
-  assert.ok(code.length < 600_000, `${code.length} signs`);
+  assert.equal(tapes.length, 25);
+  assert.ok(code.length < 650_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);

@@ -199,7 +199,7 @@ test("D214: the pile has 96 cards, and two, three or four players share them", (
   for (const players of [2, 3, 4]) assert.equal(96 % players, 0);
   same([count("PPRP"), count("RRRP")], [4, 5]);
   const edges = cards().join("");
-  same([..."CLOM"].map((land) => edges.split(land).length - 1), [41, 25, 23, 23]);
+  same([..."CLOM"].map((land) => edges.split(land).length - 1), [43, 27, 25, 25]);
 });
 
 test("D215: at least 70 of the 216 holes with three sides have a card (D553)", () => {
@@ -297,10 +297,10 @@ test("D219: a tap on a balloon goes to it, but a marked square in front gets the
   assert.deepEqual(calls, ["balloon", "square", "card"]);
 });
 
-test("D532: the road bends on 9 of the 96 cards, two of them beside a city, to the left and to the right", () => {
+test("D532: the road bends on 7 of the 96 cards, two of them beside a city, to the left and to the right", () => {
   const bends = (edges) => edges.split("R").length === 3 && turns(edges).some((one) => one.startsWith("RR"));
-  assert.equal(cards().filter(bends).length, 9);
-  assert.equal(count("PPRR"), 7);
+  assert.equal(cards().filter(bends).length, 7);
+  assert.equal(count("PPRR"), 5);
   same(["RRCP", "RRPC"].map(count), [1, 1]);
   for (const land of "LOM") same([count(`RR${land}P`), count(`RRP${land}`)], [0, 0], land);
   assert.equal(count("HRHR"), 0);

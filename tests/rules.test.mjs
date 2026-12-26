@@ -42,7 +42,8 @@ test("D1: a new game has 96 cards in a random order", () => {
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
   assert.deepEqual(count, { // the table "The 96 cards" in docs/design.md
-    PRPR: 8, PPRR: 7, RRRP: 5, PPRP: 4,
+    PRPR: 6, PPRR: 5, RRRP: 5, PPRP: 4,
+    CCPP: 1, LLPP: 1, OOPP: 1, MMPP: 1,
     CPPP: 5, LPPP: 6, OPPP: 6, MPPP: 6, HPPP: 6,
     CPCP: 3, LPLP: 3, OPOP: 3, MPMP: 3, HPHP: 2, CCCP: 1,
     CPRP: 6, CCCR: 2, RRCP: 1, RRPC: 1,

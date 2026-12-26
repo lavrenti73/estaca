@@ -221,7 +221,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D217 | Page | A tapped balloon needs 3.4 s to rise, at most 2.6 cards high, while it shrinks to a tenth. It is a star for 2.6 s, and floats back in 4 s to where it was. A tap in between does nothing, nor does one when nothing moves. | R117 | Test |
 | D218 | Page | While a balloon is in space its time stands still. Who rides stays in it and flies along, and nobody gets on or off. | R117 | Test |
 | D219 | Controls | A tap on a balloon goes to it, but a marked square in front of it gets the tap first. | R117 | Test |
-| D220 | Pile | No card has a land on just two sides that touch (5 until step 33). 14 have one land on two opposite sides, 9 on three sides, and none on all four (D553). | R118 | Test |
+| D220 | Pile | Four cards have a land on just two sides that touch, one of each kind (5 until step 33, none until step 37, D611). 14 have one land on two opposite sides, 9 on three sides, and none on all four (D553). | R118 | Test |
 | D221 | Pile | At least 70 of the 216 holes with three sides have a card (150 until step 33, 130 in step 34, 120 in step 35). | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 | D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
@@ -495,7 +495,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
 | D492 | Page | A game begins, a new age begins and the game ends with three pieces of one song, see D546. | R248, R281 | By eye and ear |
 | D493 | Page | The cicadas follow the hour of the sky (`HOURS`, noon is 0.5): silent until 0.22, then up along half a sine wave to noon and down to silence at 0.80. The hour moves with each card, so the loudness glides to its new value in about 4 seconds. At noon they are at 4 of 10. From 0.88 to 0.12 the owl calls every 10 to 25 seconds. All recordings but the cicadas are each time up to 4% higher or lower. | R249 | Test |
-| D494 | Page | The 23 recordings stand as text in a script of their own, before that of the page: about 600 KB. Each is mono, starts at once and is at most 4 seconds long, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D494 | Page | The 25 recordings stand as text in a script of their own, before that of the page: about 620 KB. Each is mono, starts at once and is at most 4 seconds long, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
 | D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
 | D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
 | D497 | Controls | The first touch or key makes the sound ready, and every later one wakes it if the device has stopped it. When the game is out of sight, it is silent. A sound that comes more than a second late is left out, the song of D492 only after 4 seconds. | R251 | Test |
@@ -539,7 +539,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D535 | Page | The chest of a treasury is 1.12 times its drawing instead of 0.95, and stands in front of the house, which is 0.78 times its drawing and a little to the right. | R273 | By eye |
 | D536 | Page | The summary page is made by a script that reads the pictures, numbers, prices, texts and sounds out of index.html. It is an artifact of its own and no part of the game. | R274 | By eye |
 | D537 | Pile | Out go CLCO, LOLM, OMOC, MCML, CLLP, OLLP, CCRR, OORR, MMRR, HCPO and HLPM. In come CPPP, LPPP, OPPP, MPPP, one more each of CPCP, LPLP, OPOP and MPMP, two more HPPP and one more RRRP. LRMR becomes LRRM: the same lake, mountains and road, but the road bends. Without it no card fits a corner with mountains and then a lake (R69). The crowded ones stay away, and D553 and D554 have the numbers of today. (It changes D208, D220, D221, D249 and D532.) | R275 | Test |
-| D538 | Pile | No card has a land on just two sides that touch, except a road. 14 have one land on two opposite sides, 9 on three sides and none on all four. At least 70 of the 216 holes with three sides have a card. | R275 | Test |
+| D538 | Pile | Only the four corners of D611 have a land on just two sides that touch (none until step 37), except a road. 14 have one land on two opposite sides, 9 on three sides and none on all four. At least 70 of the 216 holes with three sides have a card. | R275 | Test |
 | D539 | Ages | Athena needs 5 stones for the Archaic Age and then 11 for the Classical Age (6 and 13 until step 35, D558). (It changes D311 and D449.) | R276 | Test |
 | D540 | Game | Each player has 3 coins at the start and again 3 when an age begins. | R277 | Test |
 | D541 | Page | The Speaker asks the browser to be treated like a film (`navigator.audioSession.type = "playback"`, Safari from iOS 17) and gives that back when it falls silent. Out of sight it closes its sound, and in sight it begins a new one, because Safari does not always bring an old one back. If a touch finds that the sound has not moved for 1.5 seconds (`STUCK`), it also begins a new one. A sound that failed is tried again at the next touch. (It changes D497.) | R278 | Test |
@@ -554,7 +554,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D550 | Card | A crossing without an own road has the balloon if a city, mountains or a labyrinth lie on both sides of the way. Every other one has the boat. (It changes D502 and D533.) | R285 | Test |
 | D551 | Page | On each side with open meadow an arm runs out of the ferryman's water, 45 of 100 far, gets narrow and ends in reeds. On two such sides it looks like an S. It never runs towards a land or to the corner with the flag, and never leaves the card. Beside a lake his water runs into it. | R285 | Test |
 | D552 | Page | "What scores?" and the plate of an open land say "three times". The small print of the bar gives the points of a card, already times three. | R284 | Test |
-| D553 | Pile | One thing only, 68 cards: each of CPPP 5, LPPP, OPPP and MPPP 6, CPCP, LPLP, OPOP and MPMP 3, CCCP 1, HPPP 6, HPHP 2, PRPR 8, PPRR 7, RRRP 5, PPRP 4. (With D554 it replaces D548 and the numbers of D538.) | R286, R287 | Test |
+| D553 | Pile | One thing only, 68 cards: each of CPPP 5, LPPP, OPPP and MPPP 6, CPCP, LPLP, OPOP and MPMP 3, CCCP 1, HPPP 6, HPHP 2, CCPP, LLPP, OOPP and MMPP 1, PRPR 6, PPRR 5, RRRP 5, PPRP 4. (With D554 it replaces D548 and the numbers of D538.) | R286, R287 | Test |
 | D554 | Pile | Two or more, 28 cards: a city with a road CPRP 6, CCCR 2, RRCP and RRPC 1; two lands face to face CPLP, OPLP, MPCP, CPOP, LPMP and OPMP 2, with a way for a coin between them; a large land beside another CCCM, CCCO, LLLC, LLLM, OOOL and MMMO 1. Each two sides that meet at a corner still have a card, but not a road beside a lake, a grove or mountains. | R286, R287 | Test |
 | D555 | Pile | The new cards of the Archaic Age are LPOP, OPPL, OOLO, PLPP, PLPL and PLLL, those of the Classical Age RPCP, PPOP, PMPM, PRCR, POPO and PPMP. Only a card with a city has a road. (It changes D448.) | R288 | Test |
 | D556 | Civilisation | A finished road is a trade road if one of its cards shows a city, and it also has a second card with a city, a village, a grove, a lake or mountains. A card that it crosses for a coin counts. (It changes D287.) | R289 | Test |
@@ -614,7 +614,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D613 | Page | The price list shows "+6 later" for a gift in the same gold, with the same head. | R315 | Test |
 | D614 | Page | The plate that comes when somebody pokes Athena has one golden line: the flag of each player who gave, and 6 points for each gift. Without gifts the line is not there. | R315 | Test |
 | D615 | Page | A picture of a creature takes taps from 0.6 seconds on. Until then a tap goes to the map, for which it was meant. | R316 | Test |
-| D616 | Controls | A tap on the open picture does the same as the (x), and nothing on the map. | R316 | Test |
+| D616 | Page | A tap on the open picture does the same as the (x), and nothing on the map. | R316 | Test |
 | D617 | Page | The points of the evening rise on the map for 0.9 seconds, each one from its sun, and fly in 0.8 seconds to the plate of their player. | R317 | Test |
 | D618 | Page | Then the plate shows for 4 seconds a setting sun and "+5" in place of the flag and the total. The −2 of Scylla stands at its corner in the same moment. (Look A; look B is a large number beside the plate.) | R317 | Test |
 | D619 | Page | Until then the total stays without the points of the evening. Then it counts up to the true number in 0.9 seconds. A new card does not stop it, and the next player can play all the time. Without motion the number is there at once. | R317 | Test |
@@ -740,10 +740,11 @@ Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, 
 
 One thing only, 68 cards:
 
-- Roads: PRPR 8, PPRR 7, a village RRRP 5, a temple PPRP 4.
+- Roads: PRPR 6, PPRR 5, a village RRRP 5, a temple PPRP 4.
 - One land that ends: CPPP 5, LPPP, OPPP and MPPP 6 each, HPPP 6.
 - Side to side: CPCP, LPLP, OPOP and MPMP 3 each, HPHP 2.
 - Three sides: CCCP 1.
+- Two sides that touch: CCPP, LLPP, OOPP and MMPP 1 each (step 38).
 
 Two things, 28 cards:
 
@@ -751,7 +752,7 @@ Two things, 28 cards:
 - Two lands face to face, 2 each: CPLP, OPLP, MPCP, CPOP, LPMP, OPMP.
 - A large land beside another, one each: CCCM, CCCO, LLLC, LLLM, OOOL, MMMO.
 
-City, lake, grove and mountains have 41, 25, 23 and 23 edges in the pile, the labyrinth has 10 and roads have 61. The starting card is CRPR, and no card in the pile is like it.
+City, lake, grove and mountains have 43, 27, 25 and 25 edges in the pile, the labyrinth has 10 and roads have 53. The starting card is CRPR, and no card in the pile is like it.
 
 ### Step 36: structures that stand alone
 
