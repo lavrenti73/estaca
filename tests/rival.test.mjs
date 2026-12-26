@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadPage, loadRules } from "./load.mjs";
 
-const { Game, Pile, Card, Board, Rival } = loadRules();
+const { Game, Pile, Card, Board, Landscape, Rival } = loadRules();
 const { Banner, controlsOf, pageWith, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 
@@ -92,15 +92,47 @@ test("D238: the Owl finishes what gives it many points, when it notices it", () 
   assert.deepEqual([move.row, move.column, move.edges], [1, 0, "OPPP"]);
 });
 
+const squares = Array.from({ length: 1000 }, (_, row) => ({ row, column: 0 }));
+// Which part of the squares a rival notices in each of 200 turns.
+const partsNoticed = (name) => { const rival = new Rival(name, chanceFrom(5));
+  return Array.from({ length: 200 }, () => rival.notice(squares, rival.sharpness()).length / 1000);
+};
+const mean = (list) => list.reduce((sum, one) => sum + one, 0) / list.length;
+
 test("D238, D239: both overlook squares, the Fox more, but it has bright moments. At least one square is left", () => {
-  const squares = Array.from({ length: 1000 }, (_, row) => ({ row, column: 0 }));
-  const part = (name) => { const rival = new Rival(name, chanceFrom(5)); return Array.from({ length: 200 }, () => rival.notice(squares, rival.sharpness()).length / 1000); };
-  const mean = (list) => list.reduce((sum, one) => sum + one, 0) / list.length;
-  const fox = part("Fox"), bright = fox.filter((one) => one === 1);
-  assert.ok(Math.abs(mean(part("Owl")) - 0.4) < 0.02);
+  const fox = partsNoticed("Fox");
+  assert.ok(Math.abs(mean(partsNoticed("Owl")) - 0.4) < 0.02);
   assert.ok(Math.abs(mean(fox.filter((one) => one < 1)) - 0.2) < 0.02);
-  assert.ok(Math.abs(bright.length / 200 - 0.25) < 0.1, `${bright.length}`);
   assert.equal(new Rival("Owl", () => 0.99).notice(squares, 0.4).length > 0, true);
+});
+
+test("D630: in one turn of three the Fox notices all squares", () => {
+  const bright = partsNoticed("Fox").filter((one) => one === 1);
+  assert.ok(Math.abs(bright.length / 200 - 0.33) < 0.05, `${bright.length} of 200`);
+});
+
+test("D628: the Fox builds its own grove, although the same card could ruin the city of the player", () => {
+  // The city of the player is open at the top. A card at its corner would leave a hole there that no card fits.
+  const placed = [["CPCP", 0, 0, 1], ["PPRR", 0, -1, 2], ["CPPP", 1, 0, 1], ["PPOP", 1, 1, 2]];
+  const kinds = { CPPP: 3, OPPP: 3, OPOP: 2, CPCP: 2, PRPR: 3, LPPP: 3, MPPP: 3 };
+  for (const chance of [seesAll, chanceFrom(2), chanceFrom(3)]) {
+    const fox = Object.assign(new Rival("Fox", chance), { sharpness: () => 1 });
+    const move = fox.chooseMove(viewOf(placed, "OPOP", { kinds, coins: [0, 0] }));
+    assert.deepEqual([move.row, move.column, move.edges], [2, 1, "OPOP"]);
+  }
+});
+
+test("D628: a point of the player counts a quarter for the Fox, but the player that it imagines plays with full weight", () => {
+  assert.equal(Rival.lead([8, 4], 2), 4 - 8 / 4);
+  assert.equal(Rival.lead([8, 4], 1), 8 - 4);
+});
+
+test("D629: the Fox reckons with four cards for one that fits", () => {
+  const board = new Board(new Card("LPPP")), hidden = ["LPPP", "PPPP", "PPPP", "PPPP"];
+  board.at(0, 0).player = 2;
+  const outlook = Rival.outlookFor({ board, coins: [3, 3], me: 2, worth: null }, hidden)();
+  const certain = Rival.promise(new Landscape(board, 0, 0, "L"), 2, Rival.fittingIn(board, hidden), Infinity);
+  assert.ok(Math.abs(outlook / certain - (1 - 0.75 ** 4)) < 0.001, `${outlook / certain}`);
 });
 
 test("D239: the Fox does not leave a big landscape for the player to finish, when it notices it", () => {

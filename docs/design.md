@@ -240,7 +240,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D236 | Game | It can have a rival, who is always player 2. When it is player 2's turn it asks the rival for a move and carries it out with the same steps as for a person: reveal, turn, coin, place. | R16 | Test |
 | D237 | Rival | It tries every turn of its card on every square where it fits, and with a coin, if it has one, on every square where that helps. It answers with one of these moves. | R16 | Test |
 | D238 | Rival | The Owl first notices only some squares: each with 4 chances in 10, but always at least one. Of these it takes the move with the most points for itself now, plus something for each own card in what stays open, plus up to 6 points by chance. A coin must bring 3 points more. It never looks at the points of the player. | R126, R177 | Test |
-| D239 | Rival | The Fox notices each square with 2 chances in 10, but in one turn of four all of them. It gives each move a value: its points minus the points of the player, and for every open landscape how likely the cards left can close it, who would close it, and what each would get. A coin it keeps is worth 2 points. | R127, R177 | Test |
+| D239 | Rival | The Fox notices each square with 2 chances in 10, but in one turn of three all of them (D630). It gives each move a value: its points minus a quarter of the points of the player (D628), and for every open landscape how likely the cards left can close it, who would close it, and what each would get. A coin it keeps is worth 2 points. | R127, R177 | Test |
 | D240 | Rival | With its 6 best moves the Fox looks further: 12 times it imagines an order of the cards left, plays the next turn of the player and its own, and takes the average. It uses the same 12 for all 6 moves. After about one second it stops and takes the best move so far. | R127 | Test |
 | D241 | Rival | In simulated games the Fox wins at least 60 of 100 against the Owl, and the Owl wins at least 80 of 100 against moves by chance. An Owl that notices half of the squares stands in for a person: it wins 55 to 80 of 100 against the Owl and 40 to 60 against the Fox. | R126, R127, R177 | By eye, in a simulation: too slow for the tests |
 | D242 | Pile | It tells how many of each kind are left, in the order of the alphabet, so nobody can learn the order of the cards from it. | R128 | Test |
@@ -672,7 +672,7 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | Crumbling | 0.9 s until the last piece starts, 1.1 s for each fall | | About two seconds: long enough to enjoy, short enough to see it every time |
 | Length of a day | 400 s at least, three days in one game | 1000 s and one day (step 8); one and five days can be tried in the mock-up | At 18 seconds a turn a day takes about 8 minutes, and sun and moon move about 4 pixels a second on a tablet. Before it was about 1 |
 | The Owl | notices 4 of 10 squares, and up to 6 points by chance | all squares, as before; half | A middling player (an Owl that notices half) lost 86 to 90 of 100 to the old Owl. Against the new one they win 64 to 68 of 100, in 600 games |
-| The Fox | notices 2 of 10 squares, but everything in one turn of four; 6 moves, 12 imagined orders, 2 turns ahead | everything on every turn, as before | A middling player won 0 of 24 against the old Fox. Against the new one they win 50 of 100, in 72 games. It wins 78 of 100 against the new Owl, in 72 games |
+| The Fox | notices 2 of 10 squares, but everything in one turn of three (four until step 39); 6 moves, 12 imagined orders, 2 turns ahead | everything on every turn, as before | A middling player won 0 of 24 against the old Fox. Against the new one they win 50 of 100, in 72 games. It wins 78 of 100 against the new Owl, in 72 games |
 | Crimson | #33254f, #7e2c4b, #bb4244 | | The student: "nice crimson colours" |
 | Day | #3a6479, #557f8d, #7d9c98 | #2b6289, #3f7d9c, #5795a8, a clearer blue | Soft, like an old painted map, and darker than the land |
 | Shooting stars | one every 60 to 120 s | every 35 to 70 s | The student: "a few". Only at night, so about 4 to 8 in a game of 20 minutes |
@@ -950,5 +950,7 @@ Games between programs, not people, all with Civilisation. The other player is t
 | They count a quarter | 59 | 4 | 178 : 186 | 5.1 | 68% |
 | They count nothing | 53 | 3 | 179 : 184 | 5.2 | 70% |
 | **The new Fox: a quarter, patient, bright in one turn of three** | 63 | 3 | 183 : 199 | 5.5 | 69% |
+
+Without Civilisation, in 200 games each, the Fox of version 38 wins 65 against the middling player and the new one 68, and it ruins in 3 of 100 turns instead of 12.
 
 The error of the wins is about 4. Against the Owl, in 100 games each, the Fox of version 38 wins 77 and the new one 80. The rest of the ruins is by accident. A Fox that fights only landscapes with four or more cards of the player was the same within the error, because these are rare. Not known from this: whether it is more fun, and whether it still surprises. Only play can tell. Scripts: `notes/step-39/` in the project files.
