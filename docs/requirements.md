@@ -110,6 +110,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N94 | (with a photo of a balloon over a meadow) "mmm this is over land… should be water" | (not asked yet) |
 | N95 | "Too many structures depend on other elements (structures and roads)." "Structure should be able to be built alone... including roads." | (not asked yet) |
 | N96 | "That allows to build nice maps, and roads meander between and only sometimes are on the same tile as a structure. I would focus on cities first, people can enter cities. And then roads can cross tiles with coins." | (not asked yet) |
+| N97 | "What is not clear, not visible enough, is when the magician comes to kill the Minotaur, and how the temple looks." (He is still never killed.) | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -409,5 +410,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R288 | 36 | The new cards of both ages follow the same idea. The ship lies on a lake without a road, and the treasury stands beside a road only where there is a city too. (It changes R224.) | N95, N96 | A new card ties a road to a lake, a grove or mountains. |
 | R289 | 36 | A finished road is a trade road if it passes a city and also another card with a city, a village, a grove, a lake or mountains. A land that it crosses for a coin counts, as before, and now the rules in the game say so. (It changes R154.) | N96, N95 | A road from one city to the next earns nothing in the evening, or a player crosses a lake and does not know that it counts. |
 | R290 | 36 | Athena needs 5 stones for the second age and 11 for the third (6 and 13 before), because each card now brings fewer lands. Everybody keeps 3 coins in each age. (It changes R276.) | N95, N40 | In simulated games the third age comes less often than with the cards of step 35, or players often want to pay and have no coin left. |
+| R291 | 36 | The temple of Circe looks like no other building: a violet dome with a gold star, and violet fires. The great temple that grows out of it has the same colours. (It changes R204.) | N97, N54 | Somebody takes it for a house, a theatre or another temple, or asks which temple brings Circe. |
+| R292 | 36 | When Circe comes, and when she finds the Minotaur, everybody sees it large in the middle of the map for a few seconds, wherever the map is. It changes no points and no turn, and nobody has to wait for it. | N97, N32 | She comes or turns him into a princess, and a player did not notice, or a player must wait before the next card. |
+| R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

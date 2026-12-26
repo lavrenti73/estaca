@@ -560,6 +560,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D556 | Civilisation | A finished road is a trade road if one of its cards shows a city, and it also has a second card with a city, a village, a grove, a lake or mountains. A card that it crosses for a coin counts. (It changes D287.) | R289 | Test |
 | D557 | Page | "What scores?" and the plate of a road say the rule of D556, and that a land crossed for a coin counts. | R289 | By eye |
 | D558 | Ages | Athena needs 5 stones for the second age and 11 for the third. | R290 | Test |
+| D559 | Page | Circe's temple is about 70 wide and stands near the middle of its card: a violet dome, a gold star, white columns, a lit door and two violet fires. The great temple has a violet roof with the same star. | R291 | By eye |
+| D560 | Page | When Circe comes, a round picture opens out of the temple into the middle of the free part of the map, 0.5 seconds after the card, for 4.2 seconds: the temple shines, she steps out, grows and lifts her wand. Below it stands "Circe is coming!". | R292 | Test |
+| D561 | Page | When she finds him, the picture opens after 1.2 seconds, for 5: she casts her spell, smoke hides him, and the princess turns round with hearts. Below it stands "Circe has found him!". The 5 points on the map come when it has closed. (It adds to D266.) | R292 | Test |
+| D562 | Page | The picture is at most 460 wide, and two thirds of the shorter side of the map. It is turned to whoever laid the temple, takes no tap, and the next card ends it. Without moving things it stands still. | R292 | Test |
+| D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
+| D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
