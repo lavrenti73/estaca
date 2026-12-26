@@ -251,6 +251,13 @@
   .payday { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; }
   .payday svg, #panel .payday svg { flex: none; display: block; width: 26px; height: 15px; }
   .payday svg path { stroke: #fff8e2; }
+  /* What a scourge kept: her head and the number on a dark ground, beside the points of the whole day. */
+  .payday.robbed { gap: 4px; font-size: 16px; }
+  :is(.table, .low):not(.over) .player.mine > .payday.robbed { font-size: 21px; }
+  .tight:not(.over) .player.mine > .payday.robbed, .many:not(.over) .player:not(.mine) > .payday.robbed { font-size: 15px; gap: 2px; }
+  .beside:not(.over) .player > .payday.robbed { font-size: 13px; gap: 2px; }
+  .kept { display: flex; align-items: center; gap: .25em; padding: .12em .55em .12em .4em; border-radius: .6em; background: var(--dark); color: #fff; font-size: .8em; line-height: 1.45; }
+  .payday .kept svg, #panel .payday .kept svg { width: 1.25em; height: 1.25em; overflow: hidden; }
   .player:has(> .payday) > :is(.flag, .head, b) { visibility: hidden; }
   :is(.table, .low):not(.over) .player.mine > .payday { font-size: 28px; }
   :is(.table, .low):not(.over) .player.mine > .payday svg { width: 32px; height: 18px; }
@@ -1426,6 +1433,7 @@ class Civilisation {
     this.evenings = Array.from({ length: DAYS }, (_, day) => Math.round(((day + EVENING) / DAYS) * cardsInPile));
     this.brought = []; // the goods that the last card brought, for the page
     this.paid = []; // what the trade roads paid after the last card
+    this.withheld = []; // the points that a scourge kept from their players in that evening
     this.unfed = []; // who gave Scylla nothing that day, when the last card brought the evening
   }
   // A closed road that passes a city and also a grove, a lake or mountains. Cards that it crosses for a coin count too.
@@ -1445,6 +1453,7 @@ class Civilisation {
     this.laid++;
     this.brought = [];
     this.paid = [];
+    this.withheld = [];
     this.unfed = [];
     const placed = { row, column, card, player };
     this.bringGoods(finished, placed);
@@ -1476,6 +1485,7 @@ class Civilisation {
   endTurn() {
     if (!this.isEvening) return;
     this.paid = this.payToday();
+    this.withheld = this.withheldToday();
     this.unfed = this.scourges.endDay();
   }
   static get landsToBuildOn() {
@@ -1510,6 +1520,13 @@ class Civilisation {
       return owners.map((player) => ({ ...Civilisation.squareOf(player, cards), points, ...(kind === "road" ? { cards } : { site }) }));
     });
   }
+  // What each player would have got too, if no scourge were out: Medusa's stone gives nothing, and Scylla stops the ships.
+  withheldToday() {
+    return this.payers
+      .map(({ owners, points, full = points, pays }) => ({ owners, points: full - (pays ? points : 0) }))
+      .filter(({ points }) => points > 0)
+      .flatMap(({ owners, points }) => owners.map((player) => ({ player, points, by: this.scourges.out })));
+  }
   // Everything that can pay in the evening: who gets how much, and whether it pays now. What is stone does not.
   get payers() {
     return [...this.payingRoads, ...this.payingBuildings, ...this.payingShips];
@@ -1517,8 +1534,10 @@ class Civilisation {
   // Each trade road pays every player with a card in it once.
   get payingRoads() {
     return this.roads.map((road) => {
-      const points = this.hasBuilding(road.cards) ? TRADE.withBuilding : TRADE.alone;
-      return { kind: "road", ...road, points, pays: !this.scourges.turnsToStone(road) };
+      const pointsWith = (hasBuilding) => (hasBuilding ? TRADE.withBuilding : TRADE.alone);
+      const points = pointsWith(this.hasBuilding(road.cards));
+      const full = pointsWith(this.hasBuilding(road.cards, true)); // without Medusa
+      return { kind: "road", ...road, points, full, pays: !this.scourges.turnsToStone(road) };
     });
   }
   get payingBuildings() {
@@ -1551,11 +1570,11 @@ class Civilisation {
     const { row, column } = [...cards].find((placed) => placed.player === player);
     return { player, row, column };
   }
-  // Does a building stand in a city on these cards? One of stone does not count.
-  hasBuilding(cards) {
+  // Does a building stand in a city on these cards? One of stone does not count, but "withStone" it does.
+  hasBuilding(cards, withStone = false) {
     return this.sites.some(
       (site) =>
-        site.land === CITY && site.building && Civilisation.touches(site, cards) && !this.scourges.turnsToStone(site),
+        site.land === CITY && site.building && Civilisation.touches(site, cards) && (withStone || !this.scourges.turnsToStone(site)),
     );
   }
   static touches(site, cards) {
@@ -2614,7 +2633,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 39, made: "26 Dec 2026, 18:55" };
+const VERSION = { step: 40, made: "26 Dec 2026, 20:08" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
@@ -4315,6 +4334,7 @@ const DUSK = `<clipPath id="duskRound"><circle r="46"/></clipPath><clipPath id="
 // The evening, for what comes again every day.
 // While Scylla is hungry: her face, a fish, and an empty place for one.
 const ONE_FISH = "M-11,0Q-3,-9 6,-1L12,-6V6L6,1Q-3,9 -11,0z";
+const FACE_OF_MEDUSA = `<svg viewBox="-13 -27 26 26" aria-hidden="true">${SCOURGE_PICTURE.medusa}</svg>`;
 const FACE_OF_SCYLLA = `<svg viewBox="-11 -23 22 22" aria-hidden="true">${SCOURGE_PICTURE.scylla}</svg>`;
 const NO_FISH_TODAY = `<path d="${ONE_FISH}" fill="none" stroke="#5a6a78" stroke-width="2" stroke-dasharray="3 2.2"/>`;
 const SUNSET = `<svg viewBox="-10 -8 20 11" aria-hidden="true"><path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.800"/></svg>`;
@@ -7837,9 +7857,16 @@ class Banner {
     return this.game.over ? total : total - this.page.signs.heldBack(player);
   }
   // For a moment in the evening the plate shows the setting sun, and what the day gave to this player.
+  // If a scourge kept something, it shows the whole day, and then the head of the scourge and what she took.
   payPicture(player) {
-    const points = this.game.over ? 0 : this.page.signs.payOf(player);
-    return points > 0 ? `<span class="payday">${SUNSET}+${points}</span>` : "";
+    const { payday } = this.page.signs;
+    if (this.game.over || payday?.stage !== "shown") return "";
+    const [points, kept, lost] = [payday.gains, payday.kept, payday.lost].map((list) => list[player - 1]);
+    if (points + kept === 0) return ""; // what Scylla takes then stands at the corner: see tribute
+    const taken = kept + lost;
+    if (taken === 0) return `<span class="payday">${SUNSET}+${points}</span>`;
+    const [name, face] = kept > 0 && payday.by === "medusa" ? ["Medusa", FACE_OF_MEDUSA] : ["Scylla", FACE_OF_SCYLLA];
+    return `<span class="payday robbed">+${points + kept}<span class="kept" aria-label="${name} took ${taken}">${face}−${taken}</span></span>`;
   }
   // While Scylla is hungry: her head and the points that this player loses this evening, until they have fed her.
   // It stays for a while when she has taken them. A tap explains it.
@@ -7847,6 +7874,7 @@ class Banner {
     const { game } = this;
     if (game.over) return "";
     const lost = this.page.signs.lossOf(player);
+    if (lost > 0 && this.payPicture(player)) return ""; // the number of the evening has it already
     const isDue = this.page.signs.feeder === player || (game.civilisation?.eveningsLeft > 0 && game.willLose(player));
     if (lost === 0 && !isDue) return "";
     const points = lost || HUNGRY_EVENING;
@@ -9770,21 +9798,21 @@ class Signs {
   // Did the last card bring an evening? "from" is when it begins, and null while a scene is in front of it.
   // The next card ends it, but not one that had to wait.
   noteEvening() {
-    const paid = this.game.civilisation?.paid ?? [];
+    const { paid = [], withheld = [] } = this.game.civilisation ?? {};
     const { lastLosses: losses, lastFinished } = this.game.score;
-    if (paid.length + losses.length === 0) {
+    if (paid.length + losses.length + withheld.length === 0) {
       if (!this.evening?.waited) this.evening = null;
     } else if (this.evening?.paid !== paid) {
       const waited = this.page.showsScene;
       const start = this.page.placedAt + (lastFinished.length > 0 ? POINTS_STAY : 0);
       this.evening = { paid, losses, waited, from: waited ? null : start };
-      this.payday = { stage: "waits", part: 0, ...Signs.totalsOf(paid, losses, this.game.players) };
+      this.payday = { stage: "waits", part: 0, ...Signs.totalsOf(paid, losses, this.game.players, withheld) };
     }
   }
-  // What the evening gives to each player, and what Scylla takes from them.
-  static totalsOf(paid, losses, players) {
+  // What the evening gives to each player, what Scylla takes from them, and what a scourge kept from them, and which one.
+  static totalsOf(paid, losses, players, withheld = []) {
     const sumOf = (list) => times(players, (i) => list.filter(({ player }) => player === i + 1).reduce((sum, { points }) => sum + points, 0));
-    return { gains: sumOf(paid), lost: sumOf(losses) };
+    return { gains: sumOf(paid), lost: sumOf(losses), kept: sumOf(withheld), by: withheld[0]?.by ?? null };
   }
   // The points rise on the map, fly to their players and add up there to one number. Then they count into the total.
   // It has its own timers, so nobody has to wait for it, and the next card does not end it.
@@ -9814,10 +9842,6 @@ class Signs {
     if (!this.payday) return 0;
     const { gains, lost, part } = this.payday;
     return Math.round((gains[player - 1] - lost[player - 1]) * (1 - part));
-  }
-  // The number of the evening for this player, while it stands there.
-  payOf(player) {
-    return this.payday?.stage === "shown" ? this.payday.gains[player - 1] : 0;
   }
   // Scylla takes points: the signs at the plates stay for a while, and then they go. They stay also when the next card comes.
   showLosses(losses) {

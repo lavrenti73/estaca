@@ -137,7 +137,6 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N121 | "The fox´s objective seems to be to block the opponent rather than building… not fun" | "The fox´s objective seems to be to block the opponent rather than building" |
 | N122 | "When the coin is being used by the opponent (Fox) it is also getting bright in my player bar." | "It is also getting bright in my player bar" |
 | N123 | On an evening in the third age: "I was paid 10 in age 2, and then 6 on age 3", then "ooo medusa ;)" and "maybe we can show that.. x - y ?" | (not asked yet) |
-| N124 | "why in age 3 we don't get paid what we got in age 2 + what we get in age 3?" To "a wonder could also pay every evening, for example 2 points": "yes, please". | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -471,7 +470,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R323 | 39 | The Fox stays the stronger rival, and a person can still beat it about every second time. It still finishes landscapes that the player began, when that pays. (It keeps the limits of R127 and R177.) | N121, N28, N41 | In simulated games it wins fewer than 60 of 100 against the Owl, or a middling player wins fewer than 35 or more than 80 of 100 against it. |
 | R324 | 40 | A coin that somebody takes shows only in the chest of that player. The bars of the others stay quiet. | N122, N15 | The Fox or the Owl takes a coin, and a coin in the bar of the player glows, rises or grows. |
 | R325 | 40 | When Medusa or Scylla keeps points from a player in the evening, the plate shows the pay of the whole day and beside it her small head and what she took, such as "+10 −4". For Scylla this is the pay of the ships and also the 2 points for no fish. The two numbers together are always what the total gains or loses. The points themselves do not change. (It adds to R303 and R317.) | N123, N105, N39 | An evening pays less because of a creature and nobody can see it, the numbers do not add up to the change of the total, or they do not fit on a plate. |
-| R326 | 40 | A wonder gives 12 points at once, and 2 more every evening to whoever built it, but not while it is stone. It carries the small sun of everything that pays. (It changes R168.) | N124, N39 | A wonder pays nothing in the evening although it is not stone, no text says that it pays, or in simulated games whoever builds the first wonder wins clearly more often than before. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

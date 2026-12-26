@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows the points of an evening and what a monster took, and wonders that pay every evening.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows the points of an evening and what a monster took.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -252,11 +252,11 @@
   .payday svg, #panel .payday svg { flex: none; display: block; width: 26px; height: 15px; }
   .payday svg path { stroke: #fff8e2; }
   /* What a scourge kept: her head and the number on a dark ground, beside the points of the whole day. */
-  .payday.robbed { gap: 4px; font-size: 17px; }
-  :is(.table, .low):not(.over) .player.mine > .payday.robbed { font-size: 25px; }
+  .payday.robbed { gap: 4px; font-size: 16px; }
+  :is(.table, .low):not(.over) .player.mine > .payday.robbed { font-size: 21px; }
   .tight:not(.over) .player.mine > .payday.robbed, .many:not(.over) .player:not(.mine) > .payday.robbed { font-size: 15px; gap: 2px; }
-  .beside:not(.over) .player > .payday.robbed { font-size: 14px; gap: 2px; }
-  .kept { display: flex; align-items: center; gap: 2px; padding: 0 .3em 0 .1em; border-radius: 9px; background: var(--dark); color: #fff; font-size: .8em; line-height: 1.45; }
+  .beside:not(.over) .player > .payday.robbed { font-size: 13px; gap: 2px; }
+  .kept { display: flex; align-items: center; gap: .25em; padding: .12em .55em .12em .4em; border-radius: .6em; background: var(--dark); color: #fff; font-size: .8em; line-height: 1.45; }
   .payday .kept svg, #panel .payday .kept svg { width: 1.25em; height: 1.25em; overflow: hidden; }
   .player:has(> .payday) > :is(.flag, .head, b) { visibility: hidden; }
   :is(.table, .low):not(.over) .player.mine > .payday { font-size: 28px; }
@@ -679,7 +679,7 @@
   <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>5 fish</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last fish. You can give her <b>1 fish in a turn</b>. Close a lake to get more fish.</span></p>
   <p><b>Every evening</b> Scylla looks who gave her a fish that day. Did you give her none? Then you <b>lose 2 points</b>. Do you see her head and <b>−2</b> at your points? Then she still waits for your fish. <b>Tap it</b> to read more. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
   <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>5 fish</b> she is a friendly <b>nymph</b> again.</span></p>
-  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your cards and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>, and <b>2 more every evening</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New cards have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of.</p>
+  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your cards and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New cards have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of.</p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. You can still lay cards. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <p><b>Hold your finger</b> on the map or on your card. Then you can read what it is and what it does.</p>
   <p>There is <b>never more than one</b> of them on the map: the Minotaur, Scylla or Medusa. If you stop Scylla or Medusa, Athena gets <b>1</b> white stone too.</p>
@@ -740,8 +740,7 @@ const THANKS_STONES = 1; // and for each scourge that is turned back
 const TEMPLES = { card: "PPRP", later: { 2: 2, 3: 1 }, instead: ["CPRP", "CPRP", "RRRP"] };
 const SHIP = { points: 1 }; // each evening for each ship, from the second age on
 const WONDERS = { lighthouse: LAKE, oracle: MOUNTAINS, stadium: GROVE }; // each once in a game, and on which land
-const WONDER_POINTS = 12; // at once
-const WONDER_EVERY = 2; // and every evening
+const WONDER_POINTS = 12;
 // The scourges after the Minotaur: from which age on each one comes, and on which finished land she wakes.
 const SCOURGES = { scylla: { age: 2, land: LAKE }, medusa: { age: 3, land: MOUNTAINS } };
 const HUNGER = { fish: 5, each: 2, last: 5 }; // of Scylla: how many fish, and the points for one from a chest and for the last one
@@ -826,7 +825,6 @@ const squareKey = (row, column) => row + "," + column;
 const isSameSquare = (one, other) => one.row === other.row && one.column === other.column;
 const isOnCards = (cards, square) => [...cards].some((placed) => isSameSquare(placed, square));
 const pointsOf = (kind) => (kind in WONDERS ? WONDER_POINTS : BUILDINGS[kind].points); // for a building or a wonder
-const everyOf = (kind) => (kind in WONDERS ? WONDER_EVERY : BUILDINGS[kind].every); // and what it gives every evening
 // The one that costs least. Of two that cost the same it is the first.
 function leastBy(list, costOf) {
   let [best] = list;
@@ -1519,7 +1517,7 @@ class Civilisation {
   payToday() {
     return this.payers.filter(({ pays }) => pays).flatMap(({ kind, site, ship, cards, owners, points }) => {
       if (ship) return [{ ...ship, points, isShip: true }];
-      return owners.map((player) => ({ ...Civilisation.squareOf(player, cards), points, ...(kind === "road" ? { cards } : { site, kind }) }));
+      return owners.map((player) => ({ ...Civilisation.squareOf(player, cards), points, ...(kind === "road" ? { cards } : { site }) }));
     });
   }
   // What each player would have got too, if no scourge were out: Medusa's stone gives nothing, and Scylla stops the ships.
@@ -1543,9 +1541,10 @@ class Civilisation {
     });
   }
   get payingBuildings() {
-    const built = this.sites.flatMap((site) => [site.building, site.wonder].filter(Boolean).map((one) => ({ site, ...one })));
-    return built.filter(({ kind }) => everyOf(kind) > 0).map(({ site, kind, player }) => {
-      return { kind, site, cards: site.cards, owners: [player], points: everyOf(kind), pays: !this.scourges.turnsToStone(site) };
+    const paying = this.sites.filter(({ building }) => building && BUILDINGS[building.kind].every > 0);
+    return paying.map((site) => {
+      const { kind, player } = site.building;
+      return { kind, site, cards: site.cards, owners: [player], points: BUILDINGS[kind].every, pays: !this.scourges.turnsToStone(site) };
     });
   }
   // From the second age on, but not while Scylla is out.
@@ -2646,7 +2645,7 @@ const OWL_TIME = 5200;
 const OWL_STEPS = 9; // of its round over the map
 const AGES = {
   2: { name: "the Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> and every new card has a ship. Each ship brings its owner <b>1 point</b> every evening. <b>Three of the six new cards</b> have an olive grove, for wood and oil. Two more <b>temples</b> come too. But <b>Scylla</b> wakes up in a lake. She needs <b>5 fish</b>, and everybody can help. Give her one every day, or you <b>lose 2 points</b> in the evening!" },
-  3: { name: "the Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>, and <b>2 more every evening</b>! There is only one of each. A new card with a <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
+  3: { name: "the Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>! There is only one of each. A new card with a <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
 };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
 const HINT_STAYS = 5000; // milliseconds: the squares that help, and for Scylla how to turn her back, after a tap on her
@@ -4239,9 +4238,9 @@ const HOUSE_DOES = {
   harbour: `It gets a ship in the Archaic Age. The ship brings <b>${SHIP.points} every evening</b>.`,
   taverna: "Everybody meets here in the evening.",
   temple: "It makes <b>Circe</b> faster. Next to it, the <b>Minotaur</b> stops nobody.",
-  lighthouse: `A <b>wonder</b>. It gives <b>${WONDER_EVERY} more every evening</b>. There is only one in a game. Tap it to make it shine.`,
-  oracle: `A <b>wonder</b>. It gives <b>${WONDER_EVERY} more every evening</b>. There is only one in a game. Tap it to hear the priestess.`,
-  stadium: `A <b>wonder</b>. It gives <b>${WONDER_EVERY} more every evening</b>. There is only one in a game. Tap it to start a race.`,
+  lighthouse: "A <b>wonder</b>. There is only one in a game. Tap it to make it shine.",
+  oracle: "A <b>wonder</b>. There is only one in a game. Tap it to hear the priestess.",
+  stadium: "A <b>wonder</b>. There is only one in a game. Tap it to start a race.",
 };
 const CREATURES = {
   medusa: { title: "Medusa", picture: SCOURGE_PICTURE.medusa, box: "-24 -36 48 56", does: "Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. She walks on after every card.", now: `<b>Close a lake</b>, anywhere on the map. Then she sees herself in the water, and you get <b>${MIRROR_POINTS} points</b>.` },
@@ -5093,7 +5092,7 @@ class Painter {
     const { wide, high } = WONDER_PLATE;
     const rays = Array.from({ length: 12 }, (_, i) => `<path d="M-7,-62L0,-22L7,-62z" transform="rotate(${i * 30})" fill="#ffd75e" opacity=".45"/>`);
     const name = `<text y="-68" text-anchor="middle" font-size="25" font-weight="700" fill="${INK}">${kind[0].toUpperCase()}${kind.slice(1)}</text>`;
-    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for three different goods"><rect class="plate" x="${-wide}" y="${-high}" width="${2 * wide}" height="${2 * high}" rx="22" fill="#fff8e2"/>${at(0, 4, 1, rays.join(""))}${at(0, 8, 1.55, BUILDING_PICTURE[kind])}${name}${this.offeringPicture(84, true)}${at(0, -high, 1.5, Painter.gainPicture(WONDER_POINTS, WONDER_EVERY))}</g>`;
+    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for three different goods"><rect class="plate" x="${-wide}" y="${-high}" width="${2 * wide}" height="${2 * high}" rx="22" fill="#fff8e2"/>${at(0, 4, 1, rays.join(""))}${at(0, 8, 1.55, BUILDING_PICTURE[kind])}${name}${this.offeringPicture(84, true)}${at(0, -high, 1.5, Painter.gainPicture(WONDER_POINTS, 0))}</g>`;
   }
   // The three goods for Athena or a wonder. Who has all four kinds sees the fourth one too, paler: they keep it, and a tap on another one changes that.
   offeringPicture(y, isInRow = false) {
@@ -5141,7 +5140,7 @@ class Painter {
     const evening = `<path d="M-1,5a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-4,6H16" stroke="${GOLD}" stroke-width="1.8"/><text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text>`;
     return `<rect x="${-half}" y="-13" width="${2 * half}" height="26" rx="9" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="${every > 0 ? -17 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">+${points}</text>${every > 0 ? evening : ""}`;
   }
-  // What the evening pays: a gold line around each trade road, one number for each card, one at each agora and each wonder, and one above each ship.
+  // What the evening pays: a gold line around each trade road, one number for each card, one at each agora, and one above each ship.
   eveningPicture(paid) {
     const cards = new Map();
     const ships = paid.filter(({ isShip }) => isShip);
@@ -5150,7 +5149,7 @@ class Painter {
       const { x, y } = this.shipSpot(ship);
       return this.signsAt({ x, y: y - 34 }, ship.player, eveningSign(ship.player, ship.points));
     });
-    const atSites = others.filter(({ site }) => site).map(({ site, kind, player, points }) => this.pointsAt(site, kind, player, eveningSign(player, points)));
+    const atSites = others.filter(({ site }) => site).map(({ site, player, points }) => this.pointsAt(site, site.building.kind, player, eveningSign(player, points)));
     for (const { row, column, player, points } of others.filter(({ site }) => !site)) {
       const known = cards.get(squareKey(row, column));
       cards.set(squareKey(row, column), { row, column, player, points: points + (known?.points ?? 0) });
@@ -9307,7 +9306,7 @@ class PriceList {
   // What it brings at once, and small below that what comes later.
   static pointsPicture(kind) {
     if (kind === "gift") return `<span class="brings">+${GIFT.now}<small class="later"><svg viewBox="30 -3 40 42" aria-hidden="true">${HEAD_OF_ATHENA}</svg>+${GIFT.later} later</small></span>`;
-    const every = everyOf(kind);
+    const every = BUILDINGS[kind]?.every ?? 0;
     const evening = every > 0 ? `<small>+${every} ${SUNSET}<span class="hidden">every evening</span></small>` : "";
     return `<span class="brings">+${pointsOf(kind)}${evening}</span>`;
   }
@@ -10059,7 +10058,7 @@ class Flights {
     for (const one of paid) {
       const plate = [...document.querySelectorAll(`.plate[data-player="${one.player}"]`)].find(({ offsetWidth }) => offsetWidth > 0);
       if (!plate) continue;
-      const { x, y } = this.page.painter.spotOfPay({ kind: one.kind ?? "road", site: one.site, ship: one.isShip ? one : null, cards: one.cards });
+      const { x, y } = this.page.painter.spotOfPay({ kind: one.site && !one.isShip ? one.site.building.kind : "road", site: one.site, ship: one.isShip ? one : null, cards: one.cards });
       const [from, to] = [this.view.onScreen(x, y), Flights.middleOfBox(plate.getBoundingClientRect())];
       const turn = this.view.turnOf(one.player);
       const step = (spot, size, more) => ({ transform: `translate(${spot.x}px,${spot.y}px) scale(${size}) rotate(${turn}deg)`, ...more });
@@ -11130,14 +11129,12 @@ new Controls(page).askWhoPlays();
 // ---------- Only in the mock-up: real games one round before an evening.
 const DEMO = (() => {
   const usual = Math.random;
-  const SEEDS = { medusa2: 11, scylla2: 5, wonder2: 14, build2: 53, scylla4: 4, medusa4: 306, wonder4: 133, build4: 133 }; // found with seeds.mjs, so that nobody waits
+  const SEEDS = { medusa2: 11, scylla2: 5, scylla4: 4, medusa4: 306 }; // found with seeds.mjs, so that nobody waits
   const keptFrom = (c, player) => c.withheldToday().filter((one) => one.player === player).reduce((sum, { points }) => sum + points, 0);
   const paidTo = (c, player) => c.payToday().filter((one) => one.player === player).reduce((sum, { points }) => sum + points, 0);
   const isGood = {
     medusa: (g, c, s) => s.out === "medusa" && keptFrom(c, 1) >= 2 && paidTo(c, 1) >= 3,
     scylla: (g, c, s) => s.out === "scylla" && s.eaten < 4 && keptFrom(c, 1) >= 1 && paidTo(c, 1) >= 2,
-    wonder: (g, c, s) => c.ages.age === 3 && s.out === null && c.sites.some(({ wonder }) => wonder?.player === 1),
-    build: (g, c, s) => c.ages.age === 3 && s.out === null && c.sites.some((site) => site.owners.includes(1) && Civilisation.isFree(site) && !c.forbids(site) && c.wondersLeft.some((kind) => WONDERS[kind] === site.land)),
   };
   const play = (seed, players, what) => {
     let n = seed;
@@ -11148,7 +11145,6 @@ const DEMO = (() => {
       if (g.player === 1 && !g.hand && c.cardsToEvening === players && isGood[what](g, c, s)) {
         if (what === "scylla") s.givers.clear();
         if (what === "scylla") s.met.add(1);
-        if (what === "build") for (const good of "WOM") c.goods[0][good] = Math.max(1, c.goods[0][good]);
         return g;
       }
       // The programs know only two players. With four they lay their cards and build.
@@ -11190,7 +11186,7 @@ const DEMO = (() => {
   #demo button { flex: 1 1 auto; min-height: 36px; padding: 3px 7px; border: 2px solid transparent; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; } #demo button.on { background: #1f5f73; border-color: #f2b92e; }`;
   document.head.append(css);
   document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 40</summary>
-    <b>Just before the evening</b><div><button data-start="medusa" class="on">Medusa took points</button><button data-start="scylla">Scylla, also −2</button><button data-start="wonder">A wonder pays</button><button data-start="build">Build a wonder</button></div>
+    <b>Just before the evening</b><div><button data-start="medusa" class="on">Medusa took points</button><button data-start="scylla">Scylla, also −2</button></div>
     <b>Who plays</b><div><button data-who="fox" class="on">The Fox</button><button data-who="2">2</button><button data-who="4">4</button></div>
     <b>Then</b><div><button data-evening>Let it be evening</button></div></details>`);
   if (innerWidth < 700) byId("demo").open = false;

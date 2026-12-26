@@ -633,9 +633,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D632 | Civilisation | When the evening comes it also says what each player would have got without the scourge, and which one it was: all that is stone, the second point of a road whose building is stone, and the ships while Scylla is out. | R325 | Test |
 | D633 | Page | The plate shows the pay of the whole day, and on a dark ground the head of Medusa or Scylla with what she took. Then there is no setting sun, because of the room. Without a scourge it stays as in D618. | R325 | Test |
 | D634 | Page | In that moment the 2 points for no fish count into the number of Scylla, and the sign at the corner goes. Who gets no pay at all, also not without her, sees only the sign at the corner, as before. (It changes D585 and D618.) | R325 | Test |
-| D635 | Page | The numbers stay inside each plate: 25 pixels high on the own large plate, 17 on a small one, 15 with three or four players, 14 beside the map. | R325 | By eye |
-| D636 | Civilisation | A wonder pays its owner `WONDER_EVERY` = 2 points every evening, but not while it is stone. | R326 | Test |
-| D637 | Page | A wonder has the small sun, its plate before one builds says +12 and +2 in the evening, and the price list, the plate of a held wonder, "How to play" and the welcome to the Classical Age say it too. | R326 | Test |
+| D635 | Page | The numbers stay inside each plate: 21 pixels high on the own large plate, 16 on a small one, 15 with three or four players, 13 beside the map. The dark box has room around the head and the number, about half a letter at each side. | R325 | By eye |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -962,7 +960,9 @@ Without Civilisation, in 200 games each, the Fox of version 38 wins 65 against t
 
 The error of the wins is about 4. Against the Owl, in 100 games each, the Fox of version 38 wins 77 and the new one 80. The rest of the ruins is by accident. A Fox that fights only landscapes with four or more cards of the player was the same within the error, because these are rare. Not known from this: whether it is more fun, and whether it still surprises. Only play can tell. Scripts: `notes/step-39/` in the project files.
 
-### Step 40: wonders that pay every evening
+### Step 40: wonders that pay every evening (tried, not built)
+
+The student saw these numbers and left it: "a wonder is once and never again anyway". A wonder stays at 12 points once.
 
 Games between programs, not people, with Civilisation: 4,000 of two middling players, and 600 of a middling player against the Fox. The programs build a wonder as soon as they can, whatever it pays, so all rules are counted on the same games. "The first builder wins" is how often whoever builds the first wonder wins the game. The error is about 1 of 100 in the first two columns with numbers, and 2 to 3 against the Fox.
 
@@ -970,7 +970,7 @@ Games between programs, not people, with Civilisation: 4,000 of two middling pla
 |---|---|---|---|---|---|
 | 12, as today | 12.0 | 63 | 61 | 0 | 7.6 |
 | 12 and 1 every evening | 13.0 | 63 | 61 | 0 to 1 | 8.3 |
-| **12 and 2 every evening** | 13.9 | 64 | 61 | 0 to 1 | 8.9 |
+| 12 and 2 every evening | 13.9 | 64 | 61 | 0 to 1 | 8.9 |
 | 10 and 2 every evening | 11.9 | 63 | 60 | 0 | 8.9 |
 | 8 and 3 every evening | 10.9 | 63 | 61 | 1 | 9.5 |
 
