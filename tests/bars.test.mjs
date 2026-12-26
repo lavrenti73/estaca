@@ -242,13 +242,14 @@ test("D428: what stands on Medusa's land is grey, and nothing else", () => {
   same(looks(), ["", ""]);
 });
 
-test("D432: the squares that would be her mirror carry a small mirror, while a lake card is in the hand", () => {
+test("D432: the squares that would be her mirror carry a small mirror, while a card that closes a lake is in the hand", () => {
   const mirrors = (edges, square) => {
     const game = gameWith({ age: 3, out: "medusa", place: { row: 0, column: 0 } });
+    game.board.put(new Card("PPLP"), 1, 0, 2);
     game.hand = new Card(edges);
     return pageWith(game).painter.squarePicture(square, null).includes("mirror");
   };
-  same([mirrors("PPLP", { row: 0, column: 4 }), mirrors("PPLP", { row: 3, column: 4 }), mirrors("CRPR", { row: 0, column: 4 })], [true, false, false]);
+  same([mirrors("LPPP", { row: 2, column: 0 }), mirrors("LPLP", { row: 2, column: 0 }), mirrors("LPPP", { row: -1, column: 0 }), mirrors("CRPR", { row: -1, column: 0 })], [true, false, false, false]);
 });
 
 test("D433: the welcome names the new scourge, and \"What scores?\" has lines for all that is new", () => {

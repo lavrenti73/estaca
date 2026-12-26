@@ -42,15 +42,15 @@ test("D1: a new game has 96 cards in a random order", () => {
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
   assert.deepEqual(count, { // the table "The 96 cards" in docs/design.md
-    CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 4, LRPR: 4, ORPR: 4, MRPR: 4,
+    CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 2, LRPR: 2, ORPR: 2, MRPR: 2,
     CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 1, CCRR: 1, OORR: 1,
-    MMRR: 1, CRLR: 1, ORMR: 1, CROR: 1,
-    LRMR: 1, PRPR: 1, PPRR: 1,
+    MMRR: 1, RRCP: 1, RRPC: 1, RRLP: 1, RRPL: 1, RROP: 1, RRPO: 1, RRMP: 1, RRPM: 1,
+    LRMR: 1, PRPR: 1, PPRR: 4,
     CLLP: 1, OLLP: 1, CMPP: 1, MOPP: 1, COPP: 1, LCPP: 1, CMOP: 1, LMPP: 1, LROP: 1, MPPR: 1, CPOR: 1, MPCR: 1,
     MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1, RRRP: 2, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
-    CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1,
+    CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1, CPCP: 1, LPLP: 2, OPOP: 2, MPMP: 1,
     CCCM: 1, LLLC: 1, OOOL: 1, MMMO: 1, CCCR: 1, LLLR: 1, OOOR: 1, MMMR: 1, CLCO: 1, LOLM: 1, OMOC: 1, MCML: 1,
-    HRPR: 2, HPRP: 2, HPHP: 3, HRHR: 2, HPPP: 1, HCPO: 1, HLPM: 1,
+    HRPR: 2, HPRP: 2, HPHP: 3, HPPP: 1, HCPO: 1, HLPM: 1,
   });
 });
 

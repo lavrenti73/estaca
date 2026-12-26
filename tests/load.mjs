@@ -25,12 +25,14 @@ export function loadRules() {
 // Runs the last script without its final lines, which start the app, and returns its classes.
 // "screen" stands in for the real one: whether somebody wants less motion, the elements that a test needs, and what the device has saved.
 export function loadPage() {
-  const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {}, storage: null, AudioContext: undefined };
+  const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {}, storage: null, AudioContext: undefined, OfflineAudioContext: undefined };
   const matchMedia = (query) => ({ matches: query.includes("reduced-motion") && screen.lessMotion });
   const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {} }) };
   const context = vm.createContext({ matchMedia, document, performance, setTimeout, clearTimeout, console: screen.console, atob });
+  context.requestAnimationFrame = () => 0; // the next picture never comes by itself
   // A browser without sound has no AudioContext.
   Object.defineProperty(context, "AudioContext", { get: () => screen.AudioContext });
+  Object.defineProperty(context, "OfflineAudioContext", { get: () => screen.OfflineAudioContext });
   // As in a browser that blocks saving, "storage" can throw as soon as somebody asks for it.
   context.storageNow = () => (typeof screen.storage === "function" ? screen.storage() : screen.storage);
   vm.runInContext(`Object.setPrototypeOf(globalThis, Object.create(Object.getPrototypeOf(globalThis), { localStorage: { get: () => storageNow() } }))`, context);

@@ -197,15 +197,21 @@ test("D426: Medusa starts in the mountains that were finished last", () => {
   same([all.out, all.place], ["medusa", { row: 5, column: 5 }]);
 });
 
-test("D426: she walks one card a turn to the nearest land with a building or with room for one, and stays at a building", () => {
+test("D426: she walks one card a turn to the nearest land with a building or with room for one, and never stays", () => {
   const { board } = gameWith(), all = Object.assign(new Scourges(), { out: "medusa", place: { row: 0, column: 5 } });
   const theatre = { ...siteOn("C", placed("CPPP", 0, 8)), building: { kind: "theatre", player: 1 } }, ways = [];
   const far = siteOn("C", placed("CPPP", 0, 0)), empty = range(0, 4);
-  for (let i = 0; i < 5; i++) { all.walk(board, [far, theatre, empty]); ways.push(all.place.column); }
-  same(ways, [6, 7, 8, 8, 8]);
-  Object.assign(all, { place: { row: 0, column: 2 } });
-  all.walk(board, [theatre, far]);
-  assert.equal(all.place.column, 1);
+  for (let i = 0; i < 11; i++) { all.walk(board, [far, theatre, empty]); ways.push(all.place.column); }
+  same(ways, [6, 7, 8, 7, 6, 5, 4, 3, 2, 1, 0]);
+});
+
+test("D534: she goes to a place where she has not been yet, not to and fro between two near ones, and then begins anew", () => {
+  const { board } = gameWith(), all = Object.assign(new Scourges(), { out: "medusa", place: { row: 0, column: 4 } });
+  const cities = [2, 4, 8].map((column) => siteOn("C", placed("CPPP", 0, column))), ways = [];
+  for (let i = 0; i < 14; i++) { all.walk(board, cities); ways.push(all.place.column); }
+  same(ways.slice(0, 8), [3, 2, 3, 4, 5, 6, 7, 8]);
+  for (const goal of [4, 2]) assert.ok(ways.slice(8).includes(goal), `${ways}`);
+  assert.ok(ways.every((column, i) => Math.abs(column - [4, ...ways][i]) === 1), "one step after every card");
 });
 
 test("D427: buildings on her land pay nothing, and a trade road past it pays 1", () => {
@@ -215,7 +221,7 @@ test("D427: buildings on her land pay nothing, and a trade road past it pays 1",
   const { civilisation } = gameWith({ age: 3, sites: [city, village] });
   civilisation.roads.push({ cards: new Set([card]), owners: [1] });
   const paidWithHerAt = (row, column) => { Object.assign(civilisation.scourges, { out: "medusa", place: { row, column } }); return civilisation.payToday().map(({ points }) => points); };
-  same([paidWithHerAt(9, 9), paidWithHerAt(0, 1), paidWithHerAt(3, 3)], [[2, 1], [1, 1], [2]]);
+  same([paidWithHerAt(9, 9), paidWithHerAt(0, 2), paidWithHerAt(3, 3)], [[2, 1], [1, 1], [2]]);
 });
 
 test("D427: nobody builds on her land or on the eight squares around her", () => {
@@ -227,13 +233,17 @@ test("D427: nobody builds on her land or on the eight squares around her", () =>
   same(civilisation.sites.map((site) => civilisation.choicesFor(site, 1)), [["theatre"], ["theatre"], ["stadium"]]);
 });
 
-test("D429: a new card with a lake in her row, in her column or beside her is her mirror, and no other card", () => {
+// An open lake lies below the row of meadow. A card with a lake at its top closes it on the square (2, column).
+function openLake(game, column = 5) {
+  game.board.put(new Card("PPLP"), 1, column, 2);
+  return game;
+}
+
+test("D429: only a lake that is closed turns her back, and only her", () => {
   const all = Object.assign(new Scourges(), { out: "medusa", place: { row: 2, column: 2 } });
-  const sees = (row, column, edges = "PPLP") => all.seesHerself(placed(edges, row, column));
-  same([sees(2, 9), sees(-5, 2), sees(3, 3), sees(1, 1)], [true, true, true, true]);
-  same([sees(3, 4), sees(5, 5), sees(2, 3, "CRPR")], [false, false, false]);
+  same([[{ land: "L" }], [{ land: "M" }, { land: "L" }], [{ land: "M" }], []].map((finished) => all.seesHerself(finished)), [true, true, false, false]);
   all.out = "scylla";
-  assert.equal(sees(2, 9), false);
+  assert.equal(all.seesHerself([{ land: "L" }]), false);
 });
 
 test("D430: a mirror transforms her at once, and after any other card she walks", () => {
@@ -242,25 +252,26 @@ test("D430: a mirror transforms her at once, and after any other card she walks"
   const walks = gameWith(start);
   lay(walks, 1, 0);
   same([scourgesOf(walks).out, scourgesOf(walks).place], ["medusa", { row: 0, column: 6 }]);
-  const mirror = gameWith({ ...start, cards: ["PPLP"] });
-  lay(mirror, -1, 5);
+  const mirror = openLake(gameWith({ ...start, cards: ["LPPP"] }));
+  lay(mirror, 2, 5);
   same([scourgesOf(mirror).out, scourgesOf(mirror).turned.medusa, scourgesOf(mirror).story.turned], [null, { row: 0, column: 5 }, "medusa"]);
 });
 
 test("D431: the mirror brings 5 points, and what was stone pays the same evening", () => {
   const agora = { ...siteOn("V", placed("RRRP", 0, 5, 2)), building: { kind: "agora", player: 2 } };
-  const game = gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, awaited: [], sites: [agora], cards: ["PPLP"] });
+  const game = openLake(gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, awaited: [], sites: [agora], cards: ["LPPP"] }));
   game.civilisation.evenings = [1];
-  lay(game, -1, 5);
-  same(game.score.totals, [5, 1]);
+  lay(game, 2, 5);
+  const [forLake] = game.score.lastFinished.map(({ points }) => points);
+  same(game.score.totals.map((all, i) => all - forLake[i]), [5, 1]);
 });
 
-test("D434: the Owl and the Fox throw the last fish, and lay a lake for Medusa", () => {
+test("D434: the Owl and the Fox throw the last fish, and close a lake for Medusa", () => {
   for (const name of ["Owl", "Fox"]) {
     const rival = new Rival(name, () => 0), { civilisation } = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 2 });
     civilisation.goods[1].L = 1;
     same(rival.chooseDeed(civilisation, 2, 30), { isFish: true });
-    const game = gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, cards: ["LPPP"] });
+    const game = openLake(gameWith({ age: 3, out: "medusa", place: { row: 0, column: 5 }, awaited: [], cards: ["LPPP"] }));
     game.rival = rival;
     game.player = 2;
     game.playRival();

@@ -361,7 +361,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D357 | Game | A deed before the card is a building, one growth of a temple, a gift or a wonder. (Before step 29 there was one in a turn.) | R162, R174 | Test |
 | D358 | Page | A poke while she is being built: her upper stone wobbles for a second, and the stonemason comes out beside her and shakes his fist for 2.6 seconds. When she is finished: she raises an eyebrow, and her owl leaves her hand, flies a round over the map in 5 seconds and lands again. A second poke meanwhile does nothing, and with "Animals move" off nothing happens. | R179 | By eye |
 | D359 | Controls | When Athena shines, a tap belongs to the gift. Only when she does not shine it is a poke. A poke says nothing to the rules. | R179 | Test |
-| D360 | Page | The rooms of a labyrinth are the same 8 by 8 on each card as in its picture, with the same doors. A room counts if it lies inside the outer wall and not in the water of the ferryman. All these rooms of a card are joined, and two cards are joined at their gates. | R180 | Test |
+| D360 | Page | The rooms of a labyrinth are the same 8 by 8 on each card as in its picture, with the same doors. A room counts if it lies inside the outer wall. All these rooms of a card are joined, and two cards are joined at their gates. | R180 | Test |
 | D361 | Page | Ariadne goes from room to room through doors only, 17 hundredths of a card in a second. She chooses a room by chance, rests there for half a second to two seconds, and goes on. She never goes through the room where he hides. | R180 | Test |
 | D362 | Page | Her door is at the outer wall of the first card, on the side of the meadow. The thread is tied there. It goes through every room of her way once, gets longer in a new room, and shorter when she goes back. | R180 | Test |
 | D363 | Page | She wears white and turquoise and has dark hair, a gold band and a ball of red thread. She is as tall as the people on the roads. | R180 | By eye |
@@ -509,6 +509,35 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D505 | Page | The plate of the computer has small heads of their own, for each mood: eyes about twice as large as before, no small lines, and a light edge. "Who plays?" keeps the large heads. | R256 | By eye |
 | D506 | Page | Two goats stand on finished mountains, three from `BIG_LANDSCAPE` cards on, each on another card and beside the peaks, always at the same place. They are about as large as the boar. Two are white and one is dark. They graze and look up now and then, each at its own time. Without moving animals they stand still. | R257 | Test |
 | D507 | Page | A touch on finished mountains makes the goats look up, hop and ring for 3 seconds, with the sound of finished mountains, besides the avalanche. A new touch in this time does not start a second bell. | R257 | Test |
+| D508 | Scourges | It says which squares are grey: hers and the eight around her. A land with a card there is stone, and nobody builds on it. (It changes D426 to D428 where they say "her land".) | R258, R259 | Test |
+| D509 | Civilisation | A land of stone pays nothing in the evening: no agora, no trade road, no doubling by a building of stone, and no ship on a grey card. | R259 | Test |
+| D510 | Scourges | A card that closes a lake turns Medusa back, wherever it lies. A lake that stays open does not. (It changes D429.) | R260, R261 | Test |
+| D511 | Rival | The Owl and the Fox count 5 points for a card that closes a lake while Medusa is out. | R260 | Test |
+| D512 | Page | Grey cards, buildings, people and animals are drawn with grey colours, and the cards with cracks. No CSS filter does it, because Safari shows none inside a drawing. Only the flags keep their colours, so that one still sees whose card it is. | R258 | Test |
+| D513 | Page | Who stands on a grey card when she comes there stands still until she has gone on. | R258 | Test |
+| D514 | Page | When she is turned back, glitter flies from the lake to her first, and after 1.3 seconds the colours come back card by card, from her outwards. | R260 | By eye |
+| D515 | Page | Medusa is 1.9 times her drawing instead of 1.45. The mirrors stand on those marked squares where the card in the hand, as it is turned now, closes a lake. After a tap on her, they stand where any card that is left can do so. (It changes D432 and D464.) | R258, R260 | Test |
+| D516 | Page | The welcome to the Classical Age and "What scores?" say: what is grey is stone; close a lake, anywhere. | R260 | Test |
+| D517 | Controls | A touch that stays 0.45 seconds and moves less than 8 pixels, with one finger, opens the plate. The click that follows it is swallowed. | R262, R263 | Test |
+| D518 | Page | The class Explainer finds what lies there, in this order: own card, creature, building, land, meadow. It asks the rules for all numbers and has none of its own. | R262 | Test |
+| D519 | Page | The plate stands above the finger, or below it where no room is, turned to the player at turn. It goes with the next touch, or after 9 seconds. | R262 | Test |
+| D520 | Page | A tap on Medusa makes her snakes snap and opens the same plate. Scylla keeps her plate in pictures on a tap, and has one in words when held. | R263 | Test |
+| D521 | Page | One runner goes round the stadium in 7 seconds. After a tap three run two rounds in about 6 seconds, chance decides who wins, and the winner jumps with a wreath, with petals and the crowd of a city. | R264, R265 | Test |
+| D522 | Page | Six puffs rise from the oracle. After a tap they are 16 and violet, the priestess rises, and one of her sentences stands above her for 6.5 seconds, never the same twice in a row. | R264, R265 | Test |
+| D523 | Page | The fire of the lighthouse flickers. A touch still lights the beams of D460. | R264, R265 | By eye |
+| D524 | Page | Wonders of stone, or with "Animals move" off, stand still. The plate of a held wonder comes also then. | R264, R262 | Test |
+| D525 | Page | Circe leaves small gold and white stars on her way: 12 on each card, spread by chance over 9 to each side, that twinkle, each at its own time. They appear as she passes, and stay until the next card. The nearer to her, the larger. Without moving things they lie still. | R266 | Test |
+| D526 | Page | A tap on the nymph or the girl opens her own plate, whoever else is out, and nothing snaps. | R268 | Test |
+| D527 | Page | Scylla and the nymph stand in the water of their card. If the foot of a building is nearer than 60, they take the place of the same lake that is farthest from all buildings. | R268 | Test |
+| D528 | Page | When the page opens, before any touch, the recordings are read, and the tiles and the two songs of the lyre are calculated and kept as finished sounds. Each sound waits only for its own recording, and begins without the silence that MP3 puts before it. (It changes D497.) | R267 | Test |
+| D529 | Page | When a sound is over, nothing of it stays connected. The cicadas play only while one can hear them, and their loudness changes in 40 steps, at most 80 times a day instead of twice a second. The sound asks the device for a middle reserve ("balanced"). | R267 | Test |
+| D530 | Page | The map gets about 30 new pictures a second and not 60, and what sways by itself takes its steps with them. This leaves the device time for the sound. Moving and zooming the map stay as smooth as before. | R267 | Test |
+| D531 | Page | Treasuries, ships, and the hammers and gold stars where one can build have plates of their own. Circe's temple is found where it stands, at the end of its road, however the card is turned. (It adds to D518.) | R262, R268 | Test |
+| D532 | Pile | The pile gets RRCP, RRPC, RRLP, RRPL, RROP, RRPO, RRMP and RRPM, three more PPRR, one more LPLP and one more OPOP. Out go both HRHR, two each of CRPR, LRPR, ORPR and MRPR, and CRLR, ORMR and CROR. (It changes D208 and D249.) | R269, R270, R271 | Test |
+| D533 | Card | The boat needs a lake or a grove on both sides of its way. A card with a road of its own has the bridge, and every other card the balloon. So no water runs through a labyrinth, and all its rooms stay. (It changes D502 and D360.) | R271 | Test |
+| D534 | Scourges | After each card Medusa goes one card towards the nearest land with a building or with room for one, where she has not been yet. A land where she stands counts as visited. When there is no other left, she begins anew. (It changes D426.) | R272 | Test |
+| D535 | Page | The chest of a treasury is 1.12 times its drawing instead of 0.95, and stands in front of the house, which is 0.78 times its drawing and a little to the right. | R273 | By eye |
+| D536 | Page | The summary page is made by a script that reads the pictures, numbers, prices, texts and sounds out of index.html. It is an artifact of its own and no part of the game. | R274 | By eye |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -600,22 +629,63 @@ Step 25: the student chose bar B, the nameplate. Three bars were in the mock-up.
 | Stones of Athena, step 28 | 7 and 15 | 6 and 12; 6 and 15; 6 and 18; 8 and 16; 8 and 18 | With 6 and 12 the last age nearly always came, even if nobody gave (94 of 100). With 8 and 16 it came as seldom as before (72). With 7 and 15 it comes in 89 of 100 games of two who mix (68 before), at card 73 instead of 79; in 57 to 63 if nobody gives (5 before), and in 99 if all give. With three and four players: 75 and 73 (57 and 48 before) |
 | What a gift brings when the age begins, step 28 | 6 | 8 as before; 5 | The ages come more surely now, so with 8 always giving beat always building 70 to 30. With 6 it is about 61 to 39 in 510 games, just over the limit of 60, and with 5 it was 52 to 48 in 160 games. The other pairs are 46 to 52, a grove hunter wins 55 (54 before), and a middling player beats the Owl 74 of 100 and the Fox 55 |
 
+### Step 33: how one turns Medusa back
+
+200 games of each kind, by players who lay cards like the Owl and mix their ways to spend goods. The numbers are for the games in which Medusa comes, first for 2 and then for 4 players. Rules changed from outside, with `notes/medusa-simulation/medusa.mjs` in the project files.
+
+| | Before | Grey around her, any lake | Chosen: grey around her, a lake must be closed |
+|---|---|---|---|
+| Turns that she is out | 7.1, 6.1 | 5.3, 4.2 | 10.0, 8.1 |
+| Turned back before the end | 84%, 72% | 93%, 76% | 71%, 55% |
+| Games in which any building was ever stone | 49%, 41% | 53%, 43% | 63%, 54% |
+| Turns in which she stops somebody from building | 1.1, 0.6 | 1.0, 0.5 | 1.5, 0.9 |
+
+So before this step more than half of the games with Medusa never showed anything of stone: she walked about and nobody saw what she did.
+
 ## The 96 cards
 
 Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road, H labyrinth. The starting card is CRPR.
 
 - All four sides one land, one of each: CCCC, LLLL, OOOO, MMMM.
-- Roads: CRPR 4, LRPR 4, ORPR 4, MRPR 4, CPRP 3, LPRP 3, OPRP 3, MPRP 3, and one of each: PPRP, PRPR, PPRR, CRLR, ORMR, CROR, LRMR.
+- Roads: CRPR 2, LRPR 2, ORPR 2, MRPR 2, CPRP 3, LPRP 3, OPRP 3, MPRP 3, PPRR 4, and one of each: PPRP, PRPR, LRMR.
+- A bend beside one land, one of each: RRCP, RRPC, RRLP, RRPL, RROP, RRPO, RRMP, RRPM.
 - For holes, one of each: CLLP, OLLP, CMPP, MOPP, COPP, LCPP, CMOP, LMPP, LROP, MPPR, CPOR, MPCR, MCPP, LPPO, LPMR, CPLO.
 - Three roads: RRRP 2, and one of each: CRRR, LRRR, ORRR, MRRR.
 - Three sides, one of each: CCCP, LLLP, OOOP, MMMP, CCCM, LLLC, OOOL, MMMO, CCCR, LLLR, OOOR, MMMR.
-- Side to side, one of each: CPCP, LPLP, OPOP, MPMP, CLCO, LOLM, OMOC, MCML.
+- Side to side: LPLP 2, OPOP 2, and one of each: CPCP, MPMP, CLCO, LOLM, OMOC, MCML.
 - Two sides that touch, one of each: CCRR, OORR, MMRR. CLLP and OLLP above have them too.
-- Labyrinth (H): HRPR 2, HPRP 2, HPHP 3, HRHR 2, and one of each: HPPP, HCPO, HLPM. (Until step 23: HPHP 2, HRHR 1, and HHHP, HHPP, HHHR.)
+- Labyrinth (H): HRPR 2, HPRP 2, HPHP 3, and one of each: HPPP, HCPO, HLPM. (Until step 32 also HRHR 2. Until step 23: HPHP 2, HRHR 1, and HHHP, HHPP, HHHR.)
 
-City, lake, grove and mountains have 42, 41, 41 and 41 edges in the pile, and the labyrinth has 17.
+City, lake, grove and mountains have 40, 42, 41 and 40 edges in the pile, and the labyrinth has 13. The starting card is one more CRPR.
 
 A card that fits nowhere goes back unseen (R7).
+
+### Step 33: roads that bend, and a Medusa that walks on
+
+Simulation with the finished rules, 800 games each with two players who lay cards like the Owl. "No card fits" counts the holes with two or more neighbours at the end that no kind of card in the pile fits.
+
+| Mix | Cards with a bend on the map | Roads finished | Roads left open | Landscapes finished | Of five cards or more | No card fits |
+|---|---|---|---|---|---|---|
+| Step 32 | 3.6 | 14.6 | 22.6 | 46.6 | 1.3 | 10.3 |
+| Three plain bends | 12.5 | 14.7 | 21.8 | 45.1 | 1.1 | 9.9 |
+| **Four plain bends (built)** | 13.5 | 14.6 | 21.8 | 44.4 | 1.1 | 9.8 |
+| Five plain bends | 14.4 | 14.6 | 21.5 | 43.6 | 1.1 | 10.0 |
+| Four, but CPRP, LPRP, OPRP and MPRP lose cards too | 13.4 | 12.9 | 22.8 | 43.5 | 1.3 | 9.8 |
+
+Three, four and five plain bends finish the same number of roads, so four stay as the student agreed. The cards that go out are straight roads. Where roads end in a land (CPRP and so on), they close quickly, so those cards stay. The price: about two landscapes fewer get finished in a game, and the points are 7% lower for everybody.
+
+Medusa with this pile, 800 games where she stays at a building (step 32) and 600 where she walks on, two players:
+
+| | She stays | She walks on (built) |
+|---|---|---|
+| Turns until she is turned back, or the game ends | 9.0 | 9.5 |
+| Games with her in which she is turned back | 61% | 70% |
+| Turns on which she did not move | 3.1 | 0 |
+| Steps back to the square she just left | 2.9 | 0.6 |
+| Games with a building of stone | 56% | 76% |
+| Players whose buildings she turned to stone | 0.6 | 1.2 |
+
+So she is not more harmless when she walks on: more players feel her. With four players she stays 7.8 turns, and 52% are turned back.
 
 ### Step 18: another mix of the 84 cards
 
