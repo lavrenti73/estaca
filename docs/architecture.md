@@ -93,7 +93,6 @@ Page is one box on the diagram, and six classes in the code since step 21. Today
 | PriceList | Shows one player the price list, turned to them | Does not know what one can pay: it asks Civilisation |
 | ScourgeScene | Shows Scylla and Medusa, the nymph and the girl: where they are, how they change, and what a tap on them says | Does not decide who comes or what turns them back |
 | Scene | Shows and explains the Minotaur, Circe, Scylla and Medusa in a round picture for a few seconds, when one of them comes and when one is turned back | Does not decide who comes, and nobody waits for it |
-| Notice | The message box in the bar of whoever has the turn: chooses the one message that matters now, shows it, and does what it says after a tap | Does not know the rules, and says nothing when there is nothing to say |
 | Explainer | Shows the plate for what somebody holds: finds what lies there, and says what it is, what it does and how it stands now | Does not know a rule or a number: it asks the rules. Changes nothing |
 | Signs | Shows what stays on the map for a while: points, the evening, and the scaffold of a new building, and says when it goes | Does not count points |
 | Flights | Shows what flies over the screen: the coin that is paid, and goods on their way into a chest. Alone, it keeps the own chest in the bar until they are there | Does not know what a good is worth |
