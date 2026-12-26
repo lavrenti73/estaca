@@ -186,3 +186,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Back from Implementation, step 35 | Over open meadow the ferryman comes with a small river. The balloon stays between cities, mountains and labyrinths | A balloon over everything but water and groves, as in step 33 | Student | "mmm this is over land… should be water", "Always a boat on water" |
 | Requirements and Design of the cards, step 35 | Set B: 15 cards change, and big landscapes count three times | Set B without more points; Set A with 7 cards; the cards of step 34 | Student, as Claude proposed | (none given) |
 | Design of the cards, step 35 | 120 instead of 130 holes with three sides have a card, and 11 cards instead of 7 have a temple: both follow from set B. The picture of the river, as shown | | Claude | |
+| Implementation and Validation, step 35 | Accept version 35 | Change something first; a code review first | Student | (none given) |
