@@ -42,15 +42,15 @@ test("D1: a new game has 96 cards in a random order", () => {
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
   assert.deepEqual(count, { // the table "The 96 cards" in docs/design.md
-    CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1, CRPR: 2, LRPR: 2, ORPR: 2, MRPR: 2,
+    CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1,
     CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 1, CPPP: 1, LPPP: 1, OPPP: 1, MPPP: 1,
     RRCP: 1, RRPC: 1, RRLP: 1, RRPL: 1, RROP: 1, RRPO: 1, RRMP: 1, RRPM: 1,
-    LRRM: 1, PRPR: 1, PPRR: 4,
-    CMPP: 1, MOPP: 1, COPP: 1, LCPP: 1, CMOP: 1, LMPP: 1, LROP: 1, MPPR: 1, CPOR: 1, MPCR: 1,
-    MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1, RRRP: 3, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
-    CCCP: 1, LLLP: 1, OOOP: 1, MMMP: 1, CPCP: 2, LPLP: 3, OPOP: 3, MPMP: 2,
-    CCCM: 1, LLLC: 1, OOOL: 1, MMMO: 1, CCCR: 1, LLLR: 1, OOOR: 1, MMMR: 1,
-    HRPR: 2, HPRP: 2, HPHP: 3, HPPP: 3,
+    LRRM: 1, PRPR: 2, PPRR: 3,
+    CMPP: 1, MOPP: 1, COPP: 1, LCPP: 1, CMOP: 1, LMPP: 1, LROP: 2, MPPR: 2, CPOR: 2, MPCR: 2,
+    MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1, RRRP: 5, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
+    CPCP: 3, LPLP: 4, OPOP: 4, MPMP: 3,
+    CCCM: 2, LLLC: 2, OOOL: 2, MMMO: 2, CCCR: 1, LLLR: 1, OOOR: 1, MMMR: 1,
+    HRPR: 2, HPRP: 2, HPHP: 2, HPPP: 2,
   });
 });
 
@@ -199,14 +199,20 @@ test("D110: whoever finishes never gets less than the other player, and the 2 ex
   const grove = (...owners) => ({ land: "O", owners, size: owners.length });
   same(score.pointsFor(grove(1, 1, 2), 2), [6, 8]);
   same(score.pointsFor(grove(1, 1, 2), 1), [8, 3], "nobody is raised who has more already");
-  same(score.pointsFor(grove(1, 1, 1, 1, 2), 2), [24, 26], "also in a big one");
+  same(score.pointsFor(grove(1, 1, 1, 1, 2), 2), [36, 38], "also in a big one");
   same(score.describe([grove(1, 1, 2)], 2).map(({ raised }) => raised), [true]);
 });
 
-test("D15: from five cards every card counts double, but the 2 extra points do not", () => {
+test("D15: from five cards every card counts more, but the 2 extra points do not (D549)", () => {
   const score = new Score();
   same(score.pointsFor(finishedAt(cityOf(4, 2), 0, 3).find((l) => l.land === "C"), 2), [4, 6]);
-  same(score.pointsFor(finishedAt(cityOf(5, 2), 0, 4).find((l) => l.land === "C"), 2), [12, 14]);
+  same(score.pointsFor(finishedAt(cityOf(5, 2), 0, 4).find((l) => l.land === "C"), 2), [18, 20]);
+});
+
+test("D549: from five cards every card counts three times, in every land", () => {
+  const each = (land, size) => new Score(2).pointsFor({ land, owners: Array(size).fill(1), size }, 1)[0] - 2;
+  for (const [land, points] of [["C", 2], ["L", 2], ["O", 3], ["M", 1], ["R", 1], ["H", 3]])
+    same([4, 5, 8].map((size) => each(land, size) / size), [points, 3 * points, 3 * points], land);
 });
 
 test("D16: the points of all landscapes that one card finishes are added", () => {
@@ -385,10 +391,10 @@ test("D53: a road that comes back to its beginning is finished", () => {
   same(finishedAt(board, 1, 1).map((l) => [l.land, l.size]), [["R", 4]]);
 });
 
-test("D55: a road gives 1 point a card, double from five cards, and 2 extra for the last card", () => {
+test("D55: a road gives 1 point a card, three from five cards, and 2 extra for the last card", () => {
   const score = new Score();
   same(score.pointsFor({ land: "R", owners: [0, 1, 2], size: 3 }, 2), [1, 3]);
-  same(score.pointsFor({ land: "R", owners: [1, 1, 1, 2, 2], size: 5 }, 1), [8, 4]);
+  same(score.pointsFor({ land: "R", owners: [1, 1, 1, 2, 2], size: 5 }, 1), [11, 6]);
 });
 
 test("D54: in whole games, every finished landscape has at least two cards", () => {
@@ -450,9 +456,9 @@ test("D127: a card fits between every two lands, beside each other or opposite e
   }
 });
 
-test("D128: a card fits at least 118 of the 216 holes with three sides", () => {
+test("D128: a card fits at least 110 of the 216 holes with three sides", () => {
   const holes = allLands.flatMap((a) => allLands.flatMap((b) => allLands.map((c) => `${a}${b}${c}.`)));
   const filled = holes.filter(hasCardFor).length;
   assert.equal(holes.length, 216);
-  assert.ok(filled >= 118, `only ${filled}`);
+  assert.ok(filled >= 110, `only ${filled}`);
 });

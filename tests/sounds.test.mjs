@@ -343,10 +343,10 @@ test("D498: the game goes on when listening fails", () => {
   assert.equal(said.length, 1);
 });
 
-test("D490, D492: every sound can be played: a recording, or strings for the new age and the end", async () => {
+test("D490, D546: every sound can be played, and each comes from a recording", async () => {
   const log = studio(), speaker = await ready();
   const sounds = new Sounds(speaker);
-  const all = ["take", "turn", "lay", "coin", "lake", "mountains", "grove", "city", "bigcity", "road", "labyrinth", "bell", "owl", "build", "gift", "age", "minotaur", "scylla", "medusa", "calmed", "end"];
+  const all = ["take", "turn", "lay", "coin", "lake", "mountains", "grove", "city", "bigcity", "road", "labyrinth", "bell", "owl", "build", "gift", "oracle", "age", "minotaur", "scylla", "medusa", "calmed", "start", "end"];
   for (const name of all) {
     const before = log.started.length;
     sounds.play(name);
@@ -396,7 +396,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 19]);
+  same([log.contexts.length, log.decoded], [0, 23]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -406,12 +406,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [19, offline, 1], "nothing is calculated any more while one plays");
-  assert.ok(log.started.length === 2 && log.started.every(({ source }) => source.buffer.made));
+  same([log.decoded, log.offline, log.contexts.length], [23, offline, 1], "nothing is calculated any more while one plays");
+  same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 19, "who has switched them off needs none");
+  assert.equal(log.decoded, 23, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -448,11 +448,11 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 400 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 600 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 19);
-  assert.ok(code.length < 400_000, `${code.length} signs`);
+  assert.equal(tapes.length, 23);
+  assert.ok(code.length < 600_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);
@@ -481,34 +481,65 @@ test("D495: the box is on until somebody switches it off, and the device remembe
   assert.match(html, /id="animals"> Animals move<\/label>\s*<label><input type="checkbox" id="sounds"> Sounds<\/label>/);
 });
 
-test("D542: a game begins with the song that also ends it, and it may come late because the device is busy then", async () => {
+test("D542: a game begins with the song, and it may come late because the device is busy then", async () => {
   const played = [], started = [];
   screen.elements = { civ: { checked: false }, players: { close() {} }, pile: { focus() {} } };
   const controls = controlsOf({ start: () => started.push(played.length), sounds: { play: (name) => played.push(name) } });
   controls.newGame(2);
-  same([played, started], [["end"], [0]], "after the new game has begun");
+  same([played, started], [["start"], [0]], "after the new game has begun");
   screen.elements = {};
   const log = studio(), speaker = new Speaker(), sounds = new Sounds(speaker);
   sounds.wake();
   let now = 0;
   const restore = clock(() => now);
-  sounds.play("end");
+  sounds.play("start");
   sounds.play("lay");
   now = 2500;
   await soon(5);
   restore();
-  assert.equal(log.started.length, 1, "the tile would come too late, the chime not");
+  assert.equal(log.started.length, 1, "the tile would come too late, the song not");
 });
 
 test("D545: only one song plays at a time", async () => {
   const log = studio(), speaker = await ready(), sounds = new Sounds(speaker);
-  sounds.play("end");
+  sounds.play("start");
   await soon(5);
   let stopped = 0;
   Object.assign(log.started[0].source, { context: log.contexts[0], stop: () => { stopped++; } });
   sounds.play("end");
   await soon(5);
   same([stopped, log.started.length], [1, 2]);
+  sounds.play("coin");
+  await soon(5);
+  same([stopped, log.started.length], [1, 3], "another sound does not stop it");
+});
+
+test("D546: beginning, new age and end are three pieces of one song, never higher or lower", async () => {
+  const log = studio(), speaker = await ready(), sounds = new Sounds(speaker);
+  const pieces = new Set();
+  for (const name of ["start", "age", "end"]) {
+    sounds.play(name);
+    await soon(5);
+    const { source } = log.started.at(-1);
+    pieces.add(source.buffer);
+    assert.equal(source.playbackRate.value, 1, name);
+    source.stop = () => {};
+  }
+  assert.equal(pieces.size, 3);
+});
+
+test("D547: a gift for Athena is only a hammer and a chisel, shorter than a second, the oracle keeps the lyre, and the song of a new age comes after it", async () => {
+  const log = studio(), sounds = new Sounds(await ready());
+  for (const name of ["gift", "oracle"]) {
+    sounds.play(name);
+    await soon(5);
+  }
+  assert.notEqual(log.started[0].source.buffer, log.started[1].source.buffer);
+  const page = scripts.at(-1).code;
+  const bytes = Buffer.from(html.match(/\n  offering: "([^"]+)"/)[1], "base64").length;
+  assert.ok((bytes * 8) / 40000 < 1.1, "at 40 kbit a second, with its silent first frames");
+  assert.match(page.match(/class Wonders[\s\S]*?\n}\n/)[0], /sounds\.play\("oracle"\)/);
+  assert.match(page.match(/class Welcome[\s\S]*?\n}\n/)[0], /sounds\.play\("age"\)/);
 });
 
 // ---------- The goats.

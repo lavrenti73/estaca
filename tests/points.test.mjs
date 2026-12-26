@@ -23,11 +23,11 @@ test("D174: what raises the finisher is in the extra number", () => {
   same(shown(new Score(2).perCard([land("O", cards)], cards[3])).at(-1), [3, 2, 3, 8]);  // 9 for player 1, so 9 + 2 = 3 + 8
 });
 
-test("D174: a card in two finished landscapes gives one sum, and big ones count double", () => {
+test("D174: a card in two finished landscapes gives one sum, and big ones count three times (D549)", () => {
   const cards = placed([1, 2, 1, 2, 1, 2]);
   const list = new Score(2).perCard([land("R", cards.slice(0, 5)), land("C", cards.slice(4))], cards[4]);
   assert.equal(list.length, 6);
-  same(shown(list)[4], [4, 1, 4, 4]);
+  same(shown(list)[4], [4, 1, 5, 4]);
 });
 
 test("D174: the starting card shows nothing", () => {
