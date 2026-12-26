@@ -605,7 +605,7 @@
     <tr><td>Small temple: <b>great temple</b></td><td>stone + oil</td><td>6 points</td></tr>
   </table>
   <p>A <b>village</b> is where three roads meet. It belongs to whoever laid it, and nothing has to be closed. The <b>great temple</b> makes Circe faster, and beside it the Minotaur stops nobody.</p>
-  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A closed road that passes a <b>city</b> and also a <b>grove, a lake or mountains</b> is a <b>trade road</b>. Every <b>evening</b> it gives <b>1 point</b> to everyone with a card in it, and <b>2 points</b> if there is a theatre in the city. A game has <b>six evenings</b>.</span></p>
+  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A closed road that passes a <b>city</b> and also <b>another city, a village, a grove, a lake or mountains</b> is a <b>trade road</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to everyone with a card in it, and <b>2 points</b> if there is a theatre in the city. A game has <b>six evenings</b>.</span></p>
   <h2>The three ages</h2>
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one great <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she grows by <b>3 stones</b> in your colour. You get <b>3 points</b>. Everything that somebody builds gives her <b>1</b> white stone.</span></p>
   <p>Is she finished? Then <b>a new age</b> begins for everybody, and each of your gifts brings <b>6 points</b> more. If she never gets finished, they bring nothing more. Who gave most gets the <b>first new card</b>.</p>
@@ -661,7 +661,7 @@ const BUILDINGS = {
 const TRADE = { alone: 1, withBuilding: 2 }; // what a trade road gives in the evening to each player with a card in it
 const EVENING = 0.75; // when it comes, as a part of a day
 // The three ages. Everybody builds one great statue of Athena, and when it is finished, the next age begins.
-const STATUE = [6, 13]; // the stones that she needs for the second age, and then for the third one
+const STATUE = [5, 11]; // the stones that she needs for the second age, and then for the third one
 // For Athena: how many different goods, whichever they are, the points at once, and those when the age begins. A wonder costs the same goods.
 const GIFT = { kinds: 3, stones: 3, now: 3, later: 6 };
 const BUILDING_STONES = 1; // for Athena, from everything that somebody builds
@@ -677,8 +677,8 @@ const MIRROR_POINTS = 5; // for closing the lake in which Medusa sees herself
 const GREY_REACH = 1; // cards: so far around Medusa everything is stone
 // The new cards of each age, and what stands on them. The welcome shows the first three. They are turned as no card in the pile is, so that nobody takes one for the other.
 const NEW_CARDS = {
-  2: { holds: "ship", cards: ["LROR", "LPOP", "OPPL", "PRLR", "RPLP", "PLPL"] },
-  3: { holds: "treasury", cards: ["PRCR", "RPCP", "PROR", "RPOP", "PRMR", "RPMP"] },
+  2: { holds: "ship", cards: ["LPOP", "OPPL", "OOLO", "PLPP", "PLPL", "PLLL"] },
+  3: { holds: "treasury", cards: ["RPCP", "PPOP", "PMPM", "PRCR", "POPO", "PPMP"] },
 };
 // The computer players. The Owl looks only at its own points, and "luck" is how much chance can add to a move.
 const OWL = { sees: 0.4, luck: 6, open: 0.3, coin: 3 }; // "open": how much an own card in an open landscape counts. A coin must bring this many points more.
@@ -692,73 +692,43 @@ const RIVAL_GIVES = { early: 56, late: 12, near: 3 * GIFT.stones };
 const SAVES_UNTIL = 8;
 const WORTH_OF_RACE = 3; // points: what it is worth to the Fox that the other player cannot build there any more
 const CARDS_IN_PILE = {
-  // edges clockwise from the top: how many cards
-  CCCC: 1,
-  LLLL: 1,
-  OOOO: 1,
-  MMMM: 1,
-  CPRP: 3,
-  LPRP: 3,
-  OPRP: 3,
-  MPRP: 3,
-  PPRP: 1,
-  PRPR: 2,
-  PPRR: 3,
-  LRRM: 1,
-  // A road bends, and one land lies on one of the other two sides: once with the bend to the left, and once to the right.
+  // edges clockwise from the top: how many cards. First those with one thing only: roads.
+  PRPR: 8,
+  PPRR: 7,
+  RRRP: 5,
+  PPRP: 4,
+  // One land that ends, with meadow all around it.
+  CPPP: 5,
+  LPPP: 6,
+  OPPP: 6,
+  MPPP: 6,
+  HPPP: 6,
+  // One land from side to side, or on three sides.
+  CPCP: 3,
+  LPLP: 3,
+  OPOP: 3,
+  MPMP: 3,
+  HPHP: 2,
+  CCCP: 1,
+  // Two things. A road shares a card only with a city, because people go there.
+  CPRP: 6,
+  CCCR: 2,
   RRCP: 1,
   RRPC: 1,
-  RRLP: 1,
-  RRPL: 1,
-  RROP: 1,
-  RRPO: 1,
-  RRMP: 1,
-  RRPM: 1,
-  // These fill holes that no other card fits.
-  CMPP: 1,
-  MOPP: 1,
-  COPP: 1,
-  LCPP: 1,
-  CMOP: 1,
-  LMPP: 1,
-  LROP: 2,
-  MPPR: 2,
-  CPOR: 2,
-  MPCR: 2,
-  MCPP: 1,
-  LPPO: 1,
-  LPMR: 1,
-  CPLO: 1,
-  // Three roads meet.
-  RRRP: 5,
-  CRRR: 1,
-  LRRR: 1,
-  ORRR: 1,
-  MRRR: 1,
-  // One land has three sides.
-  CCCM: 2,
-  LLLC: 2,
-  OOOL: 2,
-  MMMO: 2,
-  CCCR: 1,
-  LLLR: 1,
-  OOOR: 1,
-  MMMR: 1,
-  // One land goes from side to side.
-  CPCP: 3,
-  LPLP: 4,
-  OPOP: 4,
-  MPMP: 3,
-  // One land ends, with meadow all around it. No card has a land on just two sides that touch: those make the map look diagonal.
-  CPPP: 1,
-  LPPP: 1,
-  OPPP: 1,
-  MPPP: 1,
-  // The labyrinth.
-  HRPR: 2,
-  HPRP: 2,
-  HPHP: 2,
-  HPPP: 2,
+  // Two lands face to face. A road can pass between them for a coin.
+  CPLP: 2,
+  OPLP: 2,
+  MPCP: 2,
+  CPOP: 2,
+  LPMP: 2,
+  OPMP: 2,
+  // A large land beside another. No card has a land on just two sides that touch: those make the map look diagonal.
+  CCCM: 1,
+  CCCO: 1,
+  LLLC: 1,
+  LLLM: 1,
+  OOOL: 1,
+  MMMO: 1,
 };
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
@@ -1362,8 +1332,10 @@ class Civilisation {
   // A closed road that passes a city and also a grove, a lake or mountains. Cards that it crosses for a coin count too.
   static isTradeRoad({ land, cards }) {
     if (land !== ROAD) return false;
-    const passed = [...cards].map(({ card }) => card.edges).join("");
-    return passed.includes(CITY) && Object.keys(BRINGS).some((one) => passed.includes(one));
+    const passed = [...cards].map(({ card }) => card);
+    const cities = passed.filter(({ edges }) => edges.includes(CITY)).length;
+    const isGoal = ({ edges, hasVillage }) => hasVillage || Object.keys(BRINGS).some((one) => edges.includes(one));
+    return cities > 1 || (cities === 1 && passed.some(isGoal));
   }
   static ownersOf({ owners }) {
     return [...new Set(owners)].filter((player) => player !== 0).toSorted();
@@ -2478,7 +2450,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 35, made: "26 Dec 2026, 10:39" };
+const VERSION = { step: 36, made: "26 Dec 2026, 11:22" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
@@ -8568,7 +8540,7 @@ class Explainer {
   }
   static trade(road) {
     const pays = `every evening it pays everybody with a card in it ${Explainer.count(TRADE.alone, "point")}, or ${TRADE.withBuilding} past a theatre`;
-    if (!Civilisation.isTradeRoad(road)) return "If it passes a <b>city</b> and also a grove, a lake or mountains, it becomes a <b>trade road</b>, which pays every evening.";
+    if (!Civilisation.isTradeRoad(road)) return "If it passes a <b>city</b> and also another city, a village, a grove, a lake or mountains, it becomes a <b>trade road</b>, which pays every evening.";
     return road.finished ? `It is a <b>trade road</b>: ${pays}.` : `Once closed it is a <b>trade road</b>: ${pays}.`;
   }
   // The flags of everybody who has cards in it, with how many.

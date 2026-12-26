@@ -145,8 +145,8 @@ test("D262: only the card, its points and its coin change, and the game goes on 
   same([game.score.totals, game.coins], [[0, 0], [3, 3]]);
 });
 
-test("D263: 11 of the 96 cards have a temple, and one of them brings Circe while he is out", () => {
-  assert.equal(new Pile().cards.filter((edges) => new Card(edges).hasTemple).length, 11);
+test("D263: 4 of the 96 cards have a temple, and one of them brings Circe while he is out", () => {
+  assert.equal(new Pile().cards.filter((edges) => new Card(edges).hasTemple).length, 4);
   const board = mapOf(meadows(5), [0, 0]);
   assert.equal(lay(board, [0, 5, "PPPP"]).circe, null);
   const { circe, temple, story } = lay(board, [1, 4, "PPRP", 2]);

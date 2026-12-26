@@ -45,24 +45,30 @@ test("D310: the three ages follow each other, for everybody, and never go back",
   same(seen, [1, 2, 3]);
 });
 
-test("D539: Athena needs 6 stones for the second age, 13 for the third one, and then nothing more", () => {
+test("D539: Athena needs 5 stones for the second age, 11 for the third one, and then nothing more", () => {
   const ages = new Ages(2), needed = [];
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addBuilding(); if (ages.age > age) needed.push(count); }
-  same([needed, ages.missing], [[6, 19], 0]);
+  same([needed, ages.missing], [[5, 16], 0]);
+});
+
+test("D558: 5 stones and then 11, also for four players", () => {
+  const ages = new Ages(4), missing = [ages.missing];
+  while (ages.age < 2) ages.addBuilding();
+  same([...missing, ages.missing], [5, 11]);
 });
 
 test("D311: a stone that is too many does not count for the next age", () => {
   const ages = new Ages(2);
-  for (let i = 0; i < 5; i++) ages.addBuilding();
+  for (let i = 0; i < 4; i++) ages.addBuilding();
   ages.addGift(1);
-  same([ages.age, ages.stones, ages.missing], [2, [], 13]);
+  same([ages.age, ages.stones, ages.missing], [2, [], 11]);
 });
 
-test("D449: with 6 and 13 stones two gifts and a building open the second age, and five gifts the third", () => {
+test("D449: with 5 and 11 stones two gifts and a building open the second age, and four gifts the third", () => {
   const ages = new Ages(2), given = [];
   ages.addBuilding();
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addGift(1); if (ages.age > age) given.push([count, ages.opening.shares[0].points]); }
-  same(given, [[2, 12], [7, 30]]);
+  same(given, [[2, 12], [6, 24]]);
 });
 
 test("D312: a building adds a white stone, and a gift three in the colour of the giver", () => {
@@ -102,8 +108,8 @@ test("D314: for the next age the gifts are counted again from 0", () => {
   ages.addBuilding();
   for (const giver of [1, 1]) ages.addGift(giver);
   same(ages.gifts, [0, 0]);
-  for (const giver of [2, 1, 2, 2, 2]) ages.addGift(giver);
-  same(ages.opening, { age: 3, shares: [{ player: 1, points: 6 }, { player: 2, points: 24 }], first: 2 });
+  for (const giver of [2, 1, 2, 2]) ages.addGift(giver);
+  same(ages.opening, { age: 3, shares: [{ player: 1, points: 6 }, { player: 2, points: 18 }], first: 2 });
 });
 
 // ---------- Civilisation
@@ -405,7 +411,7 @@ test("D448: three of the 6 cards of the Archaic Age have an olive grove, and the
 
 test("D329: the 6 cards of the Archaic Age have a lake and a ship, also when they are turned", () => {
   const cards = newCards(2);
-  same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["LROR", "LPOP", "OPPL", "LRPR", "LPRP", "LPLP"].map(shapeOf).sort());
+  same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["LPOP", "OPPL", "OOLO", "PLPP", "PLPL", "PLLL"].map(shapeOf).sort());
   for (const card of cards) {
     card.turn();
     same([card.hasShip, card.hasTreasury, card.copy().hasShip, card.edges.includes("L")], [true, false, true, true]);
@@ -415,11 +421,16 @@ test("D329: the 6 cards of the Archaic Age have a lake and a ship, also when the
 
 test("D330: the 6 cards of the Classical Age have a meadow and a treasury, also when they are turned", () => {
   const cards = newCards(3);
-  same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["CRPR", "CPRP", "ORPR", "OPRP", "MRPR", "MPRP"].map(shapeOf).sort());
+  same(cards.map(({ edges }) => shapeOf(edges)).sort(), ["RPCP", "PRCR", "PPOP", "POPO", "PPMP", "PMPM"].map(shapeOf).sort());
   for (const card of cards) {
     card.turn();
     same([card.hasTreasury, card.hasShip, card.edges.includes("P")], [true, false, true]);
   }
+});
+
+test("D555: a new card with a road shows a city too, never a lake, a grove or mountains", () => {
+  const withRoad = [...newCards(2), ...newCards(3)].filter(({ edges }) => edges.includes("R"));
+  same(withRoad.map(({ edges }) => edges).sort(), ["PRCR", "RPCP"]);
 });
 
 test("D331: a gift brings 3 points at once, and 6 more before anybody reveals the next card", () => {

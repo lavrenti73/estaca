@@ -104,7 +104,7 @@ test("D285: a theatre costs stone and wood, an agora stone and fish, a harbour w
 
 test("D287: a trade road passes a city and also a grove, a lake or mountains", () => {
   for (const land of ["O", "L", "M"]) assert.equal(roadsOf(roadOver(["CRPR", `${land}RPR`])), 1, land);
-  same([["CRPR"], ["ORPR", "LRPR"], ["CRPR", "HRPR"], ["PRPR"]].map((cards) => roadsOf(roadOver(cards))), [0, 0, 0, 0]);
+  same([["CRPR"], ["ORPR", "LRPR"], ["CRPR", "HRPR"], ["PRPR"], ["CRPR", "PRPR"]].map((cards) => roadsOf(roadOver(cards))), [0, 0, 0, 0, 0]);
   assert.equal(roadsOf(roadOver(["CROR"])), 1);
 });
 
@@ -112,6 +112,15 @@ test("D287: a card that the road crosses for a coin counts too", () => {
   const board = roadOver(["CRPR", "OPPP"]);
   board.at(0, 2).card.ferry = 3;
   assert.equal(roadsOf(board), 1);
+});
+
+test("D556: two cities that a road joins trade with each other, and so do a city and a village", () => {
+  assert.equal(roadsOf(roadOver(["CRPR", "CRPR"])), 1);
+  assert.equal(roadsOf(roadOver(["CRPR", "PRPR", "CRPR"])), 1);
+  const board = mapOf([0, 0, "PRCP"], [0, 1, "RRPR"]);
+  assert.equal(Civilisation.isTradeRoad(new Landscape(board, 0, 0, "R")), true);
+  const plain = mapOf([0, 0, "PRPP"], [0, 1, "RRPR"]);
+  assert.equal(Civilisation.isTradeRoad(new Landscape(plain, 0, 0, "R")), false, "a village without a city");
 });
 
 test("D288: in the evening each trade road pays 1 to everybody with a card in it, once", () => {

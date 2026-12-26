@@ -19,15 +19,15 @@ const linesOf = (game) =>
 
 test("D458: the plate says how many stones are missing, and what a gift and a building bring", () => {
   const game = gameIn(1);
-  assert.deepEqual(linesOf(game), ["missing 6", "gift +3", "building +1"]);
+  assert.deepEqual(linesOf(game), ["missing 5", "gift +3", "building +1"]);
   assert.match(Statue.howToFinish(game.civilisation), />3 of<\/text>/);
   game.civilisation.ages.addBuilding();
-  assert.equal(linesOf(game)[0], "missing 5");
+  assert.equal(linesOf(game)[0], "missing 4");
 });
 
 test("D458: Scylla is on the plate in her age, until she is a nymph again", () => {
   const game = gameIn(2), { scourges } = game.civilisation;
-  assert.deepEqual(linesOf(game), ["missing 13", "gift +3", "building +1", "scylla +1"]);
+  assert.deepEqual(linesOf(game), ["missing 11", "gift +3", "building +1", "scylla +1"]);
   Object.assign(scourges, { out: "scylla", awaited: ["medusa"], place: { row: 0, column: 0 } });
   assert.ok(linesOf(game).includes("scylla +1"));
   const before = game.civilisation.ages.missing;

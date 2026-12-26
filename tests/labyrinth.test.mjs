@@ -11,7 +11,7 @@ test("D249: 8 of the 96 cards have a labyrinth", () => {
   const { cards } = new Pile(), count = {};
   assert.equal(cards.length, 96);
   for (const edges of cards.filter((edges) => edges.includes("H"))) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { HRPR: 2, HPRP: 2, HPHP: 2, HPPP: 2 });
+  assert.deepEqual(count, { HPPP: 6, HPHP: 2 });
 });
 
 test("D385: a labyrinth touches one side of a card, or two opposite sides, so it stays small", () => {
