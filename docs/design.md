@@ -221,7 +221,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D217 | Page | A tapped balloon needs 3.4 s to rise, at most 2.6 cards high, while it shrinks to a tenth. It is a star for 2.6 s, and floats back in 4 s to where it was. A tap in between does nothing, nor does one when nothing moves. | R117 | Test |
 | D218 | Page | While a balloon is in space its time stands still. Who rides stays in it and flies along, and nobody gets on or off. | R117 | Test |
 | D219 | Controls | A tap on a balloon goes to it, but a marked square in front of it gets the tap first. | R117 | Test |
-| D220 | Pile | No card has a land on just two sides that touch (5 until step 33). 14 have one land on two opposite sides, 9 on three sides, and none on all four (D553). | R118 | Test |
+| D220 | Pile | Four cards have a land on just two sides that touch, one of each kind (5 until step 33, none until step 37, D611). 14 have one land on two opposite sides, 9 on three sides, and none on all four (D553). | R118 | Test |
 | D221 | Pile | At least 70 of the 216 holes with three sides have a card (150 until step 33, 130 in step 34, 120 in step 35). | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 | D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
@@ -267,7 +267,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D263 | Minotaur | A card with a temple brings Circe: the end of a road in a meadow, or the card that is all city. That is 4 of the 96 cards (11 in step 35). If the pile has none left and she is not there, she comes from the temple that was laid last, on his next turn. | R139 | Test |
 | D264 | Minotaur | After every turn first he goes one card, then she goes up to two, the shortest way. She stops when she is on his card. | R139, R140 | Test |
 | D265 | Minotaur | On the same card he becomes a princess and Circe goes home. He refuses nothing any more. Every princess goes to a neighbouring card after every turn, by chance. | R140 | Test |
-| D266 | Page | The meeting takes about 5 seconds: Circe is there after 2.6, sparks, pink smoke at 2.9, then the princess turns around once with hearts. She has a crown and still two very small horns. | R140 | By eye |
+| D266 | Page | The meeting takes about 5 seconds: Circe is there after 2.6, sparks, pink smoke at 2.9, then the princess turns around once with stars. She has a crown and still two very small horns. | R140 | By eye |
 | D267 | Game | When she reaches him, whoever laid her temple gets 5 points. | R141 | Test |
 | D268 | Score | It adds a reward to one player. | R141 | Test |
 | D269 | Page | The 5 points stand with a star on the card of the temple for 3 seconds, after the smoke. | R141 | By eye |
@@ -425,7 +425,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D421 | Game | Throwing a fish is a deed, like building or giving. | R213 | Test |
 | D422 | Score | 2 points for a fish from the chest, 5 for the last one. | R213 | Test |
 | D423 | Ages | A scourge that is transformed adds 1 white stone. | R213, R215 | Test |
-| D424 | Page | Five round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, hearts, and the nymph waves. | R213 | By eye |
+| D424 | Page | Five round plates below her show how many fish she has had. The fish flies from the chest into her mouth. Then smoke, stars, and the nymph waves. | R213 | By eye |
 | D425 | Controls | The first tap on Scylla shows a fish and its points, the second one throws it. Who has no fish only gets a snap. | R213 | Test |
 | D426 | Scourges | Medusa starts in the mountains that were finished last and walks one card a turn over the cards, towards the nearest land with a building or with room for one. She stays there while it has a building. | R214 | Test |
 | D427 | Civilisation | Buildings on her land pay nothing, and a trade road past it pays 1, as without a building. Nobody builds on her land or on the eight squares around her. | R214 | Test |
@@ -433,7 +433,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D429 | Scourges | A new card with a lake in her row, in her column or beside her transforms her. Cards and holes between them do not matter. | R215 | Test |
 | D430 | Game | After a card is laid: if it is a mirror for her, she is transformed at once. If not, she walks. | R215 | Test |
 | D431 | Score | 5 points for the mirror. | R215 | Test |
-| D432 | Page | With a lake card in the hand, the squares that would be her mirror carry a small mirror. When it works, a beam runs from the lake to her, then smoke, hearts, and a girl with brown curls. The stone gets its colours back. | R215 | By eye |
+| D432 | Page | With a lake card in the hand, the squares that would be her mirror carry a small mirror. When it works, a beam runs from the lake to her, then smoke, stars, and a princess with brown curls. The stone gets its colours back. | R215 | By eye |
 | D433 | Page | The welcome names the new scourge in one sentence. "What scores?" has new lines for Scylla, Medusa, the village, the taverna and any three goods. | R216 | Test |
 | D434 | Rival | The Owl and the Fox build in the new places, give the three goods they have most of, throw a fish when it brings points and no good building needs it, and count 5 points for a mirror. | R217 | Test |
 | D435 | Page | A new game takes away the bars of the last one before it gives out the seats. | R218 | Test |
@@ -495,7 +495,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
 | D492 | Page | A game begins, a new age begins and the game ends with three pieces of one song, see D546. | R248, R281 | By eye and ear |
 | D493 | Page | The cicadas follow the hour of the sky (`HOURS`, noon is 0.5): silent until 0.22, then up along half a sine wave to noon and down to silence at 0.80. The hour moves with each card, so the loudness glides to its new value in about 4 seconds. At noon they are at 4 of 10. From 0.88 to 0.12 the owl calls every 10 to 25 seconds. All recordings but the cicadas are each time up to 4% higher or lower. | R249 | Test |
-| D494 | Page | The 23 recordings stand as text in a script of their own, before that of the page: about 600 KB. Each is mono, starts at once and is at most 4 seconds long, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D494 | Page | The 25 recordings stand as text in a script of their own, before that of the page: about 620 KB. Each is mono, starts at once and is at most 4 seconds long, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
 | D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
 | D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
 | D497 | Controls | The first touch or key makes the sound ready, and every later one wakes it if the device has stopped it. When the game is out of sight, it is silent. A sound that comes more than a second late is left out, the song of D492 only after 4 seconds. | R251 | Test |
@@ -539,7 +539,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D535 | Page | The chest of a treasury is 1.12 times its drawing instead of 0.95, and stands in front of the house, which is 0.78 times its drawing and a little to the right. | R273 | By eye |
 | D536 | Page | The summary page is made by a script that reads the pictures, numbers, prices, texts and sounds out of index.html. It is an artifact of its own and no part of the game. | R274 | By eye |
 | D537 | Pile | Out go CLCO, LOLM, OMOC, MCML, CLLP, OLLP, CCRR, OORR, MMRR, HCPO and HLPM. In come CPPP, LPPP, OPPP, MPPP, one more each of CPCP, LPLP, OPOP and MPMP, two more HPPP and one more RRRP. LRMR becomes LRRM: the same lake, mountains and road, but the road bends. Without it no card fits a corner with mountains and then a lake (R69). The crowded ones stay away, and D553 and D554 have the numbers of today. (It changes D208, D220, D221, D249 and D532.) | R275 | Test |
-| D538 | Pile | No card has a land on just two sides that touch, except a road. 14 have one land on two opposite sides, 9 on three sides and none on all four. At least 70 of the 216 holes with three sides have a card. | R275 | Test |
+| D538 | Pile | Only the four corners of D611 have a land on just two sides that touch (none until step 37), except a road. 14 have one land on two opposite sides, 9 on three sides and none on all four. At least 70 of the 216 holes with three sides have a card. | R275 | Test |
 | D539 | Ages | Athena needs 5 stones for the Archaic Age and then 11 for the Classical Age (6 and 13 until step 35, D558). (It changes D311 and D449.) | R276 | Test |
 | D540 | Game | Each player has 3 coins at the start and again 3 when an age begins. | R277 | Test |
 | D541 | Page | The Speaker asks the browser to be treated like a film (`navigator.audioSession.type = "playback"`, Safari from iOS 17) and gives that back when it falls silent. Out of sight it closes its sound, and in sight it begins a new one, because Safari does not always bring an old one back. If a touch finds that the sound has not moved for 1.5 seconds (`STUCK`), it also begins a new one. A sound that failed is tried again at the next touch. (It changes D497.) | R278 | Test |
@@ -554,7 +554,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D550 | Card | A crossing without an own road has the balloon if a city, mountains or a labyrinth lie on both sides of the way. Every other one has the boat. (It changes D502 and D533.) | R285 | Test |
 | D551 | Page | On each side with open meadow an arm runs out of the ferryman's water, 45 of 100 far, gets narrow and ends in reeds. On two such sides it looks like an S. It never runs towards a land or to the corner with the flag, and never leaves the card. Beside a lake his water runs into it. | R285 | Test |
 | D552 | Page | "What scores?" and the plate of an open land say "three times". The small print of the bar gives the points of a card, already times three. | R284 | Test |
-| D553 | Pile | One thing only, 68 cards: each of CPPP 5, LPPP, OPPP and MPPP 6, CPCP, LPLP, OPOP and MPMP 3, CCCP 1, HPPP 6, HPHP 2, PRPR 8, PPRR 7, RRRP 5, PPRP 4. (With D554 it replaces D548 and the numbers of D538.) | R286, R287 | Test |
+| D553 | Pile | One thing only, 68 cards: each of CPPP 5, LPPP, OPPP and MPPP 6, CPCP, LPLP, OPOP and MPMP 3, CCCP 1, HPPP 6, HPHP 2, CCPP, LLPP, OOPP and MMPP 1, PRPR 6, PPRR 5, RRRP 5, PPRP 4. (With D554 it replaces D548 and the numbers of D538.) | R286, R287 | Test |
 | D554 | Pile | Two or more, 28 cards: a city with a road CPRP 6, CCCR 2, RRCP and RRPC 1; two lands face to face CPLP, OPLP, MPCP, CPOP, LPMP and OPMP 2, with a way for a coin between them; a large land beside another CCCM, CCCO, LLLC, LLLM, OOOL and MMMO 1. Each two sides that meet at a corner still have a card, but not a road beside a lake, a grove or mountains. | R286, R287 | Test |
 | D555 | Pile | The new cards of the Archaic Age are LPOP, OPPL, OOLO, PLPP, PLPL and PLLL, those of the Classical Age RPCP, PPOP, PMPM, PRCR, POPO and PPMP. Only a card with a city has a road. (It changes D448.) | R288 | Test |
 | D556 | Civilisation | A finished road is a trade road if one of its cards shows a city, and it also has a second card with a city, a village, a grove, a lake or mountains. A card that it crosses for a coin counts. (It changes D287.) | R289 | Test |
@@ -609,6 +609,23 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D608 | Page | The points for the temple stand on the map for 3 seconds after the last scene has closed, also when the next card was laid during the scene. | R307 | Test |
 | D609 | Page | While a scene is there or about to come, the evening waits: its sun, the points of the day and what Scylla takes come when the last scene has closed. An evening that waited stays also when the next card is laid. | R302, R307 | Test |
 | D610 | Page | A creature counts as explained when its scene has begun, not when it is only waiting. | R307 | Test |
+| D611 | Pile | The pile holds CCPP, LLPP, OOPP and MMPP once each, PRPR 6 instead of 8 times and PPRR 5 instead of 7 times. | R314 | Test |
+| D612 | Page | Below the plate of a gift stand two signs of 100 by 28, turned to the player: "+3 now" dark, "+6 later" gold with the head of the finished Athena. They cover neither her nor the goods. | R315 | Test |
+| D613 | Page | The price list shows "+6 later" for a gift in the same gold, with the same head. | R315 | Test |
+| D614 | Page | The plate that comes when somebody pokes Athena has one golden line: the flag of each player who gave, and 6 points for each gift. Without gifts the line is not there. | R315 | Test |
+| D615 | Page | A picture of a creature takes taps from 0.6 seconds on. Until then a tap goes to the map, for which it was meant. | R316 | Test |
+| D616 | Page | A tap on the open picture does the same as the (x), and nothing on the map. | R316 | Test |
+| D617 | Page | The points of the evening rise on the map for 0.9 seconds, each one from its sun, and fly in 0.8 seconds to the plate of their player. | R317 | Test |
+| D618 | Page | Then the plate shows for 4 seconds a setting sun and "+5" in place of the flag and the total. The −2 of Scylla stands at its corner in the same moment. (Look A; look B is a large number beside the plate.) | R317 | Test |
+| D619 | Page | Until then the total stays without the points of the evening. Then it counts up to the true number in 0.9 seconds. A new card does not stop it, and the next player can play all the time. Without motion the number is there at once. | R317 | Test |
+| D620 | Civilisation | It gives one list of everything that pays in the evening: its kind, its place, the points for each player, and whether and why it pays nothing now. The evening pays from the same list. | R318 | Test |
+| D621 | Page | On each thing of this list stands one sun of at least 20 pixels: beside the middle of a road and never on a well or a coin, above an agora or a ship. It is grey while the thing pays nothing. It is there all day. | R318 | Test |
+| D622 | Controls | A tap on a sun opens its plate, and not the card below it. | R318 | Test |
+| D623 | Page | The plate says "It gives points every evening" and shows each player with their points, or in one sentence why it gives nothing now and what comes later. | R318 | Test |
+| D624 | Page | A fish flies 1.3 seconds. When it arrives one hears one splash of 0.6 seconds, cut from the first recording of the student, and the sign goes in its puff of smoke with it. | R319 | Test |
+| D625 | Page | After the last fish one hears a splash, a long gulp and bubbles (2.4 seconds, recording 5), and the harp only after it. | R319 | Test |
+| D626 | Page | The picture, the plate and the rules say "friendly princess", the title of the plate is "Princess Medusa", and she wears a small golden crown. | R320 | Test |
+| D627 | Page | Five small stars, golden and white with a brown line, rise from whoever is transformed for 1.6 seconds and turn a little: the princess of the labyrinth, the nymph and Princess Medusa. The same stars come when one taps the princess on the map. | R321 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -723,10 +740,11 @@ Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, 
 
 One thing only, 68 cards:
 
-- Roads: PRPR 8, PPRR 7, a village RRRP 5, a temple PPRP 4.
+- Roads: PRPR 6, PPRR 5, a village RRRP 5, a temple PPRP 4.
 - One land that ends: CPPP 5, LPPP, OPPP and MPPP 6 each, HPPP 6.
 - Side to side: CPCP, LPLP, OPOP and MPMP 3 each, HPHP 2.
 - Three sides: CCCP 1.
+- Two sides that touch: CCPP, LLPP, OOPP and MMPP 1 each (step 38).
 
 Two things, 28 cards:
 
@@ -734,7 +752,7 @@ Two things, 28 cards:
 - Two lands face to face, 2 each: CPLP, OPLP, MPCP, CPOP, LPMP, OPMP.
 - A large land beside another, one each: CCCM, CCCO, LLLC, LLLM, OOOL, MMMO.
 
-City, lake, grove and mountains have 41, 25, 23 and 23 edges in the pile, the labyrinth has 10 and roads have 61. The starting card is CRPR, and no card in the pile is like it.
+City, lake, grove and mountains have 43, 27, 25 and 25 edges in the pile, the labyrinth has 10 and roads have 53. The starting card is CRPR, and no card in the pile is like it.
 
 ### Step 36: structures that stand alone
 
@@ -886,3 +904,31 @@ Players that are programs, 1,500 games of two for each set. A big moment is a la
 Big landscapes count triple, not double (1,000 games): big moments today 1.02, A 1.12, B 1.15; half-time leader loses 30/28/26%; choice 41.5/42.7/44.3%; third age 90/89/95%.
 Four players (600): big 0.56/0.52/0.59; triple: today 0.83, B 0.87.
 Found: bands and lands on 3 or 4 sides make big moments; villages give choice; plain straight roads do not help. No set changes the loose ends (about 53, of which 41 are one card at the rim). Neither tiles nor points clearly move the half-time number.
+
+### Step 38: four corners, and giving against building
+
+Programs played whole games. The four corners take the place of 2 straight and 2 bent roads. 1,600 games of two for each pile:
+
+| per game | today | four corners | eight corners |
+|---|---|---|---|
+| holes at the end that no card fits | 7.2 | 7.0 | 7.0 |
+| holes of the student's kind that get closed | 8% | 15% | 20% |
+| finished landscapes of five cards or more | 0.91 | 1.14 | 1.34 |
+| finished landscapes, without roads | 26.5 | 26.6 | 26.1 |
+| turns with a real choice | 33.0% | 33.7% | 32.6% |
+| games that reach the third age | 81% | 80% | 80% |
+| how diagonal the landscapes are (0 to 1) | 0.09 | 0.16 | 0.21 |
+
+Honest result: there are hardly fewer holes. The gain is larger landscapes. Corners in place of cards with one end of a land bring the third age down to 61%.
+
+One player always gives, the other always builds. 240 games of two for each line, with the four corners. The error is about 3 of 100.
+
+| rule | the giver wins | third age, one gives and one builds | second age, if nobody gives |
+|---|---|---|---|
+| **A: a building gives her a stone, a gift 3 + 6 (as today)** | 61 of 100 | 85% | always |
+| A with a gift of 5 + 6 | 66 of 100 | 85% | always |
+| B: only gifts give her stones, 3 + 6 | 50 of 100 | 24% | never |
+
+So giving is already the better way today. One could not see it, because the plate of the gift showed no points.
+
+Four players, 160 games for each line (25 of 100 would be even, the error is about 4). With A one giver among three builders wins 29, and the third age comes in 42%. With B that giver wins 22, the second age comes in 59%, and the third never. If nobody gives, the second age always comes with A and never with B.

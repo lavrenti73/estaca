@@ -217,7 +217,12 @@ test("D590: after the fish a puff stands where the sign was seen, and without mo
     const { page } = pageToTap(gameWith({ fish: 1 }));
     Object.assign(page, { moving });
     page.banner.placeInChest = () => null;
+    const later = [];
+    page.signs.drawPlates = () => {};
+    page.signs.later = (name, wait, deed) => later.push([wait, deed]);
     page.feed();
+    same(puffs, []);
+    for (const [wait, deed] of later) if (wait === 1360) deed(); // the splash, when the fish has arrived (D624)
     same(puffs, moving ? [[120, 58]] : []);
   }
 });

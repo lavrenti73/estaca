@@ -70,7 +70,7 @@ test("D609: the evening waits until the last picture has closed", () => {
   same([names(), later], [[], []]);
   goOn(14);
   same(names(), ["reward", "sun"]);
-  same(later, [["losses", 1200], ["evening", 1200]]);
+  same(later, [["payday flies", 2100], ["payday", 2900], ["evening", 1200]]);
 });
 
 test("D609: an evening that waited stays also when the next card is laid, and one that did not wait goes", () => {
@@ -98,7 +98,7 @@ test("D609: without a picture the evening comes as before, and its sun and its l
   signs.showEvening();
   signs.showEvening();
   same(names(), ["sun"]);
-  same(later, [["losses", 1200], ["evening", 1200], ["evening", 1200]]);
+  same(later, [["payday flies", 2100], ["payday", 2900], ["evening", 1200], ["evening", 1200]]);
 });
 
 test("D610: a creature is explained until its picture has opened once", () => {

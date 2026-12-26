@@ -13,7 +13,7 @@ const LATER = 4;
 
 // A game with these stories, and a scene that nobody sees. "goOn" lets so many seconds pass.
 function withStories(minotaur = {}, scourges = {}) {
-  const element = { style: {}, hidden: true, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
+  const element = { style: {}, hidden: true, classList: { toggle() {} }, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
   screen.elements.scene = element;
   screen.elements.closeScene = { style: {}, hidden: true, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
   const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, turned: { scylla: HERE, medusa: HERE }, place: HERE } };

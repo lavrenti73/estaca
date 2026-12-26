@@ -22,9 +22,9 @@ function shapes() {
   return found;
 }
 
-test("D538: no land has just two sides that touch, more go straight across or have three sides", () => {
+test("D538: only four lands have just two sides that touch, one of each kind (D611), more go straight across or have three sides", () => {
   const { touching, opposite, three, four } = shapes();
-  same(touching, []);
+  same(touching.sort(), ["CCPP", "LLPP", "MMPP", "OOPP"]);
   same([opposite.length, three.length, four.length], [14, 9, 0]);
 });
 
@@ -66,7 +66,7 @@ test("D553: 68 of the 96 cards hold one thing only", () => {
   assert.equal(pile.cards.filter((edges) => things(edges) === 1).length, 68);
   same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP"].map(count), [5, 6, 6, 6, 6]);
   same(["CPCP", "LPLP", "OPOP", "MPMP", "HPHP", "CCCP"].map(count), [3, 3, 3, 3, 2, 1]);
-  same(["PRPR", "PPRR", "RRRP", "PPRP"].map(count), [8, 7, 5, 4]);
+  same(["PRPR", "PPRR", "RRRP", "PPRP"].map(count), [6, 5, 5, 4]);
 });
 
 test("D554: a road shares a card only with a city, and no village lies beside a land", () => {
