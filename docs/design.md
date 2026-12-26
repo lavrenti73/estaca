@@ -626,6 +626,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D625 | Page | After the last fish one hears a splash, a long gulp and bubbles (2.4 seconds, recording 5), and the harp only after it. | R319 | Test |
 | D626 | Page | The picture, the plate and the rules say "friendly princess", the title of the plate is "Princess Medusa", and she wears a small golden crown. | R320 | Test |
 | D627 | Page | Five small stars, golden and white with a brown line, rise from whoever is transformed for 1.6 seconds and turn a little: the princess of the labyrinth, the nymph and Princess Medusa. The same stars come when one taps the princess on the map. | R321 | Test |
+| D628 | Rival | A point of the player counts for the Fox only a quarter as much as an own point, now and in what it expects of open landscapes. When it imagines the turn of the player, the player still plays for themselves with full weight. (It changes D239.) | R322 | Test |
+| D629 | Rival | The Fox is more patient: it reckons with 4 cards for one that fits, not with 1.5. So it begins and keeps larger things. (It changes D239.) | R322 | Test |
+| D630 | Rival | In one turn of three, not of four, the Fox notices all squares. This gives back the strength that it loses by blocking less. (It changes D239.) | R323 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -932,3 +935,20 @@ One player always gives, the other always builds. 240 games of two for each line
 So giving is already the better way today. One could not see it, because the plate of the gift showed no points.
 
 Four players, 160 games for each line (25 of 100 would be even, the error is about 4). With A one giver among three builders wins 29, and the third age comes in 42%. With B that giver wins 22, the second age comes in 59%, and the third never. If nobody gives, the second age always comes with A and never with B.
+
+### Step 39: a Fox that builds
+
+Why it blocks: version 38 weighs every point of the player exactly as much as an own point. To ruin a landscape takes one card and is certain. To finish one takes several cards, and the player may finish it first and get as much. So blocking often looks best. In 48 of 100 turns the Fox chooses another move than it would if it counted only its own points. The extension did not cause it: the Fox uses goods, buildings, roads, gifts and wonders at least as much as the other player does.
+
+Games between programs, not people, all with Civilisation. The other player is the middling one of D241, 160 games for each Fox and 200 for the Owl and the new Fox. "Ruins" are the turns after which an open landscape of the other player, where the Fox has not more cards, has a hole that no hidden card fits.
+
+| Who plays against the middling player | Wins of 100 | Ruins, of 100 turns | Points of the other player : own | Trade roads | Third age comes |
+|---|---|---|---|---|---|
+| The Owl | 39 | 7 | 160 : 148 | 3.9 | 50% |
+| The Fox of version 38 | 65 | 12 | 151 : 167 | 4.4 | 49% |
+| Points of the player count half | 66 | 6 | 174 : 187 | 5.0 | 71% |
+| They count a quarter | 59 | 4 | 178 : 186 | 5.1 | 68% |
+| They count nothing | 53 | 3 | 179 : 184 | 5.2 | 70% |
+| **The new Fox: a quarter, patient, bright in one turn of three** | 63 | 3 | 183 : 199 | 5.5 | 69% |
+
+The error of the wins is about 4. Against the Owl, in 100 games each, the Fox of version 38 wins 77 and the new one 80. The rest of the ruins is by accident. A Fox that fights only landscapes with four or more cards of the player was the same within the error, because these are rare. Not known from this: whether it is more fun, and whether it still surprises. Only play can tell. Scripts: `notes/step-39/` in the project files.

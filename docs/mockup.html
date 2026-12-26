@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows the points of the evening, small suns on everything that pays, a clearer gift for Athena, four corner cards, and sounds for feeding Scylla.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. One person plays against a new Fox that builds for itself, or against the Fox of the version before.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -532,6 +532,8 @@
   #civLabel { display: flex; gap: 12px; align-items: center; min-height: 60px; margin-top: 12px; padding: 6px 14px; border: 2px solid #c78f22; border-radius: 8px; text-align: left; font-size: 19px; cursor: pointer; }
   #civ { color-scheme: light; }
   #civLabel small { display: block; font-size: 14px; }
+  #rivals button.old { grid-column: 1 / -1; display: grid; grid-template-columns: 40px auto; column-gap: 10px; justify-content: center; align-items: center; text-align: left; padding: 6px 10px; }
+  #rivals .old .head { grid-row: 1 / 3; width: 40px; height: 40px; margin: 0; }
   #rivals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   #rivals button { padding: 10px 8px; background: var(--paper); color: var(--dark); font-size: 19px; }
   #rivals small { display: block; font-size: 14px; font-weight: 400; }
@@ -607,7 +609,8 @@
   <p class="alone">Or play alone</p>
   <div id="rivals">
     <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
-    <button data-rival="Fox"><span class="head"></span>The Fox<small>Clever, thinks ahead</small></button>
+    <button data-rival="Fox" data-fox="new"><span class="head"></span>The new Fox<small>Builds for itself</small></button>
+    <button data-rival="Fox" data-fox="old" class="old"><span class="head"></span>The Fox as it was<small>To compare</small></button>
   </div>
 </dialog>
 <dialog id="sure">
@@ -747,6 +750,9 @@ const NEW_CARDS = {
 const OWL = { sees: 0.4, luck: 6, open: 0.3, coin: 3 }; // "open": how much an own card in an open landscape counts. A coin must bring this many points more.
 // The Fox takes its best moves by a quick look, imagines so many orders of the cards that are left, and plays so many turns further in each.
 const FOX = { sees: 0.2, bright: 0.25, moves: 6, orders: 12, turns: 2, coin: 2, draws: 1.5 }; // "coin": what a coin that is left is worth. "draws": how many cards it waits for one that fits
+// Only in the mock-up: two Foxes. "care" is how much a point of the player counts for the Fox beside an own point.
+const FOXES = { new: { care: 0.25, draws: 4, bright: 0.33 }, old: { care: 1, draws: 1.5, bright: 0.25 } };
+Object.assign(FOX, FOXES.new);
 const FISH_TO_SPARE = 2; // from so many fish on they throw one to Scylla, although an agora could need it
 // What the extension is worth to the Fox when it lays a card: a good, a building place, and how much more a trade road brings when somebody builds.
 const FOX_TRADES = { good: 2.5, place: 2, road: 1.4, lastTurns: 12 }; // in the last turns goods and places are worth less
@@ -2124,8 +2130,8 @@ class Rival {
     }
     return bestSoFar;
   }
-  static lead(points, me) {
-    return points[me - 1] - points[2 - me];
+  static lead(points, me, care = me === COMPUTER ? FOX.care : 1) {
+    return points[me - 1] - care * points[2 - me];
   }
   // Plays the next turns with these cards, looks at the map then, and takes everything back.
   playOn(table, cards, outlook) {
@@ -2173,7 +2179,7 @@ class Rival {
     const theirs = ofPlayer(3 - me);
     const finisher = Score.finisherGets([mine, theirs]);
     const more = (player) => (worth ? Rival.lead(Rival.worthOf(landscape, player, worth), me) : 0);
-    return likely * ((1 - byOther) * (finisher - theirs + more(me)) + byOther * (mine - finisher + more(3 - me)));
+    return likely * ((1 - byOther) * (finisher - FOX.care * theirs + more(me)) + byOther * (mine - FOX.care * finisher + more(3 - me)));
   }
   // Makes the function that says which part of the hidden cards fits into a hole. It remembers what it has counted.
   static fittingIn(board, hidden) {
@@ -2534,7 +2540,7 @@ const POINTS_STAY = 3000; // milliseconds: how long the points stand on the card
 const POINTS_SIZE = 0.65; // of the sign with the points, which is drawn 72 by 40 on a card of 100
 const SUN_SETS = 1200; // in the evening a small sun sets first, after the points of the last card
 const EVENING_STAYS = 4000; // and then the points of the day stand there for so long
-let SUNS_FROM = Infinity; // the small suns on what pays stand on the map from so many cards before the evening on
+const SUNS_FROM = Infinity; // the small suns on what pays stand on the map from so many cards before the evening on
 const SUN_SEEN = 20; // pixels: no small sun is drawn smaller
 const PAYDAY = { rises: 900, flies: 800, stays: 4000, counts: 900 }; // milliseconds: the points of the evening rise on the map, fly to their players, stand there added up, and count into the total
 const FEEDING = { flies: 1300, splash: 60 }; // milliseconds: a fish on its way to Scylla, and how long after it the splash is loudest
@@ -2609,7 +2615,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: "38, mock-up", made: "26 Dec 2026" };
+const VERSION = { step: "39, mock-up", made: "26 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
@@ -9821,7 +9827,7 @@ class Signs {
   drawPlates() {
     if (!this.page.changing) this.page.banner.draw();
   }
-  // Somebody gave a fish. Their sign stays until Scylla has swallowed it.
+  // Somebody gave a fish. Their sign stays until the splash.
   keepUntilSplash(player, puff) {
     this.feeder = player;
     this.later("splash", FEEDING.flies + FEEDING.splash, () => {
@@ -10558,7 +10564,10 @@ class Controls {
     for (const button of document.querySelectorAll("#rivals button")) {
       const { rival } = button.dataset;
       button.firstElementChild.innerHTML = headPicture(rival);
-      button.onclick = () => this.newGame(2, new Rival(rival));
+      button.onclick = () => {
+        Object.assign(FOX, FOXES[button.dataset.fox ?? "new"]);
+        this.newGame(2, new Rival(rival));
+      };
     }
   }
   // Nothing moves when the device asks for less motion, unless the players switch it on themselves.
@@ -11090,134 +11099,6 @@ const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
 new Controls(page).askWhoPlays();
-// ---------- Only in the mock-up: real games shortly before the evening, two looks for the evening, and sounds to choose from.
-const DEMO = (() => {
-  const usual = Math.random;
-  // Programs play until it is a few cards before an evening, with many things that pay and with goods for a gift.
-  const ready = (seed, players, late) => {
-    let n = seed;
-    Math.random = () => ((n = (n * 16807) % 2147483647) / 2147483647);
-    const g = Game.for(players, null, true);
-    const owl = new Rival("Owl");
-    for (let i = 0; i < 95 && !g.over; i++) {
-      const { civilisation: c, scourges: s } = g;
-      const isTime = g.player === 1 && c.cardsToEvening <= players * 2 && c.cardsToEvening > players;
-      if (isTime && (late ? s.out !== "scylla" && c.ages.age === 2 && c.eveningsLeft <= 2 : s.out === "scylla" && s.eaten < 3) && c.payers.length >= (late ? 9 : 4)) {
-        s.givers.clear();
-        c.goods.forEach((goods) => { for (const good of "WOLM") goods[good] = Math.max(goods[good], 1); goods.L = Math.max(goods.L, 2); });
-        c.goods[0].O = 0;
-        c.ages.gifts = c.ages.gifts.map((count, k) => Math.max(count, k < 2 ? 2 - k : 0));
-        while (c.ages.missing < 4) c.ages.stones.pop();
-        return g;
-      }
-      if (g.mayAct && c.canGive(g.player) && c.ages.age === 1) g.give();
-      const [site] = g.sitesToBuild;
-      if (site) g.build(site, c.choicesFor(site, g.player)[0]);
-      g.reveal();
-      if (!g.hand) break;
-      const moves = owl.notice(Rival.movesFor(g.board, g.hand.edges, false), 0.5);
-      const best = leastBy(moves, (m) => -g.board.tryOut(Object.assign(g.hand.copy(), { edges: m.edges }), m, g.player, m.crossing, (f) => f.length) - Math.random());
-      if (!best) break;
-      g.prepare(best);
-      g.choose(best.row, best.column);
-      if (g.hand) g.choose(best.row, best.column);
-    }
-    return null;
-  };
-  const begin = (players, late) => {
-    try {
-      for (let seed = 1; seed < 400; seed++) {
-        const game = ready(seed, players, late);
-        if (game) return game;
-      }
-      return null;
-    } finally {
-      Math.random = usual;
-    }
-  };
-  return { begin, look: "A" };
-})();
-{
-  const css = document.createElement("style");
-  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 30%; width: 178px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
-  #demo summary { padding: 6px 4px; font-weight: 700; cursor: pointer; } #demo:not([open]) { width: auto; } #demo b { display: block; margin: 7px 2px 3px; font-size: 12px; } #demo div { display: flex; flex-wrap: wrap; gap: 4px; }
-  #demo button { flex: 1 1 auto; min-height: 36px; padding: 3px 7px; border: 2px solid transparent; border-radius: 8px; background: #7a1d18; color: #fff; font-weight: 600; font-size: 13px; } #demo button.on { background: #1f5f73; border-color: #f2b92e; }
-  .bigpay { position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none; font: 800 42px Commissioner, system-ui, sans-serif; white-space: nowrap; -webkit-text-stroke: 7px #fff8e2; paint-order: stroke fill; display: flex; align-items: center; gap: 6px; } .bigpay svg { width: 44px; height: 25px; }`;
-  document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 38</summary>
-    <b>Start with</b><div><button data-start="2">2 players</button><button data-start="4">4</button><button data-start="fox">Fox</button><button data-start="late">Full map</button></div>
-    <b>Evening: the total</b><div><button data-look="A" class="on">A: on the plate</button><button data-look="B">B: large, on the map</button><button data-evening>Let it be evening</button></div>
-    <b>Small suns on the map</b><div><button data-suns="day" class="on">All day</button><button data-suns="noon">Afternoon</button></div>
-    <b>New: stars, no hearts</b><div><button data-joy="meets">Minotaur</button><button data-joy="nymph">Scylla</button><button data-joy="girl">Medusa</button></div>
-    <b>Sounds you chose</b><div><button data-sound="fish">A fish</button><button data-sound="full">Last fish</button></div></details>`);
-  if (innerWidth < 700) byId("demo").open = false;
-  const start = (what) => {
-    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-    const isLate = what === "late";
-    const game = DEMO.begin(what === "4" ? 4 : 2, isLate) ?? DEMO.begin(2, false);
-    if (what === "fox") game.rival = new Rival("Fox");
-    page.start(game);
-    page.opening = game.civilisation.ages.opening; // the welcome of this age was read already
-    page.scene.stop();
-    page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
-    byId("all").click();
-  };
-  const toEvening = () => {
-    const { game } = page;
-    if (game.over || game.civilisation.eveningsLeft === 0) return;
-    const goal = game.civilisation.cardsToEvening;
-    for (let i = 0; i < goal && !game.over; i++) {
-      game.reveal();
-      if (game.hand) game.layAnywhere();
-    }
-    page.draw();
-  };
-  // Look B: the number stands large beside the plate, in the colour of the player, and the plate stays as it is.
-  const usualPicture = Banner.prototype.payPicture;
-  Banner.prototype.payPicture = function (player) { return DEMO.look === "A" ? usualPicture.call(this, player) : ""; };
-  const usualDraw = Signs.prototype.drawPlates;
-  Signs.prototype.drawPlates = function () {
-    usualDraw.call(this);
-    const isShown = DEMO.look === "B" && this.payday?.stage === "shown";
-    if (!isShown) return document.querySelectorAll(".bigpay").forEach((one) => one.remove());
-    if (document.querySelector(".bigpay")) return undefined;
-    const placed = [];
-    for (let player = 1; player <= page.game.players; player++) {
-      const points = this.payday.gains[player - 1];
-      const plate = [...document.querySelectorAll(`.plate[data-player="${player}"]`)].find(({ offsetWidth }) => offsetWidth > 0);
-      if (!points || !plate) continue;
-      const turn = page.view.turnOf(player);
-      const [own, bar] = [plate, plate.closest("#panel, #other, .bar")].map((one) => one.getBoundingClientRect());
-      const middle = { x: own.left + own.width / 2, y: own.top + own.height / 2 };
-      const isBeside = document.body.classList.contains("beside");
-      if (isBeside) middle.x = bar.right + 70;
-      else if (turn % 360 === 0) middle.y = bar.top - 34;
-      else if (Math.abs(turn) === 180) middle.y = bar.bottom + 34;
-      else Object.assign(middle, middle.x < innerWidth / 2 ? { x: bar.right + 34, y: Math.max(middle.y, 330) } : { x: bar.left - 34 }); // below the statue
-      while (placed.some((one) => Math.abs(one.x - middle.x) < 92 && Math.abs(one.y - middle.y) < 44)) middle.y += isBeside ? 46 : -46;
-      placed.push(middle);
-      document.body.insertAdjacentHTML("beforeend", `<div class="bigpay" style="color:var(--player${player});transform:translate(${middle.x}px,${middle.y}px) translate(-50%,-50%) rotate(${turn}deg)">${SUNSET}<span>+${points}</span></div>`);
-      if (page.canMove) document.body.lastElementChild.animate([{ opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1 }], { duration: 350, easing: "ease-out" });
-    }
-    return undefined;
-  };
-  byId("demo").addEventListener("click", ({ target }) => {
-    const { start: what, look, suns, sound, evening, joy } = target.dataset;
-    if (joy) {
-      page.scene.stop();
-      page.scene.known.delete(joy);
-      page.scene.add(joy, page.game.board.cards.at(-1), 1);
-    }
-    const choose = (name) => target.closest("div").querySelectorAll(`[data-${name}]`).forEach((one) => one.classList.toggle("on", one === target));
-    if (what) start(what);
-    if (evening !== undefined) toEvening();
-    if (look) { DEMO.look = look; choose("look"); }
-    if (suns) { SUNS_FROM = suns === "day" ? Infinity : 5; choose("suns"); page.draw(); }
-    if (sound) page.sounds.play(sound);
-  });
-  Object.assign(DEMO, { start, toEvening });
-  start("2");
-}
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));
 watcher.observe(document.body);
