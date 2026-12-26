@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 35 is open. The new song is built. Which cards bring big moments is being simulated, and the student chooses a set. Steps 1 and 4 to 34 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 35 is open. The new song, the sound for Athena, set B with big landscapes counting three times, and the small river are built. The student tries them. Steps 1 and 4 to 34 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -38,7 +38,7 @@
 | 32 | Hear the game: stone cards, each land with its own voice, cicadas by day and an owl at night, with a switch. See a balloon over cities, goats on finished mountains, a tidier plate of Athena and better heads for the Fox and the Owl | accepted |
 | 33 | Understand Medusa: what is grey is stone, and whoever closes a lake frees everybody. Hold a card, a building or a creature to read what it is and does. See every wonder move, with a race in the stadium and an oracle that speaks. Circe leaves a trail of glitter. Later in the same step: roads that bend, the balloon over labyrinths, a Medusa that walks on, clearer sounds, and a page with everything in the game | accepted |
 | 34 | Play with calmer cards: no band with a land on every side and no land round a corner any more, but quiet ends, simple bands to cross with a coin, and one more village. Hear the game on every iPad, with a song at the start and crickets at night | accepted |
-| 35 | Hear a new song when a game begins, when a new age comes and at the end, and play with a set of cards that brings more big moments | in implementation |
+| 35 | Hear a new song when a game begins, when a new age comes and at the end, play with a set of cards that brings more big moments, with big landscapes that count three times, and see the ferryman on a small river where a road crosses open meadow | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

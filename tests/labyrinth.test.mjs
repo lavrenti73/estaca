@@ -7,16 +7,16 @@ const { Board, Card, Game, Landscape, Pile, Score } = loadRules();
 const { Painter } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
-test("D249: 10 of the 96 cards have a labyrinth", () => {
+test("D249: 8 of the 96 cards have a labyrinth", () => {
   const { cards } = new Pile(), count = {};
   assert.equal(cards.length, 96);
   for (const edges of cards.filter((edges) => edges.includes("H"))) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { HRPR: 2, HPRP: 2, HPHP: 3, HPPP: 3 });
+  assert.deepEqual(count, { HRPR: 2, HPRP: 2, HPHP: 2, HPPP: 2 });
 });
 
 test("D385: a labyrinth touches one side of a card, or two opposite sides, so it stays small", () => {
   const cards = new Pile().cards.filter((edges) => edges.includes("H"));
-  assert.equal(cards.length, 10);
+  assert.equal(cards.length, 8);
   for (const edges of cards) {
     const sides = [0, 1, 2, 3].filter((i) => edges[i] === "H");
     assert.ok(sides.length === 1 || (sides.length === 2 && sides[1] - sides[0] === 2), edges);
@@ -56,10 +56,10 @@ test("D253: a labyrinth goes on from card to card", () => {
   same(Landscape.finishedAt(board, 2, 0).map(({ land, size }) => [land, size]), [["H", 3]]);
 });
 
-test("D254: it gives 3 points a card, 6 from 5 cards on, and 2 extra for the last card", () => {
+test("D254: it gives 3 points a card, 9 from 5 cards on, and 2 extra for the last card", () => {
   const score = new Score(2), labyrinth = (...owners) => ({ land: "H", owners, size: owners.length });
   same(score.pointsFor(labyrinth(1, 2, 2), 1), [8, 6]);
-  same(score.pointsFor(labyrinth(1, 1, 2, 2, 2), 2), [12, 20]);
+  same(score.pointsFor(labyrinth(1, 1, 2, 2, 2), 2), [18, 29]);
 });
 
 test("D275: What scores? has a line for the labyrinth, the Minotaur and Circe, with pictures", () => {
@@ -68,6 +68,14 @@ test("D275: What scores? has a line for the labyrinth, the Minotaur and Circe, w
     assert.match(html.match(new RegExp(`<p id="${id}">[\\s\\S]*?</p>`))[0], words);
     assert.match(html, new RegExp(`querySelector\\("#${id} svg"\\)\\.innerHTML = \\w+`));
   }
+});
+
+test("D552: no text of the game says double any more, and all say how often a card counts in a big landscape", () => {
+  const text = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
+  assert.match(text, /each card counts three times!/);
+  assert.equal(Score.eachCard("R", 5) / Score.eachCard("R", 1), 3);
+  assert.match(html, /cards on it counts three times\./);
+  assert.doesNotMatch(html, /counts? (<b>)?double/);
 });
 
 test("D279: the numbers in \"What scores?\" are those of the rules", () => {

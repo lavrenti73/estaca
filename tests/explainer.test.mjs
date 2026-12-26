@@ -32,12 +32,12 @@ test("D518: an open land says how many cards and gaps it has, whose they are, an
   assert.equal(words.match(/1 card\b/g).length, 2, "one card of each player");
 });
 
-test("D518: a closed land says that it is closed and what it paid, and a big one paid double", () => {
+test("D518: a closed land says that it is closed and what it paid, and a big one paid three times as much (D549)", () => {
   const small = wordsAt(gameWith([["PLPP", 0, 1], ["PPPL", 0, 2]]), 150, 50, { land: "L" });
   assert.match(small, /Closed/);
   assert.match(small, /2 points/);
   const row = [["PLPP", 0, 1], ["PLPL", 0, 2], ["PLPL", 0, 3], ["PLPL", 0, 4], ["PPPL", 0, 5]];
-  assert.match(wordsAt(gameWith(row), 350, 50, { land: "L" }), /4 points/);
+  assert.match(wordsAt(gameWith(row), 350, 50, { land: "L" }), /6 points/);
 });
 
 test("D518: without the extension it says nothing of goods and buildings", () => {

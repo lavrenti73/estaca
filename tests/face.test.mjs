@@ -76,10 +76,10 @@ test("D101: the small print says the points a card, and the 2 extra", () => {
   assert.equal(Banner.smallPrint([]), "");
 });
 
-test("D101: the small print says when a landscape is big, with the doubled points", () => {
-  assert.equal(Banner.smallPrint([{ land: "C", size: 5 }]), "Big city: 4 points a card. Last card: 2 extra.");
+test("D101: the small print says when a landscape is big, with the points times three (D549)", () => {
+  assert.equal(Banner.smallPrint([{ land: "C", size: 5 }]), "Big city: 6 points a card. Last card: 2 extra.");
   assert.equal(Banner.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
-    "Road: 1 point a card. Big mountain range: 2 points a card. Last card: 2 extra for each.");
+    "Road: 1 point a card. Big mountain range: 3 points a card. Last card: 2 extra for each.");
 });
 
 // Two players in front of a screen of this size, before anybody switched anything by hand.
