@@ -538,6 +538,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D534 | Scourges | After each card Medusa goes one card towards the nearest land with a building or with room for one, where she has not been yet. A land where she stands counts as visited. When there is no other left, she begins anew. (It changes D426.) | R272 | Test |
 | D535 | Page | The chest of a treasury is 1.12 times its drawing instead of 0.95, and stands in front of the house, which is 0.78 times its drawing and a little to the right. | R273 | By eye |
 | D536 | Page | The summary page is made by a script that reads the pictures, numbers, prices, texts and sounds out of index.html. It is an artifact of its own and no part of the game. | R274 | By eye |
+| D537 | Pile | Out go CLCO, LOLM, OMOC, MCML, CLLP, OLLP, CCRR, OORR, MMRR, HCPO and HLPM. In come CPPP, LPPP, OPPP, MPPP, one more each of CPCP, LPLP, OPOP and MPMP, two more HPPP and one more RRRP. (It changes D208, D220, D221, D249 and D532.) | R275 | Test |
+| D538 | Pile | No card has a land on just two sides that touch, except a road. 13 have a land on two opposite sides, 12 on three sides and 4 on all four. At least 130 of the 216 holes with three sides have a card. | R275 | Test |
+| D539 | Ages | Athena needs 6 stones for the Archaic Age and then 13 for the Classical Age. (It changes D311 and D449.) | R276 | Test |
+| D540 | Game | Each player has 3 coins at the start and again 3 when an age begins. | R277 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -747,3 +751,23 @@ Simulation of 250 games of each kind, by two and by four players who like to fin
 | All landscapes finished | 45, 45 | 45, 45 | 47, 46 |
 
 The numbers for the cards of step 23 already have the new rule, with a new Minotaur after each princess. A finished labyrinth still has two cards on average, and the largest of a game 2.3.
+
+### Step 34: calmer cards
+
+Simulation with the rules of version 33: players who lay cards like the Owl and differ in how much they give to Athena. 500 to 800 games for two players and 350 to 600 for four. The numbers are for one game.
+
+| | Today (2, 4 players) | 11 calmer cards | **The same, Athena 6 and 13 (proposed)** |
+|---|---|---|---|
+| Lands finished, without roads | 29.7, 29.1 | 26.1, 25.2 | 26.3, 25.6 |
+| Holes at the end that no card fits | 10.1, 10.3 | 10.1, 10.6 | 10.0, 10.4 |
+| Games that reach the third age | 76%, 50% | 52%, 21% | 76%, 46% |
+| The third age begins at card (96 if never) | 83, 90 | 89, 94 | 82, 90 |
+| Points for each player | 230, 105 | 205, 92 | 213, 96 |
+| Wonders built | 1.9, 1.0 | 1.1, 0.3 | 1.8, 0.9 |
+| Balloon rides | 0.35, 0.36 | 0.71, 0.64 | 0.72, 0.66 |
+| Turns in which a coin helps | 59, 58 | 68, 67 | 68, 67 |
+| Turns in which somebody could use a coin and has none | 0.2, 0.0 | 0.4, 0.1 | 0.5, 0.1 |
+
+Why fewer lands get finished: the 11 cards that go have 32 sides with a city, lake, grove or mountains, and those that come have 12. So there is less to finish, fewer goods come in, and Athena waits longer. With 6 and 13 stones the ages come as before. If nobody gives to Athena, 36 of 100 games of two reach the third age (30 today), so giving still matters.
+
+Also tried: CLLP and OLLP stay (26.9 lands finished, third age in 60%), and cards with two lands face to face instead of the four quiet ends (27.6 and 60%). Both help a little, and both are more crowded.

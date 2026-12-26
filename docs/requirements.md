@@ -103,6 +103,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N87 | "Labyrinths are crossed by water? I don't think so… balloon please. Water is for water and grove. Bridge for road. And the rest balloon" | (not asked yet) |
 | N88 | "The 3rd monster doesn't move around a lot… shouldn't it?" each turn | (not asked yet) |
 | N89 | "Can I have a nice summary page with all the sounds and different tiles and their number, special monuments and where they are placed?" | (not asked yet) |
+| N90 | "drop those in favour of others?", "The 4 bands with a land on every side: these could just be bands.. so more coins?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -386,5 +387,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R272 | 33 | Medusa goes one step after every card and never stays. She goes from one place with a building, or with room for one, to the next where she has not been yet. (It changes R214 and R215.) | N88, N81 | She stands on the same square after a card, or walks to and fro between two squares. |
 | R273 | 33 | In front of a treasury the chest of gold is larger than the house, so that nobody takes it for a small temple. (It adds to R232.) | N67, N82 | Somebody holds a treasury and thinks that it is a temple. |
 | R274 | 33 | A page of its own shows everything in the game: each sound to listen to and when one hears it, each kind of card with its number, and each building and wonder with its place, its price and its points. It takes all this from the game itself. | N89 | A number or a picture on the page differs from the game, or a sound is missing. |
+| R275 | 34 | 11 crowded cards leave the pile: the 4 bands with a land on every side, the 5 with a land round a corner, and the 2 labyrinths between two lands. 11 calmer ones come: a city, a lake, a grove and mountains on one side only, one more simple band of each land, two more ends of a labyrinth, and one more village. The pile stays at 96, and the 4 villages with a land stay. City, lake, grove and mountains keep 35 or 36 edges each. At least 130 of the 216 holes with three sides have a card (150 before), and the holes of the student's pictures of step 10 lose theirs. (It changes R118, R119, R269 and R270.) | N90, N25 | One of the 11 cards comes up in a game, a village with a land is gone, or a finished map has clearly more holes that no card fits. |
+| R276 | 34 | Athena needs 6 stones for the second age and 13 for the third, so that the ages come as early as before although fewer lands get finished. (It changes R225.) | N90, N40 | In simulated games the third age comes clearly later or less often than with the cards of step 33. |
+| R277 | 34 | Everybody still gets 3 coins in each age. A coin can be used in more turns than before. | N90, N15 | Players often want to pay and have no coin left, or a coin helps less often than before. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
