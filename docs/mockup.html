@@ -5478,7 +5478,8 @@ const SCENES = {
   medusa: { waits: 1.2, still: 4, title: "Medusa is here!", does: "Around her everything turns to stone.", helps: "Close a lake: then she sees herself." },
   girl: { waits: 1.2, still: 4.2, title: "Medusa has seen herself!", does: "She is a girl now.", helps: "All the colours come back." },
 };
-const SCENE = { lasts: 6.5, again: 1.7, opens: 0.35, closes: 0.45, helpsFrom: 2.6 }; // from the second time in a game on it goes so many times faster
+const SCENE = { lasts: 6.5, opens: 0.35, closes: 0.45, helpsFrom: 2.6 };
+const SHORT_SCENE = { lasts: 2, from: 0.5, pace: 1.5 }; // from the second time in a game on: without the sentences, and faster
 const SCENE_SIZE = { most: 460, part: 0.8 };
 class Scene {
   constructor(page) {
@@ -5509,7 +5510,7 @@ class Scene {
     this.seen = { minotaur: story, scourges: news };
   }
   add(kind, square, player) {
-    this.waiting.push({ kind, square, player, pace: this.known.has(kind) ? SCENE.again : 1 });
+    this.waiting.push({ kind, square, player, isShort: this.known.has(kind) });
     this.known.add(kind);
     if (!this.playing) this.playNext();
   }
@@ -5525,12 +5526,15 @@ class Scene {
     const now = performance.now();
     const { playing } = this;
     // It waits until everybody has read the welcome to a new age.
-    if (!this.page.waitsForAge) playing.age += ((now - this.last) / 1000) * (playing.age < 0 ? 1 : playing.pace);
+    if (!this.page.waitsForAge) playing.age += (now - this.last) / 1000;
     this.last = now;
-    if (playing.age > SCENE.lasts) return this.playNext();
+    if (playing.age > Scene.lengthOf(playing)) return this.playNext();
     this.draw(playing);
     this.frame = requestAnimationFrame(() => this.step());
     return undefined;
+  }
+  static lengthOf({ isShort }) {
+    return isShort ? SHORT_SCENE.lasts : SCENE.lasts;
   }
   stop() {
     cancelAnimationFrame(this.frame);
@@ -5538,7 +5542,8 @@ class Scene {
     this.waiting = [];
     byId("scene").setAttribute("hidden", "");
   }
-  draw({ kind, square, player, age }) {
+  draw(playing) {
+    const { kind, square, player, age, isShort } = playing;
     const scene = byId("scene");
     scene.toggleAttribute("hidden", age < 0);
     if (age < 0) return;
@@ -5546,7 +5551,7 @@ class Scene {
     const free = view.freePart();
     const wide = Math.min(SCENE_SIZE.most, SCENE_SIZE.part * Math.min(free.width, free.height * 0.92));
     const calm = !this.page.canMove;
-    const open = calm ? 1 : softly(limit(age / SCENE.opens)) * softly(limit((SCENE.lasts - age) / SCENE.closes));
+    const open = calm ? 1 : softly(limit(age / SCENE.opens)) * softly(limit((Scene.lengthOf(playing) - age) / SCENE.closes));
     // It grows out of the square where it happens, and goes back there.
     const goal = middleOf(square);
     const spot = view.onScreen(goal.x, goal.y);
@@ -5554,9 +5559,9 @@ class Scene {
     const x = blend(spot.x - corner.left, free.left + free.width / 2, open);
     const y = blend(spot.y - corner.top, free.top + free.height / 2, open);
     scene.style.cssText = `width:${wide}px;transform:translate(${x}px,${y}px) translate(-50%,-50%) rotate(${view.turnOf(player)}deg) scale(${Math.max(0.03, open)});opacity:${limit(open * 3)}`;
-    scene.innerHTML = Scene.picture(kind, calm ? SCENES[kind].still : age);
+    scene.innerHTML = Scene.picture(kind, calm ? SCENES[kind].still : isShort ? SHORT_SCENE.from + age * SHORT_SCENE.pace : age, isShort);
   }
-  static picture(kind, age) {
+  static picture(kind, age, isShort = false) {
     const { title, does, helps } = SCENES[kind];
     const isWater = kind === "scylla" || kind === "nymph";
     const ground = isWater
@@ -5564,12 +5569,13 @@ class Scene {
       : `<path d="M-110,52Q-40,34 10,42T110,46V110H-110z" fill="#cfd085"/><path d="M-110,70Q-30,56 30,64T110,66V110H-110z" fill="#b9bd6c"/>`;
     const line = (y, size, weight, color, text) => `<text y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${color}">${text}</text>`;
     const help = softly(limit((age - SCENE.helpsFrom) * 3));
-    const shown = Scene.help(kind);
+    const shown = isShort ? null : Scene.help(kind);
     return `<defs><clipPath id="round"><circle r="100"/></clipPath><radialGradient id="dusk" cy=".62"><stop offset="0" stop-color="#b98af0"/><stop offset=".55" stop-color="#5c2f9c"/><stop offset="1" stop-color="#22124d"/></radialGradient>${LIGHT_COLORS}</defs>
       <circle r="104" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g clip-path="url(#round)"><rect x="-100" y="-100" width="200" height="200" fill="url(#dusk)"/>${Scene.stars(age)}${ground}${Scene[kind](age)}</g>
       <circle r="100" fill="none" stroke="#fff3d6" stroke-width="2"/>
       ${shown ? `<g transform="translate(76,-70) scale(${help})"><circle r="31" fill="#fff8e2" stroke="${GOLD}" stroke-width="4"/>${shown}</g>` : ""}
-      <g transform="translate(0,127)"><rect x="-108" y="-27" width="216" height="64" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, "#17323f", does)}${line(25, 10.8, 700, "#17323f", helps)}</g>`;
+      ${isShort ? `<g transform="translate(0,118)"><rect x="-108" y="-20" width="216" height="38" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>${line(5, 17, 700, CIRCE_DARK, title)}</g>` : ""}
+      <g transform="translate(0,127)"${isShort ? ` display="none"` : ""}><rect x="-108" y="-27" width="216" height="64" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, "#17323f", does)}${line(25, 10.8, 700, "#17323f", helps)}</g>`;
   }
   // What helps, as a small picture: a temple against the Minotaur, fish for Scylla, a lake for Medusa.
   static help(kind) {
@@ -10541,7 +10547,7 @@ const DEMO_SEED = 28;
     next() {
       const { scene, game } = page;
       scene.stop();
-      scene.waiting = [{ kind: kinds[i], square: game.newest, player: 1, pace: 1 }];
+      scene.waiting = [{ kind: kinds[i], square: game.newest, player: 1, isShort: false }];
       scene.playNext();
       scene.playing.age = 0;
       i = (i + 1) % kinds.length;
