@@ -104,7 +104,7 @@ test("D285: a theatre costs stone and wood, an agora stone and fish, a harbour w
 
 test("D287: a trade road passes a city and also a grove, a lake or mountains", () => {
   for (const land of ["O", "L", "M"]) assert.equal(roadsOf(roadOver(["CRPR", `${land}RPR`])), 1, land);
-  same([["CRPR"], ["ORPR", "LRPR"], ["CRPR", "HRPR"], ["PRPR"]].map((cards) => roadsOf(roadOver(cards))), [0, 0, 0, 0]);
+  same([["CRPR"], ["ORPR", "LRPR"], ["CRPR", "HRPR"], ["PRPR"], ["CRPR", "PRPR"]].map((cards) => roadsOf(roadOver(cards))), [0, 0, 0, 0, 0]);
   assert.equal(roadsOf(roadOver(["CROR"])), 1);
 });
 
@@ -112,6 +112,15 @@ test("D287: a card that the road crosses for a coin counts too", () => {
   const board = roadOver(["CRPR", "OPPP"]);
   board.at(0, 2).card.ferry = 3;
   assert.equal(roadsOf(board), 1);
+});
+
+test("D556: two cities that a road joins trade with each other, and so do a city and a village", () => {
+  assert.equal(roadsOf(roadOver(["CRPR", "CRPR"])), 1);
+  assert.equal(roadsOf(roadOver(["CRPR", "PRPR", "CRPR"])), 1);
+  const board = mapOf([0, 0, "PRCP"], [0, 1, "RRPR"]);
+  assert.equal(Civilisation.isTradeRoad(new Landscape(board, 0, 0, "R")), true);
+  const plain = mapOf([0, 0, "PRPP"], [0, 1, "RRPR"]);
+  assert.equal(Civilisation.isTradeRoad(new Landscape(plain, 0, 0, "R")), false, "a village without a city");
 });
 
 test("D288: in the evening each trade road pays 1 to everybody with a card in it, once", () => {
@@ -258,7 +267,7 @@ test("D299: the chest is one line: coin, wood, oil, fish and stone with their nu
   same([banner.coins(1).match(/<svg/g).length, /\d<\/span>/.test(banner.coins(1))], [3, false]);
 });
 
-test("D307: the part \"Civilisation\" in \"What scores?\" has the numbers of the rules", () => {
+test("D307: the part \"Civilisation\" in \"How to play\" has the numbers of the rules", () => {
   const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<\/td><td>/g, " | ").replace(/<[^>]*>/g, "");
   const scoreFor = (kind) => { const score = new Score(2); score.addBuilding(1, kind); return score.totals[0]; };
   for (const [kind, cost] of [["theatre", "stone + wood"], ["agora", "stone + fish"], ["harbour", "wood + fish"], ["taverna", "wood + oil"], ["temple", "stone + oil"]]) {
@@ -267,7 +276,7 @@ test("D307: the part \"Civilisation\" in \"What scores?\" has the numbers of the
   }
   const civ = civOf(roadOver(["CRPR", "ORPR"]));
   assert.equal(civ.payToday()[0].points, Number(part.match(/evening it gives (\d+) point /)[1]));
-  assert.equal(civ.payToday()[0].points * 2, Number(part.match(/and (\d+) points if/)[1]));
+  assert.equal(civ.payToday()[0].points * 2, Number(part.match(/theatre in the city it gives (\d+) points/)[1]));
 });
 
 // A stand-in for the page that writes down what happens.
@@ -326,7 +335,7 @@ test("D309: Enter does the same as a tap", () => {
   assert.equal(page.game.civilisation.sites[0].building.kind, "theatre");
 });
 
-test("D447: \"What scores?\" says that a grove gives 2 wood and 1 oil", () => {
+test("D447: \"How to play\" says that a grove gives 2 wood and 1 oil", () => {
   assert.ok(html.replace(/<[^>]*>/g, "").includes("Close an olive grove and you get 2 wood and 1 oil"));
 });
 

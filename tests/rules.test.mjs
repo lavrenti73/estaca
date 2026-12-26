@@ -42,15 +42,12 @@ test("D1: a new game has 96 cards in a random order", () => {
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
   assert.deepEqual(count, { // the table "The 96 cards" in docs/design.md
-    CCCC: 1, LLLL: 1, OOOO: 1, MMMM: 1,
-    CPRP: 3, LPRP: 3, OPRP: 3, MPRP: 3, PPRP: 1, CPPP: 1, LPPP: 1, OPPP: 1, MPPP: 1,
-    RRCP: 1, RRPC: 1, RRLP: 1, RRPL: 1, RROP: 1, RRPO: 1, RRMP: 1, RRPM: 1,
-    LRRM: 1, PRPR: 2, PPRR: 3,
-    CMPP: 1, MOPP: 1, COPP: 1, LCPP: 1, CMOP: 1, LMPP: 1, LROP: 2, MPPR: 2, CPOR: 2, MPCR: 2,
-    MCPP: 1, LPPO: 1, LPMR: 1, CPLO: 1, RRRP: 5, CRRR: 1, LRRR: 1, ORRR: 1, MRRR: 1,
-    CPCP: 3, LPLP: 4, OPOP: 4, MPMP: 3,
-    CCCM: 2, LLLC: 2, OOOL: 2, MMMO: 2, CCCR: 1, LLLR: 1, OOOR: 1, MMMR: 1,
-    HRPR: 2, HPRP: 2, HPHP: 2, HPPP: 2,
+    PRPR: 8, PPRR: 7, RRRP: 5, PPRP: 4,
+    CPPP: 5, LPPP: 6, OPPP: 6, MPPP: 6, HPPP: 6,
+    CPCP: 3, LPLP: 3, OPOP: 3, MPMP: 3, HPHP: 2, CCCP: 1,
+    CPRP: 6, CCCR: 2, RRCP: 1, RRPC: 1,
+    CPLP: 2, OPLP: 2, MPCP: 2, CPOP: 2, LPMP: 2, OPMP: 2,
+    CCCM: 1, CCCO: 1, LLLC: 1, LLLM: 1, OOOL: 1, MMMO: 1,
   });
 });
 
@@ -357,10 +354,8 @@ test("D37: a chosen square tells what the card would finish, and nothing counts 
   assert.equal(game.board.cards.length, 1);
 });
 
-test("D50: one card of each land has only that land on all its edges", () => {
-  const pile = new Pile();
-  const all = Array.from({ length: 96 }, () => pile.next().edges);
-  for (const land of "CLOM") assert.equal(all.filter((edges) => edges === land.repeat(4)).length, 1, land);
+test("D50: no card has only one land on all its edges (D553)", () => {
+  for (const edges of new Pile().cards) assert.ok(new Set(edges).size > 1, edges);
 });
 
 test("D51: a meadow fits only beside a meadow, and a road only beside a road", () => {
@@ -449,16 +444,18 @@ function hasCardFor(hole) {
 }
 const allLands = [..."CLOMPR"];
 
-test("D127: a card fits between every two lands, beside each other or opposite each other", () => {
+test("D127: a card fits between every two lands, beside each other or opposite each other, but not between a road and a lake, a grove or mountains (D554)", () => {
   for (const one of allLands) for (const other of allLands) {
+    const needsCoin = [one, other].includes("R") && /[LOM]/.test(one + other);
+    if (needsCoin) continue;
     assert.ok(hasCardFor(`${one}${other}..`), `${one} beside ${other}`);
     assert.ok(hasCardFor(`${one}.${other}.`), `${one} opposite ${other}`);
   }
 });
 
-test("D128: a card fits at least 110 of the 216 holes with three sides", () => {
+test("D128: a card fits at least 65 of the 216 holes with three sides", () => {
   const holes = allLands.flatMap((a) => allLands.flatMap((b) => allLands.map((c) => `${a}${b}${c}.`)));
   const filled = holes.filter(hasCardFor).length;
   assert.equal(holes.length, 216);
-  assert.ok(filled >= 110, `only ${filled}`);
+  assert.ok(filled >= 65, `only ${filled}`);
 });

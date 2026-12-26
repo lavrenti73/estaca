@@ -1,10 +1,11 @@
 // A tap on Medusa or Scylla says how to turn her back, and shows the squares that help.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadPage, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Pile } = loadRules();
-const { controlsOf, pageWith, screen } = loadPage();
+const { controlsOf, pageWith, read, screen } = loadPage();
+const [AGES, CREATURES, HOUSE_DOES, SCENES] = ["AGES", "CREATURES", "HOUSE_DOES", "SCENES"].map(read);
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
 // One card in the middle, a scourge on it, and these cards in the pile.
@@ -77,7 +78,7 @@ test("D465: a tap on Medusa lights the squares that help, and the plate with wor
 });
 
 test("D465: Scylla: how many fish are missing, and what brings them", (t) => {
-  for (const [eaten, expected] of [[0, ["3", "=", "=", "+2"]], [2, ["1", "=", "=", "+5"]]]) {
+  for (const [eaten, expected] of [[0, ["5", "=", "=", "+2"]], [4, ["1", "=", "=", "+5"]]]) {
     const { page, parts } = tapped(gameWith("scylla", { eaten }));
     t.after(() => clearTimeout(page.signs.timers.hint));
     same(texts(parts[0]), expected);
@@ -132,4 +133,15 @@ test("D469: a gold star stands where a wonder can be built, and a hammer everywh
     return [page.painter.hammersPicture().includes('class="site wonder"'), isWonder];
   });
   for (const [found, expected] of signs) assert.equal(found, expected);
+});
+
+test("D574: no sentence has more than 20 words, and nobody reads an old word for a thing", () => {
+  const rules = [...html.matchAll(/<dialog id="rulebook">[\s\S]*?<\/dialog>/g)].map(([part]) => part);
+  const lines = rules[0].split("\n").filter((line) => !line.includes("<td>"));
+  const all = [...lines, ...Object.values(AGES).map(({ can }) => can), ...Object.values(HOUSE_DOES),
+    ...Object.values(CREATURES).flatMap(({ does, now }) => [does, now]), ...Object.values(SCENES).flatMap(({ title, does, helps }) => [title, does, helps])];
+  for (const text of all.map((one) => one.replace(/<[^>]*>/g, " "))) {
+    for (const sentence of text.split(/[.!?:]/)) assert.ok(sentence.trim().split(/\s+/).length <= 20, sentence);
+    assert.doesNotMatch(text, /\b(tile|reveal|whoever|snatch\w*)\b/i);
+  }
 });

@@ -69,7 +69,7 @@ test("D435: a new game takes away the bars of the last one before it gives out t
   const order = [], bars = { set innerHTML(text) { order.push(`bars "${text}"`); } };
   screen.elements = { bars, civRules: {} };
   const page = pageWith(gameWith({ players: 3 }));
-  for (const [name, does] of [["painter", ["forget"]], ["life", ["begin"]], ["maze", ["begin"]], ["sky", ["beginNight", "raiseMoon"]], ["statue", ["begin"]], ["welcome", ["forget"]], ["banner", ["writeWhose"]]])
+  for (const [name, does] of [["painter", ["forget"]], ["life", ["begin"]], ["maze", ["begin"]], ["sky", ["beginNight", "raiseMoon"]], ["statue", ["begin"]], ["scene", ["begin"]], ["welcome", ["forget"]], ["banner", ["writeWhose"]]])
     page[name] = Object.fromEntries(does.map((one) => [one, () => {}]));
   page.settle = () => order.push("seats");
   try { page.start(gameWith({ players: 3 })); } catch (error) { if (!/classList/.test(error.message)) throw error; page.settle(); }
@@ -228,9 +228,9 @@ test("D425: a tap anywhere else closes that again, and who has no fish only gets
   same([page.scourgeScene.isAsked, snaps, page.game.score.totals], [false, 1, [0, 0]]);
 });
 
-test("D424: three plates show how many fish she has had", () => {
+test("D424: five plates show how many fish she has had", () => {
   const plates = (eaten) => pageWith(gameWith({ age: 2, out: "scylla", place: { row: 0, column: 0 }, eaten })).scourgeScene.picture().match(/class="fed( full)?"/g).filter((one) => one.includes("full")).length;
-  same([0, 1, 2].map(plates), [0, 1, 2]);
+  same([0, 1, 4].map(plates), [0, 1, 4]);
 });
 
 test("D428: what stands on Medusa's land is grey, and nothing else", () => {
@@ -252,7 +252,7 @@ test("D432: the squares that would be her mirror carry a small mirror, while a c
   same([mirrors("LPPP", { row: 2, column: 0 }), mirrors("LPLP", { row: 2, column: 0 }), mirrors("LPPP", { row: -1, column: 0 }), mirrors("CRPR", { row: -1, column: 0 })], [true, false, false, false]);
 });
 
-test("D433: the welcome names the new scourge, and \"What scores?\" has lines for all that is new", () => {
+test("D433: the welcome names the new scourge, and \"How to play\" has lines for all that is new", () => {
   const ages = code.match(/const AGES = \{[\s\S]*?\n\};/)[0];
   assert.match(ages, /2: \{[^}]*Scylla/);
   assert.match(ages, /3: \{[^}]*Medusa/);

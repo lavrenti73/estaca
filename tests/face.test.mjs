@@ -70,16 +70,16 @@ test("D98: the big number is the sum of all points that a player gained with one
 });
 
 test("D101: the small print says the points a card, and the 2 extra", () => {
-  assert.equal(Banner.smallPrint([{ land: "R", size: 2 }]), "Road: 1 point a card. Last card: 2 extra.");
-  assert.equal(Banner.smallPrint([{ land: "O", size: 3 }]), "Olive grove: 3 points a card. Last card: 2 extra.");
-  assert.equal(Banner.smallPrint([{ land: "R", size: 3, raised: true }]), "Road: 1 point a card. Last card: never less, and 2 extra.");
+  assert.equal(Banner.smallPrint([{ land: "R", size: 2 }]), "Road: 1 point for each card. Last card: 2 extra.");
+  assert.equal(Banner.smallPrint([{ land: "O", size: 3 }]), "Olive grove: 3 points for each card. Last card: 2 extra.");
+  assert.equal(Banner.smallPrint([{ land: "R", size: 3, raised: true }]), "Road: 1 point for each card. Last card: never less than the others, and 2 extra.");
   assert.equal(Banner.smallPrint([]), "");
 });
 
 test("D101: the small print says when a landscape is big, with the points times three (D549)", () => {
-  assert.equal(Banner.smallPrint([{ land: "C", size: 5 }]), "Big city: 6 points a card. Last card: 2 extra.");
+  assert.equal(Banner.smallPrint([{ land: "C", size: 5 }]), "Big city: 6 points for each card. Last card: 2 extra.");
   assert.equal(Banner.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
-    "Road: 1 point a card. Big mountain range: 3 points a card. Last card: 2 extra for each.");
+    "Road: 1 point for each card. Big mountains: 3 points for each card. Last card: 2 extra for each.");
 });
 
 // Two players in front of a screen of this size, before anybody switched anything by hand.

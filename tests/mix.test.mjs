@@ -1,4 +1,4 @@
-// The mix of cards: no land on just two sides that touch (step 34), more straight across for big moments (step 35), or on three sides (step 18).
+// The mix of cards: most hold one thing only, and a road shares a card only with a city (step 36). No land has just two sides that touch (step 34).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { loadPage, loadRules } from "./load.mjs";
@@ -7,6 +7,7 @@ const { Board, Card, Landscape, Pile } = loadRules();
 const { Painter } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 const cards = () => new Pile().cards;
+const count = (edges) => cards().filter((one) => turns(one).includes(edges)).length;
 const turns = (edges) => [0, 1, 2, 3].map((n) => edges.slice(n) + edges.slice(0, n));
 
 // How often each shape of a land is in the pile.
@@ -24,14 +25,13 @@ function shapes() {
 test("D538: no land has just two sides that touch, more go straight across or have three sides", () => {
   const { touching, opposite, three, four } = shapes();
   same(touching, []);
-  same([opposite.length, three.length, four.length], [16, 12, 4]);
+  same([opposite.length, three.length, four.length], [14, 9, 0]);
 });
 
-test("D221: at least 120 of the 216 holes with three sides have a card, and so have the pictures", () => {
+test("D221: at least 70 of the 216 holes with three sides have a card (D553)", () => {
   assert.equal(cards().length, 96);
   const filled = new Set(cards().flatMap(turns).map((edges) => edges.slice(0, 3)));
-  assert.ok(filled.size >= 120, `${filled.size}`);
-  assert.ok(turns("CPPM").some((edges) => cards().includes(edges)), "CPPM");
+  assert.ok(filled.size >= 70, `${filled.size}`);
 });
 
 test("D220: a land between two others is one landscape, and a road into a land is finished there", () => {
@@ -53,20 +53,36 @@ test("D223: beside a land from side to side, another land reaches less far into 
   }
 });
 
-test("D537: the crowded cards are gone, and the quiet ends, simple bands and villages are there", () => {
-  const count = (edges) => cards().filter((one) => turns(one).includes(edges)).length;
+test("D537: the crowded cards of step 34 are still gone", () => {
   for (const gone of ["CLCO", "LOLM", "OMOC", "MCML", "CLLP", "OLLP", "CCRR", "OORR", "MMRR", "HCPO", "HLPM", "LRMR"]) same(count(gone), 0);
-  same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP", "RRRP"].map(count), [1, 1, 1, 1, 2, 5]);
-  same(["CPCP", "LPLP", "OPOP", "MPMP"].map(count), [3, 4, 4, 3]);
-  same(count("LRRM"), 1); // the only card for a corner with mountains and then a lake, clockwise
-  same(["CRRR", "LRRR", "ORRR", "MRRR"].map(count), [1, 1, 1, 1]); // the villages with a land stay
 });
 
-test("D548: roads with one land beside them make room for bands, villages and roads between two lands", () => {
-  const count = (edges) => cards().filter((one) => turns(one).includes(edges)).length;
-  same(["CRPR", "LRPR", "ORPR", "MRPR", "CCCP", "LLLP", "OOOP", "MMMP"].map(count), Array(8).fill(0));
-  same(["CCCM", "LLLC", "OOOL", "MMMO", "LROP", "MPCR", "CPOR", "MPPR", "PRPR"].map(count), Array(9).fill(2));
-  same(["PPRR", "HPHP", "HPPP"].map(count), [3, 2, 2]);
+test("D548: no straight road passes one land, and no lake, grove or mountains have a meadow on the fourth side", () => {
+  same(["CRPR", "LRPR", "ORPR", "MRPR", "HRPR", "LLLP", "OOOP", "MMMP"].map(count), Array(8).fill(0));
+});
+
+test("D553: 68 of the 96 cards hold one thing only", () => {
+  const pile = new Pile(), things = (edges) => new Set(edges.replaceAll("P", "")).size;
+  assert.equal(pile.cards.filter((edges) => things(edges) === 1).length, 68);
+  same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP"].map(count), [5, 6, 6, 6, 6]);
+  same(["CPCP", "LPLP", "OPOP", "MPMP", "HPHP", "CCCP"].map(count), [3, 3, 3, 3, 2, 1]);
+  same(["PRPR", "PPRR", "RRRP", "PPRP"].map(count), [8, 7, 5, 4]);
+});
+
+test("D554: a road shares a card only with a city, and no village lies beside a land", () => {
+  const shared = cards().filter((edges) => /R/.test(edges) && /[CLOMH]/.test(edges));
+  assert.equal(shared.length, 10);
+  for (const edges of shared) assert.ok(!/[LOMH]/.test(edges), edges);
+  same(["CPRP", "CCCR", "RRCP", "RRPC", "CRRR"].map(count), [6, 2, 1, 1, 0]);
+});
+
+test("D554: two lands lie face to face with a way between them, or a large one beside another", () => {
+  same(["CPLP", "OPLP", "MPCP", "CPOP", "LPMP", "OPMP"].map(count), Array(6).fill(2));
+  same(["CCCM", "CCCO", "LLLC", "LLLM", "OOOL", "MMMO"].map(count), Array(6).fill(1));
+});
+
+test("D554: only a road beside a lake, a grove or mountains has no card in a corner", () => {
   const corners = new Set(cards().flatMap(turns).map((edges) => edges.slice(0, 2)));
-  for (const one of "CLOMPR") for (const other of "CLOMPR") assert.ok(corners.has(one + other), one + other); // R69
+  const missing = [..."CLOMPR"].flatMap((one) => [..."CLOMPR"].map((other) => one + other)).filter((both) => !corners.has(both));
+  same(missing, ["LR", "OR", "MR", "RL", "RO", "RM"]);
 });

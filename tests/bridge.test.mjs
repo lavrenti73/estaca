@@ -36,9 +36,9 @@ test("D181: a bridge goes only from meadow to meadow, and only where no card lie
   assert.equal(board.canCross(board.at(0, 1), 3), false, "it has a bridge already");
 });
 
-test("D181: 17 of the 96 cards can get a bridge", () => {
+test("D181: 18 of the 96 cards can get a bridge", () => {
   const can = new Pile().cards.filter((edges) => edges.includes("R") && [0, 1].some((side) => edges[side] === "P" && edges[side + 2] === "P"));
-  assert.equal(can.length, 17);
+  assert.equal(can.length, 18);
 });
 
 test("D182: it works both ways round, and the far side becomes a road side", () => {
