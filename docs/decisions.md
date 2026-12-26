@@ -187,3 +187,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Requirements and Design of the cards, step 35 | Set B: 15 cards change, and big landscapes count three times | Set B without more points; Set A with 7 cards; the cards of step 34 | Student, as Claude proposed | (none given) |
 | Design of the cards, step 35 | 120 instead of 130 holes with three sides have a card, and 11 cards instead of 7 have a temple: both follow from set B. The picture of the river, as shown | | Claude | |
 | Implementation and Validation, step 35 | Accept version 35 | Change something first; a code review first | Student | (none given) |
+| Design of the cards, step 36, before the gate | The four villages beside a city, a lake, a grove or mountains go, and four straight roads come | Keep them, because they fit between a road and a lake, a grove or mountains | Student | "not needed, replace them with either straight roads - I think" |
