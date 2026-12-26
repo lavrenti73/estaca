@@ -622,8 +622,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D621 | Page | On each thing of this list stands one sun of at least 20 pixels: beside the middle of a road and never on a well or a coin, above an agora or a ship. It is grey while the thing pays nothing. It is there all day. | R318 | Test |
 | D622 | Controls | A tap on a sun opens its plate, and not the card below it. | R318 | Test |
 | D623 | Page | The plate says "It gives points every evening" and shows each player with their points, or in one sentence why it gives nothing now and what comes later. | R318 | Test |
-| D624 | Page | A fish flies 1.3 seconds, with the splash when it arrives and the gulp after it (recording 3). The puff of smoke comes 0.35 seconds after the splash. | R319 | Test |
-| D625 | Page | After the last fish one hears the long gulp with bubbles (recording 5), and the harp only after it. | R319 | Test |
+| D624 | Page | A fish flies 1.3 seconds. When it arrives one hears one splash of 0.6 seconds, cut from the first recording of the student, and the sign goes in its puff of smoke with it. | R319 | Test |
+| D625 | Page | After the last fish one hears a splash, a long gulp and bubbles (2.4 seconds, recording 5), and the harp only after it. | R319 | Test |
 | D626 | Page | The picture, the plate and the rules say "friendly princess", the title of the plate is "Princess Medusa", and she wears a small golden crown. | R320 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
