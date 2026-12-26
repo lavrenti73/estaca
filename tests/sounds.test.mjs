@@ -528,7 +528,7 @@ test("D546: beginning, new age and end are three pieces of one song, never highe
   assert.equal(pieces.size, 3);
 });
 
-test("D547: a gift for Athena sounds like chisel and harp, the oracle keeps the lyre, and the song of a new age waits for the gift", async () => {
+test("D547: a gift for Athena is only a hammer and a chisel, shorter than a second, the oracle keeps the lyre, and the song of a new age comes after it", async () => {
   const log = studio(), sounds = new Sounds(await ready());
   for (const name of ["gift", "oracle"]) {
     sounds.play(name);
@@ -536,8 +536,10 @@ test("D547: a gift for Athena sounds like chisel and harp, the oracle keeps the 
   }
   assert.notEqual(log.started[0].source.buffer, log.started[1].source.buffer);
   const page = scripts.at(-1).code;
+  const bytes = Buffer.from(html.match(/\n  offering: "([^"]+)"/)[1], "base64").length;
+  assert.ok((bytes * 8) / 40000 < 1.1, "at 40 kbit a second, with its silent first frames");
   assert.match(page.match(/class Wonders[\s\S]*?\n}\n/)[0], /sounds\.play\("oracle"\)/);
-  assert.match(page.match(/class Welcome[\s\S]*?\n}\n/)[0], /sounds\.play\("age", SONG_AFTER_GIFT\)/);
+  assert.match(page.match(/class Welcome[\s\S]*?\n}\n/)[0], /sounds\.play\("age"\)/);
 });
 
 // ---------- The goats.

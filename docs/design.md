@@ -548,7 +548,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D544 | Controls | The last lines of the menu say how the sound is, 0.4 seconds after the menu opens. Without sounds the line is gone. Who switches "Sounds" on hears a coin, as a trial. | R278 | By eye |
 | D545 | Page | Only one piece of the song plays at a time: a new one stops the one before it. | R279, R281 | Test |
 | D546 | Page | The pieces are cut between two phrases of the song: the beginning (7.7 seconds, it fades from second 4 on), 4.4 seconds from the second phrase for a new age, and the last 7.4 seconds for the end. They always play as they were recorded, never higher or lower, and about as loud as the other sounds. | R281 | Test |
-| D547 | Page | The gift is two recordings of the student in one of 1.6 seconds: three taps on marble at 0, 0.31 and 0.58 seconds, and the harp from the last tap on. The song of a new age waits 0.4 seconds more after the welcome opens. | R282 | Test |
+| D547 | Page | The gift is a recording of the student of 0.8 seconds: three taps on marble at 0, 0.31 and 0.58 seconds. The song of a new age begins when the welcome opens, 1.3 seconds after the last column at the earliest, so it comes after the taps. | R282 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
