@@ -609,6 +609,22 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D608 | Page | The points for the temple stand on the map for 3 seconds after the last scene has closed, also when the next card was laid during the scene. | R307 | Test |
 | D609 | Page | While a scene is there or about to come, the evening waits: its sun, the points of the day and what Scylla takes come when the last scene has closed. An evening that waited stays also when the next card is laid. | R302, R307 | Test |
 | D610 | Page | A creature counts as explained when its scene has begun, not when it is only waiting. | R307 | Test |
+| D611 | Pile | The pile holds CCPP, LLPP, OOPP and MMPP once each, PRPR 6 instead of 8 times and PPRR 5 instead of 7 times. | R314 | Test |
+| D612 | Page | Below the plate of a gift stand two signs of 100 by 28, turned to the player: "+3 now" dark, "+6 later" gold with the head of the finished Athena. They cover neither her nor the goods. | R315 | Test |
+| D613 | Page | The price list shows "+6 later" for a gift in the same gold, with the same head. | R315 | Test |
+| D614 | Page | The plate that comes when somebody pokes Athena has one golden line: the flag of each player who gave, and 6 points for each gift. Without gifts the line is not there. | R315 | Test |
+| D615 | Page | A picture of a creature takes taps from 0.6 seconds on. Until then a tap goes to the map, for which it was meant. | R316 | Test |
+| D616 | Controls | A tap on the open picture does the same as the (x), and nothing on the map. | R316 | Test |
+| D617 | Page | The points of the evening rise on the map for 0.9 seconds, each one from its sun, and fly in 0.8 seconds to the plate of their player. | R317 | Test |
+| D618 | Page | Then the plate shows for 4 seconds a setting sun and "+5" in place of the flag and the total. The −2 of Scylla stands at its corner in the same moment. (Look A; look B is a large number beside the plate.) | R317 | Test |
+| D619 | Page | Until then the total stays without the points of the evening. Then it counts up to the true number in 0.9 seconds. A new card does not stop it, and the next player can play all the time. Without motion the number is there at once. | R317 | Test |
+| D620 | Civilisation | It gives one list of everything that pays in the evening: its kind, its place, the points for each player, and whether and why it pays nothing now. The evening pays from the same list. | R318 | Test |
+| D621 | Page | On each thing of this list stands one sun of at least 20 pixels: beside the middle of a road and never on a well or a coin, above an agora or a ship. It is grey while the thing pays nothing. It is there all day. | R318 | Test |
+| D622 | Controls | A tap on a sun opens its plate, and not the card below it. | R318 | Test |
+| D623 | Page | The plate says "It gives points every evening" and shows each player with their points, or in one sentence why it gives nothing now and what comes later. | R318 | Test |
+| D624 | Page | A fish flies 1.3 seconds, with the splash when it arrives and the gulp after it (recording 3). The puff of smoke comes 0.35 seconds after the splash. | R319 | Test |
+| D625 | Page | After the last fish one hears the long gulp with bubbles (recording 5), and the harp only after it. | R319 | Test |
+| D626 | Page | The picture, the plate and the rules say "friendly princess", the title of the plate is "Princess Medusa", and she wears a small golden crown. | R320 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -886,3 +902,29 @@ Players that are programs, 1,500 games of two for each set. A big moment is a la
 Big landscapes count triple, not double (1,000 games): big moments today 1.02, A 1.12, B 1.15; half-time leader loses 30/28/26%; choice 41.5/42.7/44.3%; third age 90/89/95%.
 Four players (600): big 0.56/0.52/0.59; triple: today 0.83, B 0.87.
 Found: bands and lands on 3 or 4 sides make big moments; villages give choice; plain straight roads do not help. No set changes the loose ends (about 53, of which 41 are one card at the rim). Neither tiles nor points clearly move the half-time number.
+
+### Step 38: four corners, and giving against building
+
+Programs played whole games. The four corners take the place of 2 straight and 2 bent roads. 1,600 games of two for each pile:
+
+| per game | today | four corners | eight corners |
+|---|---|---|---|
+| holes at the end that no card fits | 7.2 | 7.0 | 7.0 |
+| holes of the student's kind that get closed | 8% | 15% | 20% |
+| finished landscapes of five cards or more | 0.91 | 1.14 | 1.34 |
+| finished landscapes, without roads | 26.5 | 26.6 | 26.1 |
+| turns with a real choice | 33.0% | 33.7% | 32.6% |
+| games that reach the third age | 81% | 80% | 80% |
+| how diagonal the landscapes are (0 to 1) | 0.09 | 0.16 | 0.21 |
+
+Honest result: there are hardly fewer holes. The gain is larger landscapes. Corners in place of cards with one end of a land bring the third age down to 61%.
+
+One player always gives, the other always builds. 240 games of two for each line, with the four corners. The error is about 3 of 100.
+
+| rule | the giver wins | third age, one gives and one builds | second age, if nobody gives |
+|---|---|---|---|
+| **A: a building gives her a stone, a gift 3 + 6 (as today)** | 61 of 100 | 85% | always |
+| A with a gift of 5 + 6 | 66 of 100 | 85% | always |
+| B: only gifts give her stones, 3 + 6 | 50 of 100 | 24% | never |
+
+So giving is already the better way today. One could not see it, because the plate of the gift showed no points.
