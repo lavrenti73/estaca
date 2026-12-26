@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 40 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 41 is built and waits for the student to accept it. Steps 1 and 4 to 40 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -44,6 +44,7 @@
 | 38 | Fill holes with four simple corner cards, see at once what a gift to Athena brings, see on the map what pays every evening and in the evening what it gave you, hear Scylla eat, see stars when a creature is transformed, and close its picture with a tap | accepted |
 | 39 | Play against a Fox that builds its own world and rarely spoils yours, and is as strong as before | accepted |
 | 40 | See a coin rise only in the chest of whoever takes it, and see in the evening what Medusa or Scylla took | accepted |
+| 41 | Hear Athena being built when the stone of a building lands in her | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
