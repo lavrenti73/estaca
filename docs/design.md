@@ -634,6 +634,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D633 | Page | The plate shows the pay of the whole day, and on a dark ground the head of Medusa or Scylla with what she took. Then there is no setting sun, because of the room. Without a scourge it stays as in D618. | R325 | Test |
 | D634 | Page | In that moment the 2 points for no fish count into the number of Scylla, and the sign at the corner goes. Who gets no pay at all, also not without her, sees only the sign at the corner, as before. (It changes D585 and D618.) | R325 | Test |
 | D635 | Page | The numbers stay inside each plate: 21 pixels high on the own large plate, 16 on a small one, 15 with three or four players, 13 beside the map. The dark box has room around the head and the number, about half a letter at each side. | R325 | By eye |
+| D636 | Page | The recording of the gift (D547, 0.8 seconds) plays when the stone of a building has landed. The welcome of a new age and its song come 1.3 seconds after that, so the taps are over. Without motion there is no flight, and one hears only the hammers of the building. | R326 | Test |
+| D637 | Page | Every sound that the page asks for by name exists. | R326, R248 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |

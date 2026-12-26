@@ -9387,7 +9387,7 @@ const SOUND = {
   bell: { tape: "bell", level: 0.35 },
   owl: { tape: "owl", level: 0.44 },
   build: { tape: "build", level: 1 },
-  gift: { tape: "offering", level: 0.75 }, // for Athena: a hammer and a chisel on marble
+  gift: { tape: "offering", level: 0.75 }, // for Athena, also when the stone of a building lands: a hammer and a chisel on marble
   oracle: { tape: "gift", level: 0.33 },
   minotaur: { tape: "minotaur", level: 0.25 },
   scylla: { tape: "scylla", level: 0.44 },
@@ -10128,7 +10128,7 @@ class Flights {
     const steps = [step(from, 0.2, { opacity: 0 }), step({ x: from.x, y: from.y - 24 }, 0.75, { opacity: 1, offset: 0.25, easing: "ease-out" }), step({ x: (from.x + to.x) / 2, y: Math.max(20, high) }, 0.7, { offset: 0.62, easing: "ease-in" }), step(to, 0.45)];
     await flying.animate(steps, { duration: STONE_FLIES }).finished.catch(() => {});
     flying.remove();
-    page.sounds.play("tile");
+    page.sounds.play("gift"); // she is built, as by a gift
   }
   // The coin that was paid turns in the air and falls into the boat, or to the guard of the bridge.
   tossCoin({ row, column, side }) {
