@@ -135,6 +135,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N119 | On Medusa after she saw herself: "friendly girl -> friendly princess :)" | (not asked yet) |
 | N120 | On the moment when a creature is transformed: "please no hearts when a monster is transformed.. just stars :)" | (not asked yet) |
 | N121 | "The fox´s objective seems to be to block the opponent rather than building… not fun" | "The fox´s objective seems to be to block the opponent rather than building" |
+| N122 | "When the coin is being used by the opponent (Fox) it is also getting bright in my player bar." | "It is also getting bright in my player bar" |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -466,6 +467,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R321 | 38 | When the Minotaur, Scylla or Medusa is transformed, stars rise, in the large picture and on the map. There is no heart anywhere in the game. | N120 | One sees a heart, or a creature is transformed without stars. |
 | R322 | 39 | The Fox plays for its own plan: it builds its own landscapes, roads and buildings. It spoils something of the player only when that is also good for itself or costs the player very much. | N121, N28 | In simulated games it ruins a landscape of the player in more than 5 of 100 turns (version 38: 12, the Owl by accident: 7), or a player says again that it only blocks. |
 | R323 | 39 | The Fox stays the stronger rival, and a person can still beat it about every second time. It still finishes landscapes that the player began, when that pays. (It keeps the limits of R127 and R177.) | N121, N28, N41 | In simulated games it wins fewer than 60 of 100 against the Owl, or a middling player wins fewer than 35 or more than 80 of 100 against it. |
+| R324 | 40 | A coin that somebody takes shows only in the chest of that player. The bars of the others stay quiet. | N122, N15 | The Fox or the Owl takes a coin, and a coin in the bar of the player glows, rises or grows. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

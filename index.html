@@ -335,6 +335,8 @@
   .ownbar:not(.over) #other .purse { gap: 7px; cursor: default; }
   .ownbar:not(.over) #other .token { min-width: 0; display: flex; align-items: center; gap: 2px; font-size: 14px; }
   .ownbar:not(.over) #other .purse svg { width: 22px; height: 22px; margin: 0; }
+  /* The coin that the computer takes stands higher in its own plate. */
+  #other .purse.taken :is([data-token="coin"], .next) { transform: translateY(-3px) scale(1.25); }
   #theirs { display: none; position: absolute; right: calc(100% + 8px); top: 0; width: 50px; height: 50px; opacity: 0; transition: opacity .25s; }
   .ownbar:not(.over) #theirs { display: block; }
   #theirs.shown { opacity: 1; }
@@ -2612,7 +2614,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 39, made: "26 Dec 2026, 18:55" };
+const VERSION = { step: 40, made: "26 Dec 2026, 19:44" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
@@ -7720,7 +7722,9 @@ class Banner {
     const next = game.over ? this.ending() : "";
     if (game.players === 2) {
       byId("waiting").innerHTML = Banner.withFlags(next, this.rivalName);
-      document.querySelector("#other .purse").innerHTML = game.over ? "" : this.coins(this.inOther);
+      const purse = document.querySelector("#other .purse");
+      purse.innerHTML = game.over ? "" : this.coins(this.inOther);
+      purse.classList.toggle("taken", this.hasTaken(this.inOther));
     }
     this.drawBars();
   }
@@ -7929,18 +7933,23 @@ class Banner {
       .map(([good, count]) => `${count} ${GOODS[good]}`)
       .join(", ");
   }
+  // Has this player taken a coin for the card in the hand? Only whoever has the turn can.
+  hasTaken(player) {
+    return this.game.coinTaken && this.game.player === player;
+  }
   drawPurse() {
     const { game } = this;
     const purse = byId("purse");
     const left = game.coins[this.inBar - 1];
     const goods = game.civilisation ? `, ${Banner.goodsInWords(this.goodsOf(this.inBar))}` : "";
-    const helps = game.canPay && (!game.rivalsTurn || game.coinTaken);
+    const isTaken = this.hasTaken(this.inBar);
+    const helps = isTaken || (game.canPay && !game.rivalsTurn);
     purse.innerHTML = this.coins(this.inBar);
     purse.disabled = game.civilisation ? game.rivalsTurn : !helps;
     purse.classList.toggle("helps", helps);
-    purse.classList.toggle("taken", game.coinTaken);
-    purse.setAttribute("aria-pressed", game.coinTaken);
-    const takes = game.coinTaken ? "Put the coin back" : "Take a coin for the ferryman or a bridge";
+    purse.classList.toggle("taken", isTaken);
+    purse.setAttribute("aria-pressed", isTaken);
+    const takes = isTaken ? "Put the coin back" : "Take a coin for the ferryman or a bridge";
     const does = helps || !game.civilisation ? `${takes}, ${left} left` : `What each building costs. You have ${left} coins`;
     purse.setAttribute("aria-label", does + goods);
   }

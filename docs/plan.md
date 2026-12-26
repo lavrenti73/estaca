@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 39 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 40 repairs a bug: the coin of the Fox also lit up in the bar of the player. It is built and waits for the student at every gate, on one card. Steps 1 and 4 to 39 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -43,6 +43,7 @@
 | 37 | Feed Scylla every day, or lose 2 points in the evening, and see at each player who still has to do it | accepted |
 | 38 | Fill holes with four simple corner cards, see at once what a gift to Athena brings, see on the map what pays every evening and in the evening what it gave you, hear Scylla eat, see stars when a creature is transformed, and close its picture with a tap | accepted |
 | 39 | Play against a Fox that builds its own world and rarely spoils yours, and is as strong as before | accepted |
+| 40 | See a coin rise only in the chest of whoever takes it, also when the Fox or the Owl pays | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
