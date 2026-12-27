@@ -134,7 +134,7 @@ test("D515: Medusa is larger", () => {
 });
 
 test("D516: the welcome and the rules say that grey is stone, and that a lake must be closed", () => {
-  const welcome = code.match(/3: \{ name: "the Classical Age"[^}]*\}/)[0], rules = html.match(/data-picture="medusa".*/)[0];
+  const welcome = code.match(/3: \{ name: "Classical Age"[^}]*\}/)[0], rules = html.match(/data-picture="medusa".*/)[0];
   for (const text of [welcome, rules]) {
     assert.match(text, /grey/);
     assert.match(text, /close.{0,12}lake/i);
