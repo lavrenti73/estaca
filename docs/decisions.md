@@ -239,3 +239,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Requirements, step 45 | Fire comes in now as the fourth catastrophe (N133) | Later | Student, as Claude proposed | "now - great" |
 | Design, step 45 | Not signed off: the first scenes do not convince. Two new scenes for each god, larger gods that move, tiles that break at the blow | Build the first scenes | Student | "can we try a few more animations.. i am not confinced... also the goods should be animated a bit" (goods read as gods) |
 | Design, step 45 | Hephaestus uses his hammer. The sounds are recordings of the student | Sounds made by a program | Student | "Hephaestus should use the hammer :)" |
+| Design, step 45 | Zeus: he throws his bolts (scene 1), and the tiles turn to dust (scene 2) | Both scenes in turns, as Claude proposed | Student | "Zeus: scene1 but with the discrution of the tile of scene 2" |
