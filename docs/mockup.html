@@ -10542,7 +10542,7 @@ const SHARDS = ["0,0 52,0 40,38 0,30", "52,0 100,0 100,42 62,48 40,38", "0,30 40
 const SHARD_WAYS = [[-90, -80], [80, -110], [-120, 0], [10, -150], [110, 10], [-50, 60]];
 const WRATHS = {
   quake: { title: "Earthquake!", why: "Enceladus, the giant below the earth, wakes up. The longest line breaks.", sign: at(0, 6, 0.46, GIANT), scenes: { fists: 4300, stick: 4200 } },
-  wave: { title: "Tsunami!", why: "Poseidon comes out of the largest open lake. A closed lake is calm.", sign: at(0, 0, 0.85, POSEIDON_HEAD), scenes: { fountains: 4400, rides: 4200 } },
+  wave: { title: "Tsunami!", why: "Poseidon comes out of the largest open lake. A closed lake is calm.", sign: at(0, 0, 0.85, POSEIDON_HEAD), scenes: { trident: 5000 } },
   fire: { title: "Fire!", why: "Hephaestus takes his hammer to the largest open olive grove. A closed grove is safe.", sign: at(0, 0, 0.8, HEPHAESTUS), scenes: { hammer: 4200, forge: 4900 } },
   bolt: { title: "The wrath of Zeus!", why: "He strikes the largest land of whoever leads.", sign: at(0, 0, 0.9, ZEUS_HEAD), scenes: { throws: 4200 } },
 }; // each scene with its length in milliseconds
@@ -10775,54 +10775,35 @@ class Rage {
     const { x, y } = middleOf(middle);
     return this.giant(middle, 0, 3900, true) + part(0) + part(1) + Rage.put({ x, y }, this.star(snap, 1.6) + this.sparks(snap, 16, 170, ["#85705f", "#c08f55"]));
   }
-  // ---- Poseidon, first way: he rises from the lake and strikes the water. Fountains lift the tiles, tip them over and take them down.
-  fountains({ from, tiles }, pictures) {
+  // ---- Poseidon rises from the lake and strikes the water. It comes up below the tiles, and they sink like boats.
+  trident({ from, tiles }, pictures) {
     const slam = 1080;
     this.shake(slam, 6, 420);
     const size = this.sizeOf(270, 0.36);
     const aside = tiles.reduce((sum, placed) => sum + placed.column - from.column, 0) || 1; // the side on which the tiles lie
-    const home = this.page.view.inside({ x: middleOf(from).x - Math.sign(aside) * 70 * size, y: middleOf(from).y - 75 * size }, 120 * size, 150 * size);
+    const home = this.page.view.inside({ x: middleOf(from).x - Math.sign(aside) * 105 * size, y: middleOf(from).y - 75 * size }, 120 * size, 150 * size);
     const isTurned = aside < 0;
-    const arm = this.arm("#8fc7a8", "#4f8f78", [[0, 30, 10, -40], [500, 40, 0, -40], [880, -12, -8, 20, "ease-in"], [slam, 78, -30, -48, "ease-out"], [slam + 130, 70, -26, -44], [2300, 74, -28, -46], [2700, 20, 0, -20], [3000, 14, 4, -18]], TRIDENT);
-    const god = this.act(`${Rage.body("#8fc7a8", "#4f8f78", "#1f7f95")}${Rage.put({ x: 66, y: 60 }, arm)}${this.act(at(0, -8, 1.15, POSEIDON_HEAD), [{ at: 700 }, { at: 880, turn: -7, ease: "ease-in" }, { at: slam, turn: 9, y: 6 }, { at: 1700, turn: 3 }, { at: 2700, turn: -4 }])}`, [{ at: 0, y: 300, ease: "ease-out" }, { at: 520, y: -8 }, { at: 880, y: -22, ease: "ease-in" }, { at: slam, y: 10, ease: "ease-out" }, { at: 1500, y: 0 }, { at: 3300, y: 0, ease: "ease-in" }, { at: 4000, y: 300 }]);
+    const arm = this.arm("#8fc7a8", "#4f8f78", [[0, 30, 10, -40], [500, 40, 0, -40], [880, -12, -8, 20, "ease-in"], [slam, 78, -30, -48, "ease-out"], [slam + 130, 70, -26, -44], [2300, 74, -28, -46], [3500, 20, 0, -20], [3800, 14, 4, -18]], TRIDENT);
+    const god = this.act(`${Rage.body("#8fc7a8", "#4f8f78", "#1f7f95")}${Rage.put({ x: 66, y: 60 }, arm)}${this.act(at(0, -8, 1.15, POSEIDON_HEAD), [{ at: 700 }, { at: 880, turn: -7, ease: "ease-in" }, { at: slam, turn: 9, y: 6 }, { at: 1700, turn: 3 }, { at: 3500, turn: -4 }])}`, [{ at: 0, y: 300, ease: "ease-out" }, { at: 520, y: -8 }, { at: 880, y: -22, ease: "ease-in" }, { at: slam, y: 10, ease: "ease-out" }, { at: 1500, y: 0 }, { at: 4000, y: 0, ease: "ease-in" }, { at: 4700, y: 300 }]);
     const water = `<ellipse cy="120" rx="120" ry="22" fill="#58b7c0"/><path d="M-120,122Q-90,104 -60,122T0,122T60,122T120,122" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/>`;
     const rings = times(3, (n) => Rage.put({ x: home.x, y: home.y + 120 * size }, this.act(`<ellipse rx="120" ry="42" fill="none" stroke="#bfe9ea" stroke-width="7"/>`, [{ at: slam + n * 160 - 1, size: 0.4 * size, see: 0, ease: "steps(1)" }, { at: slam + n * 160, size: 0.5 * size, ease: "ease-out" }, { at: slam + 900 + n * 160, size: 3 * size, see: 0 }])));
-    const fountains = tiles.map((placed, i) => {
-      const up = slam + 140 + i * 170;
-      const way = Rage.turned(tiles, i);
-      const column = `<path d="M-34,0C-26,-60 -30,-120 -46,-150Q-30,-172 -14,-156Q0,-182 14,-156Q30,-172 46,-150C30,-120 26,-60 34,0z" fill="#58b7c0"/><path d="M-12,-4C-8,-60 -10,-110 -18,-140M12,-4C8,-60 10,-110 18,-140" stroke="#e6fafa" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse rx="44" ry="12" fill="#bfe9ea"/>`;
-      const jet = this.act(column, [{ at: up - 1, high: 0.02, size: 0.6, see: 0, ease: "steps(1)" }, { at: up, high: 0.05, size: 0.7, ease: "ease-out" }, { at: up + 330, size: 1, high: 1.05 }, { at: up + 600, high: 0.92 }, { at: up + 850, high: 1.04 }, { at: up + 1150, high: 0.95, ease: "ease-in" }, { at: up + 1600, high: 0.03, size: 1.3, see: 0.6 }, { at: up + 1800, high: 0.02, size: 1.6, see: 0 }]);
-      const tile = this.act(`<g transform="translate(-50,-50)">${pictures[i]}</g>`, [{ at: up, ease: "ease-out" }, { at: up + 330, y: -148, turn: -8 * way }, { at: up + 600, y: -128, turn: 9 * way }, { at: up + 850, y: -146, turn: -10 * way }, { at: up + 1150, y: -134, turn: 26 * way, ease: "ease-in" }, { at: up + 1600, x: 74 * way, y: 26, turn: 125 * way, size: 0.8 }, { at: up + 1850, x: 78 * way, y: 60, turn: 140 * way, size: 0.45, see: 0 }]);
-      const drops = times(8, (n) => this.act(`<circle r="${4 + 4 * luck(n + i)}" fill="#e6fafa"/>`, [{ at: up + 199, y: -120, see: 0, ease: "steps(1)" }, { at: up + 200, y: -140, ease: "ease-out" }, { at: up + 500, x: (luck(n * 2.3 + i) - 0.5) * 190, y: -190 - 40 * luck(n), ease: "ease-in" }, { at: up + 1050, x: (luck(n * 2.3 + i) - 0.5) * 260, y: 20, see: 0 }]));
-      return Rage.put(middleOf(placed), jet + tile + drops.join(""));
-    });
-    return rings.join("") + Rage.put(home, `<clipPath id="lake"><rect x="-260" y="-400" width="520" height="524"/></clipPath>${this.act(water, [{ at: 0, size: 0.1, see: 0 }, { at: 300 }, { at: 3700 }, { at: 4100, size: 0.3, see: 0 }])}<g clip-path="url(#lake)">${god}</g>`, size, isTurned) + fountains.join("");
+    const boats = tiles.map((placed, i) => Rage.put(middleOf(placed), this.boat(pictures[i], i, slam + 120 + i * 200, Rage.turned(tiles, i))));
+    return rings.join("") + Rage.put(home, `<clipPath id="lake"><rect x="-260" y="-400" width="520" height="524"/></clipPath>${this.act(water, [{ at: 0, size: 0.1, see: 0 }, { at: 300 }, { at: 4400 }, { at: 4800, size: 0.3, see: 0 }])}<g clip-path="url(#lake)">${god}</g>`, size, isTurned) + boats.join("");
   }
-  // Second way: he rides a great wave out of the lake, and it carries off every tile in its way.
-  rides({ from, tiles }, pictures) {
-    const size = this.sizeOf(150, 0.4);
-    const start = middleOf(from);
-    const goals = tiles.map(middleOf);
-    const far = goals.reduce((best, goal) => (Math.hypot(goal.x - start.x, goal.y - start.y) > Math.hypot(best.x - start.x, best.y - start.y) ? goal : best));
-    const way = far.x < start.x ? -1 : 1;
-    const long = Math.hypot(far.x - start.x, far.y - start.y) || 1;
-    const [dx, dy] = [(far.x - start.x) / long, (far.y - start.y) / long];
-    const end = long + 170;
-    const [out, stops] = [650, 2700];
-    const foot = 38 * size; // the wave stands on the tiles
-    const spot = (gone) => ({ x: dx * gone * way, y: dy * gone });
-    const hits = goals.map((goal) => out + ((stops - out) * Math.max(0, Math.min(1, ((goal.x - start.x) * dx + (goal.y - start.y) * dy) / end))) * 0.92);
-    this.shake(out, 3, 1500);
-    const swept = tiles.map((placed, i) => {
-      const hit = Math.max(300, hits[i] - 120);
-      return Rage.put(goals[i], this.act(`<g transform="translate(-50,-50)">${pictures[i]}${this.act(`<rect width="100" height="100" rx="8" fill="#3aa3b5"/>`, [{ at: hit, see: 0 }, { at: hit + 260, see: 0.55 }])}</g>`, [{ at: hit, ease: "ease-in" }, { at: hit + 200, y: -26, turn: -20 * way, ease: "linear" }, { at: hit + 520, x: 90 * dx, y: 90 * dy - 46, turn: 60 * way, size: 0.92, ease: "linear" }, { at: hit + 900, x: 190 * dx, y: 190 * dy - 8, turn: 170 * way, size: 0.75, ease: "ease-in" }, { at: hit + 1200, x: 230 * dx, y: 230 * dy + 46, turn: 230 * way, size: 0.4, see: 0 }]));
-    });
-    const pools = tiles.map((placed, i) => Rage.put(goals[i], this.act(`<path d="M-50,-30Q-58,20 -34,44Q0,56 36,42Q58,14 46,-32Q0,-54 -50,-30z" fill="#58b7c0" opacity=".6"/><path d="M-38,20Q-20,8 0,20T38,18" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`, [{ at: hits[i] + 200, see: 0, size: 0.6 }, { at: hits[i] + 500 }, { at: hits[i] + 1100 }, { at: hits[i] + 1700, see: 0, size: 0.8 }])));
-    const arm = this.arm("#8fc7a8", "#4f8f78", [[0, 20, 0, 0], [600, 10, 0, 10], [900, 62, -12, 28], [1500, 48, -6, 20], [2100, 66, -14, 30], [2700, 40, 0, 0]], TRIDENT);
-    const rider = this.act(`${Rage.body("#8fc7a8", "#4f8f78", "#1f7f95")}${Rage.put({ x: 66, y: 60 }, arm)}${at(4, -8, 1.15, POSEIDON_HEAD)}`, [{ at: 0, y: 190, ease: "ease-out" }, { at: 600, y: 0, turn: -6 }, { at: 1000, turn: 8, y: 4 }, { at: 1500, turn: 2, y: -8 }, { at: 2100, turn: 9, y: 4 }, { at: 2650, turn: 0, ease: "ease-in" }, { at: 3300, y: 230 }]);
-    const crest = `<clipPath id="crest"><rect x="-100" y="-220" width="220" height="262"/></clipPath><g clip-path="url(#crest)"><g transform="translate(-8,-74) scale(.5)">${rider}</g></g>${this.act(BIG_WAVE, times(14, (i) => ({ at: i * 250, high: i % 2 ? 1.07 : 0.96, y: i % 2 ? -3 : 0 })))}`;
-    const wave = this.act(crest, [{ at: 0, ...spot(0), size: 0.15, see: 0 }, { at: 150, ...spot(0), size: 0.2 }, { at: out, ...spot(0), size, ease: "ease-in-out" }, { at: stops, ...spot(end), size, ease: "ease-in" }, { at: stops + 800, ...spot(end + 60), size: size * 1.1, high: size * 0.1, see: 0 }]);
-    return pools.join("") + Rage.put({ x: start.x, y: start.y - foot * 0.55 }, wave, 1, way < 0) + swept.join("");
+  // A tile afloat: it rocks, leans over, lifts one end out of the water, and slides down. Only bubbles stay for a moment.
+  boat(picture, i, from, way) {
+    const line = 36; // where the water stands, below the middle of the tile
+    const comes = [{ at: from, size: 0.2, see: 0, ease: "ease-out" }, { at: from + 300, size: 1.05 }, { at: from + 450 }, { at: from + 2500 }, { at: from + 3000, size: 0.3, see: 0 }];
+    const rocks = [{ at: from + 1, ease: "ease-out" }, { at: from + 260, y: -20, turn: -6 * way }, { at: from + 520, y: -12, turn: 7 * way }, { at: from + 800, y: -16, turn: -5 * way }, { at: from + 1150, y: -4, turn: 18 * way }, { at: from + 1350, y: -6, turn: 15 * way, ease: "ease-in" }, { at: from + 1750, x: 6 * way, y: 14, turn: 52 * way, ease: "ease-out" }, { at: from + 1950, x: 8 * way, y: 16, turn: 57 * way, ease: "ease-in" }, { at: from + 2500, x: 22 * way, y: 165, turn: 72 * way }];
+    const tile = `<g transform="translate(-50,-50)">${picture}</g>`;
+    const afloat = this.act(`<clipPath id="water${i}"><rect x="-150" y="-220" width="300" height="${220 + line}"/></clipPath><g clip-path="url(#water${i})">${this.act(tile, rocks)}</g>`, [{ at: from - 1, see: 0, ease: "steps(1)" }, { at: from }, { at: from + 2500 }]);
+    const lap = this.act(`<path d="M-62,2Q-46,-10 -31,2T0,2T31,2T62,2" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/>`, times(9, (n) => ({ at: from + n * 340, x: n % 2 ? 7 : -7 })));
+    const pool = Rage.put({ x: 0, y: line }, this.act(`<ellipse rx="78" ry="30" fill="#2f8ea3"/><ellipse cy="-3" rx="70" ry="24" fill="#58b7c0"/>`, comes));
+    const front = Rage.put({ x: 0, y: line }, this.act(`<path d="M-76,0C-70,40 70,40 76,0Q62,-8 46,0T16,0T-16,0T-46,0T-76,0z" fill="#58b7c0"/>${lap}`, comes));
+    const bubbles = times(9, (n) => Rage.put({ x: (luck(n * 2.3 + i) - 0.5) * 80, y: line + 8 }, this.act(`<circle r="${4 + 5 * luck(n + i)}" fill="#e6fafa" stroke="#fff" stroke-width="2"/>`, [{ at: from + 1900 + n * 80, size: 0.2, see: 0 }, { at: from + 2060 + n * 80, y: -8, size: 1 }, { at: from + 2280 + n * 80, y: -22, size: 1.3, see: 0 }])));
+    const spray = times(8, (n) => Rage.put({ x: 0, y: line }, this.act(`<circle r="${3 + 4 * luck(n + i)}" fill="#e6fafa"/>`, [{ at: from - 1, see: 0, ease: "steps(1)" }, { at: from, ease: "ease-out" }, { at: from + 260, x: (n - 3.5) * 24, y: -70 - 40 * luck(n * 1.9), ease: "ease-in" }, { at: from + 620, x: (n - 3.5) * 32, y: 4, see: 0 }])));
+    const large = limit(this.sizeOf(330), 1, 1.6); // on a small map the boats grow, so that one sees them sink
+    return this.until(tile, from) + this.act(pool + afloat + front + bubbles.join("") + spray.join(""), [{ at: from }, { at: from + 420, size: large }]);
   }
   // ---- Hephaestus. The hammer is up, falls at each blow, springs back a little and goes up again.
   swing() {
@@ -11893,7 +11874,7 @@ controls.askWhoPlays();
   #demo button { width: 100%; min-height: 40px; margin-top: 4px; padding: 3px 7px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; } #demo button:disabled { opacity: .5; }`;
   document.head.append(css);
   document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 45</summary>
-    ${[["Zeus", "bolt", { throws: "He throws ✓" }], ["Poseidon", "wave", { fountains: "1 Fountains", rides: "2 He rides" }], ["Enceladus", "quake", { fists: "1 Fists", stick: "2 Breaks it" }], ["Hephaestus", "fire", { hammer: "1 Hammer", forge: "2 Anvil" }]].map(([name, god, scenes]) => `<b>${name}</b><div>${Object.entries(scenes).map(([scene, text]) => `<button data-god="${god}" data-scene="${scene}">${text}</button>`).join("")}</div>`).join("")}
+    ${[["Zeus", "bolt", { throws: "He throws ✓" }], ["Poseidon", "wave", { trident: "Tiles sink ✓" }], ["Enceladus", "quake", { fists: "1 Fists", stick: "2 Breaks it" }], ["Hephaestus", "fire", { hammer: "1 Hammer", forge: "2 Anvil" }]].map(([name, god, scenes]) => `<b>${name}</b><div>${Object.entries(scenes).map(([scene, text]) => `<button data-god="${god}" data-scene="${scene}">${text}</button>`).join("")}</div>`).join("")}
     <b>A whole game</b><button data-play>Who plays?</button></details>`);
   if (innerWidth < 700 || innerHeight < 500) byId("demo").open = false;
   // Owls lay the first cards for both.
