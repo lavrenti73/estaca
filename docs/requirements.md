@@ -140,6 +140,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N124 | "A little thing: missing sound when Athena is build because of a building." | "missing sound when Athena is build because of a building" |
 | N125 | "Circe's temple with the number of turns left - in the popup, this could be explained" | (not asked yet) |
 | N126 | "The flying brick.. I don't like it at all.. maybe it flies up puffs away and it appears near athena and it is then use to build?" | (not asked yet) |
+| N127 | "one more thing.. I don't like the sound of a finish olive grove too much (although it is very true that cicadas are noisier there :) )" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
