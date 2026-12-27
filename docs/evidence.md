@@ -223,6 +223,7 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 50 | N148 to N151: War and its catapults, and R376 to R384 | Not reported one by one. The student pressed the card about a minute after the delivery, so a whole game may not have been played yet | "Accept version 50", by card |
 | 51 | N153 to N156: the newest version, the hammer, the catapult and its popup, and R387 to R394 | Not reported one by one. The student pressed the card about two minutes after the delivery. The button on a real iPad can only show itself with version 52 | "Accept version 51", by card |
 | 53 | N157: an optimised game, as smooth as before, and R395 to R398 | Not reported one by one. The student pressed the card about six minutes after the delivery. Warmth and battery of the iPad are not reported yet | "Accept version 53", by card |
+| 54 | N158 to N164: lit lands, "tiles", monsters after the welcome, goods at the start, fewer cities, symbols, and R399 to R413 | Not reported one by one. The student pressed the card less than two minutes after the delivery, so a whole game may not have been played yet. Not reported yet: whether a lit land stays smooth on the iPad | "Accept version 54", by card |
 
 ## Step 51, version 51
 
