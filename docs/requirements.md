@@ -185,6 +185,12 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N169 | "when a ship's sun is grayed out becaues of the stone thrown at it, it should say so in the pop up" | (not asked yet) |
 | N170 | "the plug is out.. but it looks like he pees! 🙂 maybe something else?" and, to the sparks and the green bronze, "perect" | (not asked yet) |
 | N171 | "every tile has a ship"? (the words about the new tiles of an age) | (not asked yet) |
+| N172 | "Maybe we can add upgrades to buildings per age? Rewards or daily income?" and, to one upgrade for each building that pays every evening, "Unless a city attacks it :)" | (not asked yet) |
+| N173 | "I think we might earn too much now", "Athena was build ina few turns and I had no chance as the fox build 3x in one turn" and "I think one should be able only to directly build her ones per turn" | (not asked yet) |
+| N174 | "And the colossus is too easy" | (not asked yet) |
+| N175 | "I think I was able to build him although he was finished!" and, to no gifts after that, "Yes stop it" | (not asked yet) |
+| N176 | "There is missing pop up for the colossus": "Nothing explains him" | (not asked yet) |
+| N177 | "all those monsters and collosus should move when poked!" and "In general everything should have a pop up and some animation & sound when poked" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -619,6 +625,18 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R424 | 55 | The plate of a ship and of a harbour says whether the ship pays now, and if not, why: the same words as at its sun. | N169 | Talos hit a ship, and its plate only lists what could be the reason. |
 | R425 | 55 | When the plug is out, nothing runs out of Talos. Sparks rise from his heel, his fire goes out from the head down, and he sits down and sleeps, green like an old statue, also on the map. | N170 | Somebody laughs at the scene for the same reason as today. |
 | R426 | 55 | The words about a new age say that only its 6 new tiles have a ship, a treasury or an elephant. | N171 | Somebody thinks that from now on every tile has a ship. |
+| R427 | 56 | From the Classical Age on, each building can grow once, for its own price again. It is the same building on the same place, so one place still has one upgrade (R205). Wonders and catapults do not grow. | N172 | A building grows twice, a second building stands beside it, or it can grow before the third age. |
+| R428 | 56 | A bigger building gives more points every evening until the end, and nothing at once: 3 in a normal game, 2 in a long game and in Mayhem. So it is worth more early. After the last evening nobody can buy it any more. | N172 | Somebody buys an upgrade that cannot pay any more, or gets points for it at once. |
+| R429 | 56 | One sees it: a gold arrow where one can upgrade, a plate with the price and what it brings, and a bigger building on the map, with its own look for each of the five kinds. | N172 | Somebody looks at the map and cannot say which theatre has the upgrade. |
+| R430 | 56 | With "War" a catapult can hit every bigger building of another player, also outside cities. The building falls, its income ends, and its owner keeps what it paid before. Temples stay safe, as before. | N172 | Somebody can upgrade everything and nobody can do anything about it. |
+| R431 | 56 | A player can give one gift in a turn, to Athena and to the Colossus. Whoever has goods for two waits for the next turn. | N173 | Somebody gives twice in one turn, or finishes Athena alone in one turn from far away. |
+| R432 | 56 | The ages come later and are spread over the game: in simulated games of two, the Archaic Age after about a quarter of the tiles, the Classical Age after half, the Hellenistic Age after about 70 of 96. A gift brings 3 points now and 4 later, not 6. (It changes R161, R225, R349.) | N173 | In simulated games the third age is there before 40 of 96 tiles, or fewer than 80 of 100 games reach it. |
+| R433 | 56 | The Colossus is a goal that one can miss: in simulated games he is finished in 5 to 8 of 10 games, shortly before the end. | N174 | He is finished in nearly every game, or long before the last tiles. |
+| R434 | 56 | When the Colossus stands, he takes no more gifts and does not shine. Goods are for buildings, upgrades and the Last Battle. (It ends the last sentence of R349, and R350.) | N175 | Somebody gives him something after "The Colossus stands!". |
+| R435 | 56 | Whoever holds Athena or the Colossus reads what is missing, what a gift and a building bring, that there is one gift in a turn, and what the finished one is good for. The finished Colossus says it after a tap too. | N176 | Somebody holds the Colossus and nothing comes, or cannot say afterwards why he is useful. |
+| R436 | 56 | The statues, the monsters and the buildings answer a poke in the same way: they move for one or two seconds, one hears them, and a plate says what they are. It never stops the game. The Colossus bends down, Talos stamps and the map shakes a little, Scylla leaps and dives, Medusa turns round. The land below, the Minotaur and Athena answer as they did before. (Wonders, ships, small temples, treasuries and elephants: the next step.) | N177 | Somebody pokes one of them and it stands still, is silent or says nothing, the boar or the avalanche does not come any more, or one has to wait before playing on. |
+| R437 | 56 | The Owl and the Fox play by the same rules, and the Last Battle stays as hard as it was: a group that plays on holds in about eight of ten games. | N172, N173 | The Fox gives twice in a turn or never upgrades, or the fleet nearly always wins. |
+| R438 | 56 | The welcomes, the price list and "How to play" say the new rules. | N172, N173, N175 | A child reads "6 points" for later, or finds nothing about upgrades. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -800,6 +800,29 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D831 | Page | The battle begins with single throws. Then the volleys come faster and closer together. | R418 | Test |
 | D832 | Page | One throw waits for the last ship, the golden sail nearest to us. It gets dark around it, the ship comes on alone, and the throw flies half as fast. After a victory it hits. After a defeat a last stone falls short into the water, and it sinks nothing in the count. | R418 | Test |
 | D833 | Page | After a victory the sun rises and the people on the towers jump, and after a defeat the ships land and the light goes. Then comes the last popup. | R418 | By eye |
+| D834 | Civilisation | From the third age on, a building of this player that is not bigger yet can grow, for its own price, while an evening is left that pays. Not while it is stone, broken, beside the Minotaur, or in a lake while Scylla is out. A catapult cannot. | R427, R428 | Test |
+| D835 | Civilisation | A bigger building pays 3 points more every evening, 2 in a long game and in Mayhem. It pays nothing while its land is open or it is stone, and a harbour nothing extra while Scylla is out. | R428 | Test |
+| D836 | Civilisation | An upgrade brings Athena or the Colossus 1 stone, like a building. | R427 | Test |
+| D837 | Game | An upgrade gives no points at once. | R428 | Test |
+| D838 | Civilisation | After one gift nobody can give again until the next tile lies. | R431 | Test |
+| D839 | Game | The next player can give again. | R431 | Test |
+| D840 | Ages | The stones for the three ages of Athena and for the Colossus. Normal game: 7, 9, 8, 11 for two players, 4, 5, 5, 8 for three, 3, 4, 4, 6 for four. Long game: 11, 14, 14, 20. Mayhem: 16, 20, 18, 36, then 10, 13, 12, 22, then 8, 10, 9, 17. (It changes D683.) | R432, R433 | Test |
+| D841 | Ages | A gift brings 4 points when the statue is finished, not 6. (It changes D449 and D705.) | R432 | Test |
+| D842 | Ages | A finished Colossus counts no more gifts and no more stones. | R434 | Test |
+| D843 | Civilisation | When he stands, nobody can give, and the price list has no gift. (It changes D684.) | R434 | Test |
+| D844 | Siege | The tile of a bigger building of another player is a target within 5 tiles, whatever its land. Temples and the own city stay safe. A hit gives the points of the tile and of the building. | R430 | Test |
+| D845 | Rival | The Owl and the Fox upgrade before they give when it still brings 9 points or more, and after their buildings when it brings 4 or more. | R437 | Test |
+| D846 | Persians | The fleet of the long game has 39 ships, not 41, and "War" brings no 2 extra ships. (It changes D806.) | R437 | Test |
+| D847 | Page | A gold arrow stands where one can upgrade. The plate shows the price, "+3" with the number of evenings that are left, and the stone for the statue. | R429, R428 | Test |
+| D848 | Page | Each kind has a bigger picture: the theatre more rows and pennants, the agora a long hall and a golden statue, the harbour a second pier and a light, the taverna a second floor and lanterns, the temple golden columns. | R429 | By eye |
+| D849 | Page | The words of a held building say what its upgrade gives. | R429 | Test |
+| D850 | Page | Whoever holds the statue reads the plate about it. A tap on the finished Colossus shows it too. | R435 | Test |
+| D851 | Page | Who is poked moves once: Scylla 1.7 seconds, Medusa 1.5, Talos 1.5 with two stamps that shake the map by 3 pixels, the nymph and the princess 1.1, the sleeper 1.6, the Colossus 2. A building moves about 1 second. First the thing moves, with a sound of the game, and then its plate comes. Another tap waits until that is over. With less motion only the sound and the plate come. A building of stone does not move. | R436 | Test |
+| D852 | Page | The Colossus bends at his belt, 34 degrees towards the map, and his torch flares up. | R436 | By eye |
+| D853 | Page | A poke at a building also lets the land below it answer: dolphins leap, the boar charges, stones roll. A tap on its sun shows what it pays, and the building moves. | R436 | Test |
+| D854 | Page | The finished Colossus does not shine, and "The Colossus stands!" says that he sinks 5 ships and needs no more gifts. | R434 | Test |
+| D855 | Page | The statue shines only until the one gift of this turn is given. | R431 | Test |
+| D856 | Page | The welcome to the Classical Age, the price list and "How to play" say the upgrade, one gift in a turn, 4 points for later, and what a catapult can hit. | R438 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |
@@ -1463,3 +1486,38 @@ What the student said (27 Dec): "catapults should count as well, no?" (21:15), "
 | Last throw | half as fast, after 2.2 seconds of quiet | Everybody sees it and waits |
 | Battle | about 20 seconds | As agreed |
 In the last round no new age begins: a statue that would be finished then waits with its last stone (found while building: six new tiles would have come after the last turn). The Colossus can still be finished.
+
+## Step 56: upgrades, one gift in a turn, and a harder Colossus
+
+**What was wrong.** 96 simulated games of version 55 were read point by point. Nothing is paid twice. But one could give up to 3 times in one turn (4 in a long game). Three gifts with bronze are 42 points, and one turn could even finish two ages. The biggest turn found was 87 points. So the student had seen a real fault in the rules, not bad luck.
+
+**How to read the numbers.** Owls and Foxes play. With 24 to 60 games a number can be wrong by 7 to 10 in a hundred.
+
+| Two players, 96 tiles | Version 55 | Now |
+|---|---|---|
+| Second, third, fourth age after | 20, 36, 49 tiles | about 25, 50, 70 |
+| Colossus finished | 99 of 100 games, after 59 tiles | 52 to 77 of 100, after 80 |
+| Gifts in one turn | up to 3 | 1 |
+| Two ages in one turn | seen | never |
+| Points in a whole game, Fox and Owl | 294 and 298 | 300 and 282 |
+| Fox wins | 53% of 96 games, 59% in an earlier test | 58 to 60% |
+| Fleet beaten | 95% | 81 to 85% |
+
+| Other games now | Colossus finished | Fleet beaten |
+|---|---|---|
+| Three, four players | 54 to 58%, 58% | 92%, 94 to 96% |
+| War with two, three, four | 58 to 60%, 61%, 72% | 79 to 83%, 92%, 94% |
+| Long game | 69% | 78% |
+| Mayhem with two, three, four | 71%, 67%, 79% | 79%, 83%, 83% |
+
+The rows for the long game, Mayhem and War with three and four were played before gifts to the finished Colossus were stopped. The others were played again after it, and nothing changed beyond chance.
+
+**Why 11 stones and not 18.** The proposal was about twice the 9 stones. But he now begins after about 70 tiles and not 50, and each player gives once in a turn. With 18 he would hardly ever be finished.
+
+**Why 3 points every evening.** With 2, players who upgrade won 42% against equal ones who do not. With 3 they won 47 to 53%, so it is a real choice. In a long game and in Mayhem there are more evenings: with 3 they won 64 to 67%, with 2 58%.
+
+**Does the leader run away?** Whoever leads at the third age wins 66% with upgrades and 66% without.
+
+**What did not change.** The points of a whole game stay about the same, because the upgrades bring back what the gifts lose. About half of all points come from lands, and big lands count three times from 4 tiles on (N167). A single turn of 30 or 40 points is still possible with a very big land. The student asked for "a little less" only if the games still show too much, and wanted the big lands, so this is shown and not changed.
+
+**War.** With only city tiles as targets about 1 upgrade of 13 would ever be hit. With every bigger building as a target it is about 1 of 4.
