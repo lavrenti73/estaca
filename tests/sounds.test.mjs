@@ -634,14 +634,14 @@ test("D507: a touched goat looks up, hops and rings, and then grazes again", () 
 
 // ---------- The small wishes.
 
-test("D500: the four goods stand in two rows of two, and their line has more room", () => {
+test("D500: the five goods stand in two rows, three above and two below, and their line has more room", () => {
   const picture = Statue.howToFinish(gameWith(["PPPP"], "PPPP", true).civilisation);
   const gift = picture.match(/data-way="gift"[\s\S]*?(?=<g data-way|$)/)[0];
-  const spots = [...gift.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)[^>]*scale\(0?\.68\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
-  assert.equal(spots.length, 4);
+  const spots = [...gift.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)[^>]*scale\(0?\.6\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
+  assert.equal(spots.length, 5);
   const [columns, rows] = [0, 1].map((i) => [...new Set(spots.map((spot) => spot[i]))]);
-  same([columns.length, rows.length], [2, 2]);
-  assert.equal(Math.abs(columns[0] - columns[1]), 24);
+  same([columns.length, rows.length], [5, 2]);
+  assert.ok(spots.every(([x, y], i) => spots.slice(i + 1).every(([x2, y2]) => Math.hypot(x - x2, y - y2) >= 20)));
   const middles = [...picture.matchAll(/data-way="\w+" transform="translate\(0,(-?[\d.]+)\)"/g)].map(([, y]) => Number(y));
   assert.ok(middles[1] - middles[0] >= 45 && middles[2] - middles[1] >= 45);
 });

@@ -64,9 +64,9 @@ test("D548: no straight road passes one land, and no lake, grove or mountains ha
 test("D553: 68 of the 96 cards hold one thing only", () => {
   const pile = new Pile(), things = (edges) => new Set(edges.replaceAll("P", "")).size;
   assert.equal(pile.cards.filter((edges) => things(edges) === 1).length, 68);
-  same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP"].map(count), [5, 6, 6, 6, 6]);
+  same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP"].map(count), [5, 6, 6, 5, 8]);
   same(["CPCP", "LPLP", "OPOP", "MPMP", "HPHP", "CCCP"].map(count), [3, 3, 3, 3, 2, 1]);
-  same(["PRPR", "PPRR", "RRRP", "PPRP"].map(count), [6, 5, 5, 4]);
+  same(["PRPR", "PPRR", "RRRP", "PPRP"].map(count), [5, 5, 5, 4]);
 });
 
 test("D554: a road shares a card only with a city, and no village lies beside a land", () => {

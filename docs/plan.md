@@ -52,7 +52,7 @@
 | 46 | Enter a fourth age in every game: build the Colossus together, the Library and the altar of Pergamon, lay cards with elephants, and pull the plug in the heel of Talos, the bronze giant | accepted |
 | 47 | Read every popup from your own seat when your card set it off, and see the signs for building the right way up when it is your turn. No god breaks more than 3 cards, and a balloon, not a bridge, flies over a temple | accepted |
 | 48 | Hear the shell fly into the moon and Icarus fly, fall and splash, tap a monster and hear it, read the name of an age on one line, and see which goods a treasury or an elephant gave. In Mayhem, Talos never stays on an island that the gods have cut off | accepted |
-| 49 | Win bronze by closing a labyrinth, a fifth good for gifts and wonders, and make the Colossus grow faster with it | in design |
+| 49 | Win bronze by closing a labyrinth, a fifth good for gifts and wonders, and make the Colossus grow faster with it | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

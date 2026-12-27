@@ -121,7 +121,7 @@ test("D318: a gift takes three different goods from whoever has the turn, also w
   give(game, 2, ALL);
   assert.equal(game.canGive, true);
   game.give();
-  same([goodsOf(game, 1), goodsOf(game, 2)], [[1, 0, 0, 0], [1, 1, 0, 1]]);
+  same([goodsOf(game, 1), goodsOf(game, 2)], [[1, 0, 0, 0, 0], [1, 1, 0, 1, 0]]);
 });
 
 test("D318, D685: without the goods a gift changes nothing, and in every age it brings 3 points", () => {
@@ -129,8 +129,8 @@ test("D318, D685: without the goods a gift changes nothing, and in every age it 
   poor.give();
   const late = gameWithLand("C", ALL, { age: 3 });
   late.give();
-  same([poor.canGive, goodsOf(poor, 1), poor.score.totals], [false, [3, 3, 0, 0], [0, 0]]);
-  same([late.canGive, goodsOf(late, 1), late.score.totals], [false, [0, 0, 0, 0], [3, 0]]);
+  same([poor.canGive, goodsOf(poor, 1), poor.score.totals], [false, [3, 3, 0, 0, 0], [0, 0]]);
+  same([late.canGive, goodsOf(late, 1), late.score.totals], [false, [0, 0, 0, 0, 0], [3, 0]]);
 });
 
 test("D319: the ship of a harbour and one on a new card pay their owners 1 point each in the evening", () => {
@@ -155,7 +155,7 @@ test("D320: each wonder has its own land, and takes three different goods", () =
     same(civilisation.sites.flatMap((site) => civilisation.choicesFor(site, 1)).filter((kind) => !["theatre", "harbour", "taverna"].includes(kind)), wonders, land);
     if (wonders.length === 0) continue;
     civilisation.build(civilisation.sites[0], wonders[0], 1);
-    same([civilisation.sites[0].wonder, goodsOf(game, 1)], [{ kind: wonders[0], player: 1 }, [1, 1, 0, 1]]);
+    same([civilisation.sites[0].wonder, goodsOf(game, 1)], [{ kind: wonders[0], player: 1 }, [1, 1, 0, 1, 0]]);
   }
 });
 
@@ -217,7 +217,7 @@ test("D350: a small temple grows once, for stone and oil, and only for whoever l
   const temple = civilisation.sites.at(-1);
   same([civilisation.choicesFor(temple, 1), civilisation.choicesFor(temple, 2)], [["temple"], []]);
   civilisation.build(temple, "temple", 1);
-  same([temple.building, civilisation.choicesFor(temple, 1), goodsOf(game, 1)], [{ kind: "temple", player: 1 }, [], [0, 2, 0, 2]]);
+  same([temple.building, civilisation.choicesFor(temple, 1), goodsOf(game, 1)], [{ kind: "temple", player: 1 }, [], [0, 2, 0, 2, 0]]);
 });
 
 test("D350: only a road that ends in the meadow has a temple that can grow", () => {
@@ -294,7 +294,7 @@ test("D323: with a card in the hand nobody gives", () => {
   const game = gameWithLand("C", ALL);
   game.reveal();
   game.give();
-  same([game.canGive, goodsOf(game, 1), game.score.totals], [false, [1, 1, 0, 1], [0, 0]]);
+  same([game.canGive, goodsOf(game, 1), game.score.totals], [false, [1, 1, 0, 1, 0], [0, 0]]);
 });
 
 // Player 1 gives the last stones. Before that, "givers" gave.
@@ -503,7 +503,7 @@ test("D334, D335: the rival gives in a real game, by the same rules", () => {
     const game = gameWithLand("C", {}, { rival: new Rival(name, chanceFrom(3)), player: 2 });
     give(game, 2, ALL);
     game.playRival();
-    same([game.civilisation.ages.gifts, goodsOf(game, 2), game.score.totals[1], game.player], [[0, 1], [0, 0, 0, 0], 3, 1]);
+    same([game.civilisation.ages.gifts, goodsOf(game, 2), game.score.totals[1], game.player], [[0, 1], [0, 0, 0, 0, 0], 3, 1]);
   }
 });
 

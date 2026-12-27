@@ -133,7 +133,7 @@ test("D689: an elephant brings two goods, one after the other the one its player
   const card = placed("PCPP", 0, 5, 1, "elephant");
   civilisation.cardLaid([], card, 1);
   same(civilisation.brought.map(({ good, from }) => [good, from]), [["L", "elephant"], ["L", "elephant"]]);
-  same(civilisation.goods[0], { W: 3, O: 2, L: 2, M: 1 });
+  same(civilisation.goods[0], { W: 3, O: 2, L: 2, M: 1, B: 0 });
 });
 
 test("D701: a card knows its elephant", () => {
