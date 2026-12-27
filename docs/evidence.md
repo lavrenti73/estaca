@@ -221,3 +221,11 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 45 | N131 to N134: Mayhem and its four gods, and R337 to R346 | Not reported one by one. The student played Mayhem (photo, 14:31) and pressed the card about two minutes after the last change | "Accept version 45", by card |
 | 46 | N135 to N138: a fourth age in every game, and R347 to R358 | Not reported one by one. The student pressed the card about 70 minutes after the delivery, and had noticed one thing outside this step: the popup of the Minotaur does not face the player who laid the card | "Accept version 46", by card |
 | 50 | N148 to N151: War and its catapults, and R376 to R384 | Not reported one by one. The student pressed the card about a minute after the delivery, so a whole game may not have been played yet | "Accept version 50", by card |
+| 51 | N153 to N156: the newest version, the hammer, the catapult and its popup, and R387 to R394 | Not reported one by one. The student pressed the card about two minutes after the delivery. The button on a real iPad can only show itself with version 52 | "Accept version 51", by card |
+
+## Step 51, version 51
+
+- `node tests/verify.mjs` finds no gap for step 51 in any phase. 1098 tests pass, 20 of them new.
+- In Chromium, with a website that lets the browser keep its copy for a year (notes/step-51/website.cjs): the old copy opened and offered the new version, one tap loaded it, and a new start from the same address had it too. Coming back to the game offers it as well. A game that was started while the file loaded went on. Without internet the game played on.
+- Hammers in 48 crowded maps on four screen sizes: no two signs lie on each other just after they are drawn. After a zoom they can touch until the next card.
+- Not checked: Safari, the icon on a real iPad, and the second way of loading (D768) outside the tests. No code review.
