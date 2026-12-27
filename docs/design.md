@@ -495,7 +495,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
 | D492 | Page | A game begins, a new age begins and the game ends with three pieces of one song, see D546. | R248, R281 | By eye and ear |
 | D493 | Page | The cicadas follow the hour of the sky (`HOURS`, noon is 0.5): silent until 0.22, then up along half a sine wave to noon and down to silence at 0.80. The hour moves with each card, so the loudness glides to its new value in about 4 seconds. At noon they are at 4 of 10. From 0.88 to 0.12 the owl calls every 10 to 25 seconds. All recordings but the cicadas are each time up to 4% higher or lower. | R249 | Test |
-| D494 | Page | The 25 recordings stand as text in a script of their own, before that of the page: about 620 KB. Each is mono, starts at once and is at most 4 seconds long, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D494 | Page | The 29 recordings stand as text in a script of their own, before that of the page: about 770 KB. Each is mono, starts at once and is at most 4 seconds long, the hammer of Hephaestus 5, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
 | D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
 | D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
 | D497 | Controls | The first touch or key makes the sound ready, and every later one wakes it if the device has stopped it. When the game is out of sight, it is silent. A sound that comes more than a second late is left out, the song of D492 only after 4 seconds. | R251 | Test |
@@ -653,6 +653,31 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D654 | Page | Alone, laying a card never changes the size of the cards. This is so for both players, also after "All", and at the end of the game. | R335 | Test |
 | D655 | Page | Alone, the map glides to the square that the Owl or the Fox has chosen, before it lays its card, and to every new card. It glides only as far as needed to show the square and the squares around it, and not at all when they can be seen already. None of them lies below the plate of the computer. (It changes D25 for playing alone.) | R336 | Test |
 | D656 | Page | Alone, a new game begins with cards of at most 110 pixels and two more free squares, as it does face to face, so that there is room for some turns. | R335 | Test |
+| D657 | Controls | "Who plays?" has a second switch below Civilisation: "Mayhem, 192 cards, and the gods break some". While it is on, the choice between Normal and Long is pale and does nothing. | R337 | Test |
+| D658 | Pile | With Mayhem it has 192 cards: the 96 of a normal game and twice the 48 extra cards of the long game. With Civilisation Athena needs 10 stones and then 22, and there are 12 days. | R337 | Test |
+| D659 | Wrath | It strikes after 7 to 17 more cards, by chance each time, and for the first time after 23 to 33. The same god never comes twice in a row. If the evening comes with that card, he waits for the next one. With an empty pile nobody comes. | R338, R345 | Test |
+| D660 | Wrath | Earthquake: 5 tiles side by side out of the longest straight row or column. | R339 | Test |
+| D661 | Wrath | Tsunami: up to 4 of the tiles around the largest open lake, also those that touch it only at a corner. The lake itself stays. | R339 | Test |
+| D662 | Wrath | Fire: up to 3 tiles of the largest open olive grove that lie close together. | R339 | Test |
+| D663 | Wrath | Zeus: up to 2 tiles of the land, open or closed, in which the leader has the most cards. No road. If two lead, he does not come. | R339 | Test |
+| D664 | Wrath | It leaves out tiles with a small temple, with the Minotaur, Circe, Scylla, Medusa or somebody who was turned back, and the tile that was laid last. | R340 | Test |
+| D665 | Board | A tile that is broken is gone, and its square is empty like any other. | R341 | Test |
+| D666 | Minotaur | If the way is broken, he and Circe jump to the nearest tile on the other side. A princess alone on an island stays. | R340 | Test |
+| D667 | Landscape | It knows which of its cards have given their points: all of a land that was closed when a god broke it. | R343 | Test |
+| D668 | Score | Only cards that have not given their points count when a land is closed. How large the land is counts as always, and whoever closes it gets the usual 2 extra. | R342, R343 | Test |
+| D669 | Civilisation | A closed land that lost a tile pays nothing, takes no building, and is no trade road any more. A building or a wonder on it stays unless its own tile fell. When the land is closed again, it belongs to whoever has a card in it, and what stands there works again. | R342, R343 | Test |
+| D670 | Game | After a card it asks Wrath. The tiles go when the page has shown who comes, and at the latest before the next card. Points stay. | R338, R342, R345 | Test |
+| D671 | Page | After the points of the card the god comes, large on every screen and at every zoom (about 40% of the free height). The tiles break at the moment of the blow. A scene lasts 4.2 to 5.4 seconds, and nobody can lay a card until then. If less motion is wanted, the tiles are simply gone, and the plate says why. | R344, R345 | Test |
+| D672 | Page | Zeus comes down on a cloud, draws back his arm and throws one bolt at each tile. The tile glows white, is burnt black, and falls to dust from the top to the bottom. | R344 | By eye |
+| D673 | Page | Poseidon rises from the lake and strikes with his trident. Water comes up below the tiles, and they sink like boats: they rock, lean over, lift one end and slide down, and bubbles rise. On a small map they grow, up to 1.6 times. | R344 | By eye |
+| D674 | Page | Enceladus, golden and half buried in black stones, after the photo of a fountain figure that the student sent. His fists knock one tile after the other into the air, where it crumbles like a cookie: the rim first, then the middle, with crumbs. Then he rises, throws his head back and cries out. | R344 | By eye |
+| D675 | Page | Hephaestus strikes the tiles with his hammer, three blows in all, about one second apart. He lifts it slowly with his whole body, waits for a moment at the top, and strikes in a tenth of a second. The tile is pressed flat, glows, turns to lava, and runs down like a waterfall. | R344 | By eye |
+| D676 | Page | A plate names the catastrophe, the reason, the number of cards and what is lost, for 6 seconds, in the half of the screen where nothing falls. A building on broken land is pale. | R342, R345 | Test |
+| D677 | Page | Each of the four has a sound of 4 to 5 seconds, cut from the student's recordings. The loud moment is when the first blow lands. The hammer is heard at each of its three blows, at 1.0, 2.05 and 3.1 seconds, and the fire grows after them. All recordings together stay below 800 KB. | R344, R252 | Test |
+| D678 | Page | "How to play" explains Mayhem in a game of Mayhem: the four habits, the holes, and what happens to a finished land and to a building. | R345 | Test |
+| D679 | Board | If the card misfits on exactly two opposite sides, a road waits on both, and the card has meadow there, one coin joins the two roads. Every other side must fit, and a card is crossed only once. | R346 | Test |
+| D680 | Rival | The Owl and the Fox know this way too, and pay one coin for it. | R346 | Test |
+| D681 | Page | The square is gold like every square for a coin. "How to play" says that one coin joins two roads that face each other. | R346 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -1037,3 +1062,26 @@ Why the size changed: after every card the page fitted the whole map to the scre
 | Time of a glide | 1.2 seconds, as face to face | |
 
 Price: the map does not become smaller by itself when it grows. The player makes it smaller, or presses "All", which has a gold border when a square for the card is outside the screen.
+
+### Step 45: Mayhem
+
+60 simulated games with Civilisation, two Owls that notice half of the squares, averages. "Finished is safe" is 40 games in which no closed land could be hit.
+
+| | Long today | Mayhem | Finished is safe |
+|---|---|---|---|
+| Cards laid | 144 | 192 | 192 |
+| Catastrophes | 0 | 14 | 13 |
+| Tiles broken | 0 | 38 | 19 |
+| Tiles on the map at the end | 145 | 155 | 174 |
+| Buildings and wonders lost, and left | 0, 23 | 5, 29 | 0, 33 |
+| Holes with 3 or 4 sides at the end | 14 | 16 | 16 |
+| Lands closed at the end | 41 | 43 | 58 |
+| Cards left when the third age begins | 48 | 60 | (100 with fewer stones for Athena) |
+
+- **Why 192 cards:** the gods break about 38, so the map ends about as large as in a long game.
+- **Why closed lands can be hit:** it is the wish of the student (N132), and with "finished is safe" Zeus nearly never finds a tile.
+- **Holes:** about 22 of the 38 are filled again, half by whoever lost the tile and half by the other player. Only 4 within the next six cards, because a card has to fit.
+- **Athena:** with 6 and 13 stones, as in the long game, the third age began with half of the cards left. With 10 and 22 it is a third, as in the long game.
+- **A volcano** was tried as well. The student wants simple rules, and took fire.
+
+Not measured yet: the Fox, three and four players, and how long a game takes. The Owl and the Fox play by the new rules, but they do not know the habits of the gods, so they do not hurry to close a lake.
