@@ -15,6 +15,7 @@ function gameWith(cards = [], { isCivilisation = true, out = null, place = null 
 }
 const explainerOf = (game) => {
   const page = pageWith(game);
+  page.view.cardSize = 100;
   page.view.cardAt = (x, y) => game.board.at(Math.floor(y / 100), Math.floor(x / 100));
   return page.explainer;
 };
@@ -239,4 +240,44 @@ test("D531: a gold star or a hammer says what one can build there", () => {
   const says = (kinds) => { civilisation.choicesFor = () => kinds; return plain(explainerOf(game).wordsFor(target, { x: 176, y: 50 }, "L")); };
   assert.match(says(["lighthouse"]), /You can build a lighthouse.*12 points.*3 different goods.*Tap it to build/);
   assert.match(says(["harbour"]), /You can build here.*harbour.*wood \+ fish.*4 points/i);
+});
+
+// ---------- Step 42: the number above Circe's temple.
+function templeThat(state) {
+  const game = gameWith([["PPRP", 1, 1, 2], ["PPPP", 0, 1]]);
+  Object.assign(game.board.minotaur, { place: { row: 0, column: 0 } }, state);
+  return game;
+}
+const TEMPLE = { row: 1, column: 1 };
+
+test("D643: the plate of the temple says what the number means, for one card and for more", () => {
+  for (const [turnsOut, expected] of [[0, /number 3 .*After 3 more cards, Circe comes/], [1, /number 2 .*After 2 more cards, Circe/], [2, /number 1 .*After 1 more card, Circe/]]) {
+    const words = wordsAt(templeThat({ helper: TEMPLE, turnsOut }), 150, 150);
+    assert.match(words, expected);
+    assert.match(words, /gets 5 points/);
+    assert.match(words, /new temple.*at once/);
+  }
+});
+
+test("D643: a finger on the number itself opens the same plate, and beside it the land below", () => {
+  const game = templeThat({ helper: TEMPLE, turnsOut: 1 }), { painter } = explainerOf(game);
+  const { x, y } = painter.placeOfCountdown();
+  assert.ok(y < 100, "it stands over the card above");
+  assert.match(wordsAt(game, x, y), /Circe's temple/);
+  assert.match(wordsAt(game, x, y - 60), /Meadow/);
+  Object.assign(game.board.minotaur, { helper: null });
+  assert.match(wordsAt(game, x, y), /Meadow/);
+});
+
+test("D644: without a number the plate says whether the temple still waits, calls her now, or has called her", () => {
+  assert.match(wordsAt(templeThat({ place: null }), 150, 150), /comes after 3 turns.*great temple/);
+  assert.match(wordsAt(templeThat({ circe: { row: 0, column: 1 }, temple: { ...TEMPLE, player: 2 }, called: ["1,1"] }), 150, 150), /came out of this temple.*gets 5 points/);
+  assert.match(wordsAt(templeThat({ place: null, called: ["1,1"] }), 150, 150), /called Circe already/);
+});
+
+test("D645: the plate of the Minotaur says in how many turns she comes, only while a temple counts", () => {
+  const says = (state) => wordsAt(templeThat(state), 50, 50, { inFront: ".beast" });
+  assert.match(says({ helper: TEMPLE, turnsOut: 1 }), /Circe comes in 2 turns/);
+  assert.match(says({ helper: TEMPLE, turnsOut: 2 }), /Circe comes in 1 turn,/);
+  assert.doesNotMatch(says({ helper: null }), /Circe comes in \d/);
 });

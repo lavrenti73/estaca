@@ -491,6 +491,7 @@
   #statue .offer:focus-visible .halo { stroke-width: 9; }
   #statue.small { width: 112px; height: 204px; margin: -1px 0 0 -14px; }
   body:not(.civ) #statue { display: none; }
+  .hoist { position: fixed; z-index: 2; overflow: visible; pointer-events: none; }
   #statue .poke { pointer-events: auto; cursor: pointer; }
   #statue .thanks, #statue .mason, #statue .how { pointer-events: none; }
   .owl .wings { visibility: hidden; }
@@ -2636,7 +2637,10 @@ const SCAFFOLD_GONE = 3600;
 const VERSION = { step: 41, made: "26 Dec 2026, 22:55" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
-const STONE_FLIES = 1300; // milliseconds: from a new building to Athena
+// The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
+const STONE_TIME = { rises: 800, isGone: 400, appears: 400, isLifted: 1000 };
+const STONE_RISES = 46; // pixels: above the building
+const HOIST = { x: 48, top: 3, foot: 86, above: 13 }; // in the picture of Athena: its rope, where the stone appears, and how far above its row it stops
 const STATUE_BOX = [-26, -18, 164, 298]; // the part of the picture of Athena that one sees, as in the page above
 const STONE_FALLS = 900; // milliseconds, as all of these
 const WELCOME_WAITS = 1300;
@@ -4608,13 +4612,23 @@ class Painter {
     const [x, y] = card.canGrowTemple ? quarterTurns([50, TEMPLE_AT], card.edges.indexOf(ROAD)) : [50, 50];
     return { x: column * 100 + x, y: row * 100 + y + TEMPLE_LOWER };
   }
-  // Above a temple that was there before the Minotaur: in how many turns she comes out of it.
-  countdown() {
+  // Above a temple that was there before the Minotaur stands in how many turns she comes out of it. Where, or null.
+  placeOfCountdown() {
     const { helper, turnsToCirce } = this.game.board.minotaur;
-    if (!helper || turnsToCirce === 0) return "";
+    if (!helper || turnsToCirce === 0) return null;
     const { x, y } = this.footOfTemple(helper);
-    const size = Math.max(1, COUNTDOWN / this.view.cardSize);
-    return `<g class="countdown" transform="translate(${x},${y - 62}) rotate(${this.view.turnOf(this.game.player)}) scale(${size})"><circle r="17" fill="${CIRCE_DARK}" stroke="${GOLD}" stroke-width="3"/><text y="8" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">${turnsToCirce}</text></g>`;
+    return { x, y: y - 62, size: Math.max(1, COUNTDOWN / this.view.cardSize) };
+  }
+  countdown() {
+    const place = this.placeOfCountdown();
+    if (!place) return "";
+    const { x, y, size } = place;
+    return `<g class="countdown" transform="translate(${x},${y}) rotate(${this.view.turnOf(this.game.player)}) scale(${size})"><circle r="17" fill="${CIRCE_DARK}" stroke="${GOLD}" stroke-width="3"/><text y="8" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">${this.game.board.minotaur.turnsToCirce}</text></g>`;
+  }
+  // It takes no touch, because it can stand over a marked square. So a finger that stays is found by its place.
+  isOnCountdown(x, y) {
+    const place = this.placeOfCountdown();
+    return place !== null && Math.hypot(x - place.x, y - place.y) < 20 * place.size;
   }
   // What stands on a card of a new age: a ship at its lake, or a treasury in its meadow.
   static newThingPicture(card) {
@@ -8122,6 +8136,11 @@ const ATHENA_BUILDERS =
   builderPicture({ who: 2, job: "watch", x: 76, y: 28, looksLeft: true }) +
   `<g class="carries">${builderPicture({ who: 4, job: "carry", x: 98, y: 107, looksLeft: true })}</g>`;
 
+// What lifts a stone into her: a beam with a wheel at the top of the scaffold, and the stone on a rope. One sees the rope only below the beam.
+const HOIST_PICTURE = `<clipPath id="belowBeam"><path d="M-26,${HOIST.top}H138V280H-26z"/></clipPath><g clip-path="url(#belowBeam)"><g transform="translate(${HOIST.x},0)"><g class="load">
+  <path class="rope" d="M0,-200V-20M-13,-5L0,-20L13,-5" fill="none" stroke="#5a3325" stroke-width="1.800" stroke-linejoin="round"/><g transform="scale(.8)">${WHITE_STONE}</g></g></g></g>
+  <g class="beam">${beam(`M${HOIST.x - 22},${HOIST.top}H${HOIST.x + 22}`, 3)}<circle cx="${HOIST.x}" cy="${HOIST.top}" r="4.500" fill="#c58f4e" stroke="#5a3325" stroke-width="1.400"/></g>`;
+
 // Shows the statue of Athena beside the map: her stones, the price of a gift, the thanks for it, and what happens when somebody pokes her.
 class Statue {
   constructor(page, view) {
@@ -8162,14 +8181,17 @@ class Statue {
     }
     this.draw();
   }
-  // The middle of the row where the next stone belongs, in pixels of the screen.
-  get placeForStone() {
+  // How far down in her picture the middle of the row is where the next stone belongs.
+  get nextRow() {
     const { age, stones, missing } = this.shown;
+    return 106 - age * 3 - ((stones.length + 0.5) * 100) / (stones.length + missing);
+  }
+  // A point of her picture, in pixels of the screen.
+  onScreen(x, y) {
     const { left, top, width } = this.box.getBoundingClientRect();
     const [boxLeft, boxTop, boxWide] = STATUE_BOX;
     const scale = width / boxWide;
-    const y = 106 - age * 3 - ((stones.length + 0.5) * 100) / (stones.length + missing);
-    return { x: left + (48 - boxLeft) * scale, y: top + (y - boxTop) * scale };
+    return { x: left + (x - boxLeft) * scale, y: top + (y - boxTop) * scale };
   }
   get box() {
     return byId("statue");
@@ -9096,6 +9118,7 @@ class Explainer {
   wordsFor(target, { x, y }, land = MEADOW) {
     const name = Object.keys(CREATURES).find((one) => target.closest(`.${one}`));
     if (name) return this.creature(name);
+    if (this.painter.isOnCountdown(x, y)) return this.temple(this.game.board.minotaur.helper);
     const sun = target.closest(".pays");
     if (sun) return this.payer(Number(sun.dataset.payer));
     const sign = target.closest(".site");
@@ -9108,7 +9131,7 @@ class Explainer {
     const placed = this.view.cardAt(x, y);
     if (!placed) return null;
     const spot = [x - placed.column * 100, y - placed.row * 100];
-    return this.special(placed.card, spot) ?? this.land(placed, land, spot);
+    return this.special(placed, spot) ?? this.land(placed, land, spot);
   }
   static plate(picture, box, name, ...parts) {
     const [last, ...before] = parts.filter(Boolean).toReversed();
@@ -9120,14 +9143,18 @@ class Explainer {
   }
   creature(name) {
     const { title, picture, box, does, now } = CREATURES[name];
-    return Explainer.plate(picture, box, title, does, now);
+    const { helper, turnsToCirce } = this.game.board.minotaur;
+    const isCalled = name === "beast" && helper && turnsToCirce > 0;
+    const soon = isCalled && `<b>Circe</b> comes in <b>${Explainer.count(turnsToCirce, "turn")}</b>, out of the temple with the number.`;
+    return Explainer.plate(picture, box, title, does, soon, now);
   }
   house(site, { kind, player }) {
     const isStone = this.game.scourges.turnsToStone(site);
     const box = kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
     const points = `<b>${Explainer.count(pointsOf(kind), "point")}</b> for the player who built it.`;
     const owner = `${Banner.flag(player)} built it.${isStone ? ` It is <b>stone</b> now, because Medusa is near.` : ""}`;
-    return Explainer.plate(BUILDING_PICTURE[kind], box, Explainer.nameOf(kind), `${points} ${HOUSE_DOES[kind]}`, owner);
+    const call = kind === "temple" ? this.callOfTemple([...site.cards][0]) : [];
+    return Explainer.plate(BUILDING_PICTURE[kind], box, Explainer.nameOf(kind), `${points} ${HOUSE_DOES[kind]}`, ...call, owner);
   }
   // Scylla's sign at the points of this player: what it means, and what they can do now.
   tribute(player) {
@@ -9170,18 +9197,43 @@ class Explainer {
     return Explainer.plate(BUILDING_PICTURE[wonder], "-44 -50 88 78", `You can build ${wonder === "oracle" ? "an" : "a"} ${wonder}`, points, tap);
   }
   // A village, a small temple, a treasury or a ship on this card, if the finger is there.
-  special(card, [x, y]) {
+  special(placed, [x, y]) {
+    const { card } = placed;
     const isNear = ([right, down], far = 20) => Math.hypot(x - right, y - down) < far;
     const picture = this.painter.cardPicture(card);
     if (card.hasVillage && isNear(Painter.squareOf(card.edges)))
       return Explainer.plate(picture, "0 0 100 100", "Village", "Three roads end here. It belongs to the player who laid it.", this.game.civilisation && `This player can build an <b>agora</b> here (${Explainer.costOf("agora")}).`);
     if (card.canGrowTemple && isNear(quarterTurns([50, TEMPLE_AT], card.edges.indexOf(ROAD)), 34))
-      return Explainer.plate(picture, "0 0 100 100", "Circe's temple", `It calls <b>Circe</b> when the Minotaur is out. She comes at once if you lay it then. If it is already there, she comes after ${CIRCE_WAITS} turns. Each temple calls her only once.`, this.game.civilisation && `The player who laid it can build a <b>great temple</b> here (${Explainer.costOf("temple")}).`);
+      return this.temple(placed);
     if (card.hasTreasury && isNear(quarterTurns([50, 26], card.edges.indexOf(MEADOW)), 26))
       return Explainer.plate(TREASURY_PICTURE, "-26 -28 52 56", "Treasury", "A small house full of <b>gold</b>. The player who laid this card got <b>1 good</b> from it.", "It gives nothing more.");
     if (card.hasShip && isNear(Painter.quayOf(card), 26))
       return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It brings <b>${Explainer.count(SHIP.points, "point")}</b> every evening to the player who laid this card.`, "It brings nothing while <b>Scylla</b> is hungry, or when it is stone.");
     return null;
+  }
+  // Circe's temple, small or great: what the number above it means, or whether it can still call her.
+  temple({ row, column }) {
+    const site = this.game.civilisation?.sites.find(({ land, cards, building }) => building && land === GROWING && isOnCards(cards, { row, column }));
+    if (site) return this.house(site, site.building);
+    const { card } = this.game.board.at(row, column);
+    const call = this.callOfTemple({ row, column });
+    const rule = `It calls <b>Circe</b> when the Minotaur is out. She comes at once if you lay it then. If it is already there, she comes after ${CIRCE_WAITS} turns. Each temple calls her only once.`;
+    const grows = this.game.civilisation && `The player who laid it can build a <b>great temple</b> here (${Explainer.costOf("temple")}).`;
+    return Explainer.plate(this.painter.cardPicture(card), "0 0 100 100", "Circe's temple", ...(call.length > 0 ? call : [rule, grows]));
+  }
+  // What this temple does for her now. Nothing: it waits for the Minotaur, or another one calls.
+  callOfTemple(square) {
+    const { circe, temple, helper, called, turnsToCirce } = this.game.board.minotaur;
+    const { player } = this.game.board.at(square.row, square.column);
+    const reward = `${Banner.flag(player)} gets <b>${REWARD} points</b> when she finds the Minotaur.`;
+    if (circe && isSameSquare(temple, square)) return ["<b>Circe</b> came out of this temple. She is looking for the Minotaur.", reward];
+    if (helper && isSameSquare(helper, square)) {
+      const left = Math.max(1, turnsToCirce);
+      const number = `The number <b>${left}</b> counts the turns. ${left === 1 ? "After <b>1 more card</b>" : `After <b>${left} more cards</b>`}, <b>Circe</b> comes out of this temple. The cards of all players count.`;
+      return [number, reward, "Lay a new temple before that, and she comes <b>at once</b>."];
+    }
+    if (called.includes(squareKey(square.row, square.column))) return ["It called <b>Circe</b> already, so its fires are out. Each temple calls her only once."];
+    return [];
   }
   static costOf(kind) {
     return [...BUILDINGS[kind].cost].map((good) => GOODS[good]).join(" + ");
@@ -9973,10 +10025,10 @@ class Flights {
     hand.firstElementChild.animate([{ transform: `translate(${x / 3}px,${y / 3}px) scaleX(0)` }, { transform: `translate(${x / 3}px,${y / 3}px) scaleX(0)`, offset: 0.55, easing: "ease-out" }, { transform: "none" }], timing);
   }
   // A small puff of smoke, where something is suddenly gone. It removes itself.
-  static puff(x, y) {
+  static puff(x, y, size = 1) {
     const smoke = document.createElement("span");
     smoke.className = "puff";
-    smoke.style.transform = `translate(${x}px,${y}px)`;
+    smoke.style.transform = `translate(${x}px,${y}px) scale(${size})`;
     smoke.innerHTML = "<span></span>".repeat(PUFF.clouds);
     document.body.append(smoke);
     [...smoke.children].forEach((cloud, i) => {
@@ -9996,6 +10048,7 @@ class Flights {
   begin() {
     this.ownChest = null; // alone: the own chest while it stays in the bar, with the goods that still fly to it
     this.flown = null; // the goods that flew last
+    this.lastStone = Promise.resolve(); // over when the newest stone has landed in Athena
     this.thrown = null; // a fish for Scylla: who throws it, and from where
   }
   get game() {
@@ -10102,33 +10155,64 @@ class Flights {
         goal.animate([{ scale: 1.5 }, { scale: 1 }], { duration: 350, easing: "ease-out" });
       });
   }
-  // When a building is up, a white stone flies from it to Athena. It waits until no picture and no plate is in front of the map.
-  async sendStone(site, kind) {
+  // When a building is up, it sends a white stone to Athena. The stones come one after the other.
+  sendStone(site, kind) {
+    const { game } = this.page;
+    const isUp = after(SCAFFOLD_STANDS);
+    const before = this.lastStone.catch(() => {});
+    this.lastStone = Promise.all([isUp, before]).then(() => this.bringStone(site, kind, game));
+    return this.lastStone;
+  }
+  async bringStone(site, kind, game) {
     const { page } = this;
-    const { game, statue } = page;
     const isOver = () => page.game !== game || page.crumbling;
-    await after(SCAFFOLD_STANDS);
-    while (!isOver() && (page.scene.isOpen || dialogIsOpen())) await after(STONE_LOOKS);
-    if (isOver()) return;
     try {
-      await this.flyStone(site, kind);
+      for (const part of [() => this.stoneGoes(site, kind), () => this.stoneIsLifted()]) {
+        await this.waitForFreeWay(isOver);
+        if (isOver()) return;
+        await part();
+      }
     } finally {
-      if (!isOver()) statue.land(); // whatever happens, the next age can begin
+      if (!isOver()) page.statue.land(); // whatever happens, the next age can begin
     }
   }
-  async flyStone(site, kind) {
-    const { page, view } = this;
+  // Until no picture and no plate is in front of the map.
+  async waitForFreeWay(isOver) {
+    while (!isOver() && (this.page.scene.isOpen || dialogIsOpen())) await after(STONE_LOOKS);
+  }
+  // It rises out of the building and is gone in a puff of smoke.
+  async stoneGoes(site, kind) {
     const middle = Painter.middleOf(site, kind);
-    const from = view.onScreen(middle.x, middle.y);
-    const to = page.statue.placeForStone;
-    const high = Math.min(from.y, to.y) - 40;
-    const step = ({ x, y }, size, more) => ({ transform: `translate(${x}px,${y}px) scale(${size})`, ...more });
+    const { x, y } = this.view.onScreen(middle.x, middle.y);
     document.body.insertAdjacentHTML("beforeend", `<svg class="flying" viewBox="-20 -20 40 40" aria-hidden="true">${WHITE_STONE}</svg>`);
-    const flying = document.body.lastElementChild;
-    const steps = [step(from, 0.2, { opacity: 0 }), step({ x: from.x, y: from.y - 24 }, 0.75, { opacity: 1, offset: 0.25, easing: "ease-out" }), step({ x: (from.x + to.x) / 2, y: Math.max(20, high) }, 0.7, { offset: 0.62, easing: "ease-in" }), step(to, 0.45)];
-    await flying.animate(steps, { duration: STONE_FLIES }).finished.catch(() => {});
-    flying.remove();
-    page.sounds.play("gift"); // she is built, as by a gift
+    const stone = document.body.lastElementChild;
+    const step = (high, size, more) => ({ transform: `translate(${x}px,${y - high}px) scale(${size})`, ...more });
+    const steps = [step(0, 0.2, { opacity: 0, easing: "ease-out" }), step(STONE_RISES, 0.8, { opacity: 1, offset: 0.7 }), step(STONE_RISES, 0.8)];
+    await stone.animate(steps, { duration: STONE_TIME.rises }).finished.catch(() => {});
+    stone.remove();
+    Flights.puff(x, y - STONE_RISES);
+    await after(STONE_TIME.isGone);
+  }
+  // It appears in smoke at the feet of Athena. A rope lifts it over its row and lets it down into it.
+  async stoneIsLifted() {
+    const { statue, sounds } = this.page;
+    const { left, top, width, height } = statue.box.getBoundingClientRect();
+    const look = `left:${left}px;top:${top}px;width:${width}px;height:${height}px`;
+    document.body.insertAdjacentHTML("beforeend", `<svg class="hoist" viewBox="${STATUE_BOX.join(" ")}" style="${look}" aria-hidden="true">${HOIST_PICTURE}</svg>`);
+    const hoist = document.body.lastElementChild;
+    const smoke = statue.onScreen(HOIST.x, HOIST.foot);
+    Flights.puff(smoke.x, smoke.y, (0.8 * width) / STATUE_BOX[2]);
+    const { appears, isLifted } = STONE_TIME;
+    const duration = appears + isLifted;
+    const step = (y, size, more) => ({ transform: `translate(0px,${y}px) scale(${size})`, ...more });
+    const row = statue.nextRow;
+    const over = Math.max(row - HOIST.above, HOIST.top + 20);
+    const load = [step(HOIST.foot, 0.3, { opacity: 0, easing: "ease-out" }), step(HOIST.foot, 1, { opacity: 1, offset: 0.2 }), step(HOIST.foot, 1, { offset: appears / duration, easing: "ease-in-out" }), step(over, 1, { offset: 0.85, easing: "ease-in" }), step(row, 1, { opacity: 1 })];
+    const appear = [{ opacity: 0 }, { opacity: 0, offset: 0.15 }, { opacity: 1, offset: appears / duration }, { opacity: 1 }];
+    for (const part of [".rope", ".beam"]) hoist.querySelector(part).animate(appear, { duration });
+    await hoist.querySelector(".load").animate(load, { duration, fill: "both" }).finished.catch(() => {});
+    hoist.remove();
+    sounds.play("gift"); // she is built, as by a gift
   }
   // The coin that was paid turns in the air and falls into the boat, or to the guard of the bridge.
   tossCoin({ row, column, side }) {

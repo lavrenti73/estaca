@@ -83,7 +83,7 @@ test("D607: the stone waits for an open picture of a creature, and lands also wh
   const { page, statue } = pageIn(), { flights } = page;
   const states = [];
   statue.inAir = 1;
-  flights.flyStone = async () => { states.push(page.scene.isOpen); throw new Error("no animation"); };
+  flights.stoneGoes = async () => { states.push(page.scene.isOpen); throw new Error("no animation"); };
   page.scene.playing = { age: 1 };
   const flight = flights.sendStone({}, "theatre").catch(() => states.push("failed"));
   await new Promise((done) => setTimeout(done, 3500));
@@ -97,7 +97,7 @@ test("D607: a new game forgets the stones in the air", async () => {
   const { page, statue } = pageIn();
   statue.inAir = 1;
   const flight = page.flights.sendStone({}, "theatre");
-  page.flights.flyStone = () => assert.fail("the old stone still flies");
+  page.flights.stoneGoes = () => assert.fail("the old stone still rises");
   page.game = Game.for(2, null, true);
   statue.begin();
   await flight;
@@ -115,30 +115,60 @@ test("D607: an open picture goes on when the age changes, and one that is not op
   assert.equal(scene.playing.age, -1);
 });
 
-test("D605: the stone lands in the row where it belongs", () => {
+test("D641: the stone is lifted into the row where it belongs", () => {
   const { statue } = pageIn({ stones: [1] }), [left, top, wide, high] = read("STATUE_BOX");
   assert.match(html, new RegExp(`<svg id="statue" viewBox="${[left, top, wide, high].join(" ")}"`));
-  screen.elements.statue = { getBoundingClientRect: () => ({ left: 10, top: 20, width: wide, height: high }) };
-  const place = statue.placeForStone;
-  assert.equal(place.x, 10 + 48 - left);
-  assert.ok(Math.abs(place.y - (20 + 103 - 30 - top)) < 0.01, "the second of five rows");
+  assert.ok(Math.abs(statue.nextRow - (103 - 30)) < 0.01, "the second of five rows");
+  screen.elements.statue = { getBoundingClientRect: () => ({ left: 10, top: 20, width: wide / 2, height: high / 2 }) };
+  same(statue.onScreen(48, 74), { x: 10 + (48 - left) / 2, y: 20 + (74 - top) / 2 });
 });
 
-// ---------- Step 41: one hears the stone.
-test("D636: the stone of a building sounds like a gift when it lands, not before", async () => {
-  const { page } = pageIn(), { flights } = page, heard = [];
-  let arrive;
-  page.sounds = { play: (name) => heard.push(name) };
-  page.view.onScreen = () => ({ x: 0, y: 0 });
-  Object.defineProperty(page.statue, "placeForStone", { value: { x: 100, y: 100 } });
-  const flying = { animate: () => ({ finished: new Promise((done) => (arrive = done)) }), remove() {} };
-  read("document").body = { insertAdjacentHTML() {}, lastElementChild: flying };
+// ---------- Step 41: one hears the stone. Step 42: how it comes to her.
+// Flights with a screen that only remembers what is put on it. "arrive" ends the movement that runs now.
+function flightsOnPaper() {
+  const made = pageIn(), { page } = made, log = [];
+  const moves = [];
+  const element = { animate: (steps) => ({ finished: new Promise((done) => moves.push({ steps, done })) }), remove: () => log.push("removed"), querySelector: () => element };
+  read("document").body = { insertAdjacentHTML: (_, picture) => log.push(picture.match(/class="(\w+)"/)[1]), lastElementChild: element };
+  page.sounds = { play: (name) => log.push(name) };
+  page.view.onScreen = () => ({ x: 200, y: 300 });
   read("Painter").middleOf = () => ({ x: 0, y: 0 });
-  const flight = flights.flyStone({}, "theatre");
-  same(heard, []);
-  arrive();
-  await flight;
-  same(heard, ["gift"]);
+  read("Flights").puff = (x, y) => log.push(`puff ${Math.round(x)},${Math.round(y)}`);
+  screen.elements.statue = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 164, height: 298 }) };
+  return { ...made, flights: page.flights, log, moves };
+}
+
+test("D640: the stone rises a little over its building and is gone in smoke. It does not fly over the map", async () => {
+  const { flights, log, moves } = flightsOnPaper();
+  const going = flights.stoneGoes({}, "theatre");
+  same(log, ["flying"]);
+  for (const { transform } of moves[0].steps) assert.match(transform, /^translate\(200px,(300|254)px\)/);
+  moves[0].done();
+  await going;
+  same(log, ["flying", "removed", "puff 200,254"]);
+});
+
+test("D636: it appears in smoke before Athena, a rope lifts it, and one hears it only when it is in its row", async () => {
+  const { flights, log, moves, statue } = flightsOnPaper();
+  const lifted = flights.stoneIsLifted();
+  same(log, ["hoist", "puff 74,104"]);
+  const load = moves.at(-1), high = load.steps.map(({ transform }) => Number(transform.match(/,([-\d.]+)px/)[1]));
+  assert.equal(high.at(-1), statue.nextRow);
+  assert.ok(high.at(-2) < statue.nextRow, "it stops above its row and is let down");
+  load.done();
+  await lifted;
+  same(log.slice(2), ["removed", "gift"]);
+});
+
+test("D642: two stones come one after the other, and a flight that fails holds up nobody", async () => {
+  const { page, statue } = pageIn(), { flights } = page, log = [];
+  statue.inAir = 2;
+  flights.stoneGoes = async (site) => { log.push(`${site.name} goes`); if (site.name === "one") throw new Error("no animation"); };
+  flights.stoneIsLifted = async () => { log.push(`lifted, ${statue.inAir} in the air`); };
+  const first = flights.sendStone({ name: "one" }, "theatre").catch(() => log.push("failed"));
+  await Promise.all([first, flights.sendStone({ name: "two" }, "theatre")]);
+  same(log, ["one goes", "failed", "two goes", "lifted, 1 in the air"]);
+  assert.equal(statue.inAir, 0);
 });
 
 test("D637: the page asks only for sounds that exist", () => {

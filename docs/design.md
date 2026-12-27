@@ -636,6 +636,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D635 | Page | The numbers stay inside each plate: 21 pixels high on the own large plate, 16 on a small one, 15 with three or four players, 13 beside the map. The dark box has room around the head and the number, about half a letter at each side. | R325 | By eye |
 | D636 | Page | The recording of the gift (D547, 0.8 seconds) plays when the stone of a building has landed. The welcome of a new age and its song come 1.3 seconds after that, so the taps are over. Without motion there is no flight, and one hears only the hammers of the building. | R326 | Test |
 | D637 | Page | Every sound that the page asks for by name exists. | R326, R248 | Test |
+| D640 | Page | The stone rises 46 pixels over its building in 0.8 seconds and is gone in a puff of smoke. For 0.4 seconds there is nothing. (With D641 it changes D605.) | R328 | Test |
+| D641 | Page | It appears in smoke before Athena in 0.4 seconds. A rope from a beam with a wheel lifts it over its row and lets it down into it, in 1 second. All of it takes 2.6 seconds (1.3 before). | R328 | Test |
+| D642 | Page | Two stones come one after the other. The second begins when the first is in her. If a movement fails, the stone counts all the same (D607). | R328 | Test |
+| D643 | Page | While a number stands above a temple, its plate explains it: "After 2 more cards, Circe comes out of this temple. The cards of all players count." It shows the flag that gets the 5 points, and says that a new temple brings her at once. A finger on the number itself opens this plate. | R327 | Test |
+| D644 | Page | Without a number the plate says the rule, or that Circe came out of this temple and looks for him, or that it called her already and its fires are out. The great temple says the same. (It adds to D531.) | R327 | Test |
+| D645 | Page | While a temple counts, the plate of the Minotaur says "Circe comes in 2 turns, out of the temple with the number." | R327 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
