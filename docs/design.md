@@ -678,6 +678,30 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D679 | Board | If the card misfits on exactly two opposite sides, a road waits on both, and the card has meadow there, one coin joins the two roads. Every other side must fit, and a card is crossed only once. | R346 | Test |
 | D680 | Rival | The Owl and the Fox know this way too, and pay one coin for it. | R346 | Test |
 | D681 | Page | The square is gold like every square for a coin. "How to play" says that one coin joins two roads that face each other. | R346 | Test |
+| D682 | Ages | There are four ages. When Athena has the stones of the third age, the Hellenistic Age begins like the ages before it. | R347 | Test |
+| D683 | Ages | It knows the stones for each length: normal 3, 5, 4 and 9, long 5, 9, 7 and 16, Mayhem 9, 12, 9 and 24. The last number is the Colossus. With three players it takes two thirds of each number and with four players half, rounded. | R348, R349 | Test |
+| D684 | Ages | When the Colossus has all his stones he is finished: each gift for him pays 6 points, the age stays, and later stones are lost. | R349 | Test |
+| D685 | Civilisation | Whoever has 3 different goods can give them for 3 points until the last card, also when the statue is finished. | R350 | Test |
+| D686 | Civilisation | A wonder has a land, an age and points: lighthouse, oracle and stadium from the third age for 12 points, the Library (city) and the altar (mountains) from the fourth for 15. Nobody has to wait until the statue is finished. | R351, R352 | Test |
+| D687 | Civilisation | In mountains the oracle and the altar can both be possible. Then both plates stand side by side, and the player takes one. | R351 | Test |
+| D688 | Pile | The fourth age brings 6 cards with an elephant: PCPP, PCPC, RPRP, PMPP, PPLP and PCPR. No new temple comes with them. | R353, R347 | Test |
+| D689 | Civilisation | An elephant brings 2 goods to whoever lays it, one after the other the good they have least of. | R353 | Test |
+| D690 | Scourges | Talos wakes in the fourth age, after Scylla and Medusa if they are still to come and never beside another scourge, on the coast of the map. | R354 | Test |
+| D691 | Scourges | After every card he goes 2 cards on along the coast, clockwise, and further if no card that is left fits at his heel there. | R354, R355 | Test |
+| D692 | Scourges | Then he throws a rock at the nearest ship that is not yet hit, at most 3 cards away. A ship that is hit pays nothing in the evening, and the evening says who took it. | R354 | Test |
+| D693 | Game | A card on the square at his heel is a pull: 2, 2 and 5 points. After the third the statue gets a stone, he sleeps where he is, and all ships sail again. | R355, R356 | Test |
+| D694 | Rival | The Owl and the Fox know the heel and count its points, keep their goods for a wonder while one is left, and give what is too much. | R350, R351, R355 | Test |
+| D695 | Page | The Colossus grows in rows of stones as Athena does. When he is finished he is of bronze, his torch burns, Athena stands small and golden beside him, and a tap lets the torch flare up. | R349, R357 | Test |
+| D696 | Page | Talos walks his way in 1.7 seconds. His rock then flies for 0.9 seconds, water splashes, and the ship lies on its side. The square at his heel shows the plug and how many pulls are done. | R354, R355, R357 | Test |
+| D697 | Page | The scene "Talos is coming!" shows how he strides in and hits a ship. The scene "The plug is out!" shows people at a rope, the gold that runs into the sea, and how he falls asleep. | R356, R357 | By eye |
+| D698 | Page | Scrolls fly out of the Library, and after a tap the librarian says one of six sentences. The fire of the altar always moves. After a tap it flares up for 5 seconds and the giants on the wall fight. | R357 | By eye |
+| D699 | Page | The welcome, a plate when the Colossus stands, "How to play", and the plates for a tile that one holds, explain the new things in short sentences. | R357 | Test |
+| D700 | Score | It adds 3 points for a gift and 6 more when the Colossus is finished, 12 or 15 for a wonder, and 2, 2 and 5 for the pulls. | R349, R350, R351, R355 | Test |
+| D701 | Card | It knows whether it holds an elephant. The elephant stands on the meadow of the card. | R353 | Test |
+| D702 | Page | One sees the elephant with its two baskets on the card, and the goods fly from it into the chest. The plates of two wonders for the same place stand side by side. | R351, R353 | Test |
+| D703 | Civilisation | A ship that Talos has hit pays nothing in the evening. | R354 | Test |
+| D704 | Scourges | After the third pull Talos becomes a sleeping giant on his card, no ship is a wreck any more, and he never wakes again in this game. | R356 | Test |
+| D700 | Game | Mayhem changes only the numbers of stones. A god breaks a Library, an altar or a ship with its tile as before, and Talos marches along the new coast. | R358 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -1085,3 +1109,23 @@ Price: the map does not become smaller by itself when it grows. The player makes
 - **A volcano** was tried as well. The student wants simple rules, and took fire.
 
 Not measured yet: the Fox, three and four players, and how long a game takes. The Owl and the Fox play by the new rules, but they do not know the habits of the gods, so they do not hurry to close a lake.
+
+## Step 46: the Hellenistic Age, measured
+
+Two Owls played whole games by the rules only, without the page. "Before" is version 45.
+
+| Two players | Third age begins | Fourth age begins | Reach the fourth | Talos is stopped | Colossus is finished | Points each |
+|---|---|---|---|---|---|---|
+| Normal, before (100 games) | 85% of the cards, in 59 of 100 games | never | 0 | | | 170 |
+| Normal, new (100 games) | 59% | 80% | 96 of 100 | in 39 of 100 games | in 51 of 100 | 201 |
+| Long, before (100 games) | 65% | never | 0 | | | 327 |
+| Long, new (30 games) | 56% | 76% | all 30 | in 24 of 30 | in 20 of 30 | 338 |
+| Mayhem, before (100 games) | 68% | never | 0 | | | 474 |
+| Mayhem, new (10 games) | 48% | 62% | all 10 | in all 10 | in 8 of 10 | 493 |
+
+- **Goods without use:** in Mayhem a player held 3 or more goods in 40% of the turns of the last age before, and in 27% now. In a normal game it is 14% now.
+- **Nobody ever gives:** 77 of 100 normal games still reach the fourth age, because buildings bring stones too. It then begins after 89% of the cards.
+- **Three and four players:** in version 45 only 5 of 100 games of three reached the third age, and none of four. With the same numbers as for two, 28 and 25 of 100 would reach the fourth. With fewer stones it is 73 and 56 of 100 (80 games each).
+- **Other numbers for a normal game:** with 4, 7, 5 and 8 stones 58 of 100 games reach the fourth age, with 4, 6, 4 and 8 it is 77, and with 3, 7, 5 and 9 it is 65.
+
+The price of a fourth age in 96 cards: the Bronze Age takes about a third of the cards, the Archaic Age a quarter, and the Classical and the Hellenistic Age a fifth each. Not measured: the Fox in the last age, and how long a game takes with people.
