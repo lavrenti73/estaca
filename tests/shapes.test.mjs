@@ -131,6 +131,7 @@ test("D502: between cities and mountains it is the balloon, over a road the brid
   for (const edges of ["CPPP", "CPLP", "OPMP", "HPPP", "LPPP", "PPPP"]) for (const ferry of [1, 3]) assert.equal(kind(edges, ferry), "boat", edges);
   assert.equal(kind("LPOP", 1), "boat");
   assert.equal(kind("CPRP", 1), "bridge");
+  for (const ferry of [1, 3]) assert.equal(kind("PPRP", ferry), "balloon", "a small temple (D713)");
   const card = new Card("MPMP");
   same([card.hasBalloon, card.hasBoat, card.hasFerry], [false, false, false], "nobody paid");
 });

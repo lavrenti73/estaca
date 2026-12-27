@@ -104,23 +104,23 @@ test("D659: nobody comes with an evening or with an empty pile", () => {
   assert.equal(game.wrath.cardLaid(game), null);
 });
 
-test("D660: an earthquake breaks five tiles side by side out of the longest line", () => {
+test("D660: an earthquake breaks three tiles side by side out of the longest line", () => {
   const row = Array.from({ length: 7 }, (_, i) => ["PPPP", 0, i]);
   const game = gameOn([...row, ["PPPP", 1, 0], ["PPPP", 2, 0], ["PPPP", 3, 0]]);
   for (let i = 0; i < 12; i++) {
     const { tiles } = game.wrath.quake(game);
-    assert.equal(tiles.length, 5);
+    assert.equal(tiles.length, 3);
     assert.ok(tiles.every((tile, n) => tile.row === 0 && tile.column === tiles[0].column + n));
   }
-  assert.equal(gameOn(row.slice(0, 4)).wrath.quake(gameOn(row.slice(0, 4))), null, "no line is long enough");
+  assert.equal(gameOn(row.slice(0, 2)).wrath.quake(gameOn(row.slice(0, 2))), null, "no line is long enough");
 });
 
-test("D661: a tsunami takes up to four tiles around the largest open lake, and the lake stays", () => {
+test("D661: a tsunami takes up to three tiles around the largest open lake, and the lake stays", () => {
   const shore = [[-1, 0], [-1, 1], [1, 0], [1, 1], [0, -1], [-1, -1]].map(([row, column]) => ["PPPP", row, column]);
   const game = gameOn([["LLPP", 0, 0], ["PLPL", 0, 1], ...shore, ["PPPP", 0, 5], ["PLPP", 0, 6]]);
   for (let i = 0; i < 12; i++) {
     const { from, tiles } = game.wrath.wave(game);
-    assert.equal(tiles.length, 4);
+    assert.equal(tiles.length, 3);
     assert.ok(["0,0", "0,1"].includes(at(from)));
     for (const { row, column } of tiles) assert.ok(shore.some(([, r, c]) => r === row && c === column), `${row},${column}`);
   }
@@ -266,7 +266,7 @@ const SCENES = () => Object.entries(read("WRATHS")).map(([kind, { scene, lasts }
 function rageOf(game, cardSize = 60) {
   const page = pageWith(game);
   const shaken = [];
-  screen.elements = { map: { animate: (steps, { delay }) => shaken.push(delay), getAttribute: () => "0 0 1600 1100" }, wrath: { classList: { toggle() {} } } };
+  screen.elements = { map: { animate: (steps, { delay }) => shaken.push(delay), getAttribute: () => "0 0 1600 1100" }, wrath: { style: {}, classList: { toggle() {} } } };
   Object.assign(page.view, { cardSize, middle: { x: 200, y: 0 }, freePart: () => ({ left: 0, top: 0, width: 1000, height: 700 }) });
   const rage = page.rage;
   rage.acts = [];

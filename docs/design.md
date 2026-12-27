@@ -656,8 +656,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D657 | Controls | "Who plays?" has a second switch below Civilisation: "Mayhem, 192 cards, and the gods break some". While it is on, the choice between Normal and Long is pale and does nothing. | R337 | Test |
 | D658 | Pile | With Mayhem it has 192 cards: the 96 of a normal game and twice the 48 extra cards of the long game. With Civilisation the statues need 9, 12, 9 and 24 stones (10 and 22 until step 46), and there are 12 days. | R337 | Test |
 | D659 | Wrath | It strikes after 7 to 17 more cards, by chance each time, and for the first time after 23 to 33. The same god never comes twice in a row. If the evening comes with that card, he waits for the next one. With an empty pile nobody comes. | R338, R345 | Test |
-| D660 | Wrath | Earthquake: 5 tiles side by side out of the longest straight row or column. | R339 | Test |
-| D661 | Wrath | Tsunami: up to 4 of the tiles around the largest open lake, also those that touch it only at a corner. The lake itself stays. | R339 | Test |
+| D660 | Wrath | Earthquake: 3 tiles side by side out of the longest straight row or column (5 until step 47). No god breaks more than 3. | R339, R362 | Test |
+| D661 | Wrath | Tsunami: up to 3 (4 until step 47) of the tiles around the largest open lake, also those that touch it only at a corner. The lake itself stays. | R339, R362 | Test |
 | D662 | Wrath | Fire: up to 3 tiles of the largest open olive grove that lie close together. | R339 | Test |
 | D663 | Wrath | Zeus: up to 2 tiles of the land, open or closed, in which the leader has the most cards. No road. If two lead, he does not come. | R339 | Test |
 | D664 | Wrath | It leaves out tiles with a small temple, with the Minotaur, Circe, Scylla, Medusa or somebody who was turned back, and the tile that was laid last. | R340 | Test |
@@ -709,6 +709,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D710 | Page | The hammer and the gold star are turned to whoever has the turn, as the fan of buildings always was. The buildings themselves stand on the map as before. | R361 | Test |
 | D711 | Page | The coin and the mirror on a marked square, the mirrors of the hint for Medusa, and the head of the bull on a refused square are turned to whoever has the turn. | R361 | Test |
 | D712 | Page | The setting sun is turned to whoever laid the last card of the day, also when it had to wait until a picture has closed. | R359 | Test |
+| D713 | Card | A crossed card with a small temple has the balloon. Every other crossed card with a road of its own has the bridge. In both cases the two roads stay apart. (It changes D533 and D550.) | R363 | Test |
+| D714 | Page | The balloon flies between two landing stages over the temple, and also over a great temple or another building. Who crosses waits for it and rides; who walks to the temple goes on below. No guard stands there. | R363 | Test |
+| D715 | Page | "How to play" says that a god breaks up to 3 tiles, and names the small temple with the balloon. | R362, R363 | By eye |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |

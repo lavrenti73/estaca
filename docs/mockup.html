@@ -676,8 +676,8 @@
   <p><b>Big</b> means 5 cards or more. Then each card counts <b>three times</b>!</p>
   <p>A card fits where the same land touches. Is a card in the way of your road? Use a coin to cross it! You have <b>3 coins</b> for the whole game.<span id="moreCoins"> (With "Civilisation" you have 3 again in every new age.)</span></p>
   <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Does the card have <b>no road</b>? Pay <b>the ferryman 1 coin</b>. He takes your road straight across. He needs <b>meadow on both sides</b> and an empty square behind the card. There the road goes on, for everybody. He cannot go where a land touches the road.</span></p>
-  <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does the card have <b>its own road</b>? Then you need a <b>bridge</b>, and <b>meadow on both sides</b>. The guard lets your road cross for <b>1 coin</b>. The two roads stay two roads.</span></p>
-  <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Is there a <b>city, mountains or a labyrinth</b> on both sides of the way? Then the <b>balloon</b> takes your road across. It costs <b>1 coin</b> too.</span></p>
+  <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does the card have <b>its own road</b>, but no small temple? Then you need a <b>bridge</b>, and <b>meadow on both sides</b>. The guard lets your road cross for <b>1 coin</b>. The two roads stay two roads.</span></p>
+  <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Is there a <b>city, mountains or a labyrinth</b> on both sides of the way, or a <b>small temple</b>? Then the <b>balloon</b> takes your road across. It costs <b>1 coin</b> too.</span></p>
   <p>Do <b>two roads</b> face each other across your card? Then <b>1 coin joins them</b>, by boat, bridge or balloon. Your card needs <b>meadow on both sides</b>.</p>
   <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span><b>Three roads</b> meet in a <b>village</b>. Each road <b>ends</b> there. So you can close each road by itself.</span></p>
   <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks 1 square each turn, to a land that is almost closed. <b>Nobody can lay a card or build next to him</b>, on all 8 sides. Before he gets out, you can see his <b>eyes</b> in the labyrinth. Tap him! But do not scare <b>Ariadne</b> too much.</span></p>
@@ -714,8 +714,8 @@
   <div id="mayhemRules" hidden>
     <h2>Mayhem</h2>
   <p>There are <b>192 cards</b>, and the gods <b>break</b> some of them. Nobody tells you when. But each god has a <b>habit</b>:</p>
-  <p><b>Enceladus</b> is the earthquake. He breaks 5 cards out of the <b>longest line</b> on the map.</p>
-  <p><b>Poseidon</b> is the tsunami. He takes up to 4 cards around the <b>largest open lake</b>. A closed lake is calm.</p>
+  <p><b>Enceladus</b> is the earthquake. He breaks 3 cards out of the <b>longest line</b> on the map.</p>
+  <p><b>Poseidon</b> is the tsunami. He takes up to 3 cards around the <b>largest open lake</b>. A closed lake is calm.</p>
   <p><b>Hephaestus</b> is the fire. He melts up to 3 cards of the <b>largest open olive grove</b>. A closed grove is safe.</p>
   <p><b>Zeus</b> strikes up to 2 cards in the largest land of <b>the player who leads</b>. Do two players lead? Then he stays away.</p>
   <p>A hole is an empty square. <b>Anybody</b> can lay a card there. You <b>keep</b> all points that you have.</p>
@@ -883,8 +883,8 @@ LENGTHS.mayhem = {
   isMayhem: true,
 };
 const WRATH = { calm: 16, apart: [7, 17] }; // cards: nothing happens before so many, and then so many lie between two catastrophes
-const QUAKE_LONG = 5; // tiles in the crack
-const WAVE_TAKES = 4; // tiles around the lake, at most
+const QUAKE_LONG = 3; // tiles in the crack
+const WAVE_TAKES = 3; // tiles around the lake, at most
 const FIRE_BURNS = 3; // tiles of the grove
 const BOLT_BREAKS = 2; // tiles of the largest land
 const GAP_SIDES = 3; // an empty square with so many cards around it is a hole in the map
@@ -926,7 +926,7 @@ function shuffle(cards, chance) {
 
 // One card: the land on its four edges, and how often it was turned. When a road crosses it for a coin,
 // "ferry" is the side where that road comes. The opposite side is then a road side.
-// A card with a road of its own has a bridge over that road. A balloon flies where a city, mountains or a labyrinth lie on both sides. Everywhere else the ferryman takes his boat.
+// A card with a road of its own has a bridge over that road. A balloon flies over a small temple, and where a city, mountains or a labyrinth lie on both sides. Everywhere else the ferryman takes his boat.
 // A card of a new age holds a ship, a treasury or an elephant.
 class Card {
   constructor(edges, holds = null) {
@@ -971,17 +971,21 @@ class Card {
   get ownRoads() {
     return ALL_SIDES.filter((side) => this.edges[side] === ROAD);
   }
-  get hasBridge() {
+  // A road crosses this card, and it has one of its own. They stay two roads.
+  get hasTwoRoads() {
     return this.ferry !== undefined && this.ownRoads.length > 0;
   }
-  // The boat or the balloon: a card without a road that somebody crosses.
+  get hasBridge() {
+    return this.hasTwoRoads && !this.canGrowTemple;
+  }
+  // The ferryman or the balloon takes somebody across a card without a road.
   get hasFerry() {
     return this.ferry !== undefined && this.ownRoads.length === 0;
   }
-  // The balloon needs something to fly over on both sides of its way. The boat takes every other way, over a small river if there is no lake.
+  // The balloon needs something to fly over: a temple, or a sight on both sides of its way. The boat takes every other way, over a small river if there is no lake.
   get hasBalloon() {
     const isSight = (side) => [CITY, MOUNTAINS, LABYRINTH].includes(this.edges[side % 4]);
-    return this.hasFerry && isSight(this.ferry + 1) && isSight(this.ferry + 3);
+    return (this.hasTwoRoads && this.canGrowTemple) || (this.hasFerry && isSight(this.ferry + 1) && isSight(this.ferry + 3));
   }
   get hasBoat() {
     return this.hasFerry && !this.hasBalloon;
@@ -1011,11 +1015,11 @@ class Card {
   get hasTreasury() {
     return this.holds === "treasury";
   }
-  // The parts of one land that do not touch each other on this card: the three roads in a village, or the road on a bridge and the one below it.
+  // The parts of one land that do not touch each other on this card: the three roads in a village, or the road that crosses for a coin and the one that was there.
   partsOf(land) {
     const sides = this.sidesOf(land);
     if (land === ROAD && this.hasVillage) return sides.map((side) => ({ onBridge: false, sides: [side] }));
-    const isOver = (side) => land === ROAD && this.hasBridge && this.isOnCrossing(side);
+    const isOver = (side) => land === ROAD && this.hasTwoRoads && this.isOnCrossing(side);
     return [false, true]
       .map((onBridge) => ({ onBridge, sides: sides.filter((side) => isOver(side) === onBridge) }))
       .filter((part) => part.sides.length > 0);
@@ -4688,7 +4692,7 @@ const CREATURES = {
   circe: { title: "Circe", picture: CIRCE, box: "-20 -28 40 46", does: `She is looking for the <b>Minotaur</b>. She walks ${CIRCE_STEPS.alone} squares each turn, or ${CIRCE_STEPS.withTemple} with a great temple on the map. The glitter shows where she came from.`, now: `When she finds him, he becomes a princess. The player who laid the temple gets <b>${REWARD} points</b>.` },
   princess: { title: "The princess", picture: PRINCESS, box: "-20 -28 40 46", does: "She was the <b>Minotaur</b>. Circe turned him into a princess.", now: "She walks around and stops nobody." },
   guard: { title: "The guard", picture: GUARD, box: "-17 -26 34 40", does: "None shall pass! But for <b>1 coin</b> he lets your road cross the bridge.", now: "The two roads stay two roads." },
-  balloon: { title: "The balloon", picture: BALLOON, box: "-24 -54 48 64", does: "It takes a road over mountains, a city or a labyrinth. It costs <b>1 coin</b>.", now: "Tap it to make it fly." },
+  balloon: { title: "The balloon", picture: BALLOON, box: "-24 -54 48 64", does: "It takes a road over mountains, a city, a labyrinth or a small temple. It costs <b>1 coin</b>.", now: "Tap it to make it fly." },
 };
 // A square where the card would fit, but nobody dares to build.
 const REFUSED = `<rect x="4" y="4" width="92" height="92" rx="6" fill="#4b2a20" fill-opacity=".5" stroke="#f0b49a" stroke-width="2.5" stroke-dasharray="7 6"/>
@@ -5220,7 +5224,7 @@ class Painter {
   }
   // Is there room for a house or a tree beside his water and his landing stage? A balloon flies over the peaks.
   static isDry(card, place) {
-    if (!card.hasFerry) return true;
+    if (!card.hasFerry && !card.hasBalloon) return true;
     const { across, along } = Painter.wayAcross(card, place);
     const beside = Math.abs(across - 50) >= 20;
     return along >= 12 && (beside || (card.hasBalloon && along >= 27 && along <= 73));
@@ -5252,7 +5256,7 @@ class Painter {
     const lands = Object.keys(LAND).filter((land) => card.edges.includes(land));
     const id = this.newId();
     const road = card.edges.includes(ROAD) ? this.roadPicture(card) : "";
-    const ground = card.hasFerry
+    const ground = card.hasFerry || card.hasBalloon
       ? this.crossedLands(card, lands, cornersOf)
       : this.landPictures(card, lands, cornersOf);
     const roadBelow = lands.includes(card.roadEnd);
@@ -5382,19 +5386,21 @@ class Painter {
     return `${MIST}<g pointer-events="none">${rock}${water}<g id="fallers"></g></g>`;
   }
   // The end of this group is in drawMap, because the gold lines, the effects and the Minotaur belong to it too.
-  whatStandsOnCards({ boats, balloons, bridges }, walkers, animals) {
+  whatStandsOnCards({ boats, bridges }, walkers, animals) {
     const { board } = this.game;
     const pictures = (living) => living.map(({ picture }) => picture).join("");
     const bridgePictures = this.onEachCard(
       (placed) => this.paintedFor(placed, `<svg width="100" height="100">${Painter.bridgePicture(placed.card)}</svg>`),
       bridges,
     );
-    const onEach = (list, names, picture, more = "") => list.map((placed) => `<g class="${names}"${more}>${this.paintedFor(placed, picture)}</g>`).join("");
-    const touchable = (list, names, picture) => onEach(list, names, picture, ` pointer-events="auto"`);
     const work = Painter.workPicture(board, (square, picture) => this.paintedFor(square, picture));
-    return `<g pointer-events="none">${work}<g id="below"></g>${bridgePictures}<g id="above">${pictures(walkers)}</g>${onEach(boats, "boat", FERRY_BOAT)}${this.onEachCard(
+    return `<g pointer-events="none">${work}<g id="below"></g>${bridgePictures}<g id="above">${pictures(walkers)}</g>${this.moversPicture(boats, "boat", FERRY_BOAT)}${this.onEachCard(
       ({ player }) => flagPicture(player),
-    )}${pictures(animals)}${touchable(balloons, "boat balloon", BALLOON)}${touchable(bridges, "guard", GUARD)}`;
+    )}${pictures(animals)}${this.moversPicture(bridges, "guard", GUARD, true)}`;
+  }
+  // A boat, a balloon or a guard on each of these cards.
+  moversPicture(list, names, picture, isTouchable = false) {
+    return list.map((placed) => `<g class="${names}" pointer-events="${isTouchable ? "auto" : "none"}">${this.paintedFor(placed, picture)}</g>`).join("");
   }
   // The squares where only the Minotaur is in the way of a person.
   refusedPictures() {
@@ -6752,7 +6758,8 @@ class Life {
   crossingOf(route, far) {
     const point = Life.placeOn(route, far);
     const placed = this.cardUnder(route, far);
-    if (!placed?.card.hasFerry) return null;
+    if (!placed?.card.hasBoat && !placed?.card.hasBalloon) return null;
+    if (placed.card.hasTwoRoads && !point.onBridge) return null; // on the road to the temple, below the balloon
     const along = (place) => Life.alongCrossing(placed, place);
     return { placed, now: along(point), forwards: along(Life.placeOn(route, far + 0.5)) > along(point) };
   }
@@ -6787,7 +6794,7 @@ class Life {
   mustWait(route, far, step) {
     const point = Life.placeOn(route, far);
     const { placed, onBridge } = point;
-    if (!onBridge) return false;
+    if (!onBridge || !placed.card.hasBridge) return false;
     const along = (place) => Life.alongCrossing(placed, place);
     const now = along(point);
     const forwards = Math.sign(along(Life.placeOn(route, far + 0.5 * Math.sign(step))) - now);
@@ -6955,10 +6962,10 @@ class Life {
     const { x, y, toTheRight } = Life.placeOn(route, place);
     const backwards = builds ? !returns : flees === -1 && walker.runs;
     const sway = wait > 0 && !builds ? 13 * Math.sin((LOOK_DOWN_TIME - wait) * 11) : leans;
-    const layer = byId(this.isBelow(route, place) ? "below" : "above");
+    const balloon = this.balloonOf(route, place);
+    const layer = byId(this.isBelow(route, place) ? "below" : balloon ? "aloft" : "above"); // who rides is over the buildings too
     if (element.parentNode !== layer) layer.append(element);
     element.setAttribute("opacity", away > 0 ? 0 : seen);
-    const balloon = this.balloonOf(route, place);
     const flies = balloon ? this.intoSpace(balloon) : ""; // who rides in it flies along
     setPlace(
       element,
@@ -11498,7 +11505,7 @@ class Page {
     this.holdSwaying();
   }
   // From below to above: the edge of the earth, who falls, the cards, who lives in the labyrinth, who walks below a bridge, the bridges, who walks elsewhere,
-  // the flags, the animals, the guards, the buildings, what moves at the wonders, the ships, the squares that the Minotaur refuses, he and the others, the places where one can
+  // the flags, the animals, the guards, the buildings, what moves at the wonders, who rides in a balloon, the balloons, the ships, the squares that the Minotaur refuses, he and the others, the places where one can
   // build, the marked squares, the buildings to choose from, what the oracle says, and the signs.
   putTogether(finished, isNew) {
     const { cards } = this.game.board;
@@ -11513,7 +11520,7 @@ class Page {
     };
     byId("map").innerHTML = `${this.painter.earthPicture()}
       ${picture}<g id="maze" pointer-events="none"></g>${this.painter.whatStandsOnCards(crossed, walkers, animals)}
-      ${this.painter.goldLines(finished, performance.now() - this.placedAt)}${this.painter.buildingsPicture()}<g id="wonders"></g>${this.painter.shipsPicture()}${this.painter.paySuns()}<g id="effects"></g>${this.painter.refusedPictures()}${this.life.castPicture()}${this.scourgeScene.picture()}</g>
+      ${this.painter.goldLines(finished, performance.now() - this.placedAt)}${this.painter.buildingsPicture()}<g id="wonders"></g><g id="aloft" pointer-events="none"></g>${this.painter.moversPicture(crossed.balloons, "boat balloon", BALLOON, true)}${this.painter.shipsPicture()}${this.painter.paySuns()}<g id="effects"></g>${this.painter.refusedPictures()}${this.life.castPicture()}${this.scourgeScene.picture()}</g>
       ${this.painter.rivalsCard()}${this.scourgeScene.heelPicture()}${this.painter.hammersPicture()}${this.painter.markedSquares()}${this.painter.fanPicture()}<g id="speech" pointer-events="none"></g>`;
     this.life.findMoving(crossed, [...walkers, ...animals]);
   }
