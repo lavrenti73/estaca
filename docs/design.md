@@ -1182,3 +1182,21 @@ Simulated with the real rules, Owls for all players. 200 games for two, 150 for 
 | Mayhem, 2 bronze, 2 more cards | 4.1 | 4% | 0% | 75% | 98% | 500 | 504 |
 
 So nothing may need bronze. For two, the Minotaur is out in 6% of the turns instead of 5%, and whoever has the turn holds 3 or more goods in 19% of the turns instead of 14%.
+
+### Open: more points for each bronze that is used
+
+Not in the mock-up yet. Simulated: so many points more for each bronze in a gift or a wonder, wherever it goes. "Without" is how often the winner had no bronze, counted in games where some players had none. "By chance" is the share of players without bronze in those games. Closing labyrinths goes together with playing well, so the row with 0 points is the one to compare with.
+
+| Game | Points for a bronze | Points each | First ahead of second | Without | By chance |
+|---|---|---|---|---|---|
+| Two, 300 games | 0 | 209 | 40 | 38% | 50% |
+| Two | 3 | 213 | 41 | 33% | 50% |
+| Two | 5 | 216 | 43 | 31% | 50% |
+| Two | 8 | 221 | 45 | 28% | 50% |
+| Three, 200 games | 0 | 90 | 27 | 34% | 56% |
+| Three | 5 | 93 | 30 | 27% | 56% |
+| Four, 300 games | 0 | 50 | 24 | 46% | 71% |
+| Four | 5 | 51 | 25 | 41% | 71% |
+| Four | 8 | 52 | 27 | 40% | 71% |
+
+The 2 extra stones for the Colossus change little: without them he is finished in 80% of the games of two instead of 83%, and in 95% instead of 97% in Mayhem. Not measured: the Fox.
