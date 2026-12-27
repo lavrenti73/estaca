@@ -32,6 +32,9 @@ export function loadPage() {
   const context = vm.createContext({ matchMedia, document, performance, setTimeout, clearTimeout, console: screen.console, atob });
   context.requestAnimationFrame = () => 0; // the next picture never comes by itself
   context.cancelAnimationFrame = () => {};
+  // What the page uses to ask its website for a newer version.
+  for (const name of ["location", "fetch", "sessionStorage"]) Object.defineProperty(context, name, { get: () => screen[name] });
+  Object.assign(context, { AbortController, TextDecoder });
   // A browser without sound has no AudioContext.
   Object.defineProperty(context, "AudioContext", { get: () => screen.AudioContext });
   Object.defineProperty(context, "OfflineAudioContext", { get: () => screen.OfflineAudioContext });

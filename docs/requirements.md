@@ -167,6 +167,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N151 | Two recordings, the shot and the hit. The hit should sound "more... stoney" | (not asked yet) |
 | N152 | "as bronze is rare, we should get more in return when we use it", and later "not enough bronze.. there shouldbe other sources of bronze.. not too many of course... we don't want catapults over the place" | (not asked yet) |
 | N153 | "mmm why does ipad open v47 with the shortcut but browsers opens 49... never happened before", and "perfect" to a game that looks for its newest version | (not asked yet) |
+| N154 | "the hammer build should tell me ehat I can build... hammer + small symbol" | (not asked yet) |
+| N155 | "the catapult could be smaller" | (not asked yet) |
+| N156 | "and the cataput pop up doesn't tell me what I need ot send someting :)" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -566,6 +569,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R389 | 51 | A running game is never stopped, covered or lost for this. During a game only the menu says that a newer version is ready. | N153 | A message lies over the map, or a game is gone because a new version came. |
 | R390 | 51 | Without internet, or where asking is not possible, the game starts and plays as before and says nothing. If the internet goes away after the offer, the tap says so and one can still play. | N153 | The game waits for the internet, shows an error, or does not start. |
 | R391 | 51 | "Who plays?" always shows in a corner which version this is. | N153 | Two devices lie side by side, and one must open a menu to see whether they have the same version. |
+| R392 | 51 | The hammer on the map shows a small picture of what one can build and pay for there. If there are two, such as theatre and catapult, it shows both. The gold star of a wonder stays. (It adds to R234 and R297.) | N154 | One must tap a hammer to learn what it builds, or two hammers lie on each other. |
+| R393 | 51 | The catapult on the map is clearly smaller than a theatre. One can still tap it as easily as before. | N155 | It covers the houses of its city, or a finger misses it. |
+| R394 | 51 | The popup of a catapult shows in pictures the three things a shot needs, a stone, a target and the right moment, and which of them are there now. If it cannot shoot, one line says why. Who can build a catapult sees before that each shot costs 1 stone. (It adds to R383.) | N156 | Somebody taps the catapult and asks what it needs, or builds one and is surprised that a shot costs a stone. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -163,5 +163,7 @@ test("D381: the letters stand in the page, and it asks no other server for anyth
   const faces = html.match(/@font-face\s*\{[^}]*\}/g);
   same(faces.map((face) => face.match(/font-family: "([^"]+)"/)[1]), ["Commissioner", "GFS Didot"]);
   for (const face of faces) assert.match(face, /src: url\(data:font\/woff2;base64,d09GMg/);
-  assert.doesNotMatch(html, /<link[^>]*href="https?:|@import|src="https?:|url\(["']?https?:|fetch\(|googleapis|gstatic/);
+  assert.doesNotMatch(html, /<link[^>]*href="https?:|@import|src="https?:|url\(["']?https?:|googleapis|gstatic/);
+  const asked = [...html.matchAll(/\bfetch\(([^,)]*)/g)].map(([, address]) => address);
+  assert.ok(asked.every((address) => address === "Update.address"), "it only asks for itself: see step 51");
 });

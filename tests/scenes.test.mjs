@@ -307,7 +307,7 @@ test("D570: the sign for building has a gold ring for every player, and a wonder
     game.player = player;
     return page.painter.hammersPicture();
   });
-  assert.match(signs[0], /class="glow" r="30"/);
+  assert.match(signs[0], /class="toBuild"><rect class="glow"/);
   assert.doesNotMatch(signs[0], /polygon/);
   assert.equal(signs[0], signs[1]);
   assert.match(Painter.wonderSign("oracle"), /polygon/);

@@ -287,20 +287,25 @@ test("D755: the shot and the hit have recordings of their own", () => {
   }
 });
 
-test("D756: the plate of a catapult says what it does, whose it is, and why it cannot shoot now", () => {
+test("D776: the plate of a catapult says what it does, whose it is, and why it cannot shoot now", () => {
   const { game, site, civilisation } = warOn([theirs(3, 0)]);
   const { page } = pageOf(game);
   const says = () => words(page.explainer.house(site, site.building).words ?? page.explainer.house(site, site.building));
-  for (const part of [/3 points/, /up to 5 cards away, but not in this city/, /1 stone/, /built it/, /Tap the red sign/]) assert.match(says(), part);
+  for (const part of [/3 points/, /up to 5 cards away/, /not in this city/, /1 stone for each shot: yes/, /Before your card, once a turn: yes/, /built it/, /Tap the red sign/]) assert.match(says(), part);
   civilisation.goods[0].M = 0;
-  assert.match(says(), /no stone/);
+  assert.match(says(), /1 stone for each shot: not now[\s\S]*no stone/);
   civilisation.goods[0].M = 1;
   game.siege.hasShot = true;
-  assert.match(says(), /You have shot in this turn already/);
+  assert.match(says(), /once a turn: not now[\s\S]*You have shot in this turn already/);
   game.player = 2;
   assert.match(says(), /when it is the turn of its owner/);
   site.isBroken = true;
   assert.match(says(), /The city is open/);
+});
+
+test("D777: without a stone and without a target, it names the stone first", () => {
+  const { game, site } = warOn([], { goods: { M: 0 } });
+  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /A city up to 5 cards away: not now[\s\S]*no stone/);
 });
 
 test("D756: How to play has a part about War, which one sees only in a game with War", () => {

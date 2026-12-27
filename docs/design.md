@@ -732,13 +732,21 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D762 | Page | The plate of a wonder shows "+17" in gold instead of "+12" while bronze is in it, that of a gift "+8 now" instead of "+3 now". The points above the new wonder and a tap on it say the same number. | R386 | Test |
 | D763 | Page | The price list says "+5 with (bronze)" at the gift and at each wonder. "How to play" and the note on a place for a wonder say it in words. | R385, R386 | Test |
 | D764 | Page | The first lines of the file hold the number of its version. `Update` asks the website for the file, past every saved copy, reads only up to this number and stops. | R387 | Test |
-| D765 | Page | It asks when the game opens and when the game comes back into view, at most once a minute. | R387 | Test |
+| D765 | Page | It asks when "Who plays?" opens, so also at every start, and when the game comes back into view, at most once a minute. | R387 | Test |
 | D766 | Page | Only a higher number counts as newer. Then "Who plays?" has a button at the top: "New version 52, Tap to load it". | R387 | Test |
 | D767 | Controls | A tap on the button starts the loading. A second tap meanwhile does nothing. | R388 | Test |
 | D768 | Page | The whole new file is loaded first, past the saved copy and into its place. Only then the game opens again. If the old version still opens, the next tap opens the address with the new number behind it, which no saved copy can answer. | R388 | Test |
-| D769 | Page | During a game nothing appears on the map. The menu says "Version 52 is ready. You can load it before your next game." | R389 | Test |
-| D770 | Page | No answer, an error, a wrong answer or more than 5 seconds: the game says nothing. It never waits for the answer. If loading fails after a tap, the button says "No internet. Play, or tap again". | R390 | Test |
+| D769 | Page | During a game nothing appears on the map. The menu says "Version 52 is ready. You can load it before your next game." If somebody starts a game while the file still loads, the game goes on and nothing opens. | R389 | Test |
+| D770 | Page | No answer, an error, a wrong answer or more than 5 seconds: the game says nothing. It never waits for the answer. If loading fails after a tap, the button says "It did not come. Play, or tap again". | R390 | Test |
 | D771 | Page | "Version 51" stands small in the upper right corner of "Who plays?". | R391 | Test |
+| D772 | Page | The sign for building is a long white plate with a gold ring: a hammer, and beside it the picture of each building that this player can pay for there. (It changes the round hammer of D469 and D570.) | R392 | Test |
+| D773 | Page | The sign is at least 34 pixels high also on a small map, but it grows to 1.6 times its size at most. | R392 | Test |
+| D774 | Page | Signs that would lie on each other move apart, each the same way, only as far as needed. | R392 | Test |
+| D775 | Page | The catapult stands at 65% of its size, about three quarters of a theatre. The part of the map that answers a tap stays 84 by 84 hundredths of a card. | R393 | Test |
+| D776 | Page | Its popup has three small pictures: a stone, a target up to 5 cards away, and "before your card, once a turn". What is there now is green with a tick, the rest is pale. | R394 | Test |
+| D777 | Page | One line below says why it cannot shoot, the missing stone before the missing target. | R394 | Test |
+| D778 | Page | Below the catapult that one can build stands a target with "1" and a stone. | R394 | Test |
+| D779 | Page | While a player looks at what they can build at one place, the other signs for building are gone. They come back when it closes. | R392 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |

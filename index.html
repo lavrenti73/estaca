@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
+<meta name="version" content="51">
 <title>Estaca</title>
 <meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -393,6 +395,7 @@
   :is(.site, .choice):focus { outline: none; }
   .glow { fill: none; stroke: #ffc93c; stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
   .site:focus-visible .glow { stroke-width: 9; }
+  .toBuild { transform: scale(var(--sign, 1)); }
   #wrath p svg { width: 22px; height: 22px; vertical-align: -5px; }
   .siege, .target { cursor: pointer; pointer-events: auto; } :is(.siege, .target):focus { outline: none; } .glow.aims { stroke: #ff5a45; } .siege:focus-visible .glow { stroke-width: 9; }
   .rings { animation: aims 1.3s ease-in-out infinite; } @keyframes aims { 50% { transform: scale(.84); } } .still .rings { animation: none; }
@@ -441,6 +444,11 @@
   #plate h3 svg { flex: none; width: 54px; height: 54px; }
   #plate p { margin: 5px 0 0; }
   #plate .given { width: 30px; height: 30px; margin: 0 1px; vertical-align: middle; }
+  #plate .needs { margin-top: 9px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  #plate .need { position: relative; display: block; padding: 6px 4px; border: 2px dashed #9a8f78; border-radius: 10px; font-size: 14px; line-height: 1.2; text-align: center; }
+  #plate .need.there { border: 2px solid #3c8a4b; background: #e6f0d8; }
+  #plate .need svg { display: block; width: 38px; height: 38px; margin: 0 auto 3px; } #plate .need:not(.there) svg { opacity: .45; }
+  #plate .need.there::after { content: "\2713"; position: absolute; right: -5px; top: -7px; width: 18px; height: 18px; border-radius: 50%; background: #3c8a4b; color: #fff; font: 700 13px/18px sans-serif; }
   #plate .now { padding-top: 6px; border-top: 1px solid #14233f33; }
   .offered { cursor: pointer; pointer-events: auto; }
   .offered:focus { outline: none; }
@@ -479,7 +487,7 @@
   #prices .brings .later { display: flex; width: max-content; margin-left: auto; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 7px; background: #ffd75e; }
   #prices .brings .later svg { width: 18px; height: 19px; }
   #prices p { margin: 10px 6px 0; font-size: 16px; text-align: center; text-wrap: balance; }
-  #prices .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(#prices, #plate) .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 480px), (max-height: 480px) {
     #prices .price { grid-template-columns: 52px 1fr 46px 88px; gap: 4px; min-height: 50px; }
     #prices .any .cost { flex-wrap: wrap; }
@@ -590,6 +598,12 @@
   /* The rival has its head in the bar in place of a name. Screen readers still hear the name. */
   .player .head { flex: none; width: 36px; height: 36px; margin: -4px 7px -4px 0; }
   .player .head + .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #versionNow { position: absolute; right: 12px; top: 8px; font-size: 12px; opacity: .7; }
+  #update { width: 100%; min-height: 52px; margin: 8px 0 0; padding: 6px 14px; background: #1f5f73; color: #fff; font-size: 19px; line-height: 1.2; }
+  #update[hidden] { display: none; } #update:disabled { opacity: .75; }
+  #update small { display: block; font-size: 14px; font-weight: 400; }
+  #newer { max-width: 190px; }
+  @media (max-height: 480px) { #update { min-height: 44px; margin-top: 4px; padding-block: 2px; font-size: 16px; } #update small { display: inline; margin-left: 10px; } }
   #sure { text-align: center; }
   #sure button { width: 100%; min-height: 48px; }
   #sure #keep { margin-top: 10px; background: none; color: var(--dark); text-decoration: underline; }
@@ -631,6 +645,7 @@
         <button id="help">How to play</button>
         <button id="new">New game</button>
         <p id="soundState"></p>
+        <p id="newer" hidden></p>
         <p id="version"></p>
       </div>
     </details>
@@ -638,8 +653,10 @@
 </main>
 <div id="wayback" role="status">The page is too big. Pinch with two fingers to see everything again.</div>
 <dialog id="players">
+  <span id="versionNow"></span>
   <h2>Who plays?</h2>
-  <button class="count" data-players="2"><span class="number">2 players</span></button>
+  <button id="update" aria-live="polite" hidden></button>
+  <button class="count" data-players="2" autofocus><span class="number">2 players</span></button>
   <button class="count" data-players="3"><span class="number">3 players</span></button>
   <button class="count" data-players="4"><span class="number">4 players</span></button>
   <label id="civLabel"><input type="checkbox" id="civ"> <span><b>Civilisation</b><small>Build, trade, and reach new ages</small></span></label>
@@ -741,7 +758,7 @@
   <div id="warRules" hidden>
     <h2>War</h2>
   <p class="civRule"><svg viewBox="-38 -30 76 56" data-picture="catapult"></svg><span>Everybody begins with <b>1 bronze</b>. Build a <b>catapult</b> in a closed city with one of your cards. It costs <b>bronze + wood</b> and gives <b>3 points</b>. A city has room for a theatre <b>or</b> a catapult.</span></p>
-  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a card. Tap the sign. Tap a <b>city card</b> that lights up, and tap it again. Every shot hits! It costs <b>1 stone</b>. You can shoot <b>once in a turn</b>.</p>
+  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a card. Tap the sign. Tap a <b>city card</b> that lights up, and tap it again. Every shot hits! It costs <b>1 stone</b>. You can shoot <b>once in a turn</b>. Tap your catapult to see what it still needs.</p>
   <p>The stone flies up to <b>5 cards</b> from your city. You can only hit city cards of <b>other players</b>, and never the city that you shoot from. Small temples, all creatures and the last card are always safe.</p>
   <p>The card is <b>gone</b>, and the city is <b>open again</b>. A building falls only with its own card. Everybody <b>keeps</b> all points, and <b>anybody</b> can lay a new card in the hole.</p>
   <p><b>The Owl</b> and <b>the Fox</b> are peaceful. They do not build catapults.</p>
@@ -3143,6 +3160,7 @@ const BUTTONS_WIDE = 44; // pixels: the two buttons at the right hand of a playe
 const BAR_LONG = 680; // pixels: longer than this no bar around the table gets
 const CIVILISATION_KEY = "estaca-civilisation"; // under this name the device remembers whether the extension is on
 const SOUND_KEY = "estaca-sounds"; // the same for the sounds
+const TRIED_KEY = "estaca-tried-version"; // the version that was loaded, but perhaps did not open
 // The sounds, in seconds and hours of a day.
 const LANDS_SOUND = { after: 0.5, every: 0.5 }; // the finished lands, after the card and one after another
 const SONG_WAITS = 1; // the song of the end, after the last land
@@ -3193,7 +3211,9 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 50, made: "27 Dec 2026, 18:38" };
+const VERSION = { step: 51, made: "27 Dec 2026, 18:52" }; // the number stands also at the top of the file
+// How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
+const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
@@ -4825,7 +4845,7 @@ const HOUSE_DOES = {
   theatre: `A trade road to this city gives <b>${TRADE.withBuilding} points</b> every evening, not ${TRADE.alone}.`,
   agora: `It gives <b>${BUILDINGS.agora.every} more every evening</b>.`,
   harbour: `It gets a ship in the Archaic Age. The ship brings <b>${SHIP.points} every evening</b>.`,
-  catapult: `With <b>War</b>, it can shoot before you take a card. It hits a <b>city card</b> that another player laid, up to <b>${WAR.reach} cards</b> away, but not in this city. A shot costs <b>1 stone</b>. Only <b>1 shot</b> in a turn.`,
+  catapult: "It breaks a <b>city card</b> of another player, but not in this city.",
   taverna: "Everybody meets here in the evening.",
   temple: "It makes <b>Circe</b> faster. Next to it, the <b>Minotaur</b> stops nobody.",
   lighthouse: "A <b>wonder</b>. There is only one in a game. Tap it to make it shine.",
@@ -4905,6 +4925,8 @@ const CATAPULT_PICTURE = `${CATAPULT_BACK}${armAt(ARM_DOWN)}<path d="M-27,3L-31,
 const GUNNER = `<path d="M-5,0Q-6,-9 -2.500,-13H2.500Q6,-9 5,0z" fill="#d5513f" stroke="#7a261c" stroke-width=".8"/><path d="M-3,0V7M3,0V7" stroke="#d9a07c" stroke-width="2.600" stroke-linecap="round"/><circle cy="-16" r="3.800" fill="#d9a07c"/><path d="M-4.500,-16Q-4,-21.500 0,-21.500T4.500,-16L2,-17.500H-2z" fill="#c9742a" stroke="#6b3a12" stroke-width=".7"/><path d="M-3,-21Q0,-27 5,-24" fill="none" stroke="#fff8e2" stroke-width="2.400" stroke-linecap="round"/>`;
 // A stone and a target: here somebody can shoot now.
 const RINGS = `<circle r="30" fill="#fff8e2" stroke="#b3261e" stroke-width="7"/><circle r="17" fill="none" stroke="#b3261e" stroke-width="6"/>`;
+// A shot comes before the card, and once in a turn: a hidden card with "1x".
+const ONCE_BEFORE_A_CARD = `<rect x="-20" y="-20" width="40" height="40" rx="5" fill="#6b4127" stroke="#3a2418" stroke-width="2"/><rect x="-15" y="-15" width="30" height="30" rx="3" fill="none" stroke="#c78f22" stroke-width="1.500"/><text y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8e2">1×</text>`;
 // The scene of a shot, in milliseconds. The recordings begin with it: in the first one the arm goes up at "leaves", the second one begins with the crack.
 const SHOT = { grows: 280, leaves: 1600, lands: 2650, lasts: 4700, plate: 2900 };
 
@@ -4934,7 +4956,7 @@ const BUILDING_PICTURE = {
     <path d="M-22,-8H22V-4H-22z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1"/><path d="M-20,-22H20V-8H-20z" fill="#6f8c93"/>${pillars(-20, 6, 7.3, -22, 14)}<path d="M-24,-22L0,-33L24,-22z" fill="${RED}" stroke="#8a2a20" stroke-width="1"/>
     <g class="byItself"><g fill="none" stroke="#7a3f22" stroke-width="2.200" stroke-linecap="round"><path d="M1,6L-1,11L-6,13M-1,11L4,16M1,7L6,9M1,7L-4,6"/></g><circle cx="2.500" cy="2.500" r="2.500" fill="#7a3f22"/></g>`,
 };
-const SIZE_ON_MAP = { theatre: 1, catapult: 1, agora: 0.78, harbour: 0.95, taverna: 0.95, temple: 1, lighthouse: 1.2, oracle: 1.2, stadium: 1.2 };
+const SIZE_ON_MAP = { theatre: 1, catapult: 0.65, agora: 0.78, harbour: 0.95, taverna: 0.95, temple: 1, lighthouse: 1.2, oracle: 1.2, stadium: 1.2 };
 // A big open chest full of gold. It stands before the treasury, so that nobody takes that one for a temple.
 const CHEST_OF_GOLD =
   `<ellipse cy="13" rx="24" ry="4.500" fill="#3a2418" opacity=".35"/><path d="M-20,-7L-17,-18Q0,-24 17,-18L20,-7z" fill="#8a4f2c" stroke="#4b2a20" stroke-width="1.600"/><path d="M-15,-8L-13,-15Q0,-19 13,-15L15,-8z" fill="#4b2a20"/>` +
@@ -4995,7 +5017,8 @@ BUILDING_PICTURE.library = `${GROUND}<path d="M-37,17H37V22H-37zM-34,13H34V17H-3
 const GIANTS_ON_WALL = times(4, (i) => [-1, 1].map((way) => `<path d="M${way * (21 + i * 4.700)},7.500v3.500l-1.700,4M${way * (21 + i * 4.700)},11l1.700,4M${way * (21 + i * 4.700) - 2},${i % 2 ? 8 : 10.500}l4,${i % 2 ? 2 : -2}" fill="none" stroke="#fff" stroke-width="1"/>${dot(way * (21 + i * 4.700), 6.500, 1, 1, "#fff")}`).join("")).join("");
 BUILDING_PICTURE.altar = `${GROUND}<path d="M-41,18H41V22H-41z" fill="#fff" stroke="#8d8370" stroke-width=".8"/><path d="M-39,2H39V18H-39z" fill="#2f6f8a" stroke="#1d4657" stroke-width="1"/>${GIANTS_ON_WALL}<path d="M-18,22L-13,1H13L18,22z" fill="#fff8e8" stroke="#8d8370" stroke-width=".9"/><path d="M-14,5H14M-15,9H15M-16,13.500H16M-17,18H17" stroke="#b7ab92" stroke-width="1"/><path d="M-37,-16H-13V1H-37zM13,-16H37V1H13z" fill="#6f8c93"/>${pillars(-38, 5, 5.900, -16, 17)}${pillars(11, 5, 5.900, -16, 17)}<path d="M-41,-20H-11V-16H-41zM11,-20H41V-16H11z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-41,-20L-37,-25H-15L-11,-20zM11,-20L15,-25H37L41,-20z" fill="#d5513f" stroke="#8a2a20" stroke-width=".8"/><path d="M-8,-9H8L9,-6V1H-9V-6z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1"/><g class="byItself"><path d="M-6,-9Q-10,-20 -2,-27Q-2,-21 2,-19Q3,-25 1,-30Q10,-22 6,-9z" fill="#e2742b"/><path d="M-3,-9Q-5,-16 0,-20Q5,-15 3,-9z" fill="#ffe38a"/></g>`;
 Object.assign(SIZE_ON_MAP, { library: 1.2, altar: 1.2 });
-// The sign where somebody can build.
+// The sign where somebody can build: a hammer, and beside it a small picture of each building that they can pay for here.
+const BUILD_SIGN = { high: 58, hammer: 46, each: 50, smallest: 34, largest: 1.6, sizes: { theatre: 0.62, catapult: 0.54, agora: 0.56, harbour: 0.58, taverna: 0.5, temple: 0.46 } }; // "smallest" is its height in pixels
 const HAMMER = `<circle r="27" fill="#fff8e2"/><path d="M-9,15L5,-5" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M-5,-12L3,-18L17,-6L10,3z" fill="#8fa2ab" stroke="#14233f" stroke-width="1.500" stroke-linejoin="round"/>`;
 
 // Draws the pictures of the earth, the cards and the marked squares. It gives them back as text and puts nothing on the screen itself.
@@ -5593,7 +5616,8 @@ class Painter {
   // Near Medusa it is stone, but its flag keeps its colours. A wonder that is not of stone is alive.
   buildingPicture(site, { kind, player }, i, isStone = this.game.scourges.turnsToStone(site)) {
     const { x, y } = Painter.middleOf(site, kind);
-    const flag = `<g class="flag">${at(34, kind in WONDERS ? -62 : -46, 1, flagShape(player))}</g>`;
+    const [right, down] = kind in WONDERS ? [34, -62] : kind === CATAPULT ? [20, -38] : [34, -46]; // beside the catapult, which is small
+    const flag = `<g class="flag">${at(right, down, 1, flagShape(player))}</g>`;
     const picture = at(0, 0, Painter.sizeOnMap(kind), BUILDING_PICTURE[kind]);
     const alive = kind in WONDERS ? " alive" : "";
     return `<g transform="translate(${x},${y})" pointer-events="none"${site.isBroken ? ' opacity=".5"' : ""}><g class="building${isStone ? " stone" : alive}" data-site="${i}" data-kind="${kind}">${isStone ? Painter.inGrey(picture) : picture}${flag}</g></g>`;
@@ -5636,16 +5660,52 @@ class Painter {
   // A hammer where somebody can build now, and a gold star with its picture where it is a wonder. These signs lie above everything else,
   // turned to the player who can tap them.
   hammersPicture() {
+    if (this.page.openSite && !this.game.rivalsTurn) return ""; // what one can build at the open place needs the room
     const { civilisation, player } = this.game;
-    return this.sitesThatShine()
-      .map((site) => {
-        const [kind] = civilisation.choicesFor(site, player);
-        const isWonder = kind in WONDERS;
-        const { x, y } = Painter.middleOf(site, kind);
-        const sign = isWonder ? Painter.wonderSign(kind) : `<circle class="glow" r="30"/>${at(0, 0, 0.95, HAMMER)}`;
-        return `<g class="site${isWonder ? " wonder" : ""}" data-site="${civilisation.sites.indexOf(site)}" role="button" tabindex="0" aria-label="Build ${isWonder ? `a wonder: ${kind}` : "here"}" transform="translate(${x},${y}) rotate(${this.view.turnOf(player)})"><circle r="46" fill="transparent"/>${sign}</g>`;
+    const turn = this.view.turnOf(player);
+    const signs = this.sitesThatShine().map((site) => {
+      const kinds = civilisation.choicesFor(site, player);
+      const isWonder = kinds[0] in WONDERS;
+      const halves = isWonder ? [50, 50] : [Painter.widthOfSign(kinds) / 2, BUILD_SIGN.high / 2].map((half) => half * this.view.signSize);
+      const [wide, high] = turn % 180 === 0 ? halves : halves.toReversed();
+      return { site, kinds, isWonder, wide, high, ...Painter.middleOf(site, kinds[0]) };
+    });
+    Painter.moveApart(signs);
+    return signs
+      .map(({ site, kinds, isWonder, x, y }) => {
+        const what = isWonder ? `a wonder: ${kinds[0]}` : `here: ${kinds.join(" or ")}`;
+        const sign = isWonder ? `<circle r="46" fill="transparent"/>${Painter.wonderSign(kinds[0])}` : Painter.buildSign(kinds);
+        return `<g class="site${isWonder ? " wonder" : ""}" data-site="${civilisation.sites.indexOf(site)}" role="button" tabindex="0" aria-label="Build ${what}" transform="translate(${x},${y}) rotate(${turn})">${sign}</g>`;
       })
       .join("");
+  }
+  // Two signs that would lie on each other go a little apart, each the same way, so that one can read and tap both.
+  static moveApart(signs) {
+    for (let round = 0; round < 60; round++) {
+      let isCalm = true;
+      for (const [i, one] of signs.entries())
+        for (const other of signs.slice(i + 1)) {
+          const right = one.wide + other.wide - Math.abs(one.x - other.x);
+          const down = one.high + other.high - Math.abs(one.y - other.y);
+          if (right <= 0.5 || down <= 0.5) continue;
+          isCalm = false;
+          const [axis, step] = right < down ? ["x", right / 2] : ["y", down / 2];
+          const way = one[axis] <= other[axis] ? 1 : -1;
+          one[axis] -= way * step;
+          other[axis] += way * step;
+        }
+      if (isCalm) return;
+    }
+  }
+  static widthOfSign(kinds) {
+    return BUILD_SIGN.hammer + BUILD_SIGN.each * kinds.length + 8;
+  }
+  // It grows when the map is small, so that one can always read it: see View.look.
+  static buildSign(kinds) {
+    const { high, hammer, each, sizes } = BUILD_SIGN;
+    const wide = Painter.widthOfSign(kinds);
+    const pictures = kinds.map((kind, i) => at(hammer + each * (i + 0.5) - wide / 2, 2, sizes[kind], BUILDING_PICTURE[kind]));
+    return `<g class="toBuild"><rect class="glow" x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="${high / 2}"/><rect x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="${high / 2}" fill="#fff8e2"/>${at(hammer / 2 + 4 - wide / 2, 2, 0.8, HAMMER)}${pictures.join("")}</g>`;
   }
   static wonderSign(kind) {
     const corners = Array.from({ length: 24 }, (_, i) => {
@@ -5790,7 +5850,7 @@ class Painter {
     const { x, y } = Painter.middleOf(openSite, kinds[0]);
     const above = isWonder ? WONDER_PLATE.high + FAN.high - FAN.plate : FAN.high;
     const [right, down] = quarterTurns([50, 50 - above * size], remainder(turn / 90, 4));
-    const halves = isWonder ? [kinds.length * (WONDER_PLATE.wide + 5), WONDER_PLATE.high + 22] : [((kinds.length - 1) / 2) * FAN.apart + FAN.plate, FAN.plate + 14];
+    const halves = isWonder ? [kinds.length * (WONDER_PLATE.wide + 5), WONDER_PLATE.high + 22] : [((kinds.length - 1) / 2) * FAN.apart + FAN.plate, FAN.plate + (kinds.includes(CATAPULT) ? 46 : 14)];
     const [wide, high] = halves.map((half) => half * size);
     const half = turn % 180 === 0 ? [wide, high] : [high, wide];
     const place = this.view.inside({ x: x + right - 50, y: y + down - 50 }, ...half);
@@ -5799,6 +5859,10 @@ class Painter {
       : kinds.map((kind, i) => this.choicePicture(kind, (i - (kinds.length - 1) / 2) * FAN.apart));
     return `<g transform="translate(${place.x},${place.y}) rotate(${turn}) scale(${size})">${choices.join("")}</g>`;
   }
+  // What each shot costs, below the catapult that one can build: a target, and a stone.
+  static shotPicture() {
+    return `<rect x="-42" y="-17" width="84" height="34" rx="17" fill="#fff8e2" stroke="#b3261e" stroke-width="2.500"/>${at(-24, 0, 0.36, RINGS)}<text x="1" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="${INK}">${WAR.cost.length}</text>${at(22, 1, 0.85, GOOD_PICTURE[WAR.cost])}`;
+  }
   choicePicture(kind, x) {
     const { cost, points, every } = BUILDINGS[kind];
     const forAthena = this.game.civilisation.ages.missing > 0;
@@ -5806,7 +5870,7 @@ class Painter {
     const brings = forAthena
       ? at(-STONE_SIGN.wide / 2 - 2, 0, 1, Painter.gainPicture(points, every)) + at(half + 2, 0, 1, Painter.stoneSign(this.game.civilisation.ages.age))
       : Painter.gainPicture(points, every);
-    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for ${Painter.inWords(cost)}${forAthena ? `. It gives ${Statue.nameAt(this.game.civilisation.ages.age)} a stone` : ""}" transform="translate(${x},0)"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, BUILDING_PICTURE[kind])}${Painter.costPicture(cost, 44)}${at(0, -54, 1, brings)}</g>`;
+    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for ${Painter.inWords(cost)}${kind === CATAPULT ? `. Each shot costs ${Painter.inWords(WAR.cost)}` : ""}${forAthena ? `. It gives ${Statue.nameAt(this.game.civilisation.ages.age)} a stone` : ""}" transform="translate(${x},0)"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, BUILDING_PICTURE[kind])}${Painter.costPicture(cost, 44)}${at(0, -54, 1, brings)}${kind === CATAPULT ? at(0, 80, 1, Painter.shotPicture()) : ""}</g>`;
   }
   // A wonder is something special: a large plate with a gold frame and rays, its points, its name, a large picture and the goods in one row.
   wonderPicture(kind, x = 0) {
@@ -6383,7 +6447,12 @@ class View {
         height * scale,
       ].join(" "),
     );
+    byId("map").style.setProperty("--sign", this.signSize);
     this.page.banner.writeMessage();
+  }
+  // How much larger than usual the signs for building are, so that one can read them on a small map.
+  get signSize() {
+    return limit(BUILD_SIGN.smallest / BUILD_SIGN.high / (this.cardSize / 100), 1, BUILD_SIGN.largest);
   }
   // Is the middle of this square outside the part of the map that the players see?
   isOutside(square) {
@@ -10124,8 +10193,19 @@ class Explainer {
     const owner = `${Banner.flag(player)} built it.${isStone ? ` It is <b>stone</b> now, because Medusa is near.` : ""}`;
     const call = kind === "temple" ? this.callOfTemple([...site.cards][0]) : [];
     const now = kind === CATAPULT ? this.whyNoShot(site, player) : owner;
-    const more = kind === CATAPULT ? [owner] : call;
+    const more = kind === CATAPULT ? [this.shotNeeds(site, player), owner] : call;
     return Explainer.plate(BUILDING_PICTURE[kind], box, Explainer.nameOf(kind), `${points} ${HOUSE_DOES[kind]}`, ...more, now);
+  }
+  // The three things that a shot needs, as pictures, each with a tick when it is there now.
+  shotNeeds(site, player) {
+    const { game } = this;
+    const { civilisation, siege } = game;
+    const needs = [
+      ["-16 -16 32 32", GOOD_PICTURE[WAR.cost], `<b>${WAR.cost.length} stone</b> for each shot`, civilisation.canPay(WAR.cost, player)],
+      ["-36 -36 72 72", RINGS, `A city up to <b>${WAR.reach} cards</b> away`, Siege.targetsOf(game, site).length > 0],
+      ["-24 -24 48 48", ONCE_BEFORE_A_CARD, "<b>Before</b> your card, once a turn", player === game.player && !siege.hasShot && !game.hand],
+    ];
+    return `<span class="needs">${needs.map(([box, picture, text, isThere]) => `<span class="need${isThere ? " there" : ""}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span>${text}<span class="hidden">: ${isThere ? "yes" : "not now"}.</span></span></span>`).join("")}</span>`;
   }
   // Can this catapult shoot, and if not, why?
   whyNoShot(site, player) {
@@ -10133,8 +10213,8 @@ class Explainer {
     const { civilisation, siege } = game;
     if (site.isBroken) return "The city is <b>open</b>. Close it again, and the catapult works.";
     if (game.scourges.turnsToStone(site)) return "It cannot shoot while it is stone.";
-    if (Siege.targetsOf(game, site).length === 0) return "No other city with a card of another player is near enough now.";
     if (!civilisation.canPay(WAR.cost, player)) return "Its owner has <b>no stone</b>. Close mountains to get some.";
+    if (Siege.targetsOf(game, site).length === 0) return "No other city with a card of another player is near enough now.";
     if (player !== game.player) return "It can shoot when it is the turn of its owner.";
     if (siege.hasShot) return "You have shot in this turn already.";
     return game.hand ? "You have a card in your hand. Shoot in your next turn, <b>before</b> you take one." : "Tap the red sign above it to <b>aim</b>.";
@@ -11780,6 +11860,7 @@ class Page {
     this.welcome = new Welcome(this);
     this.sounds = new Sounds();
     this.rage = new Rage(this);
+    this.update = new Update();
   }
   start(game) {
     byId("bars").innerHTML = ""; // those of the last game: it can have had more players
@@ -12063,6 +12144,105 @@ class Page {
   }
 }
 
+// Looks on the website of the game for a newer version, and loads it when somebody taps. An icon on a home screen can keep an old copy for a long time.
+// It never disturbs a game, and without internet it is silent.
+class Update {
+  constructor() {
+    this.newer = null; // the number of the newer version
+    this.askedAt = -Infinity;
+    this.isLoading = false;
+    this.hasFailed = false;
+  }
+  static numberIn(text) {
+    const found = text.match(/<meta name="version" content="(\d+)">/);
+    return found ? Number(found[1]) : null;
+  }
+  // The address of the game, without what "open" may have added.
+  static get address() {
+    return location.href.split("#")[0].replace(/[?&]v=\d+$/, "");
+  }
+  // Reads only the first lines of the file on the website, and never a saved copy.
+  static async numberOnWebsite() {
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), UPDATE.answers);
+    try {
+      const response = await fetch(Update.address, { cache: "no-store", signal: stop.signal });
+      if (!response.ok) return null;
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let text = "";
+      while (text.length < UPDATE.letters && Update.numberIn(text) === null) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+      }
+      return Update.numberIn(text);
+    } finally {
+      clearTimeout(timer);
+      stop.abort(); // the rest of the file is not needed
+    }
+  }
+  async ask() {
+    const now = Date.now();
+    if (this.isLoading || !location.protocol.startsWith("http") || now - this.askedAt < UPDATE.every) return;
+    this.askedAt = now;
+    try {
+      const number = await Update.numberOnWebsite();
+      if (number === null || this.isLoading) return;
+      this.newer = number > VERSION.step ? number : null;
+      this.show();
+    } catch {
+      // No internet, or the browser does not allow the question. One can play without an answer.
+    }
+  }
+  // Loads the whole new file into the place of the saved copy. Only then the game opens again, and never while somebody plays.
+  async load() {
+    if (this.isLoading || this.newer === null) return;
+    this.isLoading = true;
+    this.hasFailed = false;
+    this.show();
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), UPDATE.loads);
+    let number = null;
+    try {
+      const response = await fetch(Update.address, { cache: "reload", signal: stop.signal });
+      if (response.ok) number = Update.numberIn(await response.text());
+    } catch {
+      // The internet is gone. The button says so.
+    }
+    clearTimeout(timer);
+    this.isLoading = false;
+    this.hasFailed = number === null || number <= VERSION.step;
+    this.show();
+    if (!this.hasFailed && byId("players").open) Update.open(number);
+  }
+  // If the old version still opened after the first try, the address gets the new number, so that no saved copy can answer.
+  static open(number) {
+    if (Update.hasTried(number)) location.replace(`${Update.address}${Update.address.includes("?") ? "&" : "?"}v=${number}`);
+    else location.reload();
+  }
+  static hasTried(number) {
+    try {
+      const last = Number(sessionStorage.getItem(TRIED_KEY));
+      sessionStorage.setItem(TRIED_KEY, number);
+      return last === number;
+    } catch {
+      return false;
+    }
+  }
+  show() {
+    const { newer, isLoading, hasFailed } = this;
+    byId("versionNow").textContent = `Version ${VERSION.step}`;
+    byId("update").hidden = newer === null;
+    byId("newer").hidden = newer === null;
+    if (newer === null) return;
+    byId("update").disabled = isLoading;
+    const [title, small] = isLoading ? [`Loading version ${newer}`, "A few seconds"] : [`New version ${newer}`, hasFailed ? "It did not come. Play, or tap again" : "Tap to load it"];
+    byId("update").innerHTML = `<span><b>${title}</b><small>${small}</small></span>`;
+    byId("newer").innerHTML = `<b>Version ${newer} is ready.</b><br>You can load it before your next game.`;
+  }
+}
+
 // Reads mouse, touch and keys, and passes them on to the game or the page.
 class Controls {
   constructor(page) {
@@ -12087,6 +12267,7 @@ class Controls {
     this.readStatue();
     this.readMotion();
     this.readSounds();
+    this.readUpdate();
   }
   readChests() {
     byId("purse").onclick = ({ target }) => this.tapPurse(target);
@@ -12176,6 +12357,15 @@ class Controls {
     for (const name of ["pointerdown", "pointerup", "touchend", "click", "keydown"])
       addEventListener(name, () => sounds.wake(), { capture: true, passive: true });
     document.addEventListener("visibilitychange", () => sounds.setSeen(!document.hidden));
+  }
+  // The game looks for a newer version when somebody comes back to it. For "Who plays?" see askWhoPlays.
+  readUpdate() {
+    const { update } = this.page;
+    update.show();
+    byId("update").onclick = () => update.load();
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) update.ask();
+    });
   }
   readStatue() {
     const { page } = this;
@@ -12543,6 +12733,7 @@ class Controls {
   // Before every game the players say how many they are.
   askWhoPlays() {
     byId("players").showModal();
+    this.page.update.ask();
   }
   hasStarted({ board, hand }) {
     return board.cards.length > 1 || hand !== null;

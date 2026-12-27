@@ -42,7 +42,7 @@ function leaving(game) {
   const said = [];
   const dialog = (name) => ({ showModal: () => said.push(name), close() {} });
   screen.elements = { sure: dialog("sure?"), players: dialog("who plays?") };
-  const page = { game, crumble: async () => { said.push("falls"); }, start: (next) => { page.game = next; said.push("new land"); } };
+  const page = { game, update: { ask() {} }, crumble: async () => { said.push("falls"); }, start: (next) => { page.game = next; said.push("new land"); } };
   return { said, controls: Object.assign(controlsOf(page), { closeMenu() {} }) };
 }
 
