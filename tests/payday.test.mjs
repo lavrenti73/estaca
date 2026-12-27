@@ -45,7 +45,7 @@ test("D611: a corner closes the hole of the student: a city above and at the rig
 
 test("D612: below the plate of a gift stand +3 now and +6 later, turned to the player and away from Athena", () => {
   for (const turn of [0, 90, 180, 270]) {
-    const picture = Statue.promise(turn);
+    const picture = Statue.promise(turn, { age: 1, missing: 5 });
     assert.equal(wordsOf(picture), "+3 now +6 later");
     const [, y, turned] = picture.match(/translate\(56,([\d.]+)\) rotate\((\d+)\)/).map(Number);
     const reach = turn % 180 === 0 ? 30 : 50; // half of the two signs, seen from below
@@ -55,7 +55,7 @@ test("D612: below the plate of a gift stand +3 now and +6 later, turned to the p
 });
 
 test("D613: the price list says +3, and +6 later with the head of Athena", () => {
-  const picture = PriceList.pointsPicture("gift");
+  const picture = PriceList.pointsPicture("gift", { age: 1, missing: 5 });
   assert.equal(wordsOf(picture), "+3 +6 later");
   assert.match(picture, /class="later"><svg/);
 });

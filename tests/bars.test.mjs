@@ -18,6 +18,7 @@ const GOODS = (W, O, L, M) => ({ W, O, L, M });
 function gameWith({ players = 2, goods = {}, age = 1, sites = [], rival = null, ...scourge } = {}) {
   const pile = Object.assign(new Pile(), { cards: Array(30).fill("PPPP") });
   const game = new Game(pile, new Card("PPPP"), players, rival, true), { civilisation } = game;
+  civilisation.ages.statue = [5, 11, 4, 9];
   while (civilisation.ages.age < age) civilisation.ages.addBuilding();
   Object.assign(civilisation.goods[0], goods);
   civilisation.sites.push(...sites);

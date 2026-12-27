@@ -10,6 +10,7 @@ const code = scripts.at(-1).code;
 
 function gameIn(age) {
   const game = new Game(Object.assign(new Pile(), { cards: Array(30).fill("PPPP") }), new Card("PPPP"), 2, null, true);
+  game.civilisation.ages.statue = [5, 11, 4, 9];
   while (game.civilisation.ages.age < age) game.civilisation.ages.addBuilding();
   return game;
 }

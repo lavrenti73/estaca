@@ -53,12 +53,12 @@ test("D375: a small temple is a place until it has grown", () => {
   same(places, [true, false, false]);
 });
 
-test("D375: in the last age the wonders that are left take the place of the gift", () => {
+test("D375: in the Classical Age the wonders that are left stand below the gift", () => {
   const game = gameWith({ W: 2, O: 2, M: 2 }, { land: "L", age: 3 }), list = listFor(game);
-  same(list.map(({ kind }) => kind).slice(5), ["lighthouse", "oracle", "stadium"]);
+  same(list.map(({ kind }) => kind).slice(5), ["gift", "lighthouse", "oracle", "stadium"]);
   same([named(list, "lighthouse").isReady, named(list, "oracle").isReady], [true, false]);
   game.civilisation.build(named(list, "lighthouse").site, "lighthouse", 1);
-  same(listFor(game).map(({ kind }) => kind).slice(5), ["oracle", "stadium"]);
+  same(listFor(game).map(({ kind }) => kind).slice(5), ["gift", "oracle", "stadium"]);
 });
 
 test("D375: what is ready is just what the hammers and Athena offer, in whole games", () => {

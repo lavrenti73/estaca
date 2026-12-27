@@ -140,6 +140,7 @@ test("D409: the game hands on which good is kept", () => {
 test("D410: whatever the goods are, a gift is 3 stones, 3 points now and 6 when the age begins", () => {
   for (const goods of [[1, 1, 1, 0], [0, 1, 1, 1]]) {
     const game = new Game(undefined, undefined, 2, null, true), { ages } = game.civilisation;
+    ages.statue = [5, 11, 4, 9];
     game.civilisation.goods[0] = goodsFrom(goods);
     game.give();
     same([ages.stones, game.score.totals], [[1, 1, 1], [3, 0]]);

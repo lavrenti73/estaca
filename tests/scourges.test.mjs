@@ -17,6 +17,7 @@ function gameWith({ age = 2, cards = ["PPPP"], long = 12, sites = [], ...more } 
   const game = new Game(pile, new Card("PPPP"), 2, null, true), { civilisation } = game;
   for (let column = 1; column < long; column++) game.board.put(new Card("PPPP"), 0, column, 1);
   civilisation.evenings = [];
+  civilisation.ages.statue = [5, 11, 4, 9];
   while (civilisation.ages.age < age) civilisation.ages.addBuilding();
   civilisation.sites.push(...sites);
   Object.assign(civilisation.scourges, more);

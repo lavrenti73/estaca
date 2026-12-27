@@ -9,8 +9,8 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 
 test("D463: the good of a treasury rises out of its chest, and other goods from their land", () => {
   const grove = { edges: "ORPR" }; // the grove is above, and the treasury below
-  const [, fromGrove] = Flights.sourceOf({ good: "W", isTreasure: false }, grove);
-  const [, fromChest] = Flights.sourceOf({ good: "W", isTreasure: true }, grove);
+  const [, fromGrove] = Flights.sourceOf({ good: "W", from: null }, grove);
+  const [, fromChest] = Flights.sourceOf({ good: "W", from: "treasury" }, grove);
   assert.ok(fromGrove < 30 && fromChest > 70, `${fromGrove} and ${fromChest}`);
 });
 
@@ -18,7 +18,7 @@ test("D463: a card that finishes a land and has a treasury brings goods from bot
   const civilisation = new Civilisation(2, 96);
   const card = Object.assign(new Card("OPRP"), { holds: "treasury" }), placed = { card, row: 0, column: 0, player: 1 };
   civilisation.cardLaid([{ land: "O", cards: new Set([placed]) }], placed, 1);
-  assert.deepEqual(plain(civilisation.brought).map(({ good, isTreasure }) => [good, isTreasure]), [["W", false], ["W", false], ["O", false], ["L", true]]);
+  assert.deepEqual(plain(civilisation.brought).map(({ good, from }) => [good, from]), [["W", null], ["W", null], ["O", null], ["L", "treasury"]]);
 });
 
 test("D463: \"How to play\" and the welcome speak of the chest of gold", () => {

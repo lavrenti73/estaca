@@ -11,6 +11,7 @@ const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(ac
 function richGame(rival = null) {
   const game = new Game(Object.assign(new Pile(), { cards: Array(20).fill("PPPP") }), new Card("PPPP"), 2, rival, true);
   for (const chest of game.civilisation.goods) Object.assign(chest, { W: 3, O: 3, L: 3, M: 0 });
+  game.civilisation.ages.statue = [5, 11, 4, 9];
   return game;
 }
 

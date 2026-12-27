@@ -55,14 +55,14 @@ test("D650: a long game has nine evenings, each after 16 cards more, and the sky
   assert.equal(sky.hourOfGame(), 9);
 });
 
-test("D651: in a long game Athena needs 6 stones and then 13, and otherwise 5 and 11", () => {
+test("D651: in a long game Athena needs more stones than in a normal one", () => {
   const needs = (ages) => {
     const first = ages.missing;
     ages.raise(0, first);
     return [first, ages.missing];
   };
-  assert.deepEqual(needs(new Ages(2, lengths().long)), [6, 13]);
-  assert.deepEqual(needs(new Ages(2)), [5, 11]);
+  assert.deepEqual(needs(new Ages(2, lengths().long)), [5, 9]);
+  assert.deepEqual(needs(new Ages(2)), [3, 5]);
 });
 
 test("D652: closing a hole counts 2 points more, and making one that no hidden card fits 2 points less", () => {
