@@ -727,17 +727,21 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D728 | Minotaur | When the gods have broken the way, he and Circe leap to the nearest card on the other side, and Medusa does the same. A princess stays on her island. (As since step 45.) | R369 | Test |
 | D729 | Civilisation | Closing a labyrinth brings 2 bronze to whoever laid the last card. | R370 | Test |
 | D730 | Civilisation | The good of a treasury or an elephant is the one that this player has least of, bronze not counted. | R370 | Test |
+| D760 | Civilisation | Closing mountains brings 2 stones and 1 bronze to whoever laid the last card. The bronze rises from the mountains, as the stones do. | R385 | Test |
+| D761 | Civilisation | A gift or a wonder with bronze brings 5 points more, at once and once, however much bronze the player has. The wonder remembers it. | R386 | Test |
+| D762 | Page | The plate of a wonder shows "+17" in gold instead of "+12" while bronze is in it, that of a gift "+8 now" instead of "+3 now". The points above the new wonder and a tap on it say the same number. | R386 | Test |
+| D763 | Page | The price list says "+5 with (bronze)" at the gift and at each wonder. "How to play" and the note on a place for a wonder say it in words. | R385, R386 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
-| D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings nothing more than another good. | R372 | Test |
-| D733 | Score | The giver of such a gift gets 5 points at once. | R372 | Test |
-| D734 | Civilisation | Without a choice, bronze is the last good to be given, and for the unfinished Colossus the first. | R373 | Test |
+| D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
+| D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |
+| D734 | Civilisation | Without a choice, bronze is the first good to be given, because it brings more. Then come the goods that the player has most of. | R373 | Test |
 | D735 | Civilisation | With 5 kinds a player keeps 2. A tap on a good that would go keeps it, and the one kept longest goes instead. A tap on a pale good gives it, and keeps the one that they have least of. | R373 | Test |
 | D736 | Controls | A tap on any of the goods on the plate changes the choice, and the plate stays open. | R373 | Test |
-| D737 | Page | The plate of a gift shows 5 stones and "+5 now" as soon as bronze is in it for the Colossus. With five kinds it is larger: three goods above, two below. | R372, R373 | Test |
+| D737 | Page | The plate of a gift shows 5 stones as soon as bronze is in it for the Colossus. With five kinds it is larger: three goods above, two below. | R372, R373 | Test |
 | D738 | Pile | 96 cards, 10 with a labyrinth: HPPP 8, HPHP 2. PRPR 5 and MPPP 5. | R374 | Test |
 | D739 | Page | Bronze is three ingots, in the chest after the stone. The chest is narrower on a phone (up to 415, 385 and 340 pixels) and beside the map. The bars for two and for one alone are 672 and 594 pixels wide, and the plate of the Owl or the Fox 384. | R375 | By eye |
 | D740 | Page | A labyrinth that one holds, "How to play", the price list and the welcome to the Hellenistic Age speak of bronze. | R370, R372 | Test |
-| D741 | Rival | The Owl and the Fox use bronze by the same rules. The Fox counts it as two goods when it closes a labyrinth. | R371 | Test |
+| D741 | Rival | The Owl and the Fox use bronze by the same rules. The Fox counts a bronze as a good and its 5 points when it closes a labyrinth or mountains. | R371 | Test |
 | D742 | Page | The dialog "Who plays?" has a third switch, "War". Switching it on switches "Civilisation" on, and switching that one off switches "War" off. | R376 | Test |
 | D743 | Game | A game with "War" has a Siege and gives every player 1 bronze at the start. Without it there is no Siege. | R376, R378 | Test |
 | D744 | Civilisation | With "War", a closed city offers a catapult beside the theatre: 1 bronze and 1 wood. It does not count as a theatre for trade roads. | R377 | Test |
@@ -1201,9 +1205,9 @@ Simulated with the real rules, Owls for all players. 200 games for two, 150 for 
 
 So nothing may need bronze. For two, the Minotaur is out in 6% of the turns instead of 5%, and whoever has the turn holds 3 or more goods in 19% of the turns instead of 14%.
 
-### Open: more points for each bronze that is used
+### 5 points more for each bronze that is used
 
-Not in the mock-up yet. Simulated: so many points more for each bronze in a gift or a wonder, wherever it goes. "Without" is how often the winner had no bronze, counted in games where some players had none. "By chance" is the share of players without bronze in those games. Closing labyrinths goes together with playing well, so the row with 0 points is the one to compare with.
+Chosen: 5 (R386). Simulated before there was bronze in mountains: so many points more for each bronze in a gift or a wonder, wherever it goes. "Without" is how often the winner had no bronze, counted in games where some players had none. "By chance" is the share of players without bronze in those games. Closing labyrinths goes together with playing well, so the row with 0 points is the one to compare with.
 
 | Game | Points for a bronze | Points each | First ahead of second | Without | By chance |
 |---|---|---|---|---|---|
@@ -1217,7 +1221,26 @@ Not in the mock-up yet. Simulated: so many points more for each bronze in a gift
 | Four | 5 | 51 | 25 | 41% | 71% |
 | Four | 8 | 52 | 27 | 40% | 71% |
 
-The 2 extra stones for the Colossus change little: without them he is finished in 80% of the games of two instead of 83%, and in 95% instead of 97% in Mayhem. Not measured: the Fox.
+The 2 extra stones for the Colossus change little: without them he is finished in 80% of the games of two instead of 83%, and in 95% instead of 97% in Mayhem.
+
+### Bronze from mountains too
+
+The first idea was 1 bronze for a range of 4 tiles or more. Owls and the Fox closed such a range about once in ten games, also in long games, so nobody would have seen it. Chosen: every closed range (R385). 150 games each, with 5 points for each bronze:
+
+| Game | Ranges that give bronze | Bronze won, all players | None | Points each | Catapults in a game of War (step 50) |
+|---|---|---|---|---|---|
+| Two | only labyrinths | 3.9 | 31% | 216 | 2.7 |
+| Two | from 4 tiles on | 4.0 | 31% | 217 | 2.6 |
+| Two | from 3 tiles on | 4.5 | 21% | 219 | 2.8 |
+| **Two** | every one | 7.5 | 2% | 226 | 3.9 |
+| Three | only labyrinths | 2.5 | 66% | 92 | 2.2 |
+| **Three** | every one | 4.8 | 30% | 100 | 2.8 |
+| Four | only labyrinths | 1.7 | 81% | 51 | 2.0 |
+| **Four** | every one | 4.1 | 44% | 57 | 2.2 |
+
+The catapults are counted with 1 bronze for everybody at the start and Owls that build one whenever they can: an upper limit. The cost: with four players the winner was one of those without bronze in 15% of the games, against 46% by chance, and in 18% if bronze brings no more points. So bronze goes with winning, mostly because closing lands does.
+
+The Fox against the Owl, 50 to 80 games each, bronze from every range, points for each bronze 0 / 3 / 5 / 8: the Fox won 59 / 61 / 53 / 63% (give or take 6), points each 240 / 243 / 250 / 254, the first ahead of the second by 43 / 48 / 48 / 55. So 5 gives the Fox no advantage that one can measure, and 8 makes the lead larger. Not measured: people, who may aim for bronze.
 
 ## Step 50: how far, how often, and why one bronze at the start
 

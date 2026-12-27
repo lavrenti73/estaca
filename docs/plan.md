@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 50, catapults: Requirements, Architecture and Design have their yes. It waits until step 49 is merged, because catapults cost bronze. Step 49, bronze from the labyrinth, is built next. Requirements, Architecture and Design have their yes as the mock-up shows them. `index.html` is not changed yet. Open: bronze shall pay more wherever it is used, starting from 5 points for each (agreed as a direction). It is simulated (see docs/design.md, step 49), but not yet in the mock-up, and the final number needs a yes. Steps 1 and 4 to 48 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 50, catapults, is in implementation, on top of version 49. Steps 1 and 4 to 49 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -52,8 +52,8 @@
 | 46 | Enter a fourth age in every game: build the Colossus together, the Library and the altar of Pergamon, lay cards with elephants, and pull the plug in the heel of Talos, the bronze giant | accepted |
 | 47 | Read every popup from your own seat when your card set it off, and see the signs for building the right way up when it is your turn. No god breaks more than 3 cards, and a balloon, not a bridge, flies over a temple | accepted |
 | 48 | Hear the shell fly into the moon and Icarus fly, fall and splash, tap a monster and hear it, read the name of an age on one line, and see which goods a treasury or an elephant gave. In Mayhem, Talos never stays on an island that the gods have cut off | accepted |
-| 49 | Win bronze by closing a labyrinth, a fifth good for gifts and wonders, and make the Colossus grow faster with it | in design |
-| 50 | Switch on "War", build catapults in your cities, and break a city card of another player with a stone | in design |
+| 49 | Win bronze by closing a labyrinth or mountains, a fifth good that brings 5 points more in every gift and wonder, and make the Colossus grow faster with it | accepted |
+| 50 | Switch on "War", build catapults in your cities, and break a city card of another player with a stone | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

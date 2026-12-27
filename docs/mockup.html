@@ -474,6 +474,8 @@
   #prices .brings { font-size: 21px; font-weight: 700; text-align: right; white-space: nowrap; }
   #prices .brings small { display: block; font-size: 14px; }
   #prices .brings small svg { display: inline-block; width: 20px; height: 11px; }
+  #prices .brings .more { display: flex; justify-content: end; align-items: center; gap: 3px; font-weight: 600; }
+  #prices .brings .more svg { width: 20px; height: 20px; }
   #prices .brings .later { display: flex; width: max-content; margin-left: auto; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 7px; background: #ffd75e; }
   #prices .brings .later svg { width: 18px; height: 19px; }
   #prices p { margin: 10px 6px 0; font-size: 16px; text-align: center; text-wrap: balance; }
@@ -697,8 +699,8 @@
   <p>A card that you cross counts as a card of your road.</p>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>2 fish</b>. <b>Mountains</b> give <b>2 stones</b>. Your chest shows how many you have.</span></p>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>Close a <b>labyrinth</b> and you get <b>2 bronze</b>. But the <b>Minotaur</b> gets out too! Bronze is one of your goods, like the others, and there is no other way to get it. The <b>Colossus</b> likes it most.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>2 fish</b>. <b>Mountains</b> give <b>2 stones and 1 bronze</b>. Your chest shows how many you have.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>Close a <b>labyrinth</b> and you get <b>2 bronze</b>. But the <b>Minotaur</b> gets out too! Nothing else gives bronze, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
   <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a card. Tap a hammer on the map. You can build on a closed land with one of your cards, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
   <table>
     <tr><td>City: <b>theatre</b></td><td>stone + wood</td><td>6 points</td></tr>
@@ -718,7 +720,7 @@
   <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>5 fish</b> she is a friendly <b>nymph</b> again.</span></p>
   <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your cards and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New cards have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of, but never bronze.</p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. You can still lay cards. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
-  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>6</b> when he is finished. Is there <b>bronze</b> in your gift? Then he gets <b>5 stones</b>, and you get <b>5 points</b> now. After that you can still give, for <b>3 points</b>.</span></p>
+  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>6</b> when he is finished. Is there <b>bronze</b> in your gift? Then he gets <b>5 stones</b>. After that you can still give, for <b>3 points</b>.</span></p>
   <p>Two new wonders give <b>15 points</b> each: <b>the Library</b> in a closed city and <b>the altar</b> in closed mountains. New cards have an <b>elephant</b>. It brings you <b>2 goods</b>, those you have least of, but never bronze.</p>
   <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every card he goes on and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps. In his heel is a <b>gold plug</b>. Lay a card on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps, and all ships sail again.</span></p>
   <p><b>Hold your finger</b> on the map or on your card. Then you can read what it is and what it does.</p>
@@ -780,8 +782,8 @@ const WAR = {
 const STARTING_CARD = "CRPR";
 // The extension "Civilisation".
 const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone", B: "bronze" };
-const INGOT = "B"; // only from a labyrinth: no treasury and no elephant has it
-const BRINGS = { O: "WWO", L: "LL", M: "MM", H: "BB" }; // the goods that a finished grove, lake, range or labyrinth gives to whoever finishes it
+const INGOT = "B"; // only from a labyrinth or from mountains: no treasury and no elephant has it
+const BRINGS = { O: "WWO", L: "LL", M: "MMB", H: "BB" }; // the goods that a finished grove, lake, range or labyrinth gives to whoever finishes it
 const FISH = "L";
 // Two places that are no lands of the cards: a small temple, which can grow, and a village, where three roads meet.
 const GROWING = "T";
@@ -801,7 +803,7 @@ const EVENING = 0.75; // when it comes, as a part of a day
 // For Athena: how many different goods, whichever they are, the points at once, and those when the age begins. A wonder costs the same goods.
 const AGES_IN_GAME = 4;
 const GIFT = { kinds: 3, stones: 3, now: 3, later: 6 };
-const BRONZE_GIFT = 2; // so many stones and points more, when a gift for the Colossus holds bronze
+const BRONZE_USED = { points: 5, stones: 2 }; // what bronze brings more: the points in every gift and every wonder, the stones only for the Colossus
 const BUILDING_STONES = 1; // for Athena, from everything that somebody builds
 const THANKS_STONES = 1; // and for each scourge that is turned back
 // With the extension the temples of Circe come in stages: one card from the beginning, and these many more with each age.
@@ -1806,28 +1808,26 @@ class Civilisation {
     return Civilisation.kindsIn(this.goods[player - 1]) >= GIFT.kinds;
   }
   // The three goods for a statue or a wonder: those that this player has most of, but if possible none that they keep.
-  // Bronze goes last, because it is rare, and only to the Colossus it goes first.
-  offeringOf(player, kept = null, isForStatue = false) {
+  // Bronze goes first, because it brings more points wherever it is used.
+  offeringOf(player, kept = null) {
     const own = this.goods[player - 1];
     const there = Object.keys(GOODS).filter((good) => own[good] > 0);
     const last = (good) => Number((kept ?? "").includes(good));
-    const turnOfBronze = isForStatue && this.wantsBronze ? -1 : 1;
-    const rank = (good) => (good === INGOT ? turnOfBronze : 0);
-    return there.toSorted((one, other) => last(one) - last(other) || rank(one) - rank(other) || own[other] - own[one]).slice(0, GIFT.kinds);
+    const first = (good) => Number(good === INGOT);
+    return there.toSorted((one, other) => last(one) - last(other) || first(other) - first(one) || own[other] - own[one]).slice(0, GIFT.kinds);
   }
-  // Only the Colossus, and only until he is finished.
-  get wantsBronze() {
-    return this.ages.isLast && this.ages.missing > 0;
+  // What bronze among these goods brings more: points always, and stones for the unfinished Colossus.
+  static bronzePoints(offered) {
+    return offered.includes(INGOT) ? BRONZE_USED.points : 0;
   }
-  // How many stones and points more this gift brings.
-  moreFor(offered) {
-    return this.wantsBronze && offered.includes(INGOT) ? BRONZE_GIFT : 0;
+  bronzeStones(offered) {
+    return offered.includes(INGOT) && this.ages.isLast && this.ages.missing > 0 ? BRONZE_USED.stones : 0;
   }
   // What this player keeps after a tap on one of the goods. One that goes is kept now, and the one that was kept longest goes.
   // One that was kept goes now, and the one that they have least of is kept.
-  keptAfter(good, player, kept, isForStatue) {
+  keptAfter(good, player, kept) {
     const own = this.goods[player - 1];
-    const offered = this.offeringOf(player, kept, isForStatue);
+    const offered = this.offeringOf(player, kept);
     const order = (one) => (kept ?? "").indexOf(one);
     const stays = Object.keys(GOODS).filter((one) => own[one] > 0 && !offered.includes(one)).toSorted((one, other) => order(one) - order(other));
     if (offered.includes(good)) return [...stays.slice(1), good].join("");
@@ -1838,11 +1838,10 @@ class Civilisation {
   }
   // Gives how many points more than usual it brings.
   give(player, kept) {
-    const offered = this.offeringOf(player, kept, true);
-    const more = this.moreFor(offered);
+    const offered = this.offeringOf(player, kept);
+    this.ages.addGift(player, this.bronzeStones(offered));
     this.pay(offered, player);
-    this.ages.addGift(player, more);
-    return more;
+    return Civilisation.bronzePoints(offered);
   }
   // One fish in a turn.
   canFeed(player) {
@@ -1910,18 +1909,22 @@ class Civilisation {
   placesFor(player) {
     return this.sites.filter((site) => this.choicesFor(site, player).length > 0);
   }
+  // Gives how many points more than usual it brings: only bronze in a wonder does.
   build(site, kind, player, kept) {
     if (kind in WONDERS) {
-      this.pay(this.offeringOf(player, kept), player);
-      site.wonder = { kind, player };
+      const offered = this.offeringOf(player, kept);
+      const more = Civilisation.bronzePoints(offered);
+      this.pay(offered, player);
+      site.wonder = { kind, player, more };
       site.home = Civilisation.homeOf(site);
-      return;
+      return more;
     }
     this.pay(BUILDINGS[kind].cost, player);
     site.building = { kind, player };
     const own = [...site.cards].filter((placed) => placed.player === player);
     site.home = Civilisation.homeOf(kind === CATAPULT ? { land: site.land, cards: own } : site); // a catapult stands on an own card, so that its owner cannot hit it
     this.ages.addBuilding();
+    return 0;
   }
   pay(goods, player) {
     for (const good of goods) this.goods[player - 1][good]--;
@@ -2220,8 +2223,8 @@ class Score {
     this.totals = this.totals.map((total, i) => (i === player - 1 ? total + points : total));
   }
   // For whoever builds something, also a wonder, or gives something for Athena.
-  addBuilding(player, kind) {
-    this.addExtras([{ player, points: pointsOf(kind) }]);
+  addBuilding(player, kind, more = 0) {
+    this.addExtras([{ player, points: pointsOf(kind) + more }]);
   }
   addGift(player, more = 0) {
     this.addExtras([{ player, points: GIFT.now + more }]);
@@ -2350,12 +2353,12 @@ class Rival {
     const cardsLeft = Object.values(kinds).reduce((sum, count) => sum + count, 0);
     const { good, place, road, lastTurns } = FOX_TRADES;
     const time = Math.min(1, cardsLeft / lastTurns);
-    return { good: good * time, place: place * time, trade: road * TRADE.alone * eveningsLeft };
+    return { good: good * time, bronze: (good + BRONZE_USED.points) * time, place: place * time, trade: road * TRADE.alone * eveningsLeft };
   }
   // What a land brings to both players through the extension, when this player finishes it.
-  static worthOf(landscape, finisher, { good, place, trade }) {
+  static worthOf(landscape, finisher, { good, bronze, place, trade }) {
     const { land, owners } = landscape;
-    const goods = good * (BRINGS[land]?.length ?? 0);
+    const goods = [...(BRINGS[land] ?? "")].reduce((sum, one) => sum + (one === INGOT ? bronze : good), 0);
     const canBuild = Object.values(BUILDINGS).some((building) => building.land === land);
     const eachRoad = Civilisation.isTradeRoad(landscape) ? trade : 0;
     const each = canBuild ? place : eachRoad;
@@ -2836,8 +2839,7 @@ class Game {
     const { civilisation, player, score } = this;
     if (!this.sitesToBuild.includes(site) || !civilisation.choicesFor(site, player).includes(kind)) return;
     this.finishDeed(() => {
-      civilisation.build(site, kind, player, kept);
-      score.addBuilding(player, kind);
+      score.addBuilding(player, kind, civilisation.build(site, kind, player, kept));
     });
   }
   give(kept) {
@@ -3186,7 +3188,7 @@ const GOOD_FLIES = 2400;
 const GOODS_SEEN = 800; // alone: so long the own chest stays after the goods have landed in it
 const CHEST_BELOW = 8; // the gold of a treasury, below its middle
 const GOODS_APART = 26; // hundredths of a card between two goods from one land
-const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land where a good rises
+const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + MOUNTAINS }; // the lands where a good rises
 // A new building, in milliseconds: when its scaffold begins to go and the points come, and when the scaffold is gone.
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
@@ -3207,7 +3209,7 @@ const OWL_STEPS = 9; // of its round over the map
 const AGES = {
   2: { name: "Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> and every new card has a ship. Each ship brings its owner <b>1 point</b> every evening. <b>Three of the six new cards</b> have an olive grove, for wood and oil. Two more <b>temples</b> come too. But <b>Scylla</b> wakes up in a lake. She needs <b>5 fish</b>, and everybody can help. Give her one every day, or you <b>lose 2 points</b> in the evening!" },
   3: { name: "Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>! There is only one of each. A new card with a <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
-  4: { name: "Hellenistic Age", what: "The world grows big!", can: "Everybody has <b>3 coins</b> again. We all build <b>the Colossus</b>, the giant sun god: gifts and buildings, as for Athena. He likes <b>bronze</b> most! Build <b>the Library</b> in a city or <b>the altar</b> in mountains: <b>15 points</b> each! An <b>elephant</b> brings you 2 goods. But <b>Talos</b> marches around the map and throws rocks at our ships. Lay a card <b>at his heel</b>. After <b>3 pulls</b> the plug is out, and he sleeps." },
+  4: { name: "Hellenistic Age", what: "The world grows big!", can: "Everybody has <b>3 coins</b> again. We all build <b>the Colossus</b>, the giant sun god: gifts and buildings, as for Athena. With <b>bronze</b> he grows faster! Build <b>the Library</b> in a city or <b>the altar</b> in mountains: <b>15 points</b> each! An <b>elephant</b> brings you 2 goods. But <b>Talos</b> marches around the map and throws rocks at our ships. Lay a card <b>at his heel</b>. After <b>3 pulls</b> the plug is out, and he sleeps." },
 };
 const COLOSSUS_STANDS = { name: "The Colossus stands!", what: "We built it together.", can: "His torch shines far over the sea. Everybody who gave gets <b>6 points</b> for each gift. You can still give him <b>3 different goods</b> until the last card, for <b>3 points</b>." };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
@@ -5809,14 +5811,16 @@ class Painter {
   // A wonder is something special: a large plate with a gold frame and rays, its points, its name, a large picture and the goods in one row.
   wonderPicture(kind, x = 0) {
     const { wide, high } = WONDER_PLATE;
+    const { civilisation, player } = this.game;
+    const more = Civilisation.bronzePoints(civilisation.offeringOf(player, this.page.kept));
     const rays = Array.from({ length: 12 }, (_, i) => `<path d="M-7,-62L0,-22L7,-62z" transform="rotate(${i * 30})" fill="#ffd75e" opacity=".45"/>`);
     const name = `<text y="-68" text-anchor="middle" font-size="25" font-weight="700" fill="${INK}">${kind[0].toUpperCase()}${kind.slice(1)}</text>`;
-    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for three different goods" transform="translate(${x},0)"><rect class="plate" x="${-wide}" y="${-high}" width="${2 * wide}" height="${2 * high}" rx="22" fill="#fff8e2"/>${at(0, 4, 1, rays.join(""))}${at(0, 8, 1.55, BUILDING_PICTURE[kind])}${name}${this.offeringPicture(84, true)}${at(0, -high, 1.5, Painter.gainPicture(pointsOf(kind), 0))}</g>`;
+    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for three different goods" transform="translate(${x},0)"><rect class="plate" x="${-wide}" y="${-high}" width="${2 * wide}" height="${2 * high}" rx="22" fill="#fff8e2"/>${at(0, 4, 1, rays.join(""))}${at(0, 8, 1.55, BUILDING_PICTURE[kind])}${name}${this.offeringPicture(84, true)}${at(0, -high, 1.5, Painter.gainPicture(pointsOf(kind) + more, 0, more > 0 ? "#ffd75e" : "#fff"))}</g>`;
   }
   // The three goods for a statue or a wonder. Who has more kinds sees the others too, paler: they keep them, and a tap on any one changes that.
   offeringPicture(y, isInRow = false) {
     const { civilisation, player } = this.game;
-    const offered = civilisation.offeringOf(player, this.page.kept, !isInRow);
+    const offered = civilisation.offeringOf(player, this.page.kept);
     const all = Object.keys(GOODS).filter((good) => civilisation.goods[player - 1][good] > 0);
     if (all.length === offered.length) return Painter.costPicture(offered.join(""), y);
     const spots = all.map((_, i) => (isInRow ? [(i - (all.length - 1) / 2) * (all.length > 4 ? 39 : 46), y] : Painter.spotOnGift(i, all.length, y)));
@@ -5860,10 +5864,10 @@ class Painter {
     const { wide, high } = STONE_SIGN;
     return `<g class="forAthena"><rect x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><g transform="translate(-9,0) scale(.6) translate(-50,-18)">${Statue.headAt(age)}</g><text x="9" y="5.500" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">+${BUILDING_STONES}</text></g>`;
   }
-  static gainPicture(points, every) {
+  static gainPicture(points, every, color = "#fff") {
     const half = Painter.gainHalf(every);
     const evening = `<path d="M-1,5a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-4,6H16" stroke="${GOLD}" stroke-width="1.8"/><text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text>`;
-    return `<rect x="${-half}" y="-13" width="${2 * half}" height="26" rx="9" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="${every > 0 ? -17 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#fff">+${points}</text>${every > 0 ? evening : ""}`;
+    return `<rect x="${-half}" y="-13" width="${2 * half}" height="26" rx="9" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="${every > 0 ? -17 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="${color}">+${points}</text>${every > 0 ? evening : ""}`;
   }
   // What the evening pays: a gold line around each trade road, one number for each card, one at each agora, and one above each ship.
   eveningPicture(paid) {
@@ -9054,9 +9058,10 @@ class Statue {
   // The goods and the stones that they bring, below her and turned to the player. A tap just beside the plate counts too.
   pricePicture(player) {
     const { civilisation } = this.page.game;
-    const more = civilisation.moreFor(civilisation.offeringOf(player, this.page.kept, true));
+    const offered = civilisation.offeringOf(player, this.page.kept);
+    const more = Civilisation.bronzePoints(offered);
     const { round, up } = Object.values(civilisation.goods[player - 1]).every((count) => count > 0) ? GIFT_PLATE.five : GIFT_PLATE.four; // five kinds need more room
-    const spots = more > 0 ? [[-36, -10], [-11, -10], [14, -10], [-24, -24], [1, -24]] : [[-24, -10], [1, -10], [-11, -24]];
+    const spots = civilisation.bronzeStones(offered) > 0 ? [[-36, -10], [-11, -10], [14, -10], [-24, -24], [1, -24]] : [[-24, -10], [1, -10], [-11, -24]];
     const stones = spots.map(([x, y]) => blockPicture(x, y - up));
     return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,${142 + round}) rotate(${this.view.turnOf(player)})"><circle class="reach" r="${round + 8}" fill="transparent"/><circle class="plate" r="${round}" fill="#fff8e2"/>${stones.join("")}${this.page.painter.offeringPicture(28)}</g>${Statue.promise(this.view.turnOf(player), civilisation.ages, more, round)}`;
   }
@@ -9111,7 +9116,7 @@ class Statue {
     return [
       { way: "missing", number: ages.missing, picture: "" },
       { way: "gift", high: 56, number: `+${GIFT.stones}`, picture: `<text x="-47" y="5" font-size="14" font-weight="700" fill="${INK}">${GIFT.kinds} of</text>${goods}` },
-      ...(ages.isLast && ages.missing > 0 ? [{ way: "bronze", number: `+${GIFT.stones + BRONZE_GIFT}`, picture: `<text x="-47" y="5" font-size="14" font-weight="700" fill="${INK}">with</text>${at(10, 0, 0.8, GOOD_PICTURE[INGOT])}` }] : []),
+      ...(ages.isLast && ages.missing > 0 ? [{ way: "bronze", number: `+${GIFT.stones + BRONZE_USED.stones}`, picture: `<text x="-47" y="5" font-size="14" font-weight="700" fill="${INK}">with</text>${at(10, 0, 0.8, GOOD_PICTURE[INGOT])}` }] : []),
       { way: "building", number: `+${BUILDING_STONES}`, picture: at(0, 1, 0.42, BUILDING_PICTURE.theatre) },
       ...(ages.gifts.some((count) => count > 0) ? [{ way: "waiting", number: "", picture: Statue.waitingPicture(ages) }] : []),
       ...helping.map((name) => ({ way: name, number: `+${THANKS_STONES}`, picture: at(0, name === "talos" ? 9 : 0, name === "talos" ? 0.42 : 0.55, SCOURGE_PICTURE[name]) })),
@@ -10115,7 +10120,8 @@ class Explainer {
   house(site, { kind, player }) {
     const isStone = this.game.scourges.turnsToStone(site);
     const box = kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
-    const points = `<b>${Explainer.count(pointsOf(kind), "point")}</b> for the player who built it.`;
+    const extra = (kind in WONDERS && site.wonder.more) || 0;
+    const points = `<b>${Explainer.count(pointsOf(kind) + extra, "point")}</b> for the player who built it.`;
     const owner = `${Banner.flag(player)} built it.${isStone ? ` It is <b>stone</b> now, because Medusa is near.` : ""}`;
     const call = kind === "temple" ? this.callOfTemple([...site.cards][0]) : [];
     const now = kind === CATAPULT ? this.whyNoShot(site, player) : owner;
@@ -10177,7 +10183,7 @@ class Explainer {
       return Explainer.plate(HAMMER, "-20 -20 40 40", "You can build here", all.join("<br>"), tap);
     }
     const each = wonders.map((kind) => `<b>${Explainer.nameOf(kind)}</b>: <b>${Explainer.count(pointsOf(kind), "point")}</b>. ${HOUSE_DOES[kind]}`).join("<br>");
-    const points = `${each}<br>It costs any ${GIFT.kinds} different goods.`;
+    const points = `${each}<br>It costs any ${GIFT.kinds} different goods. With <b>bronze</b> it gives <b>${BRONZE_USED.points} points more</b>.`;
     return Explainer.plate(BUILDING_PICTURE[wonder], "-44 -50 88 78", `You can build ${wonders.map(Explainer.withArticle).join(" or ")}`, points, tap);
   }
   // A village, a small temple, a treasury or a ship on this card, if the finger is there.
@@ -10357,7 +10363,9 @@ class PriceList {
   // What it brings at once, and small below that what comes later.
   static pointsPicture(kind, { age, missing }) {
     const later = missing > 0 ? `<small class="later"><svg viewBox="30 -3 40 42" aria-hidden="true">${Statue.headAt(age)}</svg>+${GIFT.later} later</small>` : "";
-    if (kind === "gift") return `<span class="brings">+${GIFT.now}${later}</span>`;
+    const more = `<small class="more">+${BRONZE_USED.points} with <svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[INGOT]}</svg><span class="hidden">bronze</span></small>`;
+    if (kind === "gift") return `<span class="brings">+${GIFT.now}${more}${later}</span>`;
+    if (kind in WONDERS) return `<span class="brings">+${pointsOf(kind)}${more}</span>`;
     const every = BUILDINGS[kind]?.every ?? 0;
     const evening = every > 0 ? `<small>+${every} ${SUNSET}<span class="hidden">every evening</span></small>` : "";
     return `<span class="brings">+${pointsOf(kind)}${evening}</span>`;
@@ -11022,7 +11030,7 @@ class Signs {
   }
   showBuildingPoints(one, left) {
     const { site, kind, player, isNew } = one;
-    const points = pointsOf(kind);
+    const points = pointsOf(kind) + (kind in WONDERS ? site.wonder.more : 0);
     this.put(this.timerOf(one), this.page.painter.pointsAt(site, kind, player, pointsSign(player, points, 0)), left, isNew);
     one.isNew = false;
   }
@@ -11131,7 +11139,7 @@ class Flights {
   }
   // Where a good comes from on its card: from its land, or out of the chest of the treasury, or from the elephant.
   static sourceOf({ good, from }, { edges }) {
-    const side = Math.max(0, edges.indexOf(from ? MEADOW : BROUGHT_BY[good]));
+    const side = Math.max(0, [...edges].findIndex((edge) => (from ? MEADOW : BROUGHT_BY[good]).includes(edge)));
     if (!from) return quarterTurns([50, 24], side);
     const [x, y] = quarterTurns([50, 24], side);
     return [x, y + CHEST_BELOW];
@@ -11929,7 +11937,7 @@ class Page {
     const { player } = this.game;
     this.sounds.play("gift");
     const { civilisation } = this.game;
-    const points = GIFT.now + civilisation.moreFor(civilisation.offeringOf(player, this.kept, true));
+    const points = GIFT.now + Civilisation.bronzePoints(civilisation.offeringOf(player, this.kept));
     this.doDeed(() => this.game.give(this.kept));
     this.statue.isAsked = false;
     this.statue.thank([{ player, points }]);
@@ -12316,7 +12324,7 @@ class Controls {
     if (!this.mayPlay) return;
     const { page } = this;
     const { civilisation, player } = page.game;
-    page.kept = civilisation.keptAfter(dataset.good, player, page.kept, !page.openSite);
+    page.kept = civilisation.keptAfter(dataset.good, player, page.kept);
     this.page.draw();
     this.focusOn(`[data-good="${dataset.good}"]`);
   }
@@ -12788,9 +12796,9 @@ controls.askWhoPlays();
   #demo #title { background: none; color: inherit; margin: 0; font-weight: 700; } #demo:not(.open) { width: auto; } #demo:not(.open) > :not(#title) { display: none; } .table #demo { right: 84px; border-radius: 12px; }
   #demo button { width: 100%; min-height: 38px; margin-top: 5px; padding: 3px 9px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; text-align: left; } #demo .war { background: #a3271d; } #demo summary { margin: 9px 4px 0; font-weight: 700; cursor: pointer; } #demo { max-height: calc(100dvh - 20px); overflow: auto; } #demo p { margin: 6px 4px 0; } #demo label { display: flex; gap: 6px; align-items: center; margin: 7px 4px 0; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo" class="open"><button id="title">Mock-up 50</button>
-    <button class="war" data-demo="build">1 Build a catapult</button><button class="war" data-demo="shoot">2 Shoot at a city</button><button class="war" data-demo="theatre">3 Hit a theatre</button><button class="war" data-demo="empty">4 No stone, no shot</button><button class="war" data-demo="switch">5 The switch "War"</button><button class="war" data-demo="warRules">6 How to play</button>
-    <details><summary>Bronze</summary><button data-demo="maze">Close a labyrinth</button><button data-demo="colossus">Bronze for the Colossus</button><button data-demo="athena">Bronze for Athena</button><button data-demo="wonder">Bronze for a wonder</button><button data-demo="prices">The price list</button><button data-demo="rules">How to play: bronze</button></details>
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo" class="open"><button id="title">Mock-up</button>
+    <details open><summary>Bronze</summary><button data-demo="range">1 Close mountains</button><button data-demo="wonder">2 Bronze for a wonder</button><button data-demo="athena">3 Bronze for Athena</button><button data-demo="colossus">4 Bronze for the Colossus</button><button data-demo="maze">5 Close a labyrinth</button><button data-demo="prices">6 The price list</button><button data-demo="rules">7 How to play</button></details>
+    <details><summary>Catapults</summary><button class="war" data-demo="build">1 Build a catapult</button><button class="war" data-demo="shoot">2 Shoot at a city</button><button class="war" data-demo="theatre">3 Hit a theatre</button><button class="war" data-demo="empty">4 No stone, no shot</button><button class="war" data-demo="switch">5 The switch "War"</button><button class="war" data-demo="warRules">6 How to play</button></details>
     <button data-demo="whole">A whole game</button><label><input type="checkbox" id="four"> Four players</label><p id="todo">Tap a number.</p></div>`);
   const isSmall = () => innerWidth < 700 || innerHeight < 500;
   if (isSmall()) byId("demo").classList.remove("open");
@@ -12836,11 +12844,11 @@ controls.askWhoPlays();
   const isCalm = (g) => g.scourges.out === null && g.board.minotaur.place === null;
   const give = (g, [W, O, L, M, B]) => Object.assign(g.civilisation.goods[g.player - 1], { W, O, L, M, B });
   const say = (text) => (byId("todo").textContent = text);
-  // A place where this card closes a labyrinth, or null.
-  const closing = (g) => {
-    for (const card of Card.inEachTurn("HPPP"))
+  // A place where this card closes a labyrinth or mountains, or null.
+  const closing = (g, edges = "HPPP", closes = LABYRINTH) => {
+    for (const card of Card.inEachTurn(edges))
       for (const { row, column } of g.board.places(card))
-        if (g.board.tryOut(card, { row, column }, g.player, null, (all) => all.some(({ land }) => land === LABYRINTH))) return { turns: card.turns, row, column };
+        if (g.board.tryOut(card, { row, column }, g.player, null, (all) => all.some(({ land }) => land === closes))) return { turns: card.turns, row, column };
     return null;
   };
   // A closed city where this player can build, or none.
@@ -12878,35 +12886,38 @@ controls.askWhoPlays();
     return { game, site, target };
   };
   let later = 0;
+  const closes = (edges, land, words) => {
+    let place = null;
+    const isThere = (g) => g.laid > 14 && isCalm(g) && g.pile.cards.includes(edges) && (place = closing(g, edges, land));
+    const game = open(1, isThere, (g) => g.civilisation.goods.forEach((own, i) => Object.assign(own, { W: 1 + (i % 2), O: 1, L: 0, M: 1, B: 0 })));
+    game.reveal();
+    game.hand = new Card(edges);
+    for (let i = 0; i < 4 && !game.board.fits(game.hand, place.row, place.column); i++) game.turn();
+    page.draw();
+    say(words);
+    later = setTimeout(() => { if (page.game !== game || !game.hand) return; game.choose(place.row, place.column); page.draw(); later = setTimeout(() => page.game === game && game.hand && controls.choose(place.row, place.column), 1300); }, 1200);
+  };
   const shows = {
-    maze: () => {
-      let place = null;
-      const game = open(1, (g) => g.laid > 14 && isCalm(g) && g.pile.cards.includes("HPPP") && (place = closing(g)), (g) => g.civilisation.goods.forEach((own, i) => Object.assign(own, { W: 1 + (i % 2), O: 1, L: 0, M: 1, B: 0 })));
-      game.reveal();
-      game.hand = new Card("HPPP");
-      for (let i = 0; i < 4 && !game.board.fits(game.hand, place.row, place.column); i++) game.turn();
-      page.draw();
-      say("This card closes the labyrinth. Watch the chest of the player.");
-      later = setTimeout(() => { if (page.game !== game || !game.hand) return; game.choose(place.row, place.column); page.draw(); later = setTimeout(() => page.game === game && game.hand && controls.choose(place.row, place.column), 1300); }, 1200);
-    },
+    maze: () => closes("HPPP", LABYRINTH, "This card closes the labyrinth. Watch the chest of the player: 2 bronze."),
+    range: () => closes("MPPP", MOUNTAINS, "This card closes the mountains. Watch the chest of the player: 2 stones, and now 1 bronze too."),
     colossus: () => {
       open(4, (g) => g.civilisation.ages.isLast && isCalm(g) && g.pile.left > 6, (g) => { give(g, [2, 1, 3, 1, 2]); g.civilisation.ages.stones = []; });
       page.statue.isAsked = true;
       page.draw();
-      say("With bronze: 5 stones and 5 points. Tap the bronze to keep it, and see the difference.");
+      say("With bronze: 5 stones instead of 3, and 8 points instead of 3. Tap the bronze to keep it, and see the difference.");
     },
     athena: () => {
       open(2, (g) => g.civilisation.ages.age === 2 && isCalm(g), (g) => { give(g, [2, 1, 3, 1, 1]); g.civilisation.ages.stones = []; });
       page.statue.isAsked = true;
       page.draw();
-      say("You have 5 kinds and give 3. Tap one to change what you keep.");
+      say("With bronze: 8 points instead of 3. Tap the bronze to keep it, and see the difference.");
     },
     wonder: () => {
       const hasPlace = (g) => g.civilisation.sites.find((site) => Civilisation.isFree(site) && site.owners.includes(g.player) && !g.civilisation.forbids(site) && g.civilisation.wondersLeft.some((kind) => WONDERS[kind].land === site.land));
       const game = open(3, (g) => g.civilisation.ages.age === 3 && isCalm(g) && hasPlace(g), (g) => give(g, [1, 1, 2, 1, 1]));
       page.openSite = hasPlace(game);
       page.draw();
-      say("A wonder takes any 3 of your 5 kinds.");
+      say("With bronze: 5 points more. Tap the bronze to keep it, and see the difference.");
     },
     prices: () => {
       const game = open(3, (g) => g.civilisation.ages.age === 3 && isCalm(g), (g) => give(g, [1, 0, 2, 1, 2]));

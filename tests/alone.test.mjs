@@ -29,7 +29,7 @@ test("D473: alone, there is one bar on tablets and computers, and phones keep th
   assert.equal(layout(390, 844), "below", "a phone");
   assert.equal(layout(659, 700), "below");
   assert.equal(layout(1180, 820, false), "beside", "two people on a computer");
-  assert.match(html, /\.ownbar:not\(\.over\) #panel \{[^}]*width: 566px/);
+  assert.match(html, /\.ownbar:not\(\.over\) #panel \{[^}]*width: 594px/);
 });
 
 test("D474: the bar keeps the chest of the player on the turn of the computer, and only the border goes", () => {
@@ -68,7 +68,7 @@ test("D475: the plate of the computer has its flag, head, points and own goods",
   const plate = banner.plateOf(2);
   assert.match(plate, /class="flag"[\s\S]*class="head"[\s\S]*<b>117<\/b>/);
   same(numbersIn(banner.coins(2)), [3, 0, 0, 0, 4]);
-  assert.match(html, /\.ownbar:not\(\.over\) #other \{[^}]*width: 346px; height: 52px/);
+  assert.match(html, /\.ownbar:not\(\.over\) #other \{[^}]*width: 384px; height: 52px/);
 });
 
 test("D476: the card of the computer lies beside its plate, and that of the player in the bar", () => {

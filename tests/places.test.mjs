@@ -7,7 +7,7 @@ const { Ages, Board, Card, Civilisation, Game, Landscape, Pile, Score } = loadRu
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const placed = (edges, player, holds = null, column = 0) => ({ card: new Card(edges, holds), row: 0, column, player });
-const goodsFrom = ([W, O, L, M]) => ({ W, O, L, M });
+const goodsFrom = ([W, O, L, M, B = 0]) => ({ W, O, L, M, B });
 // The extension with one place on each of these lands, all of player 1.
 function civWith(goods, { lands = "C", age = 1 } = {}) {
   const civ = new Civilisation(2, 96);
@@ -117,10 +117,10 @@ test("D409: a gift takes any three different goods, and refuses two kinds, howev
 
 test("D409: without a choice it takes the kinds that one has most of, and with a choice it keeps that one", () => {
   const after = (goods, kept) => { const civ = civWith(goods); civ.give(1, kept); return Object.values(civ.goods[0]); };
-  same(after([1, 4, 2, 3]), [1, 3, 1, 2]);
-  same(after([1, 1, 1, 1]), [0, 0, 0, 1]);
-  same(after([1, 4, 2, 3], "O"), [0, 4, 1, 2]);
-  same(after([1, 4, 0, 3], "O"), [0, 3, 0, 2]);
+  same(after([1, 4, 2, 3]), [1, 3, 1, 2, 0]);
+  same(after([1, 1, 1, 1]), [0, 0, 0, 1, 0]);
+  same(after([1, 4, 2, 3], "O"), [0, 4, 1, 2, 0]);
+  same(after([1, 4, 0, 3], "O"), [0, 3, 0, 2, 0]);
 });
 
 test("D409: a wonder takes three different goods too, and also with a choice", () => {
