@@ -1,7 +1,7 @@
 // The evening while Scylla is hungry: who loses points, and how one sees it before.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules, readAloud } from "./load.mjs";
 
 const { Card, Game, Pile, Rival, Scourges } = loadRules();
 const { Flights, controlsOf, pageWith, read } = loadPage();
@@ -167,17 +167,17 @@ test("D585: in the evening the sign shows what a player lost, and it goes after 
 test("D589: a tap on the sign says what the player can do now", () => {
   const words = (game, player) => wordsOf(pageWith(game).explainer.tribute(player));
   const game = gameWith({ fish: 1 });
-  assert.match(words(game, 1), /^Scylla is hungry Give her a fish today, or you lose 2 points this evening\. Give her a fish$/);
+  assert.match(words(game, 1), /^Scylla is hungry Give her 1 fish today, or you lose 2 points this evening\. Give her a fish$/);
   assert.match(pageWith(game).explainer.tribute(1), /<button data-feeds>/);
-  assert.match(words(game, 2), /You have a fish\. Give it in your turn, before you take a tile\.$/);
-  assert.match(words(gameWith(), 1), /You have no fish\. Close a lake to get some\.$/);
+  assert.match(words(game, 2), /You have fish ?\. Give it in your turn, before you take a tile\.$/);
+  assert.match(words(gameWith(), 1), /You have no fish ?\. Close a lake to get some\.$/);
   game.reveal();
   assert.doesNotMatch(pageWith(game).explainer.tribute(1), /<button/, "the card is taken");
 });
 
 test("D589: at the Fox it says what the Fox will lose, without a button", () => {
   const text = pageWith(gameWith({ fish: 1, rival: new Rival("Fox") })).explainer.tribute(2);
-  assert.match(wordsOf(text), /The Fox gave her no fish today\. Without a fish, the Fox loses 2 points this evening\.$/);
+  assert.match(wordsOf(text), /The Fox gave her no fish today\. Without fish ?, the Fox loses 2 points this evening\.$/);
   assert.doesNotMatch(text, /<button/);
 });
 
@@ -228,7 +228,7 @@ test("D590: after the fish a puff stands where the sign was seen, and without mo
 });
 
 test("D587: her plate, her scene, the welcome and the rules say what the evening costs", () => {
-  assert.match(CREATURES.scylla.does, /no fish today\? Then you <b>lose 2 points<\/b> this evening/);
+  assert.match(readAloud(CREATURES.scylla.does), /no fish today\? Then you <b>lose 2 points<\/b> this evening/);
   assert.match(plain(SCENES.scylla).does, /Feed her every day, or lose 2 points!/);
   assert.match(JSON.stringify(AGES), /Give her one every day, or you <b>lose 2 points<\/b> in the evening/);
   assert.match(html, /Did you give her none\? Then you <b>lose 2 points<\/b>\./);

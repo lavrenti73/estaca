@@ -1,7 +1,7 @@
 // War: catapults that break city cards of other players (step 50).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules, scripts } from "./load.mjs";
+import { html, loadPage, loadRules, scripts, readAloud } from "./load.mjs";
 
 const rules = loadRules();
 const { Card, Civilisation, Game, Landscape, Pile, Rival, Siege } = rules;
@@ -309,7 +309,7 @@ test("D777: without a stone and without a target, it names the stone first", () 
 });
 
 test("D756: How to play has a part about War, which one sees only in a game with War", () => {
-  const part = words(html.match(/<div id="warRules" hidden>[\s\S]*?<\/div>/)[0]);
+  const part = words(readAloud(html).match(/<div id="warRules" hidden>[\s\S]*?<\/div>/)[0]);
   for (const one of [/begins with 1 wood and 1 bronze, and no stone/, /bronze \+ wood/, /3 points/, /1 stone/, /once in a turn/, /5 tiles/, /never the city that you shoot from/, /keeps all points/, /peaceful/]) assert.match(part, one);
   assert.match(scripts.at(-1).code, /byId\("warRules"\)\.hidden = !game\.siege/);
 });

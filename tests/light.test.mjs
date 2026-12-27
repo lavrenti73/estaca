@@ -1,7 +1,7 @@
 // Step 54: a land lights up while one holds it, its words show the goods as pictures, and every text says "tile".
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules, scripts } from "./load.mjs";
+import { html, loadPage, loadRules, scripts, readAloud } from "./load.mjs";
 
 const { Card, Game, Landscape, Pile } = loadRules();
 const { Explainer, Light, controlsOf, pageWith, read, screen } = loadPage();
@@ -147,7 +147,7 @@ test("D801: everybody begins with one wood and one stone, and with War with one 
     const game = Game.for(2, null, true, undefined, war);
     assert.equal(game.canGive, false, "it is no gift for Athena before anybody has laid a tile");
   }
-  assert.match(html, /Everybody begins with <b>1 wood and 1 stone<\/b>/);
+  assert.match(readAloud(html), /Everybody begins with <b>1 wood and 1 stone<\/b>/);
 });
 
 test("D803: at most a quarter of the tiles have a city, in every length of the game", () => {
@@ -164,4 +164,23 @@ test("D804: the words of a land show the goods as pictures, with their names onl
   assert.doesNotMatch(words(says.replace(/<span class="hidden">[^<]*<\/span>/g, "")), /\b(wood|oil)\b/);
   assert.match(words(says), /gets 2 wood 1 oil/);
   assert.match(says, /<b>taverna<\/b> \(<span class="good"><svg class="given"[\s\S]*?<\/svg><span class="hidden"> wood<\/span>\+<svg/);
+});
+
+test("D805: in every popup a price or a payment is a number and a symbol, and a screen reader hears the name", () => {
+  const { inSymbols } = Explainer;
+  assert.match(inSymbols("She needs <b>{5 fish}</b>."), /^She needs <b><span class="good">5<svg class="given"[\s\S]*?<\/svg><span class="hidden"> fish<\/span><\/span><\/b>\.$/);
+  assert.match(inSymbols("{no stone}"), /^<span class="good">no <svg/);
+  assert.match(inSymbols("{2 stones, named}"), /<span class="hidden"> stone<\/span><span aria-hidden="true"> stones<\/span>/, "the word stays beside its picture");
+  assert.equal(inSymbols("no goods here"), "no goods here");
+  assert.match(Explainer.plate("", "0 0 1 1", "Scylla", "{5 fish}"), /class="given"/);
+  assert.match(read("AGES")[2].can, /for \{wood\} and \{oil\}[\s\S]*\{5 fish\}/);
+  assert.match(scripts.at(-1).code, /querySelector\("\.can"\)\.innerHTML = Explainer\.inSymbols\(can\)/);
+  assert.match(read("Scene").picture("scylla", 4), /She needs 5<\/text><g[\s\S]*>\. Everybody can help!<\/text>/);
+});
+
+test("D805: a price or a payment is a word nowhere, only where one learns the goods, and stone that nobody pays stays a word", () => {
+  const texts = [html.match(/<div id="civRules"[\s\S]*?<!-- the end/)[0], html.match(/<div id="warRules"[\s\S]*?<\/div>/)[0], JSON.stringify(read("AGES"))];
+  for (const text of texts) assert.doesNotMatch(text.replace(/\{[\w, ]+\}/g, ""), /(\d|no|\+|gives|with|never) (<b>)?(wood|oil|fish|stone|bronze)\b/i);
+  for (const good of Object.values(read("GOODS"))) assert.equal([...texts[0].matchAll(new RegExp(`\\{\\d ${good}s?, named\\}`, "g"))].length, 1, good);
+  assert.match(read("CREATURES").medusa.does, /is <b>stone<\/b>/);
 });

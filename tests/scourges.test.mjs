@@ -1,7 +1,7 @@
 // Scylla and Medusa: when they come, what they do, and what turns them back.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadRules } from "./load.mjs";
+import { html, loadRules, readAloud } from "./load.mjs";
 
 const { Card, Civilisation, Game, Pile, Rival, Scourges } = loadRules();
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -109,7 +109,7 @@ test("D441: she needs five fish, one less after each, and none when she is not o
 });
 
 test("D442: \"How to play\" says how to get fish for her", () => {
-  assert.match(html.replace(/<[^>]*>/g, ""), /Scylla wakes up.*Tap her to give her one.*Close a lake to get more fish/);
+  assert.match(readAloud(html).replace(/<[^>]*>/g, ""), /Scylla wakes up.*Tap her to give her one.*Close a lake to get more fish/);
 });
 
 test("D418: while she is out no ship pays and no harbour can be built", () => {

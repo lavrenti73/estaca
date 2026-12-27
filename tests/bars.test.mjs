@@ -1,7 +1,7 @@
 // The nameplate bars, the strong colours, the calmer map, and what the page shows of scourges and new places.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules, scripts } from "./load.mjs";
+import { html, loadPage, loadRules, scripts, readAloud } from "./load.mjs";
 
 const { Card, Civilisation, Game, Pile, Rival } = loadRules();
 const { Banner, Life, Painter, PriceList, ScourgeScene, Signs, Statue, View, controlsOf, pageWith, screen } = loadPage();
@@ -254,7 +254,7 @@ test("D432: the squares that would be her mirror carry a small mirror, while a c
 });
 
 test("D433: the welcome names the new scourge, and \"How to play\" has lines for all that is new", () => {
-  const ages = code.match(/const AGES = \{[\s\S]*?\n\};/)[0];
+  const ages = readAloud(code).match(/const AGES = \{[\s\S]*?\n\};/)[0];
   assert.match(ages, /2: \{[^}]*Scylla/);
   assert.match(ages, /3: \{[^}]*Medusa/);
   const words = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");

@@ -177,6 +177,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N161 | "i am not getting excisive cities and lakes.. no mountains and grooves.. i can't build anyting ... bad luck?" and, to the proposal of 1 wood and 1 stone at the start, "i love it all" | (not asked yet) |
 | N162 | "too many cities!!!" and, to the swap of seven tiles, "Perfect.. let's do it" | (not asked yet) |
 | N163 | "i meant in the highlight..i would prefer to see the elemnts symbols.." | (not asked yet) |
+| N164 | "do we have symbols also with out pop ups? (price an pay outs?)" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -597,6 +598,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R410 | 54 | The first age still lasts long enough to be played, although everybody begins with goods. | N161 | Athena is finished before each player has laid about ten tiles, in a game of two. |
 | R411 | 54 | At most a quarter of the tiles have a city, in every length of the game. More have a grove or mountains, which bring wood and stone. | N162, N161 | A city stands on nearly every third tile, as in version 53. |
 | R412 | 54 | The words of a lit land show the goods as the same pictures as in the chest, with their number, and not as names. The chest, the prices and the gifts stay as they are, without names. | N163 | Somebody reads "2 wood" in the words of a grove, or a name beside a picture in the chest. |
+| R413 | 54 | In every popup and in "How to play", a price or a payment in goods is a number and the picture from the chest. Only the first lines in "How to play", where one learns the goods, show each name once beside its picture. Stone that nobody pays, as near Medusa, stays a word. | N164 | A popup says "5 fish" or "stone + wood" in words, or somebody cannot find out what a picture means. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

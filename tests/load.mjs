@@ -4,6 +4,9 @@ import vm from "node:vm";
 
 export const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
+// Goods stand in the texts as "{2 wood}", and the page draws a symbol there. This gives the text as somebody reads it aloud.
+export const readAloud = (text) => text.replace(/\{((?:(?:\d+|no) )?(?:wood|oil|fish|stones?|bronze))(?:, named)?\}/g, "$1");
+
 // Every <script> of the page: its attributes and its code.
 export const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .map(([, attributes, code]) => ({ attributes, code }));

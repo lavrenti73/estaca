@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1, 4 to 51 and 53 are accepted (version 53, an optimised game). Step 54 is open, at the Implementation gate: a land lights up while somebody holds it, monsters wait for the welcome, everybody begins with goods, and fewer tiles have a city. It is built as version 54. Step 2 is planned and not asked for yet.
+**Now:** Steps 1, 4 to 51 and 53 are accepted (version 53, an optimised game). Step 54 is open, at the Implementation and Validation gate: a land lights up while somebody holds it, monsters wait for the welcome, everybody begins with goods, and fewer tiles have a city. It is built as version 54. Step 2 is planned and not asked for yet.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -58,7 +58,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 50 | Switch on "War", build catapults in your cities, and break a city card of another player with a stone | accepted |
 | 51 | Be offered the newest version of the game before a new game starts, also from the icon on the home screen. See on each hammer what one can build, and at the catapult what a shot needs | accepted |
 | 53 | Play the same game, as smooth as before, with much less work for the device, and see the rest of a scene when you come back to it | accepted |
-| 54 | Hold a finger on a land and see the whole land light up, with its gaps and the flags of its owners. Read "tiles" instead of "cards" everywhere. Meet a new monster only after its age was announced. Begin with wood and stone, on a map with fewer cities | in implementation |
+| 54 | Hold a finger on a land and see the whole land light up, with its gaps and the flags of its owners. Read "tiles" instead of "cards" everywhere. Meet a new monster only after its age was announced. Begin with wood and stone, on a map with fewer cities | at Implementation and Validation, waits for the student |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

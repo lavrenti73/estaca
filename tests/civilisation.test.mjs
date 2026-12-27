@@ -1,7 +1,7 @@
 // The extension: goods, buildings, trade roads and evenings.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules, readAloud } from "./load.mjs";
 
 const { Board, Card, Civilisation, Game, Landscape, Pile, Rival, Score } = loadRules();
 const { Banner, controlsOf, screen } = loadPage();
@@ -269,7 +269,7 @@ test("D299, D739: the chest is one line: coin, wood, oil, fish, stone and bronze
 });
 
 test("D307: the part \"Civilisation\" in \"How to play\" has the numbers of the rules", () => {
-  const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<\/td><td>/g, " | ").replace(/<[^>]*>/g, "");
+  const part = readAloud(html).match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<\/td><td>/g, " | ").replace(/<[^>]*>/g, "");
   const scoreFor = (kind) => { const score = new Score(2); score.addBuilding(1, kind); return score.totals[0]; };
   for (const [kind, cost] of [["theatre", "stone + wood"], ["agora", "stone + fish"], ["harbour", "wood + fish"], ["taverna", "wood + oil"], ["temple", "stone + oil"]]) {
     const row = part.split("\n").find((line) => line.includes(kind) && line.includes(cost));
@@ -337,7 +337,7 @@ test("D309: Enter does the same as a tap", () => {
 });
 
 test("D447: \"How to play\" says that a grove gives 2 wood and 1 oil", () => {
-  assert.ok(html.replace(/<[^>]*>/g, "").includes("Close an olive grove and you get 2 wood and 1 oil"));
+  assert.ok(readAloud(html).replace(/<[^>]*>/g, "").includes("Close an olive grove and you get 2 wood and 1 oil"));
 });
 
 test("D453: a grove is worth three goods to the Fox, and a lake two", () => {

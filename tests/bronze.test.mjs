@@ -1,7 +1,7 @@
 // Bronze: a fifth good, from labyrinths and mountains, that brings more points in every gift and wonder (step 49).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules, readAloud } from "./load.mjs";
 
 const { Board, Card, Civilisation, Game, Landscape, Pile, Rival, Score } = loadRules();
 const { Explainer, Flights, PriceList, Statue, controlsOf, pageWith, read } = loadPage();
@@ -86,7 +86,7 @@ test("D763: the price list says +5 with bronze at the gift and at each wonder, a
   const ages = { age: LAST, missing: 5 };
   for (const kind of ["gift", "oracle", "stadium", "library"]) assert.match(PriceList.pointsPicture(kind, ages), /\+5 with [\s\S]*bronze/, kind);
   for (const kind of ["theatre", "agora"]) assert.doesNotMatch(PriceList.pointsPicture(kind, ages), /bronze/, kind);
-  assert.match(html, /<b>Mountains<\/b> give <b>2 stones and 1 bronze<\/b>/);
+  assert.match(readAloud(html), /<b>Mountains<\/b> give <b>2 stones and 1 bronze<\/b>/);
   assert.match(html, /Then you get <b>5 points more<\/b>, every time/);
 });
 
@@ -188,8 +188,8 @@ test("D740: a labyrinth that one holds, the price list and \"How to play\" speak
   assert.match(text, /Minotaur/);
   game.civilisation = null;
   assert.doesNotMatch(new Explainer(page).whatItHides(false), /bronze/);
-  assert.match(html, /Close a <b>labyrinth<\/b> and you get <b>2 bronze<\/b>/);
-  assert.match(html, /With <b>bronze<\/b> he grows faster!/);
+  assert.match(readAloud(html), /Close a <b>labyrinth<\/b> and you get <b>2 bronze<\/b>/);
+  assert.match(readAloud(html), /With <b>bronze<\/b> he grows faster!/);
   same(read("GOODS").B, "bronze");
   assert.ok(read("GOOD_PICTURE").B.length > 100);
 });
