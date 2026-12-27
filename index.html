@@ -2581,8 +2581,8 @@ const ZOOM_STEP = 1.25;
 const DOUBLE_TAP = { time: 400, distance: 40 }; // milliseconds and pixels between two taps that Safari takes as one gesture
 const DRAG_STARTS_AT = 8; // pixels: less than this is still a tap
 const ARROW_KEY_MOVES = 60; // pixels
-const BIGGEST_CARD_FACE_TO_FACE = 110; // pixels: smaller than BIGGEST_CARD, so that the map needs to move less often
-const SPARE_SQUARES = 2; // face to face, the first view leaves this many more squares free, for the same reason
+const BIGGEST_CARD_TO_KEEP = 110; // pixels: face to face and alone, where the size stays. Smaller than BIGGEST_CARD, so that the map needs to move less often
+const SPARE_SQUARES = 2; // the first view leaves this many more squares free then, for the same reason
 const FADE_OUT = 350; // milliseconds: the texts of the banner disappear
 const FADE_IN = 900; // milliseconds: they appear on the other side
 const GLIDE = 1200; // milliseconds: the map moves to make room
@@ -2692,7 +2692,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 43, made: "27 Dec 2026, 10:27" };
+const VERSION = { step: 44, made: "27 Dec 2026, 10:52" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
@@ -5597,8 +5597,9 @@ class View {
     const { newest, board } = this.game;
     const { x, y, columns, rows } = this.wholeMap();
     const { width, height } = this.room(this.coveredByButtons());
-    const spare = this.faceToFace && smallest > 0 ? SPARE_SQUARES : 0;
-    const biggest = this.faceToFace ? BIGGEST_CARD_FACE_TO_FACE : BIGGEST_CARD;
+    const keepsSize = this.faceToFace || this.game.rival !== null;
+    const spare = keepsSize && smallest > 0 ? SPARE_SQUARES : 0;
+    const biggest = keepsSize ? BIGGEST_CARD_TO_KEEP : BIGGEST_CARD;
     const size = Math.min(biggest, width / (columns + spare), height / (rows + spare));
     this.middle = { x, y };
     this.cardSize = Math.max(size, smallest);
@@ -5658,10 +5659,27 @@ class View {
     const need = fits(all) ? whole : { ...middleOf(this.game.newest), columns: 3, rows: 3 };
     this.glideTo(View.calmView({ middle: this.middle, cardSize: this.cardSize }, need, fits(clear) ? clear : all));
   }
+  // Alone the size belongs to the player. The map only glides, as far as needed to show this square and those around it.
+  showAround(square) {
+    this.stopGlide();
+    this.makeWayForPlate();
+    const need = { ...middleOf(square), columns: 3, rows: 3 };
+    const room = this.room(2 * this.coveredByButtons()); // as much at the top as at the bottom, so the middle stays the middle
+    this.glideTo(View.slide({ middle: this.middle, cardSize: this.cardSize }, need, room));
+  }
+  // From now on nothing new comes below the plate of the computer. What one sees does not move.
+  makeWayForPlate() {
+    if (!this.alone || this.keepsClear) return;
+    this.keepsClear = true;
+    this.middle = { x: this.middle.x, y: this.middle.y + (OWN_BAR.above * 50) / this.cardSize };
+  }
   // The view that shows what is needed and is nearest to the view now.
   static calmView({ middle, cardSize }, need, room) {
     const largest = Math.min(room.width / need.columns, room.height / need.rows);
-    const size = Math.max(SMALLEST_CARD, Math.min(cardSize, largest));
+    return View.slide({ middle, cardSize: Math.max(SMALLEST_CARD, Math.min(cardSize, largest)) }, need, room);
+  }
+  // The same, but the cards keep their size.
+  static slide({ middle, cardSize: size }, need, room) {
     const nearest = (now, wanted, squares, pixels) => {
       const free = Math.max(0, (pixels * 50) / size - squares * 50);
       const away = wanted - now;
@@ -10389,7 +10407,8 @@ class Page {
   }
   afterCard() {
     this.welcomeNewAge();
-    if (this.view.faceToFace) this.view.makeRoom();
+    if (this.game.rival) this.view.showAround(this.game.newest);
+    else if (this.view.faceToFace) this.view.makeRoom();
     else this.view.showWholeMap(SMALLEST_CARD);
   }
   // A new window size keeps the view that the players chose.
@@ -10970,7 +10989,7 @@ class Controls {
     page.draw();
     if (move.crossing && !(await pause(RIVAL_TIME.coin))) return;
     game.choose(move.row, move.column);
-    page.view.bringIntoView(move);
+    page.view.showAround(move);
     page.draw();
     if (!(await pause(RIVAL_TIME.square))) return;
     await this.choose(move.row, move.column);

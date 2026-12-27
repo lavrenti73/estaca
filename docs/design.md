@@ -650,6 +650,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D651 | Ages | In a long game she needs 6 stones for the second age and 13 for the third. | R332 | Test |
 | D652 | Rival | It never overlooks a hole. A move that closes one counts 2 points more, and 2 points less for each hole that it makes and that no hidden card fits. It knows the kinds of card that are left, not their order. | R333 | Test |
 | D653 | Rival | In a long game it gives early to Athena for as large a part of the game as before: so long as more than 84 cards are hidden, not 56. Nothing else changes in how it thinks. The Fox still has one second for a move. | R334 | Test |
+| D654 | Page | Alone, laying a card never changes the size of the cards. This is so for both players, also after "All", and at the end of the game. | R335 | Test |
+| D655 | Page | Alone, the map glides to the square that the Owl or the Fox has chosen, before it lays its card, and to every new card. It glides only as far as needed to show the square and the squares around it, and not at all when they can be seen already. None of them lies below the plate of the computer. (It changes D25 for playing alone.) | R336 | Test |
+| D656 | Page | Alone, a new game begins with cards of at most 110 pixels and two more free squares, as it does face to face, so that there is room for some turns. | R335 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -1022,3 +1025,15 @@ So the fillers alone hardly help: for each 100 cards there are 17 holes today an
 120 cards were tried as well (against the Owl, only 60 games): the third age came in nearly every game, with 26 to 30 cards and about two evenings left. A real choice between good squares came in 27 of 100 turns with 144 cards and in 23 today, so the plain cards do not make it duller.
 
 Price: the finished map is about 19 squares wide instead of 16, so each card is about a fifth smaller when one sees the whole map. The Fox computes about twice as long for a move at the same depth, and is stopped after one second as before.
+
+### Step 44: the zoom belongs to the player
+
+Why the size changed: after every card the page fitted the whole map to the screen again. That undid the size of the player twice in each round, after their own card and after that of the Owl or the Fox.
+
+| | Value | Why |
+|---|---|---|
+| Largest card at the start, alone | 110 pixels, 150 before | The size stays now, so it begins with more room |
+| Free squares at the start, alone | 2 more | On a phone the first cards are 78 pixels wide, and five fit side by side |
+| Time of a glide | 1.2 seconds, as face to face | |
+
+Price: the map does not become smaller by itself when it grows. The player makes it smaller, or presses "All", which has a gold border when a square for the card is outside the screen.

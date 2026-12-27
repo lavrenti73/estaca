@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows a longer game for playing alone, with 48 more cards.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. Playing alone, the zoom stays as the player set it.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2581,8 +2581,8 @@ const ZOOM_STEP = 1.25;
 const DOUBLE_TAP = { time: 400, distance: 40 }; // milliseconds and pixels between two taps that Safari takes as one gesture
 const DRAG_STARTS_AT = 8; // pixels: less than this is still a tap
 const ARROW_KEY_MOVES = 60; // pixels
-const BIGGEST_CARD_FACE_TO_FACE = 110; // pixels: smaller than BIGGEST_CARD, so that the map needs to move less often
-const SPARE_SQUARES = 2; // face to face, the first view leaves this many more squares free, for the same reason
+const BIGGEST_CARD_TO_KEEP = 110; // pixels: face to face and alone, where the size stays. Smaller than BIGGEST_CARD, so that the map needs to move less often
+const SPARE_SQUARES = 2; // the first view leaves this many more squares free then, for the same reason
 const FADE_OUT = 350; // milliseconds: the texts of the banner disappear
 const FADE_IN = 900; // milliseconds: they appear on the other side
 const GLIDE = 1200; // milliseconds: the map moves to make room
@@ -2692,7 +2692,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: "43, mock-up", made: "27 Dec 2026" };
+const VERSION = { step: "44, mock-up", made: "27 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
@@ -5597,8 +5597,9 @@ class View {
     const { newest, board } = this.game;
     const { x, y, columns, rows } = this.wholeMap();
     const { width, height } = this.room(this.coveredByButtons());
-    const spare = this.faceToFace && smallest > 0 ? SPARE_SQUARES : 0;
-    const biggest = this.faceToFace ? BIGGEST_CARD_FACE_TO_FACE : BIGGEST_CARD;
+    const keepsSize = this.faceToFace || this.game.rival !== null;
+    const spare = keepsSize && smallest > 0 ? SPARE_SQUARES : 0;
+    const biggest = keepsSize ? BIGGEST_CARD_TO_KEEP : BIGGEST_CARD;
     const size = Math.min(biggest, width / (columns + spare), height / (rows + spare));
     this.middle = { x, y };
     this.cardSize = Math.max(size, smallest);
@@ -5658,10 +5659,27 @@ class View {
     const need = fits(all) ? whole : { ...middleOf(this.game.newest), columns: 3, rows: 3 };
     this.glideTo(View.calmView({ middle: this.middle, cardSize: this.cardSize }, need, fits(clear) ? clear : all));
   }
+  // Alone the size belongs to the player. The map only glides, as far as needed to show this square and those around it.
+  showAround(square) {
+    this.stopGlide();
+    this.makeWayForPlate();
+    const need = { ...middleOf(square), columns: 3, rows: 3 };
+    const room = this.room(2 * this.coveredByButtons()); // as much at the top as at the bottom, so the middle stays the middle
+    this.glideTo(View.slide({ middle: this.middle, cardSize: this.cardSize }, need, room));
+  }
+  // From now on nothing new comes below the plate of the computer. What one sees does not move.
+  makeWayForPlate() {
+    if (!this.alone || this.keepsClear) return;
+    this.keepsClear = true;
+    this.middle = { x: this.middle.x, y: this.middle.y + (OWN_BAR.above * 50) / this.cardSize };
+  }
   // The view that shows what is needed and is nearest to the view now.
   static calmView({ middle, cardSize }, need, room) {
     const largest = Math.min(room.width / need.columns, room.height / need.rows);
-    const size = Math.max(SMALLEST_CARD, Math.min(cardSize, largest));
+    return View.slide({ middle, cardSize: Math.max(SMALLEST_CARD, Math.min(cardSize, largest)) }, need, room);
+  }
+  // The same, but the cards keep their size.
+  static slide({ middle, cardSize: size }, need, room) {
     const nearest = (now, wanted, squares, pixels) => {
       const free = Math.max(0, (pixels * 50) / size - squares * 50);
       const away = wanted - now;
@@ -10389,7 +10407,8 @@ class Page {
   }
   afterCard() {
     this.welcomeNewAge();
-    if (this.view.faceToFace) this.view.makeRoom();
+    if (this.game.rival) this.view.showAround(this.game.newest);
+    else if (this.view.faceToFace) this.view.makeRoom();
     else this.view.showWholeMap(SMALLEST_CARD);
   }
   // A new window size keeps the view that the players chose.
@@ -10970,7 +10989,7 @@ class Controls {
     page.draw();
     if (move.crossing && !(await pause(RIVAL_TIME.coin))) return;
     game.choose(move.row, move.column);
-    page.view.bringIntoView(move);
+    page.view.showAround(move);
     page.draw();
     if (!(await pause(RIVAL_TIME.square))) return;
     await this.choose(move.row, move.column);
@@ -11269,89 +11288,50 @@ page.sky.hangUp();
 page.start(new Game());
 const controls = new Controls(page);
 controls.askWhoPlays();
-// ---------- Only in the mock-up: finished maps, played by the programs, and the new cards.
-const DEMO = {
-  // Owls lay the cards for both, so that it is quick. "neat" is whether they care for the map.
-  *finish(length, neat, seed) {
-    const usual = Math.random, taste = Rival.beautyOf;
-    let n = seed;
-    const chance = () => ((n = (n * 16807) % 2147483647) / 2147483647);
-    const inDemo = (work) => {
-      Math.random = chance;
-      if (!neat) Rival.beautyOf = () => 0;
-      try { return work(); } finally { Math.random = usual; Rival.beautyOf = taste; }
-    };
-    const owl = new Rival("Owl", chance);
-    owl.sharpness = () => 0.5;
-    const g = inDemo(() => Game.for(2, new Rival("Owl"), true, length)), real = g.rival;
-    g.rival = owl;
-    while (!g.over) {
-      const goesOn = inDemo(() => {
-        for (let deed = g.rivalsDeed ?? null; deed; deed = g.rivalsDeed ?? null) g.act(deed);
-        g.reveal();
-        if (!g.hand) return false;
-        const move = owl.chooseMove(g.viewForRival);
-        g.prepare(move);
-        g.choose(move.row, move.column);
-        g.choose(move.row, move.column);
-        return true;
-      });
-      if (!goesOn) break;
-      yield g;
-    }
-    g.rival = real;
-    return g;
-  },
-};
+// ---------- Only in the mock-up: compare the two rules, and start in the middle of a game.
 {
+  let isNew = true;
+  const { showAround } = View.prototype;
+  View.prototype.showAround = function (square) {
+    if (isNew) return showAround.call(this, square);
+    if (this.game.hand) this.bringIntoView(square);
+    else this.showWholeMap(SMALLEST_CARD);
+  };
   const css = document.createElement("style");
-  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 8%; width: 196px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
-  #demo summary { padding: 6px 4px; font-weight: 700; cursor: pointer; } #demo:not([open]) { width: auto; } #demo b { display: block; margin: 8px 2px 2px; font-size: 13px; } #demo p { margin: 2px; line-height: 1.3; }
-  #demo button { width: 100%; min-height: 40px; margin-top: 4px; padding: 3px 7px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; }
-  #newOnes { width: min(760px, 94vw); max-height: 90vh; overflow: auto; } #newOnes h3 { margin: 14px 0 6px; font-size: 17px; } #newOnes .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; } #newOnes svg { display: block; width: 100%; border-radius: 6px; } #newOnes span { display: block; text-align: center; font-size: 14px; font-weight: 600; }`;
+  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 14%; width: 190px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
+  #demo summary { padding: 8px 4px; font-weight: 700; cursor: pointer; } #demo:not([open]) { width: auto; } #demo label { display: flex; align-items: center; gap: 6px; min-height: 36px; } #demo p { margin: 4px 2px; line-height: 1.3; }
+  #demo button { width: 100%; min-height: 40px; margin-top: 4px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 43</summary>
-    <b>1. Look at a finished map</b><button data-map="long">Long game, 144 cards</button><button data-map="normal">Today, 96 cards</button>
-    <b>2. The 48 extra cards</b><button data-cards>Show them</button>
-    <b>3. Play it</b><p>Choose Long, then the Owl or the Fox.</p><button data-play>Who plays?</button></details>
-    `);
-  document.body.insertAdjacentHTML("beforeend", `<dialog id="newOnes"><h2>48 extra cards for a long game</h2><div></div><button>Back</button></dialog>`);
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 44</summary>
+    <button data-middle="Owl">30 cards in, with the Owl</button><button data-middle="Fox">30 cards in, with the Fox</button>
+    <p>Zoom as you like, then play.</p>
+    <label><input type="radio" name="rule" value="new" checked> The zoom stays</label><label><input type="radio" name="rule" value="old"> As it is today</label></details>`);
   if (innerWidth < 700) byId("demo").open = false;
-  const seeds = { long: 11, normal: 11 };
-  const closeAll = () => document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-  const show = (kind, button) => {
-    const text = button.textContent, isLong = kind === "long";
-    button.disabled = true;
-    const run = DEMO.finish(LENGTHS[kind], isLong, seeds[kind]++), piece = () => {
-      const until = performance.now() + 40;
-      let step;
-      do step = run.next(); while (!step.done && performance.now() < until);
-      if (!step.done) {
-        button.textContent = `${step.value.pile.left} cards left`;
-        return setTimeout(piece);
-      }
-      button.textContent = text;
-      button.disabled = false;
-      const game = step.value;
-      page.start(game);
-      page.scene.stop();
-      page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
-      byId("all").click();
-    };
-    piece();
+  for (const choice of document.querySelectorAll('[name="rule"]')) choice.onchange = () => (isNew = choice.value === "new");
+  // Two Owls lay the first cards quickly.
+  const begin = (name) => {
+    const game = Game.for(2, new Rival(name), true, LENGTHS.normal), { rival } = game, owl = new Rival("Owl");
+    game.rival = owl;
+    while (!game.over && (game.board.cards.length < 30 || game.player !== 1)) {
+      for (let deed = game.rivalsDeed; deed; deed = game.rivalsDeed) game.act(deed);
+      game.reveal();
+      if (!game.hand) break;
+      const move = owl.chooseMove(game.viewForRival);
+      game.prepare(move);
+      game.choose(move.row, move.column);
+      game.choose(move.row, move.column);
+    }
+    game.rival = rival;
+    return game;
   };
-  for (const button of document.querySelectorAll("[data-map]")) button.onclick = () => { closeAll(); show(button.dataset.map, button); };
-  const groups = [["Roads", (e) => e.includes("R")], ["One thing alone", (e) => !e.includes("R") && new Set(e.replaceAll("P", "")).size === 1], ["Fillers: two different things side by side", (e) => new Set(e.replaceAll(/[PR]/g, "")).size === 2]];
-  document.querySelector("[data-cards]").onclick = () => {
-    byId("newOnes").children[1].innerHTML = groups.map(([title, isIn]) => {
-      const cards = Object.entries(LENGTHS.long.more).filter(([edges]) => isIn(edges));
-      return `<h3>${title}: ${cards.reduce((sum, [, count]) => sum + count, 0)}</h3><div class="grid">${cards.map(([edges, count]) => `<div><svg viewBox="0 0 100 100">${page.painter.cardPicture(new Card(edges))}</svg><span>${count} ×</span></div>`).join("")}</div>`;
-    }).join("");
-    byId("newOnes").showModal();
+  for (const button of document.querySelectorAll("[data-middle]")) button.onclick = () => {
+    for (const one of document.querySelectorAll("dialog[open]")) one.close();
+    const game = begin(button.dataset.middle);
+    page.start(game);
+    page.scene.stop();
+    page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
+    if (innerWidth < 700) byId("demo").open = false;
   };
-  byId("newOnes").lastElementChild.onclick = () => byId("newOnes").close();
-  document.querySelector("[data-play]").onclick = () => { page.start(new Game()); controls.askWhoPlays(); };
-  document.querySelector('#length [value="long"]').checked = true;
 }
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));

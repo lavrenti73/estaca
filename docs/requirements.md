@@ -143,6 +143,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N127 | "one more thing.. I don't like the sound of a finish olive grove too much (although it is very true that cicadas are noisier there :) )" | (not asked yet) |
 | N128 | "When playng solo, we could have more tiles to build more..." and "more simple tiles.. roads, single structure, and may some more filler tiles (the ones that put togehter 2 different structures)" | (not asked yet) |
 | N129 | "fox and owl don't chose for the beauty to fill a whole, even if they loose points :)", and "yes, please" to: if filling a hole costs them only a point or two, they do it. "they loose points as I would because I want nicer maps as well" | (not asked yet) |
+| N130 | "can we avoid the zoom change when the flox/owl plays? ... position change is ok .. but not the zoom lavel" and "i shouldbe in control" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -485,6 +486,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R332 | 43 | In a long game there is time to build: nine days instead of six, each as long as before, and Athena needs 6 and 13 stones instead of 5 and 11. | N128, N40 | In simulated long games the third age comes in fewer than 90 of 100, or it brings fewer than two evenings on average. |
 | R333 | 43 | The Owl and the Fox care for the map, in every game alone: they close a hole, and avoid making one that no hidden card can fill, when that costs them no more than about two points. A hole is an empty square with cards on three or four sides. | N129, N28 | In simulated games as many holes stay as before, or one of them gives away many points for a hole. |
 | R334 | 43 | Both rivals stay as strong as they were, also in a long game and against a player who cares for the map. (It keeps the limits of R127, R177 and R323.) | N129, N28, N41 | In simulated games a middling player wins fewer than 35 or more than 80 of 100 against one of them. |
+| R335 | 44 | Whoever plays alone decides how large the map is. No card changes its size, neither their own nor one of the Owl or the Fox, also at the end of the game. Only two fingers, the wheel, the keys + and −, "All" and a new game change it. A game for two, three or four people stays as it is. | N130 | Somebody who plays alone sets a size, a card is laid, and the cards are larger or smaller than before. |
+| R336 | 44 | The map may still move alone, but only when the new card or a square around it would not be seen, only as far as needed, and slowly. | N130, N28 | A card of the Owl or the Fox is laid where one cannot see it, or the map moves although the card could be seen. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
