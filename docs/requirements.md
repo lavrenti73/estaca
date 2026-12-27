@@ -155,6 +155,10 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N139 | "the minotaur popup shuld be in the orienation of the player that layed the last tile. maybe this applies other popups as well.", and "same with tje build icons" | (not asked yet) |
 | N140 | "gods distruciotn is max 3" | (not asked yet) |
 | N141 | "ooo temple with coin... not a bridge!! a balloon :)" | (not asked yet) |
+| N142 | "we need sound effets for the moonlanding and icarus", with five recordings, and "moon without grumpiness" | (not asked yet) |
+| N143 | "when clicking on the minotaur (any other monster) it should do its noise." | (not asked yet) |
+| N144 | "the age should be on a line "Classical Age"" | (not asked yet) |
+| N145 | "for a tile with a treasure, the popup doesn't describe what was given." | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -415,7 +419,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R249 | 32 | By day the cicadas of the student sing softly and without pauses. They follow the sun: they begin after sunrise, are loudest at noon, get softer towards sunset and are silent at night. The loudness glides and never jumps. At night the owl of the student calls now and then. They get louder for a moment when an olive grove is finished. | N77, N11 | Cicadas sing at night, their loudness jumps when a card is laid, one hears where the recording starts again, or somebody finds them louder than the game. |
 | R250 | 32 | A box "Sounds" in the menu "⋯" switches all sounds off and on. The device remembers it. Without saving they are on at the start. | N77 | One tap does not silence everything, or the sounds are back after a new start. |
 | R251 | 32 | The sounds work in Safari on an iPad from the first touch, also after the screen was locked. No sound ever stops the game: without sound it plays as before. | N77, N76 | The iPad stays silent although its sound is on, or the game stops because of a sound. |
-| R252 | 32 | There is no background music. When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 800 KB (400 until step 34, 600 until step 37, 650 until step 45). | N77, N11 | Two lands sound as one noise, a melody runs while people think, or the website needs a second file. |
+| R252 | 32 | There is no background music. When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 850 KB (400 until step 34, 600 until step 37, 650 until step 45, 800 until step 48). | N77, N11 | Two lands sound as one noise, a melody runs while people think, or the website needs a second file. |
 | R253 | 32 | On the plate of Athena the four goods stand two by two, and nothing touches anything else. (It adds to R229.) | N78 | "3 of", the goods or "+3" touch each other, or the plate leaves the screen. |
 | R254 | 32 | Every block on the plate of Athena has the colour of sand, also the one that counts the missing stones. (It adds to R239.) | N78 | One block is grey or dashed. |
 | R255 | 32 | Where a road crosses a card with a city or mountains on both sides of its way, the balloon carries it. The ferryman keeps lakes, groves, labyrinths and open meadow, and the bridge stays. Only the picture changes, not the price. "What scores?" says so too. (It changes R113.) | N79, N23 | A canal goes through a city, the ferryman is gone from a grove or a labyrinth, or a crossing costs something else. |
@@ -526,6 +530,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R361 | 47 | The signs on the map that say what one can do face the player who has the turn: the hammer and the gold star for building, the coin, the mirror and the head of the bull. | N139 | A player who can build sees a hammer or a wonder upside down. |
 | R362 | 47 | One strike of a god breaks at most 3 tiles: Enceladus 3, Poseidon up to 3, Hephaestus up to 3, Zeus up to 2. How often they come does not change. (It changes R339.) | N140, N131 | More than 3 tiles fall at once, or "How to play" says another number. |
 | R363 | 47 | Where a coin takes a road over a card with a small temple, a balloon carries it, not a bridge, also when the temple has grown. The rule stays: 1 coin, and the two roads stay two roads. (It changes R271.) | N141, N87 | A bridge or a guard stands at a temple, somebody walks through the temple, or the two roads count as one. |
+| R364 | 48 | The shell for the moon and the flight of Icarus have the sounds of the student, each together with its picture: the cannon when the shell starts, the splat when it hits, the wings while he flies up, the whistle while he falls, the splash when he hits the sea. The moon itself says nothing, and its face stays as it is. | N142, N77 | A sound comes before or after its picture, the moon grumbles, or a sound goes on after a new game has begun. |
+| R365 | 48 | A tap on the Minotaur, Scylla, Medusa or Talos plays the noise of this monster, also when the Minotaur looks out of his labyrinth. What a tap did before stays. Whoever was turned back is silent. | N143 | A tap on a monster is silent, it sounds like another monster, or a tap no longer shows what it showed before. |
+| R366 | 48 | Somebody who taps a monster again and again hears one noise after the other, never two of the same at once. | N143 | Ten quick taps make ten bulls roar at once. |
+| R367 | 48 | In the welcome to a new age the name of the age stands whole on a line of its own, for every age and also on a phone. | N144 | "Classical" and "Age" stand on two lines, or the name touches the round arrow. |
+| R368 | 48 | The plate of a treasury or an elephant on the map says who got which goods from this card, with their pictures, and why these: the ones that this player had least of. | N145 | Somebody opens the plate and still does not know what the card gave. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

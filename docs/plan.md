@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 47, popups and signs that face the right player, gods that break at most 3 cards, and a balloon over a temple: accepted as version 47. No step is open. Steps 1 and 4 to 47 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 48, sounds for the moon, Icarus and the monsters, the name of the age on its own line, and what a treasury gave: Requirements, Architecture and Design wait for the student. Steps 1 and 4 to 47 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -51,6 +51,7 @@
 | 45 | Play Mayhem: 192 cards, and Zeus, Poseidon, Enceladus and Hephaestus break tiles without a warning, each with a habit that one can learn. In every game, one coin joins two roads that face each other | accepted |
 | 46 | Enter a fourth age in every game: build the Colossus together, the Library and the altar of Pergamon, lay cards with elephants, and pull the plug in the heel of Talos, the bronze giant | accepted |
 | 47 | Read every popup from your own seat when your card set it off, and see the signs for building the right way up when it is your turn. No god breaks more than 3 cards, and a balloon, not a bridge, flies over a temple | accepted |
+| 48 | Hear the shell fly into the moon and Icarus fly, fall and splash, tap a monster and hear it, read the name of an age on one line, and see which goods a treasury or an elephant gave | in design |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
