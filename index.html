@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="53">
+<meta name="version" content="54">
 <title>Estaca</title>
-<meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
+<meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -56,11 +56,21 @@
   #night > * { position: absolute; left: 0; top: 0; }
   #moon, #sun { will-change: transform; }  /* then they can also move by a part of a pixel */
   .shooting { width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #dcecff); }
-  #sky, #night, #under, #land, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #sky, #night, #under, #land, #map, #light { position: absolute; inset: 0; width: 100%; height: 100%; }
   /* Three sheets, one on the other: below the edge of the earth, the cards, and what stands and walks on them.
      So the browser paints the cards once, and not again with every step that somebody takes. */
   #under, #land, #map { will-change: transform; }
   #under { pointer-events: none; }
+  /* The light on a land that somebody holds. Only its opacity changes, so nothing below it is painted again. */
+  #light { will-change: transform, opacity; pointer-events: none; opacity: 0; transition: opacity .3s; }
+  #light:empty { display: none; }
+  .lit #light { opacity: 1; }
+  #light .dark { opacity: var(--dark-rest, .6); }
+  #statue { transition: opacity .3s; } .lit #statue { opacity: .3; }
+  /* After a tap on a land: a word about holding it. */
+  #tip { position: fixed; z-index: 4; left: 0; top: 0; width: max-content; max-width: 88vw; padding: 7px 14px; border-radius: 18px; background: #14233fe8; color: #fff; font-size: 15px; pointer-events: none; }
+  #tip[hidden] { display: none; }
+  @media (prefers-reduced-motion: reduce) { #light, #statue { transition: none; } }
   html:not(.enlarged) #map { touch-action: none; }
   #map { cursor: grab; }
   .square { cursor: pointer; }
@@ -447,7 +457,8 @@
   #plate h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 20px; }
   #plate h3 svg { flex: none; width: 54px; height: 54px; }
   #plate p { margin: 5px 0 0; }
-  #plate .given { width: 30px; height: 30px; margin: 0 1px; vertical-align: middle; }
+  .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
+  .good { white-space: nowrap; font-weight: 700; }
   #plate .needs { margin-top: 9px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
   #plate .need { position: relative; display: block; padding: 6px 4px; border: 2px dashed #9a8f78; border-radius: 10px; font-size: 14px; line-height: 1.2; text-align: center; }
   #plate .need.there { border: 2px solid #3c8a4b; background: #e6f0d8; }
@@ -459,8 +470,8 @@
   .offered:focus-visible circle { stroke-width: 5; }
   .flying { position: fixed; z-index: 2; left: -26px; top: -26px; width: 52px; height: 52px; pointer-events: none; }
   :is(#civRules, #warRules) h2 { margin-top: 20px; }
-  :is(#civRules, #warRules) p:has(svg) { display: flex; gap: 12px; align-items: center; }
-  :is(#civRules, #warRules) svg { flex: none; width: 58px; }
+  :is(#civRules, #warRules) p:has(> svg) { display: flex; gap: 12px; align-items: center; }
+  :is(#civRules, #warRules) p > svg { flex: none; width: 58px; }
 
   /* A tap on a chest: what each building costs, and what is still missing. A line that can be built now is gold. */
   #prices { width: min(440px, 94vw, 94vh); max-width: none; max-height: min(94vw, 94vh); box-sizing: border-box; padding: 12px 12px 14px; border-top: 7px solid var(--of); border-radius: 16px; background: #fff8e2; box-shadow: 0 8px 30px #0007; }
@@ -491,7 +502,7 @@
   #prices .brings .later { display: flex; width: max-content; margin-left: auto; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 7px; background: #ffd75e; }
   #prices .brings .later svg { width: 18px; height: 19px; }
   #prices p { margin: 10px 6px 0; font-size: 16px; text-align: center; text-wrap: balance; }
-  :is(#prices, #plate) .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(#prices, #plate, #welcome, #rulebook) .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 480px), (max-height: 480px) {
     #prices .price { grid-template-columns: 52px 1fr 46px 88px; gap: 4px; min-height: 50px; }
     #prices .any .cost { flex-wrap: wrap; }
@@ -555,6 +566,7 @@
   dialog::backdrop { background: #0009; }
   dialog p { margin: 12px 0; }
   dialog td { padding: 3px 18px 3px 0; }
+  #civRules td:nth-child(2) { white-space: nowrap; }
   #ferry, #bridge, #balloon, #market, #beast, #circe { display: flex; gap: 12px; align-items: center; }
   #ferry svg, #bridge svg, #balloon svg, #market svg, #beast svg, #circe svg { flex: none; width: 58px; }
   @media (max-width: 480px) { dialog { padding: 14px 20px; font-size: 15px; } dialog p { margin: 8px 0; } }
@@ -621,6 +633,7 @@
   <svg id="under" aria-hidden="true"></svg>
   <svg id="land" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
+  <svg id="light" aria-hidden="true"></svg>
   <svg id="scene" viewBox="-110 -110 220 276" aria-hidden="true" hidden></svg>
   <button id="closeScene" aria-label="Close the picture" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.500" fill="#fff8e2" stroke="#d9a92e" stroke-width="2"/><path d="M12,12L24,24M24,12L12,24" stroke="#4a2a7a" stroke-width="3" stroke-linecap="round"/></svg></button>
   <svg id="statue" viewBox="-26 -18 164 298" role="group" aria-label="The statue of Athena that everybody builds"></svg>
@@ -637,7 +650,7 @@
   <aside id="panel">
     <div class="who"></div>
     <p id="message" aria-live="polite" tabindex="-1"><span></span><small></small></p>
-    <button id="hand" aria-label="Your card: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
+    <button id="hand" aria-label="Your tile: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span></span></button>
     <button id="again" hidden>New game</button>
     <button id="purse" class="purse"></button>
@@ -666,12 +679,12 @@
   <button class="count" data-players="3"><span class="number">3 players</span></button>
   <button class="count" data-players="4"><span class="number">4 players</span></button>
   <label id="civLabel"><input type="checkbox" id="civ"> <span><b>Civilisation</b><small>Build, trade, and reach new ages</small></span></label>
-  <label id="mayhemLabel"><input type="checkbox" id="mayhem"> <span><b>Mayhem</b><small>192 cards, and the gods break some</small></span></label>
+  <label id="mayhemLabel"><input type="checkbox" id="mayhem"> <span><b>Mayhem</b><small>192 tiles, and the gods break some</small></span></label>
   <label id="warLabel"><input type="checkbox" id="war"> <span><b>War</b><small>Catapults that break cities</small></span></label>
   <p class="alone">Or play alone</p>
   <div id="length" role="radiogroup" aria-label="How long is the game?">
-    <label><input type="radio" name="length" value="normal" checked><span><b>Normal</b><small>96 cards</small></span></label>
-    <label><input type="radio" name="length" value="long"><span><b>Long</b><small>144 cards</small></span></label>
+    <label><input type="radio" name="length" value="normal" checked><span><b>Normal</b><small>96 tiles</small></span></label>
+    <label><input type="radio" name="length" value="long"><span><b>Long</b><small>144 tiles</small></span></label>
   </div>
   <div id="rivals">
     <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
@@ -687,86 +700,87 @@
 <dialog id="welcome">
   <button id="turnIt" aria-label="Turn this to the next player">&#x21BB;</button>
   <h2></h2>
-  <p class="here">Here are the new cards</p>
+  <p class="here">Here are the new tiles</p>
   <div class="newCards"></div>
   <p class="can"></p>
   <div class="gifts"></div>
   <button id="enter">Enter the age</button>
 </dialog>
 <div id="plate" role="status" hidden></div>
+<div id="tip" role="status" hidden></div>
 <div id="wrath" role="status" hidden></div>
 <dialog id="prices" aria-label="What each building costs"></dialog>
 <dialog id="rulebook">
   <h2>How to win points</h2>
-  <p>Lay cards and build one land together. Is a road, a city or a lake <b>closed all around</b>? Then every player gets points for <b>their own cards</b> in it.</p>
+  <p>Lay tiles and build one land together. Is a road, a city or a lake <b>closed all around</b>? Then every player gets points for <b>their own tiles</b> in it.</p>
   <table>
-    <tr><td>Road</td><td>1 point for each card</td></tr>
-    <tr><td>Mountains</td><td>1 point for each card</td></tr>
-    <tr><td>City</td><td>2 points for each card</td></tr>
-    <tr><td>Lake</td><td>2 points for each card</td></tr>
-    <tr><td>Olive grove</td><td>3 points for each card</td></tr>
-    <tr><td>Labyrinth</td><td>3 points for each card</td></tr>
+    <tr><td>Road</td><td>1 point for each tile</td></tr>
+    <tr><td>Mountains</td><td>1 point for each tile</td></tr>
+    <tr><td>City</td><td>2 points for each tile</td></tr>
+    <tr><td>Lake</td><td>2 points for each tile</td></tr>
+    <tr><td>Olive grove</td><td>3 points for each tile</td></tr>
+    <tr><td>Labyrinth</td><td>3 points for each tile</td></tr>
     <tr><td>Meadow</td><td>no points, it is just pretty</td></tr>
   </table>
   <p id="whose"></p>
-  <p>Did you lay the <b>last card</b>? You get <b>2 extra</b> points, and never less than any other player.</p>
-  <p><b>Big</b> means 5 cards or more. Then each card counts <b>three times</b>!</p>
-  <p>A card fits where the same land touches. Is a card in the way of your road? Use a coin to cross it! You have <b>3 coins</b> for the whole game.<span id="moreCoins"> (With "Civilisation" you have 3 again in every new age.)</span></p>
-  <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Does the card have <b>no road</b>? Pay <b>the ferryman 1 coin</b>. He takes your road straight across. He needs <b>meadow on both sides</b> and an empty square behind the card. There the road goes on, for everybody. He cannot go where a land touches the road.</span></p>
-  <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does the card have <b>its own road</b>, but no small temple? Then you need a <b>bridge</b>, and <b>meadow on both sides</b>. The guard lets your road cross for <b>1 coin</b>. The two roads stay two roads.</span></p>
+  <p>Did you lay the <b>last tile</b>? You get <b>2 extra</b> points, and never less than any other player.</p>
+  <p><b>Big</b> means 5 tiles or more. Then each tile counts <b>three times</b>!</p>
+  <p>A tile fits where the same land touches. Is a tile in the way of your road? Use a coin to cross it! You have <b>3 coins</b> for the whole game.<span id="moreCoins"> (With "Civilisation" you have 3 again in every new age.)</span></p>
+  <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Does the tile have <b>no road</b>? Pay <b>the ferryman 1 coin</b>. He takes your road straight across. He needs <b>meadow on both sides</b> and an empty square behind the tile. There the road goes on, for everybody. He cannot go where a land touches the road.</span></p>
+  <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does the tile have <b>its own road</b>, but no small temple? Then you need a <b>bridge</b>, and <b>meadow on both sides</b>. The guard lets your road cross for <b>1 coin</b>. The two roads stay two roads.</span></p>
   <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Is there a <b>city, mountains or a labyrinth</b> on both sides of the way, or a <b>small temple</b>? Then the <b>balloon</b> takes your road across. It costs <b>1 coin</b> too.</span></p>
-  <p>Do <b>two roads</b> face each other across your card? Then <b>1 coin joins them</b>, by boat, bridge or balloon. Your card needs <b>meadow on both sides</b>.</p>
+  <p>Do <b>two roads</b> face each other across your tile? Then <b>1 coin joins them</b>, by boat, bridge or balloon. Your tile needs <b>meadow on both sides</b>.</p>
   <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span><b>Three roads</b> meet in a <b>village</b>. Each road <b>ends</b> there. So you can close each road by itself.</span></p>
-  <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks 1 square each turn, to a land that is almost closed. <b>Nobody can lay a card or build next to him</b>, on all 8 sides. Before he gets out, you can see his <b>eyes</b> in the labyrinth. Tap him! But do not scare <b>Ariadne</b> too much.</span></p>
-  <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes to help at once. Is there already a temple? Then she comes after <b>3 turns</b>. Each temple calls her only once. <span id="templeStages">(With "Civilisation" there is one temple at first. Two come in the second age, and one in the third.) </span>When she finds the Minotaur, he becomes a <b>princess</b>. The player who laid the temple gets <b>5 points</b>. The next closed labyrinth lets out a <b>new Minotaur</b>, but there is <b>never more than one</b>.</span></p>
-  <p>A card that you cross counts as a card of your road.</p>
+  <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks 1 square each turn, to a land that is almost closed. <b>Nobody can lay a tile or build next to him</b>, on all 8 sides. Before he gets out, you can see his <b>eyes</b> in the labyrinth. Tap him! But do not scare <b>Ariadne</b> too much.</span></p>
+  <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a tile with a <b>temple</b>, and <b>Circe</b> comes to help at once. Is there already a temple? Then she comes after <b>3 turns</b>. Each temple calls her only once. <span id="templeStages">(With "Civilisation" there is one temple at first. Two come in the second age, and one in the third.) </span>When she finds the Minotaur, he becomes a <b>princess</b>. The player who laid the temple gets <b>5 points</b>. The next closed labyrinth lets out a <b>new Minotaur</b>, but there is <b>never more than one</b>.</span></p>
+  <p>A tile that you cross counts as a tile of your road.</p>
+  <p><b>Hold your finger</b> on a land. The <b>whole land lights up</b>: you see its gaps, and whose tiles are in it. You can hold everything else too, also your tile. Then you can read what it is and what it does.</p>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>2 fish</b>. <b>Mountains</b> give <b>2 stones and 1 bronze</b>. Your chest shows how many you have.</span></p>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>Close a <b>labyrinth</b> and you get <b>2 bronze</b>. But the <b>Minotaur</b> gets out too! Nothing else gives bronze, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
-  <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a card. Tap a hammer on the map. You can build on a closed land with one of your cards, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>{2 wood, named} and {1 oil, named}</b>. A <b>lake</b> gives <b>{2 fish, named}</b>. <b>Mountains</b> give <b>{2 stones, named} and {1 bronze, named}</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>Close a <b>labyrinth</b> and you get <b>{2 bronze}</b>. But the <b>Minotaur</b> gets out too! Nothing else gives {bronze}, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
+  <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a tile. Tap a hammer on the map. You can build on a closed land with one of your tiles, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
   <table>
-    <tr><td>City: <b>theatre</b></td><td>stone + wood</td><td>6 points</td></tr>
-    <tr><td>Village: <b>agora</b></td><td>stone + fish</td><td>3 points, and 1 every evening</td></tr>
-    <tr><td>Lake: <b>harbour</b></td><td>wood + fish</td><td>4 points</td></tr>
-    <tr><td>Olive grove: <b>taverna</b></td><td>wood + oil</td><td>3 points</td></tr>
-    <tr><td>Small temple: <b>great temple</b></td><td>stone + oil</td><td>6 points</td></tr>
+    <tr><td>City: <b>theatre</b></td><td>{stone} + {wood}</td><td>6 points</td></tr>
+    <tr><td>Village: <b>agora</b></td><td>{stone} + {fish}</td><td>3 points, and 1 every evening</td></tr>
+    <tr><td>Lake: <b>harbour</b></td><td>{wood} + {fish}</td><td>4 points</td></tr>
+    <tr><td>Olive grove: <b>taverna</b></td><td>{wood} + {oil}</td><td>3 points</td></tr>
+    <tr><td>Small temple: <b>great temple</b></td><td>{stone} + {oil}</td><td>6 points</td></tr>
   </table>
   <p>You can build in your <b>village</b> at once. You do not have to close anything. The <b>great temple</b> makes Circe faster. Next to it, the Minotaur stops nobody.</p>
-  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A <b>trade road</b> is a closed road that goes past a <b>city</b> and one more place: <b>another city, a village, a grove, a lake or mountains</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to each player with a card in it. With a theatre in the city it gives <b>2 points</b>. A game has <b>six evenings</b>, a long game has <b>nine</b>, and Mayhem has <b>twelve</b>.</span></p>
+  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A <b>trade road</b> is a closed road that goes past a <b>city</b> and one more place: <b>another city, a village, a grove, a lake or mountains</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to each player with a tile in it. With a theatre in the city it gives <b>2 points</b>. A game has <b>six evenings</b>, a long game has <b>nine</b>, and Mayhem has <b>twelve</b>.</span></p>
   <h2>The four ages</h2>
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one big <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she gets <b>3 stones</b> in your colour. You get <b>3 points</b>. Every new building gives her <b>1</b> white stone.</span></p>
-  <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>6 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new card</b>.</p>
-  <p><b>The Archaic Age:</b> ships sail. Every harbour and every new card has a ship. Each ship brings its owner <b>1 point</b> every evening.</p>
-  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>5 fish</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last fish. You can give her <b>1 fish in a turn</b>. Close a lake to get more fish.</span></p>
-  <p><b>Every evening</b> Scylla looks who gave her a fish that day. Did you give her none? Then you <b>lose 2 points</b>. Do you see her head and <b>−2</b> at your points? Then she still waits for your fish. <b>Tap it</b> to read more. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
-  <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>5 fish</b> she is a friendly <b>nymph</b> again.</span></p>
-  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your cards and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New cards have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of, but never bronze.</p>
-  <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. You can still lay cards. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
-  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>6</b> when he is finished. Is there <b>bronze</b> in your gift? Then he gets <b>5 stones</b>. After that you can still give, for <b>3 points</b>.</span></p>
-  <p>Two new wonders give <b>15 points</b> each: <b>the Library</b> in a closed city and <b>the altar</b> in closed mountains. New cards have an <b>elephant</b>. It brings you <b>2 goods</b>, those you have least of, but never bronze.</p>
-  <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every card he goes on and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps. In his heel is a <b>gold plug</b>. Lay a card on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps, and all ships sail again.</span></p>
-  <p><b>Hold your finger</b> on the map or on your card. Then you can read what it is and what it does.</p>
+  <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>6 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new tile</b>.</p>
+  <p><b>The Archaic Age:</b> ships sail. Every harbour and every new tile has a ship. Each ship brings its owner <b>1 point</b> every evening.</p>
+  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>{5 fish}</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last {fish}. You can give her <b>{1 fish} in a turn</b>. Close a lake to get more {fish}.</span></p>
+  <p><b>Every evening</b> Scylla looks who gave her {1 fish} that day. Did you give her none? Then you <b>lose 2 points</b>. Do you see her head and <b>−2</b> at your points? Then she still waits for your {fish}. <b>Tap it</b> to read more. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
+  <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>{5 fish}</b> she is a friendly <b>nymph</b> again.</span></p>
+  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New tiles have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of, but never {bronze}.</p>
+  <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey tile gives nothing, and nobody builds there. You can still lay tiles. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
+  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>6</b> when he is finished. Is there <b>{bronze}</b> in your gift? Then he gets <b>5 stones</b>. After that you can still give, for <b>3 points</b>.</span></p>
+  <p>Two new wonders give <b>15 points</b> each: <b>the Library</b> in a closed city and <b>the altar</b> in closed mountains. New tiles have an <b>elephant</b>. It brings you <b>2 goods</b>, those you have least of, but never {bronze}.</p>
+  <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every tile he goes on and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps. In his heel is a <b>gold plug</b>. Lay a tile on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps, and all ships sail again.</span></p>
   <p>There is <b>never more than one</b> of them on the map: the Minotaur, Scylla, Medusa or Talos. If you stop Scylla, Medusa or Talos, the statue gets <b>1</b> white stone too.</p>
   </div><!-- the end of the extension -->
   <div id="mayhemRules" hidden>
     <h2>Mayhem</h2>
-  <p>There are <b>192 cards</b>, and the gods <b>break</b> some of them. Nobody tells you when. But each god has a <b>habit</b>:</p>
-  <p><b>Enceladus</b> is the earthquake. He breaks 3 cards out of the <b>longest line</b> on the map.</p>
-  <p><b>Poseidon</b> is the tsunami. He takes up to 3 cards around the <b>largest open lake</b>. A closed lake is calm.</p>
-  <p><b>Hephaestus</b> is the fire. He melts up to 3 cards of the <b>largest open olive grove</b>. A closed grove is safe.</p>
-  <p><b>Zeus</b> strikes up to 2 cards in the largest land of <b>the player who leads</b>. Do two players lead? Then he stays away.</p>
-  <p>A hole is an empty square. <b>Anybody</b> can lay a card there. You <b>keep</b> all points that you have.</p>
-  <p>Was the land finished? Now it is <b>open again</b>, and it gives nothing. Close it again! Then only the <b>new cards</b> give points.</p>
-  <p>A building falls only with its own card. If another card of its land falls, the building is <b>pale</b>. It waits until the land is closed again.</p>
-  <p>Small temples, all creatures and the last card are always safe.</p>
+  <p>There are <b>192 tiles</b>, and the gods <b>break</b> some of them. Nobody tells you when. But each god has a <b>habit</b>:</p>
+  <p><b>Enceladus</b> is the earthquake. He breaks 3 tiles out of the <b>longest line</b> on the map.</p>
+  <p><b>Poseidon</b> is the tsunami. He takes up to 3 tiles around the <b>largest open lake</b>. A closed lake is calm.</p>
+  <p><b>Hephaestus</b> is the fire. He melts up to 3 tiles of the <b>largest open olive grove</b>. A closed grove is safe.</p>
+  <p><b>Zeus</b> strikes up to 2 tiles in the largest land of <b>the player who leads</b>. Do two players lead? Then he stays away.</p>
+  <p>A hole is an empty square. <b>Anybody</b> can lay a tile there. You <b>keep</b> all points that you have.</p>
+  <p>Was the land finished? Now it is <b>open again</b>, and it gives nothing. Close it again! Then only the <b>new tiles</b> give points.</p>
+  <p>A building falls only with its own tile. If another tile of its land falls, the building is <b>pale</b>. It waits until the land is closed again.</p>
+  <p>Small temples, all creatures and the last tile are always safe.</p>
   </div><!-- the end of Mayhem -->
   <div id="warRules" hidden>
     <h2>War</h2>
-  <p class="civRule"><svg viewBox="-38 -30 76 56" data-picture="catapult"></svg><span>Everybody begins with <b>1 bronze</b>. Build a <b>catapult</b> in a closed city with one of your cards. It costs <b>bronze + wood</b> and gives <b>3 points</b>. A city has room for a theatre <b>or</b> a catapult.</span></p>
-  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a card. Tap the sign. Tap a <b>city card</b> that lights up, and tap it again. Every shot hits! It costs <b>1 stone</b>. You can shoot <b>once in a turn</b>. Tap your catapult to see what it still needs.</p>
-  <p>The stone flies up to <b>5 cards</b> from your city. You can only hit city cards of <b>other players</b>, and never the city that you shoot from. Small temples, all creatures and the last card are always safe.</p>
-  <p>The card is <b>gone</b>, and the city is <b>open again</b>. A building falls only with its own card. Everybody <b>keeps</b> all points, and <b>anybody</b> can lay a new card in the hole.</p>
+  <p class="civRule"><svg viewBox="-38 -30 76 56" data-picture="catapult"></svg><span>Everybody begins with <b>{1 wood} and {1 bronze}</b>, and {no stone}. Build a <b>catapult</b> in a closed city with one of your tiles. It costs <b>{bronze} + {wood}</b> and gives <b>3 points</b>. A city has room for a theatre <b>or</b> a catapult.</span></p>
+  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a tile. Tap the sign. Tap a <b>city tile</b> that lights up, and tap it again. Every shot hits! It costs <b>{1 stone}</b>. You can shoot <b>once in a turn</b>. Tap your catapult to see what it still needs.</p>
+  <p>The stone flies up to <b>5 tiles</b> from your city. You can only hit city tiles of <b>other players</b>, and never the city that you shoot from. Small temples, all creatures and the last tile are always safe.</p>
+  <p>The tile is <b>gone</b>, and the city is <b>open again</b>. A building falls only with its own tile. Everybody <b>keeps</b> all points, and <b>anybody</b> can lay a new tile in the hole.</p>
   <p><b>The Owl</b> and <b>the Fox</b> are peaceful. They do not build catapults.</p>
   </div><!-- the end of War -->
   <button id="close">Back to the game</button>
@@ -800,13 +814,13 @@ const CATAPULT = "catapult";
 const WAR = {
   reach: 5, // cards, counted from the nearest card of the own city, also aslant
   cost: "M", // for a shot: one stone
-  bronze: 1, // everybody has one at the start
 };
 const STARTING_CARD = "CRPR";
 // The extension "Civilisation".
 const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone", B: "bronze" };
 const INGOT = "B"; // only from a labyrinth or from mountains: no treasury and no elephant has it
 const BRINGS = { O: "WWO", L: "LL", M: "MMB", H: "BB" }; // the goods that a finished grove, lake, range or labyrinth gives to whoever finishes it
+const AT_THE_START = { peace: "WM", war: "WB" }; // what everybody has: a theatre, or a catapult. All three would already be a gift for Athena
 const FISH = "L";
 // Two places that are no lands of the cards: a small temple, which can grow, and a village, where three roads meet.
 const GROWING = "T";
@@ -876,35 +890,34 @@ const CARDS_IN_PILE = {
   RRRP: 5,
   PPRP: 4,
   // One land that ends, with meadow all around it.
-  CPPP: 5,
+  CPPP: 3,
   LPPP: 6,
-  OPPP: 6,
-  MPPP: 5,
+  OPPP: 8,
+  MPPP: 7,
   HPPP: 8,
   // One land from side to side, or on three sides.
-  CPCP: 3,
+  CPCP: 2,
   LPLP: 3,
-  OPOP: 3,
-  MPMP: 3,
+  OPOP: 4,
+  MPMP: 4,
   HPHP: 2,
-  CCCP: 1,
   // One land round a corner, once for each: they fill a hole between two cards of one land. More of them make the map look diagonal.
   CCPP: 1,
   LLPP: 1,
   OOPP: 1,
   MMPP: 1,
   // Two things. A road shares a card only with a city, because people go there.
-  CPRP: 6,
+  CPRP: 4,
   CCCR: 2,
   RRCP: 1,
   RRPC: 1,
   // Two lands face to face. A road can pass between them for a coin.
-  CPLP: 2,
+  CPLP: 1,
   OPLP: 2,
   MPCP: 2,
   CPOP: 2,
   LPMP: 2,
-  OPMP: 2,
+  OPMP: 3,
   // A large land beside another.
   CCCM: 1,
   CCCO: 1,
@@ -916,15 +929,15 @@ const CARDS_IN_PILE = {
 // A normal game, and the long one for playing alone: 48 cards and three days more. "statue" is how many stones Athena needs for the second, the third and the fourth age, and then the Colossus.
 // "early": so long as more cards are hidden, the rivals give early in the game.
 const LENGTHS = {
-  normal: { days: 6, statue: [3, 5, 4, 9], early: 56, more: {} },
+  normal: { days: 6, statue: [5, 5, 4, 9], early: 56, more: {} },
   long: {
     days: 9,
-    statue: [5, 9, 7, 16],
+    statue: [8, 9, 7, 16],
     early: 84,
     more: {
       // Roads, one land alone, and
-      ...{ PRPR: 4, PPRR: 6, RRRP: 3, CPRP: 3 },
-      ...{ CPPP: 4, LPPP: 3, OPPP: 3, MPPP: 3, HPPP: 2, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1, HPHP: 1 },
+      ...{ PRPR: 4, PPRR: 6, RRRP: 3, CPRP: 2 },
+      ...{ CPPP: 2, LPPP: 3, OPPP: 4, MPPP: 5, HPPP: 2, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1, HPHP: 1 },
       // two lands that end side by side, each pair in both ways: they close the holes where two different lands meet.
       ...{ CLPP: 1, CPPL: 1, COPP: 1, CPPO: 1, CMPP: 1, CPPM: 1, LOPP: 1, LPPO: 1, LMPP: 1, LPPM: 1, OMPP: 1, OPPM: 1 },
     },
@@ -933,7 +946,7 @@ const LENGTHS = {
 // Mayhem: twice as many extra cards as in the long game, because the gods break some of them.
 LENGTHS.mayhem = {
   days: 12,
-  statue: [9, 12, 9, 24],
+  statue: [13, 12, 9, 24],
   early: 112,
   more: Object.fromEntries(Object.entries(LENGTHS.long.more).map(([edges, count]) => [edges, 2 * count])),
   isMayhem: true,
@@ -1614,7 +1627,7 @@ class Ages {
 class Civilisation {
   constructor(players, cardsInPile, minotaur = new Minotaur(), length = LENGTHS.normal) {
     this.minotaur = minotaur; // the one on this map: nobody builds beside him
-    this.goods = Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0, B: 0 }));
+    this.fillChests(players, AT_THE_START.peace);
     this.ages = new Ages(players, length);
     this.scourges = new Scourges();
     this.sites = []; // where one can build: the kind of land, its cards, who has one in it, the building and the wonder
@@ -1630,6 +1643,10 @@ class Civilisation {
     this.withheld = []; // the points that a scourge kept from their players in that evening
     this.unfed = []; // who gave Scylla nothing that day, when the last card brought the evening
     this.hasWar = false; // may one build catapults?
+  }
+  fillChests(players, start) {
+    this.goods = Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0, B: 0 }));
+    for (const own of this.goods) for (const good of start) own[good]++;
   }
   get buildingKinds() {
     return Object.keys(BUILDINGS).filter((kind) => this.hasWar || kind !== CATAPULT);
@@ -1862,8 +1879,8 @@ class Civilisation {
   // Gives how many points more than usual it brings.
   give(player, kept) {
     const offered = this.offeringOf(player, kept);
-    this.ages.addGift(player, this.bronzeStones(offered));
     this.pay(offered, player);
+    this.ages.addGift(player, this.bronzeStones(offered));
     return Civilisation.bronzePoints(offered);
   }
   // One fish in a turn.
@@ -2024,6 +2041,7 @@ class Scourges {
     this.heel = null; // the free square behind Talos: a card there pulls his plug
     this.pulled = 0; // how often somebody has pulled it
     this.wrecks = new Set(); // the squares of the ships that he has hit
+    this.outside = null; // who has woken, but waits until everybody has read the welcome to the new age
     this.turned = {}; // where the nymph, the girl and the sleeping giant are
     this.story = {}; // tells the page what the last card or the last deed changed: "woke", "turned", "way", "eaten", "pulled" and "rock"
   }
@@ -2038,6 +2056,19 @@ class Scourges {
     if (next === "talos") this.standAt(Coast.around(board)[0]);
     else this.place = Scourges.homeOn(newest(next));
     this.story = { ...this.story, woke: next };
+  }
+  // Who has just woken steps back, as if nobody had come. Nobody plays meanwhile, so no rule notices it.
+  waitOutside() {
+    const { woke, ...story } = this.story;
+    if (!woke) return;
+    const { out, place, heel } = this;
+    this.outside = { out, place, heel, story: { woke } };
+    Object.assign(this, { out: null, place: null, heel: null, story });
+  }
+  // Everybody has read the welcome: now one sees who has come.
+  comeIn() {
+    Object.assign(this, this.outside);
+    this.outside = null;
   }
   // The card with most of this land.
   static homeOn({ land, cards }) {
@@ -2769,7 +2800,7 @@ class Game {
   declareWar() {
     this.siege = new Siege();
     this.civilisation.hasWar = true;
-    for (const own of this.civilisation.goods) own[INGOT] += WAR.bronze;
+    this.civilisation.fillChests(this.players, AT_THE_START.war);
   }
   get readyCatapults() {
     return this.siege && this.mayAct && !this.blow ? this.siege.readyFor(this) : [];
@@ -3217,7 +3248,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 53, made: "27 Dec 2026, 19:35" }; // the number stands also at the top of the file
+const VERSION = { step: 54, made: "27 Dec 2026, 20:17" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3233,11 +3264,11 @@ const MASON_TIME = 5000; // also of the plate that says how to finish her
 const OWL_TIME = 5200;
 const OWL_STEPS = 9; // of its round over the map
 const AGES = {
-  2: { name: "Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> and every new card has a ship. Each ship brings its owner <b>1 point</b> every evening. <b>Three of the six new cards</b> have an olive grove, for wood and oil. Two more <b>temples</b> come too. But <b>Scylla</b> wakes up in a lake. She needs <b>5 fish</b>, and everybody can help. Give her one every day, or you <b>lose 2 points</b> in the evening!" },
-  3: { name: "Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>! There is only one of each. A new card with a <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
-  4: { name: "Hellenistic Age", what: "The world grows big!", can: "Everybody has <b>3 coins</b> again. We all build <b>the Colossus</b>, the giant sun god: gifts and buildings, as for Athena. With <b>bronze</b> he grows faster! Build <b>the Library</b> in a city or <b>the altar</b> in mountains: <b>15 points</b> each! An <b>elephant</b> brings you 2 goods. But <b>Talos</b> marches around the map and throws rocks at our ships. Lay a card <b>at his heel</b>. After <b>3 pulls</b> the plug is out, and he sleeps." },
+  2: { name: "Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> and every new tile has a ship. Each ship brings its owner <b>1 point</b> every evening. <b>Three of the six new tiles</b> have an olive grove, for {wood} and {oil}. Two more <b>temples</b> come too. But <b>Scylla</b> wakes up in a lake. She needs <b>{5 fish}</b>, and everybody can help. Give her one every day, or you <b>lose 2 points</b> in the evening!" },
+  3: { name: "Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>! There is only one of each. A new tile with a <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
+  4: { name: "Hellenistic Age", what: "The world grows big!", can: "Everybody has <b>3 coins</b> again. We all build <b>the Colossus</b>, the giant sun god: gifts and buildings, as for Athena. With <b>{bronze}</b> he grows faster! Build <b>the Library</b> in a city or <b>the altar</b> in mountains: <b>15 points</b> each! An <b>elephant</b> brings you 2 goods. But <b>Talos</b> marches around the map and throws rocks at our ships. Lay a tile <b>at his heel</b>. After <b>3 pulls</b> the plug is out, and he sleeps." },
 };
-const COLOSSUS_STANDS = { name: "The Colossus stands!", what: "We built it together.", can: "His torch shines far over the sea. Everybody who gave gets <b>6 points</b> for each gift. You can still give him <b>3 different goods</b> until the last card, for <b>3 points</b>." };
+const COLOSSUS_STANDS = { name: "The Colossus stands!", what: "We built it together.", can: "His torch shines far over the sea. Everybody who gave gets <b>6 points</b> for each gift. You can still give him <b>3 different goods</b> until the last tile, for <b>3 points</b>." };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
 const HINT_STAYS = 5000; // milliseconds: the squares that help, and for Scylla how to turn her back, after a tap on her
 const HINT_CARD = 84; // pixels: on smaller cards the plate is drawn larger
@@ -3251,6 +3282,9 @@ const PUFF = { clouds: 8, far: 17, time: 900 }; // how many small clouds, how fa
 const TURNS_OVER = 420; // milliseconds: how long a card that was taken needs to turn over
 const SEEN_ROUND = 200; // hundredths of a card: whoever is farther outside the screen is not drawn until the map comes nearer
 const HOLD = { time: 450, moves: 8, stays: 9000, away: 34 }; // milliseconds and pixels: a touch that stays opens the plate, how far the finger may tremble, how long one can read, and how far the plate stands from the finger
+const LIGHT = { fades: 320, besideIt: "#b4b4b4", edge: "#fff3c4", flag: 100 }; // milliseconds, how dark the rest of its own cards is (white is as dark as everything else), the light along its border, and pixels for a flag
+const TIP = { times: 3, stays: 3500 }; // how often a tap says that one can hold, and for how many milliseconds
+const HELD_KEY = "estaca-held";
 const GLITTER = { each: 12, wide: 9 }; // stars of Circe on each card of her way, and how far to each side
 const RUNS_ROUND = 7; // seconds: once round the stadium
 const RACE = { runs: 6.4, over: 9, start: 0.02, rounds: 2.24, behind: 0.05 }; // seconds, and the way in rounds: the first one is so much ahead of the next one
@@ -4851,7 +4885,7 @@ const RUNNER_COLORS = ["#fff", RED, "#2f7fc0"]; // one for each lane
 // The oracle never says anything that helps.
 const SAYINGS = [
   "A great city will be finished. I do not say by whom.",
-  "The next card has four sides.",
+  "The next tile has four sides.",
   "Someone here holds a plan. It is the wrong one.",
   "You will close what you did not open.",
   "Beware of owls. And of foxes. And of you.",
@@ -4873,7 +4907,7 @@ const HOUSE_DOES = {
   theatre: `A trade road to this city gives <b>${TRADE.withBuilding} points</b> every evening, not ${TRADE.alone}.`,
   agora: `It gives <b>${BUILDINGS.agora.every} more every evening</b>.`,
   harbour: `It gets a ship in the Archaic Age. The ship brings <b>${SHIP.points} every evening</b>.`,
-  catapult: "It breaks a <b>city card</b> of another player, but not in this city.",
+  catapult: "It breaks a <b>city tile</b> of another player, but not in this city.",
   taverna: "Everybody meets here in the evening.",
   temple: "It makes <b>Circe</b> faster. Next to it, the <b>Minotaur</b> stops nobody.",
   lighthouse: "A <b>wonder</b>. There is only one in a game. Tap it to make it shine.",
@@ -4883,13 +4917,13 @@ const HOUSE_DOES = {
   altar: "A <b>wonder</b> of the Hellenistic Age. On its wall the gods fight the giants. Tap it to see them.",
 };
 const CREATURES = {
-  medusa: { title: "Medusa", picture: SCOURGE_PICTURE.medusa, box: "-24 -36 48 56", does: "Everything <b>grey</b> around her is <b>stone</b>. A land with a grey card gives nothing, and nobody builds there. She walks on after every card.", now: `<b>Close a lake</b>, anywhere on the map. Then she sees herself in the water, and you get <b>${MIRROR_POINTS} points</b>.` },
-  scylla: { title: "Scylla", picture: SCOURGE_PICTURE.scylla, box: "-34 -30 68 54", does: `She is hungry! Did you give her no fish today? Then you <b>lose ${HUNGRY_EVENING} points</b> this evening. Ships bring no points now, and nobody builds in a lake.`, now: `She needs <b>${HUNGER.fish} fish</b>, and everybody can help. Do you have one? <b>Tap her</b> before you take a card. You can give her 1 fish in a turn. You get <b>${HUNGER.each} points</b>, and <b>${HUNGER.last}</b> for the last fish. Close a lake to get fish.` },
+  medusa: { title: "Medusa", picture: SCOURGE_PICTURE.medusa, box: "-24 -36 48 56", does: "Everything <b>grey</b> around her is <b>stone</b>. A land with a grey tile gives nothing, and nobody builds there. She walks on after every tile.", now: `<b>Close a lake</b>, anywhere on the map. Then she sees herself in the water, and you get <b>${MIRROR_POINTS} points</b>.` },
+  scylla: { title: "Scylla", picture: SCOURGE_PICTURE.scylla, box: "-34 -30 68 54", does: `She is hungry! Did you give her {no fish} today? Then you <b>lose ${HUNGRY_EVENING} points</b> this evening. Ships bring no points now, and nobody builds in a lake.`, now: `She needs <b>{${HUNGER.fish} fish}</b>, and everybody can help. Do you have one? <b>Tap her</b> before you take a tile. You can give her {1 fish} in a turn. You get <b>${HUNGER.each} points</b>, and <b>${HUNGER.last}</b> for the last {fish}. Close a lake to get {fish}.` },
   nymph: { title: "The nymph", picture: SCOURGE_PICTURE.nymph, box: "-24 -32 48 54", does: "She was <b>Scylla</b>. Now she is not hungry any more.", now: "She is friendly and stays here." },
   girl: { title: "Princess Medusa", picture: SCOURGE_PICTURE.girl, box: "-20 -28 40 48", does: "She was <b>Medusa</b>. Then she saw herself in a lake.", now: "She is friendly and stays here." },
-  talos: { title: "Talos", get picture() { return SCOURGE_PICTURE.talos; }, box: "-30 -64 60 84", does: `A giant of <b>bronze</b>. After every card he marches on around the map, and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps.`, now: `Lay a card on the square <b>at his heel</b>, with the gold plug. Each pull gives <b>${PLUG.each} points</b>, and the last of the ${PLUG.pulls} gives <b>${PLUG.last}</b>. Everybody can help.` },
+  talos: { title: "Talos", get picture() { return SCOURGE_PICTURE.talos; }, box: "-30 -64 60 84", does: `A giant of <b>bronze</b>. After every tile he marches on around the map, and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps.`, now: `Lay a tile on the square <b>at his heel</b>, with the gold plug. Each pull gives <b>${PLUG.each} points</b>, and the last of the ${PLUG.pulls} gives <b>${PLUG.last}</b>. Everybody can help.` },
   sleeper: { title: "Sleeping Talos", get picture() { return SCOURGE_PICTURE.sleeper; }, box: "-26 -38 52 58", does: "The plug in his heel is out. Now he sleeps, and birds live on his helmet.", now: "Psst! He stops nobody." },
-  beast: { title: "The Minotaur", picture: MINOTAUR, box: "-24 -34 48 58", does: "Nobody can lay a card or build on the <b>8 squares around him</b>. He walks on after every card.", now: `Lay a card with a <b>temple</b>, and Circe comes at once. A temple that is already there calls her after ${CIRCE_WAITS} turns. When she finds him, the player who laid the temple gets <b>${REWARD} points</b>.` },
+  beast: { title: "The Minotaur", picture: MINOTAUR, box: "-24 -34 48 58", does: "Nobody can lay a tile or build on the <b>8 squares around him</b>. He walks on after every tile.", now: `Lay a tile with a <b>temple</b>, and Circe comes at once. A temple that is already there calls her after ${CIRCE_WAITS} turns. When she finds him, the player who laid the temple gets <b>${REWARD} points</b>.` },
   circe: { title: "Circe", picture: CIRCE, box: "-20 -28 40 46", does: `She is looking for the <b>Minotaur</b>. She walks ${CIRCE_STEPS.alone} squares each turn, or ${CIRCE_STEPS.withTemple} with a great temple on the map. The glitter shows where she came from.`, now: `When she finds him, he becomes a princess. The player who laid the temple gets <b>${REWARD} points</b>.` },
   princess: { title: "The princess", picture: PRINCESS, box: "-20 -28 40 46", does: "She was the <b>Minotaur</b>. Circe turned him into a princess.", now: "She walks around and stops nobody." },
   guard: { title: "The guard", picture: GUARD, box: "-17 -26 34 40", does: "None shall pass! But for <b>1 coin</b> he lets your road cross the bridge.", now: "The two roads stay two roads." },
@@ -5847,7 +5881,7 @@ class Painter {
     const marks = targets.map((placed) => {
       const isChosen = target !== null && isSameSquare(placed, target);
       const { x, y } = middleOf(placed);
-      const label = isChosen ? "Shoot at this card. It costs 1 stone" : `Aim at this card of player ${placed.player}`;
+      const label = isChosen ? "Shoot at this tile. It costs 1 stone" : `Aim at this tile of player ${placed.player}`;
       const cost = isChosen ? `<g transform="rotate(${turn})">${at(0, 0, size, `<g class="shoots"><circle r="31" fill="#b3261e" stroke="#fff8e2" stroke-width="4"/>${at(-8, 0, 1.15, GOOD_PICTURE.M)}<text x="17" y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">1</text></g>`)}</g>` : at(0, 0, 0.62 * size, `<g class="rings" opacity=".93">${RINGS}<circle r="6" fill="#b3261e"/></g>`);
       return `<g class="target${isChosen ? " chosen" : ""}" data-row="${placed.row}" data-column="${placed.column}" role="button" tabindex="0" aria-label="${label}"><path d="${hole(placed)}" fill="transparent" stroke="${isChosen ? "#fff" : "#ff6a55"}" stroke-width="${isChosen ? 8 : 5}"/><g transform="translate(${x},${y})">${cost}</g></g>`;
     });
@@ -6176,7 +6210,7 @@ class Painter {
     const showsPlug = !isChosen && game.scourges?.isHeel({ row, column });
     const plug = showsPlug ? onSquare({ row, column }, at(costsCoin ? 76 : 50, costsCoin ? 24 : 48, costsCoin ? 0.6 : 1, this.page.scourgeScene.heelSign())) : "";
     return `<g class="square${costsCoin ? " coin" : ""}${isChosen ? " chosen" : ""}" role="button" tabindex="0" data-row="${row}" data-column="${column}"
-      aria-label="${isChosen ? "Place the card here" : "Show the card here"}${costsCoin ? " for 1 coin" : ""}: row ${row}, column ${column}">${card}
+      aria-label="${isChosen ? "Place the tile here" : "Show the tile here"}${costsCoin ? " for 1 coin" : ""}: row ${row}, column ${column}">${card}
       <rect x="${column * 100 + 4}" y="${row * 100 + 4}" width="92" height="92" rx="6"/>${coin}${mirror}${plug}</g>`;
   }
   chosenPicture(square, costsCoin) {
@@ -6480,7 +6514,7 @@ class View {
   }
   // What lies below the cards, the cards, and what stands on them: they always move together.
   static get sheets() {
-    return ["under", "land", "map"].map(byId);
+    return ["under", "land", "map", "light"].map(byId);
   }
   // Is this point of the map on the screen, or so near that it can come there before the next picture?
   isNearScreen(x, y) {
@@ -8696,7 +8730,7 @@ class Banner {
     const names = this.everybody().map((player) => `Player ${player}`);
     const last = names.pop();
     byId("whose").innerHTML = Banner.withFlags(
-      `Every card carries the flag of the player who laid it: ${names.join(", ")} or ${last}.`,
+      `Every tile carries the flag of the player who laid it: ${names.join(", ")} or ${last}.`,
       this.rivalName,
     );
   }
@@ -8869,7 +8903,7 @@ class Banner {
     byId("pile").disabled = hand !== null || over || rivalsTurn;
     byId("pile").firstElementChild.innerHTML = pile.left > 0 ? CARD_FROM_BELOW : EMPTY_PLACE;
     byId("pile").lastElementChild.textContent = pile.left || "";
-    byId("pile").setAttribute("aria-label", `Take a card, ${pile.left} left`);
+    byId("pile").setAttribute("aria-label", `Take a tile, ${pile.left} left`);
     byId("pile").hidden = over;
     byId("again").hidden = !over;
     const { own, theirs } = this.shownCards;
@@ -8889,35 +8923,35 @@ class Banner {
     if (game.rivalsTurn) return { toDo: "Player 2 plays.", small: "" };
     const build = game.sitesToBuild.length > 0 ? " Or tap a hammer to build first." : "";
     const shootNow = game.readyCatapults.length > 0 ? " Or tap a catapult to shoot first." : "";
-    if (this.page.aim) return { toDo: this.page.aim.target ? "Tap the card again to shoot. It costs 1 stone." : `${name}, tap a city card to aim at it.`, small: "Tap anywhere else to stop." };
+    if (this.page.aim) return { toDo: this.page.aim.target ? "Tap the tile again to shoot. It costs 1 stone." : `${name}, tap a city tile to aim at it.`, small: "Tap anywhere else to stop." };
     const giveNow = game.canGive ? ` Or tap ${Statue.nameAt(game.civilisation.ages.age)} to give something first.` : "";
     const feedNow = game.canFeed ? " Or tap Scylla to give her a fish first." : "";
     if (!game.hand)
       return {
-        toDo: `${name}, take a card.${build}${shootNow}${giveNow}${feedNow}`,
+        toDo: `${name}, take a tile.${build}${shootNow}${giveNow}${feedNow}`,
         small: Banner.smallPrint(game.score.lastFinished, this.view.table),
       };
     if (game.chosen) return this.chosenMessage();
     if (game.coinTaken) return this.coinMessage(name);
-    const offer = game.canPay ? "Or tap a coin to cross a card." : "";
+    const offer = game.canPay ? "Or tap a coin to cross a tile." : "";
     if (game.places.length === 0)
-      return { toDo: `${name}, your card does not fit this way. Tap it to turn it.`, small: offer };
+      return { toDo: `${name}, your tile does not fit this way. Tap it to turn it.`, small: offer };
     const hint = this.hintFor(game.places);
-    return { toDo: `${name}, tap a marked square to lay your card. Tap your card to turn it.${hint}`, small: offer };
+    return { toDo: `${name}, tap a marked square to lay your tile. Tap your tile to turn it.${hint}`, small: offer };
   }
   chosenMessage() {
     const { chosen, wouldFinish } = this.game;
     const pays = this.game.crossingAt(chosen) !== null;
     const toDo = pays
-      ? "Tap the square again to lay the card. It costs 1 coin."
-      : "Tap the square again to lay the card.";
+      ? "Tap the square again to lay the tile. It costs 1 coin."
+      : "Tap the square again to lay the tile.";
     return { toDo, small: Banner.preview(wouldFinish) };
   }
   coinMessage(name) {
     const { coinPlaces } = this.game;
     const small = "Tap the coin again to put it back.";
     if (coinPlaces.length === 0)
-      return { toDo: `${name}, a coin does not help this way. Tap your card to turn it.`, small };
+      return { toDo: `${name}, a coin does not help this way. Tap your tile to turn it.`, small };
     return { toDo: `${name}, tap a gold square.${this.hintFor(coinPlaces)}`, small };
   }
   hintFor(places) {
@@ -8931,9 +8965,9 @@ class Banner {
       const name = Score.isBig(size) ? `Big ${LAND_NAME[land].toLowerCase()}` : LAND_NAME[land];
       const points = Score.eachCard(land, size);
       const unit = points > 1 ? " points" : " point";
-      return `${name}: ${points}${short ? "" : unit} for each card.`;
+      return `${name}: ${points}${short ? "" : unit} for each tile.`;
     });
-    return `${each.join(" ")} Last card: ${finished.some(({ raised }) => raised) ? "never less than the others, and " : ""}${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
+    return `${each.join(" ")} Last tile: ${finished.some(({ raised }) => raised) ? "never less than the others, and " : ""}${LAST_CARD_EXTRA} extra${finished.length > 1 ? " for each" : ""}.`;
   }
   // Before the card is placed: what it would finish. Of three and four players only those who gain are named.
   static preview(finished) {
@@ -8948,8 +8982,8 @@ class Banner {
   }
   whyOver() {
     const { left } = this.game.pile;
-    if (left === 0) return "No cards are left.";
-    return left === 1 ? "Sorry, the last card fits nowhere." : `Sorry, the last ${left} cards fit nowhere.`;
+    if (left === 0) return "No tiles are left.";
+    return left === 1 ? "Sorry, the last tile fits nowhere." : `Sorry, the last ${left} tiles fit nowhere.`;
   }
   result() {
     const { winners, totals } = this.game.score;
@@ -9622,14 +9656,14 @@ class ScourgeScene {
 // The scene: a round picture in the middle of the map, for a few seconds. Times are in seconds.
 // "waits" is counted from the card. "still" is the moment that one sees when nothing may move.
 const SCENES = {
-  out: { waits: 2.7, still: 3, title: "The Minotaur is out!", does: "No cards and no building next to him.", helps: "Lay a temple card to call Circe." },
+  out: { waits: 2.7, still: 3, title: "The Minotaur is out!", does: "No tiles and no building next to him.", helps: "Lay a temple tile to call Circe." },
   comes: { waits: 0.5, still: 3, title: "Circe is coming!", does: "She is looking for the Minotaur.", helps: "She turns him into a princess." },
   meets: { waits: 1.2, still: 4, title: "Circe found him!", does: "The Minotaur is a princess now.", helps: `${REWARD} points for the temple!` },
-  scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", does: `Feed her every day, or lose ${HUNGRY_EVENING} points!`, helps: `She needs ${HUNGER.fish} fish. Everybody can help!` },
+  scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", does: `Feed her every day, or lose ${HUNGRY_EVENING} points!`, helps: `She needs ${HUNGER.fish} {fish}. Everybody can help!` },
   nymph: { waits: 1.2, still: 4, title: "Scylla is full!", does: "Now she is a friendly nymph.", helps: "Ships bring points again." },
   medusa: { waits: 1.2, still: 4, title: "Medusa is here!", does: "Everything near her turns to stone.", helps: "Close a lake to stop her." },
   girl: { waits: 1.2, still: 4.2, title: "Medusa saw herself!", does: "Now she is a friendly princess.", helps: "The stone is gone." },
-  talos: { waits: 2.8, still: 1.9, title: "Talos is coming!", does: "The bronze giant throws rocks at our ships.", helps: "Lay cards at his heel: 3 pulls!" },
+  talos: { waits: 2.8, still: 1.9, title: "Talos is coming!", does: "The bronze giant throws rocks at our ships.", helps: "Lay tiles at his heel: 3 pulls!" },
   sleeper: { waits: 1.2, still: 5, title: "The plug is out!", does: "His gold runs into the sea. Talos sleeps.", helps: "All ships sail again." },
 };
 const TEMPLE_WAITS = `Circe comes to help in ${CIRCE_WAITS} turns.`; // when one was there before him
@@ -9637,6 +9671,7 @@ const SCENE = { tapFrom: 0.6, lasts: 12, opens: 0.35, closes: 0.45, helpsFrom: 2
 const SHORT_SCENE = { lasts: 4, from: 0.5, pace: 1.2 }; // from the second time in a game on: without the sentences, and faster
 const CLOSE_AT = { x: 86, y: -86 }; // the (x), in the units of the picture
 const SCENE_SIZE = { most: 460, part: 0.8 };
+const FISH_IN_LINE = -20; // where the fish stands in the sentence about what Scylla needs
 const FISH_ON_A_PLATE = [[-9, -13], [9, -13], [-14, 1], [14, 1], [0, 13]]; // as many as Scylla needs
 // Shows and explains the Minotaur, Circe, Scylla and Medusa: when one of them comes, and when one is turned back. It decides nothing.
 class Scene {
@@ -9782,7 +9817,13 @@ class Scene {
     const line = (y, size, weight, color, text) => `<text y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${color}">${text}</text>`;
     const plate = (y, high) => `<rect x="-108" y="${y}" width="216" height="${high}" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>`;
     if (isShort) return `<g transform="translate(0,118)">${plate(-20, 38)}${line(5, 17, 700, CIRCE_DARK, title)}</g>`;
-    return `<g transform="translate(0,127)">${plate(-27, 64)}${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, INK, does)}${line(25, 10.8, 700, INK, helps)}</g>`;
+    return `<g transform="translate(0,127)">${plate(-27, 64)}${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, INK, does)}${helps.includes("{fish}") ? Scene.fishLine(25, helps) : line(25, 10.8, 700, INK, helps)}</g>`;
+  }
+  // The same line with the picture of a fish in it, between its two parts.
+  static fishLine(y, helps) {
+    const [before, after] = helps.split(" {fish}");
+    const part = (x, anchor, text) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="10.8" font-weight="700" fill="${INK}">${text}</text>`;
+    return `${part(FISH_IN_LINE - 9, "end", before)}${at(FISH_IN_LINE, y - 4, 0.5, GOOD_PICTURE[FISH])}${part(FISH_IN_LINE + 9, "start", after)}`;
   }
   // What helps, as a small picture: a temple against the Minotaur, fish for Scylla, a lake for Medusa.
   static help(kind) {
@@ -10168,15 +10209,18 @@ class Explainer {
     const under = document.elementsFromPoint(clientX, clientY).map((one) => one.closest("[data-land]")).find(Boolean);
     const words = this.wordsFor(target, this.view.onMap(clientX, clientY), under?.dataset.land);
     if (!words) return false;
-    this.show(words, clientX, clientY);
+    const held = this.landHeld(target, this.view.onMap(clientX, clientY), under?.dataset.land);
+    this.show(words, clientX, clientY, this.game.player, held);
+    if (held) this.page.light.show(held);
     return true;
   }
-  show(words, x, y, reader = this.game.player) {
+  show(words, x, y, reader = this.game.player, held = null) {
     const plate = byId("plate");
     const turn = this.view.turnOf(reader);
     plate.innerHTML = words;
     plate.hidden = false;
-    const spot = Explainer.placeFor({ x, y }, { wide: plate.offsetWidth, high: plate.offsetHeight }, turn, { width: innerWidth, height: innerHeight });
+    const [size, screen] = [{ wide: plate.offsetWidth, high: plate.offsetHeight }, { width: innerWidth, height: innerHeight }];
+    const spot = held ? Explainer.placeBeside({ x, y }, size, turn, screen, this.boxesOf(held)) : Explainer.placeFor({ x, y }, size, turn, screen);
     plate.style.transform = `translate(${spot.x}px,${spot.y}px) translate(-50%,-50%) rotate(${turn}deg)`;
     clearTimeout(this.goes);
     this.goes = setTimeout(() => this.hide(), HOLD.stays);
@@ -10184,6 +10228,59 @@ class Explainer {
   hide() {
     clearTimeout(this.goes);
     byId("plate").hidden = true;
+    this.page.light.hide();
+  }
+  // The land that lights up: the one below the finger, or the one of the building there. null: a creature, a sign or a meadow, which only have words.
+  landHeld(target, { x, y }, land = MEADOW) {
+    const { game, view, painter } = this;
+    if (Object.keys(CREATURES).some((one) => target.closest(`.${one}`)) || painter.isOnCountdown(x, y) || target.closest(".pays, .siege")) return null;
+    const { sites = [] } = game.civilisation ?? {};
+    const sign = target.closest(".site");
+    const isBuiltHere = (one) => { const built = one.wonder ?? one.building; return built && Wonders.isUnder(one, built.kind, x, y); };
+    const site = sign ? sites[Number(sign.dataset.site)] : sites.find(isBuiltHere);
+    if (site) {
+      const [{ row, column }] = site.cards;
+      return site.land in LAND_NAMES ? new Landscape(game.board, row, column, site.land) : null;
+    }
+    const placed = view.cardAt(x, y);
+    if (!placed) return null;
+    const spot = [x - placed.column * 100, y - placed.row * 100];
+    return this.special(placed, spot) ? null : this.landscapeAt(placed, land, spot);
+  }
+  // The cards and the gaps of a land in pixels. A gap counts twice, because it is what one looks for.
+  boxesOf({ cards, holes }) {
+    const { cardSize } = this.view;
+    const box = (weight) => ({ row, column }) => {
+      const { x, y } = this.view.onScreen(column * 100, row * 100);
+      return { x, y, size: cardSize, weight };
+    };
+    return [...[...cards].map(box(1)), ...[...holes.values()].map(box(2))];
+  }
+  // The middle of the plate where it hides least of the land, and nothing below the finger. Of equal places the nearest one.
+  static placeBeside(finger, { wide, high }, turn, { width, height }, boxes) {
+    const [halfWide, halfHigh] = turn % 180 === 0 ? [wide / 2, high / 2] : [high / 2, wide / 2];
+    const near = HOLD.away;
+    const all = [...boxes, { x: finger.x - near, y: finger.y - near, size: 2 * near, weight: 9 }];
+    const steps = (half, whole) => { const room = Math.max(0, whole - 2 * half - 16); return times(17, (i) => half + 8 + (room * i) / 16); };
+    const shared = (from, to, start, size) => Math.max(0, Math.min(to, start + size) - Math.max(from, start));
+    const costOf = ({ x, y }) =>
+      all.reduce((sum, box) => sum + box.weight * shared(x - halfWide, x + halfWide, box.x, box.size) * shared(y - halfHigh, y + halfHigh, box.y, box.size), 0) + 12 * Math.hypot(x - finger.x, y - finger.y);
+    return leastBy(steps(halfWide, width).flatMap((x) => steps(halfHigh, height).map((y) => ({ x, y }))), costOf);
+  }
+  // A word after a tap, beside the finger.
+  showTip(words, x, y) {
+    const tip = byId("tip");
+    const turn = this.view.turnOf(this.game.player);
+    tip.textContent = words;
+    tip.hidden = false;
+    const spot = Explainer.placeFor({ x, y }, { wide: tip.offsetWidth, high: tip.offsetHeight }, turn, { width: innerWidth, height: innerHeight });
+    tip.style.transform = `translate(${spot.x}px,${spot.y}px) translate(-50%,-50%) rotate(${turn}deg)`;
+    clearTimeout(this.tipGoes);
+    this.tipGoes = setTimeout(() => this.hideTip(), TIP.stays);
+  }
+  hideTip() {
+    clearTimeout(this.tipGoes);
+    byId("tip").hidden = true;
   }
   // The middle of the plate: above the finger, as the player sees it, or below it where no room is, and always whole on the screen.
   static placeFor({ x, y }, { wide, high }, turn, { width, height }) {
@@ -10222,7 +10319,7 @@ class Explainer {
   static plate(picture, box, name, ...parts) {
     const [last, ...before] = parts.filter(Boolean).toReversed();
     const lines = before.toReversed().map((part) => `<p>${part}</p>`);
-    return `<h3><svg viewBox="${box}" aria-hidden="true">${picture}</svg>${name}</h3>${lines.join("")}<p class="now">${last}</p>`;
+    return Explainer.inSymbols(`<h3><svg viewBox="${box}" aria-hidden="true">${picture}</svg>${name}</h3>${lines.join("")}<p class="now">${last}</p>`);
   }
   static count(number, one) {
     return `${number} ${one}${number === 1 ? "" : "s"}`;
@@ -10249,9 +10346,9 @@ class Explainer {
     const { game } = this;
     const { civilisation, siege } = game;
     const needs = [
-      ["-16 -16 32 32", GOOD_PICTURE[WAR.cost], `<b>${WAR.cost.length} stone</b> for each shot`, civilisation.canPay(WAR.cost, player)],
-      ["-36 -36 72 72", RINGS, `A city up to <b>${WAR.reach} cards</b> away`, Siege.targetsOf(game, site).length > 0],
-      ["-24 -24 48 48", ONCE_BEFORE_A_CARD, "<b>Before</b> your card, once a turn", player === game.player && !siege.hasShot && !game.hand],
+      ["-16 -16 32 32", GOOD_PICTURE[WAR.cost], `<b>${WAR.cost.length}<span class="hidden"> ${GOODS[WAR.cost]}</span></b> for each shot`, civilisation.canPay(WAR.cost, player)],
+      ["-36 -36 72 72", RINGS, `A city up to <b>${WAR.reach} tiles</b> away`, Siege.targetsOf(game, site).length > 0],
+      ["-24 -24 48 48", ONCE_BEFORE_A_CARD, "<b>Before</b> your tile, once a turn", player === game.player && !siege.hasShot && !game.hand],
     ];
     return `<span class="needs">${needs.map(([box, picture, text, isThere]) => `<span class="need${isThere ? " there" : ""}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span>${text}<span class="hidden">: ${isThere ? "yes" : "not now"}.</span></span></span>`).join("")}</span>`;
   }
@@ -10261,11 +10358,11 @@ class Explainer {
     const { civilisation, siege } = game;
     if (site.isBroken) return "The city is <b>open</b>. Close it again, and the catapult works.";
     if (game.scourges.turnsToStone(site)) return "It cannot shoot while it is stone.";
-    if (!civilisation.canPay(WAR.cost, player)) return "Its owner has <b>no stone</b>. Close mountains to get some.";
-    if (Siege.targetsOf(game, site).length === 0) return "No other city with a card of another player is near enough now.";
+    if (!civilisation.canPay(WAR.cost, player)) return "Its owner has <b>{no stone}</b>. Close mountains to get some.";
+    if (Siege.targetsOf(game, site).length === 0) return "No other city with a tile of another player is near enough now.";
     if (player !== game.player) return "It can shoot when it is the turn of its owner.";
     if (siege.hasShot) return "You have shot in this turn already.";
-    return game.hand ? "You have a card in your hand. Shoot in your next turn, <b>before</b> you take one." : "Tap the red sign above it to <b>aim</b>.";
+    return game.hand ? "You have a tile in your hand. Shoot in your next turn, <b>before</b> you take one." : "Tap the red sign above it to <b>aim</b>.";
   }
   // Scylla's sign at the points of this player: what it means, and what they can do now.
   tribute(player) {
@@ -10275,12 +10372,12 @@ class Explainer {
     const lost = this.page.signs.lossOf(player);
     const isRival = game.rival && player === COMPUTER;
     const who = isRival ? `The ${game.rival.name}` : "You";
-    if (lost > 0) return plate(`${who} gave her no fish that day.`, `So she took <b>${Explainer.count(lost, "point")}</b>.`);
-    if (isRival) return plate(`${who} gave her no fish today.`, `Without a fish, the ${game.rival.name} loses <b>${HUNGRY_EVENING} points</b> this evening.`);
-    const rule = `Give her a fish today, or you lose <b>${HUNGRY_EVENING} points</b> this evening.`;
+    if (lost > 0) return plate(`${who} gave her {no fish} that day.`, `So she took <b>${Explainer.count(lost, "point")}</b>.`);
+    if (isRival) return plate(`${who} gave her {no fish} today.`, `Without {fish}, the ${game.rival.name} loses <b>${HUNGRY_EVENING} points</b> this evening.`);
+    const rule = `Give her {1 fish} today, or you lose <b>${HUNGRY_EVENING} points</b> this evening.`;
     if (player === game.player && game.canFeed) return plate(rule, `<button data-feeds><svg viewBox="-13 -9 27 18" aria-hidden="true"><path d="${ONE_FISH}" fill="#8fd0e4"/></svg>Give her a fish</button>`);
-    if (game.civilisation.goods[player - 1].L === 0) return plate(rule, "You have no fish. <b>Close a lake</b> to get some.");
-    return plate(rule, "You have a fish. Give it in your turn, <b>before</b> you take a card.");
+    if (game.civilisation.goods[player - 1].L === 0) return plate(rule, "You have {no fish}. <b>Close a lake</b> to get some.");
+    return plate(rule, "You have {fish}. Give it in your turn, <b>before</b> you take a tile.");
   }
   // A small sun on the map: what it pays every evening and to whom, or why it pays nothing now.
   payer(number) {
@@ -10304,13 +10401,13 @@ class Explainer {
     const kinds = this.game.civilisation.choicesFor(site, this.game.player);
     const wonders = kinds.filter((kind) => kind in WONDERS);
     const [wonder] = wonders;
-    const tap = `Tap it to <b>build</b>. Do it before you take a card.`;
+    const tap = `Tap it to <b>build</b>. Do it before you take a tile.`;
     if (!wonder) {
       const all = kinds.map((kind) => `<b>${kind}</b> (${Explainer.costOf(kind)}): ${Explainer.count(pointsOf(kind), "point")}`);
       return Explainer.plate(HAMMER, "-20 -20 40 40", "You can build here", all.join("<br>"), tap);
     }
     const each = wonders.map((kind) => `<b>${Explainer.nameOf(kind)}</b>: <b>${Explainer.count(pointsOf(kind), "point")}</b>. ${HOUSE_DOES[kind]}`).join("<br>");
-    const points = `${each}<br>It costs any ${GIFT.kinds} different goods. With <b>bronze</b> it gives <b>${BRONZE_USED.points} points more</b>.`;
+    const points = `${each}<br>It costs any ${GIFT.kinds} different goods. With <b>{bronze}</b> it gives <b>${BRONZE_USED.points} points more</b>.`;
     return Explainer.plate(BUILDING_PICTURE[wonder], "-44 -50 88 78", `You can build ${wonders.map(Explainer.withArticle).join(" or ")}`, points, tap);
   }
   // A village, a small temple, a treasury or a ship on this card, if the finger is there.
@@ -10327,15 +10424,14 @@ class Explainer {
     if (card.hasElephant && isNear(quarterTurns([50, 30], card.edges.indexOf(MEADOW)), 24))
       return Explainer.plate(ELEPHANT, "-24 -34 56 56", "Elephant", "It came with <b>Alexander</b>.", this.giftOf(placed), "It gives nothing more.");
     if (card.hasShip && isNear(Painter.quayOf(card), 26))
-      return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It brings <b>${Explainer.count(SHIP.points, "point")}</b> every evening to the player who laid this card.`, "It brings nothing while <b>Scylla</b> is hungry, when it is stone, or when <b>Talos</b> has hit it.");
+      return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It brings <b>${Explainer.count(SHIP.points, "point")}</b> every evening to the player who laid this tile.`, "It brings nothing while <b>Scylla</b> is hungry, when it is stone, or when <b>Talos</b> has hit it.");
     return null;
   }
-  // Who got which goods from this card, with their pictures, and why these.
+  // Who got which goods from this card, and why these.
   giftOf({ row, column, player }) {
     const given = this.game.civilisation.gifts.get(squareKey(row, column));
-    const pictures = [...given].map((good) => `<svg class="given" viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[good]}</svg>`).join("");
-    const why = given.length === 1 ? "The good that this player had <b>least</b> of. Bronze does not count." : "Each time the good that this player had <b>least</b> of. Bronze does not count.";
-    return `${Banner.flag(player)} got ${pictures} <b>${Explainer.goodsIn(given)}</b>.<br>${why}`;
+    const why = given.length === 1 ? "The good that this player had <b>least</b> of. {bronze} does not count." : "Each time the good that this player had <b>least</b> of. {bronze} does not count.";
+    return `${Banner.flag(player)} got <b>${Explainer.goodsIn(given)}</b>.<br>${why}`;
   }
   // Circe's temple, small or great: what the number above it means, or whether it can still call her.
   temple({ row, column }) {
@@ -10355,23 +10451,23 @@ class Explainer {
     if (circe && isSameSquare(temple, square)) return ["<b>Circe</b> came out of this temple. She is looking for the Minotaur.", reward];
     if (helper && isSameSquare(helper, square)) {
       const left = Math.max(1, turnsToCirce);
-      const number = `The number <b>${left}</b> counts the turns. ${left === 1 ? "After <b>1 more card</b>" : `After <b>${left} more cards</b>`}, <b>Circe</b> comes out of this temple. The cards of all players count.`;
+      const number = `The number <b>${left}</b> counts the turns. ${left === 1 ? "After <b>1 more tile</b>" : `After <b>${left} more tiles</b>`}, <b>Circe</b> comes out of this temple. The tiles of all players count.`;
       return [number, reward, "Lay a new temple before that, and she comes <b>at once</b>."];
     }
     if (called.includes(squareKey(square.row, square.column))) return ["It called <b>Circe</b> already, so its fires are out. Each temple calls her only once."];
     return [];
   }
   static costOf(kind) {
-    return [...BUILDINGS[kind].cost].map((good) => GOODS[good]).join(" + ");
+    return `<span class="good">${[...BUILDINGS[kind].cost].map(Explainer.symbolOf).join("+")}</span>`;
   }
   land(placed, land, spot) {
     const found = this.landscapeAt(placed, land, spot);
     if (!found) return this.meadow();
     const each = Score.eachCard(land, found.size);
-    const size = Explainer.count(found.size, "card");
+    const size = Explainer.count(found.size, "tile");
     const points = `<b>${Explainer.count(each, "point")}</b>`;
-    const open = `<b>${size}, ${Explainer.count(found.holes.size, "gap")} left.</b> Close all the gaps. Then each card gives its owner ${points}. The last card gives ${LAST_CARD_EXTRA} extra.${Score.isBig(found.size) ? "" : ` With ${BIG_LANDSCAPE} cards or more, each card counts three times.`}`;
-    const now = found.finished ? `<b>Closed</b>, with ${size}. Each card gave its owner ${points}.` : open;
+    const open = `<b>${size}, ${Explainer.count(found.holes.size, "gap")} left.</b> Close all the gaps. Then each tile gives its owner ${points}. The last tile gives ${LAST_CARD_EXTRA} extra.${Score.isBig(found.size) ? "" : ` With ${BIG_LANDSCAPE} tiles or more, each tile counts three times.`}`;
+    const now = found.finished ? `<b>Closed</b>, with ${size}. Each tile gave its owner ${points}.` : open;
     const example = this.painter.cardPicture(this.page.priceList.cardFor(land === ROAD ? "RPRP" : land.repeat(4)));
     const isStone = this.game.scourges?.turnsToStone(found) ? "It is <b>stone</b> now, because Medusa is near. It gives nothing, and nobody builds here." : null;
     const isNearHim = this.game.board.minotaur.forbids(found) ? "The <b>Minotaur</b> is near. Nobody can build here until he walks on." : null;
@@ -10399,7 +10495,7 @@ class Explainer {
     const goods = BRINGS[land] ? `The player who closes it gets <b>${Explainer.goodsIn(BRINGS[land])}</b>.` : "";
     const house = kind && `a <b>${kind}</b> (${Explainer.costOf(kind)})`;
     const built = [house, ...wonders.map((one) => `from the ${AGES[WONDERS[one].age].name} on ${Explainer.withArticle(one)}`)].filter(Boolean).join(", or ");
-    return `${finished ? "" : goods} ${finished ? "Here" : "Then"} you can build ${built}, if you have a card in it.`;
+    return `${finished ? "" : goods} ${finished ? "Here" : "Then"} you can build ${built}, if you have a tile in it.`;
   }
   // A labyrinth: its bronze, and the one who guards it.
   whatItHides(isFinished) {
@@ -10407,26 +10503,114 @@ class Explainer {
     return isFinished ? "The Minotaur came out of here." : `${bronze}Careful! When you close it, the <b>Minotaur</b> gets out.`;
   }
   static goodsIn(letters) {
-    const kinds = [...new Set(letters)].map((good) => `${letters.split(good).length - 1} ${GOODS[good]}`);
-    return kinds.join(" and ");
+    const kinds = [...new Set(letters)].map((good) => `<span class="good">${letters.split(good).length - 1}${Explainer.symbolOf(good)}</span>`);
+    return kinds.join(" ");
+  }
+  // Goods stand in a text as "{2 wood}", and a player sees the number and the picture. With ", named" the word stays beside it.
+  static inSymbols(text) {
+    return text.replace(/\{(?:(\d+|no) )?(\w+)(, named)?\}/g, (all, many, name, isNamed) => {
+      const good = Object.keys(GOODS).find((one) => name.startsWith(GOODS[one]));
+      const number = many === "no" ? "no " : (many ?? "");
+      return `<span class="good">${number}${Explainer.symbolOf(good)}${isNamed ? `<span aria-hidden="true"> ${name}</span>` : ""}</span>`;
+    });
+  }
+  // The same picture as in the chest. A screen reader says its name.
+  static symbolOf(good) {
+    return `<svg class="given" viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[good]}</svg><span class="hidden"> ${GOODS[good]}</span>`;
   }
   static trade(road) {
-    const pays = `every evening each player with a card in it gets ${Explainer.count(TRADE.alone, "point")}, or ${TRADE.withBuilding} if the city has a theatre`;
+    const pays = `every evening each player with a tile in it gets ${Explainer.count(TRADE.alone, "point")}, or ${TRADE.withBuilding} if the city has a theatre`;
     if (!Civilisation.isTradeRoad(road)) return "Make it a <b>trade road</b>, and it gives points every evening. It must go past a <b>city</b> and one more place: another city, a village, a grove, a lake or mountains.";
     return road.finished ? `It is a <b>trade road</b>: ${pays}.` : `Close it, and it is a <b>trade road</b>: ${pays}.`;
   }
   // The flags of everybody who has cards in it, with how many.
   static ownersOf(owners) {
     const players = [...new Set(owners)].filter((player) => player !== 0).toSorted();
-    const own = players.map((player) => `<span>${Banner.flag(player)} ${Explainer.count(owners.filter((one) => one === player).length, "card")}</span>`);
-    return own.length > 0 ? own.join(" &nbsp; ") : "Nobody has a card in it yet.";
+    const own = players.map((player) => `<span>${Banner.flag(player)} ${Explainer.count(owners.filter((one) => one === player).length, "tile")}</span>`);
+    return own.length > 0 ? own.join(" &nbsp; ") : "Nobody has a tile in it yet.";
   }
   ownCard() {
     const { hand, scourges } = this.game;
     const lands = [...new Set(hand.edges)].filter((land) => land !== MEADOW);
-    const points = lands.map((land) => `<b>${LAND_NAMES[land]}:</b> ${Explainer.count(POINTS_PER_CARD[land], "point")} for each card`).join("<br>");
+    const points = lands.map((land) => `<b>${LAND_NAMES[land]}:</b> ${Explainer.count(POINTS_PER_CARD[land], "point")} for each tile`).join("<br>");
     const helps = scourges?.out === "medusa" && hand.edges.includes(LAKE) ? ` Close a lake with it to stop <b>Medusa</b>.` : "";
-    return Explainer.plate(this.painter.cardPicture(hand), "0 0 100 100", "Your card", points || "<b>Meadow:</b> no points.", `Tap it to <b>turn</b> it. It fits where the same land touches on every side.${helps}`);
+    return Explainer.plate(this.painter.cardPicture(hand), "0 0 100 100", "Your tile", points || "<b>Meadow:</b> no points.", `Tap it to <b>turn</b> it. It fits where the same land touches on every side.${helps}`);
+  }
+}
+
+// Lights up one whole land while somebody holds it: the rest gets darker, its gaps glow, and each card shows the flag of its owner.
+// It lies on a sheet of its own above the map, so the sheets below are not painted again. It asks the rules and changes nothing.
+class Light {
+  constructor(page, view, painter) {
+    Object.assign(this, { page, view, painter });
+    this.land = null;
+  }
+  show(landscape) {
+    clearTimeout(this.goes);
+    this.land = landscape;
+    const sheet = byId("light");
+    sheet.innerHTML = this.picture(landscape);
+    sheet.getBoundingClientRect(); // from here on it is there, so it can fade in
+    document.body.classList.add("lit");
+  }
+  // It fades out, and only then its picture goes.
+  hide() {
+    if (!this.land) return;
+    this.land = null;
+    document.body.classList.remove("lit");
+    this.goes = setTimeout(() => (byId("light").innerHTML = ""), LIGHT.fades);
+  }
+  picture(landscape) {
+    const { land, parts, cards, holes } = landscape;
+    const shapes = parts.map((part) => this.shapeOf(land, part));
+    const onCards = (draw) => shapes.map((shape) => onSquare(shape.placed, draw(shape))).join("");
+    const everywhere = (color) => `<rect x="-20000" y="-20000" width="40000" height="40000" fill="${color}"/>`;
+    const mask = (id, inside) => `<mask id="${id}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000">${everywhere("#fff")}${inside}</mask>`;
+    const squares = [...cards].map((placed) => onSquare(placed, `<rect width="100" height="100" fill="${LIGHT.besideIt}"/>`)).join("");
+    const cut = onCards(({ hole }) => hole("#000")) + this.builtOn(landscape);
+    return `<defs>${mask("litCards", squares + cut)}${mask("litLand", cut)}<radialGradient id="gapGlow"><stop offset="0" stop-color="#fff3c4" stop-opacity=".95"/><stop offset="1" stop-color="#ffc93c" stop-opacity=".5"/></radialGradient></defs>
+      <rect class="dark" x="-20000" y="-20000" width="40000" height="40000" fill="#0b0a1f" mask="url(#litCards)"/>
+      <g mask="url(#litLand)">${onCards(({ edge }) => edge)}</g>${[...holes.values()].map((hole) => this.gapPicture(hole, landscape)).join("")}${[...cards].map((placed) => this.ownerPicture(placed)).join("")}`;
+  }
+  // The part of a card that belongs to this land: how to cut it out of the dark, and the light along its border.
+  shapeOf(land, { placed, sides }) {
+    const { card } = placed;
+    const seed = this.painter.seedOf(card);
+    if (land === ROAD) {
+      const line = pathOf(Painter.roadLine(card, seed, card.isOnCrossing(sides[0]), sides[0]));
+      const [x, y] = Painter.roadLine(card, seed, card.isOnCrossing(sides[0]), sides[0]).at(-1);
+      const temple = card.roadEnd === MEADOW && !card.isOnCrossing(sides[0]) ? dot(x, y - 4, 22, 24, "#000") : "";
+      return { placed, hole: (color) => stroke(color, 19, line) + temple, edge: stroke(LIGHT.edge, 25, line) };
+    }
+    const { area, borders } = Painter.landShape(card, land, seed, this.painter.cornersOf(placed, land));
+    const ground = `${pathOf(area)}Z`;
+    const lines = borders.map(pathOf).join("");
+    return { placed, hole: (color) => `<path d="${ground}" fill="${color}"/>${stroke(color, 7, lines)}`, edge: stroke(LIGHT.edge, 13, lines) };
+  }
+  // What is built there stands higher than its land, and is lit as a whole.
+  builtOn({ land, cards }) {
+    const sites = this.page.game.civilisation?.sites ?? [];
+    const own = sites.filter((site) => site.land === land && [...site.cards].some((placed) => cards.has(placed)));
+    return own
+      .flatMap((site) => [site.building, site.wonder].filter(Boolean).map(({ kind }) => Painter.middleOf(site, kind)))
+      .map(({ x, y }) => dot(x, y - 12, 46, 42, "#000"))
+      .join("");
+  }
+  // An empty square where the land goes on: it glows, and a bright line shows the side from which the land comes.
+  gapPicture(hole, { land, parts }) {
+    const line = Math.max(4, 150 / this.view.cardSize);
+    const doors = ALL_SIDES.filter((side) => {
+      const next = { row: hole.row + SIDES[side].row, column: hole.column + SIDES[side].column };
+      return parts.some(({ placed, sides }) => isSameSquare(placed, next) && sides.includes(opposite(side)));
+    });
+    const door = doors.map((side) => stroke("#fff", line * 1.7, pathOf(turnLine([[land === ROAD ? 36 : 16, 4], [land === ROAD ? 64 : 84, 4]], side)))).join("");
+    return onSquare(hole, `<rect x="4" y="4" width="92" height="92" rx="9" fill="url(#gapGlow)" stroke="${GOLD}" stroke-width="${line}"/>${door}`);
+  }
+  // The flag of the owner, large, on paper, with a frame in the same colour. Its shape says who it is, also without colours.
+  ownerPicture({ row, column, player }) {
+    if (player === 0) return "";
+    const size = limit(LIGHT.flag / this.view.cardSize, 0.8, 1.25);
+    return `<g transform="translate(${column * 100 + 17 * size + 2},${row * 100 + 17 * size + 2}) rotate(${this.view.turnOf(this.page.game.player)}) scale(${size})"><rect x="-16" y="-16" width="32" height="32" rx="7" fill="#f6ecca" stroke="${PLAYER_COLOR[player]}" stroke-width="4"/>${at(-10.5, -10, 1, flagShape(player))}</g>`;
   }
 }
 
@@ -10454,7 +10638,7 @@ class PriceList {
     const { game } = this.page;
     const mayBuild = game.mayAct && game.player === player;
     const lines = game.civilisation.pricesFor(player).map((price) => this.linePicture(price, mayBuild));
-    return `<div class="lines">${lines.join("")}</div><p>Build <b>before</b> you take a card. You can build more than once.</p>`;
+    return `<div class="lines">${lines.join("")}</div><p>Build <b>before</b> you take a tile. You can build more than once.</p>`;
   }
   linePicture({ kind, land, goods, site, isReady, takesAny }, mayBuild) {
     const isGold = isReady && mayBuild;
@@ -10528,7 +10712,7 @@ class Welcome {
     const box = byId("welcome");
     box.querySelector("h2").innerHTML = `${isColossus ? name : `Welcome to the <b>${name}</b>`}<small>${what}</small>`;
     box.querySelector(".newCards").innerHTML = isColossus ? `<svg viewBox="-10 -26 122 164" class="colossus" aria-hidden="true">${Statue.athena(game.civilisation.ages)}</svg>` : NEW_CARDS[age].cards.slice(0, 3).map((edges) => this.cardPicture(age, edges)).join("");
-    box.querySelector(".can").innerHTML = can;
+    box.querySelector(".can").innerHTML = Explainer.inSymbols(can);
     box.querySelector(".here").hidden = isColossus;
     byId("enter").textContent = isColossus ? "Play on" : "Enter the age";
     box.querySelector(".gifts").innerHTML = shares.map((share) => this.sharePicture(share, share.player === first, age)).join("");
@@ -10541,7 +10725,7 @@ class Welcome {
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${this.page.painter.cardPicture(new Card(edges, NEW_CARDS[age].holds))}</svg>`;
   }
   sharePicture({ player, points }, isFirst, age) {
-    const first = isFirst ? `<small>and the first new card</small>${this.cardPicture(age, NEW_CARDS[age].cards[0])}` : "";
+    const first = isFirst ? `<small>and the first new tile</small>${this.cardPicture(age, NEW_CARDS[age].cards[0])}` : "";
     return `<span>${Banner.flag(player)}+${points}${first}</span>`;
   }
   // To the next player: half a turn for two, a quarter turn for more.
@@ -10549,12 +10733,13 @@ class Welcome {
     this.turn += this.page.game.players === 2 ? 180 : 90;
     byId("welcome").style.rotate = `${this.turn}deg`;
   }
-  // Somebody enters the age. Then the points for the gifts stand below Athena, and the game goes on.
+  // Somebody enters the age. Then the points for the gifts stand below Athena, the monster of this age comes, and the game goes on.
   enter() {
     if (!this.isComing) return;
     this.isComing = false;
     if (byId("welcome").open) byId("welcome").close();
     this.page.statue.thank(this.page.game.civilisation.ages.opening.shares);
+    this.page.game.scourges?.comeIn();
     this.page.draw();
   }
 }
@@ -11540,8 +11725,8 @@ class Rage {
     return parts.length > 0 ? ` Lost: ${parts.join(", ")}.` : "";
   }
   tell({ kind, tiles, by }, lost) {
-    const { title, why = `${Banner.flag(by)} shoots at a city card of ${Banner.flag(tiles[0].player)}`, sign } = WRATHS[kind];
-    byId("wrath").innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${sign}</svg><div><b>${title}</b><p>${why}</p><p><strong>${tiles.length} ${tiles.length === 1 ? "card falls" : "cards fall"}.${Rage.lostText(lost)}</strong></p></div>`;
+    const { title, why = `${Banner.flag(by)} shoots at a city tile of ${Banner.flag(tiles[0].player)}`, sign } = WRATHS[kind];
+    byId("wrath").innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${sign}</svg><div><b>${title}</b><p>${why}</p><p><strong>${tiles.length} ${tiles.length === 1 ? "tile falls" : "tiles fall"}.${Rage.lostText(lost)}</strong></p></div>`;
     byId("wrath").hidden = false;
     this.placePlate(tiles);
     clearTimeout(this.hides);
@@ -11904,6 +12089,7 @@ class Page {
     this.scene = new Scene(this);
     this.wonders = new Wonders(this);
     this.explainer = new Explainer(this, this.view, this.painter);
+    this.light = new Light(this, this.view, this.painter);
     this.priceList = new PriceList(this, this.view, this.painter);
     this.welcome = new Welcome(this);
     this.sounds = new Sounds();
@@ -12102,6 +12288,7 @@ class Page {
   welcomeNewAge() {
     const opening = this.game.civilisation?.ages.opening ?? null;
     if (opening && opening !== this.opening) {
+      this.game.scourges?.waitOutside();
       if (this.statue.unfinished) this.welcome.waitForStone();
       else this.welcome.comeSoon();
     }
@@ -12305,6 +12492,7 @@ class Controls {
     this.page = page;
     this.fingers = new Map(); // where each finger, or the mouse, is now
     this.dragged = false;
+    this.tips = 0; // how often a tap has said that one can hold a land
     this.readButtons();
     this.readHold();
     this.readMap();
@@ -12353,8 +12541,10 @@ class Controls {
     document.querySelector("#market svg").innerHTML = this.page.painter.cardPicture(new Card("PRRR"));
     document.querySelector("#beast svg").innerHTML = MINOTAUR;
     document.querySelector("#circe svg").innerHTML = CIRCE;
+    for (const text of document.querySelectorAll("#rulebook :is(p, td)"))
+      if (text.innerHTML.includes("{")) text.innerHTML = Explainer.inSymbols(text.innerHTML);
     const pictures = { ...GOOD_PICTURE, ...BUILDING_PICTURE, ...SCOURGE_PICTURE, donkey: DONKEY };
-    for (const svg of document.querySelectorAll(":is(#civRules, #warRules) svg"))
+    for (const svg of document.querySelectorAll(":is(#civRules, #warRules) svg[data-picture]"))
       svg.innerHTML = pictures[svg.dataset.picture] ?? Statue.athena({ age: svg.dataset.picture === "colossus" ? AGES_IN_GAME : AGES_IN_GAME - 1, stones: Array(8).fill(0), missing: 0 });
     setPlace(document.querySelector("#bridge .spear"), "translate(7,-2)");
     setPlace(document.querySelector("#bridge .shield"), "translate(-6,-2)");
@@ -12683,7 +12873,7 @@ class Controls {
     try {
       await this.takeRivalsTurn(game);
     } catch (error) {
-      console.error("The computer could not finish its turn, and lays its card on any square.", error);
+      console.error("The computer could not finish its turn, and lays its tile on any square.", error);
       if (game === page.game && !page.crumbling) await this.endRivalsTurn(game);
     }
   }
@@ -12808,7 +12998,7 @@ class Controls {
   readHold() {
     addEventListener("pointerdown", (event) => this.startHold(event), true);
     addEventListener("pointermove", (event) => this.moveHold(event), true);
-    for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => this.endHold(), true);
+    for (const end of ["pointerup", "pointercancel"]) addEventListener(end, () => this.letGo(), true);
     addEventListener("click", (event) => this.swallow(event), true);
     addEventListener("wheel", () => this.page.explainer.hide(), { capture: true, passive: true });
     addEventListener("contextmenu", (event) => {
@@ -12819,15 +13009,22 @@ class Controls {
     this.endHold();
     if (target.closest?.("#plate button")) return; // it goes when the button has done its work
     this.page.explainer.hide();
+    this.page.explainer.hideTip();
     this.held = false;
     if (!isPrimary || button !== 0) return;
     this.pressed = { x: clientX, y: clientY };
     this.holds = setTimeout(() => {
       this.held = !dialogIsOpen() && !this.page.crumbling && this.page.explainer.open(target, clientX, clientY);
+      if (this.page.light.land) this.rememberHold();
     }, HOLD.time);
   }
   moveHold({ clientX, clientY }) {
     if (this.pressed && Math.hypot(clientX - this.pressed.x, clientY - this.pressed.y) > HOLD.moves) this.endHold();
+  }
+  // The finger goes: the map is as before, and the words stay for a while.
+  letGo() {
+    this.endHold();
+    this.page.light.hide();
   }
   endHold() {
     clearTimeout(this.holds);
@@ -12956,7 +13153,32 @@ class Controls {
     if (target === byId("map") && this.tapSky(clientX, clientY)) return undefined;
     if (page.game?.siege && this.tapCatapult(clientX, clientY)) return undefined;
     if (page.maze.tap(target, clientX, clientY)) return undefined;
+    this.tellAboutHolding(target, clientX, clientY);
     return page.life.touch(target, clientX, clientY);
+  }
+  // Whoever taps a land wants to know something about it. Until somebody has held one, the first taps say how.
+  tellAboutHolding(target, x, y) {
+    const { explainer, view } = this.page;
+    if (this.tips >= TIP.times || this.hasHeld()) return;
+    const held = explainer.landHeld(target, view.onMap(x, y), target.closest("[data-land]")?.dataset.land);
+    if (!held) return;
+    this.tips++;
+    explainer.showTip(`Hold it longer, and the whole ${LAND_NAMES[held.land].toLowerCase()} ${held.land === "M" ? "light" : "lights"} up`, x, y);
+  }
+  hasHeld() {
+    try {
+      return this.knowsHolding || localStorage.getItem(HELD_KEY) === "true";
+    } catch {
+      return false;
+    }
+  }
+  rememberHold() {
+    this.knowsHolding = true;
+    try {
+      localStorage.setItem(HELD_KEY, "true");
+    } catch {
+      // Then the first taps say it again the next time.
+    }
   }
   // Is it a tap on the moon or the sun? Then it is answered here.
   tapSky(x, y) {

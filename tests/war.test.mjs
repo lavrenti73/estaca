@@ -1,7 +1,7 @@
 // War: catapults that break city cards of other players (step 50).
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules, scripts } from "./load.mjs";
+import { html, loadPage, loadRules, scripts, readAloud } from "./load.mjs";
 
 const rules = loadRules();
 const { Card, Civilisation, Game, Landscape, Pile, Rival, Siege } = rules;
@@ -239,7 +239,7 @@ test("D752: while one aims, exactly the targets can be tapped, and the chosen on
   const drawn = page.painter.siegePicture();
   same([...drawn.matchAll(/class="target" data-row="(-?\d+)" data-column="(-?\d+)"/g)].map(([, row, column]) => `${row},${column}`).sort(), plain(targets(game, site)));
   page.aim.target = { row: 3, column: 0 };
-  assert.match(page.painter.siegePicture(), /class="target chosen" data-row="3" data-column="0"[^>]*aria-label="Shoot at this card\. It costs 1 stone"/);
+  assert.match(page.painter.siegePicture(), /class="target chosen" data-row="3" data-column="0"[^>]*aria-label="Shoot at this tile\. It costs 1 stone"/);
 });
 
 test("D753: the first tap aims, the second one shoots; another tap stops it and costs nothing", async () => {
@@ -291,7 +291,7 @@ test("D776: the plate of a catapult says what it does, whose it is, and why it c
   const { game, site, civilisation } = warOn([theirs(3, 0)]);
   const { page } = pageOf(game);
   const says = () => words(page.explainer.house(site, site.building).words ?? page.explainer.house(site, site.building));
-  for (const part of [/3 points/, /up to 5 cards away/, /not in this city/, /1 stone for each shot: yes/, /Before your card, once a turn: yes/, /built it/, /Tap the red sign/]) assert.match(says(), part);
+  for (const part of [/3 points/, /up to 5 tiles away/, /not in this city/, /1 stone for each shot: yes/, /Before your tile, once a turn: yes/, /built it/, /Tap the red sign/]) assert.match(says(), part);
   civilisation.goods[0].M = 0;
   assert.match(says(), /1 stone for each shot: not now[\s\S]*no stone/);
   civilisation.goods[0].M = 1;
@@ -305,12 +305,12 @@ test("D776: the plate of a catapult says what it does, whose it is, and why it c
 
 test("D777: without a stone and without a target, it names the stone first", () => {
   const { game, site } = warOn([], { goods: { M: 0 } });
-  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /A city up to 5 cards away: not now[\s\S]*no stone/);
+  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /A city up to 5 tiles away: not now[\s\S]*no stone/);
 });
 
 test("D756: How to play has a part about War, which one sees only in a game with War", () => {
-  const part = words(html.match(/<div id="warRules" hidden>[\s\S]*?<\/div>/)[0]);
-  for (const one of [/begins with 1 bronze/, /bronze \+ wood/, /3 points/, /1 stone/, /once in a turn/, /5 cards/, /never the city that you shoot from/, /keeps all points/, /peaceful/]) assert.match(part, one);
+  const part = words(readAloud(html).match(/<div id="warRules" hidden>[\s\S]*?<\/div>/)[0]);
+  for (const one of [/begins with 1 wood and 1 bronze, and no stone/, /bronze \+ wood/, /3 points/, /1 stone/, /once in a turn/, /5 tiles/, /never the city that you shoot from/, /keeps all points/, /peaceful/]) assert.match(part, one);
   assert.match(scripts.at(-1).code, /byId\("warRules"\)\.hidden = !game\.siege/);
 });
 

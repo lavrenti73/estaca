@@ -397,7 +397,7 @@ test("D448: three of the 6 cards of the Archaic Age have an olive grove, and the
   const inOrder = html.match(/2: \{ holds: "ship", cards: (\[.*?\])/)[1];
   same(JSON.parse(inOrder).map((edges) => edges.includes("O")), [true, true, true, false, false, false]);
   same(newCards(2).filter(({ edges }) => edges.includes("O")).length, 3);
-  assert.match(html.match(/const AGES = \{[\s\S]*?\n\};/)[0], /Three of the six new cards/);
+  assert.match(html.match(/const AGES = \{[\s\S]*?\n\};/)[0], /Three of the six new tiles/);
 });
 
 test("D329: the 6 cards of the Archaic Age have a lake and a ship, also when they are turned", () => {

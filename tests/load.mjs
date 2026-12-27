@@ -4,6 +4,9 @@ import vm from "node:vm";
 
 export const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
 
+// Goods stand in the texts as "{2 wood}", and the page draws a symbol there. This gives the text as somebody reads it aloud.
+export const readAloud = (text) => text.replace(/\{((?:(?:\d+|no) )?(?:wood|oil|fish|stones?|bronze))(?:, named)?\}/g, "$1");
+
 // Every <script> of the page: its attributes and its code.
 export const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .map(([, attributes, code]) => ({ attributes, code }));
@@ -50,7 +53,7 @@ export function loadPage() {
   // A page without a screen: it is never started and draws nothing, but everybody on it can move.
   const pageWith = (game) => Object.assign(new classes.Page(), { game, moving: true });
   // The controls without their buttons, for a small stand-in for the page. What a test does not need for itself is added here.
-  const parts = () => ({ view: { landUnder: () => undefined }, statue: { isAsked: false }, scourgeScene: { isAsked: false }, maze: { tap: () => false }, rage: { isOn: false }, flights: { ownChest: null } });
+  const parts = () => ({ view: { landUnder: () => undefined, onMap: () => ({ x: 0, y: 0 }) }, statue: { isAsked: false }, scourgeScene: { isAsked: false }, maze: { tap: () => false }, rage: { isOn: false }, flights: { ownChest: null }, explainer: { landHeld: () => null, hide() {}, hideTip() {} }, light: { land: null, hide() {} } });
   const controlsOf = (page) => {
     for (const [name, part] of Object.entries(parts())) if (!(name in page)) page[name] = part;
     return Object.assign(Object.create(classes.Controls.prototype), { page, dragged: false });

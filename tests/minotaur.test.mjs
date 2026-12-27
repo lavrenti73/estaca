@@ -312,6 +312,6 @@ test("D262, D273: whole games with him end, and nobody ever lays a refused card"
 
 test("D437: the help says that he stops only what is next to him", () => {
   const [, line] = html.match(/<p id="beast">([\s\S]*?)<\/p>/);
-  assert.match(line, /Nobody can lay a card or build next to him/);
+  assert.match(line, /Nobody can lay a tile or build next to him/);
   assert.doesNotMatch(line, /cannot be finished/);
 });

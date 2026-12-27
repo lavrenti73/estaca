@@ -223,6 +223,7 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 50 | N148 to N151: War and its catapults, and R376 to R384 | Not reported one by one. The student pressed the card about a minute after the delivery, so a whole game may not have been played yet | "Accept version 50", by card |
 | 51 | N153 to N156: the newest version, the hammer, the catapult and its popup, and R387 to R394 | Not reported one by one. The student pressed the card about two minutes after the delivery. The button on a real iPad can only show itself with version 52 | "Accept version 51", by card |
 | 53 | N157: an optimised game, as smooth as before, and R395 to R398 | Not reported one by one. The student pressed the card about six minutes after the delivery. Warmth and battery of the iPad are not reported yet | "Accept version 53", by card |
+| 54 | N158 to N164: lit lands, "tiles", monsters after the welcome, goods at the start, fewer cities, symbols, and R399 to R413 | Not reported one by one. The student pressed the card less than two minutes after the delivery, so a whole game may not have been played yet. Not reported yet: whether a lit land stays smooth on the iPad | "Accept version 54", by card |
 
 ## Step 51, version 51
 
@@ -253,3 +254,13 @@ In Chromium, version 52 does a little less in a second because it shows half as 
 - **The same answers:** taps and long touches on all seven lands say the same in both versions. Long parts of three games in Chromium (alone against the Owl, alone against the Fox in Mayhem on a phone, two people in Mayhem on a tablet) ran without an error, with tiles that fell.
 - A scene that was open while one looked at another app was gone in version 51. In 53 it goes on.
 - Not checked: a real iPad, its battery and its warmth. No code review by somebody else.
+
+## Step 54, version 54
+
+- `node tests/verify.mjs` finds no gap in any phase. 24 new tests in `light.test.mjs` and `order.test.mjs`. Of the first 22, 21 failed on version 53; the other one guards what was right before. The two about symbols in all popups were written after the change.
+- **The fault that the student saw** was shown in version 53 with a real browser: Scylla, Medusa and Talos stood on the map, with smoke and sound, before "Enter the age", in 9 of 9 cases (gift, building, last tile). In version 54 in none of 9. Broken on purpose: without the waiting, all six tests of D799 and D800 failed.
+- **A fault found by a test:** a gift that opened an age was paid after the age had begun. It is paid first now (D487).
+- **Goods at the start and fewer cities**, simulated with the Owl on all seats: games in which nobody builds anything in the first half fell from 24% to 12% with two players, from 63% to 23% with three, and from 80% to 41% with four. In War 5.5 buildings instead of 4.3, as many shots (5.0), 3.1 catapults instead of 3.8, 3.9 trade roads instead of 4.8.
+- Three long pieces of games in Chromium (the Owl on an iPad sideways, two people in Mayhem on an iPad upright, the Fox in Mayhem on a phone) ran without an error. With the symbols in all popups, "How to play", two welcomes, Scylla's scene, and the plates of Scylla and a catapult were looked at on a phone size.
+- In the engine of Safari without a graphics chip the map makes 13.4 to 14 pictures a second while a land is lit, and 15.6 to 15.8 without. This was measured on the mock-up.
+- Not checked: a real iPad, and the final file in the engine of Safari. No code review.

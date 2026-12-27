@@ -25,7 +25,7 @@ function shapes() {
 test("D538: only four lands have just two sides that touch, one of each kind (D611), more go straight across or have three sides", () => {
   const { touching, opposite, three, four } = shapes();
   same(touching.sort(), ["CCPP", "LLPP", "MMPP", "OOPP"]);
-  same([opposite.length, three.length, four.length], [14, 9, 0]);
+  same([opposite.length, three.length, four.length], [15, 8, 0]);
 });
 
 test("D221: at least 70 of the 216 holes with three sides have a card (D553)", () => {
@@ -61,23 +61,23 @@ test("D548: no straight road passes one land, and no lake, grove or mountains ha
   same(["CRPR", "LRPR", "ORPR", "MRPR", "HRPR", "LLLP", "OOOP", "MMMP"].map(count), Array(8).fill(0));
 });
 
-test("D553: 68 of the 96 cards hold one thing only", () => {
+test("D553: 70 of the 96 cards hold one thing only", () => {
   const pile = new Pile(), things = (edges) => new Set(edges.replaceAll("P", "")).size;
-  assert.equal(pile.cards.filter((edges) => things(edges) === 1).length, 68);
-  same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP"].map(count), [5, 6, 6, 5, 8]);
-  same(["CPCP", "LPLP", "OPOP", "MPMP", "HPHP", "CCCP"].map(count), [3, 3, 3, 3, 2, 1]);
+  assert.equal(pile.cards.filter((edges) => things(edges) === 1).length, 70);
+  same(["CPPP", "LPPP", "OPPP", "MPPP", "HPPP"].map(count), [3, 6, 8, 7, 8]);
+  same(["CPCP", "LPLP", "OPOP", "MPMP", "HPHP", "CCCP"].map(count), [2, 3, 4, 4, 2, 0]);
   same(["PRPR", "PPRR", "RRRP", "PPRP"].map(count), [5, 5, 5, 4]);
 });
 
 test("D554: a road shares a card only with a city, and no village lies beside a land", () => {
   const shared = cards().filter((edges) => /R/.test(edges) && /[CLOMH]/.test(edges));
-  assert.equal(shared.length, 10);
+  assert.equal(shared.length, 8);
   for (const edges of shared) assert.ok(!/[LOMH]/.test(edges), edges);
-  same(["CPRP", "CCCR", "RRCP", "RRPC", "CRRR"].map(count), [6, 2, 1, 1, 0]);
+  same(["CPRP", "CCCR", "RRCP", "RRPC", "CRRR"].map(count), [4, 2, 1, 1, 0]);
 });
 
 test("D554: two lands lie face to face with a way between them, or a large one beside another", () => {
-  same(["CPLP", "OPLP", "MPCP", "CPOP", "LPMP", "OPMP"].map(count), Array(6).fill(2));
+  same(["CPLP", "OPLP", "MPCP", "CPOP", "LPMP", "OPMP"].map(count), [1, 2, 2, 2, 2, 3]);
   same(["CCCM", "CCCO", "LLLC", "LLLM", "OOOL", "MMMO"].map(count), Array(6).fill(1));
 });
 

@@ -1,7 +1,7 @@
 // Step 36: Circe's temple, and the scenes that show and explain the Minotaur, Circe, Scylla and Medusa.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules } from "./load.mjs";
+import { html, loadPage, loadRules, readAloud } from "./load.mjs";
 
 const { Card, Game } = loadRules();
 const { Page, Painter, Scene, controlsOf, pageWith, read, screen } = loadPage();
@@ -160,9 +160,9 @@ test("D594: the Owl and the Fox wait until the scene is over", async () => {
 test("D599: no text about Scylla sounds as if she needed a fish in every turn", () => {
   assert.doesNotMatch(html, /fish(<\/b>)?,? (one )?each turn/);
   for (const text of [html.match(/But <b>Scylla<\/b> wakes up in a lake\. She is hungry![^\n]*/)[0], JSON.stringify(AGES), CREATURES.scylla.now]) {
-    assert.match(text, /needs <b>5 fish<\/b>, and everybody can help/);
+    assert.match(readAloud(text), /needs <b>5 fish<\/b>, and everybody can help/);
   }
-  assert.match(CREATURES.scylla.now, /You can give her 1 fish in a turn/);
+  assert.match(readAloud(CREATURES.scylla.now), /You can give her 1 fish in a turn/);
 });
 
 test("D596: the (x) closes the picture in half a second, and then the next one comes", () => {
@@ -228,12 +228,12 @@ test("D562: without moving things the picture stands still", () => {
 test("D565: the first scene says what the creature does and what helps, the short one only who it is", () => {
   const texts = (picture) => [...picture.matchAll(/<text[^>]*>([^<]*)</g)].map(([, text]) => text);
   for (const kind of KINDS) {
-    assert.equal(texts(Scene.picture(kind, 4)).length, 3);
+    assert.equal(texts(Scene.picture(kind, 4)).length, kind === "scylla" ? 4 : 3);
     assert.equal(texts(Scene.picture(kind, 4, true)).length, 1);
   }
-  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She needs 5 fish\. Everybody can help!/);
+  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She needs 5 \. Everybody can help!/);
   assert.match(texts(Scene.picture("medusa", 4)).join(" "), /Close a lake/);
-  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple card to call Circe/);
+  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple tile to call Circe/);
 });
 
 // The Minotaur stands on the first card, and Circe perhaps on the second one, where her temple is.

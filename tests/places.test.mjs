@@ -153,6 +153,7 @@ test("D413: a finished lake brings two fish", () => {
   const board = new Board(new Card("PPLP"));
   board.put(new Card("LPPP"), 1, 0, 2);
   const civ = new Civilisation(2, 96);
+  civ.fillChests(2, "");
   civ.cardLaid(Landscape.finishedAt(board, 1, 0), board.at(1, 0), 2);
   same(civ.goods[1], goodsFrom([0, 0, 2, 0]));
 });

@@ -19,8 +19,8 @@ function mapOf(...cards) {
 
 test("D647: who plays alone chooses normal or long, and normal is chosen at first", () => {
   const choice = html.match(/<div id="length"[\s\S]*?<\/div>/)[0];
-  assert.match(choice, /value="normal" checked><span><b>Normal<\/b><small>96 cards/);
-  assert.match(choice, /value="long"><span><b>Long<\/b><small>144 cards/);
+  assert.match(choice, /value="normal" checked><span><b>Normal<\/b><small>96 tiles/);
+  assert.match(choice, /value="long"><span><b>Long<\/b><small>144 tiles/);
   assert.ok(html.indexOf("Or play alone") < html.indexOf(choice) && html.indexOf(choice) < html.indexOf('id="rivals"'));
 });
 
@@ -37,10 +37,10 @@ test("D648: the chosen length counts, and a game of several people is always nor
   assert.deepEqual(begin(2, new Rival("Fox"), lengths().long), [144, 9, 9]);
 });
 
-test("D649: the 48 extra cards are 16 roads, 20 with one land and 12 fillers, and no temple is among them", () => {
+test("D649: the 48 extra cards are 15 roads, 21 with one land and 12 fillers, and no temple is among them", () => {
   const cards = Object.entries(lengths().long.more).flatMap(([edges, count]) => Array(count).fill(edges));
   const roads = cards.filter((edges) => edges.includes("R")), others = cards.filter((edges) => !edges.includes("R"));
-  assert.deepEqual([roads.length, others.filter((edges) => things(edges) === 1).length, others.filter((edges) => things(edges) === 2).length], [16, 20, 12]);
+  assert.deepEqual([roads.length, others.filter((edges) => things(edges) === 1).length, others.filter((edges) => things(edges) === 2).length], [15, 21, 12]);
   assert.ok(roads.every((edges) => !/[LOMH]/.test(edges)), "a road shares a card only with a city");
   assert.ok(others.filter((edges) => things(edges) === 2).every((edges) => edges.includes("PP")), "the two lands of a filler touch");
   const temples = (pile) => pile.cards.filter((edges) => new Card(edges).hasTemple).length;
@@ -61,8 +61,8 @@ test("D651: in a long game Athena needs more stones than in a normal one", () =>
     ages.raise(0, first);
     return [first, ages.missing];
   };
-  assert.deepEqual(needs(new Ages(2, lengths().long)), [5, 9]);
-  assert.deepEqual(needs(new Ages(2)), [3, 5]);
+  assert.deepEqual(needs(new Ages(2, lengths().long)), [8, 9]);
+  assert.deepEqual(needs(new Ages(2)), [5, 5]);
 });
 
 test("D652: closing a hole counts 2 points more, and making one that no hidden card fits 2 points less", () => {
