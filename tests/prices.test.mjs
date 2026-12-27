@@ -62,11 +62,12 @@ test("D375: in the Classical Age the wonders that are left stand below the gift"
 });
 
 test("D375: what is ready is just what the hammers and Athena offer, in whole games", () => {
+  // The list is for new buildings. An upgrade has a line of its own below them (D856).
   for (let round = 0; round < 6; round++) {
     const game = Game.for(2, null, true);
     while (!game.over) {
       const { civilisation, player } = game, ready = listFor(game, player).filter(({ isReady }) => isReady).map(({ kind }) => kind);
-      const offered = new Set(civilisation.sites.flatMap((site) => [...civilisation.choicesFor(site, player)]));
+      const offered = new Set(civilisation.sites.filter(Civilisation.isFree).flatMap((site) => [...civilisation.choicesFor(site, player)]));
       if (civilisation.canGive(player)) offered.add("gift");
       same([...ready].sort(), [...offered].sort());
       const [site] = game.sitesToBuild;

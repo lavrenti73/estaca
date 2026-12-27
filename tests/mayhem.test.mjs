@@ -64,7 +64,7 @@ test("D657: a switch below Civilisation begins Mayhem, for every number of playe
   assert.deepEqual(begin(false, 2, new Rival("Fox"), read("LENGTHS").long), [144, false]);
 });
 
-test("D658: Mayhem has 192 cards, twelve days, and Athena needs 13, 12 and 9 stones, and the Colossus 24", () => {
+test("D658: Mayhem has 192 cards, twelve days, and Athena needs 16, 20 and 18 stones, and the Colossus 32", () => {
   const count = (pile) => pile.cards.reduce((all, edges) => ({ ...all, [edges]: (all[edges] ?? 0) + 1 }), {});
   const [normal, long, mayhem] = [new Pile(), new Pile(read("LENGTHS").long), new Pile(length())].map(count);
   assert.equal(new Pile(length()).left, 192);
@@ -72,7 +72,7 @@ test("D658: Mayhem has 192 cards, twelve days, and Athena needs 13, 12 and 9 sto
   const game = Game.for(2, null, true, length());
   assert.equal(game.days, 12);
   assert.equal(game.civilisation.evenings.length, 12);
-  assert.deepEqual(plain(length().statue), [13, 12, 9, 24]);
+  assert.deepEqual(plain(length().statue), [[16, 20, 18, 32], [10, 13, 12, 22], [8, 10, 9, 17]]);
 });
 
 // The pile is shuffled by chance: a map on which every god finds something to break.

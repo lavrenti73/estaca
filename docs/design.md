@@ -806,13 +806,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D837 | Game | An upgrade gives no points at once. | R428 | Test |
 | D838 | Civilisation | After one gift nobody can give again until the next tile lies. | R431 | Test |
 | D839 | Game | The next player can give again. | R431 | Test |
-| D840 | Ages | The stones for the three ages of Athena and for the Colossus. Normal game: 7, 9, 8, 11 for two players, 4, 5, 5, 8 for three, 3, 4, 4, 6 for four. Long game: 11, 14, 14, 20. Mayhem: 16, 20, 18, 36, then 10, 13, 12, 22, then 8, 10, 9, 17. (It changes D683.) | R432, R433 | Test |
+| D840 | Ages | The stones for the three ages of Athena and for the Colossus. Normal game: 7, 9, 8, 11 for two players, 4, 5, 5, 8 for three, 3, 4, 4, 6 for four. Long game: 11, 14, 14, 20. Mayhem: 16, 20, 18, 32, then 10, 13, 12, 22, then 8, 10, 9, 17. (It changes D683.) | R432, R433 | Test |
 | D841 | Ages | A gift brings 4 points when the statue is finished, not 6. (It changes D449 and D705.) | R432 | Test |
 | D842 | Ages | A finished Colossus counts no more gifts and no more stones. | R434 | Test |
 | D843 | Civilisation | When he stands, nobody can give, and the price list has no gift. (It changes D684.) | R434 | Test |
-| D844 | Siege | The tile of a bigger building of another player is a target within 5 tiles, whatever its land. Temples and the own city stay safe. A hit gives the points of the tile and of the building. | R430 | Test |
+| D844 | Siege | Within 5 tiles a catapult can hit every tile that belongs to another player, on every land. What stands on a tile decides whose it is, and otherwise whoever laid it. So a building of another player on an own tile is a target, and an own building on a tile of theirs is not. Small temples, creatures, the newest tile and the own city stay safe. (It changes D747.) | R430, R439 | Test |
 | D845 | Rival | The Owl and the Fox upgrade before they give when it still brings 9 points or more, and after their buildings when it brings 4 or more. | R437 | Test |
-| D846 | Persians | The fleet of the long game has 39 ships, not 41, and "War" brings no 2 extra ships. (It changes D806.) | R437 | Test |
+| D846 | Persians | The fleet of the long game has 39 ships, not 41, that of Mayhem with two players 48, not 44, and "War" brings no 2 extra ships. (It changes D806.) | R437 | Test |
 | D847 | Page | A gold arrow stands where one can upgrade. The plate shows the price, "+3" with the number of evenings that are left, and the stone for the statue. | R429, R428 | Test |
 | D848 | Page | Each kind has a bigger picture: the theatre more rows and pennants, the agora a long hall and a golden statue, the harbour a second pier and a light, the taverna a second floor and lanterns, the temple golden columns. | R429 | By eye |
 | D849 | Page | The words of a held building say what its upgrade gives. | R429 | Test |
@@ -823,6 +823,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D854 | Page | The finished Colossus does not shine, and "The Colossus stands!" says that he sinks 5 ships and needs no more gifts. | R434 | Test |
 | D855 | Page | The statue shines only until the one gift of this turn is given. | R431 | Test |
 | D856 | Page | The welcome to the Classical Age, the price list and "How to play" say the upgrade, one gift in a turn, 4 points for later, and what a catapult can hit. | R438 | Test |
+| D857 | Siege | A hit gives the points of the tile in its best land, three times in a closed big one, and those of the building or wonder that falls with it. For an own tile below a building of theirs it gives only the points of the building. | R440 | Test |
+| D858 | Civilisation | A wonder that fell is free again: whoever has a place and the goods can build it, for 12 points. | R440 | Test |
+| D859 | Page | The words about War say it: the plate of the catapult, the hint while one aims, the plate after a hit with the flag of whoever lost the thing, and "How to play". | R439, R440 | Test |
+| D860 | Page | Ships rock and ring a bell, small temples and treasuries hop, the elephant lifts his front legs and comes down with a heavy step, each for about 1 second, and then their plate comes. A wonder keeps its own answer. Its plate comes 1.8 seconds later, and after a voice when it has ended. | R436 | Test |
+| D861 | Persians | When everybody together is stronger than the fleet, the ships are shared out: first the 5 of the Colossus, then the rest among the players, as their strengths are, in whole ships. The Saviour is still whoever is strongest. (It adds to D811.) | R441 | Test |
+| D862 | Page | The last popup lists for each player the ships from D861, the points, and small below them how many points the thrown goods paid. The Colossus has a line. One sentence says that the ships are shared out, if they are. (It changes D826.) | R441 | Test |
+| D863 | Page | The note goes when the browser says that the page is small, or when one sees its whole width. | R442 | Test |
+| D864 | Controls | While the page counts as enlarged, it looks every half second whether it still is. | R442 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |
@@ -839,7 +847,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D744 | Civilisation | With "War", a closed city offers a catapult beside the theatre: 1 bronze and 1 wood. It does not count as a theatre for trade roads. | R377 | Test |
 | D745 | Score | A catapult brings 3 points at once. A shot changes nobody's points. | R377, R382 | Test |
 | D746 | Siege | A catapult reaches every card that is at most 5 rows and at most 5 columns away from a card of its city. | R380 | Test |
-| D747 | Siege | Targets are the cards in reach with a city on them that another player laid, without a temple, without a creature, not the newest card, and no card of the city where the catapult stands. | R381, R382 | Test |
+| D747 | Siege | (Changed by D844.) Targets are the cards in reach with a city on them that another player laid, without a temple, without a creature, not the newest card, and no card of the city where the catapult stands. | R381, R382 | Test |
 | D748 | Siege | A catapult is ready when its owner has the turn, has not taken a card, has not shot in this turn, has a stone, and has a target. | R379, R381 | Test |
 | D749 | Game | A shot takes 1 stone and breaks the card as in Mayhem: a hole, open lands, points stay. After a shot the turn goes on. | R379, R382 | Test |
 | D750 | Board | A hole from a shot can be filled at once by anybody, as one from a god. | R382 | Test |
@@ -1507,10 +1515,13 @@ In the last round no new age begins: a statue that would be finished then waits 
 |---|---|---|
 | Three, four players | 54 to 58%, 58% | 92%, 94 to 96% |
 | War with two, three, four | 58 to 60%, 61%, 72% | 79 to 83%, 92%, 94% |
-| Long game | 69% | 78% |
-| Mayhem with two, three, four | 71%, 67%, 79% | 79%, 83%, 83% |
+| Long game (48 games, Owl against Fox) | 67% | 85% |
+| Mayhem with two, three, four (32, 24, 24 games) | 78%, 67%, 75% | 88%, 71%, 79% |
+| Mayhem with War, two (40 games) | 65% | 80% |
 
-The rows for the long game, Mayhem and War with three and four were played before gifts to the finished Colossus were stopped. The others were played again after it, and nothing changed beyond chance.
+The rows for War with three and four were played before gifts to the finished Colossus were stopped. All others were played again after it.
+
+**Mayhem with War, against the Fox.** The student played it (28 Dec, 00:01), and it was too easy: 65 ships of strength against 46. After gifts to the finished Colossus were stopped, goods are left for the battle, and the fleet of 44 was beaten in 91% of 32 games. So it has 48 ships now. The Colossus needed 36 stones and was finished in only 38% of 40 games. With 32 it is 65%.
 
 **Why 11 stones and not 18.** The proposal was about twice the 9 stones. But he now begins after about 70 tiles and not 50, and each player gives once in a turn. With 18 he would hardly ever be finished.
 
@@ -1520,4 +1531,25 @@ The rows for the long game, Mayhem and War with three and four were played befor
 
 **What did not change.** The points of a whole game stay about the same, because the upgrades bring back what the gifts lose. About half of all points come from lands, and big lands count three times from 4 tiles on (N167). A single turn of 30 or 40 points is still possible with a very big land. The student asked for "a little less" only if the games still show too much, and wanted the big lands, so this is shown and not changed.
 
-**War.** With only city tiles as targets about 1 upgrade of 13 would ever be hit. With every bigger building as a target it is about 1 of 4.
+**War.** The student wants catapults that can destroy anything of another player (27 Dec, 23:49). Owls played, one kind that builds catapults and shoots at the best target whenever it can, and one that does not. "Before" is the rule of step 50, with bigger buildings as targets.
+
+| Everybody shoots | Shots in a game | Of all turns | Points for a shot | Buildings and wonders lost | Targets in reach |
+|---|---|---|---|---|---|
+| Two players, before (80 games) | 5.1 | 5% | 3.0 | 1.4 and 0.1 | 3 |
+| Two players, now (80) | 6.6 | 7% | 5.1 | 2.6 and 0.6 | 22 |
+| Three, now (60) | 3.6 | 4% | 5.3 | 1.4 and 0.4 | 23 |
+| Four, now (60) | 2.6 | 3% | 5.0 | 1.1 and 0.2 | 28 |
+| Long game, now (40) | 16.2 | 11% | 5.9 | 7.1 and 2.3 | 37 |
+| Mayhem, now (24) | 25.8 | 13% | 5.6 | 11.0 and 3.4 | 37 |
+
+**Does War become only shooting?** No. The stone limits it: at most one turn in eight has a shot. A shooter against a peaceful player won 49% of 160 games. Before it was 38%, so shooting was a loss, and now it is a fair choice. A shooter earns about 31 of 254 points with it.
+
+**Why a wonder gives its 12 points to whoever hits it.** That is the rule of step 55 for buildings, and the test above shows that it does not decide games. Because it can be built again, nobody loses the only lighthouse for good.
+
+**Holes.** The tile that was hit fitted there, so a tile of that kind always fits. But it must still be hidden in the pile: after 73 to 82 of 100 shots at least one hidden tile fits. About half of the holes are filled before the end, as with the old rule (40 to 50 of 100 stay open). No tile goes back into the pile, so the game does not get longer.
+
+**The numbers of the last popup.** The screenshot of the student: 46 ships, "16" for the Fox and "49" for the student. Those were strengths, not ships, and the Colossus was missing. With the new rule it says 10, 31 and 5, together 46. "+62" and "+18" in the bar were 2 points for each ship that the thrown goods could sink: 31 and 9.
+
+**Do goods beyond the last ship still pay?** Yes, as before. Nobody can know before their throw what the others will throw. If only the first 46 paid, whoever throws last would get nothing for the same goods, and that is chance.
+
+**The note "The page is too big".** In the screenshot the popup has its normal size, 470 of 1180 pixels, but the note is drawn as for a page at 145%. So the page was small again, and the game did not hear it from Safari. While it counted as enlarged, one finger did not move the map either. A real iPad has not tried the repair.

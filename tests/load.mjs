@@ -30,7 +30,7 @@ export function loadRules() {
 export function loadPage() {
   const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {}, storage: null, AudioContext: undefined, OfflineAudioContext: undefined };
   const matchMedia = (query) => ({ matches: query.includes("reduced-motion") && screen.lessMotion });
-  const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {} }) };
+  const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {}, getAnimations: () => [], animate() {} }) };
   screen.document = document;
   const context = vm.createContext({ matchMedia, document, performance, setTimeout, clearTimeout, setInterval, clearInterval, console: screen.console, atob });
   context.requestAnimationFrame = () => 0; // the next picture never comes by itself
@@ -53,7 +53,7 @@ export function loadPage() {
   // A page without a screen: it is never started and draws nothing, but everybody on it can move.
   const pageWith = (game) => Object.assign(new classes.Page(), { game, moving: true });
   // The controls without their buttons, for a small stand-in for the page. What a test does not need for itself is added here.
-  const parts = () => ({ view: { landUnder: () => undefined, onMap: () => ({ x: 0, y: 0 }) }, statue: { isAsked: false }, scourgeScene: { isAsked: false }, maze: { tap: () => false }, rage: { isOn: false }, flights: { ownChest: null }, explainer: { landHeld: () => null, hide() {}, hideTip() {} }, light: { land: null, hide() {} }, armada: { isBusy: false } });
+  const parts = () => ({ view: { landUnder: () => undefined, onMap: () => ({ x: 0, y: 0 }) }, statue: { isAsked: false }, poke: { tap: () => false, answer() {}, shipThing: () => ({ body: null }), bodyOf: () => null }, signs: { cancel() {}, later() {} }, scourgeScene: { isAsked: false }, maze: { tap: () => false }, rage: { isOn: false }, flights: { ownChest: null }, explainer: { landHeld: () => null, hide() {}, hideTip() {} }, light: { land: null, hide() {} }, armada: { isBusy: false } });
   const controlsOf = (page) => {
     for (const [name, part] of Object.entries(parts())) if (!(name in page)) page[name] = part;
     return Object.assign(Object.create(classes.Controls.prototype), { page, dragged: false });

@@ -15,26 +15,38 @@ function richGame(rival = null) {
   return game;
 }
 
-test("D470: a player gives as often as the chest can pay, and not with a card in the hand", () => {
+function layAnywhere(game) {
+  game.reveal();
+  const [{ row, column }] = game.places;
+  for (let i = 0; i < 2; i++) game.choose(row, column);
+}
+
+test("D470: a player gives once in a turn, again in the next one, and not with a card in the hand", () => {
   const game = richGame();
-  for (const left of [2, 1, 0]) {
+  for (const left of [2, 1]) {
     assert.equal(game.canGive, true);
     game.give();
     same([game.civilisation.goods[0].W, game.player], [left, 1]);
+    assert.equal(game.canGive, false, "one gift in a turn");
+    game.give();
+    assert.equal(game.civilisation.goods[0].W, left, "a second one costs nothing and brings nothing");
+    for (const player of [1, 2]) {
+      assert.equal(game.player, player);
+      layAnywhere(game);
+    }
   }
-  assert.equal(game.canGive, false);
   const other = richGame();
   other.give();
   other.reveal();
   same([other.hand !== null, other.canGive, other.sitesToBuild], [true, false, []]);
 });
 
-test("D471: the rival does one deed after the other, and then plays its card", () => {
+test("D471: the rival gives once too, and then plays its card", () => {
   const rival = Object.assign(new Rival("Owl"), { wantsToGive: () => true });
   const game = richGame(rival);
   game.player = 2;
   game.playRival();
-  same([game.civilisation.goods[1].W, game.player, game.board.cards.length], [0, 1, 2]);
+  same([game.civilisation.goods[1].W, game.player, game.board.cards.length], [2, 1, 2]);
 });
 
 // The controls of a game, and what happens, in order.

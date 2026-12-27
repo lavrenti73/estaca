@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="55">
+<meta name="version" content="56">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="A mock-up for a tile-laying game set in Greece. It shows upgrades for buildings, one gift for Athena in a turn, and monsters that move when somebody pokes them.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -444,7 +444,7 @@
   .scourge { pointer-events: auto; cursor: pointer; }
   .scourge:focus { outline: none; }
   .scourge:focus-visible { filter: drop-shadow(0 0 4px #ffc93c); }
-  .acts { transform-origin: 0 16px; }
+  .acts, .stands { transform-origin: 0 16px; }
   .sways { animation: sways 2.6s ease-in-out infinite alternate; transform-origin: 0 14px; }
   @keyframes sways { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
   .snaps { animation: snaps .9s ease-in-out infinite alternate; }
@@ -669,6 +669,7 @@
   #battle small { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 10px; background: #14233faa; color: #fff; font-size: 15px; pointer-events: none; } #battle :is(.hull, .body, .half, .person, .arms, .rises, .course) { transform-box: view-box; }
   #battle button { position: absolute; right: 14px; top: 10px; min-height: 44px; padding: 6px 18px; border: 1px solid #fff8; border-radius: 10px; background: #14233fcc; color: #fff; font: 600 16px Commissioner, system-ui, sans-serif; }
   .crowned { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; padding: 8px 10px; border-radius: 12px; background: #f6ecca; text-align: left; font-size: 17px; line-height: 1.25; } .crowned > svg { flex: none; width: 92px; height: 92px; } .crowned.second > svg { width: 68px; height: 68px; } .crowned b { font-size: 20px; } .crowned .named .flag { display: none; }
+  #crown td small { display: block; font-size: 13px; opacity: .75; } #crown .sank { white-space: nowrap; } #crown .shared { font-size: 14px; opacity: .8; }
   #crown table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 17px; } #crown td { padding: 4px 6px; border-top: 1px solid #14233f22; text-align: right; } #crown td:first-child { text-align: left; } #crown td svg { height: 22px; width: 26px; vertical-align: -5px; }
   .sinks svg { width: auto; max-width: 100%; } .sinks .lands svg { width: 150px; }
   .sinks5 .lands { grid-column: span 2; } .sinks1 .lands { grid-column: span 3; } /* the rows are always full */
@@ -736,7 +737,7 @@
   <button class="count" data-players="4"><span class="number">4 players</span></button>
   <label id="civLabel"><input type="checkbox" id="civ"> <span><b>Civilisation</b><small>Build, trade, and reach new ages</small></span></label>
   <label id="mayhemLabel"><input type="checkbox" id="mayhem"> <span><b>Mayhem</b><small>192 tiles, and the gods break some</small></span></label>
-  <label id="warLabel"><input type="checkbox" id="war"> <span><b>War</b><small>Catapults that break cities</small></span></label>
+  <label id="warLabel"><input type="checkbox" id="war"> <span><b>War</b><small>Catapults that break tiles</small></span></label>
   <p class="alone">Or play alone</p>
   <div id="length" role="radiogroup" aria-label="How long is the game?">
     <label><input type="radio" name="length" value="normal" checked><span><b>Normal</b><small>96 tiles</small></span></label>
@@ -773,7 +774,7 @@
   <h2>The Last Battle</h2>
   <p>12 tiles before the end, the <b>Persian fleet</b> comes. We sink it <b>together</b>. The plate with the ship shows how many are left.</p>
   <p>Close a land now, and <b>each of its tiles sinks 1 ship</b>.<span class="withGoods"> Your <b>ships</b> sink 1 each, and the finished <b>Colossus</b> sinks 5.</span></p>
-  <p class="withGoods">After the last tile, everybody has <b>one more turn</b>. Build, and then <b>throw your goods</b> at the fleet: each good sinks <b>1 ship</b>, and {bronze} sinks <b>2</b>. You get <b>2 points</b> for each ship.</p>
+  <p class="withGoods">After the last tile, everybody has <b>one more turn</b>. Build, and then <b>throw your goods</b> at the fleet: each good sinks <b>1 ship</b>, and {bronze} sinks <b>2</b>. You get <b>2 points</b> for each ship that they can sink, also when the fleet is gone already.</p>
   <p>Are all ships sunk? Then we <b>win together</b>, and the player with the most points gets the <b>crown</b>. The player who sank the most ships is the <b>Saviour of Greece</b>. If one ship gets through, <b>nobody wins</b>.</p>
   <h2>How to win points</h2>
   <p>Lay tiles and build one land together. Is a road, a city or a lake <b>closed all around</b>? Then every player gets points for <b>their own tiles</b> in it.</p>
@@ -824,7 +825,7 @@
   <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. <b>6 new tiles</b> come into the pile, and each has a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of, but never {bronze}.</p>
   <p class="civRule"><svg viewBox="-52 -54 104 88" data-picture="upgraded"></svg><span><b>Upgrades:</b> from the Classical Age on you can make each of your buildings bigger, <b>once</b>. Tap the <b>gold arrow</b> on it and pay its price again. Then it gives <b>3 points more every evening</b>, or 2 in a long game and in Mayhem. So do it <b>early</b>! After the last evening it is too late. Wonders and catapults have no upgrade. Is the building stone, or is its land open? Then the upgrade waits too.</span></p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey tile gives nothing, and nobody builds there. You can still lay tiles. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
-  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>4</b> when he is finished, and only <b>one gift in a turn</b>. Is there <b>{bronze}</b> in your gift? Then he gets <b>5 stones</b>. When he stands, he needs no more gifts.</span></p>
+  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>4</b> when he is finished. You can give <b>one gift in a turn</b>. Is there <b>{bronze}</b> in your gift? Then he gets <b>5 stones</b>. When he stands, he needs no more gifts.</span></p>
   <p>Two new wonders give <b>15 points</b> each: <b>the Library</b> in a closed city and <b>the altar</b> in closed mountains. <b>6 new tiles</b> come into the pile, and each has an <b>elephant</b>. It brings you <b>2 goods</b>, those you have least of, but never {bronze}.</p>
   <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every tile he goes on and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps. In his heel is a <b>gold plug</b>. Lay a tile on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps, and all ships sail again.</span></p>
   <p>There is <b>never more than one</b> of them on the map: the Minotaur, Scylla, Medusa or Talos. If you stop Scylla, Medusa or Talos, the statue gets <b>1</b> white stone too.</p>
@@ -844,10 +845,10 @@
   <div id="warRules" hidden>
     <h2>War</h2>
   <p class="civRule"><svg viewBox="-38 -30 76 56" data-picture="catapult"></svg><span>Everybody begins with <b>{1 wood} and {1 bronze}</b>, and {no stone}. Build a <b>catapult</b> in a closed city with one of your tiles. It costs <b>{bronze} + {wood}</b> and gives <b>3 points</b>. A city has room for a theatre <b>or</b> a catapult.</span></p>
-  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a tile. Tap the sign. Tap a <b>city tile</b> that lights up, and tap it again. Every shot hits! It costs <b>{1 stone}</b>. You can shoot <b>once in a turn</b>. Tap your catapult to see what it still needs.</p>
-  <p>The stone flies up to <b>5 tiles</b> from your city. You can hit city tiles of <b>other players</b>, and also every <b>building with an upgrade</b> of theirs, but not a temple, and never the city that you shoot from. Small temples, all creatures and the last tile are always safe.</p>
-  <p>A hit gives you points: <b>2</b> for the city tile, or <b>6</b> in a closed <b>big</b> city. Does a <b>building</b> fall with it? Then you get its points too. The number stands on every target.</p>
-  <p>The tile is <b>gone</b>, and the city is <b>open again</b>. A building falls only with its own tile. Everybody <b>keeps</b> all points, and <b>anybody</b> can lay a new tile in the hole.</p>
+  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a tile. Tap the sign. Tap a <b>tile</b> that lights up, and tap it again. Every shot hits! It costs <b>{1 stone}</b>. You can shoot <b>once in a turn</b>. Tap your catapult to see what it still needs.</p>
+  <p>The stone flies up to <b>5 tiles</b> from your city. You can hit <b>everything of the other players</b>: every tile that they laid, and every building and wonder of theirs. But never a tile of the city that you shoot from. Small temples, all creatures and the last tile are always safe.</p>
+  <p>A hit gives you the <b>points of the tile</b>, and three times as many in a closed <b>big</b> land. Does a <b>building</b> or a <b>wonder</b> fall with it? Then you get its points too. The number stands on every target.</p>
+  <p>The tile is <b>gone</b>, and its lands are <b>open again</b>. A building falls only with its own tile. A wonder that fell can be built <b>again</b>, by anybody. Everybody <b>keeps</b> all points, and <b>anybody</b> can lay a new tile in the hole.</p>
   <p>Do you see the <b>Persian fleet</b>? Then nobody shoots at the other players any more. Each catapult sinks <b>2 ships</b>.</p>
   <p><b>The Owl</b> and <b>the Fox</b> are peaceful. They do not build catapults.</p>
   </div><!-- the end of War -->
@@ -879,7 +880,7 @@ const GROVE = "O";
 const MOUNTAINS = "M";
 const PERSON = 1; // who plays alone
 const COMPUTER = 2; // and the Owl or the Fox
-// War: whoever has a catapult shoots a stone at the city of somebody else.
+// War: whoever has a catapult shoots a stone at what belongs to somebody else.
 const CATAPULT = "catapult";
 const WAR = {
   reach: 5, // cards, counted from the nearest card of the own city, also aslant
@@ -1031,11 +1032,11 @@ const LENGTHS = {
 };
 // Mayhem: twice as many extra cards as in the long game, because the gods break some of them.
 LENGTHS.mayhem = {
-  fleet: [44, 32, 29],
+  fleet: [48, 32, 29],
   smallFleet: [10, 6, 5],
   days: 12,
   upgrade: 2,
-  statue: [[16, 20, 18, 36], [10, 13, 12, 22], [8, 10, 9, 17]],
+  statue: [[16, 20, 18, 32], [10, 13, 12, 22], [8, 10, 9, 17]],
   early: 112,
   more: Object.fromEntries(Object.entries(LENGTHS.long.more).map(([edges, count]) => [edges, 2 * count])),
   isMayhem: true,
@@ -2089,7 +2090,7 @@ class Civilisation {
       this.ages.addBuilding();
       return 0;
     }
-    site.building = { kind, player, isUpgraded: false };
+    site.building = { kind, player };
     const own = [...site.cards].filter((placed) => placed.player === player);
     site.home = Civilisation.homeOf(kind === CATAPULT ? { land: site.land, cards: own } : site); // a catapult stands on an own card, so that everybody else can hit it
     this.ages.addBuilding();
@@ -2882,28 +2883,26 @@ class Siege {
   static isInReach({ cards }, square, reach = WAR.reach) {
     return [...cards].some((wall) => Math.max(Math.abs(wall.row - square.row), Math.abs(wall.column - square.column)) <= reach);
   }
-  // City cards that somebody else laid, but never one of the city where the catapult stands. What the gods spare is safe here too: temples, creatures and the newest card.
+  // Whose is this tile? What stands on it decides, and otherwise whoever laid it. 0 is nobody.
+  static ownerOf({ civilisation }, placed) {
+    const site = civilisation.sites.find((one) => !Civilisation.isFree(one) && isSameSquare(one.home, placed));
+    return (site?.building ?? site?.wonder ?? placed).player;
+  }
+  // Everything that belongs to somebody else, on every land, but never a tile of the city where the catapult stands. What the gods spare is safe here too: temples, creatures and the newest card.
   static targetsOf(game, site, reach = WAR.reach) {
-    const { player } = site.building;
     const isOwnCity = (placed) => [...site.cards].some((wall) => isSameSquare(wall, placed));
-    const isOthersCity = (placed) => placed.card.edges.includes(CITY) && placed.player !== 0 && placed.player !== player;
-    const rich = Siege.upgradedOf(game).filter(({ building }) => building.player !== player);
-    const isRich = (placed) => rich.some(({ home }) => isSameSquare(home, placed));
+    const isTheirs = (placed) => ![0, site.building.player].includes(Siege.ownerOf(game, placed));
     return game.board.cards.filter(
-      (placed) => (isOthersCity(placed) || isRich(placed)) && !isOwnCity(placed) && Siege.isInReach(site, placed, reach) && !Wrath.isSpared(game, placed),
+      (placed) => Siege.isInReach(site, placed, reach) && !isOwnCity(placed) && !Wrath.isSpared(game, placed) && isTheirs(placed),
     );
   }
-  // Whoever makes a building larger also shows it to the catapults, whatever its land.
-  static upgradedOf({ civilisation }) {
-    return civilisation.sites.filter(({ building }) => building?.isUpgraded);
-  }
-  // What a hit brings: the points of the city tile, three times in a closed big city, and those of the building that falls with it.
-  static lootOf(game, square) {
-    const cities = Landscape.all(game.board).filter(({ land, cards }) => land === CITY && isOnCards(cards, square));
-    const each = cities.map(({ size, finished }) => (finished ? Score.eachCard(CITY, size) : POINTS_PER_CARD[CITY]));
-    const falls = game.civilisation.sites.filter((site) => !Civilisation.isFree(site) && isSameSquare(site.home, square));
-    const kinds = falls.flatMap(({ building, wonder }) => [building?.kind, wonder?.kind ?? wonder]).filter(Boolean);
-    return Math.max(0, ...each) + kinds.reduce((sum, kind) => sum + pointsOf(kind), 0);
+  // What a hit brings: the points of the tile in its best land, three times in a closed big one, and those of the building or the wonder that falls with it. An own tile below it brings nothing.
+  static lootOf(game, square, player = game.player, all = Landscape.all(game.board)) {
+    const { board, civilisation } = game;
+    const lands = board.at(square.row, square.column).player === player ? [] : all.filter(({ cards }) => isOnCards(cards, square));
+    const each = lands.map(({ land, size, finished }) => (finished ? Score.eachCard(land, size) : POINTS_PER_CARD[land]));
+    const falls = civilisation.sites.filter((site) => !Civilisation.isFree(site) && isSameSquare(site.home, square));
+    return Math.max(0, ...each) + falls.reduce((sum, { building, wonder }) => sum + pointsOf((building ?? wonder).kind), 0);
   }
   // The catapults that can shoot now.
   readyFor(game) {
@@ -2965,7 +2964,18 @@ class Persians {
     this.thrown[player - 1] += sinks;
     return sinks * POINTS_FOR_SHIP;
   }
-  // The battle. Whoever sank most is the Saviour of Greece, also if they do not win.
+  // Who sank how many of these ships? If everybody together is stronger than the fleet, it is shared out as their strengths are, in whole ships.
+  static shareOut(ships, strengths) {
+    const all = strengths.reduce((sum, one) => sum + one, 0);
+    if (all <= ships) return strengths;
+    const exact = strengths.map((one) => (one * ships) / all);
+    const shares = exact.map(Math.floor);
+    const left = ships - shares.reduce((sum, one) => sum + one, 0);
+    const byRest = strengths.map((_, i) => i).sort((a, b) => exact[b] - shares[b] - (exact[a] - shares[a]) || a - b);
+    for (const i of byRest.slice(0, left)) shares[i]++;
+    return shares;
+  }
+  // The battle. Whoever is strongest is the Saviour of Greece, also if they do not win.
   fight(game) {
     const { missing, colossus } = this.countNow(game);
     const by = times(this.players, (i) => {
@@ -2973,7 +2983,10 @@ class Persians {
       return { player: i + 1, fires: this.fires[i], goods: this.thrown[i], ships, catapults, all: this.fires[i] + this.thrown[i] + ships + catapults };
     });
     const most = Math.max(...by.map(({ all }) => all));
-    this.end = { holds: missing === 0, missing, colossus, by, saviours: by.filter(({ all }) => all === most && most > 0).map(({ player }) => player) };
+    const ofColossus = Math.min(colossus, this.ships);
+    const shares = Persians.shareOut(this.ships - ofColossus, by.map(({ all }) => all));
+    by.forEach((one, i) => { one.share = shares[i]; });
+    this.end = { holds: missing === 0, missing, colossus, ofColossus, by, saviours: by.filter(({ all }) => all === most && most > 0).map(({ player }) => player) };
   }
 }
 
@@ -3034,7 +3047,7 @@ class Game {
     this.civilisation.pay(WAR.cost, this.player);
     this.siege.hasShot = true;
     this.mover = this.player;
-    this.blow = { kind: "shot", from: site.home, site, by: this.player, tiles: [hit] };
+    this.blow = { kind: "shot", from: site.home, site, by: this.player, of: Siege.ownerOf(this, hit), tiles: [hit] };
   }
   get rivalsTurn() {
     return this.rival !== null && this.player === COMPUTER && !this.over;
@@ -3246,7 +3259,7 @@ class Game {
     const shot = this.blow.kind === "shot" ? this.blow : null;
     this.blow = null;
     const { board, civilisation } = this;
-    const loot = shot ? Siege.lootOf(this, shot.tiles[0]) : 0;
+    const loot = shot ? Siege.lootOf(this, shot.tiles[0], shot.by) : 0;
     for (const landscape of Landscape.all(board))
       if (landscape.finished && tiles.some((placed) => landscape.cards.has(placed))) landscape.markPaid();
     for (const { row, column } of tiles) board.remove(row, column);
@@ -3475,6 +3488,7 @@ const OWL_CALLS = [10, 25]; // the wait between two calls at night
 const OWL_HOURS = { from: 0.88, to: 0.12 };
 const BELLS = 3; // so long the goats ring, and no second bell begins
 const ENLARGED_FROM = 1.02; // the page counts as enlarged from this scale
+const LOOKS_AGAIN = 500; // milliseconds: how often it looks whether it still is
 // People at the edge and at their work: seconds, and hundredths of a card a second.
 const FALLS_EVERY = 3; // one in so many falls, of those who come to an open end
 const BUILD_TIME = 10; // how long somebody who comes along helps at an open end
@@ -3508,7 +3522,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 55, made: "27 Dec 2026, 21:58" }; // the number stands also at the top of the file
+const VERSION = { step: 56, made: "28 Dec 2026, 00:35" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -5167,7 +5181,7 @@ const HOUSE_DOES = {
   theatre: `A trade road to this city gives <b>${TRADE.withBuilding} points</b> every evening, not ${TRADE.alone}.`,
   agora: `It gives <b>${BUILDINGS.agora.every} more every evening</b>.`,
   harbour: `It gets a ship in the Archaic Age. The ship brings <b>${SHIP.points} every evening</b>.`,
-  catapult: "It breaks a <b>city tile</b> of another player, but not in this city.",
+  catapult: "It breaks <b>one tile</b> or building of another player, but not in this city.",
   taverna: "Everybody meets here in the evening.",
   temple: "It makes <b>Circe</b> faster. Next to it, the <b>Minotaur</b> stops nobody.",
   lighthouse: "A <b>wonder</b>. There is only one in a game. Tap it to make it shine.",
@@ -5644,8 +5658,8 @@ class Painter {
   // What stands on a card of a new age: a ship at its lake, or a treasury or an elephant in its meadow.
   static newThingPicture(card) {
     if (card.hasShip) return at(...Painter.quayOf(card), 1.35, SHIP_PICTURE);
-    if (card.hasTreasury) return at(...quarterTurns([50, 24], card.edges.indexOf(MEADOW)), 0.8, TREASURY_PICTURE);
-    if (card.hasElephant) return at(...quarterTurns([50, 30], card.edges.indexOf(MEADOW)), 0.78, ELEPHANT);
+    if (card.hasTreasury) return at(...quarterTurns([50, 24], card.edges.indexOf(MEADOW)), 0.8, `<g class="stands">${TREASURY_PICTURE}</g>`);
+    if (card.hasElephant) return at(...quarterTurns([50, 30], card.edges.indexOf(MEADOW)), 0.78, `<g class="stands">${ELEPHANT}</g>`);
     return "";
   }
   static quayOf({ edges }) {
@@ -5655,7 +5669,7 @@ class Painter {
     const lines = Painter.roadLines(card, this.seedOf(card));
     const [x, y] = lines[0].at(-1);
     return `<g data-land="R">${Painter.roadStrokes(lines.map(pathOf).join(""))}${
-      card.roadEnd === MEADOW ? `<g class="thing">${at(x, y + TEMPLE_LOWER, TEMPLE_SIZE, CIRCES_HOME)}</g>` : ""
+      card.roadEnd === MEADOW ? `<g class="thing">${at(x, y + TEMPLE_LOWER, TEMPLE_SIZE, `<g class="stands">${CIRCES_HOME}</g>`)}</g>` : ""
     }${card.hasVillage ? Painter.villagePicture(card) : ""}</g>`;
   }
   // The square with the well, and white houses around it.
@@ -6110,12 +6124,12 @@ class Painter {
     const { civilisation } = this.game;
     if (!civilisation || civilisation.ages.age === 1) return "";
     const sails = civilisation.shipsSail;
-    const ships = civilisation.ships.map((ship) => {
+    const ships = civilisation.ships.map((ship, i) => {
       const { x, y } = this.shipSpot(ship);
       if (civilisation.isStoneShip(ship)) return `<g class="resting" transform="translate(${x},${y})">${Painter.inGrey(SHIP_AT_REST)}</g>`;
-      if (civilisation.scourges.isWrecked(ship)) return `<g class="resting" data-wreck="${squareKey(ship.row, ship.column)}" transform="translate(${x},${y})"><g class="before" opacity="0">${SHIP_PICTURE}</g><g class="hit">${WRECK}</g></g>`;
+      if (civilisation.scourges.isWrecked(ship)) return `<g class="resting" data-ship="${i}" data-wreck="${squareKey(ship.row, ship.column)}" transform="translate(${x},${y})"><g class="before" opacity="0">${SHIP_PICTURE}</g><g class="hit">${WRECK}</g></g>`;
       const look = sails ? `class="sailing" data-way="${x} ${y}"` : `class="resting"`;
-      return `<g ${look} transform="translate(${x},${y})">${sails ? SHIP_PICTURE : SHIP_AT_REST}</g>`;
+      return `<g ${look} data-ship="${i}" transform="translate(${x},${y})"><g class="stands">${sails ? SHIP_PICTURE : SHIP_AT_REST}</g></g>`;
     });
     return `<g pointer-events="none">${ships.join("")}</g>`;
   }
@@ -6161,11 +6175,13 @@ class Painter {
     const reach = `<path d="${Painter.lineOfReach(site)}" fill="none" stroke="#ffd75e" stroke-width="${Math.max(4, 200 / this.view.cardSize)}" stroke-dasharray="16 12" stroke-linecap="round" opacity=".9"/>`;
     const home = Painter.middleOf(site, CATAPULT);
     const machine = `<g transform="translate(${home.x},${home.y})"><circle r="46" fill="#fff8e2" opacity=".85"/>${at(0, 4, 1, CATAPULT_PICTURE)}</g>`;
+    const lands = Landscape.all(game.board);
     const marks = targets.map((placed) => {
       const isChosen = target !== null && isSameSquare(placed, target);
       const { x, y } = middleOf(placed);
-      const label = isChosen ? "Shoot at this tile. It costs 1 stone" : `Aim at this tile of player ${placed.player}, for ${Siege.lootOf(game, placed)} points`;
-      const cost = isChosen ? `<g transform="rotate(${turn})">${at(0, 0, size, `<g class="shoots"><circle r="31" fill="#b3261e" stroke="#fff8e2" stroke-width="4"/>${at(-8, 0, 1.15, GOOD_PICTURE.M)}<text x="17" y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">1</text></g>`)}</g>` : at(0, 0, 0.62 * size, `<g class="rings" opacity=".93">${RINGS}<circle r="6" fill="#b3261e"/></g>`) + `<g transform="rotate(${turn})">${at(0, 34 * size, size, Painter.lootSign(Siege.lootOf(game, placed)))}</g>`;
+      const loot = Siege.lootOf(game, placed, game.player, lands);
+      const label = isChosen ? "Shoot at this tile. It costs 1 stone" : `Aim at this tile of player ${Siege.ownerOf(game, placed)}, for ${loot} points`;
+      const cost = isChosen ? `<g transform="rotate(${turn})">${at(0, 0, size, `<g class="shoots"><circle r="31" fill="#b3261e" stroke="#fff8e2" stroke-width="4"/>${at(-8, 0, 1.15, GOOD_PICTURE.M)}<text x="17" y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">1</text></g>`)}</g>` : at(0, 0, 0.62 * size, `<g class="rings" opacity=".93">${RINGS}<circle r="6" fill="#b3261e"/></g>`) + `<g transform="rotate(${turn})">${at(0, 34 * size, size, Painter.lootSign(loot))}</g>`;
       return `<g class="target${isChosen ? " chosen" : ""}" data-row="${placed.row}" data-column="${placed.column}" role="button" tabindex="0" aria-label="${label}"><path d="${hole(placed)}" fill="transparent" stroke="${isChosen ? "#fff" : "#ff6a55"}" stroke-width="${isChosen ? 8 : 5}"/><g transform="translate(${x},${y})">${cost}</g></g>`;
     });
     return `${dark}${reach}${target ? Painter.wayOfStone(home, middleOf(target)) : ""}${machine}${marks.join("")}`;
@@ -6918,7 +6934,7 @@ class View {
   }
   // The browser enlarged the page: a note says how to go back, at the top of the part that one sees, always at the same size.
   showWayBack({ scale, offsetLeft, offsetTop, width }) {
-    this.enlarged = scale > ENLARGED_FROM;
+    this.enlarged = scale > ENLARGED_FROM && width * ENLARGED_FROM < document.documentElement.clientWidth; // Safari can still name the old scale when one sees everything again
     const { classList } = document.documentElement;
     const note = byId("wayback");
     classList.toggle("enlarged", this.enlarged);
@@ -9231,7 +9247,7 @@ class Banner {
     if (game.rivalsTurn) return { toDo: "Player 2 plays.", small: "" };
     const build = game.sitesToBuild.length > 0 ? " Or tap a hammer to build first." : "";
     const shootNow = game.readyCatapults.length > 0 ? " Or tap a catapult to shoot first." : "";
-    if (this.page.aim) return { toDo: this.page.aim.target ? "Tap the tile again to shoot. It costs 1 stone." : `${name}, tap a city tile to aim at it.`, small: "Tap anywhere else to stop." };
+    if (this.page.aim) return { toDo: this.page.aim.target ? "Tap the tile again to shoot. It costs 1 stone." : `${name}, tap a tile to aim at it.`, small: "Tap anywhere else to stop." };
     const giveNow = game.canGive ? ` Or tap ${Statue.nameAt(game.civilisation.ages.age)} to give something first.` : "";
     const feedNow = game.canFeed ? " Or tap Scylla to give her a fish first." : "";
     if (!game.hand)
@@ -9701,12 +9717,19 @@ Object.assign(POKED, {
   theatre: { lasts: 900, sound: "city", steps: hop(9) },
   agora: { lasts: 900, sound: "city", steps: hop(6) },
   harbour: { lasts: 1200, sound: "lake", steps: swing(5) },
-  taverna: { lasts: 1000, sound: "road", steps: swing(8) },
-  temple: { lasts: 1100, sound: "bell", steps: [{}, { transform: "scale(1.14)", offset: 0.4 }, {}] },
+  taverna: { lasts: 1000, sound: "oracle", steps: swing(8) },
+  ship: { lasts: 1400, sound: "bell", steps: swing(14) },
+  treasury: { lasts: 800, sound: "coin", steps: hop(7) },
+  elephant: { lasts: 1500, sound: "talos", steps: [{}, { transform: "translateY(-4px) rotate(-17deg)", offset: 0.25 }, { transform: "translateY(-4px) rotate(-13deg)", offset: 0.5 }, { transform: "none", offset: 0.68 }, { transform: "scale(1.06,.93)", offset: 0.76 }, {}] },
+  smallTemple: { lasts: 1100, sound: "calmed", steps: hop(6) },
+  temple: { lasts: 1100, sound: "calmed", steps: [{}, { transform: "scale(1.14)", offset: 0.4 }, {}] },
   catapult: { lasts: 800, sound: "build", steps: swing(7) },
 });
 const STATUE_BENDS = 2000; // milliseconds
 const STAMP = { strength: 3, lasts: 260, at: [480, 1200] }; // how much the map shakes when Talos stamps, in pixels, and when
+// The wonders have an answer of their own: a race, a fire, a light or a voice. How many milliseconds later their plate comes: whoever speaks ends first.
+const WONDER_TELLS = { lighthouse: 1800, stadium: 1800, altar: 1800, oracle: SAYS * 1000, library: SAYS * 1000 };
+const WONDER_SOUND = { lighthouse: "bell", library: "oracle" }; // the others are heard already
 // The answer to a poke, the same for everything: it moves once, one hears it, and then its plate comes. It never changes the game and never stops it.
 class Poke {
   constructor(page) {
@@ -9715,10 +9738,54 @@ class Poke {
   // "body" is what moves, or null for a thing of stone. "tell" opens its plate.
   answer(name, body, tell) {
     const { sound, lasts } = POKED[name];
-    if (sound) this.page.sounds.play(sound);
+    if (sound) this.page.sounds.once(sound);
     const moves = this.move(name, body);
-    if (tell) this.page.signs.later("poke", moves ? lasts - 200 : 0, tell);
+    if (tell && moves) this.page.signs.later("poke", lasts - 200, tell);
+    if (tell && !moves) tell();
     return moves;
+  }
+  // What stands on the map below the finger: how it answers, what moves, and its words. Or null.
+  thingAt(x, y) {
+    const { game, view, explainer } = this.page;
+    const { sites = [] } = game.civilisation ?? {};
+    const site = sites.find((one) => { const built = one.wonder ?? one.building; return built && Wonders.isUnder(one, built.kind, x, y); });
+    if (site) return { name: (site.wonder ?? site.building).kind, body: site.wonder ? null : this.bodyOf(site), words: () => explainer.house(site, site.wonder ?? site.building), site };
+    const ship = explainer.shipAt(x, y);
+    if (ship) return this.shipThing(ship);
+    const placed = view.cardAt(x, y);
+    if (!placed) return null;
+    const words = explainer.special(placed, [x - placed.column * 100, y - placed.row * 100]);
+    const { hasTreasury, hasElephant, canGrowTemple, hasVillage } = placed.card;
+    const name = Object.entries({ treasury: hasTreasury, elephant: hasElephant, smallTemple: canGrowTemple }).find(([, isHere]) => isHere)?.[0];
+    if (!words || !name || hasVillage) return null;
+    const body = this.page.painter.isGrey(placed) ? null : byId("land").querySelectorAll(".card")[game.board.cards.indexOf(placed)]?.querySelector(".stands");
+    return { name, body, words: () => words };
+  }
+  shipThing(ship) {
+    const { game, explainer } = this.page;
+    return { name: "ship", body: byId("map").querySelector(`[data-ship="${game.civilisation.ships.findIndex((one) => one.site === ship.site && isSameSquare(one, ship))}"] .stands`), words: () => explainer.ship(ship) };
+  }
+  // What moves of a building: nothing while it is stone.
+  bodyOf(site) {
+    const { civilisation, scourges } = this.page.game;
+    return scourges.turnsToStone(site) ? null : byId("map").querySelector(`.building[data-site="${civilisation.sites.indexOf(site)}"]`);
+  }
+  // A tap on the map. The answer says whether something stands there.
+  tap(clientX, clientY) {
+    const { page } = this;
+    const { x, y } = page.view.onMap(clientX, clientY);
+    const thing = this.thingAt(x, y);
+    if (!thing) return false;
+    const { name, body, words, site } = thing;
+    const tell = () => page.explainer.show(words(), clientX, clientY);
+    if (name in WONDERS) this.tellLater(name, page.wonders.alive.includes(site), tell);
+    else this.answer(name, body, tell);
+    return true;
+  }
+  tellLater(wonder, isAlive, tell) {
+    if (isAlive && WONDER_SOUND[wonder]) this.page.sounds.once(WONDER_SOUND[wonder]);
+    if (isAlive) this.page.signs.later("poke", WONDER_TELLS[wonder], tell);
+    else tell();
   }
   // Another poke waits until the last one is over. The answer says whether it moves now.
   move(name, body) {
@@ -9946,15 +10013,15 @@ class ScourgeScene {
     this.page.signs.put("scourge", this.painter.signsAt({ x: spot.x, y: spot.y - 62 }, player, pointsSign(player, points, 0)), left, isNew);
     this.gain.isNew = false;
   }
-  // Whoever is poked moves once. Another poke waits until that is over.
-  act(name) {
-    const square = this.scourges.out === name ? this.scourges.place : Object.entries(this.scourges.turned).find(([one]) => TURNS_INTO[one] === name)?.[1];
-    if (!square) return;
-    const tell = name === "scylla" ? null : () => this.explain(name, this.spotOfScourge(this.scourges.out === name ? name : Object.keys(TURNS_INTO).find((one) => TURNS_INTO[one] === name), square));
-    if (!this.page.poke.answer(name, byId("map").querySelector(`.scourge.${name} .acts`), tell)) return;
+  // Whoever is poked moves and is explained. Scylla only leaps and dives, because her plate of pictures comes by itself.
+  act(name, body = this.page.canMove ? document.querySelector(`.scourge.${name} .acts`) : null) {
+    const { out, place, turned } = this.scourges;
+    const was = Object.keys(TURNS_INTO).find((one) => TURNS_INTO[one] === name); // who the friendly ones were
+    const spot = out === name ? this.spotOfScourge(name, place) : this.spotOfScourge(was, turned[was]);
+    const moves = this.page.poke.answer(name, body, name === "scylla" ? null : () => this.explain(name, spot));
+    if (!moves) return;
     if (name === "talos") for (const start of STAMP.at) this.page.rage.shake(start, STAMP.strength, STAMP.lasts);
     if (name !== "scylla") return;
-    const spot = this.spotOfScourge(name, this.scourges.place);
     const draw = (x, y, age) => splashAt(x, y + 12, age - 0.55) + splashAt(x, y + 12, age - 1.2);
     this.effects.push({ draw, spot, start: performance.now() });
     this.page.life.effects.push({ draw, spots: [[spot.x, spot.y]], age: 0, lasts: 3 });
@@ -9963,9 +10030,9 @@ class ScourgeScene {
   // Who was turned back is only friendly, and says who she is, also while the other one is out.
   snap(element) {
     const { out, turned } = this.scourges;
-    const who = Object.keys(POKED).find((name) => element.classList.contains(name));
-    if (who) this.act(who);
     const calm = Object.keys(turned).find((name) => element.classList.contains(TURNS_INTO[name]));
+    const name = calm ? TURNS_INTO[calm] : out;
+    if (name) this.act(name, element.querySelector?.(".acts") ?? null);
     if (calm) return undefined;
     if (out) this.page.sounds.cry(out);
     if (out && out !== "talos" && !this.hint) {
@@ -10756,7 +10823,7 @@ class Explainer {
     const { civilisation, scourges, siege } = this.game;
     if (!(kind in UPGRADED_PICTURE)) return null;
     const pays = `<b>${civilisation.upgradePays} more every evening</b>`;
-    const danger = siege && kind !== "temple" ? ` ${isUpgraded ? "A" : "But then a"} <b>catapult</b> can hit it.` : ""; // temples are always safe
+    const danger = siege && kind !== "temple" ? " A <b>catapult</b> can hit it." : ""; // temples are always safe
     if (isUpgraded) {
       const isShut = scourges.out === "scylla" && kind === "harbour" ? " Not while <b>Scylla</b> is there." : "";
       return `The <b>upgrade</b> gives ${pays}.${isShut}${danger}`;
@@ -10770,7 +10837,7 @@ class Explainer {
     const { civilisation, siege } = game;
     const needs = [
       ["-16 -16 32 32", GOOD_PICTURE[WAR.cost], `<b>${WAR.cost.length}<span class="hidden"> ${GOODS[WAR.cost]}</span></b> for each shot`, civilisation.canPay(WAR.cost, player)],
-      ["-36 -36 72 72", RINGS, `A city up to <b>${WAR.reach} tiles</b> away`, Siege.targetsOf(game, site).length > 0],
+      ["-36 -36 72 72", RINGS, `Something of theirs up to <b>${WAR.reach} tiles</b> away`, Siege.targetsOf(game, site).length > 0],
       ["-24 -24 48 48", ONCE_BEFORE_A_CARD, "<b>Before</b> your tile, once a turn", player === game.player && !siege.hasShot && !game.hand],
     ];
     return `<span class="needs">${needs.map(([box, picture, text, isThere]) => `<span class="need${isThere ? " there" : ""}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span>${text}<span class="hidden">: ${isThere ? "yes" : "not now"}.</span></span></span>`).join("")}</span>`;
@@ -10783,7 +10850,7 @@ class Explainer {
     if (site.isBroken) return "The city is <b>open</b>. Close it again, and the catapult works.";
     if (game.scourges.turnsToStone(site)) return "It cannot shoot while it is stone.";
     if (!civilisation.canPay(WAR.cost, player)) return "Its owner has <b>{no stone}</b>. Close mountains to get some.";
-    if (Siege.targetsOf(game, site).length === 0) return "No other city with a tile of another player is near enough now.";
+    if (Siege.targetsOf(game, site).length === 0) return "Nothing of another player is near enough now.";
     if (player !== game.player) return "It can shoot when it is the turn of its owner.";
     if (siege.hasShot) return "You have shot in this turn already.";
     return game.hand ? "You have a tile in your hand. Shoot in your next turn, <b>before</b> you take one." : "Tap the red sign above it to <b>aim</b>.";
@@ -11534,9 +11601,13 @@ class Sounds {
   play(name, wait = 0) {
     if (this.isOn) this.speaker.play(SOUND[name], wait);
   }
-  // Somebody taps a monster. It finishes what it says before it begins anew.
+  // For a poke: a sound ends before it begins anew.
+  once(name) {
+    if (!this.speaker.isPlaying(SOUND[name])) this.play(name);
+  }
+  // Somebody taps a monster.
   cry(monster) {
-    if (!this.speaker.isPlaying(SOUND[VOICE[monster]])) this.play(VOICE[monster]);
+    this.once(VOICE[monster]);
   }
   // The sky says how late it is.
   follow(hour) {
@@ -12185,8 +12256,8 @@ class Rage {
     });
     return parts.length > 0 ? ` Lost: ${parts.join(", ")}.` : "";
   }
-  tell({ kind, tiles, by, loot }, lost) {
-    const { title, why = `${Banner.flag(by)} shoots at a city tile of ${Banner.flag(tiles[0].player)}`, sign } = WRATHS[kind];
+  tell({ kind, tiles, by, of, loot }, lost) {
+    const { title, why = `${Banner.flag(by)} shoots at a tile of ${Banner.flag(of)}`, sign } = WRATHS[kind];
     byId("wrath").innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${sign}</svg><div><b>${title}</b><p>${why}</p><p><strong>${tiles.length} ${tiles.length === 1 ? "tile falls" : "tiles fall"}.${Rage.lostText(lost)}</strong></p>${loot ? `<p>${Banner.flag(by)} gets <b>+${loot} points</b>.</p>` : ""}</div>`;
     byId("wrath").hidden = false;
     this.placePlate(tiles);
@@ -13193,9 +13264,13 @@ class Armada {
     const wreath = `<svg viewBox="-56 -56 112 112" aria-hidden="true">${WREATH}${winners.map((player, i) => `<g transform="translate(${-21 + (i - (winners.length - 1) / 2) * 22},-22) scale(2.200)">${flagShape(player)}</g>`).join("")}</svg>`;
     const shield = `<svg viewBox="-46 -70 92 118" aria-hidden="true">${SHIELD_AND_HELMET.replace("FLAG", `<g transform="translate(-10,-10)">${flagShape(end.saviours[0] ?? 1)}</g>`)}</svg>`;
     const wins = page.banner.rivalName && winners[0] === PERSON ? "win" : winners.length > 1 ? "win" : "wins";
-    const saviour = end.saviours.length > 0 ? `<div class="crowned second">${shield}<span><b>Saviour of Greece</b><br>${names(end.saviours)} sank the most ships: ${end.by[end.saviours[0] - 1].all}.</span></div>` : "";
-    const row = ({ player, all }) => `<tr><td>${name(player)}</td><td>${all} <svg viewBox="-28 -26 56 48" aria-hidden="true">${PERSIAN_SHIP}</svg></td><td><b>${totals[player - 1]}</b> points</td></tr>`;
-    box.querySelector("div").innerHTML = `${end.holds ? `<h2>We won together!</h2><p>All ${ships} Persian ships are sunk. And now:</p><div class="crowned">${wreath}<span><b>${names(winners)} ${wins}!</b><br>${Math.max(...totals)} points</span></div>` : `<h2>The Persians have won</h2>${Armada.horizonPicture()}<p><b>${Explainer.count(end.missing, "ship")}</b> got through. Nobody wins this time.</p>`}${saviour}<table>${[...end.by].sort((a, b) => totals[b.player - 1] - totals[a.player - 1]).map(row).join("")}</table>`;
+    const saviour = end.saviours.length > 0 ? `<div class="crowned second">${shield}<span><b>Saviour of Greece</b><br>${names(end.saviours)} sank the most ships: ${end.by[end.saviours[0] - 1].share}.</span></div>` : "";
+    const sank = (count) => `<td class="sank">${count} <svg viewBox="-28 -26 56 48" role="img" aria-label="Persian ships">${PERSIAN_SHIP}</svg></td>`;
+    const forGoods = ({ goods }) => (goods > 0 ? `<small>${goods * POINTS_FOR_SHIP} for the goods</small>` : "");
+    const row = (one) => `<tr><td>${name(one.player)}</td>${sank(one.share)}<td><b>${totals[one.player - 1]}</b> points${forGoods(one)}</td></tr>`;
+    const colossus = end.ofColossus > 0 ? `<tr><td>The Colossus</td>${sank(end.ofColossus)}<td></td></tr>` : "";
+    const isStronger = end.by.reduce((sum, { all }) => sum + all, end.colossus) > ships;
+    box.querySelector("div").innerHTML = `${end.holds ? `<h2>We won together!</h2><p>All ${ships} Persian ships are sunk. And now:</p><div class="crowned">${wreath}<span><b>${names(winners)} ${wins}!</b><br>${Math.max(...totals)} points</span></div>` : `<h2>The Persians have won</h2>${Armada.horizonPicture()}<p><b>${Explainer.count(end.missing, "ship")}</b> got through. Nobody wins this time.</p>`}${saviour}<table>${[...end.by].sort((a, b) => totals[b.player - 1] - totals[a.player - 1]).map(row).join("")}${colossus}</table>${isStronger ? "<p class=\"shared\">We were stronger than the fleet, so its ships are shared out.</p>" : ""}`;
     this.openFor(box, end.holds ? winners[0] : game.mover);
   }
 }
@@ -14301,8 +14376,9 @@ class Controls {
     listen(["touchend"], (event) => {
       if (this.isSecondTap(event)) this.tapAgain(event, stop);
     });
-    for (const name of ["resize", "scroll"])
-      visualViewport.addEventListener(name, () => this.page.view.showWayBack(visualViewport));
+    const look = () => this.page.view.showWayBack(visualViewport);
+    for (const name of ["resize", "scroll"]) visualViewport.addEventListener(name, look);
+    setInterval(() => { if (this.page.view.enlarged) look(); }, LOOKS_AGAIN); // Safari does not always say that the page is small again
   }
   isSecondTap({ changedTouches: [{ clientX: x, clientY: y }], touches, timeStamp: time }) {
     const before = this.lastTap;
@@ -14351,7 +14427,7 @@ class Controls {
       if (element) return answer(element);
     }
     if (target === byId("map") && this.tapSky(clientX, clientY)) return undefined;
-    if (page.game?.civilisation && this.tapBuilding(clientX, clientY)) return page.life.touch(target, clientX, clientY); // and the land below answers as always
+    if (page.game && page.poke.tap(clientX, clientY)) return page.life.touch(target, clientX, clientY); // and the land below answers as always
     if (page.maze.tap(target, clientX, clientY)) return undefined;
     this.tellAboutHolding(target, clientX, clientY);
     return page.life.touch(target, clientX, clientY);
@@ -14389,27 +14465,13 @@ class Controls {
     if (onSun) page.sky.callIcarus();
     return onMoon || onSun;
   }
-  // The sun on something that pays: its plate says how much and to whom. A building below it moves.
+  // The sun on something that pays: its plate says how much and to whom. The building or the ship below it moves.
   tapSun(payer, x, y) {
     const { game, explainer, poke } = this.page;
     explainer.show(explainer.payer(payer), x, y);
-    const { site } = game.civilisation.payers[payer];
-    if (site?.building) poke.answer(site.building.kind, this.bodyOf(site), null);
-  }
-  // What moves when somebody pokes this building: nothing while it is stone.
-  bodyOf(site) {
-    const { civilisation, scourges } = this.page.game;
-    return scourges.turnsToStone(site) ? null : byId("map").querySelector(`.building[data-site="${civilisation.sites.indexOf(site)}"]`);
-  }
-  // Is it a tap on a building? Then it moves, and its plate says what it does, and at a catapult why it cannot shoot now.
-  tapBuilding(x, y) {
-    const { view, game, explainer, poke } = this.page;
-    const spot = view.onMap(x, y);
-    const site = game.civilisation.sites.find((one) => one.building && !one.wonder && Wonders.isUnder(one, one.building.kind, spot.x, spot.y));
-    if (!site) return false;
-    const { kind } = site.building;
-    poke.answer(kind, this.bodyOf(site), () => explainer.show(explainer.house(site, site.building), x, y));
-    return true;
+    const { site, ship } = game.civilisation.payers[payer];
+    if (ship) poke.answer("ship", poke.shipThing(ship).body, null);
+    else if (site?.building) poke.answer(site.building.kind, poke.bodyOf(site), null);
   }
   chooseSquare(target) {
     const square = target.closest(".square");
@@ -14576,10 +14638,10 @@ controls.askWhoPlays();
       show(g, "Only for the picture: every building of a long game has its upgrade. Zoom in, and poke them!");
     },
     war: () => {
-      const inDanger = (g) => g.readyCatapults.find((site) => Siege.targetsOf(g, site).some((tile) => Siege.upgradedOf(g).some(({ home, building }) => building.kind !== "theatre" && isSameSquare(home, tile))));
+      const inDanger = (g) => g.readyCatapults.find((site) => Siege.targetsOf(g, site).some((tile) => g.civilisation.sites.some(({ home, building }) => building?.isUpgraded && building.kind !== "theatre" && isSameSquare(home, tile))));
       const g = rich({ war: true, tries: 400, until: (g) => Boolean(inDanger(g)) });
       const site = inDanger(g);
-      show(g, "War: every bigger building of the other player is a target now, not only cities. Tap one, and tap it again.");
+      show(g, "War: everything of the other player is a target now, on every land. Tap one, and tap it again.");
       setTimeout(() => controls.openAim({ dataset: { site: g.civilisation.sites.indexOf(site) } }), 900);
     },
     gift: () => {

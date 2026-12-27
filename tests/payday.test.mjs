@@ -43,10 +43,10 @@ test("D611: a corner closes the hole of the student: a city above and at the rig
 
 // ---------- The gift
 
-test("D612: below the plate of a gift stand +3 now and +6 later, turned to the player and away from Athena", () => {
+test("D612: below the plate of a gift stand +3 now and +4 later, turned to the player and away from Athena", () => {
   for (const turn of [0, 90, 180, 270]) {
     const picture = Statue.promise(turn, { age: 1, missing: 5 });
-    assert.equal(wordsOf(picture), "+3 now +6 later");
+    assert.equal(wordsOf(picture), "+3 now +4 later");
     const [, y, turned] = picture.match(/translate\(56,([\d.]+)\) rotate\((\d+)\)/).map(Number);
     const reach = turn % 180 === 0 ? 30 : 50; // half of the two signs, seen from below
     assert.equal(turned, turn);
@@ -54,14 +54,14 @@ test("D612: below the plate of a gift stand +3 now and +6 later, turned to the p
   }
 });
 
-test("D613: the price list says +3, and +6 later with the head of Athena", () => {
+test("D613: the price list says +3, and +4 later with the head of Athena", () => {
   const picture = PriceList.pointsPicture("gift", { age: 1, missing: 5 });
-  assert.equal(wordsOf(picture), "+3 +5 with bronze +6 later");
+  assert.equal(wordsOf(picture), "+3 +5 with bronze +4 later");
   assert.match(picture, /class="later"><svg/);
 });
 
 test("D614: her plate shows who waits for how many points, and nothing when nobody gave", () => {
-  assert.equal(wordsOf(Statue.waitingPicture({ gifts: [2, 0, 1] })), "+12 +6");
+  assert.equal(wordsOf(Statue.waitingPicture({ gifts: [2, 0, 1] })), "+8 +4");
   assert.equal(Statue.waitingPicture({ gifts: [0, 0] }), "");
   const places = [...Statue.waitingPicture({ gifts: [1, 1, 1, 1] }).matchAll(/<g transform="translate\(([-\d.]+),0\)"/g)].map(([, x]) => Number(x));
   assert.ok(places.length === 4 && Math.max(...places.map(Math.abs)) <= 60, "four of them stay inside the plate");

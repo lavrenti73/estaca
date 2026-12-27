@@ -29,12 +29,12 @@ const catapultOf = (player) => ({ land: "C", home: { row: 0, column: 0 }, buildi
 test("D806: the size of the fleet follows from the players, the length, Mayhem, War and Civilisation", () => {
   const ships = (length, isWar = false, withCivilisation = true) => [2, 3, 4].map((players) => Game.for(players, null, withCivilisation, length, isWar).persians.ships);
   same(ships(normal), [28, 22, 20]);
-  same(ships(mayhem), [44, 32, 29]);
-  same(ships(normal, true), [30, 24, 22]);
+  same(ships(mayhem), [48, 32, 29]);
+  same(ships(normal, true), [28, 22, 20]);
   same(ships(normal, false, false), [8, 5, 4]);
   same(ships(mayhem, false, false), [10, 6, 5]);
   const alone = (withCivilisation) => Game.for(2, new Rival("Owl"), withCivilisation, long).persians.ships;
-  same([alone(true), alone(false)], [41, 9]);
+  same([alone(true), alone(false)], [39, 9]);
 });
 
 test("D807: one sees the fleet from the tile on after which 12 are hidden", () => {
@@ -330,8 +330,8 @@ test("D826: the last popup crowns the winner, names the Saviour, and lists the s
   const game = gameWith();
   const { armada, on } = armadaOf(game);
   game.score.addExtras([{ player: 1, points: 30 }, { player: 2, points: 20 }]);
-  const by = [5, 23].map((all, i) => ({ player: i + 1, all }));
-  game.persians.end = { holds: true, missing: 0, colossus: 0, by, saviours: [2] };
+  const by = [5, 23].map((all, i) => ({ player: i + 1, all, share: all, goods: 0 }));
+  game.persians.end = { holds: true, missing: 0, colossus: 0, ofColossus: 0, by, saviours: [2] };
   armada.crown();
   assert.equal(on.crown.open, true);
   assert.equal(on.crown.style.rotate, "0deg", "it faces the winner");

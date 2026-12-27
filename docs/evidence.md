@@ -301,4 +301,19 @@ Not checked: a real iPad, Safari, the sounds by ear (the battle uses sounds of t
 | Mock-up | Its buttons in Chromium on a tablet and a phone | No error on the page. By script: an upgrade costs its goods and gives no points at once, the evening pays 3 more, a second gift in a turn is refused, a hit ends the building, the finished Colossus takes nothing, and the statue, three monsters and all five kinds of buildings answer a poke |
 | "The Colossus stands!" in version 55 | Finished by a gift, a building, the Fox, and with less motion | The popup came each time. The student meant the missing plate |
 
-Not checked: a real iPad, Safari, the sounds by ear. The new rules have no tests yet, and index.html is unchanged.
+This was the state of the proposal. The student did not look at it again, and asked to build it with all feedback.
+
+## Step 56, version 56
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design, after going back | Phase before | `verify.mjs`: no gap for N172 to N179, R427 to R442, D834 to D864 |
+| Implementation | Design | `verify.mjs`: no gap. 34 new tests in `upgrades.test.mjs`. The first 23 were run against version 55, and 22 failed. The one that passed says something that did not change. The 76 older tests that broke said old numbers or old rules, or used stand-ins for the page without the new parts. All 1,237 tests pass now |
+| Broken on purpose | D844 | A tile belonged only to whoever laid it: the test "what stands on a tile decides whose it is" failed. Repaired |
+| Last tiles of games by script in Chromium | R427 to R442 | 16 games to the last popup, by clicks where a player clicks: 1180x820, 820x1180, 844x390 and 390x844, two to four players, normal, long, Mayhem, War, less motion, against the Owl and the Fox. Upgrades, shots, gifts and pokes happened. No error on the page |
+| Pokes | R436 | By script: every kind of thing was poked. Each had its sound and its plate, and moved unless it is a wonder, which has its own answer |
+| Balance | R432, R433, R437, R439 | Tables in docs/design.md, step 56 |
+
+Not checked: a real iPad, Safari, the sounds by ear, whether people play like the programs. No code review.
+
+**Validation:** waits for the student. The needs N172 to N179 and their "Not met if" are for the student to judge.
