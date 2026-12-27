@@ -288,3 +288,4 @@ Not checked: a real iPad, Safari, the sounds by ear (the battle uses sounds of t
 - **Smoothness:** work for one second of a late game in Chromium, four games: 763 ms in the mean (version 54: 710). The games are not the same, because the rules changed, and single runs differ by as much. The oars were made cheaper on the way. During the battle this computer without a graphics chip showed 46 pictures a second, and 59 on the map with the fleet.
 - **The plate of the last turn** was looked at in six sizes, with all five goods, with none, and turned round.
 - Not checked: a real iPad, Safari, and the sounds by ear (the battle uses sounds of the game that exist). No code review.
+- **Validation:** the student accepted version 55 by card, about an hour after it was delivered (27 Dec, 22:58), without naming a "Fails if" or "Not met if".
