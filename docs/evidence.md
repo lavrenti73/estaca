@@ -264,3 +264,15 @@ In Chromium, version 52 does a little less in a second because it shows half as 
 - Three long pieces of games in Chromium (the Owl on an iPad sideways, two people in Mayhem on an iPad upright, the Fox in Mayhem on a phone) ran without an error. With the symbols in all popups, "How to play", two welcomes, Scylla's scene, and the plates of Scylla and a catapult were looked at on a phone size.
 - In the engine of Safari without a graphics chip the map makes 13.4 to 14 pictures a second while a land is lit, and 15.6 to 15.8 without. This was measured on the mock-up.
 - Not checked: a real iPad, and the final file in the engine of Safari. No code review.
+
+## Step 55, the Last Battle: the proposal
+
+| Phase | Checked with | Result |
+|---|---|---|
+| Requirements | `verify.mjs requirements 55` | 7 needs, 13 requirements, no gap |
+| Architecture | `verify.mjs architecture 55` | One new box, Persians. No gap |
+| Design | `verify.mjs design 55` | D806 to D830, no gap |
+| Mock-up | Played by a script from the sails to the crown: alone on a tablet and a phone, two players on a tall tablet, four on a tablet, and the short game on a phone | It came to the crown each time, without an error on the page. Once the Persians won, by one ship |
+| Version 54 | `node --test` | index.html is unchanged, all 1,141 tests pass |
+
+Not checked: a real iPad, Safari, the sounds by ear (the battle uses sounds of the game that exist), and how it is for people. The rules in the mock-up are the real ones, but they have no tests yet. Some tests of version 54 do not pass with them, for example those that say "big from five".

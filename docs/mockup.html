@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="53">
+<meta name="version" content="54">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows how a whole city, road or grove lights up on the map while a finger holds it, with its gaps and the flags of its owners, in three strengths of dark.">
+<meta name="claude:search" content="A mock-up for a tile-laying game set in Greece. It shows the Last Battle: a Persian fleet comes near the end, all players sink it together, and then the winner is crowned.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -457,7 +457,8 @@
   #plate h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 20px; }
   #plate h3 svg { flex: none; width: 54px; height: 54px; }
   #plate p { margin: 5px 0 0; }
-  #plate .given { width: 30px; height: 30px; margin: 0 1px; vertical-align: middle; }
+  .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
+  .good { white-space: nowrap; font-weight: 700; }
   #plate .needs { margin-top: 9px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
   #plate .need { position: relative; display: block; padding: 6px 4px; border: 2px dashed #9a8f78; border-radius: 10px; font-size: 14px; line-height: 1.2; text-align: center; }
   #plate .need.there { border: 2px solid #3c8a4b; background: #e6f0d8; }
@@ -469,8 +470,8 @@
   .offered:focus-visible circle { stroke-width: 5; }
   .flying { position: fixed; z-index: 2; left: -26px; top: -26px; width: 52px; height: 52px; pointer-events: none; }
   :is(#civRules, #warRules) h2 { margin-top: 20px; }
-  :is(#civRules, #warRules) p:has(svg) { display: flex; gap: 12px; align-items: center; }
-  :is(#civRules, #warRules) svg { flex: none; width: 58px; }
+  :is(#civRules, #warRules) p:has(> svg) { display: flex; gap: 12px; align-items: center; }
+  :is(#civRules, #warRules) p > svg { flex: none; width: 58px; }
 
   /* A tap on a chest: what each building costs, and what is still missing. A line that can be built now is gold. */
   #prices { width: min(440px, 94vw, 94vh); max-width: none; max-height: min(94vw, 94vh); box-sizing: border-box; padding: 12px 12px 14px; border-top: 7px solid var(--of); border-radius: 16px; background: #fff8e2; box-shadow: 0 8px 30px #0007; }
@@ -501,7 +502,7 @@
   #prices .brings .later { display: flex; width: max-content; margin-left: auto; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 7px; background: #ffd75e; }
   #prices .brings .later svg { width: 18px; height: 19px; }
   #prices p { margin: 10px 6px 0; font-size: 16px; text-align: center; text-wrap: balance; }
-  :is(#prices, #plate) .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  :is(#prices, #plate, #welcome, #rulebook) .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 480px), (max-height: 480px) {
     #prices .price { grid-template-columns: 52px 1fr 46px 88px; gap: 4px; min-height: 50px; }
     #prices .any .cost { flex-wrap: wrap; }
@@ -565,6 +566,7 @@
   dialog::backdrop { background: #0009; }
   dialog p { margin: 12px 0; }
   dialog td { padding: 3px 18px 3px 0; }
+  #civRules td:nth-child(2) { white-space: nowrap; }
   #ferry, #bridge, #balloon, #market, #beast, #circe { display: flex; gap: 12px; align-items: center; }
   #ferry svg, #bridge svg, #balloon svg, #market svg, #beast svg, #circe svg { flex: none; width: 58px; }
   @media (max-width: 480px) { dialog { padding: 14px 20px; font-size: 15px; } dialog p { margin: 8px 0; } }
@@ -622,12 +624,42 @@
   #sure button { width: 100%; min-height: 48px; }
   #sure #keep { margin-top: 10px; background: none; color: var(--dark); text-decoration: underline; }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 600; }
+  /* ---- The Last Battle */
+  #fleet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #fleet .sail { transition: transform 2.4s ease-in-out, opacity 1.4s; }
+  .still #fleet .sail { transition: none; }
+  #horizon { position: absolute; z-index: 1; width: 148px; padding: 6px 8px 8px; border: 2px solid #e3b04b; border-radius: 14px; background: #3a1737f0; color: #fff; font: inherit; line-height: 1.1; cursor: pointer; transition: rotate .4s; }
+  #horizon[hidden], #lastTurn[hidden], #battle[hidden] { display: none; }
+  #horizon .top { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 27px; font-weight: 700; } #horizon .top svg { width: 48px; height: 40px; }
+  .force { display: flex; height: 12px; margin: 5px 0 5px; border-radius: 6px; overflow: hidden; background: #0005; } .force i { display: block; transition: width .8s; } .force .sunk { background: #6d8796; } .force .ready { background: #ffc93c; } .force .missing { background: #ff5b4a; }
+  #horizon small { display: block; font-size: 14px; font-weight: 600; } #horizon.holds { border-color: #7fd08a; }
+  #horizon.small { width: 112px; padding: 4px 6px 6px; } #horizon.small .top { font-size: 21px; } #horizon.small .top svg { width: 36px; height: 30px; } #horizon.small small { font-size: 12px; }
+  #lastTurn { position: fixed; z-index: 4; left: 0; top: 0; width: min(370px, 92vw); padding: 12px 16px 14px; border: 3px solid #e3b04b; border-radius: 16px; background: #fff8e2; color: #14233f; text-align: center; box-shadow: 0 6px 24px #000a; }
+  #lastTurn .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #lastTurn h3 { margin: 0 0 4px; font-size: 21px; } #lastTurn p { margin: 4px 0 8px; font-size: 16px; line-height: 1.3; } #lastTurn .flag svg { width: 26px; height: 26px; }
+  #lastTurn button { width: 100%; min-height: 54px; padding: 6px 12px; border: 0; border-radius: 10px; background: #7a1f5c; color: #fff; font: 700 18px Commissioner, system-ui, sans-serif; cursor: pointer; } #lastTurn button small { display: block; font-size: 15px; font-weight: 500; } #lastTurn button:disabled { opacity: .6; }
+  #lastTurn .chestNow { display: flex; justify-content: center; gap: 12px; font-size: 18px; } #lastTurn .chestNow svg { width: 30px; height: 30px; }
+  :is(#sails, #crown) { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: auto; transition: rotate .4s; }
+  :is(#sails, #crown) .turnIt { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; background: #f6ecca; color: #14233f; font-size: 26px; line-height: 1; }
+  :is(#sails, #crown) h2 { margin: 0 44px 4px; font-size: 28px; line-height: 1.1; } :is(#sails, #crown) p { margin: 8px 0; font-size: 17px; line-height: 1.35; }
+  #sails .picture { display: block; width: 100%; border-radius: 10px; }
+  .sinks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 8px 0 12px; } .sinks > span { display: grid; justify-items: center; align-content: start; padding: 5px 3px; border-radius: 9px; background: #f6ecca; font-size: 14px; line-height: 1.15; } .sinks svg { width: 44px; height: 36px; } .sinks b { font-size: 18px; }
+  #plate .sinks svg { width: 34px; height: 28px; } #plate .sinks > span { font-size: 12px; }
+  :is(#sails, #crown) > button:not(.turnIt) { min-height: 50px; padding: 6px 26px; font-size: 19px; } #crown #lookBack { background: none; color: var(--dark); text-decoration: underline; }
+  #battle { position: fixed; inset: 0; z-index: 7; background: #14233f; overflow: hidden; } #battle > svg { width: 100%; height: 100%; display: block; }
+  #battle button { position: absolute; right: 14px; bottom: 14px; min-height: 44px; padding: 6px 18px; border: 1px solid #fff8; border-radius: 10px; background: #14233fcc; color: #fff; font: 600 16px Commissioner, system-ui, sans-serif; }
+  .crowned { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; padding: 8px 10px; border-radius: 12px; background: #f6ecca; text-align: left; font-size: 17px; line-height: 1.25; } .crowned > svg { flex: none; width: 92px; height: 92px; } .crowned.second > svg { width: 68px; height: 68px; } .crowned b { font-size: 20px; } .crowned .named .flag { display: none; }
+  #crown table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 17px; } #crown td { padding: 4px 6px; border-top: 1px solid #14233f22; text-align: right; } #crown td:first-child { text-align: left; } #crown td svg { height: 22px; width: 26px; vertical-align: -5px; }
+  @media (max-width: 480px), (max-height: 560px) { :is(#sails, #crown) h2 { font-size: 23px; } :is(#sails, #crown) p { font-size: 15px; margin: 5px 0; } #sails .picture { max-height: 22vh; } #sails > button:not(.turnIt) { position: sticky; bottom: 0; } .crowned > svg { width: 64px; height: 64px; } }
+  #rulebook:has(#civRules[hidden]) .withGoods { display: none; }
+  @media (max-height: 480px) { #sails .picture { display: none; } #sails { width: min(620px, 92vw); } .sinks { grid-template-columns: repeat(5, 1fr); } }
 </style>
 </head>
 <body>
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <div id="night" aria-hidden="true"></div>
+  <svg id="fleet" aria-hidden="true"></svg>
   <svg id="under" aria-hidden="true"></svg>
   <svg id="land" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
@@ -635,6 +667,8 @@
   <svg id="scene" viewBox="-110 -110 220 276" aria-hidden="true" hidden></svg>
   <button id="closeScene" aria-label="Close the picture" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.500" fill="#fff8e2" stroke="#d9a92e" stroke-width="2"/><path d="M12,12L24,24M24,12L12,24" stroke="#4a2a7a" stroke-width="3" stroke-linecap="round"/></svg></button>
   <svg id="statue" viewBox="-26 -18 164 298" role="group" aria-label="The statue of Athena that everybody builds"></svg>
+  <button id="horizon" hidden></button>
+  <div id="lastTurn" hidden></div>
   <div id="zoom">
     <button id="all" aria-label="Show the whole map">All</button>
   </div>
@@ -707,8 +741,16 @@
 <div id="plate" role="status" hidden></div>
 <div id="tip" role="status" hidden></div>
 <div id="wrath" role="status" hidden></div>
+<dialog id="sails"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="toShips">To the ships!</button></dialog>
+<div id="battle" hidden></div>
+<dialog id="crown"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="lookBack">Look at the map</button><button id="playAgain">New game</button></dialog>
 <dialog id="prices" aria-label="What each building costs"></dialog>
 <dialog id="rulebook">
+  <h2>The Last Battle</h2>
+  <p>12 tiles before the end, the <b>Persian fleet</b> comes. We sink it <b>together</b>. The plate with the ship shows how many are left.</p>
+  <p>Close a land now, and <b>each of its tiles sinks 1 ship</b>.<span class="withGoods"> Your <b>ships</b> sink 1 each, and the finished <b>Colossus</b> sinks 5.</span></p>
+  <p class="withGoods">After the last tile, everybody has <b>one more turn</b>. Build, and then <b>throw your goods</b> at the fleet: each good sinks <b>1 ship</b>, and {bronze} sinks <b>2</b>. You get <b>2 points</b> for each ship.</p>
+  <p>Are all ships sunk? Then we <b>win together</b>, and the player with the most points gets the <b>crown</b>. Whoever sank the most ships is the <b>Saviour of Greece</b>. If one ship gets through, <b>nobody wins</b>.</p>
   <h2>How to win points</h2>
   <p>Lay tiles and build one land together. Is a road, a city or a lake <b>closed all around</b>? Then every player gets points for <b>their own tiles</b> in it.</p>
   <table>
@@ -722,7 +764,7 @@
   </table>
   <p id="whose"></p>
   <p>Did you lay the <b>last tile</b>? You get <b>2 extra</b> points, and never less than any other player.</p>
-  <p><b>Big</b> means 5 tiles or more. Then each tile counts <b>three times</b>!</p>
+  <p><b>Big</b> means 4 tiles or more. Then each tile counts <b>three times</b>!</p>
   <p>A tile fits where the same land touches. Is a tile in the way of your road? Use a coin to cross it! You have <b>3 coins</b> for the whole game.<span id="moreCoins"> (With "Civilisation" you have 3 again in every new age.)</span></p>
   <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Does the tile have <b>no road</b>? Pay <b>the ferryman 1 coin</b>. He takes your road straight across. He needs <b>meadow on both sides</b> and an empty square behind the tile. There the road goes on, for everybody. He cannot go where a land touches the road.</span></p>
   <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does the tile have <b>its own road</b>, but no small temple? Then you need a <b>bridge</b>, and <b>meadow on both sides</b>. The guard lets your road cross for <b>1 coin</b>. The two roads stay two roads.</span></p>
@@ -735,29 +777,30 @@
   <p><b>Hold your finger</b> on a land. The <b>whole land lights up</b>: you see its gaps, and whose tiles are in it. You can hold everything else too, also your tile. Then you can read what it is and what it does.</p>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>2 wood and 1 oil</b>. A <b>lake</b> gives <b>2 fish</b>. <b>Mountains</b> give <b>2 stones and 1 bronze</b>. Your chest shows how many you have.</span></p>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>Close a <b>labyrinth</b> and you get <b>2 bronze</b>. But the <b>Minotaur</b> gets out too! Nothing else gives bronze, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>{2 wood, named} and {1 oil, named}</b>. A <b>lake</b> gives <b>{2 fish, named}</b>. <b>Mountains</b> give <b>{2 stones, named} and {1 bronze, named}</b>. <b>Big</b> lands, with 4 tiles or more, give <b>double</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
+  <p>Did <b>another player</b> close a land where you have the <b>most tiles</b>? Then you <b>both</b> get the goods.</p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>Close a <b>labyrinth</b> and you get <b>{2 bronze}</b>, or double when it is big. But the <b>Minotaur</b> gets out too! Nothing else gives {bronze}, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
   <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a tile. Tap a hammer on the map. You can build on a closed land with one of your tiles, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
   <table>
-    <tr><td>City: <b>theatre</b></td><td>stone + wood</td><td>6 points</td></tr>
-    <tr><td>Village: <b>agora</b></td><td>stone + fish</td><td>3 points, and 1 every evening</td></tr>
-    <tr><td>Lake: <b>harbour</b></td><td>wood + fish</td><td>4 points</td></tr>
-    <tr><td>Olive grove: <b>taverna</b></td><td>wood + oil</td><td>3 points</td></tr>
-    <tr><td>Small temple: <b>great temple</b></td><td>stone + oil</td><td>6 points</td></tr>
+    <tr><td>City: <b>theatre</b></td><td>{stone} + {wood}</td><td>6 points</td></tr>
+    <tr><td>Village: <b>agora</b></td><td>{stone} + {fish}</td><td>3 points, and 1 every evening</td></tr>
+    <tr><td>Lake: <b>harbour</b></td><td>{wood} + {fish}</td><td>4 points</td></tr>
+    <tr><td>Olive grove: <b>taverna</b></td><td>{wood} + {oil}</td><td>3 points</td></tr>
+    <tr><td>Small temple: <b>great temple</b></td><td>{stone} + {oil}</td><td>6 points</td></tr>
   </table>
   <p>You can build in your <b>village</b> at once. You do not have to close anything. The <b>great temple</b> makes Circe faster. Next to it, the Minotaur stops nobody.</p>
   <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A <b>trade road</b> is a closed road that goes past a <b>city</b> and one more place: <b>another city, a village, a grove, a lake or mountains</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to each player with a tile in it. With a theatre in the city it gives <b>2 points</b>. A game has <b>six evenings</b>, a long game has <b>nine</b>, and Mayhem has <b>twelve</b>.</span></p>
   <h2>The four ages</h2>
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one big <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she gets <b>3 stones</b> in your colour. You get <b>3 points</b>. Every new building gives her <b>1</b> white stone.</span></p>
   <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>6 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new tile</b>.</p>
-  <p><b>The Archaic Age:</b> ships sail. Every harbour and every new tile has a ship. Each ship brings its owner <b>1 point</b> every evening.</p>
-  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>5 fish</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last fish. You can give her <b>1 fish in a turn</b>. Close a lake to get more fish.</span></p>
-  <p><b>Every evening</b> Scylla looks who gave her a fish that day. Did you give her none? Then you <b>lose 2 points</b>. Do you see her head and <b>−2</b> at your points? Then she still waits for your fish. <b>Tap it</b> to read more. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
-  <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>5 fish</b> she is a friendly <b>nymph</b> again.</span></p>
-  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. New tiles have a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of, but never bronze.</p>
+  <p><b>The Archaic Age:</b> ships sail. <b>6 new tiles</b> come into the pile, and each has a ship. Every harbour has one too. Each ship brings its owner <b>1 point</b> every evening.</p>
+  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>{5 fish}</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last {fish}. You can give her <b>{1 fish} in a turn</b>. Close a lake to get more {fish}.</span></p>
+  <p><b>Every evening</b> Scylla looks who gave her {1 fish} that day. Did you give her none? Then you <b>lose 2 points</b>. Do you see her head and <b>−2</b> at your points? Then she still waits for your {fish}. <b>Tap it</b> to read more. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
+  <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>{5 fish}</b> she is a friendly <b>nymph</b> again.</span></p>
+  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>. There is only one of each. If you can build a wonder in a place, you cannot build anything else there. <b>6 new tiles</b> come into the pile, and each has a treasury with a big <b>chest of gold</b>. Whoever lays it gets 1 good, the one they have least of, but never {bronze}.</p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey tile gives nothing, and nobody builds there. You can still lay tiles. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
-  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>6</b> when he is finished. Is there <b>bronze</b> in your gift? Then he gets <b>5 stones</b>. After that you can still give, for <b>3 points</b>.</span></p>
-  <p>Two new wonders give <b>15 points</b> each: <b>the Library</b> in a closed city and <b>the altar</b> in closed mountains. New tiles have an <b>elephant</b>. It brings you <b>2 goods</b>, those you have least of, but never bronze.</p>
+  <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>6</b> when he is finished. Is there <b>{bronze}</b> in your gift? Then he gets <b>5 stones</b>. After that you can still give, for <b>3 points</b>.</span></p>
+  <p>Two new wonders give <b>15 points</b> each: <b>the Library</b> in a closed city and <b>the altar</b> in closed mountains. <b>6 new tiles</b> come into the pile, and each has an <b>elephant</b>. Whoever lays it gets <b>2 goods</b>, those they have least of, but never {bronze}.</p>
   <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every tile he goes on and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps. In his heel is a <b>gold plug</b>. Lay a tile on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps, and all ships sail again.</span></p>
   <p>There is <b>never more than one</b> of them on the map: the Minotaur, Scylla, Medusa or Talos. If you stop Scylla, Medusa or Talos, the statue gets <b>1</b> white stone too.</p>
   </div><!-- the end of the extension -->
@@ -775,10 +818,12 @@
   </div><!-- the end of Mayhem -->
   <div id="warRules" hidden>
     <h2>War</h2>
-  <p class="civRule"><svg viewBox="-38 -30 76 56" data-picture="catapult"></svg><span>Everybody begins with <b>1 bronze</b>. Build a <b>catapult</b> in a closed city with one of your tiles. It costs <b>bronze + wood</b> and gives <b>3 points</b>. A city has room for a theatre <b>or</b> a catapult.</span></p>
-  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a tile. Tap the sign. Tap a <b>city tile</b> that lights up, and tap it again. Every shot hits! It costs <b>1 stone</b>. You can shoot <b>once in a turn</b>. Tap your catapult to see what it still needs.</p>
+  <p class="civRule"><svg viewBox="-38 -30 76 56" data-picture="catapult"></svg><span>Everybody begins with <b>{1 wood} and {1 bronze}</b>, and {no stone}. Build a <b>catapult</b> in a closed city with one of your tiles. It costs <b>{bronze} + {wood}</b> and gives <b>3 points</b>. A city has room for a theatre <b>or</b> a catapult.</span></p>
+  <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a tile. Tap the sign. Tap a <b>city tile</b> that lights up, and tap it again. Every shot hits! It costs <b>{1 stone}</b>. You can shoot <b>once in a turn</b>. Tap your catapult to see what it still needs.</p>
   <p>The stone flies up to <b>5 tiles</b> from your city. You can only hit city tiles of <b>other players</b>, and never the city that you shoot from. Small temples, all creatures and the last tile are always safe.</p>
+  <p>A hit gives you points: <b>2</b> for the city tile, or <b>6</b> in a closed <b>big</b> city. Does a <b>building</b> fall with it? Then you get its points too. The number stands on every target.</p>
   <p>The tile is <b>gone</b>, and the city is <b>open again</b>. A building falls only with its own tile. Everybody <b>keeps</b> all points, and <b>anybody</b> can lay a new tile in the hole.</p>
+  <p>Do you see the <b>Persian fleet</b>? Then nobody shoots at the other players any more. Each catapult sinks <b>2 ships</b>.</p>
   <p><b>The Owl</b> and <b>the Fox</b> are peaceful. They do not build catapults.</p>
   </div><!-- the end of War -->
   <button id="close">Back to the game</button>
@@ -790,8 +835,9 @@
 
 // Values worth tuning. Why they were chosen is in docs/design.md, under "Numbers".
 const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1, H: 3 }; // city, lake, olive grove, mountain, road, labyrinth
-const BIG_LANDSCAPE = 5; // from this many cards, every card counts so many times:
+const BIG_LANDSCAPE = 4; // from this many cards, every card counts so many times:
 const BIG_COUNTS = 3;
+const BIG_BRINGS = 2; // and it gives its goods so many times
 const LAST_CARD_EXTRA = 2;
 const COINS = 3; // for the ferryman and for bridges: each player, for the whole game
 const CIRCE_STEPS = { alone: 2, withTemple: 3 }; // cards she walks in a turn, and with a great temple on the map. The Minotaur walks one
@@ -812,13 +858,13 @@ const CATAPULT = "catapult";
 const WAR = {
   reach: 5, // cards, counted from the nearest card of the own city, also aslant
   cost: "M", // for a shot: one stone
-  bronze: 1, // everybody has one at the start
 };
 const STARTING_CARD = "CRPR";
 // The extension "Civilisation".
 const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone", B: "bronze" };
 const INGOT = "B"; // only from a labyrinth or from mountains: no treasury and no elephant has it
-const BRINGS = { O: "WWO", L: "LL", M: "MMB", H: "BB" }; // the goods that a finished grove, lake, range or labyrinth gives to whoever finishes it
+const BRINGS = { O: "WWO", L: "LL", M: "MMB", H: "BB" }; // the goods that a finished grove, lake, range or labyrinth gives to whoever finishes it, and to whoever has the most tiles in it
+const AT_THE_START = { peace: "WM", war: "WB" }; // what everybody has: a theatre, or a catapult. All three would already be a gift for Athena
 const FISH = "L";
 // Two places that are no lands of the cards: a small temple, which can grow, and a village, where three roads meet.
 const GROWING = "T";
@@ -888,35 +934,34 @@ const CARDS_IN_PILE = {
   RRRP: 5,
   PPRP: 4,
   // One land that ends, with meadow all around it.
-  CPPP: 5,
+  CPPP: 3,
   LPPP: 6,
-  OPPP: 6,
-  MPPP: 5,
+  OPPP: 8,
+  MPPP: 7,
   HPPP: 8,
   // One land from side to side, or on three sides.
-  CPCP: 3,
+  CPCP: 2,
   LPLP: 3,
-  OPOP: 3,
-  MPMP: 3,
+  OPOP: 4,
+  MPMP: 4,
   HPHP: 2,
-  CCCP: 1,
   // One land round a corner, once for each: they fill a hole between two cards of one land. More of them make the map look diagonal.
   CCPP: 1,
   LLPP: 1,
   OOPP: 1,
   MMPP: 1,
   // Two things. A road shares a card only with a city, because people go there.
-  CPRP: 6,
+  CPRP: 4,
   CCCR: 2,
   RRCP: 1,
   RRPC: 1,
   // Two lands face to face. A road can pass between them for a coin.
-  CPLP: 2,
+  CPLP: 1,
   OPLP: 2,
   MPCP: 2,
   CPOP: 2,
   LPMP: 2,
-  OPMP: 2,
+  OPMP: 3,
   // A large land beside another.
   CCCM: 1,
   CCCO: 1,
@@ -927,16 +972,27 @@ const CARDS_IN_PILE = {
 };
 // A normal game, and the long one for playing alone: 48 cards and three days more. "statue" is how many stones Athena needs for the second, the third and the fourth age, and then the Colossus.
 // "early": so long as more cards are hidden, the rivals give early in the game.
+const SAILS_FROM = 12; // hidden tiles: then one sees the Persian fleet
+// How many ships each thing sinks: a tile of a land that somebody closes under sail, a good, a ship, a catapult that works, and the finished Colossus.
+const SINKS = { tile: 1, good: 1, bronze: 2, ship: 1, catapult: 2, colossus: 5 };
+const POINTS_FOR_SHIP = 2; // for each ship that the goods of a player sink
+const WAR_BRINGS = 2; // so many ships more come with "War", because catapults help
+// "fleet" is how many Persian ships come for two, three and four players, and "smallFleet" is the same without the extension.
 const LENGTHS = {
-  normal: { days: 6, statue: [3, 5, 4, 9], early: 56, more: {} },
+  normal: {
+    fleet: [28, 22, 20],
+    smallFleet: [8, 5, 4],
+    days: 6, statue: [5, 5, 4, 9], early: 56, more: {} },
   long: {
+    fleet: [41],
+    smallFleet: [9],
     days: 9,
-    statue: [5, 9, 7, 16],
+    statue: [8, 9, 7, 16],
     early: 84,
     more: {
       // Roads, one land alone, and
-      ...{ PRPR: 4, PPRR: 6, RRRP: 3, CPRP: 3 },
-      ...{ CPPP: 4, LPPP: 3, OPPP: 3, MPPP: 3, HPPP: 2, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1, HPHP: 1 },
+      ...{ PRPR: 4, PPRR: 6, RRRP: 3, CPRP: 2 },
+      ...{ CPPP: 2, LPPP: 3, OPPP: 4, MPPP: 5, HPPP: 2, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1, HPHP: 1 },
       // two lands that end side by side, each pair in both ways: they close the holes where two different lands meet.
       ...{ CLPP: 1, CPPL: 1, COPP: 1, CPPO: 1, CMPP: 1, CPPM: 1, LOPP: 1, LPPO: 1, LMPP: 1, LPPM: 1, OMPP: 1, OPPM: 1 },
     },
@@ -944,8 +1000,10 @@ const LENGTHS = {
 };
 // Mayhem: twice as many extra cards as in the long game, because the gods break some of them.
 LENGTHS.mayhem = {
+  fleet: [44, 32, 29],
+  smallFleet: [10, 6, 5],
   days: 12,
-  statue: [9, 12, 9, 24],
+  statue: [13, 12, 9, 24],
   early: 112,
   more: Object.fromEntries(Object.entries(LENGTHS.long.more).map(([edges, count]) => [edges, 2 * count])),
   isMayhem: true,
@@ -1626,7 +1684,7 @@ class Ages {
 class Civilisation {
   constructor(players, cardsInPile, minotaur = new Minotaur(), length = LENGTHS.normal) {
     this.minotaur = minotaur; // the one on this map: nobody builds beside him
-    this.goods = Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0, B: 0 }));
+    this.fillChests(players, AT_THE_START.peace);
     this.ages = new Ages(players, length);
     this.scourges = new Scourges();
     this.sites = []; // where one can build: the kind of land, its cards, who has one in it, the building and the wonder
@@ -1642,6 +1700,10 @@ class Civilisation {
     this.withheld = []; // the points that a scourge kept from their players in that evening
     this.unfed = []; // who gave Scylla nothing that day, when the last card brought the evening
     this.hasWar = false; // may one build catapults?
+  }
+  fillChests(players, start) {
+    this.goods = Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0, B: 0 }));
+    for (const own of this.goods) for (const good of start) own[good]++;
   }
   get buildingKinds() {
     return Object.keys(BUILDINGS).filter((kind) => this.hasWar || kind !== CATAPULT);
@@ -1670,11 +1732,25 @@ class Civilisation {
     this.addNewCard(placed);
     for (const landscape of finished) this.addLand(landscape);
   }
+  // The goods of a land of this size.
+  static goodsOf(land, size) {
+    return [...(BRINGS[land] ?? "")].flatMap((good) => Array(Score.isBig(size) ? BIG_BRINGS : 1).fill(good));
+  }
+  // Who gets the goods of a land: whoever finishes it, and also whoever has more tiles in it than anybody else.
+  static earnersOf(owners, finisher) {
+    const players = Civilisation.ownersOf({ owners });
+    const tilesOf = (player) => owners.filter((owner) => owner === player).length;
+    const most = Math.max(...players.map(tilesOf));
+    const [builder, second] = players.filter((player) => tilesOf(player) === most);
+    return second || !builder || builder === finisher ? [finisher] : [finisher, builder];
+  }
   // From each finished land.
   bringGoods(finished, { row, column, card, player }) {
     const square = { row, column };
-    for (const good of finished.flatMap(({ land }) => [...(BRINGS[land] ?? "")])) {
-      this.bring(good, player, square);
+    for (const { land, size, owners } of finished) {
+      for (const earner of Civilisation.earnersOf(owners, player)) {
+        for (const good of Civilisation.goodsOf(land, size)) this.bring(good, earner, square);
+      }
     }
     const gifts = card?.hasElephant ? ELEPHANT_CARRIES : Number(Boolean(card?.hasTreasury));
     if (gifts === 0) return;
@@ -1874,8 +1950,8 @@ class Civilisation {
   // Gives how many points more than usual it brings.
   give(player, kept) {
     const offered = this.offeringOf(player, kept);
-    this.ages.addGift(player, this.bronzeStones(offered));
     this.pay(offered, player);
+    this.ages.addGift(player, this.bronzeStones(offered));
     return Civilisation.bronzePoints(offered);
   }
   // One fish in a turn.
@@ -2036,6 +2112,7 @@ class Scourges {
     this.heel = null; // the free square behind Talos: a card there pulls his plug
     this.pulled = 0; // how often somebody has pulled it
     this.wrecks = new Set(); // the squares of the ships that he has hit
+    this.outside = null; // who has woken, but waits until everybody has read the welcome to the new age
     this.turned = {}; // where the nymph, the girl and the sleeping giant are
     this.story = {}; // tells the page what the last card or the last deed changed: "woke", "turned", "way", "eaten", "pulled" and "rock"
   }
@@ -2050,6 +2127,19 @@ class Scourges {
     if (next === "talos") this.standAt(Coast.around(board)[0]);
     else this.place = Scourges.homeOn(newest(next));
     this.story = { ...this.story, woke: next };
+  }
+  // Who has just woken steps back, as if nobody had come. Nobody plays meanwhile, so no rule notices it.
+  waitOutside() {
+    const { woke, ...story } = this.story;
+    if (!woke) return;
+    const { out, place, heel } = this;
+    this.outside = { out, place, heel, story: { woke } };
+    Object.assign(this, { out: null, place: null, heel: null, story });
+  }
+  // Everybody has read the welcome: now one sees who has come.
+  comeIn() {
+    Object.assign(this, this.outside);
+    this.outside = null;
   }
   // The card with most of this land.
   static homeOn({ land, cards }) {
@@ -2391,13 +2481,15 @@ class Rival {
     return { good: good * time, bronze: (good + BRONZE_USED.points) * time, place: place * time, trade: road * TRADE.alone * eveningsLeft };
   }
   // What a land brings to both players through the extension, when this player finishes it.
-  static worthOf(landscape, finisher, { good, bronze, place, trade }) {
+  // The size is the one that it has then.
+  static worthOf(landscape, finisher, { good, bronze, place, trade }, size = landscape.owners.length) {
     const { land, owners } = landscape;
-    const goods = [...(BRINGS[land] ?? "")].reduce((sum, one) => sum + (one === INGOT ? bronze : good), 0);
+    const earners = Civilisation.earnersOf(owners, finisher);
+    const goods = Civilisation.goodsOf(land, size).reduce((sum, one) => sum + (one === INGOT ? bronze : good), 0);
     const canBuild = Object.values(BUILDINGS).some((building) => building.land === land);
     const eachRoad = Civilisation.isTradeRoad(landscape) ? trade : 0;
     const each = canBuild ? place : eachRoad;
-    return [1, 2].map((player) => (player === finisher ? goods : 0) + (owners.includes(player) ? each : 0));
+    return [1, 2].map((player) => (earners.includes(player) ? goods : 0) + (owners.includes(player) ? each : 0));
   }
   // What it does before the card, or null: a wonder if it can, then the last fish for Scylla, then perhaps a gift,
   // then a building, and otherwise a fish that no building needs.
@@ -2601,7 +2693,7 @@ class Rival {
     const mine = ofPlayer(me);
     const theirs = ofPlayer(3 - me);
     const finisher = Score.finisherGets([mine, theirs]);
-    const more = (player) => (worth ? Rival.lead(Rival.worthOf(landscape, player, worth), me) : 0);
+    const more = (player) => (worth ? Rival.lead(Rival.worthOf(landscape, player, worth, size + holes.size), me) : 0);
     return likely * ((1 - byOther) * (finisher - FOX.care * theirs + more(me)) + byOther * (mine - FOX.care * finisher + more(3 - me)));
   }
   // Makes the function that says which part of the hidden cards fits into a hole. It remembers what it has counted.
@@ -2732,6 +2824,14 @@ class Siege {
       (placed) => placed.card.edges.includes(CITY) && placed.player !== 0 && placed.player !== player && !isOwnCity(placed) && Siege.isInReach(site, placed, reach) && !Wrath.isSpared(game, placed),
     );
   }
+  // What a hit brings: the points of the city tile, three times in a closed big city, and those of the building that falls with it.
+  static lootOf(game, square) {
+    const cities = Landscape.all(game.board).filter(({ land, cards }) => land === CITY && isOnCards(cards, square));
+    const each = cities.map(({ size, finished }) => (finished ? Score.eachCard(CITY, size) : POINTS_PER_CARD[CITY]));
+    const falls = game.civilisation.sites.filter((site) => !Civilisation.isFree(site) && isSameSquare(site.home, square));
+    const kinds = falls.flatMap(({ building, wonder }) => [building?.kind, wonder?.kind ?? wonder]).filter(Boolean);
+    return Math.max(0, ...each) + kinds.reduce((sum, kind) => sum + pointsOf(kind), 0);
+  }
   // The catapults that can shoot now.
   readyFor(game) {
     const { civilisation, player } = game;
@@ -2739,6 +2839,71 @@ class Siege {
     return Siege.catapultsOf(game, player).filter((site) => Siege.targetsOf(game, site).length > 0);
   }
 }
+
+// The Last Battle: the Persian fleet, which everybody fights together. Knows how many ships come, how many are sunk, who can sink how many, and how it ends.
+class Persians {
+  constructor(ships, players) {
+    this.ships = ships;
+    this.players = players;
+    this.areSeen = false; // from the last tiles on
+    this.fires = Array(players).fill(0); // of each player: the tiles of the lands that they closed since then
+    this.thrown = Array(players).fill(0); // the ships that their goods sink in the last round
+    this.offered = Array(players).fill(""); // and these goods, for the page
+    this.heard = 0; // how many players had their last turn
+    this.end = null; // how the battle ended
+  }
+  static countFor(length, players, withCivilisation) {
+    return (withCivilisation ? length.fleet : length.smallFleet)[players - 2];
+  }
+  // After every tile. "left" is how many are still hidden.
+  cardLaid(finished, player, left) {
+    if (this.areSeen) this.fires[player - 1] += finished.reduce((sum, { size }) => sum + size * SINKS.tile, 0);
+    if (left <= SAILS_FROM) this.areSeen = true;
+  }
+  static goodsSink(goods) {
+    return Object.entries(goods).reduce((sum, [good, count]) => sum + count * (good === INGOT ? SINKS.bronze : SINKS.good), 0);
+  }
+  // What this player can bring now: the goods in the chest, the ships that sail, and the catapults that work.
+  forcesOf({ civilisation, scourges }, player) {
+    if (!civilisation) return { goods: 0, ships: 0, catapults: 0 };
+    const sailing = civilisation.payingShips.filter(({ ship, pays }) => pays && ship.player === player).length;
+    const catapults = Siege.catapultsOf({ civilisation, scourges }, player).length;
+    return { goods: Persians.goodsSink(civilisation.goods[player - 1]), ships: sailing * SINKS.ship, catapults: catapults * SINKS.catapult };
+  }
+  // What stands against the fleet: "sunk" is sure, "ready" can still change, and "missing" is too many for everybody together.
+  countNow(game) {
+    const all = times2(this.players, (i) => this.forcesOf(game, i + 1));
+    const sum = (list) => list.reduce((total, one) => total + one, 0);
+    const colossus = game.civilisation?.ages.isColossusFinished ? SINKS.colossus : 0;
+    const sunk = Math.min(this.ships, sum(this.fires) + sum(this.thrown));
+    const strength = sum(this.fires) + sum(this.thrown) + sum(all.map(({ goods, ships, catapults }) => goods + ships + catapults)) + colossus;
+    return { sunk, ready: Math.min(this.ships, strength) - sunk, missing: Math.max(0, this.ships - strength), strength, colossus };
+  }
+  // Can the rival spend these goods, and everybody together still stops the fleet?
+  canSpare(game, cost) {
+    return this.countNow(game).strength - cost >= this.ships;
+  }
+  // Everything from the chest flies at the fleet. Gives the points for it.
+  throwAll({ civilisation }, player) {
+    const own = civilisation.goods[player - 1];
+    const sinks = Persians.goodsSink(own);
+    this.offered[player - 1] = Object.entries(own).map(([good, count]) => good.repeat(count)).join("");
+    for (const good of Object.keys(own)) own[good] = 0;
+    this.thrown[player - 1] += sinks;
+    return sinks * POINTS_FOR_SHIP;
+  }
+  // The battle. Whoever sank most is the Saviour of Greece, also if they do not win.
+  fight(game) {
+    const { missing, colossus } = this.countNow(game);
+    const by = times2(this.players, (i) => {
+      const { ships, catapults } = this.forcesOf(game, i + 1);
+      return { player: i + 1, fires: this.fires[i], goods: this.thrown[i], ships, catapults, all: this.fires[i] + this.thrown[i] + ships + catapults };
+    });
+    const most = Math.max(...by.map(({ all }) => all));
+    this.end = { holds: missing === 0, missing, colossus, by, saviours: by.filter(({ all }) => all === most && most > 0).map(({ player }) => player) };
+  }
+}
+const times2 = (count, make) => Array.from({ length: count }, (_, i) => make(i));
 
 // Leads the game: perhaps build, reveal, turn, perhaps take a coin, choose a square, choose it again to place.
 class Game {
@@ -2769,6 +2934,7 @@ class Game {
     this.newest = { row: 0, column: 0 };
     this.coins = Array(players).fill(COINS);
     this.coinTaken = false; // for the card in the hand
+    this.persians = new Persians(Persians.countFor(length, players, withCivilisation), players);
   }
   static for(players, rival, withCivilisation, length = LENGTHS.normal, withWar = false) {
     const pile = new Pile(length);
@@ -2780,11 +2946,12 @@ class Game {
   }
   declareWar() {
     this.siege = new Siege();
+    this.persians.ships += WAR_BRINGS;
     this.civilisation.hasWar = true;
-    for (const own of this.civilisation.goods) own[INGOT] += WAR.bronze;
+    this.civilisation.fillChests(this.players, AT_THE_START.war);
   }
   get readyCatapults() {
-    return this.siege && this.mayAct && !this.blow ? this.siege.readyFor(this) : [];
+    return this.siege && this.mayAct && !this.blow && !this.persians.areSeen ? this.siege.readyFor(this) : [];
   }
   // One stone from the chest flies at this card. The card breaks as in Mayhem, when the stone lands: see suffer.
   shoot(site, square) {
@@ -2831,7 +2998,11 @@ class Game {
   }
   // What it builds or gives next before it reveals a card, or null.
   get rivalsDeed() {
-    return this.mayAct ? this.rival.chooseDeed(this.civilisation, this.player, this.pile.left) : null;
+    if (!this.mayAct) return null;
+    const { civilisation, player, persians, rival } = this;
+    const deed = this.isLastRound ? (rival.chooseWonder(civilisation, player) ?? rival.chooseBuilding(civilisation, player)) : rival.chooseDeed(civilisation, player, this.pile.left);
+    if (!deed || !persians.areSeen) return deed;
+    return persians.canSpare(this, GIFT.kinds + SINKS.bronze) ? deed : null; // under sail it first thinks of everybody
   }
   playRival() {
     for (let deed = this.rivalsDeed; deed; deed = this.rivalsDeed) this.act(deed);
@@ -2842,8 +3013,25 @@ class Game {
     this.choose(move.row, move.column);
     this.choose(move.row, move.column);
   }
-  get over() {
+  get isPileOut() {
     return this.hand === null && !this.pile.has((card) => this.board.fitsSomewhere(card));
+  }
+  // The last tile is laid, and now everybody has one more turn to build or to throw goods at the fleet.
+  get isLastRound() {
+    return this.civilisation !== null && this.persians.end === null && this.isPileOut;
+  }
+  get over() {
+    return this.isPileOut && !this.isLastRound;
+  }
+  // The last turn of this player: everything in the chest sinks ships. After the last player comes the battle.
+  throwAll() {
+    if (!this.isLastRound) return;
+    const { persians, score, player } = this;
+    this.mover = player;
+    score.addExtras([{ player, points: persians.throwAll(this, player) }]);
+    persians.heard++;
+    this.player = (player % this.players) + 1;
+    if (persians.heard === this.players) persians.fight(this);
   }
   // Before the card: build or give something, as often as the chest can pay.
   get mayAct() {
@@ -2854,14 +3042,14 @@ class Game {
     return this.mayAct ? this.civilisation.placesFor(this.player) : [];
   }
   get canGive() {
-    return this.mayAct && this.civilisation.canGive(this.player);
+    return this.mayAct && !this.isLastRound && this.civilisation.canGive(this.player);
   }
   // Scylla and Medusa, or null without the extension.
   get scourges() {
     return this.civilisation?.scourges ?? null;
   }
   get canFeed() {
-    return this.mayAct && this.civilisation.canFeed(this.player);
+    return this.mayAct && !this.isLastRound && this.civilisation.canFeed(this.player);
   }
   // A deed is a gift, a fish for Scylla, or a building or a wonder at a place. "kept" are the goods that a gift or a wonder leaves to its giver.
   act({ site, kind, kept, isFish }) {
@@ -2926,6 +3114,7 @@ class Game {
     scourges.march(board, civilisation.ships, Object.keys(pile.kinds));
   }
   wakeScourge() {
+    if (this.persians.areSeen) return; // everybody looks at the sea now
     const { ages, sites } = this.civilisation;
     this.scourges.wake(ages.age, sites, this.board.minotaur.place !== null, this.board);
   }
@@ -2978,18 +3167,22 @@ class Game {
   suffer() {
     if (!this.blow) return [];
     const { tiles } = this.blow;
+    const shot = this.blow.kind === "shot" ? this.blow : null;
     this.blow = null;
     const { board, civilisation } = this;
+    const loot = shot ? Siege.lootOf(this, shot.tiles[0]) : 0;
     for (const landscape of Landscape.all(board))
       if (landscape.finished && tiles.some((placed) => landscape.cards.has(placed))) landscape.markPaid();
     for (const { row, column } of tiles) board.remove(row, column);
     const lost = civilisation?.forget(tiles) ?? [];
+    if (shot) shot.loot = loot; // for the page
+    if (shot) this.score.addExtras([{ player: shot.by, points: loot, row: tiles[0].row, column: tiles[0].column }]);
     if (board.minotaur.place) board.minotaur.lookAround(board, this.pile.cards);
     return lost;
   }
   reveal() {
     this.suffer();
-    if (this.hand || this.over) return;
+    if (this.hand || this.isPileOut) return;
     const isFirst = this.firstNewCard === this.player;
     this.hand = this.pile.next((card) => this.board.fitsSomewhere(card), isFirst);
     if (isFirst) this.firstNewCard = null;
@@ -3036,12 +3229,14 @@ class Game {
       this.score.loseToScylla(this.civilisation.unfed);
     }
     this.laid++;
+    this.persians.cardLaid(finished, this.player, this.pile.left);
     this.blow = this.wrath?.cardLaid(this) ?? null;
     this.coinTaken = false;
     this.hand = null;
     this.chosen = null;
     this.player = (this.player % this.players) + 1;
     if (this.siege) this.siege.hasShot = false;
+    if (!this.civilisation && this.isPileOut) this.persians.fight(this);
   }
   // Would this player lose points to Scylla this evening, if nobody fed her any more? Not who has no turn until then.
   willLose(player) {
@@ -3229,7 +3424,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 53, made: "27 Dec 2026, 19:35" }; // the number stands also at the top of the file
+const VERSION = { step: 54, made: "27 Dec 2026, 20:17" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3245,9 +3440,9 @@ const MASON_TIME = 5000; // also of the plate that says how to finish her
 const OWL_TIME = 5200;
 const OWL_STEPS = 9; // of its round over the map
 const AGES = {
-  2: { name: "Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. Every <b>harbour</b> and every new tile has a ship. Each ship brings its owner <b>1 point</b> every evening. <b>Three of the six new tiles</b> have an olive grove, for wood and oil. Two more <b>temples</b> come too. But <b>Scylla</b> wakes up in a lake. She needs <b>5 fish</b>, and everybody can help. Give her one every day, or you <b>lose 2 points</b> in the evening!" },
-  3: { name: "Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>! There is only one of each. A new tile with a <b>chest of gold</b> gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
-  4: { name: "Hellenistic Age", what: "The world grows big!", can: "Everybody has <b>3 coins</b> again. We all build <b>the Colossus</b>, the giant sun god: gifts and buildings, as for Athena. With <b>bronze</b> he grows faster! Build <b>the Library</b> in a city or <b>the altar</b> in mountains: <b>15 points</b> each! An <b>elephant</b> brings you 2 goods. But <b>Talos</b> marches around the map and throws rocks at our ships. Lay a tile <b>at his heel</b>. After <b>3 pulls</b> the plug is out, and he sleeps." },
+  2: { name: "Archaic Age", what: "Ships can sail!", can: "Everybody has <b>3 coins</b> again. <b>These 6 tiles</b> come into the pile, and each has a ship. Every <b>harbour</b> has one too. Each ship brings its owner <b>1 point</b> every evening. <b>Three of the 6</b> have an olive grove, for {wood} and {oil}. Two more <b>temples</b> come too. But <b>Scylla</b> wakes up in a lake. She needs <b>{5 fish}</b>, and everybody can help. Give her one every day, or you <b>lose 2 points</b> in the evening!" },
+  3: { name: "Classical Age", what: "We can build wonders!", can: "Everybody has <b>3 coins</b> again. Build <b>a wonder</b> for 3 different goods: <b>12 points</b>! There is only one of each. <b>These 6 tiles</b> come into the pile, and each has a <b>chest of gold</b>. Lay one, and it gives you a good. But <b>Medusa</b> wakes up in the mountains. Everything <b>grey</b> around her is stone and gives nothing. <b>Close a lake</b> anywhere to stop her!" },
+  4: { name: "Hellenistic Age", what: "The world grows big!", can: "Everybody has <b>3 coins</b> again. We all build <b>the Colossus</b>, the giant sun god: gifts and buildings, as for Athena. With <b>{bronze}</b> he grows faster! Build <b>the Library</b> in a city or <b>the altar</b> in mountains: <b>15 points</b> each! <b>These 6 tiles</b> come into the pile, and each has an <b>elephant</b>. Lay one, and it brings you 2 goods. But <b>Talos</b> marches around the map and throws rocks at our ships. Lay a tile <b>at his heel</b>. After <b>3 pulls</b> the plug is out, and he sleeps." },
 };
 const COLOSSUS_STANDS = { name: "The Colossus stands!", what: "We built it together.", can: "His torch shines far over the sea. Everybody who gave gets <b>6 points</b> for each gift. You can still give him <b>3 different goods</b> until the last tile, for <b>3 points</b>." };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
@@ -4899,11 +5094,11 @@ const HOUSE_DOES = {
 };
 const CREATURES = {
   medusa: { title: "Medusa", picture: SCOURGE_PICTURE.medusa, box: "-24 -36 48 56", does: "Everything <b>grey</b> around her is <b>stone</b>. A land with a grey tile gives nothing, and nobody builds there. She walks on after every tile.", now: `<b>Close a lake</b>, anywhere on the map. Then she sees herself in the water, and you get <b>${MIRROR_POINTS} points</b>.` },
-  scylla: { title: "Scylla", picture: SCOURGE_PICTURE.scylla, box: "-34 -30 68 54", does: `She is hungry! Did you give her no fish today? Then you <b>lose ${HUNGRY_EVENING} points</b> this evening. Ships bring no points now, and nobody builds in a lake.`, now: `She needs <b>${HUNGER.fish} fish</b>, and everybody can help. Do you have one? <b>Tap her</b> before you take a tile. You can give her 1 fish in a turn. You get <b>${HUNGER.each} points</b>, and <b>${HUNGER.last}</b> for the last fish. Close a lake to get fish.` },
+  scylla: { title: "Scylla", picture: SCOURGE_PICTURE.scylla, box: "-34 -30 68 54", does: `She is hungry! Did you give her {no fish} today? Then you <b>lose ${HUNGRY_EVENING} points</b> this evening. Ships bring no points now, and nobody builds in a lake.`, now: `She needs <b>{${HUNGER.fish} fish}</b>, and everybody can help. Do you have one? <b>Tap her</b> before you take a tile. You can give her {1 fish} in a turn. You get <b>${HUNGER.each} points</b>, and <b>${HUNGER.last}</b> for the last {fish}. Close a lake to get {fish}.` },
   nymph: { title: "The nymph", picture: SCOURGE_PICTURE.nymph, box: "-24 -32 48 54", does: "She was <b>Scylla</b>. Now she is not hungry any more.", now: "She is friendly and stays here." },
   girl: { title: "Princess Medusa", picture: SCOURGE_PICTURE.girl, box: "-20 -28 40 48", does: "She was <b>Medusa</b>. Then she saw herself in a lake.", now: "She is friendly and stays here." },
   talos: { title: "Talos", get picture() { return SCOURGE_PICTURE.talos; }, box: "-30 -64 60 84", does: `A giant of <b>bronze</b>. After every tile he marches on around the map, and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps.`, now: `Lay a tile on the square <b>at his heel</b>, with the gold plug. Each pull gives <b>${PLUG.each} points</b>, and the last of the ${PLUG.pulls} gives <b>${PLUG.last}</b>. Everybody can help.` },
-  sleeper: { title: "Sleeping Talos", get picture() { return SCOURGE_PICTURE.sleeper; }, box: "-26 -38 52 58", does: "The plug in his heel is out. Now he sleeps, and birds live on his helmet.", now: "Psst! He stops nobody." },
+  sleeper: { title: "Sleeping Talos", get picture() { return SCOURGE_PICTURE.sleeper; }, box: "-26 -38 52 58", does: "The plug in his heel is out. His golden fire is out, and he is green like an old statue. Now he sleeps, and birds live on his helmet.", now: "Psst! He stops nobody." },
   beast: { title: "The Minotaur", picture: MINOTAUR, box: "-24 -34 48 58", does: "Nobody can lay a tile or build on the <b>8 squares around him</b>. He walks on after every tile.", now: `Lay a tile with a <b>temple</b>, and Circe comes at once. A temple that is already there calls her after ${CIRCE_WAITS} turns. When she finds him, the player who laid the temple gets <b>${REWARD} points</b>.` },
   circe: { title: "Circe", picture: CIRCE, box: "-20 -28 40 46", does: `She is looking for the <b>Minotaur</b>. She walks ${CIRCE_STEPS.alone} squares each turn, or ${CIRCE_STEPS.withTemple} with a great temple on the map. The glitter shows where she came from.`, now: `When she finds him, he becomes a princess. The player who laid the temple gets <b>${REWARD} points</b>.` },
   princess: { title: "The princess", picture: PRINCESS, box: "-20 -28 40 46", does: "She was the <b>Minotaur</b>. Circe turned him into a princess.", now: "She walks around and stops nobody." },
@@ -5042,7 +5237,9 @@ const HAS_THROWN = armOfBronze("M-11,-21L-21,-16L-27,-24") + armOfBronze("M11,-2
 const talosPicture = (arms) => `${dot(0, 17.5, 17, 3, "#3a2418", 0.35)}${TALOS_LEGS}${TALOS_BODY}${arms}${TALOS_AWAKE}<g class="plug">${at(-13, 13, 0.72, PLUG_PICTURE)}</g>`;
 const TALOS_PICTURE = talosPicture(HOLDS_ROCK);
 // He sits at the coast and sleeps, and birds live on his helmet.
-const SLEEPER_PICTURE = `${dot(0, 16, 19, 3.6, "#3a2418", 0.35)}<g transform="translate(0,7)">${TALOS_BODY}</g><g fill="${METAL.usual}" stroke="${METAL.dark}" stroke-width="1.100"><path d="M-12,2Q-19,3 -18,16H-9Q-8,7 -3,6z"/><path d="M12,2Q19,3 18,16H9Q8,7 3,6z"/></g>${armOfBronze("M-11,-14L-17,-5L-12,3")}${armOfBronze("M11,-14L17,-5L12,3")}<g transform="translate(1,8) rotate(7 0 -24)">${TALOS_ASLEEP}<path d="M-6,-39Q0,-36 6,-39L4.500,-35.500H-4.500z" fill="#a87b4a" stroke="#5a3325" stroke-width=".8"/><g fill="#2a4f7a"><path d="M-3.500,-42q2.500,-2.500 4.500,0l2.500,-1l-2,3h-4.500z"/></g><circle cx="-2.500" cy="-41.500" r=".5" fill="#fff"/></g><path d="M-14,12q-3,-5 -6,-4M15,13q3,-6 6,-4" fill="none" stroke="#5f8a3c" stroke-width="1.500"/>${dot(-20.5, 7.5, 1.6, 1.6, "#e27a9c")}${dot(21.5, 8.5, 1.6, 1.6, "#fff")}`;
+// Old bronze is green.
+const inGreen = (picture) => Object.entries({ [METAL.dark]: "#2f5a50", [METAL.usual]: "#63a08d", [METAL.light]: "#b5dccb", "#ffd98a": "#d3ebe0", "#8a2a20": "#4d7468", [RED]: "#86a99b", [GOLD]: "#9cc9b6" }).reduce((all, [from, to]) => all.replaceAll(`"${from}"`, `"${to}"`), picture);
+const SLEEPER_PICTURE = `${inGreen(`${dot(0, 16, 19, 3.6, "#3a2418", 0.35)}<g transform="translate(0,7)">${TALOS_BODY}</g><g fill="${METAL.usual}" stroke="${METAL.dark}" stroke-width="1.100"><path d="M-12,2Q-19,3 -18,16H-9Q-8,7 -3,6z"/><path d="M12,2Q19,3 18,16H9Q8,7 3,6z"/></g>${armOfBronze("M-11,-14L-17,-5L-12,3")}${armOfBronze("M11,-14L17,-5L12,3")}<g transform="translate(1,8) rotate(7 0 -24)">${TALOS_ASLEEP}`)}<path d="M-6,-39Q0,-36 6,-39L4.500,-35.500H-4.500z" fill="#a87b4a" stroke="#5a3325" stroke-width=".8"/><g fill="#2a4f7a"><path d="M-3.500,-42q2.500,-2.500 4.500,0l2.500,-1l-2,3h-4.500z"/></g><circle cx="-2.500" cy="-41.500" r=".5" fill="#fff"/></g><path d="M-14,12q-3,-5 -6,-4M15,13q3,-6 6,-4" fill="none" stroke="#5f8a3c" stroke-width="1.500"/>${dot(-20.5, 7.5, 1.6, 1.6, "#e27a9c")}${dot(21.5, 8.5, 1.6, 1.6, "#fff")}`;
 Object.assign(SCOURGE_PICTURE, { talos: TALOS_PICTURE, sleeper: SLEEPER_PICTURE });
 Object.assign(SCOURGE_SIZE, { talos: 1.6, sleeper: 1.45 });
 TURNS_INTO.talos = "sleeper";
@@ -5862,11 +6059,15 @@ class Painter {
     const marks = targets.map((placed) => {
       const isChosen = target !== null && isSameSquare(placed, target);
       const { x, y } = middleOf(placed);
-      const label = isChosen ? "Shoot at this tile. It costs 1 stone" : `Aim at this tile of player ${placed.player}`;
-      const cost = isChosen ? `<g transform="rotate(${turn})">${at(0, 0, size, `<g class="shoots"><circle r="31" fill="#b3261e" stroke="#fff8e2" stroke-width="4"/>${at(-8, 0, 1.15, GOOD_PICTURE.M)}<text x="17" y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">1</text></g>`)}</g>` : at(0, 0, 0.62 * size, `<g class="rings" opacity=".93">${RINGS}<circle r="6" fill="#b3261e"/></g>`);
+      const label = isChosen ? "Shoot at this tile. It costs 1 stone" : `Aim at this tile of player ${placed.player}, for ${Siege.lootOf(game, placed)} points`;
+      const cost = isChosen ? `<g transform="rotate(${turn})">${at(0, 0, size, `<g class="shoots"><circle r="31" fill="#b3261e" stroke="#fff8e2" stroke-width="4"/>${at(-8, 0, 1.15, GOOD_PICTURE.M)}<text x="17" y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">1</text></g>`)}</g>` : at(0, 0, 0.62 * size, `<g class="rings" opacity=".93">${RINGS}<circle r="6" fill="#b3261e"/></g>`) + `<g transform="rotate(${turn})">${at(0, 34 * size, size, Painter.lootSign(Siege.lootOf(game, placed)))}</g>`;
       return `<g class="target${isChosen ? " chosen" : ""}" data-row="${placed.row}" data-column="${placed.column}" role="button" tabindex="0" aria-label="${label}"><path d="${hole(placed)}" fill="transparent" stroke="${isChosen ? "#fff" : "#ff6a55"}" stroke-width="${isChosen ? 8 : 5}"/><g transform="translate(${x},${y})">${cost}</g></g>`;
     });
     return `${dark}${reach}${target ? Painter.wayOfStone(home, middleOf(target)) : ""}${machine}${marks.join("")}`;
+  }
+  // What a hit brings, below the rings.
+  static lootSign(points) {
+    return `<rect x="-19" y="-12" width="38" height="24" rx="12" fill="#fff8e2" stroke="#b3261e" stroke-width="2"/><text y="7" text-anchor="middle" font-size="19" font-weight="700" fill="${INK}">+${points}</text>`;
   }
   static wayOfStone(from, to) {
     const high = Math.max(110, 0.42 * Math.hypot(to.x - from.x, to.y - from.y));
@@ -8664,6 +8865,7 @@ class Banner {
   // How one player did at the end.
   static standing(totals, player) {
     const own = totals[player - 1];
+    if (page.game.persians.end?.holds === false) return "The Persians have won.";
     const better = totals.filter((points) => points > own).length;
     if (better > 0) return `You are ${["second", "third", "fourth"][better - 1]}.`;
     return totals.filter((points) => points === own).length > 1 ? "You win together!" : "You win!";
@@ -8881,7 +9083,7 @@ class Banner {
   drawTray() {
     this.drawPurse();
     const { pile, hand, over, rivalsTurn, places, coinPlaces } = this.game;
-    byId("pile").disabled = hand !== null || over || rivalsTurn;
+    byId("pile").disabled = hand !== null || over || rivalsTurn || this.game.isLastRound;
     byId("pile").firstElementChild.innerHTML = pile.left > 0 ? CARD_FROM_BELOW : EMPTY_PLACE;
     byId("pile").lastElementChild.textContent = pile.left || "";
     byId("pile").setAttribute("aria-label", `Take a tile, ${pile.left} left`);
@@ -8901,6 +9103,7 @@ class Banner {
     if (game.over && this.view.table)
       return { toDo: this.result(), small: `${this.whyOver()} ${Banner.standing(game.score.totals, this.view.side)}` };
     if (game.over) return { toDo: this.ending(), small: "" };
+    if (game.isLastRound) return { toDo: `${name}, this is your last turn. Build, or throw your goods at the Persian fleet.`, small: "" };
     if (game.rivalsTurn) return { toDo: "Player 2 plays.", small: "" };
     const build = game.sitesToBuild.length > 0 ? " Or tap a hammer to build first." : "";
     const shootNow = game.readyCatapults.length > 0 ? " Or tap a catapult to shoot first." : "";
@@ -8967,6 +9170,8 @@ class Banner {
     return left === 1 ? "Sorry, the last tile fits nowhere." : `Sorry, the last ${left} tiles fit nowhere.`;
   }
   result() {
+    const { end } = this.game.persians;
+    if (end && !end.holds) return "The Persians have won. Nobody wins this time.";
     const { winners, totals } = this.game.score;
     const most = Math.max(...totals);
     const names = winners.map((winner) => `Player ${winner}`);
@@ -9640,18 +9845,19 @@ const SCENES = {
   out: { waits: 2.7, still: 3, title: "The Minotaur is out!", does: "No tiles and no building next to him.", helps: "Lay a temple tile to call Circe." },
   comes: { waits: 0.5, still: 3, title: "Circe is coming!", does: "She is looking for the Minotaur.", helps: "She turns him into a princess." },
   meets: { waits: 1.2, still: 4, title: "Circe found him!", does: "The Minotaur is a princess now.", helps: `${REWARD} points for the temple!` },
-  scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", does: `Feed her every day, or lose ${HUNGRY_EVENING} points!`, helps: `She needs ${HUNGER.fish} fish. Everybody can help!` },
+  scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", does: `Feed her every day, or lose ${HUNGRY_EVENING} points!`, helps: `She needs ${HUNGER.fish} {fish}. Everybody can help!` },
   nymph: { waits: 1.2, still: 4, title: "Scylla is full!", does: "Now she is a friendly nymph.", helps: "Ships bring points again." },
   medusa: { waits: 1.2, still: 4, title: "Medusa is here!", does: "Everything near her turns to stone.", helps: "Close a lake to stop her." },
   girl: { waits: 1.2, still: 4.2, title: "Medusa saw herself!", does: "Now she is a friendly princess.", helps: "The stone is gone." },
   talos: { waits: 2.8, still: 1.9, title: "Talos is coming!", does: "The bronze giant throws rocks at our ships.", helps: "Lay tiles at his heel: 3 pulls!" },
-  sleeper: { waits: 1.2, still: 5, title: "The plug is out!", does: "His gold runs into the sea. Talos sleeps.", helps: "All ships sail again." },
+  sleeper: { waits: 1.2, still: 5, title: "The plug is out!", does: "His golden fire goes out. Talos sleeps.", helps: "All ships sail again." },
 };
 const TEMPLE_WAITS = `Circe comes to help in ${CIRCE_WAITS} turns.`; // when one was there before him
 const SCENE = { tapFrom: 0.6, lasts: 12, opens: 0.35, closes: 0.45, helpsFrom: 2.6 };
 const SHORT_SCENE = { lasts: 4, from: 0.5, pace: 1.2 }; // from the second time in a game on: without the sentences, and faster
 const CLOSE_AT = { x: 86, y: -86 }; // the (x), in the units of the picture
 const SCENE_SIZE = { most: 460, part: 0.8 };
+const FISH_IN_LINE = -20; // where the fish stands in the sentence about what Scylla needs
 const FISH_ON_A_PLATE = [[-9, -13], [9, -13], [-14, 1], [14, 1], [0, 13]]; // as many as Scylla needs
 // Shows and explains the Minotaur, Circe, Scylla and Medusa: when one of them comes, and when one is turned back. It decides nothing.
 class Scene {
@@ -9797,7 +10003,13 @@ class Scene {
     const line = (y, size, weight, color, text) => `<text y="${y}" text-anchor="middle" font-size="${size}" font-weight="${weight}" fill="${color}">${text}</text>`;
     const plate = (y, high) => `<rect x="-108" y="${y}" width="216" height="${high}" rx="14" fill="#fff8e2" stroke="${GOLD}" stroke-width="3"/>`;
     if (isShort) return `<g transform="translate(0,118)">${plate(-20, 38)}${line(5, 17, 700, CIRCE_DARK, title)}</g>`;
-    return `<g transform="translate(0,127)">${plate(-27, 64)}${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, INK, does)}${line(25, 10.8, 700, INK, helps)}</g>`;
+    return `<g transform="translate(0,127)">${plate(-27, 64)}${line(-8, 17, 700, CIRCE_DARK, title)}${line(9, 10.2, 600, INK, does)}${helps.includes("{fish}") ? Scene.fishLine(25, helps) : line(25, 10.8, 700, INK, helps)}</g>`;
+  }
+  // The same line with the picture of a fish in it, between its two parts.
+  static fishLine(y, helps) {
+    const [before, after] = helps.split(" {fish}");
+    const part = (x, anchor, text) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="10.8" font-weight="700" fill="${INK}">${text}</text>`;
+    return `${part(FISH_IN_LINE - 9, "end", before)}${at(FISH_IN_LINE, y - 4, 0.5, GOOD_PICTURE[FISH])}${part(FISH_IN_LINE + 9, "start", after)}`;
   }
   // What helps, as a small picture: a temple against the Minotaur, fish for Scylla, a lake for Medusa.
   static help(kind) {
@@ -9929,7 +10141,7 @@ class Scene {
     const coast = `<path d="M0,110Q-2,72 18,66Q44,58 110,60V110z" fill="#efe2a6" stroke="#b98a52" stroke-width="2"/><path d="M26,110Q30,80 110,74V110z" fill="#b9bd6c"/>${at(92, 78, 1.5, OLIVE_TREE)}`;
     return `<g transform="translate(${shake},${Math.abs(shake) / 2})">${ship}${coast}${dust(blend(130, 54, strides), 78, age)}<g transform="translate(${blend(150, 54, strides)},${48 - 9 * steps}) rotate(${isEmpty ? -9 * limit(2 - round * 1.2) : 3 * Math.sin(age * 5.2) * (1 - strides)}) scale(2.250)">${isEmpty ? talosPicture(HAS_THROWN) : TALOS_PICTURE}</g><path d="M-110,64q9,-6 18,0t18,0t18,0t18,0t18,0t18,0V110H-110z" fill="#2f8b93" opacity=".85"/>${splash}${rock}</g>`;
   }
-  // People pull at the rope. The plug comes out, his gold runs into the sea, and he sits down and sleeps.
+  // People pull at the rope. The plug comes out, golden sparks rise from his heel, his fire goes out from the head down, and he sits down, green, and sleeps.
   static sleeper(age) {
     const isOut = age > 2;
     const pulls = isOut ? 0 : 5 * Math.max(0, Math.sin(age * 7));
@@ -9940,16 +10152,29 @@ class Scene {
     const crew = [0, 3, 4].map((who, i) => `<g transform="translate(${-34 - i * 21 - back},${70 + 3 * i}) rotate(${isOut ? -50 * limit((age - 2) * 4) * limit(3.6 - age) : -14 - pulls * 1.500}) scale(2.100)">${PEOPLE[who].replace(NO_TOOL, "")}</g>`).join("");
     const end = isOut ? [heel[0] - 34 * limit((age - 2) * 2.5), heel[1] - 26 * Math.sin(Math.PI * limit((age - 2) * 1.6))] : [heel[0] - pulls * 0.4, heel[1]];
     const rope = `<path d="M${-80 - back},68Q${-40 - back},${isOut ? 82 : 64} ${end[0]},${end[1]}" fill="none" stroke="#5a3325" stroke-width="3"/><path d="M${-80 - back},68Q${-40 - back},${isOut ? 82 : 64} ${end[0]},${end[1]}" fill="none" stroke="#d9a86a" stroke-width="1.600"/>`;
-    const flow = limit((age - 2.1) * 2) * limit((6 - age) * 1.2);
-    const gold = flow > 0 ? `<path d="M${heel[0]},${heel[1]}Q-10,74 -16,86T-40,112" fill="none" stroke="#ffc93c" stroke-width="${11 * flow}" stroke-linecap="round" opacity=".95"/><path d="M${heel[0]},${heel[1]}Q-10,74 -16,86T-40,112" fill="none" stroke="#fff3b8" stroke-width="${4 * flow}" stroke-dasharray="7 9" stroke-dashoffset="${-60 * age}" stroke-linecap="round"/>${times(8, (i) => sparkle(heel[0] - 5 - 44 * luck(i), heel[1] + 45 * luck(i + 3), 1.6, "#fff3b8", flow * (0.5 + 0.5 * Math.sin(age * 9 + i * 2))))}` : "";
+    const sparks = isOut ? times(26, (i) => { // like fireflies, away from him into the sky
+      const part = (age - 2.1 - 1.6 * luck(i + 11)) / (1.7 + luck(i));
+      if (part <= 0 || part >= 1) return "";
+      const [far, high] = [18 + 95 * luck(i + 9), 60 + 95 * luck(i + 5)];
+      const [x, y] = [heel[0] - 4 - far * softly(part) + 5 * Math.sin(part * 8 + i), heel[1] - high * part ** 0.8];
+      const seen = limit(part * 6) * limit((1 - part) * 2.5) * (0.75 + 0.25 * Math.sin(age * 12 + i * 2));
+      return dot(x, y, 5, 5, "#ffc93c", 0.3 * seen) + dot(x, y, 2.1, 2.1, i % 3 ? "#ffd75e" : "#fff8d8", seen);
+    }).join("") : "";
     const shakes = isOut && age < 3.7 ? 2.5 * Math.sin(age * 30) : 0;
-    const giant = asleep < 1 ? `<g transform="translate(36,${30 + 16 * sinks}) rotate(${shakes + 7 * sinks}) scale(2.250,${2.25 - 0.4 * sinks})" opacity="${1 - asleep}">${isOut ? talosPicture(HAS_THROWN).replace(/<g class="plug">.*$/s, "") : talosPicture(HAS_THROWN)}</g>` : "";
+    const noPlug = (picture) => (isOut ? picture.replace(/<g class="plug">.*$/s, "") : picture);
+    const awake = noPlug(talosPicture(HAS_THROWN));
+    const out = blend(-50, 20, limit((age - 2.3) / 1.3)); // so far his fire is out, from the head down
+    const glow = [0, 1, 2, 3].map((i) => dot(0, -14, 17 + 4 * i, 29 + 4 * i, "#ffdf7e", 0.13 + 0.03 * Math.sin(age * 5))).join("");
+    const old = isOut ? `<clipPath id="fireIsOut"><path d="M-60,-70H60V${out}H-60z"/></clipPath><g clip-path="url(#fireIsOut)">${inGreen(awake.replace(TALOS_AWAKE, TALOS_ASLEEP))}</g>` : "";
+    const edge = isOut && out > -36 && out < 16 ? `<path d="M-9,${out}H9" stroke="#fff3b8" stroke-width="2.500" stroke-linecap="round" opacity=".9"/>` : "";
+    const hot = `<clipPath id="fireIsOn"><path d="M-60,${isOut ? out : -70}H60V40H-60z"/></clipPath><g clip-path="url(#fireIsOn)">${glow}${awake}</g>`;
+    const giant = asleep < 1 ? `<g transform="translate(36,${30 + 16 * sinks}) rotate(${shakes + 7 * sinks}) scale(2.250,${2.25 - 0.4 * sinks})" opacity="${1 - asleep}">${old}${hot}${edge}</g>` : "";
     const breath = 1 + 0.02 * Math.sin(age * 2);
     const dreams = asleep > 0 ? times(3, (i) => {
       const part = remainder(age * 0.4 + i / 3, 1);
       return `<text x="${62 + 18 * part + 4 * Math.sin(part * 9)}" y="${-20 - 46 * part}" font-size="${11 + 13 * part}" font-weight="700" fill="#fff" opacity="${asleep * limit(part * 6) * limit((1 - part) * 3)}">z</text>`;
     }).join("") : "";
-    return `<path d="M-110,60Q-40,50 10,56T110,54V110H-110z" fill="#efe2a6" stroke="#b98a52" stroke-width="2"/><path d="M-110,88Q-60,82 -20,92T-30,112H-110z" fill="#3f9fa6"/>${giant}<g transform="translate(36,46) scale(2.500,${2.5 * breath})" opacity="${asleep}">${SLEEPER_PICTURE}</g>${gold}${rope}${isOut ? at(...end, 2, PLUG_PICTURE) : ""}${crew}${at(36, 26, 2, smoke(0, 0, age - 3.5, ["#ffe38a", "#fff", "#e6a955"], 1.2))}${dreams}${at(-50, -34, 1.7, joyStars(0, 0, age - 4))}`;
+    return `<path d="M-110,60Q-40,50 10,56T110,54V110H-110z" fill="#efe2a6" stroke="#b98a52" stroke-width="2"/><path d="M-110,88Q-60,82 -20,92T-30,112H-110z" fill="#3f9fa6"/>${giant}<g transform="translate(36,46) scale(2.500,${2.5 * breath})" opacity="${asleep}">${SLEEPER_PICTURE}</g>${rope}${isOut ? at(...end, 2, PLUG_PICTURE) : ""}${crew}${sparks}${at(36, 26, 2, smoke(0, 0, age - 3.5, ["#d3ebe0", "#fff", "#b5dccb"], 1.2))}${dreams}${at(-50, -34, 1.7, joyStars(0, 0, age - 4))}`;
   }
 }
 
@@ -10285,6 +10510,8 @@ class Explainer {
       return built && Wonders.isUnder(one, built.kind, x, y);
     });
     if (site) return this.house(site, site.wonder ?? site.building);
+    const ship = this.shipAt(x, y);
+    if (ship) return this.ship(ship);
     const placed = this.view.cardAt(x, y);
     if (!placed) return null;
     const spot = [x - placed.column * 100, y - placed.row * 100];
@@ -10293,7 +10520,7 @@ class Explainer {
   static plate(picture, box, name, ...parts) {
     const [last, ...before] = parts.filter(Boolean).toReversed();
     const lines = before.toReversed().map((part) => `<p>${part}</p>`);
-    return `<h3><svg viewBox="${box}" aria-hidden="true">${picture}</svg>${name}</h3>${lines.join("")}<p class="now">${last}</p>`;
+    return Explainer.inSymbols(`<h3><svg viewBox="${box}" aria-hidden="true">${picture}</svg>${name}</h3>${lines.join("")}<p class="now">${last}</p>`);
   }
   static count(number, one) {
     return `${number} ${one}${number === 1 ? "" : "s"}`;
@@ -10312,7 +10539,9 @@ class Explainer {
     const owner = `${Banner.flag(player)} built it.${isStone ? ` It is <b>stone</b> now, because Medusa is near.` : ""}`;
     const call = kind === "temple" ? this.callOfTemple([...site.cards][0]) : [];
     const now = kind === CATAPULT ? this.whyNoShot(site, player) : owner;
-    const more = kind === CATAPULT ? [this.shotNeeds(site, player), owner] : call;
+    const ship = kind === "harbour" && this.game.civilisation.ages.age > 1 && this.game.civilisation.ships.find((one) => one.site === site);
+    const rests = ship && this.whyShipRests(ship);
+    const more = kind === CATAPULT ? [this.shotNeeds(site, player), owner] : ship ? [rests ? `Its ship: ${rests}` : "Its ship sails."] : call;
     return Explainer.plate(BUILDING_PICTURE[kind], box, Explainer.nameOf(kind), `${points} ${HOUSE_DOES[kind]}`, ...more, now);
   }
   // The three things that a shot needs, as pictures, each with a tick when it is there now.
@@ -10320,7 +10549,7 @@ class Explainer {
     const { game } = this;
     const { civilisation, siege } = game;
     const needs = [
-      ["-16 -16 32 32", GOOD_PICTURE[WAR.cost], `<b>${WAR.cost.length} stone</b> for each shot`, civilisation.canPay(WAR.cost, player)],
+      ["-16 -16 32 32", GOOD_PICTURE[WAR.cost], `<b>${WAR.cost.length}<span class="hidden"> ${GOODS[WAR.cost]}</span></b> for each shot`, civilisation.canPay(WAR.cost, player)],
       ["-36 -36 72 72", RINGS, `A city up to <b>${WAR.reach} tiles</b> away`, Siege.targetsOf(game, site).length > 0],
       ["-24 -24 48 48", ONCE_BEFORE_A_CARD, "<b>Before</b> your tile, once a turn", player === game.player && !siege.hasShot && !game.hand],
     ];
@@ -10330,9 +10559,10 @@ class Explainer {
   whyNoShot(site, player) {
     const { game } = this;
     const { civilisation, siege } = game;
+    if (game.persians.areSeen) return "The Persians are coming. This catapult waits for <b>them</b>: it sinks 2 ships.";
     if (site.isBroken) return "The city is <b>open</b>. Close it again, and the catapult works.";
     if (game.scourges.turnsToStone(site)) return "It cannot shoot while it is stone.";
-    if (!civilisation.canPay(WAR.cost, player)) return "Its owner has <b>no stone</b>. Close mountains to get some.";
+    if (!civilisation.canPay(WAR.cost, player)) return "Its owner has <b>{no stone}</b>. Close mountains to get some.";
     if (Siege.targetsOf(game, site).length === 0) return "No other city with a tile of another player is near enough now.";
     if (player !== game.player) return "It can shoot when it is the turn of its owner.";
     if (siege.hasShot) return "You have shot in this turn already.";
@@ -10346,22 +10576,42 @@ class Explainer {
     const lost = this.page.signs.lossOf(player);
     const isRival = game.rival && player === COMPUTER;
     const who = isRival ? `The ${game.rival.name}` : "You";
-    if (lost > 0) return plate(`${who} gave her no fish that day.`, `So she took <b>${Explainer.count(lost, "point")}</b>.`);
-    if (isRival) return plate(`${who} gave her no fish today.`, `Without a fish, the ${game.rival.name} loses <b>${HUNGRY_EVENING} points</b> this evening.`);
-    const rule = `Give her a fish today, or you lose <b>${HUNGRY_EVENING} points</b> this evening.`;
+    if (lost > 0) return plate(`${who} gave her {no fish} that day.`, `So she took <b>${Explainer.count(lost, "point")}</b>.`);
+    if (isRival) return plate(`${who} gave her {no fish} today.`, `Without {fish}, the ${game.rival.name} loses <b>${HUNGRY_EVENING} points</b> this evening.`);
+    const rule = `Give her {1 fish} today, or you lose <b>${HUNGRY_EVENING} points</b> this evening.`;
     if (player === game.player && game.canFeed) return plate(rule, `<button data-feeds><svg viewBox="-13 -9 27 18" aria-hidden="true"><path d="${ONE_FISH}" fill="#8fd0e4"/></svg>Give her a fish</button>`);
-    if (game.civilisation.goods[player - 1].L === 0) return plate(rule, "You have no fish. <b>Close a lake</b> to get some.");
-    return plate(rule, "You have a fish. Give it in your turn, <b>before</b> you take a tile.");
+    if (game.civilisation.goods[player - 1].L === 0) return plate(rule, "You have {no fish}. <b>Close a lake</b> to get some.");
+    return plate(rule, "You have {fish}. Give it in your turn, <b>before</b> you take a tile.");
+  }
+  // Why this ship brings nothing now, or null when it sails.
+  whyShipRests(ship) {
+    const { civilisation, scourges } = this.game;
+    if (!civilisation.shipsSail) return "<b>Scylla</b> is hungry. No ship brings points.";
+    if (scourges.isWrecked(ship)) return "<b>Talos</b> hit this ship. It sails again when he sleeps.";
+    return civilisation.isStoneShip(ship) ? "It is <b>stone</b>, because Medusa is near." : null;
+  }
+  ship(ship) {
+    const points = Explainer.count(SHIP.points, "point");
+    const why = this.whyShipRests(ship);
+    const now = why ? `${why} It brings <b>nothing</b> this evening.` : `It sails, and brings <b>${points}</b> this evening.`;
+    return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It brings ${Banner.flag(ship.player)} <b>${points}</b> every evening.`, now);
+  }
+  // The ship under the finger, or close to its sun. On a small map a finger is larger than a ship.
+  shipAt(x, y) {
+    const { civilisation } = this.game;
+    if (!civilisation || civilisation.ages.age === 1) return null;
+    const reach = limit(2200 / this.view.cardSize, 26, 44);
+    const awayFrom = (ship) => { const spot = this.painter.shipSpot(ship); return Math.min(Math.hypot(x - spot.x, y - spot.y), Math.hypot(x - spot.x, y - spot.y + 31)); };
+    const near = civilisation.ships.filter((ship) => awayFrom(ship) < reach);
+    return near.length > 0 ? leastBy(near, awayFrom) : null;
   }
   // A small sun on the map: what it pays every evening and to whom, or why it pays nothing now.
   payer(number) {
-    const { kind, owners, points, pays } = this.game.civilisation.payers[number];
+    const { kind, ship, owners, points, pays } = this.game.civilisation.payers[number];
     const each = owners.map((player) => `<span>${Banner.flag(player)} <b>+${points}</b></span>`).join(" &nbsp; ");
     const name = kind === "road" ? "Trade road" : Explainer.nameOf(kind);
     if (pays) return Explainer.plate(paySun(true), "-13 -13 26 26", name, "It gives points <b>every evening</b>:", each);
-    const isShipAtRest = kind === "ship" && !this.game.civilisation.shipsSail;
-    const isHit = this.game.scourges.out === "talos";
-    const why = isShipAtRest ? "<b>Scylla</b> is hungry. No ship brings points." : isHit ? "<b>Talos</b> hit this ship. It sails again when he sleeps." : "It is <b>stone</b>, because Medusa is near.";
+    const why = (ship && this.whyShipRests(ship)) ?? "It is <b>stone</b>, because Medusa is near.";
     return Explainer.plate(paySun(false), "-13 -13 26 26", name, why, `It gives <b>nothing</b> this evening. Later again: ${each}`);
   }
   static withArticle(kind) {
@@ -10381,7 +10631,7 @@ class Explainer {
       return Explainer.plate(HAMMER, "-20 -20 40 40", "You can build here", all.join("<br>"), tap);
     }
     const each = wonders.map((kind) => `<b>${Explainer.nameOf(kind)}</b>: <b>${Explainer.count(pointsOf(kind), "point")}</b>. ${HOUSE_DOES[kind]}`).join("<br>");
-    const points = `${each}<br>It costs any ${GIFT.kinds} different goods. With <b>bronze</b> it gives <b>${BRONZE_USED.points} points more</b>.`;
+    const points = `${each}<br>It costs any ${GIFT.kinds} different goods. With <b>{bronze}</b> it gives <b>${BRONZE_USED.points} points more</b>.`;
     return Explainer.plate(BUILDING_PICTURE[wonder], "-44 -50 88 78", `You can build ${wonders.map(Explainer.withArticle).join(" or ")}`, points, tap);
   }
   // A village, a small temple, a treasury or a ship on this card, if the finger is there.
@@ -10397,16 +10647,14 @@ class Explainer {
       return Explainer.plate(TREASURY_PICTURE, "-26 -28 52 56", "Treasury", "A small house full of <b>gold</b>.", this.giftOf(placed), "It gives nothing more.");
     if (card.hasElephant && isNear(quarterTurns([50, 30], card.edges.indexOf(MEADOW)), 24))
       return Explainer.plate(ELEPHANT, "-24 -34 56 56", "Elephant", "It came with <b>Alexander</b>.", this.giftOf(placed), "It gives nothing more.");
-    if (card.hasShip && isNear(Painter.quayOf(card), 26))
-      return Explainer.plate(SHIP_PICTURE, "-20 -22 40 36", "Ship", `It brings <b>${Explainer.count(SHIP.points, "point")}</b> every evening to the player who laid this tile.`, "It brings nothing while <b>Scylla</b> is hungry, when it is stone, or when <b>Talos</b> has hit it.");
+    if (card.hasShip && isNear(Painter.quayOf(card), 26)) return this.ship(placed);
     return null;
   }
-  // Who got which goods from this card, with their pictures, and why these.
+  // Who got which goods from this card, and why these.
   giftOf({ row, column, player }) {
     const given = this.game.civilisation.gifts.get(squareKey(row, column));
-    const pictures = [...given].map((good) => `<svg class="given" viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[good]}</svg>`).join("");
-    const why = given.length === 1 ? "The good that this player had <b>least</b> of. Bronze does not count." : "Each time the good that this player had <b>least</b> of. Bronze does not count.";
-    return `${Banner.flag(player)} got ${pictures} <b>${Explainer.goodsIn(given)}</b>.<br>${why}`;
+    const why = given.length === 1 ? "The good that this player had <b>least</b> of. {bronze} does not count." : "Each time the good that this player had <b>least</b> of. {bronze} does not count.";
+    return `${Banner.flag(player)} got <b>${Explainer.goodsIn(given)}</b>.<br>${why}`;
   }
   // Circe's temple, small or great: what the number above it means, or whether it can still call her.
   temple({ row, column }) {
@@ -10433,7 +10681,7 @@ class Explainer {
     return [];
   }
   static costOf(kind) {
-    return [...BUILDINGS[kind].cost].map((good) => GOODS[good]).join(" + ");
+    return `<span class="good">${[...BUILDINGS[kind].cost].map(Explainer.symbolOf).join("+")}</span>`;
   }
   land(placed, land, spot) {
     const found = this.landscapeAt(placed, land, spot);
@@ -10462,24 +10710,42 @@ class Explainer {
   // Goods and buildings, with the extension only. A labyrinth has the Minotaur in every game.
   whatItGives(found) {
     const { land, finished } = found;
-    if (land === LABYRINTH) return this.whatItHides(finished);
+    if (land === LABYRINTH) return this.whatItHides(found);
     if (!this.game.civilisation) return null;
     if (land === ROAD) return Explainer.trade(found);
     const kind = Object.keys(BUILDINGS).find((one) => BUILDINGS[one].land === land);
     const wonders = Object.keys(WONDERS).filter((one) => WONDERS[one].land === land);
-    const goods = BRINGS[land] ? `The player who closes it gets <b>${Explainer.goodsIn(BRINGS[land])}</b>.` : "";
+    const goods = BRINGS[land] ? Explainer.harvest(found) : "";
     const house = kind && `a <b>${kind}</b> (${Explainer.costOf(kind)})`;
     const built = [house, ...wonders.map((one) => `from the ${AGES[WONDERS[one].age].name} on ${Explainer.withArticle(one)}`)].filter(Boolean).join(", or ");
     return `${finished ? "" : goods} ${finished ? "Here" : "Then"} you can build ${built}, if you have a tile in it.`;
   }
   // A labyrinth: its bronze, and the one who guards it.
-  whatItHides(isFinished) {
-    const bronze = this.game.civilisation ? `The player who closes it gets <b>${Explainer.goodsIn(BRINGS[LABYRINTH])}</b>. ` : "";
-    return isFinished ? "The Minotaur came out of here." : `${bronze}Careful! When you close it, the <b>Minotaur</b> gets out.`;
+  whatItHides(found) {
+    const bronze = this.game.civilisation ? `${Explainer.harvest(found)} ` : "";
+    return found.finished ? "The Minotaur came out of here." : `${bronze}Careful! When you close it, the <b>Minotaur</b> gets out.`;
+  }
+  // Who gets the goods of an open land, and how many.
+  static harvest({ land, size }) {
+    const now = Explainer.goodsIn(Civilisation.goodsOf(land, size).join(""));
+    const more = Score.isBig(size) ? "" : ` With ${BIG_LANDSCAPE} tiles or more it gives <b>double</b>.`;
+    return `The player who closes it gets <b>${now}</b>. Whoever has the <b>most tiles</b> gets the same.${more}`;
   }
   static goodsIn(letters) {
-    const kinds = [...new Set(letters)].map((good) => `${letters.split(good).length - 1} ${GOODS[good]}`);
-    return kinds.join(" and ");
+    const kinds = [...new Set(letters)].map((good) => `<span class="good">${letters.split(good).length - 1}${Explainer.symbolOf(good)}</span>`);
+    return kinds.join(" ");
+  }
+  // Goods stand in a text as "{2 wood}", and a player sees the number and the picture. With ", named" the word stays beside it.
+  static inSymbols(text) {
+    return text.replace(/\{(?:(\d+|no) )?(\w+)(, named)?\}/g, (all, many, name, isNamed) => {
+      const good = Object.keys(GOODS).find((one) => name.startsWith(GOODS[one]));
+      const number = many === "no" ? "no " : (many ?? "");
+      return `<span class="good">${number}${Explainer.symbolOf(good)}${isNamed ? `<span aria-hidden="true"> ${name}</span>` : ""}</span>`;
+    });
+  }
+  // The same picture as in the chest. A screen reader says its name.
+  static symbolOf(good) {
+    return `<svg class="given" viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[good]}</svg><span class="hidden"> ${GOODS[good]}</span>`;
   }
   static trade(road) {
     const pays = `every evening each player with a tile in it gets ${Explainer.count(TRADE.alone, "point")}, or ${TRADE.withBuilding} if the city has a theatre`;
@@ -10675,7 +10941,7 @@ class Welcome {
     const box = byId("welcome");
     box.querySelector("h2").innerHTML = `${isColossus ? name : `Welcome to the <b>${name}</b>`}<small>${what}</small>`;
     box.querySelector(".newCards").innerHTML = isColossus ? `<svg viewBox="-10 -26 122 164" class="colossus" aria-hidden="true">${Statue.athena(game.civilisation.ages)}</svg>` : NEW_CARDS[age].cards.slice(0, 3).map((edges) => this.cardPicture(age, edges)).join("");
-    box.querySelector(".can").innerHTML = can;
+    box.querySelector(".can").innerHTML = Explainer.inSymbols(can);
     box.querySelector(".here").hidden = isColossus;
     byId("enter").textContent = isColossus ? "Play on" : "Enter the age";
     box.querySelector(".gifts").innerHTML = shares.map((share) => this.sharePicture(share, share.player === first, age)).join("");
@@ -10696,12 +10962,13 @@ class Welcome {
     this.turn += this.page.game.players === 2 ? 180 : 90;
     byId("welcome").style.rotate = `${this.turn}deg`;
   }
-  // Somebody enters the age. Then the points for the gifts stand below Athena, and the game goes on.
+  // Somebody enters the age. Then the points for the gifts stand below Athena, the monster of this age comes, and the game goes on.
   enter() {
     if (!this.isComing) return;
     this.isComing = false;
     if (byId("welcome").open) byId("welcome").close();
     this.page.statue.thank(this.page.game.civilisation.ages.opening.shares);
+    this.page.game.scourges?.comeIn();
     this.page.draw();
   }
 }
@@ -11409,7 +11676,9 @@ class Flights {
     if (thrown?.from && scylla) this.fly(FISH, thrown.player, Flights.middleOfBox(thrown.from), scylla, FEEDING.flies);
     if (brought === this.flown) return;
     this.flown = brought;
-    brought.forEach((one, i) => this.fly(one.good, one.player, this.riseOf(one, i), this.page.banner.placeInChest(one.player, one.good)));
+    const lines = [...new Set(brought.map(({ player }) => player))];
+    const inLine = (one) => brought.filter(({ player }) => player === one.player).indexOf(one);
+    brought.forEach((one) => this.fly(one.good, one.player, this.riseOf(one, inLine(one), lines.indexOf(one.player)), this.page.banner.placeInChest(one.player, one.good)));
   }
   // Where a good comes from on its card: from its land, or out of the chest of the treasury, or from the elephant.
   static sourceOf({ good, from }, { edges }) {
@@ -11419,10 +11688,10 @@ class Flights {
     return [x, y + CHEST_BELOW];
   }
   // Where a good rises, in pixels of the screen.
-  riseOf(one, i) {
+  riseOf(one, i, line) {
     const { row, column } = one;
     const [inX, inY] = Flights.sourceOf(one, this.game.board.at(row, column).card);
-    return this.view.onScreen(column * 100 + inX + GOODS_APART * i, row * 100 + inY);
+    return this.view.onScreen(column * 100 + inX + GOODS_APART * i, row * 100 + inY + GOODS_APART * 1.6 * line);
   }
   // The points of the evening fly from the map to the plate of each player.
   flyPoints(paid) {
@@ -11686,9 +11955,9 @@ class Rage {
     });
     return parts.length > 0 ? ` Lost: ${parts.join(", ")}.` : "";
   }
-  tell({ kind, tiles, by }, lost) {
+  tell({ kind, tiles, by, loot }, lost) {
     const { title, why = `${Banner.flag(by)} shoots at a city tile of ${Banner.flag(tiles[0].player)}`, sign } = WRATHS[kind];
-    byId("wrath").innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${sign}</svg><div><b>${title}</b><p>${why}</p><p><strong>${tiles.length} ${tiles.length === 1 ? "tile falls" : "tiles fall"}.${Rage.lostText(lost)}</strong></p></div>`;
+    byId("wrath").innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${sign}</svg><div><b>${title}</b><p>${why}</p><p><strong>${tiles.length} ${tiles.length === 1 ? "tile falls" : "tiles fall"}.${Rage.lostText(lost)}</strong></p>${loot ? `<p>${Banner.flag(by)} gets <b>+${loot} points</b>.</p>` : ""}</div>`;
     byId("wrath").hidden = false;
     this.placePlate(tiles);
     clearTimeout(this.hides);
@@ -12057,6 +12326,7 @@ class Page {
     this.sounds = new Sounds();
     this.rage = new Rage(this);
     this.update = new Update();
+    this.armada = new Armada(this);
   }
   start(game) {
     byId("bars").innerHTML = ""; // those of the last game: it can have had more players
@@ -12078,6 +12348,7 @@ class Page {
     this.openSite = null;
     this.statue.begin();
     this.welcome.forget();
+    this.armada.begin();
     byId("civRules").hidden = !game.civilisation;
     byId("mayhemRules").hidden = !game.wrath;
     byId("warRules").hidden = !game.siege;
@@ -12172,6 +12443,7 @@ class Page {
     if (newest.crossing && isNew && this.canMove) this.flights.tossCoin(newest.crossing);
     this.celebrated = newest;
     this.wonders.draw();
+    this.armada.draw();
     this.life.moveEverybody();
     this.maze.look();
     this.maze.draw();
@@ -12250,6 +12522,7 @@ class Page {
   welcomeNewAge() {
     const opening = this.game.civilisation?.ages.opening ?? null;
     if (opening && opening !== this.opening) {
+      this.game.scourges?.waitOutside();
       if (this.statue.unfinished) this.welcome.waitForStone();
       else this.welcome.comeSoon();
     }
@@ -12345,6 +12618,292 @@ class Page {
       ],
       { delay: start, duration: CRUMBLE_FALL, fill: "both" },
     ).finished;
+  }
+}
+
+// ---------- The Last Battle.
+// A Persian ship, 44 wide, that sails to the left. Its middle is at 0,0. No player has its colours.
+const PERSIAN_SHIP = `<path d="M1,-22V6" stroke="#2b1320" stroke-width="2"/><path d="M-13,-20H14Q9,-11 14,-2H-13Q-18,-11 -13,-20z" fill="#7a1f5c" stroke="#2b1320" stroke-width="1.2"/><circle cx="-1" cy="-11" r="4.600" fill="#e3b04b"/><path d="M-1,-18v3M-1,-7v3M-8,-11h3M3,-11h3" stroke="#e3b04b" stroke-width="1.300"/><path d="M-24,1L-17,4Q0,7 14,4L20,-5Q23,8 13,13H-10Q-18,12 -24,1z" fill="#3b2030" stroke="#1d0d17"/><path d="M-14,7H12" stroke="#e3b04b" stroke-width="1.400" stroke-dasharray="2.500 3"/><path d="M-10,11l-4,7M-3,11l-4,7M4,11l-4,7M11,10l-4,7" stroke="#d9b98a" stroke-width="1.300"/>`;
+const WREATH = [0, 1, 2, 3, 4, 5].flatMap((i) => [-1, 1].map((side) => {
+  const turn = (0.32 + i * 0.42) * side;
+  const [x, y] = [Math.sin(turn) * 40, Math.cos(turn) * 40];
+  return `<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${((-turn * 180) / Math.PI + side * 70).toFixed(0)})" d="M0,-13Q8,0 0,13Q-8,0 0,-13z" fill="${GOLD}" stroke="#a8741a" stroke-width="1.300"/>`;
+})).join("");
+const BATTLE_TIME = { arrives: 1600, each: 95, flies: 620, between: 650, ends: 2600, waits: 1500 }; // milliseconds
+const SHIELD_AND_HELMET = `<circle cx="0" cy="10" r="33" fill="#c9742a" stroke="#6b3a14" stroke-width="3"/><circle cx="0" cy="10" r="24" fill="none" stroke="${GOLD}" stroke-width="3"/><g transform="translate(0,10) scale(1.350)">FLAG</g><path d="M-26,-22Q-30,-52 0,-54Q32,-52 28,-22L18,-26Q14,-36 0,-36Q-14,-36 -17,-26z" fill="${GOLD}" stroke="#a8741a" stroke-width="2"/><path d="M-30,-40Q-22,-66 6,-64Q30,-62 36,-34Q24,-54 2,-54Q-18,-54 -30,-40z" fill="#b3261e" stroke="#5d120e" stroke-width="1.500"/>`;
+
+// Shows the Persian fleet: behind the map, on its plate, in the last round, in the battle, and who is crowned after it.
+class Armada {
+  constructor(page) {
+    this.page = page;
+    byId("horizon").onclick = () => this.explain();
+    byId("toShips").onclick = () => byId("sails").close();
+    byId("lookBack").onclick = () => byId("crown").close();
+    byId("playAgain").onclick = () => { byId("crown").close(); this.onNewGame(); };
+    for (const name of ["sails", "crown"]) byId(name).querySelector(".turnIt").onclick = () => this.turnOn(byId(name));
+    byId("sails").onclose = () => { this.isBusy = false; this.page.draw(); this.afterSails(); };
+  }
+  onNewGame() { byId("again").click(); }
+  afterSails() {}
+  begin() {
+    this.isBusy = false; // the sails, or the battle: nobody plays meanwhile
+    this.isAnnounced = false;
+    this.isFought = false;
+    this.stopBattle?.();
+    byId("fleet").innerHTML = "";
+    for (const name of ["horizon", "lastTurn", "battle"]) byId(name).hidden = true;
+    for (const name of ["sails", "crown"]) if (byId(name).open) byId(name).close();
+  }
+  get game() { return this.page.game; }
+  // After every change on the map.
+  draw() {
+    const { game } = this;
+    const { persians } = game;
+    byId("horizon").hidden = !persians.areSeen || this.isFought;
+    this.askForLastTurn();
+    if (!persians.areSeen) return;
+    if (!this.isAnnounced) this.announce();
+    this.showFleet();
+    this.showPlate();
+    if (persians.end && !this.isFought) this.beginBattle();
+  }
+  // First the points, and scenes and welcomes of others. Then a sail.
+  async whenCalm(wait) {
+    const { game } = this;
+    do await after(wait); while (game === this.game && (dialogIsOpen() || this.page.waitsForAge || this.page.showsScene || this.page.rage.isOn || this.page.changing));
+    return game === this.game && !this.page.crumbling;
+  }
+  async announce() {
+    this.isAnnounced = true;
+    this.isBusy = true;
+    if (!(await this.whenCalm(this.page.moving ? 2200 : 0))) return;
+    const { game } = this;
+    const box = byId("sails");
+    box.querySelector("div").innerHTML = `<h2>Sails on the horizon!</h2>${Armada.horizonPicture()}
+      <p>The <b>Persians</b> come with <b>${game.persians.ships} ships</b>. They land after the <b>last ${game.pile.left} tiles</b>.</p>
+      <p><b>Sink them together!</b> If one ship gets through, <b>nobody wins</b>.</p>${this.whatSinks()}
+      ${game.civilisation ? "<p>After the last tile, everybody has <b>one more turn</b>.</p>" : ""}`;
+    this.openFor(box, game.mover);
+    this.page.sounds.play("bell");
+  }
+  openFor(box, player) {
+    this.turn = this.page.view.turnOf(player);
+    box.style.rotate = `${this.turn}deg`;
+    box.showModal();
+  }
+  turnOn(box) {
+    this.turn += this.game.players === 2 ? 180 : 90;
+    box.style.rotate = `${this.turn}deg`;
+  }
+  static horizonPicture() {
+    const ships = times(15, (i) => {
+      const row = i % 3;
+      return at(34 + Math.floor(i / 3) * 92 + row * 27, 60 + row * 24, 0.5 + row * 0.24, PERSIAN_SHIP);
+    }).join("");
+    return `<svg class="picture" viewBox="0 0 470 140" aria-hidden="true"><path d="M0,0H470V140H0z" fill="#e58a5a"/><circle cx="235" cy="62" r="40" fill="#ffd98a"/><path d="M0,62H470V140H0z" fill="#2f6f86"/><path d="M200,70h70M190,82h90M205,95h60" stroke="#ffd98a" stroke-width="3" opacity=".6"/>${ships}</svg>`;
+  }
+  // What sinks how many: only what this game has.
+  whatSinks() {
+    const { game } = this;
+    const one = (picture, box, words, count) => `<span><svg viewBox="${box}" aria-hidden="true">${picture}</svg><b>${count}</b>${words}</span>`;
+    const closed = `<path d="M-24,-18H24V18H-24z" fill="#e8d9a4" stroke="${INK}"/><path d="M-13,8Q-20,-4 -10,-14Q-9,-6 -5,-6Q-3,-10 -5,-15Q6,-6 -1,8z" fill="#e2742b"/><path d="M11,8Q4,-4 14,-14Q15,-6 19,-6Q21,-10 19,-15Q30,-6 23,8z" fill="#e2742b"/>`;
+    const goods = ["W", "O", "L", "M"].map((good, i) => at(i % 2 ? 12 : -12, i < 2 ? -9 : 9, 0.62, GOOD_PICTURE[good])).join("");
+    const signs = [one(closed, "-32 -26 64 52", "each tile of a land that you close now", SINKS.tile)];
+    if (game.civilisation) signs.push(one(goods, "-28 -23 56 46", "each good", SINKS.good), one(GOOD_PICTURE.B, "-20 -16 40 32", "bronze", SINKS.bronze), one(SHIP_PICTURE, "-20 -22 40 36", "each ship of yours that sails", SINKS.ship));
+    if (game.siege) signs.push(one(BUILDING_PICTURE.catapult, "-38 -30 76 56", "each catapult", SINKS.catapult));
+    if (game.civilisation) signs.push(one(HEAD_OF_COLOSSUS, "22 -4 56 46", "the finished Colossus", SINKS.colossus));
+    return `<p>How many ships does it sink?</p><div class="sinks">${signs.join("")}</div>`;
+  }
+  explain() {
+    const { left, top, width, height } = byId("horizon").getBoundingClientRect();
+    const { ships } = this.game.persians;
+    const { sunk, ready, missing } = this.game.persians.countNow(this.game);
+    const now = missing > 0 ? `<b>${missing} are too many for us!</b>` : "<b>Now we can stop them all.</b> Do not spend too much!";
+    this.page.explainer.show(Explainer.plate(PERSIAN_SHIP, "-28 -26 56 48", "The Persian fleet", `<b>${ships} ships.</b> ${sunk} are sunk, and we can sink ${ready} more. ${now}`, this.whatSinks()), left + width / 2, top + height / 2);
+  }
+  // Behind the map: every ship that is not sunk, in a ring that gets narrower with every tile.
+  showFleet() {
+    const { game } = this;
+    const { persians } = game;
+    const sheet = byId("fleet");
+    const { left = 0, top = 0, width: w, height: h } = this.page.view.freePart();
+    if (sheet.childElementCount !== persians.ships) sheet.innerHTML = times(persians.ships, () => `<g class="sail" opacity="0"><g>${PERSIAN_SHIP}</g></g>`).join("");
+    const { sunk } = persians.countNow(game);
+    const near = persians.end ? 1 : 1 - limit(game.pile.left / SAILS_FROM);
+    const order = times(persians.ships, (i) => i).toSorted((a, b) => luck(a * 7.3 + 1) - luck(b * 7.3 + 1)); // they go down all around the island
+    [...sheet.children].forEach((ship, i) => {
+      const turn = ((i + 0.5 + 0.5 * (luck(i + 3) - 0.5)) / persians.ships) * 2 * Math.PI;
+      const far = blend(1.02, 0.8, near) - 0.13 * luck(i + 40);
+      const spot = (axis) => limit(axis * far, -0.965, 0.965); // a ring with corners fills the edges of the screen
+      const x = left + w / 2 + (w / 2) * spot(Math.cos(turn) * 1.25);
+      const y = top + h / 2 + (h / 2) * spot(Math.sin(turn) * 1.25);
+      const size = blend(0.7, 1.35, near) * (w < 600 ? 0.75 : 1);
+      ship.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) scale(${size.toFixed(2)})`;
+      ship.firstElementChild.setAttribute("transform", `scale(${x > left + w / 2 ? 1 : -1},1)`);
+      ship.setAttribute("opacity", 1);
+      ship.style.opacity = order.indexOf(i) < sunk ? 0 : 1;
+    });
+  }
+  // At the top right of the free part: how many still sail, and who can stop them. It turns to whoever has the turn.
+  showPlate() {
+    const { game, page } = this;
+    const { view } = page;
+    const { ships } = game.persians;
+    const { sunk, ready, missing } = game.persians.countNow(game);
+    const { left = 0, top = 0, width, height } = view.freePart();
+    const isSmall = width < STATUE_PLACE.small || height < STATUE_PLACE.small;
+    const plate = byId("horizon");
+    plate.classList.toggle("small", isSmall);
+    plate.classList.toggle("holds", missing === 0);
+    const part = (name, count) => `<i class="${name}" style="width:${(100 * count) / ships}%"></i>`;
+    plate.innerHTML = `<span class="top"><svg viewBox="-28 -26 56 46" aria-hidden="true">${PERSIAN_SHIP}</svg>${ships - sunk}</span><span class="force">${part("sunk", sunk)}${part("ready", ready)}${part("missing", missing)}</span><small>${missing > 0 ? `${missing} too many!` : sunk === ships ? "All are sunk!" : "We can stop them!"}</small>`;
+    plate.style.top = `${top + 12 + (view.alone ? OWN_BAR.above - top : 0)}px`;
+    plate.style.left = `${left + width - plate.offsetWidth - 12}px`;
+    plate.style.rotate = `${view.turnOf(game.player) % 180 === 0 ? view.turnOf(game.player) : 0}deg`;
+  }
+  // ---- The last round: everybody in turn builds, or throws what is in the chest.
+  askForLastTurn() {
+    const { game, page } = this;
+    const box = byId("lastTurn");
+    box.hidden = !game.isLastRound || this.isBusy || page.changing;
+    if (game.isLastRound && page.changing) return void setTimeout(() => game === this.game && this.draw(), 300);
+    if (box.hidden) return;
+    const { player, persians, civilisation, rivalsTurn } = game;
+    const own = civilisation.goods[player - 1];
+    const sinks = Persians.goodsSink(own);
+    const { missing } = persians.countNow(game);
+    const canBuild = game.sitesToBuild.length > 0 && !rivalsTurn;
+    const goods = Object.entries(own).filter(([, count]) => count > 0).map(([good, count]) => `<span class="good">${count}${Explainer.symbolOf(good)}</span>`).join("");
+    box.innerHTML = `<h3>${Banner.withFlags(`Player ${player}`, page.banner.rivalName)}, last turn!</h3>
+      <p>${missing > 0 ? `<b>${Explainer.count(missing, "ship")} too many</b>, even with all our goods.` : "Together we can stop them, <b>if nobody spends too much</b>."}</p>
+      <div class="chestNow">${goods || "Your chest is empty."}</div>
+      ${canBuild ? "<p>Tap a hammer to <b>build for yourself</b>, or throw:</p>" : "<p></p>"}
+      <button${rivalsTurn ? " disabled" : ""}>${sinks > 0 ? `Throw everything!<small>sinks ${Explainer.count(sinks, "ship")}, +${sinks * POINTS_FOR_SHIP} points</small>` : "Go on"}</button>`;
+    box.querySelector("button").onclick = () => this.throwNow();
+    const turn = page.view.turnOf(player);
+    const { left = 0, top = 0, width, height } = page.view.freePart();
+    const half = box.offsetHeight / 2 + 14;
+    const middle = { 0: [left + width / 2, top + height - half], 180: [left + width / 2, top + half], 90: [left + half, top + height / 2], 270: [left + width - half, top + height / 2] }[remainder(turn, 360)];
+    box.style.transform = `translate(${middle[0]}px,${middle[1]}px) translate(-50%,-50%) rotate(${turn}deg)`;
+  }
+  async throwNow() {
+    const { game, page } = this;
+    if (!game.isLastRound) return;
+    const hasGoods = Persians.goodsSink(game.civilisation.goods[game.player - 1]) > 0;
+    page.openSite = null;
+    game.throwAll();
+    page.sounds.play(hasGoods ? "shot" : "take");
+    await page.draw();
+    if (game === this.game && game.rivalsTurn) this.letRivalPlay();
+  }
+  letRivalPlay() { controls.playRival(); }
+  // ---- The battle. One picture for every screen: the fleet comes from above, and the coast with the players is below.
+  async beginBattle() {
+    this.isFought = true;
+    this.isBusy = true;
+    const { game } = this;
+    if (!(await this.whenCalm(this.page.moving ? BATTLE_TIME.waits : 0))) return;
+    byId("horizon").hidden = true;
+    if (this.page.canMove) await this.fight();
+    if (game !== this.game) return;
+    this.isBusy = false;
+    this.crown();
+  }
+  async fight() {
+    const { persians, civilisation } = this.game;
+    const { ships, end } = persians;
+    const layer = byId("battle");
+    const isWide = innerWidth > innerHeight;
+    const [W, H] = isWide ? [Math.round((600 * innerWidth) / innerHeight), 600] : [600, Math.round((600 * innerHeight) / innerWidth)];
+    const coast = H - 118;
+    const columns = Math.ceil(Math.sqrt((ships * W) / (H * 0.62)));
+    const rows = Math.ceil(ships / columns);
+    const places = times(ships, (i) => {
+      const row = Math.floor(i / columns); // the nearest row first
+      const part = 1 - row / Math.max(1, rows);
+      const wide = Math.min(columns, ships - row * columns);
+      return { x: (W * ((i % columns) + 0.5 + (row % 2 ? 0.16 : -0.16))) / wide, y: blend(100, coast - 74, part), size: blend(0.75, 1.45, part) * Math.min(1, W / columns / 74) };
+    });
+    const count = () => `<g id="stillThere" transform="translate(${W / 2},40)"><rect x="-74" y="-28" width="148" height="56" rx="16" fill="#3a1737e8" stroke="#e3b04b" stroke-width="2"/>${at(-34, 3, 1, PERSIAN_SHIP)}<text x="28" y="11" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">${ships}</text></g>`;
+    const spots = end.by.map((_, i) => (W * (i + 1)) / (end.by.length + (end.colossus ? 2 : 1)));
+    const people = end.by.map(({ player }, i) => `<g class="army" transform="translate(${spots[i]},${coast + 26})"><path d="M-44,60V4H-30V-6H-16V4H-7V-6H7V4H16V-6H30V4H44V60z" fill="#e6d6b0" stroke="#8d8370" stroke-width="2"/><g transform="translate(-14,-46) scale(2.100)">${flagShape(player)}</g><g class="says" opacity="0"><rect x="-32" y="-88" width="64" height="34" rx="11" fill="#fff8e2" stroke="${INK}"/><text y="-63" text-anchor="middle" font-size="23" font-weight="700" fill="${INK}"></text></g></g>`).join("");
+    const giant = end.colossus ? `<g transform="translate(${W - W / (end.by.length + 2) - 62},${coast - 86}) scale(1.300)">${Statue.colossus({ stones: Array(9).fill(0), missing: 0 }, false)}</g>` : "";
+    layer.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="redSky" x2="0" y2="1"><stop offset="0" stop-color="#40234f"/><stop offset="1" stop-color="#e2683f"/></linearGradient><linearGradient id="darkSea" x2="0" y2="1"><stop offset="0" stop-color="#8a4a52"/><stop offset=".3" stop-color="#2b6077"/><stop offset="1" stop-color="#174057"/></linearGradient></defs>
+      <path d="M0,0H${W}V76H0z" fill="url(#redSky)"/><path d="M0,74H${W}V${H}H0z" fill="url(#darkSea)"/><path d="${times(26, (i) => `M${(luck(i) * W).toFixed(0)},${(90 + luck(i + 50) * (coast - 90)).toFixed(0)}q9,-5 18,0t18,0`).join("")}" fill="none" stroke="#fff" stroke-width="2" opacity=".22"/>
+      <g id="lines">${[...places].map((place, i) => ({ ...place, i })).reverse().map(({ x, y, size, i }) => `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${size.toFixed(2)})"><g data-ship="${i}">${PERSIAN_SHIP}</g></g>`).join("")}</g>
+      <path d="M0,${coast + 58}Q${W * 0.2},${coast + 36} ${W * 0.45},${coast + 54}T${W},${coast + 44}V${H}H0z" fill="#d9c27e" stroke="#a8864a" stroke-width="3"/>${giant}${people}<g id="shots"></g>${count()}<g id="verdict" opacity="0"><rect x="${W / 2 - 230}" y="${H * 0.4 - 56}" width="460" height="112" rx="22" fill="${end.holds ? "#fff8e2" : "#2b1320"}" stroke="#e3b04b" stroke-width="4"/><text x="${W / 2}" y="${H * 0.4 + 16}" text-anchor="middle" font-size="46" font-family="GFS Didot, serif" fill="${end.holds ? INK : "#fff"}">${end.holds ? "We stopped them!" : "The Persians land!"}</text></g></svg><button>Skip</button>`;
+    layer.hidden = false;
+    let isOff = false;
+    const waits = [];
+    const wait = (time) => new Promise((done) => { if (isOff) return done(); const timer = setTimeout(done, time); waits.push(() => { clearTimeout(timer); done(); }); });
+    this.stopBattle = () => { isOff = true; waits.forEach((go) => go()); layer.hidden = true; layer.innerHTML = ""; };
+    layer.querySelector("button").onclick = () => this.stopBattle();
+    layer.querySelector("#lines").animate([{ transform: "translateY(-46px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: BATTLE_TIME.arrives, easing: "ease-out" });
+    await wait(BATTLE_TIME.arrives);
+    let next = 0;
+    const attack = async (number, x, y, picture) => {
+      for (let i = 0; i < number && !isOff; i++) {
+        if (next < ships) this.sink(layer, next++, places, [x, y], picture(i), () => { const text = layer.querySelector("#stillThere text"); if (text) text.textContent = Number(text.textContent) - 1; });
+        await wait(BATTLE_TIME.each);
+      }
+      await wait(BATTLE_TIME.flies + BATTLE_TIME.between);
+    };
+    const fire = () => `<path d="M-6,6Q-12,-5 -1,-13Q-1,-7 3,-7Q4,-11 3,-14Q12,-5 6,6z" fill="#ff9a3c" stroke="#b3401a"/>`;
+    for (const [i, { player, all }] of end.by.entries()) {
+      if (all === 0 || isOff) continue;
+      const says = layer.querySelectorAll(".says")[i];
+      says.querySelector("text").textContent = all;
+      says.setAttribute("opacity", 1);
+      says.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 260 });
+      this.page.sounds.play("shot");
+      const offered = persians.offered[player - 1];
+      await attack(all, spots[i], coast - 6, (n) => (offered[n] ? at(0, 0, 0.8, GOOD_PICTURE[offered[n]]) : fire()));
+    }
+    if (end.colossus && !isOff) {
+      this.page.sounds.play("fire");
+      await attack(end.colossus, W - W / (end.by.length + 2) - 34, coast - 92, () => at(0, 0, 2, fire()));
+    }
+    if (isOff) return;
+    if (!end.holds) for (let i = next; i < ships; i++) layer.querySelector(`[data-ship="${i}"]`).animate([{ transform: "none" }, { transform: `translate(${((W / 2 - places[i].x) * 0.5) / places[i].size}px,${(coast + 30 - places[i].y) / places[i].size}px) scale(1.6)` }], { duration: 1500, easing: "ease-in", fill: "forwards" });
+    if (!end.holds) await wait(1300);
+    this.page.sounds.play(end.holds ? "age" : "quake");
+    const verdict = layer.querySelector("#verdict");
+    if (verdict) { verdict.setAttribute("opacity", 1); verdict.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); }
+    await wait(BATTLE_TIME.ends);
+    this.stopBattle();
+  }
+  // Something flies in a bow to a ship. It burns, leans over and goes down.
+  sink(layer, i, places, [fromX, fromY], picture, counts) {
+    const { x, y, size } = places[i];
+    const shots = layer.querySelector("#shots");
+    const shot = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    shot.innerHTML = picture;
+    shots.append(shot);
+    const steps = times(9, (n) => { const part = n / 8; return { transform: `translate(${blend(fromX, x, part)}px,${blend(fromY, y, part) - 90 * Math.sin(part * Math.PI)}px) rotate(${part * 300}deg)` }; });
+    const ship = layer.querySelector(`[data-ship="${i}"]`);
+    shot.animate(steps, { duration: BATTLE_TIME.flies, fill: "forwards" }).onfinish = () => {
+      shot.remove();
+      if (!ship.isConnected) return;
+      counts();
+      ship.insertAdjacentHTML("beforeend", `<g><path d="M-14,6Q-22,-12 -8,-28Q-7,-16 0,-15Q4,-24 1,-32Q22,-14 13,6z" fill="#ff7a2e"/><path d="M-6,6Q-10,-5 -1,-14Q4,-6 6,-9Q10,0 6,6z" fill="#ffe38a"/></g>`);
+      ship.animate([{ transform: "none", opacity: 1 }, { transform: "rotate(-9deg)", opacity: 1, offset: 0.35 }, { transform: `translateY(${22 / size}px) rotate(-34deg) scaleY(.6)`, opacity: 0 }], { duration: 1100, easing: "ease-in", fill: "forwards" });
+    };
+  }
+  // First the group, then the one player with the most points, and whoever sank most.
+  crown() {
+    const { game, page } = this;
+    const { end, ships } = game.persians;
+    const { winners, totals } = game.score;
+    const box = byId("crown");
+    const name = (player) => Banner.withFlags(`Player ${player}`, page.banner.rivalName);
+    const names = (list) => list.map(name).join(" and ");
+    const wreath = `<svg viewBox="-56 -56 112 112" aria-hidden="true">${WREATH}${winners.map((player, i) => `<g transform="translate(${-21 + (i - (winners.length - 1) / 2) * 22},-22) scale(2.200)">${flagShape(player)}</g>`).join("")}</svg>`;
+    const shield = `<svg viewBox="-46 -70 92 118" aria-hidden="true">${SHIELD_AND_HELMET.replace("FLAG", `<g transform="translate(-10,-10)">${flagShape(end.saviours[0] ?? 1)}</g>`)}</svg>`;
+    const wins = page.banner.rivalName && winners[0] === PERSON ? "win" : winners.length > 1 ? "win" : "wins";
+    const saviour = end.saviours.length > 0 ? `<div class="crowned second">${shield}<span><b>Saviour of Greece</b><br>${names(end.saviours)} sank the most ships: ${end.by[end.saviours[0] - 1].all}.</span></div>` : "";
+    const row = ({ player, all }) => `<tr><td>${name(player)}</td><td>${all} <svg viewBox="-28 -26 56 48" aria-hidden="true">${PERSIAN_SHIP}</svg></td><td><b>${totals[player - 1]}</b> points</td></tr>`;
+    box.querySelector("div").innerHTML = `${end.holds ? `<h2>We won together!</h2><p>All ${ships} Persian ships are sunk. And now:</p><div class="crowned">${wreath}<span><b>${names(winners)} ${wins}!</b><br>${Math.max(...totals)} points</span></div>` : `<h2>The Persians have won</h2>${Armada.horizonPicture()}<p><b>${Explainer.count(end.missing, "ship")}</b> got through. Nobody wins this time.</p>`}${saviour}<table>${[...end.by].sort((a, b) => totals[b.player - 1] - totals[a.player - 1]).map(row).join("")}</table>`;
+    this.openFor(box, end.holds ? winners[0] : game.mover);
   }
 }
 
@@ -12502,8 +13061,10 @@ class Controls {
     document.querySelector("#market svg").innerHTML = this.page.painter.cardPicture(new Card("PRRR"));
     document.querySelector("#beast svg").innerHTML = MINOTAUR;
     document.querySelector("#circe svg").innerHTML = CIRCE;
+    for (const text of document.querySelectorAll("#rulebook :is(p, td)"))
+      if (text.innerHTML.includes("{")) text.innerHTML = Explainer.inSymbols(text.innerHTML);
     const pictures = { ...GOOD_PICTURE, ...BUILDING_PICTURE, ...SCOURGE_PICTURE, donkey: DONKEY };
-    for (const svg of document.querySelectorAll(":is(#civRules, #warRules) svg"))
+    for (const svg of document.querySelectorAll(":is(#civRules, #warRules) svg[data-picture]"))
       svg.innerHTML = pictures[svg.dataset.picture] ?? Statue.athena({ age: svg.dataset.picture === "colossus" ? AGES_IN_GAME : AGES_IN_GAME - 1, stones: Array(8).fill(0), missing: 0 });
     setPlace(document.querySelector("#bridge .spear"), "translate(7,-2)");
     setPlace(document.querySelector("#bridge .shield"), "translate(-6,-2)");
@@ -12618,7 +13179,7 @@ class Controls {
   // Not while the bars change sides, not while the computer has the turn, and not between two ages.
   get mayPlay() {
     const { changing, waitsForAge, game } = this.page;
-    return !changing && !waitsForAge && !game.rivalsTurn && !game.blow && !this.page.rage.isOn;
+    return !changing && !waitsForAge && !this.page.armada.isBusy && !game.rivalsTurn && !game.blow && !this.page.rage.isOn;
   }
   reveal() {
     const { game } = this.page;
@@ -12852,7 +13413,7 @@ class Controls {
     page.kept = null;
     const pause = async (time) => {
       do await after(time);
-      while (dialogIsOpen() || page.waitsForAge || page.showsScene);
+      while (dialogIsOpen() || page.waitsForAge || page.showsScene || page.armada.isBusy);
       return game === page.game && !page.crumbling;
     };
     const waitsForGoods = page.flights.ownChest !== null && !page.view.alone;
@@ -12862,6 +13423,7 @@ class Controls {
       if (!(await pause(RIVAL_TIME.afterGoods))) return;
     }
     while (game.rivalsDeed) if (!(await this.letRivalAct(pause, game.rivalsDeed))) return;
+    if (game.isLastRound) return void page.armada.throwNow();
     await this.layRivalsCard(game, pause);
   }
   async layRivalsCard(game, pause) {
@@ -13226,19 +13788,18 @@ page.sky.hangUp();
 page.start(new Game());
 const controls = new Controls(page);
 controls.askWhoPlays();
-// ---------- Only in the mock-up: maps to hold a finger on, and how dark the rest gets.
+// ---------- Only in the mock-up: the moments of the Last Battle, one button for each.
 {
   const css = document.createElement("style");
-  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 50%; translate: 0 -50%; width: 190px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 4px 18px #0008; font-size: 13px; text-align: left; }
-  #demo button { width: 100%; min-height: 38px; margin-top: 5px; padding: 3px 9px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }
+  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; bottom: 90px; width: 196px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 4px 18px #0008; font-size: 13px; text-align: left; line-height: 1.25; }
+  #demo button { width: 100%; min-height: 30px; margin-top: 4px; padding: 2px 9px; border: 0; border-radius: 8px; background: #7a1f5c; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }
   #demo #title { background: none; color: inherit; margin: 0; font-weight: 700; } #demo:not(.open) { width: auto; } #demo:not(.open) > :not(#title) { display: none; } #demo p { margin: 6px 0 0; }
-  .table #demo { right: 84px; border-radius: 12px; }
-  #demo .dim { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } #demo .dim button { text-align: center; padding: 3px 0; background: #d8cfb4; color: #14233f; } #demo .dim button.on { background: #14233f; color: #fff; }`;
+  #demo:not(.open) { bottom: 45%; }
+  .table #demo { right: 84px; border-radius: 12px; }`;
   document.head.append(css);
   const demo = document.createElement("div");
   demo.id = "demo";
-  demo.innerHTML = `<button id="title">Mock-up 54</button><button data-demo="city">1 A big open city</button><button data-demo="road">2 A long road</button><button data-demo="closed">3 A closed land</button><button data-demo="four">4 Four players</button><button data-demo="tip">5 The word after a tap</button>
-    <p>How dark is the rest?</p><div class="dim"><button data-dim=".4">A light</button><button data-dim=".6" class="on">B middle</button><button data-dim=".78">C dark</button></div><p id="todo">Tap a number.</p>`;
+  demo.innerHTML = `<button id="title">Mock-up 55</button><button data-demo="sails">1 Sails on the horizon</button><button data-demo="closer">2 They come closer</button><button data-demo="last">3 The last turn</button><button data-demo="won">4 We win the battle</button><button data-demo="lost">5 We lose it</button><button data-demo="simple">6 Without goods</button><button data-demo="play">7 Play the end yourself, against the Owl</button><button data-demo="four">8 The same with 4 players</button><button data-demo="goods">9 Goods for both players</button><button data-demo="hit">10 Points for a hit</button><button data-demo="ship">11 Why a ship rests</button><button data-demo="talos">12 The plug is out</button><p id="todo">Tap a number.</p>`;
   const isSmall = () => innerWidth < 760 || innerHeight < 500;
   demo.classList.toggle("open", !isSmall());
   const follow = () => (byId("players").open ? byId("players") : document.querySelector("main")).append(demo);
@@ -13247,86 +13808,113 @@ controls.askWhoPlays();
   demo.querySelector("#title").onclick = () => demo.classList.toggle("open");
   const say = (text) => (demo.querySelector("#todo").textContent = text);
   page.update.ask = () => {}; // no website
-  // Owls lay the cards until "find" gives a land.
-  const world = (players, from, find) => {
-    const owl = new Rival("Owl");
-    owl.sharpness = () => 0.6;
-    for (let i = 0; i < 60; i++) {
-      const g = Game.for(players, null, true, LENGTHS.normal, false);
-      while (!g.over) {
-        const land = g.laid > from && g.scourges.out === null && g.board.minotaur.place === null && find(Landscape.all(g.board), g);
-        if (land) return { g, land };
-        g.reveal();
-        if (!g.hand) break;
-        const move = owl.chooseMove(g.viewForRival);
-        g.prepare(move);
-        g.choose(move.row, move.column);
-        g.choose(move.row, move.column);
+  const owl = new Rival("Owl");
+  owl.sharpness = () => 0.6;
+  // Owls play for everybody. "saves" is a group that thinks of the battle.
+  const step = (g, saves) => {
+    const deeds = () => (saves && g.persians.areSeen ? null : g.mayAct && !g.isLastRound ? owl.chooseDeed(g.civilisation, g.player, g.pile.left) : null);
+    if (g.civilisation) for (let deed = deeds(), n = 0; deed && n < 9; deed = deeds(), n++) g.act(deed);
+    g.reveal();
+    if (!g.hand) return false;
+    const move = owl.chooseMove(g.viewForRival);
+    g.prepare(move);
+    g.choose(move.row, move.column);
+    g.choose(move.row, move.column);
+    return true;
+  };
+  // Games until one fits: "until" says where it stops, "fits" whether it is a good example.
+  const world = ({ players = 2, rival = null, goods = true, saves = true, until, fits = () => true }) => {
+    for (let i = 0; i < 80; i++) {
+      const g = Game.for(players, rival, goods, LENGTHS.normal, false);
+      while (!until(g) && step(g, saves));
+      if (until(g) && fits(g)) return g;
+    }
+    throw new Error("The mock-up found no such game");
+  };
+  const show = (g, words, isAnnounced = true) => {
+    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
+    page.armada.announce = isAnnounced ? () => (page.armada.isAnnounced = true) : Armada.prototype.announce;
+    page.start(g);
+    page.scene.stop();
+    page.opening = g.civilisation?.ages.opening ?? null;
+    page.scene.seen = { minotaur: g.board.minotaur.story, scourges: g.scourges?.story };
+    byId("all").click();
+    page.sky.hour = 0.78;
+    page.sky.showSky();
+    page.draw();
+    say(words);
+    if (g.rivalsTurn) controls.playRival();
+  };
+  const missing = (g) => g.persians.countNow(g).missing;
+  const throwAllBut = (g, left) => { while (g.persians.heard < g.players - left) g.throwAll(); };
+  // The next tile closes a big land in which the other player has the most tiles.
+  const sharedHarvest = () => {
+    for (let i = 0; i < 300; i++) {
+      const g = Game.for(2, null, true, LENGTHS.normal, false);
+      while (g.pile.left > 16) {
+        if (g.scourges.out === null && g.laid > 14) {
+          g.reveal();
+          if (!g.hand) break;
+          for (let turns = 0; turns < 4; turns++) {
+            const square = g.places.find((one) => g.board.tryOut(g.hand, one, g.player, null, (finished) => finished.some(({ land, size, owners }) => "OLM".includes(land) && size >= BIG_LANDSCAPE && Civilisation.earnersOf(owners, g.player).length > 1)));
+            if (square) return g;
+            g.turn();
+          }
+          const move = owl.chooseMove(g.viewForRival);
+          g.prepare(move);
+          g.choose(move.row, move.column);
+          g.choose(move.row, move.column);
+        } else if (!step(g, false)) break;
       }
     }
     throw new Error("The mock-up found no such game");
   };
-  let now = null;
-  // The same as a finger that stays, for five seconds or until somebody touches the screen.
-  let goes = 0;
-  addEventListener("pointerdown", () => clearTimeout(goes), true);
-  const lightUp = () => {
-    if (!now) return;
-    const { cardSize } = page.view;
-    const shape = page.light.shapeOf(now.land, now.parts[0]);
-    const { x, y } = page.view.onScreen(shape.placed.column * 100 + 50, shape.placed.row * 100 + 50);
-    const { row, column } = shape.placed;
-    page.explainer.show(page.explainer.land(shape.placed, now.land, [50, 50]), x, y, page.game.player, now);
-    page.light.show(now);
-    clearTimeout(goes);
-    goes = setTimeout(() => page.explainer.hide(), 6000);
+  const chooseShared = (g) => {
+    const square = g.places.find((one) => g.board.tryOut(g.hand, one, g.player, null, (finished) => finished.some(({ land, size, owners }) => "OLM".includes(land) && size >= BIG_LANDSCAPE && Civilisation.earnersOf(owners, g.player).length > 1)));
+    g.choose(square.row, square.column);
+    return g;
   };
-  const show = (players, from, find, words) => {
-    const { g, land } = world(players, from, find);
-    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-    page.start(g);
-    page.scene.stop();
-    page.opening = g.civilisation.ages.opening;
-    page.scene.seen = { minotaur: g.board.minotaur.story, scourges: g.scourges.story };
-    byId("all").click();
-    page.sky.hour = 0.5;
-    page.sky.showSky();
-    now = land;
-    setTimeout(lightUp, 700);
-    say(words);
+  const warriors = () => {
+    for (let i = 0; i < 300; i++) {
+      const g = Game.for(2, null, true, LENGTHS.normal, true);
+      while (g.pile.left > 16) {
+        const place = g.civilisation.sites.find((site) => g.civilisation.buildingsFor(site, g.player).includes("catapult"));
+        if (place) g.build(place, "catapult");
+        const site = g.readyCatapults.find((one) => Siege.targetsOf(g, one).some((tile) => Siege.lootOf(g, tile) > 5));
+        if (site) return { g, site };
+        if (!step(g, false)) break;
+      }
+    }
+    throw new Error("The mock-up found no such game");
   };
-  const hasBoth = ({ owners }) => new Set(owners.filter(Boolean)).size > 1;
-  const isOpenCity = (one) => one.land === CITY && !one.finished && hasBoth(one);
   const shows = {
-    city: () => show(2, 34, (all) => all.find((one) => isOpenCity(one) && one.size > 5), "This is how it looks. Now you: hold a finger on any land. You can move the map while you hold. Let go, and the light is gone."),
-    road: () => show(2, 34, (all) => all.find((one) => one.land === ROAD && !one.finished && one.size > 5 && hasBoth(one)), "A road lights up from end to end."),
-    closed: () => show(2, 34, (all, g) => {
-      const land = all.find((one) => one.land === GROVE && one.finished && one.size > 3 && hasBoth(one));
-      const site = land && g.civilisation.sites.find((one) => one.land === GROVE && [...one.cards].some((placed) => land.cards.has(placed)));
-      if (site) site.building = { kind: "taverna", player: 1 };
-      return site && land;
-    }, "Closed: a border all around and no gaps. You can hold the building too."),
-    four: () => show(4, 44, (all) => all.find((one) => !one.finished && one.land !== ROAD && one.size > 4 && new Set(one.owners.filter(Boolean)).size > 3) ?? null, "Four players: each flag has its own shape, not only its own colour."),
-    tip: () => {
-      if (!now) shows.city();
-      setTimeout(() => {
-        page.explainer.hide();
-        const [placed] = now.cards;
-        const { x, y } = page.view.onScreen(placed.column * 100 + 50, placed.row * 100 + 50);
-        page.explainer.showTip(`Hold it longer, and the whole ${LAND_NAMES[now.land].toLowerCase()} lights up`, x, y);
-      }, 900);
-      say("Only after the first three taps on a land, and never again once you have held one.");
+    talos: () => {
+      const g = world({ until: (g) => Boolean(g.scourges.turned?.talos) && !g.hand });
+      show(g, "No gold runs any more. Watch his heel, and his colour. On the map he is green now too.");
+      page.scene.add("sleeper", g.scourges.turned.talos, g.mover);
     },
+    ship: () => {
+      const g = world({ until: (g) => g.scourges.wrecks?.size > 0 && !g.hand, fits: () => true });
+      show(g, "Talos hit this ship. Hold a finger on it, or on its grey sun: both say why.");
+      setTimeout(() => {
+        const ship = g.civilisation.ships.find((one) => g.scourges.isWrecked(one));
+        const { x, y } = page.painter.shipSpot(ship);
+        const spot = page.view.onScreen(x, y);
+        page.explainer.show(page.explainer.ship(ship), spot.x, spot.y, g.player);
+      }, 900);
+    },
+    goods: () => show(chooseShared(sharedHarvest()), "This tile closes a big land, but the other player has more tiles in it. Tap the square: the goods are double, and they fly to both of you."),
+    hit: () => { const { g, site } = warriors(); show(g, "Every target says what a hit brings. Tap one, and tap it again."); setTimeout(() => controls.openAim({ dataset: { site: g.civilisation.sites.indexOf(site) } }), 900); },
+    sails: () => show(world({ until: (g) => g.persians.areSeen }), "12 tiles before the end. Close it, then tap the plate with the ship.", false),
+    closer: () => show(world({ until: (g) => g.pile.left <= 3 && !g.hand, fits: (g) => g.persians.countNow(g).sunk > 5 && missing(g) > 0 }), "3 tiles left. Every land that closes now burns ships. Lay the tiles!"),
+    last: () => show(world({ saves: false, until: (g) => g.isLastRound, fits: (g) => g.sitesToBuild.length > 0 && missing(g) === 0 && Persians.goodsSink(g.civilisation.goods[g.player - 1]) > 2 }), "All tiles are laid. Throw your goods, or build first: the plate says what that means for all of you."),
+    won: () => { const g = world({ until: (g) => g.isLastRound, fits: (g) => missing(g) === 0 }); throwAllBut(g, 0); show(g, "First the group wins. Then the best player is crowned, and there is a Saviour of Greece."); },
+    lost: () => { const g = world({ saves: false, until: (g) => g.isLastRound, fits: (g) => missing(g) > 0 && missing(g) < 7 }); throwAllBut(g, 0); show(g, "A few ships too many. Nobody wins this time."); },
+    simple: () => show(world({ goods: false, until: (g) => g.pile.left <= 2 && !g.hand, fits: (g) => g.persians.countNow(g).sunk > 3 }), "The short game: only closed lands sink ships. Lay the last tiles."),
+    play: () => show(world({ rival: new Rival("Owl"), until: (g) => g.pile.left <= 12 && !g.hand && !g.rivalsTurn }), "The real rules, from the first sail to the crown. The Owl helps you.", false),
+    four: () => show(world({ players: 4, until: (g) => g.pile.left <= 4 && !g.hand }), "Four players, 20 ships."),
   };
-  for (const button of demo.querySelectorAll("[data-demo]")) button.onclick = () => { shows[button.dataset.demo](); if (isSmall()) demo.classList.remove("open"); };
-  for (const button of demo.querySelectorAll("[data-dim]"))
-    button.onclick = () => {
-      document.body.style.setProperty("--dark-rest", button.dataset.dim);
-      demo.querySelectorAll("[data-dim]").forEach((one) => one.classList.toggle("on", one === button));
-      if (!now) return shows.city();
-      lightUp();
-      if (isSmall()) demo.classList.remove("open");
-    };
+  for (const button of demo.querySelectorAll("[data-demo]")) button.onclick = () => { if (isSmall()) demo.classList.remove("open"); shows[button.dataset.demo](); };
 }
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));

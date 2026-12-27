@@ -178,6 +178,13 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N162 | "too many cities!!!" and, to the swap of seven tiles, "Perfect.. let's do it" | (not asked yet) |
 | N163 | "i meant in the highlight..i would prefer to see the elemnts symbols.." | (not asked yet) |
 | N164 | "do we have symbols also with out pop ups? (price an pay outs?)" | (not asked yet) |
+| N165 | "because the last 3 or 4 cards.. noone really cares naymore... there is no climax" and "the last battle, together :)" | (not asked yet) |
+| N166 | "so there is in the individual winner and the group win" | (not asked yet) |
+| N167 | "If I build a big one, but the last piece is not mine, I don't get any of the eelemts.. so I will only build small ones." and "4 should be big for any land structure, not 5" | (not asked yet) |
+| N168 | "using the catapult should give something... the points of the destroyed card? and when a structure is on it, those too?" | (not asked yet) |
+| N169 | "when a ship's sun is grayed out becaues of the stone thrown at it, it should say so in the pop up" | (not asked yet) |
+| N170 | "the plug is out.. but it looks like he pees! 🙂 maybe something else?" and, to the sparks and the green bronze, "perect" | (not asked yet) |
+| N171 | "every tile has a ship"? (the words about the new tiles of an age) | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -599,6 +606,19 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R411 | 54 | At most a quarter of the tiles have a city, in every length of the game. More have a grove or mountains, which bring wood and stone. | N162, N161 | A city stands on nearly every third tile, as in version 53. |
 | R412 | 54 | The words of a lit land show the goods as the same pictures as in the chest, with their number, and not as names. The chest, the prices and the gifts stay as they are, without names. | N163 | Somebody reads "2 wood" in the words of a grove, or a name beside a picture in the chest. |
 | R413 | 54 | In every popup and in "How to play", a price or a payment in goods is a number and the picture from the chest. Only the first lines in "How to play", where one learns the goods, show each name once beside its picture. Stone that nobody pays, as near Medusa, stays a word. | N164 | A popup says "5 fish" or "stone + wood" in words, or somebody cannot find out what a picture means. |
+| R414 | 55 | When 12 tiles are left, the Persian fleet comes, in every mode. Everybody sees how many ships still sail, how many we can sink and how many are too many. | N165 | The last 12 tiles look and feel like those before them, or somebody asks "do we have enough?" and the screen does not say. |
+| R415 | 55 | Whoever closes a land after that sinks one ship for each of its tiles. So each of the last tiles can matter for everybody. | N165 | Somebody closes a land under sail, and the number of ships stays the same. |
+| R416 | 55 | With "Civilisation" goods, own ships, catapults and the finished Colossus sink ships too. Only what works fights: not a ship that Talos, Scylla or Medusa stops. | N165 | Somebody has goods or a ship, and it counts for nothing in the battle. |
+| R417 | 55 | With "Civilisation" everybody has one more turn after the last tile: build for yourself, then throw all goods at the fleet. Each ship that they sink gives 2 points. | N165, N166 | After the last tile the game is over at once, or saving goods for the group is only a loss. |
+| R418 | 55 | If all ships are sunk, the group wins, and the player with the most points gets the crown. If one gets through, nobody wins. Whoever sank the most ships is the Saviour of Greece, without extra points. | N166 | The fleet lands and somebody is still crowned, or one does not see that the group and one player won. |
+| R419 | 55 | A group of players who play on as they do today holds in about three of four games, and one that saves goods in about nine of ten, in every mode. Alone, the Owl or the Fox helps. | N165 | In 20 games the fleet is always beaten, or hardly ever. |
+| R420 | 55 | Under sail no new monster wakes and nobody shoots at another player. Monsters that are out already stay. | N165 | A new monster or a shot takes the eyes off the fleet. |
+| R421 | 55 | Whoever closes a land gets its goods. If another player has more tiles in it than anybody else, that player gets the same goods too. In a tie only the closer gets them. One sees them fly to both. | N167 | The player with the most tiles in a grove gets nothing because somebody else closed it. |
+| R422 | 55 | A big land gives double goods, and big begins at 4 tiles, for points and for goods, in every land. | N167 | A lake of 4 tiles gives 2 fish, or its tiles count once. |
+| R423 | 55 | A hit brings the shooter the points of the city tile, 2, or 6 in a closed big city, and those of a building or a wonder that falls with it. The others keep their points. Each target says the number. | N168 | Somebody hits a tile and gets nothing, or somebody else loses points. |
+| R424 | 55 | The plate of a ship and of a harbour says whether the ship pays now, and if not, why: the same words as at its sun. | N169 | Talos hit a ship, and its plate only lists what could be the reason. |
+| R425 | 55 | When the plug is out, nothing runs out of Talos. Sparks rise from his heel, his fire goes out from the head down, and he sits down and sleeps, green like an old statue, also on the map. | N170 | Somebody laughs at the scene for the same reason as today. |
+| R426 | 55 | The words about a new age say that only its 6 new tiles have a ship, a treasury or an elephant. | N171 | Somebody thinks that from now on every tile has a ship. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
