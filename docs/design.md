@@ -495,7 +495,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
 | D492 | Page | A game begins, a new age begins and the game ends with three pieces of one song, see D546. | R248, R281 | By eye and ear |
 | D493 | Page | The cicadas follow the hour of the sky (`HOURS`, noon is 0.5): silent until 0.22, then up along half a sine wave to noon and down to silence at 0.80. The hour moves with each card, so the loudness glides to its new value in about 4 seconds. At noon they are at 4 of 10. From 0.88 to 0.12 the owl calls every 10 to 25 seconds. All recordings but the cicadas are each time up to 4% higher or lower. | R249 | Test |
-| D494 | Page | The 35 recordings stand as text in a script of their own, before that of the page: about 885 KB. Each is mono, starts at once and is at most 4 seconds long, the hammer of Hephaestus 5, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D494 | Page | The 37 recordings stand as text in a script of their own, before that of the page: about 950 KB. Each is mono, starts at once and is at most 4 seconds long, the hammer of Hephaestus 5, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
 | D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
 | D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
 | D497 | Controls | The first touch or key makes the sound ready, and every later one wakes it if the device has stopped it. When the game is out of sight, it is silent. A sound that comes more than a second late is left out, the song of D492 only after 4 seconds. | R251 | Test |
@@ -673,7 +673,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D674 | Page | Enceladus, golden and half buried in black stones, after the photo of a fountain figure that the student sent. His fists knock one tile after the other into the air, where it crumbles like a cookie: the rim first, then the middle, with crumbs. Then he rises, throws his head back and cries out. | R344 | By eye |
 | D675 | Page | Hephaestus strikes the tiles with his hammer, three blows in all, about one second apart. He lifts it slowly with his whole body, waits for a moment at the top, and strikes in a tenth of a second. The tile is pressed flat, glows, turns to lava, and runs down like a waterfall. | R344 | By eye |
 | D676 | Page | A plate names the catastrophe, the reason, the number of cards and what is lost, for 6 seconds, in the half of the screen where nothing falls. A building on broken land is pale. | R342, R345 | Test |
-| D677 | Page | Each of the four has a sound of 4 to 5 seconds, cut from the student's recordings. The loud moment is when the first blow lands. The hammer is heard at each of its three blows, at 1.0, 2.05 and 3.1 seconds, and the fire grows after them. All recordings together stay below 900 KB. | R344, R252 | Test |
+| D677 | Page | Each of the four has a sound of 4 to 5 seconds, cut from the student's recordings. The loud moment is when the first blow lands. The hammer is heard at each of its three blows, at 1.0, 2.05 and 3.1 seconds, and the fire grows after them. All recordings together stay below 1000 KB (900 until step 50). | R344, R252 | Test |
 | D678 | Page | "How to play" explains Mayhem in a game of Mayhem: the four habits, the holes, and what happens to a finished land and to a building. | R345 | Test |
 | D679 | Board | If the card misfits on exactly two opposite sides, a road waits on both, and the card has meadow there, one coin joins the two roads. Every other side must fit, and a card is crossed only once. | R346 | Test |
 | D680 | Rival | The Owl and the Fox know this way too, and pay one coin for it. | R346 | Test |
@@ -742,6 +742,24 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D739 | Page | Bronze is three ingots, in the chest after the stone. The chest is narrower on a phone (up to 415, 385 and 340 pixels) and beside the map. The bars for two and for one alone are 672 and 594 pixels wide, and the plate of the Owl or the Fox 384. | R375 | By eye |
 | D740 | Page | A labyrinth that one holds, "How to play", the price list and the welcome to the Hellenistic Age speak of bronze. | R370, R372 | Test |
 | D741 | Rival | The Owl and the Fox use bronze by the same rules. The Fox counts a bronze as a good and its 5 points when it closes a labyrinth or mountains. | R371 | Test |
+| D742 | Page | The dialog "Who plays?" has a third switch, "War". Switching it on switches "Civilisation" on, and switching that one off switches "War" off. | R376 | Test |
+| D743 | Game | A game with "War" has a Siege and gives every player 1 bronze at the start. Without it there is no Siege. | R376, R378 | Test |
+| D744 | Civilisation | With "War", a closed city offers a catapult beside the theatre: 1 bronze and 1 wood. It does not count as a theatre for trade roads. | R377 | Test |
+| D745 | Score | A catapult brings 3 points at once. A shot changes nobody's points. | R377, R382 | Test |
+| D746 | Siege | A catapult reaches every card that is at most 5 rows and at most 5 columns away from a card of its city. | R380 | Test |
+| D747 | Siege | Targets are the cards in reach with a city on them that another player laid, without a temple, without a creature, not the newest card, and no card of the city where the catapult stands. | R381, R382 | Test |
+| D748 | Siege | A catapult is ready when its owner has the turn, has not taken a card, has not shot in this turn, has a stone, and has a target. | R379, R381 | Test |
+| D749 | Game | A shot takes 1 stone and breaks the card as in Mayhem: a hole, open lands, points stay. After a shot the turn goes on. | R379, R382 | Test |
+| D750 | Board | A hole from a shot can be filled at once by anybody, as one from a god. | R382 | Test |
+| D751 | Page | A red target with a stone, at least 46 pixels wide, stands above a catapult that is ready. | R381 | Test |
+| D752 | Page | While one aims, the map is dark, targets light up red, and a dashed line shows how far the stone flies. The chosen card has a white frame, a dotted way and the price. | R381 | By eye |
+| D753 | Controls | The first tap on a target chooses it, the second one shoots. A tap anywhere else, and Escape, stops the aiming and costs nothing. | R379, R381 | Test |
+| D754 | Page | The catapult grows large with two soldiers, throws after 1.6 seconds, and the stone lands after 2.65. The card shatters with dust, and the plate names both players and what was lost. All of it lasts 4.7 seconds. | R383 | By eye |
+| D755 | Page | Two recordings: the shot, 2.1 seconds, and the hit, 3.6 seconds, with less rumble and more of the high, stony part. | R383 | By eye |
+| D756 | Page | A tap on a catapult says what it does, whose it is, and why it cannot shoot now. "How to play" has a part "War". | R381, R383 | Test |
+| D758 | Controls | A tap on "War" starts the next game with it or without it. | R376 | Test |
+| D759 | Civilisation | A shot takes its stone from the chest of the shooter, and from nobody else. | R379 | Test |
+| D757 | Rival | The Owl and the Fox never choose a catapult and never shoot. | R384 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -1223,3 +1241,53 @@ The first idea was 1 bronze for a range of 4 tiles or more. Owls and the Fox clo
 The catapults are counted with 1 bronze for everybody at the start and Owls that build one whenever they can: an upper limit. The cost: with four players the winner was one of those without bronze in 15% of the games, against 46% by chance, and in 18% if bronze brings no more points. So bronze goes with winning, mostly because closing lands does.
 
 The Fox against the Owl, 50 to 80 games each, bronze from every range, points for each bronze 0 / 3 / 5 / 8: the Fox won 59 / 61 / 53 / 63% (give or take 6), points each 240 / 243 / 250 / 254, the first ahead of the second by 43 / 48 / 48 / 55. So 5 gives the Fox no advantage that one can measure, and 8 makes the lead larger. Not measured: people, who may aim for bronze.
+
+## Step 50: how far, how often, and why one bronze at the start
+
+Simulated with the real rules, Owls for all players that build a catapult and shoot whenever they can, 80 to 150 games for each row. "Calm" spends goods as always. "Warlike" keeps the bronze and the wood for a catapult and then a stone for a shot.
+
+**Five cards are enough,** also since the own city of the catapult is never a target (50 games for each row, 1 bronze at the start):
+
+| Players | A target within 3 | Within 5 | Within 7 | Targets on average, within 5 |
+|---|---|---|---|---|
+| Two | 89% | 96% | 98% | 5 |
+| Three | 98% | 99% | 99% | 8 |
+| Four | 99% | 100% | 100% | 9 |
+
+Before that change it was 99 to 100% within 5, with 7 to 12 targets. The numbers below are from before it. The players who build a catapult stayed the same: 73%, 58% and 47% with two, three and four calm players.
+
+**Stone is the real limit.** The owner of a catapult has a stone in only 10 to 20% of the turns.
+
+**Bronze was too rare.** How many players ever build a catapult:
+
+| Way, with four players | Players with a catapult |
+|---|---|
+| As in step 49 | 9% |
+| 4, 8 or 12 more labyrinth cards | 13 to 15% |
+| The same, and bronze for everybody in the labyrinth | 14 to 22% |
+| **1 bronze for everybody at the start** | 47 to 52% |
+
+With that bronze it is 63 to 79% with three players and 71 to 99% with two. With four players, games without any catapult fall from 66 to 69% to 6 to 9%, and the first catapult comes after 53% of the cards instead of 73 to 75%.
+
+| With 1 bronze at the start | Two | Three | Four |
+|---|---|---|---|
+| Shots in a game | 3.5 to 7.4 | 2.5 to 4.4 | 1.4 to 2.5 |
+
+A game loses 0.1 to 1.3 buildings. War costs whoever wages it: warlike players score about 165 points instead of 199 with two, and 40 instead of 55 with four. In Mayhem with two players (6 games only) there were 10 shots in a game.
+
+For it: one simple rule, the cards stay as they are, and no more Minotaurs. Against it: the first bronze is no longer earned, so the labyrinth matters a little less. Not measured: people, who choose their target better than by chance, and the Fox.
+
+### Measured again on version 49, with bronze from every mountain range
+
+The student wants "not too many" catapults. 50 games for each row that is calm, 40 for each that is warlike:
+
+| Game | Catapults, all players | Players who build one | Shots | Buildings lost | A target within 5 |
+|---|---|---|---|---|---|
+| Two, calm | 4.0 | 89% | 5.2 | 0.8 | 92% |
+| Two, warlike | 5.9 | 98% | 8.8 | 1.4 | 90% |
+| Three, calm | 2.8 | 70% | 3.0 | 0.3 | 99% |
+| Three, warlike | 3.7 | 74% | 4.7 | 0.5 | 98% |
+| Four, calm | 2.2 | 47% | 1.6 | 0.2 | 100% |
+| Four, warlike | 2.4 | 51% | 2.0 | 0.1 | 100% |
+
+These Owls build a catapult whenever they can, so this is an upper limit. A catapult stays at 3 points: the 5 points more for bronze (R386) count only for gifts and wonders. So bronze given to Athena or a wonder pays more than bronze in a catapult, and that keeps catapults rarer.
