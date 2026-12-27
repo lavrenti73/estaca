@@ -50,7 +50,7 @@ export function loadPage() {
   // A page without a screen: it is never started and draws nothing, but everybody on it can move.
   const pageWith = (game) => Object.assign(new classes.Page(), { game, moving: true });
   // The controls without their buttons, for a small stand-in for the page. What a test does not need for itself is added here.
-  const parts = () => ({ view: {}, statue: { isAsked: false }, scourgeScene: { isAsked: false }, maze: { tap: () => false }, rage: { isOn: false }, flights: { ownChest: null } });
+  const parts = () => ({ view: { landUnder: () => undefined }, statue: { isAsked: false }, scourgeScene: { isAsked: false }, maze: { tap: () => false }, rage: { isOn: false }, flights: { ownChest: null } });
   const controlsOf = (page) => {
     for (const [name, part] of Object.entries(parts())) if (!(name in page)) page[name] = part;
     return Object.assign(Object.create(classes.Controls.prototype), { page, dragged: false });

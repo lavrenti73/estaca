@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="51">
+<meta name="version" content="53">
 <title>Estaca</title>
 <meta name="claude:search" content="A card-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -56,7 +56,11 @@
   #night > * { position: absolute; left: 0; top: 0; }
   #moon, #sun { will-change: transform; }  /* then they can also move by a part of a pixel */
   .shooting { width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #dcecff); }
-  #sky, #night, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #sky, #night, #under, #land, #map { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* Three sheets, one on the other: below the edge of the earth, the cards, and what stands and walks on them.
+     So the browser paints the cards once, and not again with every step that somebody takes. */
+  #under, #land, #map { will-change: transform; }
+  #under { pointer-events: none; }
   html:not(.enlarged) #map { touch-action: none; }
   #map { cursor: grab; }
   .square { cursor: pointer; }
@@ -614,6 +618,8 @@
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <div id="night" aria-hidden="true"></div>
+  <svg id="under" aria-hidden="true"></svg>
+  <svg id="land" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
   <svg id="scene" viewBox="-110 -110 220 276" aria-hidden="true" hidden></svg>
   <button id="closeScene" aria-label="Close the picture" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.500" fill="#fff8e2" stroke="#d9a92e" stroke-width="2"/><path d="M12,12L24,24M24,12L12,24" stroke="#4a2a7a" stroke-width="3" stroke-linecap="round"/></svg></button>
@@ -3211,7 +3217,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 51, made: "27 Dec 2026, 18:52" }; // the number stands also at the top of the file
+const VERSION = { step: 53, made: "27 Dec 2026, 19:35" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3243,6 +3249,7 @@ const ROCK_FLIES = 0.9; // seconds
 const FLARES = 5; // seconds: the fire of the altar after a tap
 const PUFF = { clouds: 8, far: 17, time: 900 }; // how many small clouds, how far they go in pixels, and for how many milliseconds
 const TURNS_OVER = 420; // milliseconds: how long a card that was taken needs to turn over
+const SEEN_ROUND = 200; // hundredths of a card: whoever is farther outside the screen is not drawn until the map comes nearer
 const HOLD = { time: 450, moves: 8, stays: 9000, away: 34 }; // milliseconds and pixels: a touch that stays opens the plate, how far the finger may tremble, how long one can read, and how far the plate stands from the finger
 const GLITTER = { each: 12, wide: 9 }; // stars of Circe on each card of her way, and how far to each side
 const RUNS_ROUND = 7; // seconds: once round the stadium
@@ -3835,7 +3842,28 @@ const SCAFFOLD =
   stroke("#a83a33", 1, BRICKS);
 const WORK = { R: { place: [67, 10], picture: STONES }, C: { place: [50, 17], picture: SCAFFOLD } };
 
-const setPlace = (element, place) => element.setAttribute("transform", place);
+// What an element has already is not written again: the browser would paint it anew.
+const setAttr = (element, name, value) => {
+  const text = String(value);
+  if (element.getAttribute(name) !== text) element.setAttribute(name, text);
+};
+const setPlace = (element, place) => setAttr(element, "transform", place);
+// The same for a whole picture and for a style. They remember what they wrote, so nothing else may write there.
+const lastPicture = new WeakMap();
+const setPicture = (element, picture) => {
+  if (lastPicture.get(element) === picture) return;
+  if (picture !== "" || element.hasChildNodes()) element.innerHTML = picture;
+  lastPicture.set(element, picture);
+};
+const lastStyle = new WeakMap();
+const setStyle = (element, name, value) => {
+  const text = String(value);
+  if (!lastStyle.has(element)) lastStyle.set(element, new Map());
+  const before = lastStyle.get(element);
+  if (before.get(name) === text) return;
+  element.style.setProperty(name, text);
+  before.set(name, text);
+};
 const swingLegs = (element, distance) =>
   element
     .querySelectorAll(".leg")
@@ -3851,17 +3879,17 @@ const jumpFor = ({ age, glad }, i = 0) => 9 * glad * Math.abs(Math.sin(age * 6 +
 const AT_WORK = { back: 0, returns: false, leans: 0 };
 function useTool(person, works, { job, beat }, time) {
   const tool = person.querySelector(".tool");
-  tool.setAttribute("opacity", works ? 1 : 0);
+  setAttr(tool, "opacity", works ? 1 : 0);
   if (!works) return AT_WORK;
   setPlace(tool, TOOLS[job].move(Life.strokeAt(beat, time)));
   if (job === "watch") return { ...AT_WORK, leans: 4 * Math.sin(time * 0.6 + beat) };
   if (job !== "carry") return AT_WORK;
   const wait = { move: 1.8 + luck(beat), rest: 0.5 + 1.5 * luck(beat + 0.4) };
   const { part, there } = wayThere(remainder(time + 7 * luck(beat + 0.7), 2 * (wait.move + wait.rest)), wait);
-  tool.setAttribute("opacity", there ? 1 : 0);
+  setAttr(tool, "opacity", there ? 1 : 0);
   return { back: 1 - part, returns: !there, leans: 0 };
 }
-const raiseArms = (person, { glad }) => person.querySelector(".arms").setAttribute("opacity", glad);
+const raiseArms = (person, { glad }) => setAttr(person.querySelector(".arms"), "opacity", glad);
 const runsAway = (age) => age < 1.5; // and after that comes back
 const wayThere = (now, wait) => {
   // there, a rest, back, a rest: the part of the way, and whether it goes there
@@ -3881,7 +3909,7 @@ function poseCitizen(body, i, { time, touch, size, joy, site }) {
   const walk = CITIZEN_WALKS[i];
   const [x, y] = site ? [site.x, site.y] : [walk.x + walk.far * part, walk.y];
   const { fear, runs, now, fallen, toTheRight: flees } = fleeInCity([x, y], PEOPLE[i], touch);
-  body.setAttribute("opacity", fallen ? 0 : 1);
+  setAttr(body, "opacity", fallen ? 0 : 1);
   const { back, returns, leans } = useTool(body, site && fear === 0, site ?? {}, time);
   const goes = site ? site.toTheRight !== returns : there;
   const toTheRight = fear > 0 ? flees : goes;
@@ -3926,9 +3954,9 @@ const ANIMAL = {
       element.querySelectorAll(".ring").forEach((ring, i) => {
         const age = (now - (i === 0 ? 0.25 : 1.55)) / 1.6;
         const visible = age > 0 && age < 1;
-        ring.setAttribute("rx", visible ? 4 + 13 * age : 0);
-        ring.setAttribute("ry", visible ? 1.4 + 4 * age : 0);
-        ring.setAttribute("opacity", visible ? 1 - age : 0);
+        setAttr(ring, "rx", visible ? 4 + 13 * age : 0);
+        setAttr(ring, "ry", visible ? 1.4 + 4 * age : 0);
+        setAttr(ring, "opacity", visible ? 1 - age : 0);
       });
     },
   },
@@ -5539,12 +5567,17 @@ class Painter {
   }
   newId() {
     this.lastId = (this.lastId ?? 0) + 1;
-    return "clip" + this.lastId;
+    return (this.isLand ? "land" : "clip") + this.lastId;
   }
+  // The names inside this picture start anew each time. So the same cards give the same picture, and the browser keeps it.
   cardsOnMap() {
+    const { lastId } = this;
+    [this.isLand, this.lastId] = [true, 0];
     const { called } = this.game.board.minotaur;
     const rests = ({ row, column }) => (called.includes(squareKey(row, column)) ? " rests" : ""); // a temple that has called Circe
-    return this.onEachCard((placed) => `<g class="card${rests(placed)}">${this.isGrey(placed) ? this.stonePicture(placed) : this.pictureOf(placed)}</g>`);
+    const picture = this.onEachCard((placed) => `<g class="card${rests(placed)}">${this.isGrey(placed) ? this.stonePicture(placed) : this.pictureOf(placed)}</g>`);
+    [this.isLand, this.lastId] = [false, lastId];
+    return picture;
   }
   pictureOf(placed) {
     return this.cardPicture(placed.card, (land) => this.cornersOf(placed, land), true);
@@ -6438,17 +6471,26 @@ class View {
     const { width, height } = byId("map").getBoundingClientRect();
     const free = this.freePart();
     const scale = 100 / this.cardSize;
-    byId("map").setAttribute(
-      "viewBox",
-      [
-        this.middle.x - (free.left + free.width / 2) * scale,
-        this.middle.y - (free.top + free.height / 2) * scale,
-        width * scale,
-        height * scale,
-      ].join(" "),
-    );
+    const left = this.middle.x - (free.left + free.width / 2) * scale;
+    const top = this.middle.y - (free.top + free.height / 2) * scale;
+    this.screen = { left, top, right: left + width * scale, bottom: top + height * scale };
+    for (const sheet of View.sheets) setAttr(sheet, "viewBox", [left, top, width * scale, height * scale].join(" "));
     byId("map").style.setProperty("--sign", this.signSize);
     this.page.banner.writeMessage();
+  }
+  // What lies below the cards, the cards, and what stands on them: they always move together.
+  static get sheets() {
+    return ["under", "land", "map"].map(byId);
+  }
+  // Is this point of the map on the screen, or so near that it can come there before the next picture?
+  isNearScreen(x, y) {
+    if (!this.screen) return true;
+    const { left, top, right, bottom } = this.screen;
+    return x > left - SEEN_ROUND && x < right + SEEN_ROUND && y > top - SEEN_ROUND && y < bottom + SEEN_ROUND;
+  }
+  // The part of a card below a finger. The cards lie on a sheet of their own, below that of the map.
+  landUnder(x, y) {
+    return document.elementsFromPoint(x, y).find((one) => byId("land").contains(one) && one !== byId("land"));
   }
   // How much larger than usual the signs for building are, so that one can read them on a small map.
   get signSize() {
@@ -6599,7 +6641,7 @@ class Life {
     const [boatElements, guards, elements] = [".boat", ".guard", ".living"].map(find);
     this.boats = [...boats, ...balloons].map((placed, i) => ({ placed, element: boatElements[i] }));
     this.bridges = bridges.map((placed, i) => ({ placed, element: guards[i] }));
-    this.streams = find(".stream");
+    this.streams = byId("under").querySelectorAll(".stream");
     this.ships = [...find(".sailing")].map((element) => ({ element, way: element.dataset.way.split(" ").map(Number) }));
     this.living = living.map((one, i) => ({ ...one, element: elements[i] }));
   }
@@ -6909,7 +6951,7 @@ class Life {
   }
   moveEverybody() {
     for (const one of this.living) {
-      if (one.isStone && one.isDrawn) continue;
+      if (one.isDrawn && (one.isStone || this.isOffScreen(one))) continue;
       if (one.land === ROAD) this.drawWalker(one);
       else this.moveAnimal(one);
       one.isDrawn = true;
@@ -6919,14 +6961,18 @@ class Life {
     this.bridges.forEach((bridge) => this.drawGuard(bridge));
     this.ships.forEach((ship, i) => this.moveShip(ship, i));
     this.streams.forEach((stream) => stream.setAttribute("stroke-dashoffset", -this.time * WATER_SPEED));
-    if (this.fallers.length > 0 || byId("fallers").hasChildNodes())
-      byId("fallers").innerHTML = this.fallers.map(fallerPicture).join("");
+    setPicture(byId("fallers"), this.fallers.map(fallerPicture).join(""));
     const effects = this.effects
       .map(({ draw, spots, age }) => spots.map(([x, y], i) => draw(x, y, age, i)).join(""))
       .join("");
-    if (effects !== this.drawnEffects) byId("effects").innerHTML = effects;
-    this.drawnEffects = effects;
+    setPicture(byId("effects"), effects);
     this.drawCast();
+  }
+  // Whoever is so far outside the screen goes on living, but is not drawn. When nothing moves everybody has one last picture.
+  isOffScreen({ land, route, far, left, top, size }) {
+    if (!this.page.moving) return false;
+    const { x, y } = land === ROAD ? Life.placeOn(route, far) : { x: left + 50 * size, y: top + 50 * size };
+    return !this.view.isNearScreen(x, y);
   }
   moveBoat({ placed, element }) {
     const { card, row, column } = placed;
@@ -6952,10 +6998,8 @@ class Life {
     const part = Life.partOfFlight(age);
     const shadow = element.querySelector(".under");
     setPlace(shadow, `translate(${3 + 7 * high},${8 + 12 * high})`);
-    shadow.setAttribute("opacity", 0.3 * limit(1 - 5 * part));
-    element
-      .querySelector(".glow")
-      .setAttribute("opacity", part > 0 ? limit(12 * part - 11) * (0.75 + 0.25 * Math.sin(age * 9)) : 0);
+    setAttr(shadow, "opacity", 0.3 * limit(1 - 5 * part));
+    setAttr(element.querySelector(".glow"), "opacity", part > 0 ? limit(12 * part - 11) * (0.75 + 0.25 * Math.sin(age * 9)) : 0);
     setPlace(
       element,
       `${this.intoSpace(placed)}translate(${placed.column * 100 + x + Math.sin(time * 0.9)},${placed.row * 100 + y})`,
@@ -7278,7 +7322,7 @@ class Life {
     const balloon = this.balloonOf(route, place);
     const layer = byId(this.isBelow(route, place) ? "below" : balloon ? "aloft" : "above"); // who rides is over the buildings too
     if (element.parentNode !== layer) layer.append(element);
-    element.setAttribute("opacity", away > 0 ? 0 : seen);
+    setAttr(element, "opacity", away > 0 ? 0 : seen);
     const flies = balloon ? this.intoSpace(balloon) : ""; // who rides in it flies along
     setPlace(
       element,
@@ -7462,8 +7506,8 @@ class Life {
       this.drawActor(layer.querySelector(`[data-who="${one.id}"]`), CAST_SIZE[one.who], actor);
       return actor.magic;
     });
-    layer.querySelector(".glitter").innerHTML = Life.glitter(story.circe ?? [], age, this.time);
-    layer.querySelector(".magic").innerHTML = magic.join("");
+    setPicture(layer.querySelector(".glitter"), Life.glitter(story.circe ?? [], age, this.time));
+    setPicture(layer.querySelector(".magic"), magic.join(""));
   }
   // The stars that Circe leaves on her way until the next card, larger near her, so one sees from where she came. "way" are its squares.
   static glitter(way, age, time) {
@@ -7487,7 +7531,7 @@ class Life {
     const large = usualSize * size;
     const lift = (i) => (walks ? -3.5 * limit(Math.sin(this.time * 9 + i * Math.PI)) : 0);
     setPlace(element, `translate(${x},${y}) rotate(${lean}) scale(${large * wide * (toTheLeft ? -1 : 1)},${large})`);
-    element.setAttribute("opacity", seen);
+    setAttr(element, "opacity", seen);
     element.querySelectorAll(".leg").forEach((one, i) => setPlace(one, `translate(0,${lift(i)})`));
   }
   static rewardOn({ row, column, player }) {
@@ -7944,7 +7988,7 @@ class Maze {
     const layer = byId("maze");
     if (!layer) return;
     if (!this.rooms) {
-      layer.innerHTML = "";
+      if (layer.hasChildNodes()) layer.innerHTML = "";
       return;
     }
     const painted = this.isStone ? Painter.inGrey : (picture) => picture;
@@ -7952,10 +7996,10 @@ class Maze {
       layer.innerHTML = `<g class="under"></g><g class="ariadne">${painted(ARIADNE_PICTURE)}</g><g class="over"></g>`;
     const { x, y } = this.place;
     const hand = this.mood === "walks" ? { x: x + (this.toTheLeft ? -4.5 : 4.5), y: y - 1 } : null;
-    layer.querySelector(".under").innerHTML = painted(this.doorPicture() + this.threadPicture(hand));
-    layer.querySelector(".over").innerHTML = painted(
+    setPicture(layer.querySelector(".under"), painted(this.doorPicture() + this.threadPicture(hand)));
+    setPicture(layer.querySelector(".over"), painted(
       (hand ? at(hand.x, hand.y, 1, BALL_OF_THREAD) : "") + this.frightPicture() + this.beastPicture(),
-    );
+    ));
     this.drawAriadne(layer.querySelector(".ariadne"));
   }
   get jumps() {
@@ -7971,10 +8015,10 @@ class Maze {
     const walks = this.next !== null || (this.outside > 0 && this.outside < 1);
     const size = this.toTheLeft ? -1.15 : 1.15;
     setPlace(her, `translate(${x},${y - 2 - this.jumps}) rotate(${lean}) scale(${size},1.15)`);
-    her.setAttribute("opacity", seen);
-    her.querySelector(".high").setAttribute("opacity", armsUp ? 1 : 0);
-    her.querySelector(".calm").setAttribute("opacity", armsUp ? 0 : 1);
-    her.querySelector(".mouth").setAttribute("opacity", isScared ? 1 : 0);
+    setAttr(her, "opacity", seen);
+    setAttr(her.querySelector(".high"), "opacity", armsUp ? 1 : 0);
+    setAttr(her.querySelector(".calm"), "opacity", armsUp ? 0 : 1);
+    setAttr(her.querySelector(".mouth"), "opacity", isScared ? 1 : 0);
     swingLegs(her, walks ? this.walked * 0.55 : 0);
   }
   doorPicture() {
@@ -8107,19 +8151,19 @@ class Sky {
     this.moveSky();
     this.page.sounds.follow(this.hour);
     const { disc, rays } = Sky.sunColors(this.hour);
-    const { style } = byId("sun");
-    style.setProperty("--sun", disc);
-    style.setProperty("--ray", rays);
+    setStyle(byId("sun"), "--sun", disc);
+    setStyle(byId("sun"), "--ray", rays);
   }
   // With every picture, so that they glide. The room is measured only with the colours, because measuring the screen takes time.
   moveSky() {
     Sky.putInSky("moon", this.moonNow(this.skyRoom));
     Sky.putInSky("sun", this.sunNow(this.skyRoom));
   }
+  // A step of less than a hundredth of a pixel is no step.
   static putInSky(id, { x, y, size }) {
-    const { style } = byId(id);
-    style.width = style.height = `${size}px`;
-    style.transform = `translate(${x}px, ${y}px)`;
+    const element = byId(id);
+    for (const side of ["width", "height"]) setStyle(element, side, `${size}px`);
+    setStyle(element, "transform", `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`);
   }
   // The left and upper edge of the moon or the sun, and its size, in pixels.
   moonNow(room = this.view.freePart()) {
@@ -8136,12 +8180,12 @@ class Sky {
     return { disc: blendColors("#f3d486", "#ee7a48", low), rays: blendColors("#e6b95c", "#d95a3c", low) };
   }
   paintSky(sky) {
-    const { style } = document.querySelector("main");
-    for (const part of ["top", "middle", "bottom"]) style.setProperty(`--sky-${part}`, sky[part]);
-    style.setProperty("--cloud", sky.cloud);
-    byId("stars").setAttribute("opacity", sky.stars);
-    byId("moon").style.opacity = sky.moon;
-    byId("sun").style.opacity = sky.sun;
+    const main = document.querySelector("main");
+    for (const part of ["top", "middle", "bottom"]) setStyle(main, `--sky-${part}`, sky[part]);
+    setStyle(main, "--cloud", sky.cloud);
+    setAttr(byId("stars"), "opacity", sky.stars);
+    setStyle(byId("moon"), "opacity", sky.moon);
+    setStyle(byId("sun"), "opacity", sky.sun);
   }
   // The moon crosses the sky from dusk to dawn, and the sun from dawn to dusk.
   static moonPlace(clock, room, size) {
@@ -8213,7 +8257,7 @@ class Sky {
     this.drawMoon();
   }
   drawMoon() {
-    byId("moon").innerHTML = Sky.moonPicture(this.shot);
+    setPicture(byId("moon"), Sky.moonPicture(this.shot));
   }
   // Where the shell is when "part" of its way is behind it, and how it is turned there.
   static flightAt({ from, over, eye }, part) {
@@ -8364,7 +8408,7 @@ class Sky {
     this.drawSun();
   }
   drawSun() {
-    byId("sun").innerHTML = Sky.sunPicture(this.icarus) + (this.icarus ? Sky.icarusPicture(this.icarus) : "");
+    setPicture(byId("sun"), Sky.sunPicture(this.icarus) + (this.icarus ? Sky.icarusPicture(this.icarus) : ""));
   }
   // He climbs in an arc, comes a little too close, hangs in the air for a moment, falls, comes up and swims.
   static icarusAt(way, age) {
@@ -9667,6 +9711,10 @@ class Scene {
     this.grow((now - this.last) / 1000);
     this.last = now;
   }
+  // The time until now does not count.
+  goOn() {
+    this.last = performance.now();
+  }
   // Does one see a picture now?
   get isOpen() {
     return this.playing !== null && this.playing.age >= 0;
@@ -9949,7 +9997,7 @@ class Wonders {
     const layer = byId("wonders");
     if (!layer) return;
     for (const [id, picture] of [["wonders", this.pictureAt(this.now)], ["speech", this.speechAt(this.now)]])
-      if (picture !== "" || byId(id).hasChildNodes()) byId(id).innerHTML = picture;
+      setPicture(byId(id), picture);
   }
   pictureAt(time) {
     const pictures = { stadium: () => this.stadiumAt(time), oracle: () => this.oracleAt(time), lighthouse: () => Wonders.flameAt(time), library: () => this.libraryAt(time) + this.librarianAt(time), altar: () => this.altarAt(time) };
@@ -11535,7 +11583,7 @@ class Rage {
   }
   shake(from, strength, lasts) {
     const steps = times(Math.round(lasts / 60), (i) => ({ transform: `translate(${(i % 2 ? 1 : -1) * strength}px, ${((i % 3) - 1) * strength * 0.5}px)` }));
-    byId("map").animate([...steps, { transform: "none" }], { duration: lasts, delay: from });
+    for (const sheet of View.sheets) sheet.animate([...steps, { transform: "none" }], { duration: lasts, delay: from });
   }
   static put({ x, y }, picture, size = 1, isTurned = false) {
     return `<g transform="translate(${x},${y}) scale(${isTurned ? -size : size},${size})">${picture}</g>`;
@@ -11995,8 +12043,9 @@ class Page {
       balloons: cards.filter(({ card }) => card.hasBalloon),
       bridges: cards.filter(({ card }) => card.hasBridge),
     };
-    byId("map").innerHTML = `${this.painter.earthPicture()}
-      ${picture}<g id="maze" pointer-events="none"></g>${this.painter.whatStandsOnCards(crossed, walkers, animals)}
+    setPicture(byId("under"), this.painter.earthPicture());
+    setPicture(byId("land"), picture);
+    byId("map").innerHTML = `<g id="maze" pointer-events="none"></g>${this.painter.whatStandsOnCards(crossed, walkers, animals)}
       ${this.painter.goldLines(finished, performance.now() - this.placedAt)}${this.painter.buildingsPicture()}<g id="wonders"></g><g id="aloft" pointer-events="none"></g>${this.painter.moversPicture(crossed.balloons, "boat balloon", BALLOON, true)}${this.painter.shipsPicture()}${this.painter.paySuns()}<g id="effects"></g>${this.painter.refusedPictures()}${this.life.castPicture()}${this.scourgeScene.picture()}</g>
       ${this.painter.rivalsCard()}${this.scourgeScene.heelPicture()}${this.painter.hammersPicture()}${this.painter.markedSquares()}${this.painter.siegePicture()}${this.painter.fanPicture()}<g id="speech" pointer-events="none"></g>`;
     this.life.findMoving(crossed, [...walkers, ...animals]);
@@ -12091,20 +12140,26 @@ class Page {
   showNextPicture(now) {
     const seconds = limit((now - this.lastTick) / 1000, 0, 0.1);
     this.lastTick = now;
+    this.stepSwaying(seconds); // first, because it asks the browser for its styles, and they are still in order
     this.sky.step(seconds);
     this.life.step(seconds);
     this.life.moveEverybody();
     this.wonders.draw();
     this.maze.step(seconds);
     this.maze.draw();
-    for (const one of this.swaying) one.currentTime += seconds * 1000;
   }
-  // What sways on the map all the time, such as a hammer or the snakes, takes its steps with the other pictures.
-  // By itself the browser would draw the whole map for it 60 times a second.
-  holdSwaying() {
-    const all = this.moving ? byId("map").getAnimations?.({ subtree: true }) ?? [] : [];
-    this.swaying = all.filter(({ effect }) => effect.getTiming().iterations === Infinity);
-    for (const one of this.swaying) one.pause();
+  // What sways all the time, such as a hammer, a flame or the light around the pile, takes its steps with the other pictures.
+  // By itself the browser would draw 60 times a second for it, twice as often as for all the others.
+  holdSwaying(all = document.getAnimations?.() ?? []) {
+    if (!this.moving) return;
+    const swaying = all.filter(({ playState, effect }) => playState === "running" && effect.getTiming().iterations === Infinity);
+    for (const one of swaying) one.pause();
+    this.swaying.push(...swaying);
+  }
+  // Whoever is not paused any more has left the page.
+  stepSwaying(seconds) {
+    this.swaying = this.swaying.filter(({ playState }) => playState === "paused");
+    for (const one of this.swaying) one.currentTime += seconds * 1000;
   }
   // The old world breaks into pieces that fall, first at its edge and last in the middle. The view stands still.
   async crumble() {
@@ -12117,6 +12172,7 @@ class Page {
       this.view.stopGlide();
       this.life.clearTheMap();
       const pieces = this.painter.piecesOfTheWorld();
+      for (const sheet of [byId("under"), byId("land")]) setPicture(sheet, "");
       byId("map").innerHTML =
         `${HALVES.map((path, i) => `<clipPath id="half${i}"><path d="${path}"/></clipPath>`).join("")}<g id="fallers"></g><g id="effects"></g>${pieces
           .map(({ placed, picture }) => onSquare(placed, `<g class="piece">${picture}</g>`))
@@ -12401,6 +12457,9 @@ class Controls {
   readMotion() {
     const lessMotion = matchMedia("(prefers-reduced-motion: reduce)");
     byId("animals").onchange = () => this.page.setMoving(byId("animals").checked);
+    document.addEventListener("animationstart", ({ target }) => this.page.holdSwaying(target.getAnimations({ subtree: true })));
+    // The scenes wait while nobody sees the page. The clock of the map does so by itself.
+    document.addEventListener("visibilitychange", () => this.page.scene.goOn());
     lessMotion.onchange = () => this.page.setMoving(!lessMotion.matches);
     this.page.setMoving(!lessMotion.matches);
   }
@@ -12869,9 +12928,10 @@ class Controls {
         ?.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
   }
   // A tap on a marked square belongs to the game. A tap on a placed card, or on the moon or the sun where nothing lies in front of it, is only for fun.
-  tapMap({ target, clientX, clientY }) {
+  tapMap({ target: touched, clientX, clientY }) {
     if (this.dragged) return;
     const { page } = this;
+    const target = touched === byId("map") ? page.view.landUnder(clientX, clientY) ?? touched : touched;
     if (page.aim) return target.closest(".target") ? this.aimAt(target.closest(".target")) : this.closeAim();
     if (page.openSite && !target.closest(".choice")) return this.closeFan();
     if (this.closePrice()) return undefined;

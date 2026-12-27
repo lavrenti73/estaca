@@ -229,3 +229,26 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 - In Chromium, with a website that lets the browser keep its copy for a year (notes/step-51/website.cjs): the old copy opened and offered the new version, one tap loaded it, and a new start from the same address had it too. Coming back to the game offers it as well. A game that was started while the file loaded went on. Without internet the game played on.
 - Hammers in 48 crowded maps on four screen sizes: no two signs lie on each other just after they are drawn. After a zoom they can touch until the next card.
 - Not checked: Safari, the icon on a real iPad, and the second way of loading (D768) outside the tests. No code review.
+
+## Step 53, version 53
+
+- `node tests/verify.mjs` finds no gap in any phase. 11 new tests in `optimised.test.mjs`; 10 failed first on version 51. The eleventh guards the picture rate, which was right before and stays. Broken on purpose: with fewer pictures a second, D530, D786 and D787 failed.
+- **Work, measured** in the same simulated game with nobody touching it. No graphics chip was there, so the processor painted everything. "Late" is a map of 86 cards, "near" the same map enlarged, "start" 4 cards.
+
+| | Version 51 | Version 52 | Version 53 |
+|---|---|---|---|
+| Engine of Safari (WebKitGTK), late: work for one picture | 440 ms | 188 ms | 137 ms |
+| The same, near | 343 ms | 205 ms | 105 ms |
+| The same, start | 126 ms | 159 ms | 81 ms |
+| The same, late: pictures a second that this slow computer managed | 6 | 14 | 18 |
+| Chromium, late: work in one second | 2133 ms | 964 ms | 1178 ms |
+| Chromium, near | 1339 ms | 658 ms | 779 ms |
+| Chromium, start | 734 ms | 348 ms | 410 ms |
+
+In Chromium, version 52 does a little less in a second because it shows half as many pictures. For each picture version 53 does less.
+
+- **Where it went:** in version 51 the browser painted the cards again for every step of a person, and small things outside the map (the flame of the statue, the light around the pile) made it do so twice as often.
+- **The same look:** the same late game, standing still, in 51 and 53: at most 58 of 967,600 pixels are clearly different, all at the edges of a bar. This comparison found a mistake during the work: the waterfalls stood still. It is repaired and has a test.
+- **The same answers:** taps and long touches on all seven lands say the same in both versions. Long parts of three games in Chromium (alone against the Owl, alone against the Fox in Mayhem on a phone, two people in Mayhem on a tablet) ran without an error, with tiles that fell.
+- A scene that was open while one looked at another app was gone in version 51. In 53 it goes on.
+- Not checked: a real iPad, its battery and its warmth. No code review by somebody else.
