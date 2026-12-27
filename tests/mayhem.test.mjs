@@ -276,10 +276,11 @@ function rageOf(game, cardSize = 60) {
 test("D671: in every scene all pictures move in good order, and stop before the next card", () => {
   for (const { kind, name, lasts } of SCENES())
     for (const count of [1, 2, 3, 4, 5]) {
-      if (count > { quake: 5, wave: 4, fire: 3, bolt: 2 }[kind]) continue;
+      if (count > { quake: 5, wave: 4, fire: 3, bolt: 2, shot: 1 }[kind]) continue;
       const tiles = Array.from({ length: count }, (_, column) => ({ row: 0, column, card: new Card("PPPP") }));
       const { rage, shaken } = rageOf({ board: { cards: tiles } });
-      const picture = rage[name]({ kind, from: { row: 1, column: 0 }, tiles }, tiles.map(() => "<rect/>"));
+      const site = { land: "C", cards: new Set([{ row: 3, column: 4, card: new Card("CPPP"), player: 1 }]), home: { row: 3, column: 4 } }; // of the catapult
+      const picture = rage[name]({ kind, from: { row: 1, column: 0 }, tiles, site, by: 1 }, tiles.map(() => "<rect/>"));
       assert.ok(!/NaN|undefined/.test(picture), `${name}, ${count} tiles`);
       assert.ok(shaken.length > 0, `${name}: the map shakes`);
       for (const frames of rage.acts) {
@@ -322,11 +323,11 @@ test("D676: the plate names who it was, the number of tiles and what is lost", (
   screen.elements = {};
 });
 
-test("D677: each of the four has a recording of its own, and the hammer lands when one hears it", () => {
+test("D677: each of the four, and the shot, has a recording of its own, and the hammer lands when one hears it", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = Object.keys(read("WRATHS")).map((kind) => code.match(new RegExp(`^  ${kind}: "([^"]+)"`, "m"))?.[1]);
   assert.ok(tapes.every(Boolean));
-  assert.equal(new Set(tapes).size, 4);
+  assert.equal(new Set(tapes).size, 5);
   for (const kind of Object.keys(read("WRATHS"))) assert.equal(read("SOUND")[kind].tape, kind);
   assert.deepEqual(plain(read("BLOWS")), [1000, 2050, 3100]);
 });
