@@ -163,7 +163,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N147 | "son says we need material from the labyrunth", and "bronze - great" to a new good | (not asked yet) |
 | N148 | "being able to destroy the other players tiles could also be fun", then "yes catapults" and "perfect" to the proposal | (not asked yet) |
 | N149 | "3 tiles from the city wall to the next city is not enough at least 5 or 7.. else it is not fun...", then "5 it is" | (not asked yet) |
-| N150 | "i should only select a city that is not mine?", "impossible.. we always have tiles ..." to sparing shared cities, then "perfect" to any city card of another player, "and you can only select those" | (not asked yet) |
+| N150 | "i should only select a city that is not mine?", "impossible.. we always have tiles ..." to sparing shared cities, then "perfect" to any city card of another player, "and you can only select those". After the mock-up: "Percect!.. Only one thing,.. you can attack the city you shot from :)" | (not asked yet) |
 | N151 | Two recordings, the shot and the hit. The hit should sound "more... stoney" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
@@ -553,7 +553,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R378 | 50 | With "War", every player starts with 1 bronze. | N148 | With four players most games go by without a catapult. |
 | R379 | 50 | On their turn, before they take a card, a player with a catapult can shoot once. A shot costs 1 stone and always hits. | N148 | Somebody shoots twice in a turn, shoots after the card, or shoots without a stone. |
 | R380 | 50 | A shot reaches 5 cards, counted from the nearest card of the city with the catapult. A step over a corner counts as one. | N149 | A card 6 away can be hit, or one 5 away cannot. |
-| R381 | 50 | A target is a card with a city that another player laid, also in a city that they share. Only targets light up and only they can be tapped. The first tap aims, the second one shoots. Without a target there is no sign to shoot, and no stone is lost. | N150 | One can tap an own card, or a stone is gone and nothing was hit. |
+| R381 | 50 | A target is a card with a city that another player laid, also in a city that they share. The city where the catapult stands is never a target, no matter who laid its cards. Only targets light up and only they can be tapped. The first tap aims, the second one shoots. Without a target there is no sign to shoot, and no stone is lost. | N150 | One can tap an own card or a card of the city one shoots from, or a stone is gone and nothing was hit. |
 | R382 | 50 | The card that is hit breaks by the rules of Mayhem: it leaves a hole that anybody may fill, its lands are open again, all points stay, and a building falls only with its own card. Temples, creatures and the newest card are safe. | N148, N150 | Somebody loses points by a shot, or a temple breaks. |
 | R383 | 50 | One sees and hears the shot: the catapult stands large, the stone flies in an arc to its card, and the card shatters. A plate says who hit whom and what was lost. | N148, N151 | Somebody asks which card was hit, or who shot. |
 | R384 | 50 | The Owl and the Fox are peaceful: they never build a catapult and never shoot. | N148 | One of them shoots. |

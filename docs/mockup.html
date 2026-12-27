@@ -740,7 +740,7 @@
     <h2>War</h2>
   <p class="civRule"><svg viewBox="-38 -30 76 56" data-picture="catapult"></svg><span>Everybody begins with <b>1 bronze</b>. Build a <b>catapult</b> in a closed city with one of your cards. It costs <b>bronze + wood</b> and gives <b>3 points</b>. A city has room for a theatre <b>or</b> a catapult.</span></p>
   <p>Do you see a <b>red sign</b> above your catapult? Then you can <b>shoot</b>, before you take a card. Tap the sign. Tap a <b>city card</b> that lights up, and tap it again. Every shot hits! It costs <b>1 stone</b>. You can shoot <b>once in a turn</b>.</p>
-  <p>The stone flies up to <b>5 cards</b> from your city. You can only hit city cards of <b>other players</b>. Small temples, all creatures and the last card are always safe.</p>
+  <p>The stone flies up to <b>5 cards</b> from your city. You can only hit city cards of <b>other players</b>, and never the city that you shoot from. Small temples, all creatures and the last card are always safe.</p>
   <p>The card is <b>gone</b>, and the city is <b>open again</b>. A building falls only with its own card. Everybody <b>keeps</b> all points, and <b>anybody</b> can lay a new card in the hole.</p>
   <p><b>The Owl</b> and <b>the Fox</b> are peaceful. They do not build catapults.</p>
   </div><!-- the end of War -->
@@ -2686,11 +2686,12 @@ class Siege {
   static isInReach({ cards }, square, reach = WAR.reach) {
     return [...cards].some((wall) => Math.max(Math.abs(wall.row - square.row), Math.abs(wall.column - square.column)) <= reach);
   }
-  // City cards that somebody else laid. What the gods spare is safe here too: temples, creatures and the newest card.
+  // City cards that somebody else laid, but never one of the city where the catapult stands. What the gods spare is safe here too: temples, creatures and the newest card.
   static targetsOf(game, site, reach = WAR.reach) {
     const { player } = site.building;
+    const isOwnCity = (placed) => [...site.cards].some((wall) => isSameSquare(wall, placed));
     return game.board.cards.filter(
-      (placed) => placed.card.edges.includes(CITY) && placed.player !== 0 && placed.player !== player && Siege.isInReach(site, placed, reach) && !Wrath.isSpared(game, placed),
+      (placed) => placed.card.edges.includes(CITY) && placed.player !== 0 && placed.player !== player && !isOwnCity(placed) && Siege.isInReach(site, placed, reach) && !Wrath.isSpared(game, placed),
     );
   }
   // The catapults that can shoot now.
@@ -4822,7 +4823,7 @@ const HOUSE_DOES = {
   theatre: `A trade road to this city gives <b>${TRADE.withBuilding} points</b> every evening, not ${TRADE.alone}.`,
   agora: `It gives <b>${BUILDINGS.agora.every} more every evening</b>.`,
   harbour: `It gets a ship in the Archaic Age. The ship brings <b>${SHIP.points} every evening</b>.`,
-  catapult: `With <b>War</b>: before you take a card, it can shoot at a <b>city card</b> that another player laid, up to <b>${WAR.reach} cards</b> away from this city. A shot costs <b>1 stone</b>. Only <b>1 shot</b> in a turn.`,
+  catapult: `With <b>War</b>: before you take a card, it can shoot at a <b>city card</b> that another player laid, up to <b>${WAR.reach} cards</b> away, but not in this city. A shot costs <b>1 stone</b>. Only <b>1 shot</b> in a turn.`,
   taverna: "Everybody meets here in the evening.",
   temple: "It makes <b>Circe</b> faster. Next to it, the <b>Minotaur</b> stops nobody.",
   lighthouse: "A <b>wonder</b>. There is only one in a game. Tap it to make it shine.",
@@ -10127,7 +10128,7 @@ class Explainer {
     const { civilisation, siege } = game;
     if (site.isBroken) return "The city is <b>open</b>. Close it again, and the catapult works.";
     if (game.scourges.turnsToStone(site)) return "It cannot shoot while it is stone.";
-    if (Siege.targetsOf(game, site).length === 0) return "No city card of another player is near enough now.";
+    if (Siege.targetsOf(game, site).length === 0) return "No other city with a card of another player is near enough now.";
     if (!civilisation.canPay(WAR.cost, player)) return "Its owner has <b>no stone</b>. Close mountains to get some.";
     if (player !== game.player) return "It can shoot when it is the turn of its owner.";
     if (siege.hasShot) return "You have shot in this turn already.";

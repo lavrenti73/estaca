@@ -743,7 +743,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D744 | Civilisation | With "War", a closed city offers a catapult beside the theatre: 1 bronze and 1 wood. It does not count as a theatre for trade roads. | R377 | Test |
 | D745 | Score | A catapult brings 3 points at once. A shot changes nobody's points. | R377, R382 | Test |
 | D746 | Siege | A catapult reaches every card that is at most 5 rows and at most 5 columns away from a card of its city. | R380 | Test |
-| D747 | Siege | Targets are the cards in reach with a city on them that another player laid, without a temple, without a creature, and not the newest card. | R381, R382 | Test |
+| D747 | Siege | Targets are the cards in reach with a city on them that another player laid, without a temple, without a creature, not the newest card, and no card of the city where the catapult stands. | R381, R382 | Test |
 | D748 | Siege | A catapult is ready when its owner has the turn, has not taken a card, has not shot in this turn, has a stone, and has a target. | R379, R381 | Test |
 | D749 | Game | A shot takes 1 stone and breaks the card as in Mayhem: a hole, open lands, points stay. After a shot the turn goes on. | R379, R382 | Test |
 | D750 | Board | A hole from a shot can be filled at once by anybody, as one from a god. | R382 | Test |
@@ -1223,7 +1223,15 @@ The 2 extra stones for the Colossus change little: without them he is finished i
 
 Simulated with the real rules, Owls for all players that build a catapult and shoot whenever they can, 80 to 150 games for each row. "Calm" spends goods as always. "Warlike" keeps the bronze and the wood for a catapult and then a stone for a shot.
 
-**Five cards are enough.** With 5, a catapult has a target in 99 to 100% of the turns: 7 of them on average with two players, 10 with three, 11 to 12 with four. With 3 it is 95 to 100%, and with neighbours only 70 to 90%. With 7 hardly anything is added.
+**Five cards are enough,** also since the own city of the catapult is never a target (50 games for each row, 1 bronze at the start):
+
+| Players | A target within 3 | Within 5 | Within 7 | Targets on average, within 5 |
+|---|---|---|---|---|
+| Two | 89% | 96% | 98% | 5 |
+| Three | 98% | 99% | 99% | 8 |
+| Four | 99% | 100% | 100% | 9 |
+
+Before that change it was 99 to 100% within 5, with 7 to 12 targets. The numbers below are from before it. The players who build a catapult stayed the same: 73%, 58% and 47% with two, three and four calm players.
 
 **Stone is the real limit.** The owner of a catapult has a stone in only 10 to 20% of the turns.
 

@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 50, catapults: Requirements, Architecture and Design wait for the student, with the mock-up. Step 49, bronze from the labyrinth, is paused: the student wants to see the catapults first. Requirements, Architecture and Design have their yes as the mock-up shows them. `index.html` is not changed yet. Open: bronze shall pay more wherever it is used, starting from 5 points for each (agreed as a direction). It is simulated (see docs/design.md, step 49), but not yet in the mock-up, and the final number needs a yes. Steps 1 and 4 to 48 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 50, catapults: Requirements, Architecture and Design have their yes. It waits until step 49 is merged, because catapults cost bronze. Step 49, bronze from the labyrinth, is built next. Requirements, Architecture and Design have their yes as the mock-up shows them. `index.html` is not changed yet. Open: bronze shall pay more wherever it is used, starting from 5 points for each (agreed as a direction). It is simulated (see docs/design.md, step 49), but not yet in the mock-up, and the final number needs a yes. Steps 1 and 4 to 48 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
