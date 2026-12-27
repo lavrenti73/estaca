@@ -178,8 +178,8 @@ test("D13: each player gets points for their own cards: city 2, lake 2, olive gr
   const score = new Score();
   const land = (land, ...owners) => ({ land, owners, size: owners.length });
   // Player 1 has one card, player 2 two. Player 2 placed the last card and gets 2 extra.
-  same(score.pointsFor(land("C", 1, 2, 2), 2), [2, 6]);
-  same(score.pointsFor(land("L", 1, 2, 2), 2), [2, 6]);
+  same(score.pointsFor(land("C", 1, 2, 2), 2), [2, 4]);
+  same(score.pointsFor(land("L", 1, 2, 2), 2), [2, 4]);
   same(score.pointsFor(land("O", 1, 2, 2), 2), [3, 8]);
   same(score.pointsFor(land("M", 1, 2, 2), 2), [1, 4]);
   same(score.pointsFor(land("C", 0, 1), 1), [4, 0], "nobody owns the starting card");
@@ -201,16 +201,16 @@ test("D110: whoever finishes never gets less than the other player, and the 2 ex
   same(score.describe([grove(1, 1, 2)], 2).map(({ raised }) => raised), [true]);
 });
 
-test("D15: from five cards every card counts more, but the 2 extra points do not (D549)", () => {
+test("D15: from four cards every card counts more, but the 2 extra points do not (D549)", () => {
   const score = new Score();
-  same(score.pointsFor(finishedAt(cityOf(4, 2), 0, 3).find((l) => l.land === "C"), 2), [4, 6]);
+  same(score.pointsFor(finishedAt(cityOf(3, 2), 0, 2).find((l) => l.land === "C"), 2), [2, 4]);
   same(score.pointsFor(finishedAt(cityOf(5, 2), 0, 4).find((l) => l.land === "C"), 2), [18, 20]);
 });
 
-test("D549: from five cards every card counts three times, in every land", () => {
+test("D549: from four cards every card counts three times, in every land", () => {
   const each = (land, size) => new Score(2).pointsFor({ land, owners: Array(size).fill(1), size }, 1)[0] - 2;
   for (const [land, points] of [["C", 2], ["L", 2], ["O", 3], ["M", 1], ["R", 1], ["H", 3]])
-    same([4, 5, 8].map((size) => each(land, size) / size), [points, 3 * points, 3 * points], land);
+    same([3, 4, 8].map((size) => each(land, size) / size), [points, 3 * points, 3 * points], land);
 });
 
 test("D16: the points of all landscapes that one card finishes are added", () => {

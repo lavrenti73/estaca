@@ -297,4 +297,6 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Requirements, step 55 | A hit brings the points of the tile and of what stands on it. The other player loses nothing | Half the points for the Library: not needed, the simulation says | Student | "yes", 27 Dec, 20:34 |
 | Requirements, step 55 | Talos: sparks, his fire goes out, he turns green and sleeps | The stream of gold of version 54 | Student | "it looks like he pees!", then "perect", 27 Dec, 20:45 |
 | Requirements, step 55 | How many ships come, what each thing sinks, 12 tiles, and one last turn for everybody | Other numbers, in the tables of the design | Claude | Chosen by simulation, shown in the mock-up, waits for the student |
-| Requirements, step 55 | If one ship gets through, nobody wins | The best player still wins | Open | Asked by card with the mock-up |
+| Requirements, step 55 | If one ship gets through, nobody wins | The best player still wins | Student | "Yes, build it", by card, 27 Dec, 20:56. No reason given |
+| Architecture, step 55 | A new box Persians knows the fleet. The class Armada inside Page shows it | Put the fleet into Scourges | Student | "Yes, build it", by card, 27 Dec, 20:56. No reason given |
+| Design, step 55 | D806 to D830, as the mock-up shows them, with the numbers from the simulation | Other numbers | Student | "Yes, build it", by card, 27 Dec, 20:56. No reason given |

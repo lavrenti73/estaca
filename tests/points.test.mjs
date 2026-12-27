@@ -19,8 +19,8 @@ test("D174: each card shows its own points, and the last card the 2 extra", () =
 });
 
 test("D174: what raises the finisher is in the extra number", () => {
-  const cards = placed([1, 1, 1, 2]);
-  same(shown(new Score(2).perCard([land("O", cards)], cards[3])).at(-1), [3, 2, 3, 8]);  // 9 for player 1, so 9 + 2 = 3 + 8
+  const cards = placed([1, 1, 2]);
+  same(shown(new Score(2).perCard([land("O", cards)], cards[2])).at(-1), [2, 2, 3, 5]);  // 6 for player 1, so 6 + 2 = 3 + 5
 });
 
 test("D174: a card in two finished landscapes gives one sum, and big ones count three times (D549)", () => {

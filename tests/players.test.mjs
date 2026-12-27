@@ -45,11 +45,11 @@ test("D133: a game without a number is for two", () => {
 });
 
 test("D134: each of four players gets points for their own cards", () => {
-  same(new Score(4).pointsFor(land("C", 1, 2, 2, 4), 2), [2, 6, 0, 2]);
+  same(new Score(4).pointsFor(land("C", 1, 2, 4), 2), [2, 4, 0, 2]);
 });
 
 test("D134: who finishes is raised to the best of all the others, and then gets 2 extra", () => {
-  same(new Score(4).pointsFor(land("O", 1, 1, 3, 4), 4), [6, 0, 3, 8]);
+  same(new Score(4).pointsFor(land("O", 1, 1, 4), 4), [6, 0, 0, 8]);
   same(new Score(3).pointsFor(land("R", 1, 2, 2), 3), [1, 2, 4]);
 });
 

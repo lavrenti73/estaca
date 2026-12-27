@@ -78,7 +78,7 @@ test("D101: the small print says the points a card, and the 2 extra", () => {
 
 test("D101: the small print says when a landscape is big, with the points times three (D549)", () => {
   assert.equal(Banner.smallPrint([{ land: "C", size: 5 }]), "Big city: 6 points for each tile. Last tile: 2 extra.");
-  assert.equal(Banner.smallPrint([{ land: "R", size: 4 }, { land: "M", size: 6 }]),
+  assert.equal(Banner.smallPrint([{ land: "R", size: 3 }, { land: "M", size: 6 }]),
     "Road: 1 point for each tile. Big mountains: 3 points for each tile. Last tile: 2 extra for each.");
 });
 
