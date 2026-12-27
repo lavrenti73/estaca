@@ -28,6 +28,7 @@ export function loadPage() {
   const code = scripts.at(-1).code.split(/^const page = new Page/m)[0], screen = { lessMotion: false, elements: {}, console: {}, storage: null, AudioContext: undefined, OfflineAudioContext: undefined };
   const matchMedia = (query) => ({ matches: query.includes("reduced-motion") && screen.lessMotion });
   const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {} }) };
+  screen.document = document;
   const context = vm.createContext({ matchMedia, document, performance, setTimeout, clearTimeout, console: screen.console, atob });
   context.requestAnimationFrame = () => 0; // the next picture never comes by itself
   context.cancelAnimationFrame = () => {};

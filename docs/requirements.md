@@ -152,6 +152,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N136 | "hellenistic is great (we will need a specific monsters and new monuments / constructions)", and "yes" to the Colossus of Rhodes that everybody builds together, the Library of Alexandria, the altar of Pergamon and Talos | (not asked yet) |
 | N137 | "and these ages should also apply to normal games.. not just mayhem" | (not asked yet) |
 | N138 | "(mayhem is only the gods on top of the game)" | (not asked yet) |
+| N139 | "the minotaur popup shuld be in the orienation of the player that layed the last tile. maybe this applies other popups as well.", and "same with tje build icons" | (not asked yet) |
+| N140 | "gods distruciotn is max 3" | (not asked yet) |
+| N141 | "ooo temple with coin... not a bridge!! a balloon :)" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -518,6 +521,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R356 | 46 | After the third pull he is not killed: his gold runs out, he sits down and sleeps, birds live on his helmet, all ships sail again, and the statue gets one stone, as for every scourge. | N136 | Talos dies, disappears, or a ship stays a wreck after he sleeps. |
 | R357 | 46 | One sees all of it: the Colossus grows stone by stone, Talos walks and his rock flies to the ship, two scenes tell that he comes and that he sleeps, the altar flares up and the librarian speaks after a tap, and the welcome and "How to play" say the rules. | N136 | Talos jumps from card to card, a ship is a wreck and nobody saw why, or a rule stands nowhere. |
 | R358 | 46 | With and without Mayhem the rules are the same. The gods can break a monument with its tile as any other building. Only the numbers that depend on the length of the game or on the number of players differ. | N138 | A rule of the new age holds only in Mayhem, or only without it. |
+| R359 | 47 | Whatever a card or a deed sets off faces the player who did it, at every seat: the pictures of the Minotaur, Scylla, Medusa and Talos, also when they are turned back, the welcome to a new age, and the setting sun. Circe faces the player who laid her temple, because that player gets the points. | N139 | A player lays the card that lets the Minotaur out, and reads his picture upside down or from the side. |
+| R360 | 47 | In Mayhem the plate of a god faces the player who laid the last card, and never hides the tiles that fall. | N139 | The plate is upside down for whoever laid the last card, or it lies over a falling tile. |
+| R361 | 47 | The signs on the map that say what one can do face the player who has the turn: the hammer and the gold star for building, the coin, the mirror and the head of the bull. | N139 | A player who can build sees a hammer or a wonder upside down. |
+| R362 | 47 | One strike of a god breaks at most 3 tiles: Enceladus 3, Poseidon up to 3, Hephaestus up to 3, Zeus up to 2. How often they come does not change. (It changes R339.) | N140, N131 | More than 3 tiles fall at once, or "How to play" says another number. |
+| R363 | 47 | Where a coin takes a road over a card with a small temple, a balloon carries it, not a bridge, also when the temple has grown. The rule stays: 1 coin, and the two roads stay two roads. (It changes R271.) | N141, N87 | A bridge or a guard stands at a temple, somebody walks through the temple, or the two roads count as one. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
