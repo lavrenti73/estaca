@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows what the number above the temple of Circe means, and how a stone comes to Athena.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows a longer game for playing alone, with 48 more cards.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -542,6 +542,13 @@
   #civLabel { display: flex; gap: 12px; align-items: center; min-height: 60px; margin-top: 12px; padding: 6px 14px; border: 2px solid #c78f22; border-radius: 8px; text-align: left; font-size: 19px; cursor: pointer; }
   #civ { color-scheme: light; }
   #civLabel small { display: block; font-size: 14px; }
+  #length { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 2px solid var(--dark); border-radius: 10px; overflow: hidden; }
+  #length label { position: relative; cursor: pointer; }
+  #length input { position: absolute; opacity: 0; }
+  #length span { display: block; min-height: 44px; padding: 4px 8px; font-size: 18px; line-height: 1.15; }
+  #length small { display: block; font-size: 14px; }
+  #length :checked + span { background: var(--dark); color: #fff; }
+  #length :focus-visible + span { outline: 3px solid #c78f22; outline-offset: -5px; }
   #rivals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
   #rivals button { padding: 10px 8px; background: var(--paper); color: var(--dark); font-size: 19px; }
   #rivals small { display: block; font-size: 14px; font-weight: 400; }
@@ -553,9 +560,11 @@
     #players .count { min-height: 42px; margin-top: 4px; padding-block: 2px; }
     #players .alone { display: none; }
     #civLabel { min-height: 44px; margin-top: 4px; padding-block: 0; }
+    #length { margin-top: 4px; }
+    #length span { display: flex; min-height: 32px; padding-block: 2px; gap: 8px; align-items: center; justify-content: center; }
     #rivals { margin-top: 4px; }
-    #rivals button { display: grid; grid-template-columns: 52px 1fr; column-gap: 8px; align-items: end; text-align: left; padding: 4px 10px; }
-    #rivals .head { grid-row: 1 / 3; width: 48px; height: 48px; margin: 0; align-self: center; }
+    #rivals button { min-height: 0; display: grid; grid-template-columns: 40px 1fr; column-gap: 8px; align-items: end; text-align: left; padding: 4px 10px; }
+    #rivals .head { grid-row: 1 / 3; width: 36px; height: 36px; margin: 0; align-self: center; }
     #rivals small { align-self: start; }
   }
   /* The rival has its head in the bar in place of a name. Screen readers still hear the name. */
@@ -615,6 +624,10 @@
   <button class="count" data-players="4"><span class="number">4 players</span></button>
   <label id="civLabel"><input type="checkbox" id="civ"> <span><b>Civilisation</b><small>Build, trade, and reach new ages</small></span></label>
   <p class="alone">Or play alone</p>
+  <div id="length" role="radiogroup" aria-label="How long is the game?">
+    <label><input type="radio" name="length" value="normal" checked><span><b>Normal</b><small>96 cards</small></span></label>
+    <label><input type="radio" name="length" value="long"><span><b>Long</b><small>144 cards</small></span></label>
+  </div>
   <div id="rivals">
     <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
     <button data-rival="Fox"><span class="head"></span>The Fox<small>Clever, thinks ahead</small></button>
@@ -672,7 +685,7 @@
     <tr><td>Small temple: <b>great temple</b></td><td>stone + oil</td><td>6 points</td></tr>
   </table>
   <p>You can build in your <b>village</b> at once. You do not have to close anything. The <b>great temple</b> makes Circe faster. Next to it, the Minotaur stops nobody.</p>
-  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A <b>trade road</b> is a closed road that goes past a <b>city</b> and one more place: <b>another city, a village, a grove, a lake or mountains</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to each player with a card in it. With a theatre in the city it gives <b>2 points</b>. A game has <b>six evenings</b>.</span></p>
+  <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A <b>trade road</b> is a closed road that goes past a <b>city</b> and one more place: <b>another city, a village, a grove, a lake or mountains</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to each player with a card in it. With a theatre in the city it gives <b>2 points</b>. A game has <b>six evenings</b>, and a long game has <b>nine</b>.</span></p>
   <h2>The three ages</h2>
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one big <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she gets <b>3 stones</b> in your colour. You get <b>3 points</b>. Every new building gives her <b>1</b> white stone.</span></p>
   <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>6 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new card</b>.</p>
@@ -712,7 +725,6 @@ const MOUNTAINS = "M";
 const PERSON = 1; // who plays alone
 const COMPUTER = 2; // and the Owl or the Fox
 const STARTING_CARD = "CRPR";
-const DAYS = 6; // in one game
 // The extension "Civilisation".
 const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone" };
 const BRINGS = { O: "WWO", L: "LL", M: "MM" }; // the goods that a finished grove, lake or range gives to whoever finishes it
@@ -731,8 +743,8 @@ const BUILDINGS = {
 const TRADE = { alone: 1, withBuilding: 2 }; // what a trade road gives in the evening to each player with a card in it
 const EVENING = 0.75; // when it comes, as a part of a day
 // The three ages. Everybody builds one great statue of Athena, and when it is finished, the next age begins.
-const STATUE = [5, 11]; // the stones that she needs for the second age, and then for the third one
 // For Athena: how many different goods, whichever they are, the points at once, and those when the age begins. A wonder costs the same goods.
+const AGES_IN_GAME = 3;
 const GIFT = { kinds: 3, stones: 3, now: 3, later: 6 };
 const BUILDING_STONES = 1; // for Athena, from everything that somebody builds
 const THANKS_STONES = 1; // and for each scourge that is turned back
@@ -761,8 +773,8 @@ const FOX = { care: 0.25, sees: 0.2, bright: 0.33, moves: 6, orders: 12, turns: 
 const FISH_TO_SPARE = 2; // from so many fish on they throw one to Scylla, although an agora could need it
 // What the extension is worth to the Fox when it lays a card: a good, a building place, and how much more a trade road brings when somebody builds.
 const FOX_TRADES = { good: 2.5, place: 2, road: 1.4, lastTurns: 12 }; // in the last turns goods and places are worth less
-// When they give goods for the statue, and until when they save for a wonder. "early" and "late" are how many cards are hidden, "near" is how many stones are missing.
-const RIVAL_GIVES = { early: 56, late: 12, near: 3 * GIFT.stones };
+// When they give goods for the statue, and until when they save for a wonder. "late" is how many cards are hidden ("early" stands in LENGTHS), "near" is how many stones are missing.
+const RIVAL_GIVES = { late: 12, near: 3 * GIFT.stones };
 const SAVES_UNTIL = 8;
 const WORTH_OF_RACE = 3; // points: what it is worth to the Fox that the other player cannot build there any more
 const CARDS_IN_PILE = {
@@ -809,6 +821,25 @@ const CARDS_IN_PILE = {
   OOOL: 1,
   MMMO: 1,
 };
+// A normal game, and the long one for playing alone: 48 cards and three days more. "statue" is how many stones Athena needs for the second age, and then for the third one.
+// "early": so long as more cards are hidden, the rivals give early in the game.
+const LENGTHS = {
+  normal: { days: 6, statue: [5, 11], early: 56, more: {} },
+  long: {
+    days: 9,
+    statue: [6, 13],
+    early: 84,
+    more: {
+      // Roads, one land alone, and
+      ...{ PRPR: 4, PPRR: 6, RRRP: 3, CPRP: 3 },
+      ...{ CPPP: 4, LPPP: 3, OPPP: 3, MPPP: 3, HPPP: 2, CPCP: 1, LPLP: 1, OPOP: 1, MPMP: 1, HPHP: 1 },
+      // two lands that end side by side, each pair in both ways: they close the holes where two different lands meet.
+      ...{ CLPP: 1, CPPL: 1, COPP: 1, CPPO: 1, CMPP: 1, CPPM: 1, LOPP: 1, LPPO: 1, LMPP: 1, LPPM: 1, OMPP: 1, OPPM: 1 },
+    },
+  },
+};
+const GAP_SIDES = 3; // an empty square with so many cards around it is a hole in the map
+const TASTE = 2; // points: so much a beautiful map is worth to the Owl and the Fox, for each hole that they close and for each that they do not make
 
 // The four sides of a square, clockwise from the top. The opposite of side s is (s + 2) % 4.
 const SIDES = [
@@ -945,8 +976,8 @@ class Card {
 
 // The hidden cards, in a random order.
 class Pile {
-  constructor() {
-    this.cards = Object.entries(CARDS_IN_PILE).flatMap(([edges, count]) => Array(count).fill(edges));
+  constructor({ more } = LENGTHS.normal) {
+    this.cards = [CARDS_IN_PILE, more].flatMap(Object.entries).flatMap(([edges, count]) => Array(count).fill(edges));
     shuffle(this.cards, Math.random);
     this.newCards = []; // those of the age that began last
   }
@@ -1020,6 +1051,13 @@ class Board {
   }
   beside({ row, column }, side) {
     return this.at(row + SIDES[side].row, column + SIDES[side].column);
+  }
+  // An empty square with cards on three or four sides.
+  isGap({ row, column }) {
+    return !this.at(row, column) && this.cardsAround({ row, column }) >= GAP_SIDES;
+  }
+  cardsAround(square) {
+    return ALL_SIDES.filter((side) => this.beside(square, side)).length;
   }
   // The sides where the card does not fit its neighbours, or null where it cannot lie at all.
   misfits(card, row, column) {
@@ -1377,7 +1415,9 @@ class Minotaur {
 
 // The three ages: Bronze, Archaic and Classical. Everybody builds one great statue of Athena, and when it is finished the next age begins.
 class Ages {
-  constructor(players) {
+  constructor(players, { statue, early } = LENGTHS.normal) {
+    this.statue = statue;
+    this.early = early;
     this.age = 1;
     this.stones = []; // of Athena: who gave each one, and 0 for those that a building brought
     this.gifts = Array(players).fill(0); // of each player, for this age
@@ -1385,7 +1425,7 @@ class Ages {
   }
   // How many stones she still needs. In the last age she is finished.
   get missing() {
-    return this.age > STATUE.length ? 0 : STATUE[this.age - 1] - this.stones.length;
+    return this.age === AGES_IN_GAME ? 0 : this.statue[this.age - 1] - this.stones.length;
   }
   addBuilding() {
     this.raise(0, BUILDING_STONES);
@@ -1421,17 +1461,18 @@ class Ages {
 
 // The extension: the goods of each player, the building place of each finished land and each small temple, ships, and trade roads.
 class Civilisation {
-  constructor(players, cardsInPile, minotaur = new Minotaur()) {
+  constructor(players, cardsInPile, minotaur = new Minotaur(), length = LENGTHS.normal) {
     this.minotaur = minotaur; // the one on this map: nobody builds beside him
     this.goods = Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0 }));
-    this.ages = new Ages(players);
+    this.ages = new Ages(players, length);
     this.scourges = new Scourges();
     this.sites = []; // where one can build: the kind of land, its cards, who has one in it, the building and the wonder
     this.newShips = []; // the ships on new cards: whose they are, and their square
     this.roads = []; // the trade roads: their cards, and who has one in it
     this.laid = 0;
     // After how many cards evening comes.
-    this.evenings = Array.from({ length: DAYS }, (_, day) => Math.round(((day + EVENING) / DAYS) * cardsInPile));
+    const { days } = length;
+    this.evenings = Array.from({ length: days }, (_, day) => Math.round(((day + EVENING) / days) * cardsInPile));
     this.brought = []; // the goods that the last card brought, for the page
     this.paid = []; // what the trade roads paid after the last card
     this.withheld = []; // the points that a scourge kept from their players in that evening
@@ -1944,7 +1985,9 @@ class Rival {
       worth: this.name === "Fox" && civilisation ? Rival.worthNow(civilisation, kinds) : null,
       scourges: civilisation?.scourges,
     };
-    const moves = this.notice(Rival.movesFor(table.board, edges, coins[player - 1] > 0), this.sharpness());
+    const all = Rival.movesFor(table.board, edges, coins[player - 1] > 0);
+    const seen = new Set(this.notice(all, this.sharpness()));
+    const moves = all.filter((move) => seen.has(move) || table.board.isGap(move)); // it never overlooks a hole
     return this.name === "Owl" ? this.easyMove(table, moves) : yield* this.slyMove(table, moves, kinds);
   }
   // Every way to lay the card: how it is turned, the square, and where the road crosses if it costs a coin.
@@ -1973,6 +2016,14 @@ class Rival {
     }
     const noticed = moves.filter(({ row, column }) => squares.get(squareKey(row, column)));
     return noticed.length > 0 ? noticed : moves;
+  }
+  // What this move does for a beautiful map, while the card lies there: it closes a hole, or it makes one that no hidden card can fill.
+  static beautyOf({ board, left }, { row, column }) {
+    const closes = board.cardsAround({ row, column }) >= GAP_SIDES ? 1 : 0;
+    const beside = SIDES.map((side) => ({ row: row + side.row, column: column + side.column }));
+    const canFill = (gap) => left.some((edges) => Card.inEachTurn(edges).some((card) => board.matches(card, gap.row, gap.column)));
+    const spoils = beside.filter((square) => board.isGap(square) && !canFill(square)).length;
+    return TASTE * (closes - spoils);
   }
   // Lays a card on the copy, and says how many points each player gets. Then it is the other player's turn.
   static lay(table, { edges, row, column, crossing }) {
@@ -2036,10 +2087,10 @@ class Rival {
   }
   // The Owl gives until it has given more than the other player. The Fox does that only early in the game,
   // and later it gives when Athena is nearly finished, so that the gift pays.
-  wantsToGive({ gifts, missing }, player, cardsLeft) {
+  wantsToGive({ gifts, missing, early }, player, cardsLeft) {
     const keepsUp = gifts[player - 1] <= gifts[2 - player];
     if (this.name === "Owl") return keepsUp;
-    const isEarly = cardsLeft > RIVAL_GIVES.early;
+    const isEarly = cardsLeft > early;
     const isNear = missing <= RIVAL_GIVES.near && cardsLeft >= RIVAL_GIVES.late;
     return (isEarly && keepsUp) || isNear;
   }
@@ -2122,7 +2173,7 @@ class Rival {
     return Rival.rank(
       table,
       moves,
-      (points, move) => points[me - 1] + hopes(move) - (move.crossing ? OWL.coin : 0) + OWL.luck * this.chance(),
+      (points, move) => points[me - 1] + hopes(move) - (move.crossing ? OWL.coin : 0) + OWL.luck * this.chance() + Rival.beautyOf(table, move),
     )[0].move;
   }
 
@@ -2131,7 +2182,12 @@ class Rival {
     const { me } = table;
     const hidden = Object.entries(kinds).flatMap(([edges, count]) => Array(count).fill(edges));
     const outlook = Rival.outlookFor(table, hidden);
-    const best = Rival.rank(table, moves, (points) => Rival.lead(points, me) + outlook()).slice(0, FOX.moves);
+    const beauty = new Map();
+    const valueOf = (points, move) => {
+      beauty.set(move, Rival.beautyOf(table, move));
+      return Rival.lead(points, me) + outlook() + beauty.get(move);
+    };
+    const best = Rival.rank(table, moves, valueOf).slice(0, FOX.moves);
     if (best.length === 1 || hidden.length === 0) return best[0].move;
     const sums = best.map(() => 0);
     let bestSoFar = best[0].move;
@@ -2139,7 +2195,7 @@ class Rival {
       shuffle(hidden, this.chance);
       for (const [n, { move, points }] of best.entries()) {
         Rival.play(table, move);
-        sums[n] += Rival.lead(points, me) + this.playOn(table, hidden, outlook);
+        sums[n] += Rival.lead(points, me) + beauty.get(move) + this.playOn(table, hidden, outlook);
         Rival.undo(table, move);
         yield bestSoFar;
       }
@@ -2224,13 +2280,15 @@ class Game {
     players = 2,
     rival = null,
     withCivilisation = false,
+    length = LENGTHS.normal,
   ) {
     this.pile = pile;
+    this.days = length.days;
     this.board = new Board(startingCard);
     this.players = players; // how many play: 2, 3 or 4
     this.rival = rival; // the computer, always player COMPUTER, or null when only people play
     this.score = new Score(players);
-    this.civilisation = withCivilisation ? new Civilisation(players, pile.left, this.board.minotaur) : null; // the extension
+    this.civilisation = withCivilisation ? new Civilisation(players, pile.left, this.board.minotaur, length) : null; // the extension
     this.firstNewCard = null; // who may reveal the first card of the new age
     this.player = 1;
     this.hand = null; // the revealed card
@@ -2239,10 +2297,10 @@ class Game {
     this.coins = Array(players).fill(COINS);
     this.coinTaken = false; // for the card in the hand
   }
-  static for(players, rival, withCivilisation) {
-    const pile = new Pile();
+  static for(players, rival, withCivilisation, length = LENGTHS.normal) {
+    const pile = new Pile(length);
     if (withCivilisation) pile.keepTemplesForLater();
-    return new Game(pile, undefined, players, rival, withCivilisation);
+    return new Game(pile, undefined, players, rival, withCivilisation, length);
   }
   get rivalsTurn() {
     return this.rival !== null && this.player === COMPUTER && !this.over;
@@ -2634,7 +2692,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: "42, mock-up", made: "27 Dec 2026" };
+const VERSION = { step: "43, mock-up", made: "27 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
@@ -7214,7 +7272,7 @@ class Sky {
   constructor(page, view) {
     this.page = page;
     this.view = view;
-    this.hour = 0; // the clock of the sky, in days: 0 with the first card, DAYS with the last one
+    this.hour = 0; // the clock of the sky, in days: 0 with the first card
     this.sinceSky = 0; // seconds since the last showSky
     this.untilStar = 0;
     this.shot = null; // the shell on its way to the moon: see shootAtMoon
@@ -7256,7 +7314,7 @@ class Sky {
     const { board, pile, hand, over } = this.game;
     const laid = board.cards.length - 1; // the starting card does not count
     const part = over ? 1 : laid / (laid + pile.left + (hand ? 1 : 0));
-    return DAYS * part;
+    return this.game.days * part;
   }
   static skyAt(clock) {
     const hour = clock % 1;
@@ -8228,7 +8286,7 @@ class Statue {
   // One row for each stone, from below, in the colour of whoever gave it. In the last age she is finished, in gold.
   // "isSite": she stands in a scaffold, and people build there.
   static athena({ age, stones, missing }, isSite = false) {
-    const isFinished = age > STATUE.length;
+    const isFinished = age === AGES_IN_GAME;
     const count = isFinished ? 1 : stones.length + missing;
     const high = 100 / count;
     const body = Object.values(ATHENA).join("");
@@ -10598,7 +10656,7 @@ class Controls {
     document.querySelector("#circe svg").innerHTML = CIRCE;
     const pictures = { ...GOOD_PICTURE, ...BUILDING_PICTURE, ...SCOURGE_PICTURE, donkey: DONKEY };
     for (const svg of document.querySelectorAll("#civRules svg"))
-      svg.innerHTML = pictures[svg.dataset.picture] ?? Statue.athena({ age: STATUE.length + 1, stones: [], missing: 0 });
+      svg.innerHTML = pictures[svg.dataset.picture] ?? Statue.athena({ age: AGES_IN_GAME, stones: [], missing: 0 });
     setPlace(document.querySelector("#bridge .spear"), "translate(7,-2)");
     setPlace(document.querySelector("#bridge .shield"), "translate(-6,-2)");
     byId("close").onclick = () => byId("rulebook").close();
@@ -10678,7 +10736,7 @@ class Controls {
     for (const button of document.querySelectorAll("#rivals button")) {
       const { rival } = button.dataset;
       button.firstElementChild.innerHTML = headPicture(rival);
-      button.onclick = () => this.newGame(2, new Rival(rival));
+      button.onclick = () => this.newGame(2, new Rival(rival), LENGTHS[document.querySelector("#length :checked").value]);
     }
   }
   // Nothing moves when the device asks for less motion, unless the players switch it on themselves.
@@ -10978,9 +11036,9 @@ class Controls {
   hasStarted({ board, hand }) {
     return board.cards.length > 1 || hand !== null;
   }
-  newGame(players, rival = null) {
+  newGame(players, rival = null, length = LENGTHS.normal) {
     byId("players").close();
-    this.page.start(Game.for(players, rival, byId("civ").checked));
+    this.page.start(Game.for(players, rival, byId("civ").checked, length));
     this.page.sounds.play("start");
     byId("pile").focus();
   }
@@ -11209,92 +11267,91 @@ class Controls {
 const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
-new Controls(page).askWhoPlays();
-// ---------- Only in the mock-up: a real game in which a temple counts the turns, and a building that can be built again and again.
-const DEMO = (() => {
-  const usual = Math.random;
-  const SEED = 1;
-  const isGood = (g) => {
-    const { helper, turnsToCirce } = g.board.minotaur;
-    return g.player === 1 && !g.hand && helper && turnsToCirce === 3 && g.civilisation.ages.age === 1 && g.civilisation.ages.missing >= 3 && g.civilisation.sites.some((one) => one.building);
-  };
-  const play = (seed) => {
+const controls = new Controls(page);
+controls.askWhoPlays();
+// ---------- Only in the mock-up: finished maps, played by the programs, and the new cards.
+const DEMO = {
+  // Owls lay the cards for both, so that it is quick. "neat" is whether they care for the map.
+  *finish(length, neat, seed) {
+    const usual = Math.random, taste = Rival.beautyOf;
     let n = seed;
-    Math.random = () => ((n = (n * 16807) % 2147483647) / 2147483647);
-    const g = Game.for(2, null, true), c = g.civilisation, owl = new Rival("Owl");
+    const chance = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+    const inDemo = (work) => {
+      Math.random = chance;
+      if (!neat) Rival.beautyOf = () => 0;
+      try { return work(); } finally { Math.random = usual; Rival.beautyOf = taste; }
+    };
+    const owl = new Rival("Owl", chance);
     owl.sharpness = () => 0.5;
+    const g = inDemo(() => Game.for(2, new Rival("Owl"), true, length)), real = g.rival;
+    g.rival = owl;
     while (!g.over) {
-      if (isGood(g)) return g;
-      for (let deed = g.mayAct && owl.chooseDeed(c, g.player, g.pile.left); deed; deed = g.mayAct && owl.chooseDeed(c, g.player, g.pile.left)) g.act(deed);
-      g.reveal();
-      if (!g.hand) break;
-      const moves = owl.notice(Rival.movesFor(g.board, g.hand.edges, false), 0.5);
-      const move = leastBy(moves, (m) => -g.board.tryOut(Object.assign(g.hand.copy(), { edges: m.edges }), m, g.player, m.crossing, (f) => f.length) - Math.random());
-      g.prepare(move);
-      g.choose(move.row, move.column);
-      if (g.hand) g.choose(move.row, move.column);
+      const goesOn = inDemo(() => {
+        for (let deed = g.rivalsDeed ?? null; deed; deed = g.rivalsDeed ?? null) g.act(deed);
+        g.reveal();
+        if (!g.hand) return false;
+        const move = owl.chooseMove(g.viewForRival);
+        g.prepare(move);
+        g.choose(move.row, move.column);
+        g.choose(move.row, move.column);
+        return true;
+      });
+      if (!goesOn) break;
+      yield g;
     }
-    return null;
-  };
-  const begin = () => {
-    try {
-      for (let seed = SEED; seed < 900; seed++) {
-        const game = play(seed);
-        if (game) return Object.assign(game, { seed });
-      }
-      return null;
-    } finally {
-      Math.random = usual;
-    }
-  };
-  return { begin };
-})();
+    g.rival = real;
+    return g;
+  },
+};
 {
   const css = document.createElement("style");
-  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 8%; width: 190px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
-  #demo summary { padding: 6px 4px; font-weight: 700; cursor: pointer; } #demo:not([open]) { width: auto; } #demo b { display: block; margin: 7px 2px 3px; font-size: 12px; } #demo p { margin: 2px; line-height: 1.3; }
-  #demo button { width: 100%; min-height: 38px; margin-top: 4px; padding: 3px 7px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; }`;
+  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 8%; width: 196px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
+  #demo summary { padding: 6px 4px; font-weight: 700; cursor: pointer; } #demo:not([open]) { width: auto; } #demo b { display: block; margin: 8px 2px 2px; font-size: 13px; } #demo p { margin: 2px; line-height: 1.3; }
+  #demo button { width: 100%; min-height: 40px; margin-top: 4px; padding: 3px 7px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; }
+  #newOnes { width: min(760px, 94vw); max-height: 90vh; overflow: auto; } #newOnes h3 { margin: 14px 0 6px; font-size: 17px; } #newOnes .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; } #newOnes svg { display: block; width: 100%; border-radius: 6px; } #newOnes span { display: block; text-align: center; font-size: 14px; font-weight: 600; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 42</summary>
-    <b>1. The number</b><p>Hold a finger on the number above the violet temple.</p><button data-next>Lay one card</button>
-    <b>2. The stone</b><button data-stone>Send a stone</button><button data-again>Start again</button>
-    <b>3. An olive grove is finished</b><button data-hear="grove">Hear it</button></details>`);
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 43</summary>
+    <b>1. Look at a finished map</b><button data-map="long">Long game, 144 cards</button><button data-map="normal">Today, 96 cards</button>
+    <b>2. The 48 extra cards</b><button data-cards>Show them</button>
+    <b>3. Play it</b><p>Choose Long, then the Owl or the Fox.</p><button data-play>Who plays?</button></details>
+    `);
+  document.body.insertAdjacentHTML("beforeend", `<dialog id="newOnes"><h2>48 extra cards for a long game</h2><div></div><button>Back</button></dialog>`);
   if (innerWidth < 700) byId("demo").open = false;
-  const start = () => {
-    page.explainer.hide();
-    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-    const game = DEMO.begin();
-    page.start(game);
-    page.scene.stop();
-    page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
-    byId("all").click();
+  const seeds = { long: 11, normal: 11 };
+  const closeAll = () => document.querySelectorAll("dialog[open]").forEach((one) => one.close());
+  const show = (kind, button) => {
+    const text = button.textContent, isLong = kind === "long";
+    button.disabled = true;
+    const run = DEMO.finish(LENGTHS[kind], isLong, seeds[kind]++), piece = () => {
+      const until = performance.now() + 40;
+      let step;
+      do step = run.next(); while (!step.done && performance.now() < until);
+      if (!step.done) {
+        button.textContent = `${step.value.pile.left} cards left`;
+        return setTimeout(piece);
+      }
+      button.textContent = text;
+      button.disabled = false;
+      const game = step.value;
+      page.start(game);
+      page.scene.stop();
+      page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
+      byId("all").click();
+    };
+    piece();
   };
-  // A building that stands there already sends one more stone. The scaffold is left out, so nobody waits.
-  const sendStone = () => {
-    const { game, statue, flights } = page;
-    const { ages, sites } = game.civilisation;
-    if (ages.missing < 2 || page.crumbling) return start();
-    const site = sites.findLast((one) => one.building);
-    statue.awaitStone();
-    ages.addBuilding();
-    flights.lastStone = flights.lastStone.catch(() => {}).then(() => flights.bringStone(site, site.building.kind, game));
+  for (const button of document.querySelectorAll("[data-map]")) button.onclick = () => { closeAll(); show(button.dataset.map, button); };
+  const groups = [["Roads", (e) => e.includes("R")], ["One thing alone", (e) => !e.includes("R") && new Set(e.replaceAll("P", "")).size === 1], ["Fillers: two different things side by side", (e) => new Set(e.replaceAll(/[PR]/g, "")).size === 2]];
+  document.querySelector("[data-cards]").onclick = () => {
+    byId("newOnes").children[1].innerHTML = groups.map(([title, isIn]) => {
+      const cards = Object.entries(LENGTHS.long.more).filter(([edges]) => isIn(edges));
+      return `<h3>${title}: ${cards.reduce((sum, [, count]) => sum + count, 0)}</h3><div class="grid">${cards.map(([edges, count]) => `<div><svg viewBox="0 0 100 100">${page.painter.cardPicture(new Card(edges))}</svg><span>${count} ×</span></div>`).join("")}</div>`;
+    }).join("");
+    byId("newOnes").showModal();
   };
-  const next = () => {
-    const { game } = page;
-    if (game.over) return start();
-    game.reveal();
-    if (game.hand) game.layAnywhere();
-    page.placedAt = performance.now();
-    page.draw();
-  };
-  byId("demo").addEventListener("click", ({ target }) => {
-    if (target.dataset.hear) page.sounds.play(target.dataset.hear);
-    if (target.dataset.next !== undefined) next();
-    if (target.dataset.stone !== undefined) sendStone();
-    if (target.dataset.again !== undefined) start();
-  });
-  Object.assign(DEMO, { start, sendStone, next });
-  start();
+  byId("newOnes").lastElementChild.onclick = () => byId("newOnes").close();
+  document.querySelector("[data-play]").onclick = () => { page.start(new Game()); controls.askWhoPlays(); };
+  document.querySelector('#length [value="long"]').checked = true;
 }
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));
