@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 42 is built (version 42, 10:01) and waits for the student to accept it. Steps 1 and 4 to 41 are accepted. Step 2 is planned and not asked for yet.
+**Now:** No step is open. Steps 1 and 4 to 42 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -45,7 +45,7 @@
 | 39 | Play against a Fox that builds its own world and rarely spoils yours, and is as strong as before | accepted |
 | 40 | See a coin rise only in the chest of whoever takes it, and see in the evening what Medusa or Scylla took | accepted |
 | 41 | Hear Athena being built when the stone of a building lands in her | accepted |
-| 42 | Read what the number above Circe's temple means, and see the stone of a building go up in smoke and be lifted into Athena, instead of flying over the map | in implementation |
+| 42 | Read what the number above Circe's temple means, and see the stone of a building go up in smoke and be lifted into Athena, instead of flying over the map | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
