@@ -281,3 +281,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Requirements, step 53 | It stays as smooth as version 51 | 15 pictures a second, as in version 52 | Student | "no, i don't want less smooth.. i like our smoothness", 27 Dec, 19:04 |
 | Architecture and Design, step 53 | Three sheets for the map; write only what changes; draw nobody far outside the screen; one clock for all that sways. No new mock-up, because nothing should look different | A canvas instead of drawings | Claude | The student hears it with version 53 |
 | Design, step 53 | From version 52 came: write only what changes, paint the sky only when it changes, and let a scene wait while nobody sees it | Take also its timer | Claude | The timer draws less often, and the student does not want that |
+| Implementation and Validation, step 53 | Accept version 53 | Change something first | Student | "Accept version 53", by card, 27 Dec, 19:41. No reason given |
