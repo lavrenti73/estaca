@@ -119,7 +119,7 @@ test("D493: the sky tells the cicadas how late it is, and the owl calls only at 
   const told = [];
   const page = pageWith(new Game());
   page.sounds = { follow: (hour) => told.push(hour), listen() {} };
-  Object.assign(screen.elements, { sun: { style: { setProperty() {} } }, moon: { style: {} } });
+  Object.assign(screen.elements, { sun: { style: { setProperty() {} } }, moon: { style: { setProperty() {} } } });
   page.view.freePart = () => ({ left: 0, top: 0, width: 900, height: 700 });
   page.sky.paintSky = () => {};
   page.sky.hour = 1.5;
@@ -620,7 +620,7 @@ test("D507: a touched goat looks up, hops and rings, and then grazes again", () 
   const goat = page.life.living.find(({ kind }) => kind === "goat");
   const placeOf = (time, touch) => {
     const places = {};
-    const part = (name) => ({ setAttribute: (_, value) => { places[name] = value; } });
+    const part = (name) => ({ getAttribute: () => null, setAttribute: (_, value) => { places[name] = value; } });
     page.life.poseOf(goat)({ querySelector: (selector) => part(selector) }, time, touch, 1, { age: 0, glad: 0 });
     return places;
   };

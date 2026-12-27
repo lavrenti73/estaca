@@ -170,6 +170,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N154 | "the hammer build should tell me ehat I can build... hammer + small symbol" | (not asked yet) |
 | N155 | "the catapult could be smaller" | (not asked yet) |
 | N156 | "and the cataput pop up doesn't tell me what I need ot send someting :)" | (not asked yet) |
+| N157 | "i need an optimised version", without a switch, and "no, i don't want less smooth.. i like our smoothness" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -572,6 +573,10 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R392 | 51 | The hammer on the map shows a small picture of what one can build and pay for there. If there are two, such as theatre and catapult, it shows both. The gold star of a wonder stays. (It adds to R234 and R297.) | N154 | One must tap a hammer to learn what it builds, or two hammers lie on each other. |
 | R393 | 51 | The catapult on the map is clearly smaller than a theatre. One can still tap it as easily as before. | N155 | It covers the houses of its city, or a finger misses it. |
 | R394 | 51 | The popup of a catapult shows in pictures the three things a shot needs, a stone, a target and the right moment, and which of them are there now. If it cannot shoot, one line says why. Who can build a catapult sees before that each shot costs 1 stone. (It adds to R383.) | N156 | Somebody taps the catapult and asks what it needs, or builds one and is surprised that a shot costs a stone. |
+| R395 | 53 | The game does much less work for the same picture, so that the iPad stays cooler and its battery lasts longer. Measured in the same late game, it is at least 40% less work than version 51, in the engines of Chrome and of Safari. | N157 | The iPad gets as warm and as empty as with version 51, or the measured saving is smaller. |
+| R396 | 53 | It moves as smoothly as version 51: the map gets the same 30 new pictures in a second, and dragging, zooming, scenes and flying things keep their speed. There is no mode with less. | N157 | Somebody sees people, animals or water move in jerks that version 51 did not have. |
+| R397 | 53 | It looks and answers as version 51: the same drawings in the same order, and a tap on any land, person or building does the same. | N157 | Something is missing, stands still or lies behind something else, or a tap does nothing. |
+| R398 | 53 | Who leaves the game in the middle of a scene and comes back sees the rest of it. | N157 | The scene is gone after a look at another app. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

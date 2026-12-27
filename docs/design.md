@@ -747,6 +747,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D777 | Page | One line below says why it cannot shoot, the missing stone before the missing target. | R394 | Test |
 | D778 | Page | Below the catapult that one can build stands a target with "1" and a stone. | R394 | Test |
 | D779 | Page | While a player looks at what they can build at one place, the other signs for building are gone. They come back when it closes. | R392 | Test |
+| D780 | Page | The map is three sheets, one on the other: below, the edge of the earth, its water and who falls; then the cards; on top, everything that stands or moves on them. The browser keeps each sheet as a picture of its own, so a step of a person does not make it paint the cards again. The sheet of the cards is written only when a card has changed. | R395, R397 | Test |
+| D781 | Page | The three sheets always show the same part of the map, and shake together in an earthquake. | R397 | Test |
+| D782 | Controls | A tap that meets nothing on the upper sheet goes to the card below it, and only then to the sky. | R397 | Test |
+| D783 | Page | What an element has already is not written again: places, colours and pictures. A moon or sun that has moved by less than a hundredth of a pixel stays where it is. | R395 | Test |
+| D784 | Page | Who is more than 2 cards outside the screen goes on living, but is not drawn until the map comes nearer. | R395, R396 | Test |
+| D785 | Page | Everything that sways without an end takes its steps with the pictures of the map, also outside it: the flame of the statue, the light around the pile, the rays of the sun, the signs in the bars. It completes D530, which reached only the map. Before, each of them made the browser draw 60 times a second. | R395, R396 | Test |
+| D786 | Page | The map keeps its 30 pictures a second (D530), on every screen. A test guards it. | R396 | Test |
+| D787 | Page | The clock of a scene does not count the time while nobody sees the page. | R398 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |

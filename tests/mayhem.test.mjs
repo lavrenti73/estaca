@@ -266,7 +266,8 @@ const SCENES = () => Object.entries(read("WRATHS")).map(([kind, { scene, lasts }
 function rageOf(game, cardSize = 60) {
   const page = pageWith(game);
   const shaken = [];
-  screen.elements = { map: { animate: (steps, { delay }) => shaken.push(delay), getAttribute: () => "0 0 1600 1100" }, wrath: { style: {}, classList: { toggle() {} } } };
+  const sheet = { animate: (steps, { delay }) => shaken.push(delay), getAttribute: () => "0 0 1600 1100" };
+  screen.elements = { under: sheet, land: sheet, map: sheet, wrath: { style: {}, classList: { toggle() {} } } };
   Object.assign(page.view, { cardSize, middle: { x: 200, y: 0 }, freePart: () => ({ left: 0, top: 0, width: 1000, height: 700 }) });
   const rage = page.rage;
   rage.acts = [];
