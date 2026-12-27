@@ -116,6 +116,7 @@ Page is one box on the diagram, and six classes in the code since step 21. Today
 | Explainer | Shows the plate for what somebody holds: finds what lies there, and says what it is, what it does and how it stands now | Does not know a rule or a number: it asks the rules. Changes nothing |
 | Light | Lights up the land that somebody holds, with its gaps and the flags of its owners, on a sheet of its own | Does not know what a land is: Landscape tells it. Changes nothing |
 | Armada | Shows the Persian fleet: around the island, on its plate, in the last round, in the battle and in the popup with the crown | Does not know how many ships anything sinks: Persians tells it |
+| Stage | The picture of the battle: where the ships lie, what flies to which ship, how it goes down, and how fast | Does not decide how many ships are sunk: Armada gives it the volleys, and Persians the numbers |
 | Signs | Shows what stays on the map for a while: points, the evening, and the scaffold of a new building, and says when it goes | Does not count points |
 | Flights | Shows what flies over the screen: the coin that is paid, and goods on their way into a chest. Alone, it keeps the own chest in the bar until they are there | Does not know what a good is worth |
 

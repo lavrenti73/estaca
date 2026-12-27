@@ -178,8 +178,8 @@ test("D13: each player gets points for their own cards: city 2, lake 2, olive gr
   const score = new Score();
   const land = (land, ...owners) => ({ land, owners, size: owners.length });
   // Player 1 has one card, player 2 two. Player 2 placed the last card and gets 2 extra.
-  same(score.pointsFor(land("C", 1, 2, 2), 2), [2, 4]);
-  same(score.pointsFor(land("L", 1, 2, 2), 2), [2, 4]);
+  same(score.pointsFor(land("C", 1, 2, 2), 2), [2, 6]);
+  same(score.pointsFor(land("L", 1, 2, 2), 2), [2, 6]);
   same(score.pointsFor(land("O", 1, 2, 2), 2), [3, 8]);
   same(score.pointsFor(land("M", 1, 2, 2), 2), [1, 4]);
   same(score.pointsFor(land("C", 0, 1), 1), [4, 0], "nobody owns the starting card");

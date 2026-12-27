@@ -787,16 +787,19 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D818 | Rival | The Fox knows what a land will bring, to whom, and that it doubles at 4 tiles. | R421, R422 | Test |
 | D819 | Siege | A hit is worth 2 points, or 6 when the city was closed and big, and the points of the building or the wonder on that tile. They come when the stone lands. | R423 | Test |
 | D820 | Page | A small sign with "+2" or "+17" stands below the rings of each target, turned to who shoots. The plate after the hit says who gets how much. | R423 | Test |
-| D821 | Page | The Persian ships lie behind the map, around it, plum with a golden sun. One disappears for each that is sunk, and all come nearer with each tile. This sheet moves only when a tile is laid. | R414 | By eye |
+| D821 | Page | The Persian ships sail in packs of about six behind the map. They are small, all of one size, with striped sails, and one golden sail for the leader. Each pack comes from the side with the most water and has a place on the map. With each tile it rows a little closer to the nearest shore, slowly, with moving oars, and it looks where it sails. When a tile is laid in front of it, it waits. It never sails away, and no ship grows, also when somebody moves or zooms the map. One that is sunk burns, leans over and is gone. | R414 | Test |
 | D822 | Page | A plate at the top right shows the ships that are left and a bar: sunk, ready, too many. It turns to who has the turn. A tap on it says what sinks how many. | R414, R416 | Test |
-| D823 | Page | The popup "Sails on the horizon!" faces whoever laid the tile and can be turned. The game waits until somebody closes it, and it comes after a new age or a scene. | R414 | Test |
-| D824 | Page | In the last turn a plate lies before the player: what is too many, the goods as pictures, and one button that says how many ships and points they bring. | R417 | Test |
-| D825 | Page | The battle fills the screen for about ten seconds: first each player, then the Colossus, and each ship that is hit burns and sinks. "Skip" ends it. With less motion it does not come. | R418 | By eye |
+| D823 | Page | The popup "Sails on the horizon!" faces whoever laid the tile and can be turned. The game waits until somebody closes it, and it comes after a new age or a scene. It shows what sinks how many: four real tiles for the lands (city, mountains, grove, lake), and in "War" also the catapult. | R414 | Test |
+| D824 | Page | In the last turn a plate lies before the player: what is too many, the goods as pictures, and one button that says how many ships and points they bring. A line says what the catapults and ships of this player sink in the battle. | R417 | Test |
+| D825 | Page | The battle fills the screen. A plate over each player shows how many of what they throw. Equal things fly together, at most six, each with a tail in the colour of the player and to a ship of its own: burning wood and oil set it on fire, stone breaks it in two, for a fish a dog of Scylla pulls it down, and our own ships tip it over; with a bow of bronze they hit two. Beside the tower of a player stand the catapults, and before it lie the ships. A number shows the ships that are left. A tap makes it three times as fast, and "Skip" ends it. It lasts at most about 20 seconds. With less motion it does not come. | R418 | Test |
 | D826 | Page | The last popup says "We won together!" and crowns the winner with a wreath, or "The Persians have won". Then the Saviour, and the ships and points of everybody. It faces the winner and can be turned. | R418 | Test |
 | D827 | Page | The goods of two players rise in two lines from the land and fly to both chests. | R421 | Test |
 | D828 | Page | A ship, its sun and its harbour name the same reason: Scylla is hungry, Talos hit it, or it is stone. On a small map a finger finds the ship within 22 pixels. | R424 | Test |
 | D829 | Page | The scene "The plug is out!": the plug flies off, small sparks rise to the side like fireflies, green follows the fading glow from the head down in 1.3 seconds, and he sits down. "His golden fire goes out. Talos sleeps." The sleeper is green on the map and on his plate. | R425 | By eye |
 | D830 | Page | The welcome to an age and "How to play" say "6 new tiles come into the pile" and what each of them has. "How to play" begins with the Last Battle. | R426, R414 | Test |
+| D831 | Page | The battle begins with single throws. Then the volleys come faster and closer together. | R418 | Test |
+| D832 | Page | One throw waits for the last ship, the golden sail nearest to us. It gets dark around it, the ship comes on alone, and the throw flies half as fast. After a victory it hits. After a defeat a last stone falls short into the water, and it sinks nothing in the count. | R418 | Test |
+| D833 | Page | After a victory the sun rises and the people on the towers jump, and after a defeat the ships land and the light goes. Then comes the last popup. | R418 | By eye |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |
@@ -1430,3 +1433,33 @@ So today a catapult costs more than it brings, and the points repair that. The L
 These games are other ones than those from which the numbers were chosen. With 30 or 40 games a number can be wrong by 8 in a hundred, with 150 by 4.
 
 The points for thrown goods are 3 to 7% of all points and change the winner in about one game of twenty. The Saviour of Greece is somebody other than the winner in about half of the games.
+
+### Step 55, second round: the fleet and the battle
+
+The student after the first mock-up (27 Dec, 21:03): "but the ships could be nicer... they could be in packs and slowly approaching , no need to get bigger", "and the final battle.. at least we could see what we are throwing and going down". So D821 and D825 changed. Numbers and rules did not.
+
+| Number | Value | Why |
+|---|---|---|
+| Ships in a pack | about 6 | One reads five packs faster than 28 ships |
+| Size of a ship | 30 pixels, 25 on a phone | Always the same. It was 50 and 36 before the third round |
+| Way of a pack after a tile | 6 seconds | Slow, and then the sheet is still again. The browser only shifts a finished picture |
+| Things in one volley | 6 | Thirty throws one after the other would take a minute |
+| Battle | about 20 seconds, a tap makes it 3 times faster | A longer one is played faster |
+
+What somebody throws in the last turn does not sink a ship at once any more. It is "ready" on the plate, and it hits in the battle. Otherwise the battle would have nothing left to show. A fish is worth one ship, as every good.
+
+### Step 55, third round: the catapults, the lands, the slow fleet and the story of the battle
+
+What the student said (27 Dec): "catapults should count as well, no?" (21:15), "i dont see it in here.. and the closed land icon is uglu... we should just show a city, a mountain, a grove..." (21:17), "ships can still be small..and let's make sur the come slow to the shores (in the mockup some moved away)" (21:19), "Final animation is better but … could be improved? But I like it already." (21:20), and "OK" (21:21) to three ideas for the battle: it builds up, one last ship, and a real ending.
+
+**Why some packs sailed away.** The place of a pack was worked out from the middle of the screen and the outermost tile on its side. A tile laid there pushed the pack outwards, and so did every move and zoom of the map. Now a pack has a place on the map, and it can only go straight to the nearest shore. Going straight to the nearest point always makes the way to the shore shorter. Measured ten times a second in four games played to the end (computer, tablet, phone, low phone): no pack went away from the shore, and no ship grew.
+
+| Number | Value | Why |
+|---|---|---|
+| Where a pack waits | half a tile and 48 pixels from the shore | One more tile fits between |
+| First volley | 450 ms between two throws, later 150 | One can count the first ones |
+| Speed of the volleys | from 1 to 1.6 times | It builds up |
+| All volleys together | at most 10.5 seconds | The quiet moment and the end need the rest |
+| Last throw | half as fast, after 2.2 seconds of quiet | Everybody sees it and waits |
+| Battle | about 20 seconds | As agreed |
+In the last round no new age begins: a statue that would be finished then waits with its last stone (found while building: six new tiles would have come after the last turn). The Colossus can still be finished.

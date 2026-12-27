@@ -625,9 +625,18 @@
   #sure #keep { margin-top: 10px; background: none; color: var(--dark); text-decoration: underline; }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 600; }
   /* ---- The Last Battle */
-  #fleet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-  #fleet .sail { transition: transform 2.4s ease-in-out, opacity 1.4s; }
-  .still #fleet .sail { transition: none; }
+  #seaOfFleet { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  /* The fleet lies on the map and moves with it, but its ships never grow. The browser only shifts the picture of a pack: nothing is drawn anew for that. */
+  #fleet { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
+  .pack { position: absolute; left: 0; top: 0; transform-origin: 0 0; scale: var(--same); transform: translate(-50%, -50%); will-change: translate; transition: translate 6s ease-in-out var(--late); }
+  .pack .hull { transform: scale(.66); } .pack.east .hull { transform: scale(-.66, .66); }
+  .pack .sail { transform-box: view-box; transition: transform 2.4s ease-in .5s, opacity 1.2s ease-in 1.7s; }
+  .pack .sunk { transform: translateY(26px) rotate(-26deg); opacity: 0; }
+  .pack .burns { opacity: 0; transition: opacity .4s; }
+  .pack .sunk .burns { opacity: 1; }
+  .rows .oars { animation: rowing .75s steps(3) infinite alternate; }
+  @keyframes rowing { from { transform: translateX(-3px); } to { transform: translateX(5px) translateY(-1px); } }
+  .still .pack, .still .pack * { transition: none; animation: none; }
   #horizon { position: absolute; z-index: 1; width: 148px; padding: 6px 8px 8px; border: 2px solid #e3b04b; border-radius: 14px; background: #3a1737f0; color: #fff; font: inherit; line-height: 1.1; cursor: pointer; transition: rotate .4s; }
   #horizon[hidden], #lastTurn[hidden], #battle[hidden] { display: none; }
   #horizon .top { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 27px; font-weight: 700; } #horizon .top svg { width: 48px; height: 40px; }
@@ -638,6 +647,7 @@
   #lastTurn .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #lastTurn h3 { margin: 0 0 4px; font-size: 21px; } #lastTurn p { margin: 4px 0 8px; font-size: 16px; line-height: 1.3; } #lastTurn .flag svg { width: 26px; height: 26px; }
   #lastTurn button { width: 100%; min-height: 54px; padding: 6px 12px; border: 0; border-radius: 10px; background: #7a1f5c; color: #fff; font: 700 18px Commissioner, system-ui, sans-serif; cursor: pointer; } #lastTurn button small { display: block; font-size: 15px; font-weight: 500; } #lastTurn button:disabled { opacity: .6; }
+  .alsoFights > span { display: inline-flex; align-items: center; gap: 4px; margin: 0 5px; white-space: nowrap; } .alsoFights svg { width: 36px; height: 28px; }
   #lastTurn .chestNow { display: flex; justify-content: center; gap: 12px; font-size: 18px; } #lastTurn .chestNow svg { width: 30px; height: 30px; }
   :is(#sails, #crown) { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: auto; transition: rotate .4s; }
   :is(#sails, #crown) .turnIt { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; background: #f6ecca; color: #14233f; font-size: 26px; line-height: 1; }
@@ -647,9 +657,14 @@
   #plate .sinks svg { width: 34px; height: 28px; } #plate .sinks > span { font-size: 12px; }
   :is(#sails, #crown) > button:not(.turnIt) { min-height: 50px; padding: 6px 26px; font-size: 19px; } #crown #lookBack { background: none; color: var(--dark); text-decoration: underline; }
   #battle { position: fixed; inset: 0; z-index: 7; background: #14233f; overflow: hidden; } #battle > svg { width: 100%; height: 100%; display: block; }
-  #battle button { position: absolute; right: 14px; bottom: 14px; min-height: 44px; padding: 6px 18px; border: 1px solid #fff8; border-radius: 10px; background: #14233fcc; color: #fff; font: 600 16px Commissioner, system-ui, sans-serif; }
+  #battle small { position: absolute; left: 14px; top: 14px; padding: 6px 12px; border-radius: 10px; background: #14233faa; color: #fff; font-size: 15px; pointer-events: none; } #battle :is(.hull, .body, .half, .person, .arms, .rises, .course) { transform-box: view-box; }
+  #battle button { position: absolute; right: 14px; top: 10px; min-height: 44px; padding: 6px 18px; border: 1px solid #fff8; border-radius: 10px; background: #14233fcc; color: #fff; font: 600 16px Commissioner, system-ui, sans-serif; }
   .crowned { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; padding: 8px 10px; border-radius: 12px; background: #f6ecca; text-align: left; font-size: 17px; line-height: 1.25; } .crowned > svg { flex: none; width: 92px; height: 92px; } .crowned.second > svg { width: 68px; height: 68px; } .crowned b { font-size: 20px; } .crowned .named .flag { display: none; }
   #crown table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 17px; } #crown td { padding: 4px 6px; border-top: 1px solid #14233f22; text-align: right; } #crown td:first-child { text-align: left; } #crown td svg { height: 22px; width: 26px; vertical-align: -5px; }
+  .sinks svg { width: auto; max-width: 100%; } .sinks .lands svg { width: 150px; }
+  .sinks5 .lands { grid-column: span 2; } .sinks1 .lands { grid-column: span 3; } /* the rows are always full */
+  #sails > button:not(.turnIt) { position: sticky; bottom: 0; }
+  @media (max-height: 760px) { :is(#sails, #crown) { padding: 14px 16px; } :is(#sails, #crown) h2 { font-size: 23px; } :is(#sails, #crown) p { font-size: 15px; margin: 4px 0; line-height: 1.25; } #sails .picture { height: 15vh; } .sinks { margin: 4px 0; gap: 4px; } .sinks svg { height: 27px; } .sinks b { font-size: 16px; line-height: 1; } .sinks > span { font-size: 13px; padding: 4px 3px; } #sails > button:not(.turnIt) { min-height: 44px; } }
   @media (max-width: 480px), (max-height: 560px) { :is(#sails, #crown) h2 { font-size: 23px; } :is(#sails, #crown) p { font-size: 15px; margin: 5px 0; } #sails .picture { max-height: 22vh; } #sails > button:not(.turnIt) { position: sticky; bottom: 0; } .crowned > svg { width: 64px; height: 64px; } }
   #rulebook:has(#civRules[hidden]) .withGoods { display: none; }
   @media (max-height: 480px) { #sails .picture { display: none; } #sails { width: min(620px, 92vw); } .sinks { grid-template-columns: repeat(5, 1fr); } }
@@ -659,7 +674,7 @@
 <main>
   <svg id="sky" aria-hidden="true"></svg>
   <div id="night" aria-hidden="true"></div>
-  <svg id="fleet" aria-hidden="true"></svg>
+  <div id="seaOfFleet" aria-hidden="true"><div id="fleet"></div></div>
   <svg id="under" aria-hidden="true"></svg>
   <svg id="land" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
@@ -2878,7 +2893,7 @@ class Persians {
     const all = times(this.players, (i) => this.forcesOf(game, i + 1));
     const sum = (list) => list.reduce((total, one) => total + one, 0);
     const colossus = game.civilisation?.ages.isColossusFinished ? SINKS.colossus : 0;
-    const sunk = Math.min(this.ships, sum(this.fires) + sum(this.thrown));
+    const sunk = Math.min(this.ships, sum(this.fires)); // what somebody throws in the last round hits in the battle
     const strength = sum(this.fires) + sum(this.thrown) + sum(all.map(({ goods, ships, catapults }) => goods + ships + catapults)) + colossus;
     return { sunk, ready: Math.min(this.ships, strength) - sunk, missing: Math.max(0, this.ships - strength), strength, colossus };
   }
@@ -6703,6 +6718,7 @@ class View {
     this.screen = { left, top, right: left + width * scale, bottom: top + height * scale };
     for (const sheet of View.sheets) setAttr(sheet, "viewBox", [left, top, width * scale, height * scale].join(" "));
     byId("map").style.setProperty("--sign", this.signSize);
+    this.page.armada?.moveWithMap();
     this.page.banner.writeMessage();
   }
   // What lies below the cards, the cards, and what stands on them: they always move together.
@@ -10962,6 +10978,7 @@ class Welcome {
     this.turn = view.turnOf(game.mover);
     box.style.rotate = `${this.turn}deg`;
     box.showModal();
+    box.scrollTop = 0; // the focus on its button must not hide the title
   }
   cardPicture(age, edges) {
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${this.page.painter.cardPicture(new Card(edges, NEW_CARDS[age].holds))}</svg>`;
@@ -12635,14 +12652,40 @@ class Page {
 }
 
 // ---------- The Last Battle.
-// A Persian ship, 44 wide, that sails to the left. Its middle is at 0,0. No player has its colours.
-const PERSIAN_SHIP = `<path d="M1,-22V6" stroke="#2b1320" stroke-width="2"/><path d="M-13,-20H14Q9,-11 14,-2H-13Q-18,-11 -13,-20z" fill="#7a1f5c" stroke="#2b1320" stroke-width="1.2"/><circle cx="-1" cy="-11" r="4.600" fill="#e3b04b"/><path d="M-1,-18v3M-1,-7v3M-8,-11h3M3,-11h3" stroke="#e3b04b" stroke-width="1.300"/><path d="M-24,1L-17,4Q0,7 14,4L20,-5Q23,8 13,13H-10Q-18,12 -24,1z" fill="#3b2030" stroke="#1d0d17"/><path d="M-14,7H12" stroke="#e3b04b" stroke-width="1.400" stroke-dasharray="2.500 3"/><path d="M-10,11l-4,7M-3,11l-4,7M4,11l-4,7M11,10l-4,7" stroke="#d9b98a" stroke-width="1.300"/>`;
+// A Persian warship, 76 wide, that sails to the left. Its middle is at 0,0 and the water at 10. No player has its colours: plum, cream and gold.
+const sailOf = (cloth, stripe, sign) => `<path d="M-19,-37Q0,-33 19,-37Q27,-23 20,-8Q1,-13 -18,-8Q-9,-22 -19,-37z" fill="${cloth}"/><path d="M-19,-37L-12.500,-36Q-3,-22 -11.500,-9.500L-18,-8Q-9,-22 -19,-37zM-5.500,-35.300L2,-35Q10,-22 3,-11.600L-4,-11Q4,-23 -5.500,-35.300zM10,-35.800L19,-37Q27,-23 20,-8L11,-10.300Q18,-22 10,-35.800z" fill="${stripe}"/><path d="M-19,-37Q0,-33 19,-37Q27,-23 20,-8Q1,-13 -18,-8Q-9,-22 -19,-37z" fill="none" stroke="#2b1320" stroke-width="1.300"/><circle cx="4" cy="-22.500" r="6" fill="${sign}" stroke="#2b1320" stroke-width=".8"/>`;
+const shipOfPersia = (sail) => `<path d="M2,-44V2" stroke="#2b1320" stroke-width="2.400"/><path d="M2,-44L15,-41L2,-38z" fill="#e3b04b" stroke="#2b1320" stroke-width=".7"/><path d="M-19,-37L-29,-6M19,-37L31,-13" stroke="#2b1320" stroke-width=".7"/>${sail}<path d="M-20,-37.500H20" stroke="#2b1320" stroke-width="2.200" stroke-linecap="round"/>
+  <path d="M-39,9L-29,5Q-26,-3 -31,-12L-25,-7Q-12,0 12,-2Q26,-4 28,-20Q34,-26 38,-18Q31,-17 32,-7Q31,9 21,14H-23Q-31,14 -39,9z" fill="#5b2a3a" stroke="#1d0d17" stroke-width="1.300" stroke-linejoin="round"/><path d="M-39,9L-29,5L-27,9.500L-31,11.500z" fill="#e3b04b" stroke="#1d0d17" stroke-width=".8"/><path d="M-27,-3Q-8,4 13,2Q26,1 31,-9" fill="none" stroke="#e3b04b" stroke-width="1.700"/>${[-14, -6, 2, 10, 18].map((x, i) => `<circle cx="${x}" cy="${2 - Math.max(0, x - 9) * 0.2}" r="3.300" fill="${i % 2 ? "#f3e3c3" : "#a8327e"}" stroke="#1d0d17" stroke-width=".8"/>`).join("")}<circle cx="-23.500" cy="1.500" r="2.300" fill="#fff"/><circle cx="-24" cy="1.500" r="1" fill="#1d0d17"/>`;
+const OARS = `<g class="oars"><path d="M-17,8l-6,11M-10,8l-6,11M-3,8l-6,11M4,8l-6,11M11,8l-6,11M18,7l-6,11" stroke="#e8cd9c" stroke-width="1.700" stroke-linecap="round"/></g>`;
+const WAKE = `<path d="M-37,14q7,-5 14,0M-14,17q7,-4 13,0t13,0M20,15q7,-4 14,0t12,1" fill="none" stroke="#fff" stroke-width="1.600" stroke-linecap="round" opacity=".55"/>`;
+const PERSIAN = shipOfPersia(sailOf("#f3e3c3", "#8a2365", "#e3b04b"));
+const PERSIAN_LEADER = shipOfPersia(sailOf("#e3b04b", "#5a1748", "#f3e3c3")); // of each pack
+const PERSIAN_SHIP = `<g transform="translate(0,2) scale(.62)">${OARS}${PERSIAN}</g>`; // for plates and lists: 48 wide
 const WREATH = [0, 1, 2, 3, 4, 5].flatMap((i) => [-1, 1].map((side) => {
   const turn = (0.32 + i * 0.42) * side;
   const [x, y] = [Math.sin(turn) * 40, Math.cos(turn) * 40];
   return `<path transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${((-turn * 180) / Math.PI + side * 70).toFixed(0)})" d="M0,-13Q8,0 0,13Q-8,0 0,-13z" fill="${GOLD}" stroke="#a8741a" stroke-width="1.300"/>`;
 })).join("");
-const BATTLE_TIME = { arrives: 1600, each: 95, flies: 620, between: 650, ends: 2600, waits: 1500 }; // milliseconds
+const BATTLE_TIME = { waits: 1500, arrives: 1500, says: 500, single: 450, each: 150, flies: 1150, between: 700, sinks: 1700, quiet: 2200, lands: 1800, ends: 3000, most: 10500, faster: 3 }; // milliseconds. When the volleys would last longer than "most", they go faster
+const LAST_THROW = { pace: 0.5, comes: 90 }; // it flies half as fast as the first, and so far the last ship rows towards us before it
+const APPROACH = 60; // so far the fleet rows towards the coast during the battle
+const VOLLEY = 6; // at most so many ships are hit at once
+const BESIDE = { catapult: 84, ship: -78 }; // where they stand, from the middle of the tower
+const PACK = { apart: 60, behind: 34, high: 80, size: 0.6, small: 0.5, waits: 48, glides: 7000 }; // the ships of a pack, how far from the shore it waits (pixels), and how long the packs row after a tile (milliseconds, the same as in the style)
+const ON_FIRE = `<g class="burns">${at(-8, -6, 0.6, FLAME)}${at(12, -8, 0.48, FLAME)}</g>`;
+// What flies at the fleet, and what it does to a ship. On a plate and in the air it is the same picture.
+const bare = (good) => GOOD_PICTURE[good].replace(PLATE, "");
+const MISSILES = {
+  boulder: { picture: `<path d="M-11,3Q-13,-7 -4,-11Q7,-13 11,-4Q14,6 5,10Q-6,13 -11,3z" fill="#9aa3a5" stroke="#4d565a" stroke-width="1.300"/><path d="M-6,-6q4,-3 8,-2M-2,5q5,1 7,-3" stroke="#d7dddd" stroke-width="1.600" fill="none"/>`, size: 1.7, how: "breaks", sound: "shot" },
+  M: { picture: bare("M"), size: 1.3, how: "breaks", sound: "shot" },
+  W: { picture: `${at(3, -9, 0.34, FLAME)}${bare("W")}${at(-7, -5, 0.3, FLAME)}`, size: 1.35, how: "burns", sound: "fire" },
+  O: { picture: `${at(0, -15, 0.28, FLAME)}${bare("O")}`, size: 1.35, how: "burns", sound: "fire" },
+  L: { picture: `<path d="M-14,0Q-5,-9 7,-3L14,-8L12,0L14,8L7,3Q-5,9 -14,0z" fill="#8fc7d6" stroke="#1f5f73" stroke-width="1.200"/><circle cx="-8" cy="-1" r="1.500" fill="#231d2b"/><path d="M-3,-4q3,4 0,8" fill="none" stroke="#1f5f73"/>`, size: 1.5, how: "isPulledDown", sound: "scylla" },
+  ship: { picture: SHIP_PICTURE, size: 1, how: "tipsOver", sound: "take" },
+  ram: { picture: `${SHIP_PICTURE}<path d="M-14,3L-24,7L-13,9z" fill="#ffc26b" stroke="#4a2708"/>`, size: 1, how: "tipsOver", sound: "take" },
+  sun: { picture: at(0, 0, 0.5, FLAME), size: 1.6, how: "burns", sound: "fire" },
+};
+const SPLASH = `<ellipse cy="12" rx="30" ry="8" fill="none" stroke="#fff" stroke-width="3"/><path d="M-24,8L-34,-4M-9,6L-12,-9M9,6L12,-9M24,8L34,-4" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>`;
 const SHIELD_AND_HELMET = `<circle cx="0" cy="10" r="33" fill="#c9742a" stroke="#6b3a14" stroke-width="3"/><circle cx="0" cy="10" r="24" fill="none" stroke="${GOLD}" stroke-width="3"/><g transform="translate(0,10) scale(1.350)">FLAG</g><path d="M-26,-22Q-30,-52 0,-54Q32,-52 28,-22L18,-26Q14,-36 0,-36Q-14,-36 -17,-26z" fill="${GOLD}" stroke="#a8741a" stroke-width="2"/><path d="M-30,-40Q-22,-66 6,-64Q30,-62 36,-34Q24,-54 2,-54Q-18,-54 -30,-40z" fill="#b3261e" stroke="#5d120e" stroke-width="1.500"/>`;
 
 // Shows the Persian fleet: behind the map, on its plate, in the last round, in the battle, and who is crowned after it.
@@ -12656,6 +12699,7 @@ class Armada {
   begin() {
     this.isBusy = this.isAnnounced = this.isFought = false;
     this.stopBattle?.();
+    this.packs = null;
     byId("fleet").innerHTML = "";
     for (const name of ["horizon", "lastTurn", "battle"]) byId(name).hidden = true;
     for (const name of ["sails", "crown"]) if (byId(name).open) byId(name).close();
@@ -12696,29 +12740,29 @@ class Armada {
     this.turn = this.page.view.turnOf(player);
     box.style.rotate = `${this.turn}deg`;
     box.showModal();
+    box.scrollTop = 0; // the focus on its button must not hide the title
   }
   turnOn(box) {
     this.turn += this.game.players === 2 ? 180 : 90;
     box.style.rotate = `${this.turn}deg`;
   }
   static horizonPicture() {
-    const ships = times(15, (i) => {
-      const row = i % 3;
-      return at(34 + Math.floor(i / 3) * 92 + row * 27, 60 + row * 24, 0.5 + row * 0.24, PERSIAN_SHIP);
-    }).join("");
+    const packs = Armada.packsOf(16).map((pack, n) => pack.toSorted((a, b) => a.y - b.y).map(({ x, y }) => at(82 + n * 153 + x * 0.68, 92 + (n % 2) * 8 + y * 0.8, 0.86, PERSIAN_SHIP)));
+    const ships = packs.flat().join("");
     return `<svg class="picture" viewBox="0 0 470 140" aria-hidden="true"><path d="M0,0H470V140H0z" fill="#e58a5a"/><circle cx="235" cy="62" r="40" fill="#ffd98a"/><path d="M0,62H470V140H0z" fill="#2f6f86"/><path d="M200,70h70M190,82h90M205,95h60" stroke="#ffd98a" stroke-width="3" opacity=".6"/>${ships}</svg>`;
   }
   // What sinks how many: only what this game has.
   whatSinks() {
     const { game } = this;
     const one = (picture, box, words, count) => `<span><svg viewBox="${box}" aria-hidden="true">${picture}</svg><b>${count}</b>${words}</span>`;
-    const closed = `<path d="M-24,-18H24V18H-24z" fill="#e8d9a4" stroke="${INK}"/><path d="M-13,8Q-20,-4 -10,-14Q-9,-6 -5,-6Q-3,-10 -5,-15Q6,-6 -1,8z" fill="#e2742b"/><path d="M11,8Q4,-4 14,-14Q15,-6 19,-6Q21,-10 19,-15Q30,-6 23,8z" fill="#e2742b"/>`;
+    // Four real tiles: a city, mountains, a grove and a lake.
+    const lands = ["CCCC", "MMMM", "OOOO", "LLLL"].map((edges, i) => at(i * 110, 0, 1, this.page.painter.cardPicture(new Card(edges)))).join("");
     const goods = ["W", "O", "L", "M"].map((good, i) => at(i % 2 ? 12 : -12, i < 2 ? -9 : 9, 0.62, GOOD_PICTURE[good])).join("");
-    const signs = [one(closed, "-32 -26 64 52", "each tile of a land that you close now", SINKS.tile)];
+    const signs = [one(lands, "0 0 430 100", "each tile of a land that you close now", SINKS.tile).replace("<span>", `<span class="lands">`)];
     if (game.civilisation) signs.push(one(goods, "-28 -23 56 46", "each good", SINKS.good), one(GOOD_PICTURE.B, "-20 -16 40 32", "bronze", SINKS.bronze), one(SHIP_PICTURE, "-20 -22 40 36", "each ship of yours that sails", SINKS.ship));
     if (game.siege) signs.push(one(BUILDING_PICTURE.catapult, "-38 -30 76 56", "each catapult", SINKS.catapult));
     if (game.civilisation) signs.push(one(HEAD_OF_COLOSSUS, "22 -4 56 46", "the finished Colossus", SINKS.colossus));
-    return `<p>How many ships does it sink?</p><div class="sinks">${signs.join("")}</div>`;
+    return `<p>How many ships does it sink?</p><div class="sinks sinks${signs.length}">${signs.join("")}</div>`;
   }
   explain() {
     const { left, top, width, height } = byId("horizon").getBoundingClientRect();
@@ -12727,28 +12771,119 @@ class Armada {
     const now = missing > 0 ? `<b>${missing} are too many for us!</b>` : "<b>Now we can stop them all.</b> Do not spend too much!";
     this.page.explainer.show(Explainer.plate(PERSIAN_SHIP, "-28 -26 56 48", "The Persian fleet", `<b>${ships} ships.</b> ${sunk} are sunk, and we can sink ${ready} more. ${now}`, this.whatSinks()), left + width / 2, top + height / 2);
   }
-  // Behind the map: every ship that is not sunk, in a ring that gets narrower with every tile.
+  // How the fleet sails: packs of about six, and in each pack a place for every ship, from the middle of the pack. No two lie quite the same.
+  static packsOf(ships) {
+    const count = ships < 4 ? 1 : limit(Math.round(ships / 5.6), 2, 8);
+    return times(count, (n) => {
+      const size = Math.floor(ships / count) + (n < ships % count ? 1 : 0);
+      const inRow = Math.ceil(Math.sqrt(size * 1.2));
+      const rows = Math.ceil(size / inRow);
+      return times(size, (i) => {
+        const row = Math.floor(i / inRow);
+        const wide = Math.min(inRow, size - row * inRow);
+        const shy = (seed) => luck(n * 17 + i * 5 + seed) - 0.5;
+        return { x: ((i % inRow) - (wide - 1) / 2) * PACK.apart + (row % 2 ? 24 : -8) + shy(1) * 20, y: (row - (rows - 1) / 2) * PACK.behind + shy(2) * 16 };
+      });
+    });
+  }
+  // How far the island reaches from the middle of the screen in this direction, and how far the screen does.
+  roomTowards(turn, { width, height }, tiles) {
+    const [x, y] = [Math.cos(turn), Math.sin(turn)];
+    const edge = Math.min(width / 2 / Math.max(0.01, Math.abs(x)), height / 2 / Math.max(0.01, Math.abs(y)));
+    const beside = this.page.view.cardSize / 2 + PACK.high / 2; // so near to its line, a tile is in the way of the pack
+    const inTheWay = tiles.filter((tile) => Math.abs(tile.x * y - tile.y * x) < beside).map((tile) => tile.x * x + tile.y * y);
+    return { x, y, edge, coast: Math.max(0, ...inTheWay) + this.page.view.cardSize / 2 };
+  }
+  // Each pack comes from its own side, where there is most water, and stays on that course.
+  chooseCourses(count, part, tiles) {
+    const sides = times(48, (i) => (i / 48) * 2 * Math.PI).map((turn) => {
+      const { x, y, edge, coast } = this.roomTowards(turn, part, tiles);
+      const isBelowPlate = x > 0 && y < 0 && Math.abs(x * edge) > part.width / 2 - 190 && Math.abs(y * edge) > part.height / 2 - 130;
+      return { turn, room: edge - coast - (isBelowPlate ? 300 : 0) };
+    });
+    const between = (a, b) => Math.abs(remainder(a - b + Math.PI, 2 * Math.PI) - Math.PI);
+    const chosen = [];
+    for (let apart = (1.3 * Math.PI) / count; chosen.length < count; apart *= 0.85) {
+      for (const { turn } of sides.toSorted((a, b) => b.room - a.room))
+        if (chosen.length < count && chosen.every((other) => between(turn, other) > apart)) chosen.push(turn);
+    }
+    return chosen;
+  }
+  // Around the island: with every tile all packs row a little closer to the shore, and then they wait. No ship grows, and none ever sails away.
   showFleet() {
     const { game } = this;
     const { persians } = game;
     const sheet = byId("fleet");
-    const { left = 0, top = 0, width: w, height: h } = this.page.view.freePart();
-    if (sheet.childElementCount !== persians.ships) sheet.innerHTML = times(persians.ships, () => `<g class="sail" opacity="0"><g>${PERSIAN_SHIP}</g></g>`).join("");
-    const { sunk } = persians.countNow(game);
-    const near = persians.end ? 1 : 1 - limit(game.pile.left / SAILS_FROM);
-    const order = times(persians.ships, (i) => i).toSorted((a, b) => luck(a * 7.3 + 1) - luck(b * 7.3 + 1)); // they go down all around the island
-    [...sheet.children].forEach((ship, i) => {
-      const turn = ((i + 0.5 + 0.5 * (luck(i + 3) - 0.5)) / persians.ships) * 2 * Math.PI;
-      const far = blend(1.02, 0.8, near) - 0.13 * luck(i + 40);
-      const spot = (axis) => limit(axis * far, -0.965, 0.965); // a ring with corners fills the edges of the screen
-      const x = left + w / 2 + (w / 2) * spot(Math.cos(turn) * 1.25);
-      const y = top + h / 2 + (h / 2) * spot(Math.sin(turn) * 1.25);
-      const size = blend(0.7, 1.35, near) * (w < 600 ? 0.75 : 1);
-      ship.style.transform = `translate(${x.toFixed(0)}px,${y.toFixed(0)}px) scale(${size.toFixed(2)})`;
-      ship.firstElementChild.setAttribute("transform", `scale(${x > left + w / 2 ? 1 : -1},1)`);
-      ship.setAttribute("opacity", 1);
-      ship.style.opacity = order.indexOf(i) < sunk ? 0 : 1;
+    const { width, height } = this.page.view.freePart();
+    const size = width < 600 || height < 500 ? PACK.small : PACK.size;
+    const { cards } = game.board;
+    if (!this.packs) {
+      this.packs = this.packsAtSea(Armada.packsOf(persians.ships), cards);
+      sheet.innerHTML = this.packs.map((pack, n) => Armada.packPicture(pack.places, n, size)).join("");
+      this.moveWithMap();
+    }
+    const near = persians.end ? 1 : 1 - limit(game.pile.left / (SAILS_FROM + 1));
+    [...sheet.children].forEach((picture, n) => {
+      const pack = this.packs[n];
+      this.rowCloser(pack, cards, near);
+      setStyle(picture, "translate", `${pack.x.toFixed(1)}px ${pack.y.toFixed(1)}px`);
+      picture.classList.toggle("east", pack.looksEast);
     });
+    const { sunk } = persians.countNow(game);
+    const order = times(persians.ships, (i) => i).toSorted((a, b) => luck(a * 7.3 + 1) - luck(b * 7.3 + 1)); // they go down all around the island
+    sheet.querySelectorAll(".sail").forEach((ship, i) => ship.classList.toggle("sunk", order.indexOf(i) < sunk));
+    this.row(sheet);
+  }
+  // Where each pack is first seen: at the edge of the screen, and never on the island. From then on it has a place on the map, like a tile.
+  packsAtSea(packs, cards) {
+    const { view } = this.page;
+    const { width, height } = view.freePart();
+    const scale = view.cardSize / 100;
+    const { middle } = view;
+    const tiles = cards.map(middleOf).map(({ x, y }) => ({ x: (x - middle.x) * scale, y: (y - middle.y) * scale }));
+    return this.chooseCourses(packs.length, { width, height }, tiles).map((turn, n) => {
+      const { x, y, edge, coast } = this.roomTowards(turn, { width, height }, tiles);
+      const far = Math.max(edge, coast + 2 * PACK.high) / scale;
+      const pack = { places: packs[n], x: middle.x + x * far, y: middle.y + y * far, looksEast: x < 0 };
+      return { ...pack, start: Armada.shoreFrom(pack, cards).far, waits: 50 + PACK.waits / scale };
+    });
+  }
+  // The nearest point of the island, and how far it is.
+  static shoreFrom({ x, y }, cards) {
+    const points = cards.map(middleOf).map((tile) => ({ x: limit(x, tile.x - 50, tile.x + 50), y: limit(y, tile.y - 50, tile.y + 50) }));
+    return points.map((point) => ({ ...point, far: Math.hypot(point.x - x, point.y - y) })).reduce((best, one) => (one.far < best.far ? one : best));
+  }
+  // Straight towards the nearest shore, as near as it may be now. A tile laid in front of a pack makes it wait: it never turns back.
+  rowCloser(pack, cards, near) {
+    const shore = Armada.shoreFrom(pack, cards);
+    const step = shore.far - blend(pack.start, Math.min(pack.start, pack.waits), near);
+    if (step <= 0) return;
+    const [x, y] = [(shore.x - pack.x) / shore.far, (shore.y - pack.y) / shore.far];
+    pack.x += x * step;
+    pack.y += y * step;
+    if (Math.abs(x) > 0.2) pack.looksEast = x > 0;
+  }
+  // The fleet lies on the map. When a player moves or zooms the map, it goes with it.
+  moveWithMap() {
+    if (!this.packs) return;
+    const { screen, cardSize } = this.page.view;
+    const scale = cardSize / 100;
+    setStyle(byId("fleet"), "transform", `translate(${(-screen.left * scale).toFixed(1)}px,${(-screen.top * scale).toFixed(1)}px) scale(${scale.toFixed(4)})`);
+    setStyle(byId("fleet"), "--same", (1 / scale).toFixed(4));
+  }
+  // The oars move only while the packs do.
+  row(sheet) {
+    sheet.classList.add("rows");
+    clearTimeout(this.rowing);
+    this.rowing = setTimeout(() => sheet.classList.remove("rows"), PACK.glides);
+  }
+  static packPicture(places, n, size) {
+    const ships = places
+      .map((place, i) => ({ ...place, picture: i === 0 ? PERSIAN_LEADER : PERSIAN }))
+      .toSorted((a, b) => a.y - b.y)
+      .map(({ x, y, picture }) => `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) "><g class="hull"><g class="sail">${WAKE}${OARS}${picture}${ON_FIRE}</g></g></g>`)
+      .join("");
+    return `<svg class="pack" style="--late:${(n * 0.35).toFixed(2)}s" viewBox="-150 -100 300 200" width="${300 * size}" height="${200 * size}">${ships}</svg>`;
   }
   // At the top right of the free part: how many still sail, and who can stop them. It turns to whoever has the turn.
   showPlate() {
@@ -12779,10 +12914,15 @@ class Armada {
     const sinks = Persians.goodsSink(own);
     const { missing } = persians.countNow(game);
     const canBuild = game.sitesToBuild.length > 0 && !rivalsTurn;
+    const { ships, catapults } = persians.forcesOf(game, player);
+    const alsoFights = [[catapults / SINKS.catapult, "catapult", BUILDING_PICTURE.catapult, "-38 -30 76 56", catapults], [ships / SINKS.ship, "ship", SHIP_PICTURE, "-20 -22 40 36", ships]]
+      .filter(([count]) => count > 0)
+      .map(([count, name, picture, box, sunk]) => `<span>${count}<svg viewBox="${box}" aria-hidden="true">${picture}</svg><span class="hidden">${count === 1 ? name : `${name}s`}</span> ${count === 1 ? "sinks" : "sink"} <b>${sunk}</b></span>`);
     const goods = Object.entries(own).filter(([, count]) => count > 0).map(([good, count]) => `<span class="good">${count}${Explainer.symbolOf(good)}</span>`).join("");
     box.innerHTML = `<h3>${Banner.withFlags(`Player ${player}`, page.banner.rivalName)}, last turn!</h3>
       <p>${missing > 0 ? `<b>${Explainer.count(missing, "ship")} too many</b>, even with all our goods.` : "Together we can stop them, <b>if nobody spends too much</b>."}</p>
       <div class="chestNow">${goods || "Your chest is empty."}</div>
+      ${alsoFights.length > 0 ? `<p class="alsoFights">Also in the battle: ${alsoFights.join(" ")}</p>` : ""}
       ${canBuild ? "<p>Tap a hammer to <b>build for yourself</b>, or throw:</p>" : "<p></p>"}
       <button${rivalsTurn ? " disabled" : ""}>${sinks > 0 ? `Throw everything!<small>sinks ${Explainer.count(sinks, "ship")}, +${sinks * POINTS_FOR_SHIP} points</small>` : "Go on"}</button>`;
     const turn = page.view.turnOf(player);
@@ -12791,7 +12931,7 @@ class Armada {
     const middle = { 0: [left + width / 2, top + height - half], 180: [left + width / 2, top + half], 90: [left + half, top + height / 2], 270: [left + width - half, top + height / 2] }[remainder(turn, 360)];
     box.style.transform = `translate(${middle[0]}px,${middle[1]}px) translate(-50%,-50%) rotate(${turn}deg)`;
   }
-  // ---- The battle. One picture for every screen: the fleet comes from above, and the coast with the players is below.
+  // ---- The battle. The fleet comes from above, and the coast with the players is below. All ships are equally large.
   async beginBattle() {
     this.isFought = true;
     this.isBusy = true;
@@ -12800,88 +12940,36 @@ class Armada {
     byId("horizon").hidden = true;
     if (this.page.canMove) await this.fight();
     if (game !== this.game) return;
+    if (game.persians.end.holds) byId("fleet").innerHTML = "";
     this.isBusy = false;
     this.crown();
   }
-  async fight() {
-    const { persians, civilisation } = this.game;
-    const { ships, end } = persians;
-    const layer = byId("battle");
-    const isWide = innerWidth > innerHeight;
-    const [W, H] = isWide ? [Math.round((600 * innerWidth) / innerHeight), 600] : [600, Math.round((600 * innerHeight) / innerWidth)];
-    const coast = H - 118;
-    const columns = Math.ceil(Math.sqrt((ships * W) / (H * 0.62)));
-    const rows = Math.ceil(ships / columns);
-    const places = times(ships, (i) => {
-      const row = Math.floor(i / columns); // the nearest row first
-      const part = 1 - row / Math.max(1, rows);
-      const wide = Math.min(columns, ships - row * columns);
-      return { x: (W * ((i % columns) + 0.5 + (row % 2 ? 0.16 : -0.16))) / wide, y: blend(100, coast - 74, part), size: blend(0.75, 1.45, part) * Math.min(1, W / columns / 74) };
-    });
-    const count = () => `<g id="stillThere" transform="translate(${W / 2},40)"><rect x="-74" y="-28" width="148" height="56" rx="16" fill="#3a1737e8" stroke="#e3b04b" stroke-width="2"/>${at(-34, 3, 1, PERSIAN_SHIP)}<text x="28" y="11" text-anchor="middle" font-size="32" font-weight="700" fill="#fff">${ships}</text></g>`;
-    const spots = end.by.map((_, i) => (W * (i + 1)) / (end.by.length + (end.colossus ? 2 : 1)));
-    const people = end.by.map(({ player }, i) => `<g class="army" transform="translate(${spots[i]},${coast + 26})"><path d="M-44,60V4H-30V-6H-16V4H-7V-6H7V4H16V-6H30V4H44V60z" fill="#e6d6b0" stroke="#8d8370" stroke-width="2"/><g transform="translate(-14,-46) scale(2.100)">${flagShape(player)}</g><g class="says" opacity="0"><rect x="-32" y="-88" width="64" height="34" rx="11" fill="#fff8e2" stroke="${INK}"/><text y="-63" text-anchor="middle" font-size="23" font-weight="700" fill="${INK}"></text></g></g>`).join("");
-    const giant = end.colossus ? `<g transform="translate(${W - W / (end.by.length + 2) - 62},${coast - 86}) scale(1.300)">${Statue.colossus({ stones: Array(9).fill(0), missing: 0 }, false)}</g>` : "";
-    layer.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="redSky" x2="0" y2="1"><stop offset="0" stop-color="#40234f"/><stop offset="1" stop-color="#e2683f"/></linearGradient><linearGradient id="darkSea" x2="0" y2="1"><stop offset="0" stop-color="#8a4a52"/><stop offset=".3" stop-color="#2b6077"/><stop offset="1" stop-color="#174057"/></linearGradient></defs>
-      <path d="M0,0H${W}V76H0z" fill="url(#redSky)"/><path d="M0,74H${W}V${H}H0z" fill="url(#darkSea)"/><path d="${times(26, (i) => `M${(luck(i) * W).toFixed(0)},${(90 + luck(i + 50) * (coast - 90)).toFixed(0)}q9,-5 18,0t18,0`).join("")}" fill="none" stroke="#fff" stroke-width="2" opacity=".22"/>
-      <g id="lines">${[...places].map((place, i) => ({ ...place, i })).reverse().map(({ x, y, size, i }) => `<g transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${size.toFixed(2)})"><g data-ship="${i}">${PERSIAN_SHIP}</g></g>`).join("")}</g>
-      <path d="M0,${coast + 58}Q${W * 0.2},${coast + 36} ${W * 0.45},${coast + 54}T${W},${coast + 44}V${H}H0z" fill="#d9c27e" stroke="#a8864a" stroke-width="3"/>${giant}${people}<g id="shots"></g>${count()}<g id="verdict" opacity="0"><rect x="${W / 2 - 230}" y="${H * 0.4 - 56}" width="460" height="112" rx="22" fill="${end.holds ? "#fff8e2" : "#2b1320"}" stroke="#e3b04b" stroke-width="4"/><text x="${W / 2}" y="${H * 0.4 + 16}" text-anchor="middle" font-size="46" font-family="GFS Didot, serif" fill="${end.holds ? INK : "#fff"}">${end.holds ? "We stopped them!" : "The Persians land!"}</text></g></svg><button>Skip</button>`;
-    layer.hidden = false;
-    let isOff = false;
-    const waits = [];
-    const wait = (time) => new Promise((done) => { if (isOff) return done(); const timer = setTimeout(done, time); waits.push(() => { clearTimeout(timer); done(); }); });
-    this.stopBattle = () => { isOff = true; waits.forEach((go) => go()); layer.hidden = true; layer.innerHTML = ""; };
-    layer.querySelector("button").onclick = () => this.stopBattle();
-    layer.querySelector("#lines").animate([{ transform: "translateY(-46px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: BATTLE_TIME.arrives, easing: "ease-out" });
-    await wait(BATTLE_TIME.arrives);
-    let next = 0;
-    const attack = async (number, x, y, picture) => {
-      for (let i = 0; i < number && !isOff; i++) {
-        if (next < ships) this.sink(layer, next++, places, [x, y], picture(i), () => { const text = layer.querySelector("#stillThere text"); if (text) text.textContent = Number(text.textContent) - 1; });
-        await wait(BATTLE_TIME.each);
-      }
-      await wait(BATTLE_TIME.flies + BATTLE_TIME.between);
+  // What flies, in volleys of equal things. The players take turns: first their catapults, then what they threw from their chests, and then their ships. "sinks" is how many ships go down for each thing.
+  static volleysOf({ persians }) {
+    const { end } = persians;
+    const ofPlayer = ({ player, ships, catapults }) => {
+      const offered = [...persians.offered[player - 1]];
+      const goods = ["W", "M", "O", "L"].map((good) => [good, offered.filter((one) => one === good).length, SINKS.good]);
+      const rams = offered.filter((one) => one === INGOT).length;
+      const all = [["boulder", catapults / SINKS.catapult, SINKS.catapult], ...goods, ["ram", rams, SINKS.bronze], ["ship", ships, SINKS.ship]];
+      return all.flatMap(([kind, count, sinks]) => {
+        const most = Math.floor(VOLLEY / sinks);
+        return times(Math.ceil(count / most), (i) => ({ player, kind, sinks, count: Math.min(most, count - i * most) }));
+      });
     };
-    const fire = () => `<path d="M-6,6Q-12,-5 -1,-13Q-1,-7 3,-7Q4,-11 3,-14Q12,-5 6,6z" fill="#ff9a3c" stroke="#b3401a"/>`;
-    for (const [i, { player, all }] of end.by.entries()) {
-      if (all === 0 || isOff) continue;
-      const says = layer.querySelectorAll(".says")[i];
-      says.querySelector("text").textContent = all;
-      says.setAttribute("opacity", 1);
-      says.animate([{ opacity: 0, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 260 });
-      this.page.sounds.play("shot");
-      const offered = persians.offered[player - 1];
-      await attack(all, spots[i], coast - 6, (n) => (offered[n] ? at(0, 0, 0.8, GOOD_PICTURE[offered[n]]) : fire()));
-    }
-    if (end.colossus && !isOff) {
-      this.page.sounds.play("fire");
-      await attack(end.colossus, W - W / (end.by.length + 2) - 34, coast - 92, () => at(0, 0, 2, fire()));
-    }
-    if (isOff) return;
-    if (!end.holds) for (let i = next; i < ships; i++) layer.querySelector(`[data-ship="${i}"]`).animate([{ transform: "none" }, { transform: `translate(${((W / 2 - places[i].x) * 0.5) / places[i].size}px,${(coast + 30 - places[i].y) / places[i].size}px) scale(1.6)` }], { duration: 1500, easing: "ease-in", fill: "forwards" });
-    if (!end.holds) await wait(1300);
-    this.page.sounds.play(end.holds ? "age" : "quake");
-    const verdict = layer.querySelector("#verdict");
-    if (verdict) { verdict.setAttribute("opacity", 1); verdict.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 400 }); }
-    await wait(BATTLE_TIME.ends);
-    this.stopBattle();
+    const lists = end.by.map(ofPlayer);
+    const inTurns = times(Math.max(0, ...lists.map(({ length }) => length)), (i) => lists.flatMap((list) => list.slice(i, i + 1))).flat();
+    return end.colossus > 0 ? [...inTurns, { player: 0, kind: "sun", sinks: 1, count: end.colossus }] : inTurns;
   }
-  // Something flies in a bow to a ship. It burns, leans over and goes down.
-  sink(layer, i, places, [fromX, fromY], picture, counts) {
-    const { x, y, size } = places[i];
-    const shots = layer.querySelector("#shots");
-    const shot = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    shot.innerHTML = picture;
-    shots.append(shot);
-    const steps = times(9, (n) => { const part = n / 8; return { transform: `translate(${blend(fromX, x, part)}px,${blend(fromY, y, part) - 90 * Math.sin(part * Math.PI)}px) rotate(${part * 300}deg)` }; });
-    const ship = layer.querySelector(`[data-ship="${i}"]`);
-    shot.animate(steps, { duration: BATTLE_TIME.flies, fill: "forwards" }).onfinish = () => {
-      shot.remove();
-      if (!ship.isConnected) return;
-      counts();
-      ship.insertAdjacentHTML("beforeend", `<g><path d="M-14,6Q-22,-12 -8,-28Q-7,-16 0,-15Q4,-24 1,-32Q22,-14 13,6z" fill="#ff7a2e"/><path d="M-6,6Q-10,-5 -1,-14Q4,-6 6,-9Q10,0 6,6z" fill="#ffe38a"/></g>`);
-      ship.animate([{ transform: "none", opacity: 1 }, { transform: "rotate(-9deg)", opacity: 1, offset: 0.35 }, { transform: `translateY(${22 / size}px) rotate(-34deg) scaleY(.6)`, opacity: 0 }], { duration: 1100, easing: "ease-in", fill: "forwards" });
-    };
+  async fight() {
+    const { persians } = this.game;
+    const { end } = persians;
+    const afloat = persians.ships - persians.countNow(this.game).sunk;
+    if (afloat === 0) return;
+    const stage = new Stage(byId("battle"), end, afloat, (name) => this.page.sounds.play(name));
+    this.stopBattle = () => stage.stop();
+    await stage.play(Armada.volleysOf(this.game));
+    stage.stop();
   }
   // First the group, then the one player with the most points, and whoever sank most.
   crown() {
@@ -12898,6 +12986,358 @@ class Armada {
     const row = ({ player, all }) => `<tr><td>${name(player)}</td><td>${all} <svg viewBox="-28 -26 56 48" aria-hidden="true">${PERSIAN_SHIP}</svg></td><td><b>${totals[player - 1]}</b> points</td></tr>`;
     box.querySelector("div").innerHTML = `${end.holds ? `<h2>We won together!</h2><p>All ${ships} Persian ships are sunk. And now:</p><div class="crowned">${wreath}<span><b>${names(winners)} ${wins}!</b><br>${Math.max(...totals)} points</span></div>` : `<h2>The Persians have won</h2>${Armada.horizonPicture()}<p><b>${Explainer.count(end.missing, "ship")}</b> got through. Nobody wins this time.</p>`}${saviour}<table>${[...end.by].sort((a, b) => totals[b.player - 1] - totals[a.player - 1]).map(row).join("")}</table>`;
     this.openFor(box, end.holds ? winners[0] : game.mover);
+  }
+}
+
+// The picture of the battle, on the whole screen: which ship is hit by what, and how it goes down.
+class Stage {
+  constructor(layer, { by, colossus, holds }, ships, play) {
+    Object.assign(this, { layer, by, colossus, holds, ships, sound: play });
+    this.speed = 1;
+    this.isOff = false;
+    this.waits = new Set();
+    const isWide = innerWidth > innerHeight;
+    [this.width, this.height] = isWide ? [Math.round((600 * innerWidth) / innerHeight), 600] : [600, Math.round((600 * innerHeight) / innerWidth)];
+    this.coast = this.height - 128;
+    this.spots = times(by.length + (colossus > 0 ? 1 : 0), (i, _, all = by.length + (colossus > 0 ? 1 : 0)) => (this.width * (i + 0.5)) / all);
+    this.places = this.lastOneLast(this.placesFor(ships));
+    this.next = 0; // the ship that is hit next: the nearest pack first
+  }
+  // The packs lie beside each other and one behind the other, and the ships of all of them have one size.
+  placesFor(ships) {
+    const packs = Armada.packsOf(ships);
+    const sea = this.coast - 60 - 96;
+    const sizeWith = (columns) => Math.min(this.width / columns / 250, sea / Math.ceil(packs.length / columns) / 150, 1.35);
+    const columns = leastBy(packs.map((_, i) => i + 1), (one) => -sizeWith(one));
+    const rows = Math.ceil(packs.length / columns);
+    this.size = sizeWith(columns);
+    return packs.flatMap((pack, n) => {
+      const row = Math.floor(n / columns);
+      const wide = Math.min(columns, packs.length - row * columns);
+      const x = (this.width * ((n % columns) + 0.5)) / wide + (rows > 1 ? (row % 2 ? 0.07 : -0.07) * this.width : 0);
+      const y = 96 + sea * (1 - (row + 0.5) / rows) + (n % 2 ? 12 : -8);
+      return pack.map((place, i) => ({ x: x + place.x * this.size, y: y + place.y * this.size, isLeader: i === 0, looksLeft: x > this.width / 2 })).toSorted((a, b) => b.y - a.y);
+    });
+  }
+  // The golden sail that is nearest to us stays for the end.
+  lastOneLast(places) {
+    const last = leastBy(places.filter(({ isLeader }) => isLeader), ({ x, y }) => Math.abs(x - this.width / 2) - 2 * y);
+    return [...places.filter((place) => place !== last), last];
+  }
+  element(name) {
+    return this.layer.querySelector(name);
+  }
+  // Every movement here, so that a tap can make all of them faster.
+  move(element, steps, options) {
+    const movement = element.animate(steps, { fill: "forwards", ...options });
+    movement.playbackRate = this.speed;
+    return movement;
+  }
+  wait(time) {
+    if (this.isOff) return Promise.resolve();
+    return new Promise((done) => {
+      const wait = { left: time, since: performance.now(), done: () => { clearTimeout(wait.timer); this.waits.delete(wait); done(); } };
+      wait.timer = setTimeout(wait.done, time / this.speed);
+      this.waits.add(wait);
+    });
+  }
+  goFaster() {
+    if (this.speed > 1) return;
+    for (const wait of this.waits) {
+      clearTimeout(wait.timer);
+      wait.timer = setTimeout(wait.done, Math.max(0, wait.left - (performance.now() - wait.since)) / BATTLE_TIME.faster);
+    }
+    this.speed = BATTLE_TIME.faster;
+    for (const one of this.layer.getAnimations({ subtree: true })) one.playbackRate = this.speed;
+  }
+  stop() {
+    this.isOff = true;
+    for (const wait of [...this.waits]) wait.done();
+    this.layer.hidden = true;
+    this.layer.innerHTML = "";
+    this.layer.onclick = null;
+  }
+  picture() {
+    const { width: W, height: H, coast, size } = this;
+    const ships = this.places
+      .map(({ x, y, isLeader, looksLeft }, i) => ({ y, svg: `<g class="course"><g data-ship="${i}" transform="translate(${x.toFixed(0)},${y.toFixed(0)}) scale(${size.toFixed(2)})"><g clip-path="url(#aboveWater)"><g class="hull" transform="scale(${looksLeft ? 1 : -1},1)"><g class="body">${OARS}${isLeader ? PERSIAN_LEADER : PERSIAN}</g></g></g><g class="wake">${WAKE}</g></g></g>` }))
+      .toSorted((a, b) => a.y - b.y)
+      .map(({ svg }) => svg)
+      .join("");
+    const wall = "M-48,64V6H-34V-4H-20V6H-7V-4H7V6H20V-4H34V6H48V64z";
+    const people = this.by.map(({ player }, i) => `<g class="tower" transform="translate(${this.spots[i].toFixed(0)},${coast + 40})">${Stage.people(player)}<path d="${wall}" fill="#e6d6b0" stroke="#8d8370" stroke-width="2"/><path d="M-48,22H48M-30,22V40M4,22V40M-48,40H48M-14,40V62M22,40V62" stroke="#b7a57c" fill="none"/><g transform="translate(-12,-44) scale(2)">${flagShape(player)}</g>${this.machines(i)}${this.moored(i)}<g class="says" opacity="0"></g></g>`).join("");
+    const giant = this.colossus > 0 ? `<g transform="translate(${(this.spots.at(-1) - 62).toFixed(0)},${coast - 72}) scale(1.250)">${Statue.colossus({ stones: Array(9).fill(0), missing: 0 }, false)}</g><g transform="translate(${this.spots.at(-1).toFixed(0)},${coast + 40})"><g class="says" opacity="0"></g></g>` : "";
+    const waves = times(30, (i) => `M${(luck(i) * W).toFixed(0)},${(100 + luck(i + 50) * (coast - 100)).toFixed(0)}q9,-5 18,0t18,0`).join("");
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="redSky" x2="0" y2="1"><stop offset="0" stop-color="#40234f"/><stop offset="1" stop-color="#e2683f"/></linearGradient><linearGradient id="morningSky" x2="0" y2="1"><stop offset="0" stop-color="#7fb8dc"/><stop offset="1" stop-color="#ffe3a0"/></linearGradient><linearGradient id="morningSea" x2="0" y2="1"><stop offset="0" stop-color="#f3c98a"/><stop offset=".3" stop-color="#58b3c4"/><stop offset="1" stop-color="#2f8ba6"/></linearGradient><clipPath id="sky"><path d="M0,0H${W}V70H0z"/></clipPath><radialGradient id="onlyThere" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${Math.max(W, H)}"><stop offset="0" stop-color="#0a1024" stop-opacity="0"/><stop offset=".1" stop-color="#0a1024" stop-opacity="0"/><stop offset=".3" stop-color="#0a1024" stop-opacity=".72"/></radialGradient><linearGradient id="darkSea" x2="0" y2="1"><stop offset="0" stop-color="#8a4a52"/><stop offset=".25" stop-color="#2f6b80"/><stop offset="1" stop-color="#1c4d63"/></linearGradient><clipPath id="aboveWater"><path d="M-120,-140H120V14H-120z"/></clipPath><clipPath id="bowHalf"><path d="M-120,-140H0L-5,-10L5,2L-3,40H-120z"/></clipPath><clipPath id="sternHalf"><path d="M120,-140H0L-5,-10L5,2L-3,40H120z"/></clipPath></defs>
+      <path d="M0,0H${W}V72H0z" fill="url(#redSky)"/><g class="morning" opacity="0"><path d="M0,0H${W}V72H0z" fill="url(#morningSky)"/></g><g clip-path="url(#sky)"><g id="sun" transform="translate(${W / 2},150)"><g class="rises"><circle r="74" fill="#fff3b8" opacity=".45"/><circle r="54" fill="#ffd45e"/></g></g></g><path d="M0,70H${W}V${H}H0z" fill="url(#darkSea)"/><g class="morning" opacity="0"><path d="M0,70H${W}V${H}H0z" fill="url(#morningSea)"/>${times(9, (i) => `<path d="M${W / 2 - 62 + i * 3},${84 + i * 24}h${124 - i * 6}" stroke="#ffe79a" stroke-width="7" stroke-linecap="round" opacity="${0.8 - i * 0.07}"/>`).join("")}</g><path d="${waves}" fill="none" stroke="#fff" stroke-width="2" opacity=".2"/>
+      <g id="lines">${ships}</g><g id="ownShips"></g>
+      <path d="M0,${coast + 66}Q${W * 0.2},${coast + 44} ${W * 0.45},${coast + 62}T${W},${coast + 52}V${H}H0z" fill="#d9c27e" stroke="#a8864a" stroke-width="3"/>${people}${giant}<path id="quiet" d="M0,0H${W}V${H}H0z" fill="url(#onlyThere)" opacity="0"/><path id="night" d="M0,0H${W}V${H}H0z" fill="#070a18" opacity="0"/><g id="shots"></g>
+      <g transform="translate(${W / 2},38)"><g id="stillThere"><rect x="-78" y="-29" width="156" height="58" rx="17" fill="#3a1737" stroke="#e3b04b" stroke-width="2"/>${at(-34, 8, 1.05, PERSIAN_SHIP)}<text x="32" y="12" text-anchor="middle" font-size="34" font-weight="700" fill="#fff">${this.ships}</text></g></g>
+      <g id="verdict" opacity="0"><rect x="${W / 2 - 230}" y="${H * 0.4 - 56}" width="460" height="112" rx="22" fill="${this.holds ? "#fff8e2" : "#2b1320"}" stroke="#e3b04b" stroke-width="4"/><text x="${W / 2}" y="${H * 0.4 + 14}" text-anchor="middle" font-size="40" font-weight="700" fill="${this.holds ? INK : "#fff"}">${this.holds ? "The fleet is beaten!" : "They got through!"}</text></g></svg><button>Skip</button><small>Tap: faster</small>`;
+  }
+  // Three people of this player look over the wall.
+  static people(player) {
+    return [-38, 14, 36].map((x, i) => `<g transform="translate(${x},${2 - (i % 2) * 3})"><g class="person"><g class="arms"><path d="M-6,2L-13,-9M6,2L13,-9" stroke="#e2b48c" stroke-width="3.600" stroke-linecap="round"/></g><path d="M-8,18V3Q0,-4 8,3V18z" fill="${PLAYER_COLOR[player]}" stroke="${INK}" stroke-width="1.200"/><circle cy="-7" r="6.500" fill="#e2b48c" stroke="${INK}" stroke-width="1.200"/><path d="M-6.500,-8Q-5,-15 1,-14Q7,-13 6.500,-7Q0,-11 -6.500,-8z" fill="#5a3820"/></g></g>`).join("");
+  }
+  // Beside the tower stand the catapults of this player, and in the water before it lie the ships. Where it is narrow, one sees one of each.
+  get fitsBeside() {
+    return this.width / this.spots.length > 260 ? 2 : 1;
+  }
+  machines(i) {
+    const count = Math.min(this.fitsBeside, (this.by[i].catapults ?? 0) / SINKS.catapult);
+    return times(count, (n) => at(BESIDE.catapult + n * 66, 28, 0.95, `${CATAPULT_BACK}<g transform="translate(4,6)"><g class="arm" style="transform:rotate(${ARM_DOWN}deg)">${CATAPULT_ARM}<g class="load">${at(0, -36, 1, CATAPULT_STONE)}</g></g></g>${CATAPULT_FRONT}`)).join("");
+  }
+  moored(i) {
+    return times(Math.min(this.fitsBeside, this.by[i].ships ?? 0), (n) => `<g class="moored" transform="translate(${BESIDE.ship - n * 52},-14) scale(1.400)">${SHIP_PICTURE}</g>`).join("");
+  }
+  // The arm goes up, the stone flies, and the next one lies there.
+  shootCatapult(index, n) {
+    const machines = this.layer.querySelectorAll(".tower")[index].querySelectorAll(".arm");
+    const which = machines.length > 0 ? n % machines.length : 0;
+    if (machines[which]) {
+      this.move(machines[which], [{ transform: `rotate(${ARM_DOWN}deg)` }, { transform: "rotate(24deg)", offset: 0.3 }, { transform: "rotate(18deg)", offset: 0.6 }, { transform: `rotate(${ARM_DOWN}deg)` }], { duration: 900 });
+      this.move(machines[which].querySelector(".load"), [{ opacity: 0 }, { opacity: 0, offset: 0.95 }, { opacity: 1 }], { duration: 1500 });
+    }
+    return this.spots[index] + BESIDE.catapult + which * 66;
+  }
+  async play(volleys) {
+    const { layer } = this;
+    layer.innerHTML = this.picture();
+    layer.hidden = false;
+    layer.onclick = ({ target }) => (target.closest("button") ? this.stop() : this.goFaster());
+    const { crowd, last } = Stage.story(volleys, this.ships, this.holds);
+    // They row towards us during the whole battle.
+    const lasts = crowd.reduce((sum, volley) => sum + Stage.lengthOf(volley), 0);
+    this.hurry = Math.max(1, lasts / BATTLE_TIME.most);
+    this.pace = this.hurry;
+    this.comes = BATTLE_TIME.arrives + lasts / this.hurry;
+    this.coming = this.move(this.element("#lines"), [{ transform: `translateY(${-APPROACH}px)` }, { transform: "none" }], { duration: this.comes });
+    this.move(this.element("#lines"), [{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
+    await this.wait(BATTLE_TIME.arrives);
+    for (const volley of crowd) if (!this.isOff) await this.throwVolley(volley);
+    if (!this.isOff && last) await this.throwLast(last);
+    if (!this.isOff && !this.holds) await this.land();
+    if (!this.isOff) await this.end();
+  }
+  // The battle as a story. It begins with single throws, then the volleys come faster and closer together, and one last throw waits for the end.
+  // Nothing flies when all ships are sunk. Who has lost sees the last stone fall into the water.
+  static story(volleys, ships, holds) {
+    let left = ships;
+    const flown = [];
+    for (const volley of volleys) {
+      const count = Math.min(volley.count, Math.ceil(left / volley.sinks));
+      if (count > 0) flown.push({ ...volley, count });
+      left = Math.max(0, left - count * volley.sinks);
+    }
+    const final = flown.at(-1);
+    const last = holds ? final && { ...final, count: 1 } : { player: volleys.at(-1)?.player || 1, kind: "boulder", sinks: 0, count: 1 };
+    const crowd = holds && final ? [...flown.slice(0, -1), { ...final, count: final.count - 1 }].filter(({ count }) => count > 0) : flown;
+    return { last, crowd: crowd.map((volley, i) => ({ ...volley, isFirst: i === 0, part: crowd.length > 1 ? i / (crowd.length - 1) : 0 })) };
+  }
+  static paceOf({ part = 0 }) {
+    return blend(1, 1.6, part);
+  }
+  static lengthOf(volley) {
+    return (BATTLE_TIME.says + (volley.count - 1) * Stage.betweenThrows(volley) + Stage.pauseAfter(volley)) / Stage.paceOf(volley);
+  }
+  static betweenThrows({ isFirst }) {
+    return isFirst ? BATTLE_TIME.single : BATTLE_TIME.each;
+  }
+  // The first volley is seen to its end. Later the next one already flies.
+  static pauseAfter({ part = 0 }) {
+    return (BATTLE_TIME.flies + BATTLE_TIME.between) * blend(1, 0.4, part);
+  }
+  // Suddenly it is quiet and dark. What is left comes on alone, and one last throw flies slowly.
+  async throwLast(last) {
+    await this.wait(BATTLE_TIME.flies + 400);
+    if (this.isOff) return;
+    const left = times(this.ships - this.next, (i) => this.next + i);
+    const middle = this.places[left.at(-1)];
+    const room = Math.max(0, this.coast - 120 - Math.max(...left.map((ship) => this.places[ship].y)));
+    const comes = Math.min(LAST_THROW.comes, room);
+    this.element("#onlyThere").setAttribute("gradientTransform", `translate(${middle.x},${middle.y + comes})`);
+    this.move(this.element("#quiet"), [{ opacity: 0 }, { opacity: 1 }], { duration: 900 });
+    for (const ship of left) {
+      this.move(this.courseOf(ship), [{ transform: "none" }, { transform: `translateY(${comes}px)` }], { duration: BATTLE_TIME.quiet, easing: "ease-in-out" });
+      this.places[ship].y += comes;
+    }
+    await this.wait(BATTLE_TIME.quiet);
+    if (this.isOff) return;
+    this.pace = LAST_THROW.pace;
+    if (last.sinks > 0) await this.throwVolley(last);
+    else await this.missWith(last, middle);
+    this.move(this.element("#quiet"), [{ opacity: 1 }, { opacity: 0 }], { duration: 700 });
+    this.pace = 1;
+    if (!this.holds) this.move(this.element("#night"), [{ opacity: 0 }, { opacity: 0.4 }], { duration: 700 });
+    if (this.holds) await this.wait(BATTLE_TIME.sinks);
+  }
+  // Too short.
+  async missWith({ kind, player }, { x, y }) {
+    this.sound(MISSILES[kind].sound);
+    const spot = { x: x + 8, y: y + 62 * this.size };
+    this.fly(kind, player, spot, this.spots[Math.max(0, player - 1)], 0, () => {
+      this.sound("hit");
+      const splash = this.draw("#shots", `<g transform="translate(${spot.x},${spot.y})"><g class="splash">${SPLASH}</g></g>`);
+      this.move(splash.querySelector(".splash"), [{ transform: "scale(.4)", opacity: 1 }, { transform: "scale(1.9)", opacity: 0 }], { duration: 1100 });
+    });
+    await this.wait(BATTLE_TIME.flies / this.pace + 900);
+  }
+  courseOf(ship) {
+    return this.element(`[data-ship="${ship}"]`).parentElement;
+  }
+  // After a victory the sun rises and the people on the shore jump. After a defeat the light goes.
+  async end() {
+    this.sound(this.holds ? "age" : "quake");
+    this.move(this.element("#stillThere"), [{ opacity: 1 }, { opacity: 0 }], { duration: 400 });
+    if (this.holds) this.sunrise();
+    else this.nightfall();
+    await this.wait(1100);
+    if (this.isOff) return;
+    this.element("#verdict").setAttribute("opacity", 1);
+    this.move(this.element("#verdict"), [{ opacity: 0 }, { opacity: 1 }], { duration: 400 });
+    await this.wait(BATTLE_TIME.ends);
+  }
+  sunrise() {
+    for (const morning of this.layer.querySelectorAll(".morning")) this.move(morning, [{ opacity: 0 }, { opacity: 1 }], { duration: 2000 });
+    this.move(this.element("#sun .rises"), [{ transform: "none" }, { transform: "translateY(-90px)" }], { duration: 2600, easing: "ease-out" });
+    this.layer.querySelectorAll(".person").forEach((person, i) => this.move(person, [{ transform: "none" }, { transform: "translateY(-15px)" }], { duration: 260, delay: (i * 90) % 400, iterations: Infinity, direction: "alternate", easing: "ease-out" }));
+    for (const arms of this.layer.querySelectorAll(".arms")) this.move(arms, [{ transform: "none" }, { transform: "translateY(-5px)" }], { duration: 200 });
+  }
+  nightfall() {
+    this.move(this.element("#night"), [{ opacity: 0.4 }, { opacity: 0.78 }], { duration: 2200 });
+    for (const person of this.layer.querySelectorAll(".person")) this.move(person, [{ transform: "none" }, { transform: "translateY(26px)" }], { duration: 700 });
+  }
+  // First one sees what is thrown and how much, then each thing flies to a ship of its own.
+  async throwVolley(volley) {
+    const { player, kind, sinks, count } = volley;
+    if (volley.part !== undefined) this.pace = this.hurry * Stage.paceOf(volley);
+    const index = player > 0 ? player - 1 : this.by.length;
+    const { picture, sound } = MISSILES[kind];
+    const says = this.layer.querySelectorAll(".says")[index];
+    says.innerHTML = `<rect x="-62" y="-104" width="124" height="48" rx="14" fill="#fff8e2" stroke="${PLAYER_COLOR[player] || GOLD}" stroke-width="4"/><text x="-22" y="-69" text-anchor="middle" font-size="30" font-weight="700" fill="${INK}">${count}</text>${at(22, -79, 1.35, picture)}`;
+    says.setAttribute("opacity", 1);
+    this.move(says, [{ opacity: 0, transform: "translateY(14px)" }, { opacity: 1, transform: "none" }], { duration: 240 / this.pace });
+    await this.wait(BATTLE_TIME.says / this.pace);
+    this.sound(sound);
+    for (let i = 0; i < count && !this.isOff && this.next < this.ships; i++) {
+      const targets = times(Math.min(sinks, this.ships - this.next), () => this.next++);
+      if (kind === "ship") this.layer.querySelectorAll(".tower")[index].querySelector(".moored")?.remove();
+      const from = kind === "boulder" ? this.shootCatapult(index, i) : this.spots[index] + (kind === "ship" ? BESIDE.ship + i * 30 : (i - (count - 1) / 2) * (kind === "ram" ? 44 : 16));
+      this.launch(kind, player, targets, from);
+      if (i < count - 1) await this.wait(Stage.betweenThrows(volley) / this.pace);
+    }
+    await this.wait(volley.part === undefined ? BATTLE_TIME.flies / this.pace : Stage.pauseAfter(volley) / this.pace);
+    if (!this.isOff) this.move(says, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+  }
+  // Where this ship is after so many milliseconds: they come nearer all the time.
+  whereIs(ship, after) {
+    const { x, y } = this.places[ship];
+    return { x, y: y - APPROACH * (1 - limit(((this.coming.currentTime ?? 0) + after) / this.comes)) };
+  }
+  launch(kind, player, targets, fromX) {
+    if (kind === "ship" || kind === "ram") return this.ram(kind, player, targets, fromX);
+    targets.forEach((target, i) => this.throwAt(kind, player, target, fromX + i * 26, i * 140));
+    return undefined;
+  }
+  // In a bow through the air, with a tail in the colour of the player.
+  throwAt(kind, player, target, fromX, delay) {
+    this.fly(kind, player, this.whereIs(target, BATTLE_TIME.flies / this.pace + delay), fromX, delay, () => this.hit(target, kind));
+  }
+  fly(kind, player, to, fromX, delay, arrives) {
+    const { picture, size } = MISSILES[kind];
+    const flies = BATTLE_TIME.flies / this.pace;
+    const from = { x: fromX, y: this.coast + 4 };
+    const high = 120 + Math.abs(to.x - from.x) * 0.12;
+    const spot = (part) => ({ x: blend(from.x, to.x, part), y: blend(from.y, to.y - 12, part) - high * 4 * part * (1 - part) });
+    const shot = this.draw("#shots", `<path d="M0,-9L-58,0L0,9z" fill="${PLAYER_COLOR[player] || GOLD}" opacity=".8"/><g class="item"><g transform="scale(${size})">${picture}</g></g>`);
+    const steps = times(17, (n) => {
+      const now = spot(n / 16), before = spot(n / 16 - 0.02), after = spot(n / 16 + 0.02);
+      const turn = (Math.atan2(after.y - before.y, after.x - before.x) * 180) / Math.PI;
+      return { now, turn };
+    });
+    this.move(shot, steps.map(({ now, turn }) => ({ transform: `translate(${now.x}px,${now.y}px) rotate(${turn}deg)` })), { duration: flies, delay, fill: "both" }).onfinish = () => {
+      shot.remove();
+      arrives();
+    };
+    this.move(shot.querySelector(".item"), steps.map(({ turn }, n) => ({ transform: `rotate(${-turn + (kind === "L" ? 0 : n * 14)}deg)` })), { duration: flies, delay, fill: "both" });
+  }
+  // A ship of our own sails over the water. A bow of bronze goes through two ships.
+  ram(kind, player, targets, fromX) {
+    const goes = BATTLE_TIME.flies / this.pace;
+    const looksRight = this.places[targets[0]].x > fromX;
+    const beak = kind === "ram" ? `<path d="M-14,3L-30,8L-13,9z" fill="#ffc26b" stroke="#4a2708" stroke-width="1.200"/>` : "";
+    const ship = this.draw("#ownShips", `<g transform="scale(${this.size * 1.5 * (looksRight ? -1 : 1)},${this.size * 1.5})">${SHIP_PICTURE}${beak}</g><g transform="translate(-3,${-46 * this.size}) scale(1.200)">${flagShape(player)}</g>`);
+    let time = 0;
+    const steps = [{ transform: `translate(${fromX}px,${this.coast + 40}px)`, offset: 0 }];
+    const all = goes * (targets.length > 1 ? 1.6 : 1);
+    targets.forEach((target, i) => {
+      time = i === 0 ? goes : all;
+      const { x, y } = this.whereIs(target, time);
+      steps.push({ transform: `translate(${x + (looksRight ? -46 : 46) * this.size}px,${y + 12}px)`, offset: time / all });
+      setTimeout(() => this.hit(target, kind), 0 + time / this.speed);
+    });
+    this.move(ship, steps, { duration: all, easing: "linear" }).onfinish = () => this.move(ship, [{ opacity: 1 }, { opacity: 1, offset: 0.6 }, { opacity: 0 }], { duration: 1800 });
+  }
+  draw(sheet, picture) {
+    const drawing = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    drawing.innerHTML = picture;
+    this.element(sheet).append(drawing);
+    return drawing;
+  }
+  // The ship breaks, burns, tips over or is pulled down, and one ship fewer is left.
+  hit(target, kind) {
+    const ship = this.element(`[data-ship="${target}"]`);
+    if (this.isOff || !ship || ship.dataset.isHit) return;
+    ship.dataset.isHit = "yes";
+    const text = this.element("#stillThere text");
+    text.textContent = Number(text.textContent) - 1;
+    this.move(this.element("#stillThere"), [{ transform: "scale(1.18)" }, { transform: "none" }], { duration: 260 });
+    const isLast = Number(text.textContent) === 0;
+    const sinks = BATTLE_TIME.sinks * (isLast ? 1.8 : 1);
+    const { how, sound } = MISSILES[kind];
+    if (how !== "burns" || isLast) this.sound("hit");
+    else this.sound(sound);
+    ship.insertAdjacentHTML("beforeend", `<g class="splash">${SPLASH}</g>`);
+    this.move(ship.querySelector(".splash"), [{ transform: "scale(.4)", opacity: 1 }, { transform: "scale(1.5)", opacity: 0 }], { duration: 620 });
+    this.move(ship.querySelector(".wake"), [{ opacity: 1 }, { opacity: 0 }], { duration: sinks });
+    this[how](ship, sinks);
+    this.move(ship.lastElementChild, [{ opacity: 1 }, { opacity: 0 }], { duration: sinks });
+  }
+  goDown(ship, sinks, turn, wait = 0) {
+    this.move(ship.querySelector(".body"), [{ transform: "none" }, { transform: `translateY(6px) rotate(${turn * 0.45}deg)`, offset: 0.35 }, { transform: `translateY(70px) rotate(${turn}deg)` }], { duration: sinks - wait, delay: wait, easing: "ease-in" });
+  }
+  burns(ship, sinks) {
+    ship.querySelector(".body").insertAdjacentHTML("beforeend", `<g class="flames">${at(-12, -4, 0.62, FLAME)}${at(14, -6, 0.5, FLAME)}${at(2, -24, 0.7, FLAME)}</g>`);
+    ship.insertAdjacentHTML("afterbegin", times(4, (i) => `<circle class="smoke" cx="${i * 9 - 12}" cy="-30" r="${11 + i * 2}" fill="#3b3038" opacity="0"/>`).join(""));
+    this.move(ship.querySelector(".flames"), [{ transform: "scale(.2)" }, { transform: "scale(1.15)", offset: 0.25 }, { transform: "scale(1)" }], { duration: sinks * 0.5 });
+    ship.querySelectorAll(".smoke").forEach((puff, i) => this.move(puff, [{ transform: "none", opacity: 0 }, { opacity: 0.6, offset: 0.3 }, { transform: `translate(${i * 8 - 4}px,-60px)`, opacity: 0 }], { duration: sinks, delay: i * 130 }));
+    this.goDown(ship, sinks, -26, sinks * 0.3);
+  }
+  breaks(ship, sinks) {
+    const hull = ship.querySelector(".hull");
+    const picture = hull.innerHTML;
+    hull.innerHTML = ["bowHalf", "sternHalf"].map((half) => `<g class="half"><g clip-path="url(#${half})">${picture}</g></g>`).join("") + `<g class="planks">${times(5, (i) => `<path d="M${i * 9 - 18},-6l9,-3" stroke="#e8cd9c" stroke-width="3.400"/>`).join("")}</g>`;
+    [...hull.querySelectorAll(".half")].forEach((half, i) => this.move(half, [{ transform: "none" }, { transform: `translate(${i ? 12 : -12}px,3px) rotate(${i ? -20 : 20}deg)`, offset: 0.45, easing: "ease-in" }, { transform: `translate(${i ? 18 : -18}px,72px) rotate(${i ? -52 : 52}deg)` }], { duration: sinks, easing: "ease-out" }));
+    this.move(hull.querySelector(".planks"), [{ transform: "none", opacity: 1 }, { transform: "translateY(-46px) scale(2.4)", opacity: 0 }], { duration: sinks * 0.45, easing: "ease-out" });
+  }
+  tipsOver(ship, sinks) {
+    this.goDown(ship, sinks, 82);
+  }
+  // Fish are for Scylla. One of her dogs comes up and pulls the ship down.
+  isPulledDown(ship, sinks) {
+    ship.firstElementChild.insertAdjacentHTML("beforeend", `<g class="dog"><g transform="translate(-52,16) scale(2.100)">${dogOf(2, -32, 1, "M0,14Q-9,-10 0,-29")}</g></g>`);
+    this.move(ship.querySelector(".dog"), [{ transform: "translateY(80px)" }, { transform: "none", offset: 0.3 }, { transform: "translate(8px,6px) rotate(8deg)", offset: 0.5 }, { transform: "translateY(90px)" }], { duration: sinks, easing: "ease-in-out" });
+    this.goDown(ship, sinks, 14, sinks * 0.3);
+  }
+  // Who is left reaches the beach.
+  async land() {
+    for (let i = this.next; i < this.ships; i++) {
+      const { x, y } = this.places[i];
+      const ship = this.element(`[data-ship="${i}"]`).firstElementChild;
+      this.move(ship.nextElementSibling, [{ opacity: 1 }, { opacity: 0 }], { duration: 500 });
+      this.move(ship, [{ transform: "none" }, { transform: `translate(${((this.width / 2 - x) * 0.45) / this.size}px,${(this.coast + 30 - y) / this.size}px)` }], { duration: BATTLE_TIME.lands, easing: "ease-in-out" });
+    }
+    await this.wait(BATTLE_TIME.lands);
   }
 }
 

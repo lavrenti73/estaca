@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts } from "./load.mjs";
 
 const { Card, Game, Landscape, Persians, Pile, Rival, Siege } = loadRules();
-const { Armada, Banner, controlsOf, pageWith, read, screen } = loadPage();
+const page55 = loadPage();
+const { Armada, Banner, controlsOf, pageWith, read, screen } = page55;
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const words = (text) => text.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
@@ -289,6 +290,23 @@ test("D824: in the last turn a plate says what the chest sinks and brings, and l
   assert.match(words(on.lastTurn.innerHTML), /Your chest is empty\..*Go on/);
 });
 
+test("D824: the plate also counts the catapults and the ships of this player", () => {
+  const game = layAll(gameWith({ left: 3 }));
+  const { armada, on } = armadaOf(game);
+  game.persians.forcesOf = () => ({ goods: 0, ships: 3, catapults: 2 });
+  armada.askForLastTurn();
+  assert.match(words(on.lastTurn.innerHTML), /Also in the battle: 1catapult sinks 2 3ships sink 3/);
+});
+
+test("D825: the catapults and the ships of a player stand beside the tower, and a volley of a catapult moves its arm", () => {
+  const stage = Object.assign(Object.create(page55.Stage.prototype), { width: 900, spots: [200, 600], by: [{ player: 1, ships: 3, catapults: 2 }, { player: 2, ships: 0, catapults: 0 }] });
+  assert.equal(stage.machines(0).match(/class="arm"/g).length, 1);
+  assert.equal(stage.moored(0).match(/class="moored"/g).length, 2);
+  same([stage.machines(1), stage.moored(1)], ["", ""]);
+  stage.width = 400;
+  assert.equal(stage.moored(0).match(/class="moored"/g).length, 1, "where it is narrow, one of each");
+});
+
 test("D824: the button throws, and then the computer has its last turn", async () => {
   const game = layAll(gameWith({ left: 4, rival: new Rival("Owl") }));
   const { page } = armadaOf(game);
@@ -345,4 +363,112 @@ test('D830: "How to play" begins with the Last Battle, also without Civilisation
 test("R414: the Persians never touch the page, and the page never counts what sinks", () => {
   assert.doesNotMatch(Persians.toString(), /byId|document/);
   assert.doesNotMatch(scripts.at(-1).code, /const SINKS\b/);
+});
+
+// ---- How it looks: packs, volleys and what happens to a ship
+test("D821: the ships sail in packs of about six, and no two of a pack lie on the same place", () => {
+  for (const ships of [2, 4, 8, 20, 28, 46]) {
+    const packs = Armada.packsOf(ships);
+    assert.equal(packs.flat().length, ships);
+    assert.ok(packs.every((pack) => pack.length <= 8), `${ships}`);
+    for (const pack of packs) for (const [i, one] of pack.entries()) for (const other of pack.slice(i + 1)) assert.ok(Math.hypot(one.x - other.x, one.y - other.y) > 18, `${ships}: two ships are too close`);
+  }
+  assert.ok(Armada.packsOf(28).length >= 4);
+});
+
+const cardAt = (row, column) => ({ row, column });
+test("D821: with every tile a pack comes closer to the shore, also when a tile is laid in front of it, and it never turns back", () => {
+  const game = gameWith({ left: 12 });
+  const { armada, page } = armadaOf(game);
+  page.view.cardSize = 60;
+  const cards = [cardAt(0, 0), cardAt(0, 1), cardAt(1, 0)];
+  page.view.middle = { x: 50, y: 50 };
+  const packs = armada.packsAtSea(Armada.packsOf(28), cards);
+  const farOf = (pack) => Armada.shoreFrom(pack, cards).far;
+  const first = packs.map(farOf);
+  for (let left = 12; left >= 0; left--) {
+    const before = packs.map(farOf);
+    if (left % 2) for (const { x, y } of packs.slice(0, 2).map((pack) => Armada.shoreFrom(pack, cards))) cards.push(cardAt(Math.floor(y / 100), Math.floor(x / 100)));
+    const places = packs.map(({ x, y }) => ({ x, y }));
+    packs.forEach((pack) => armada.rowCloser(pack, cards, 1 - left / 13));
+    packs.forEach((pack, i) => {
+      assert.ok(farOf(pack) <= before[i] + 1e-6, `pack ${i}, ${left} tiles left: ${before[i]} to ${farOf(pack)}`);
+      if (Math.abs(pack.x - places[i].x) > 0.9 * Math.hypot(pack.x - places[i].x, pack.y - places[i].y) + 1e-9) assert.equal(pack.looksEast, pack.x > places[i].x, "it looks where it sails");
+    });
+  }
+  packs.forEach((pack, i) => assert.ok(farOf(pack) < first[i] / 1.5, `${first[i]} to ${farOf(pack)}`));
+});
+
+test("D821: the fleet lies on the map: another zoom moves no pack on the map, and no ship grows", () => {
+  const game = gameWith({ left: 12 });
+  const { armada, page, on } = armadaOf(game);
+  const written = {};
+  on.fleet.style = { setProperty: (name, value) => { written[name] = value; } };
+  page.view.screen = { left: -200, top: -100 };
+  page.view.cardSize = 60;
+  armada.packs = [{ x: 500, y: 300 }];
+  armada.moveWithMap();
+  assert.equal(written.transform, "translate(120.0px,60.0px) scale(0.6000)");
+  page.view.cardSize = 120;
+  armada.moveWithMap();
+  assert.equal(Number(written["--same"]) * 1.2 > 0.999 && Number(written["--same"]) * 1.2 < 1.001, true);
+  same(armada.packs, [{ x: 500, y: 300 }]);
+});
+
+const endOf = (more) => ({ holds: true, missing: 0, colossus: 0, by: [], saviours: [], ...more });
+test("D825: equal things fly together, the players take turns: catapults first, then what they threw, then their ships", () => {
+  const game = gameWith();
+  game.persians.offered = ["WWWWWWWWB", "LM"];
+  game.persians.end = endOf({ colossus: 5, by: [{ player: 1, ships: 2, catapults: 0 }, { player: 2, ships: 0, catapults: 4 }] });
+  same(Armada.volleysOf(game).map(({ player, kind, count }) => [player, kind, count]), [[1, "W", 6], [2, "boulder", 2], [1, "W", 2], [2, "M", 1], [1, "B", 1], [2, "L", 1], [1, "ship", 2], [0, "sun", 5]].map(([player, kind, count]) => [player, kind === "B" ? "ram" : kind, count]));
+});
+
+test("D825: the volleys sink as many ships as the rules count", () => {
+  const game = layAll(gameWith({ left: 3 }));
+  Object.assign(game.civilisation.goods[0], { W: 7, O: 1, B: 4 });
+  Object.assign(game.civilisation.goods[1], { L: 2, M: 3 });
+  game.persians.fires = [3, 1];
+  game.throwAll();
+  game.throwAll();
+  const { sunk, strength } = game.persians.countNow(game);
+  assert.equal(sunk, 4, "what one throws hits in the battle, not before");
+  assert.equal(Armada.volleysOf(game).reduce((sum, { count, sinks }) => sum + count * sinks, 0) + sunk, strength);
+});
+
+test("D825: every kind of thing has its picture and does something to a ship", () => {
+  const missiles = read("MISSILES"), { Stage } = page55;
+  for (const kind of ["W", "O", "L", "M", "ram", "ship", "boulder", "sun"]) {
+    assert.ok(missiles[kind].picture.length > 40, kind);
+    assert.equal(typeof Stage.prototype[missiles[kind].how], "function", kind);
+  }
+  same(["W", "M", "L", "ram"].map((kind) => missiles[kind].how), ["burns", "breaks", "isPulledDown", "tipsOver"]);
+});
+
+// ---- The story of the battle
+const volley = (player, kind, count, sinks = 1) => ({ player, kind, count, sinks });
+test("D831: the battle begins with single throws, and then the volleys come faster and closer together", () => {
+  const { Stage } = page55;
+  const { crowd } = Stage.story([volley(1, "W", 4), volley(2, "M", 4), volley(1, "O", 4), volley(2, "L", 4)], 16, true);
+  const times = crowd.map((one) => Stage.lengthOf({ ...one, count: 1 }));
+  times.slice(1).forEach((time, i) => assert.ok(time < times[i], `${times}`));
+  assert.ok(Stage.betweenThrows(crowd[0]) > 2 * Stage.betweenThrows(crowd[1]));
+});
+
+test("D832: one throw waits for the last ship, and nothing flies when all ships are sunk", () => {
+  const { Stage } = page55;
+  const sunkBy = (list) => list.reduce((sum, { count, sinks }) => sum + count * sinks, 0);
+  for (const ships of [1, 2, 5, 9]) {
+    const { crowd, last } = Stage.story([volley(1, "boulder", 1, 2), volley(2, "W", 3), volley(1, "sun", 5)], ships, true);
+    assert.ok(sunkBy(crowd) < ships, `${ships}: at least one ship is left for the last throw`);
+    assert.ok(sunkBy([...crowd, last]) >= ships);
+    assert.equal(last.count, 1);
+  }
+});
+
+test("D832: after a defeat everything hits as the rules say, and only the last stone falls short", () => {
+  const { Stage } = page55;
+  const { crowd, last } = Stage.story([volley(1, "W", 3), volley(2, "M", 2)], 9, false);
+  same(crowd.map(({ kind, count }) => [kind, count]), [["W", 3], ["M", 2]]);
+  same([last.kind, last.sinks, last.player], ["boulder", 0, 2]);
+  assert.equal(Stage.story([], 9, false).last.sinks, 0);
 });

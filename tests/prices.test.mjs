@@ -72,7 +72,8 @@ test("D375: what is ready is just what the hammers and Athena offer, in whole ga
       const [site] = game.sitesToBuild;
       if (site && round % 2 === 0) game.build(site, civilisation.choicesFor(site, player)[0]);
       else if (game.canGive) game.give();
-      if (game.over) break;
+      if (game.isLastRound) game.throwAll();
+      if (game.isPileOut) continue;
       game.reveal();
       while (game.places.length === 0) game.turn();
       const { row, column } = game.places[Math.floor(Math.random() * game.places.length)];
