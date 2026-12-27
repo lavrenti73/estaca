@@ -675,6 +675,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D676 | Page | A plate names the catastrophe, the reason, the number of cards and what is lost, for 6 seconds, in the half of the screen where nothing falls. A building on broken land is pale. | R342, R345 | Test |
 | D677 | Page | Each of the four has a sound of 4 to 5 seconds, cut from the student's recordings. The loud moment is when the first blow lands. The hammer is heard at each of its three blows, at 1.0, 2.05 and 3.1 seconds, and the fire grows after them. All recordings together stay below 800 KB. | R344, R252 | Test |
 | D678 | Page | "How to play" explains Mayhem in a game of Mayhem: the four habits, the holes, and what happens to a finished land and to a building. | R345 | Test |
+| D679 | Board | If the card misfits on exactly two opposite sides, a road waits on both, and the card has meadow there, one coin joins the two roads. Every other side must fit, and a card is crossed only once. | R346 | Test |
+| D680 | Rival | The Owl and the Fox know this way too, and pay one coin for it. | R346 | Test |
+| D681 | Page | The square is gold like every square for a coin. "How to play" says that one coin joins two roads that face each other. | R346 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |

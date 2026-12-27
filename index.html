@@ -677,6 +677,7 @@
   <p id="ferry"><svg viewBox="-17 -17 34 34" aria-hidden="true"></svg><span>Does the card have <b>no road</b>? Pay <b>the ferryman 1 coin</b>. He takes your road straight across. He needs <b>meadow on both sides</b> and an empty square behind the card. There the road goes on, for everybody. He cannot go where a land touches the road.</span></p>
   <p id="bridge"><svg viewBox="-17 -26 34 40" aria-hidden="true"></svg><span>Does the card have <b>its own road</b>? Then you need a <b>bridge</b>, and <b>meadow on both sides</b>. The guard lets your road cross for <b>1 coin</b>. The two roads stay two roads.</span></p>
   <p id="balloon"><svg viewBox="-24 -54 48 64" aria-hidden="true"></svg><span>Is there a <b>city, mountains or a labyrinth</b> on both sides of the way? Then the <b>balloon</b> takes your road across. It costs <b>1 coin</b> too.</span></p>
+  <p>Do <b>two roads</b> face each other across your card? Then <b>1 coin joins them</b>, by boat, bridge or balloon. Your card needs <b>meadow on both sides</b>.</p>
   <p id="market"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span><b>Three roads</b> meet in a <b>village</b>. Each road <b>ends</b> there. So you can close each road by itself.</span></p>
   <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks 1 square each turn, to a land that is almost closed. <b>Nobody can lay a card or build next to him</b>, on all 8 sides. Before he gets out, you can see his <b>eyes</b> in the labyrinth. Tap him! But do not scare <b>Ariadne</b> too much.</span></p>
   <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a card with a <b>temple</b>, and <b>Circe</b> comes to help at once. Is there already a temple? Then she comes after <b>3 turns</b>. Each temple calls her only once. <span id="templeStages">(With "Civilisation" there is one temple at first. Two come in the second age, and one in the third.) </span>When she finds the Minotaur, he becomes a <b>princess</b>. The player who laid the temple gets <b>5 points</b>. The next closed labyrinth lets out a <b>new Minotaur</b>, but there is <b>never more than one</b>.</span></p>
@@ -1117,9 +1118,10 @@ class Board {
   // The same without the Minotaur.
   matchingCrossing(card, row, column) {
     const misfits = this.misfits(card, row, column);
+    const here = { card, row, column };
+    if (misfits?.length === 2) return this.joinsRoads(here, misfits) ? { row, column, side: misfits[0] } : null;
     if (misfits?.length !== 1) return null;
     const [side] = misfits;
-    const here = { card, row, column };
     const next = this.beside(here, side);
     const bringsRoad = card.edges[side] === ROAD;
     const [crossed, from] = bringsRoad ? [next, opposite(side)] : [here, side];
@@ -1128,11 +1130,16 @@ class Board {
       ? { row: crossed.row, column: crossed.column, side: from }
       : null;
   }
-  // Boat, balloon and bridge lead from a meadow to a meadow where no card lies yet. So they never touch a land, and never close one.
+  // Boat, balloon and bridge lead from a meadow to a meadow where no card lies yet (see joinsRoads for the other case). So they never touch a land, and never close one.
   canCross(placed, from) {
     const { edges, ferry } = placed.card;
     const to = opposite(from);
     return ferry === undefined && edges[from] === MEADOW && edges[to] === MEADOW && !this.beside(placed, to);
+  }
+  // Do two roads face each other across this card, with meadow on both of its sides? Then one coin joins them.
+  joinsRoads(here, [side, other]) {
+    if (other !== opposite(side) || here.card.ferry !== undefined) return false;
+    return [side, other].every((one) => here.card.edges[one] === MEADOW && this.beside(here, one).card.landOn(opposite(one)) === ROAD);
   }
   // Every square where the card fits as it is turned now.
   places(card) {
@@ -2894,7 +2901,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 45, made: "27 Dec 2026, 14:36" };
+const VERSION = { step: 45, made: "27 Dec 2026, 14:43" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.

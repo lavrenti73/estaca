@@ -334,3 +334,64 @@ test("D678: \"How to play\" explains Mayhem and names the habit of each god", ()
   for (const word of ["Enceladus", "longest", "Poseidon", "lake", "Hephaestus", "grove", "Zeus", "leads", "192"]) assert.ok(text.includes(word), word);
   for (const sentence of text.split(/[.!?:]/)) assert.ok(sentence.trim().split(/\s+/).length <= 20, sentence);
 });
+
+// ---------- One coin joins two roads that face each other.
+
+// The hole of the student's photo: a road waits on the left and on the right, and below is what "below" shows.
+const hole = (below = "HPPP", left = "PRPR", right = "PRPR") => gameOn([[left, 0, -1], [right, 0, 1], [below, 1, 0]]);
+
+test("D679: a boat, a bridge or a balloon joins two roads that face each other, for one coin", () => {
+  for (const [edges, kind] of [["HPHP", "hasBalloon"], ["LPLP", "hasBoat"], ["RPRP", "hasBridge"]]) {
+    const { board } = hole(`${edges[2]}PPP`);
+    const card = new Card(edges);
+    assert.equal(board.fits(card, 0, 0), false);
+    assert.equal(at(board.crossingAt(card, 0, 0)), "0,0", edges);
+    assert.ok(board.coinPlaces(card).some((square) => at(square) === "0,0"));
+    assert.equal(board.layAcross(card, 0, 0, 1), true);
+    assert.equal(board.at(0, 0).card[kind], true);
+    const road = Landscape.all(board).find((one) => one.land === "R" && one.has(board.at(0, -1), 1));
+    assert.equal(road.size, 3, "one road from the left to the right");
+    assert.ok(road.has(board.at(0, 1), 3));
+  }
+});
+
+test("D679: it costs one coin, and the closed road pays as any other", () => {
+  const game = hole("HPPP", "PRPP", "PPPR");
+  game.hand = new Card("HPHP");
+  game.takeCoin();
+  game.choose(0, 0);
+  game.choose(0, 0);
+  assert.deepEqual(plain(game.coins), [2, 3]);
+  assert.deepEqual(plain(game.score.totals), [3 + 2, 0]);
+});
+
+test("D679: it joins nothing where a side does not fit, no road waits, or the way is not meadow", () => {
+  const refused = (edges, ...around) => assert.equal(hole(...around).board.crossingAt(new Card(edges), 0, 0), null, `${edges} between ${around}`);
+  refused("HPHP", "LPPP"); // the lake below does not fit
+  refused("HPHP", "HPPP", "PCPP"); // a city on the left
+  refused("HCHP", "HPPP"); // a city in the way
+  refused("CCHC", "HPPP", "PRPP", "PRPR");
+  const bend = gameOn([["PRPR", 0, -1], ["RPPP", 1, 0]]);
+  assert.equal(bend.board.crossingAt(new Card("PPPP"), 0, 0), null, "two roads round a corner do not face each other");
+  const lakes = gameOn([["PLPP", 0, -1], ["PPPL", 0, 1]]);
+  assert.equal(lakes.board.crossingAt(new Card("PPPP"), 0, 0), null, "a coin never joins a land that is no road");
+});
+
+test("D679: taken back, nothing stays of it", () => {
+  const { board } = hole();
+  const card = new Card("HPHP");
+  board.tryOut(card, { row: 0, column: 0 }, 1, board.crossingAt(card, 0, 0), () => {});
+  assert.equal(board.at(0, 0), undefined);
+  assert.equal(card.ferry, undefined);
+});
+
+test("D680: the Owl and the Fox know the way with a coin, and only with one", () => {
+  const { board } = hole();
+  const here = (hasCoin) => Rival.movesFor(board, "HPHP", hasCoin).filter((move) => at(move) === "0,0");
+  assert.equal(here(false).length, 0);
+  assert.ok(here(true).length > 0 && here(true).every(({ crossing }) => at(crossing) === "0,0"));
+});
+
+test("D681: \"How to play\" says that one coin joins two roads", () => {
+  assert.match(html, /Do <b>two roads<\/b> face each other across your card\? Then <b>1 coin joins them<\/b>/);
+});
