@@ -17,7 +17,7 @@ The pile that was tried last has 24 tiles: 6 HPPP, 3 PPRP and 15 simple ones. Th
 | Also tries out moves ahead | 33 | about 61%, too few games to say it is better than the simple plan |
 | Knows the order of the pile | 22 | 91%, so at most about 1 game in 10 cannot be won |
 
-Every simulated player saved at least one princess in these games.
+At least one princess was saved in more than 99 of 100 of these games.
 
 ## Files
 
