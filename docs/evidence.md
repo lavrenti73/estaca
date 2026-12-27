@@ -221,6 +221,7 @@ Phase 5. The finished app compared with phase 1. Only you can fill this in, by u
 | 45 | N131 to N134: Mayhem and its four gods, and R337 to R346 | Not reported one by one. The student played Mayhem (photo, 14:31) and pressed the card about two minutes after the last change | "Accept version 45", by card |
 | 46 | N135 to N138: a fourth age in every game, and R347 to R358 | Not reported one by one. The student pressed the card about 70 minutes after the delivery, and had noticed one thing outside this step: the popup of the Minotaur does not face the player who laid the card | "Accept version 46", by card |
 | 50 | N148 to N151: War and its catapults, and R376 to R384 | Not reported one by one. The student pressed the card about a minute after the delivery, so a whole game may not have been played yet | "Accept version 50", by card |
+| 51 | N153 to N156: the newest version, the hammer, the catapult and its popup, and R387 to R394 | Not reported one by one. The student pressed the card about two minutes after the delivery. The button on a real iPad can only show itself with version 52 | "Accept version 51", by card |
 
 ## Step 51, version 51
 
