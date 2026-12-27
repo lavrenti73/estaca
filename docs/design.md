@@ -738,6 +738,24 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D739 | Page | Bronze is three ingots, in the chest after the stone. The chest is narrower on a phone (up to 415, 385 and 340 pixels) and beside the map. The bars for two and for one alone are 672 and 594 pixels wide, and the plate of the Owl or the Fox 384. | R375 | By eye |
 | D740 | Page | A labyrinth that one holds, "How to play", the price list and the welcome to the Hellenistic Age speak of bronze. | R370, R372 | Test |
 | D741 | Rival | The Owl and the Fox use bronze by the same rules. The Fox counts it as two goods when it closes a labyrinth. | R371 | Test |
+| D742 | Page | The dialog "Who plays?" has a third switch, "War". Switching it on switches "Civilisation" on, and switching that one off switches "War" off. | R376 | Test |
+| D743 | Game | A game with "War" has a Siege and gives every player 1 bronze at the start. Without it there is no Siege. | R376, R378 | Test |
+| D744 | Civilisation | With "War", a closed city offers a catapult beside the theatre: 1 bronze and 1 wood. It does not count as a theatre for trade roads. | R377 | Test |
+| D745 | Score | A catapult brings 3 points at once. A shot changes nobody's points. | R377, R382 | Test |
+| D746 | Siege | A catapult reaches every card that is at most 5 rows and at most 5 columns away from a card of its city. | R380 | Test |
+| D747 | Siege | Targets are the cards in reach with a city on them that another player laid, without a temple, without a creature, and not the newest card. | R381, R382 | Test |
+| D748 | Siege | A catapult is ready when its owner has the turn, has not taken a card, has not shot in this turn, has a stone, and has a target. | R379, R381 | Test |
+| D749 | Game | A shot takes 1 stone and breaks the card as in Mayhem: a hole, open lands, points stay. After a shot the turn goes on. | R379, R382 | Test |
+| D750 | Board | A hole from a shot can be filled at once by anybody, as one from a god. | R382 | Test |
+| D751 | Page | A red target with a stone, at least 46 pixels wide, stands above a catapult that is ready. | R381 | Test |
+| D752 | Page | While one aims, the map is dark, targets light up red, and a dashed line shows how far the stone flies. The chosen card has a white frame, a dotted way and the price. | R381 | By eye |
+| D753 | Controls | The first tap on a target chooses it, the second one shoots. A tap anywhere else, and Escape, stops the aiming and costs nothing. | R379, R381 | Test |
+| D754 | Page | The catapult grows large with two soldiers, throws after 1.6 seconds, and the stone lands after 2.65. The card shatters with dust, and the plate names both players and what was lost. All of it lasts 4.7 seconds. | R383 | By eye |
+| D755 | Page | Two recordings: the shot, 2.1 seconds, and the hit, 3.6 seconds, with less rumble and more of the high, stony part. | R383 | By eye |
+| D756 | Page | A tap on a catapult says what it does, whose it is, and why it cannot shoot now. "How to play" has a part "War". | R381, R383 | Test |
+| D758 | Controls | A tap on "War" starts the next game with it or without it. | R376 | Test |
+| D759 | Civilisation | A shot takes its stone from the chest of the shooter, and from nobody else. | R379 | Test |
+| D757 | Rival | The Owl and the Fox never choose a catapult and never shoot. | R384 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -1200,3 +1218,30 @@ Not in the mock-up yet. Simulated: so many points more for each bronze in a gift
 | Four | 8 | 52 | 27 | 40% | 71% |
 
 The 2 extra stones for the Colossus change little: without them he is finished in 80% of the games of two instead of 83%, and in 95% instead of 97% in Mayhem. Not measured: the Fox.
+
+## Step 50: how far, how often, and why one bronze at the start
+
+Simulated with the real rules, Owls for all players that build a catapult and shoot whenever they can, 80 to 150 games for each row. "Calm" spends goods as always. "Warlike" keeps the bronze and the wood for a catapult and then a stone for a shot.
+
+**Five cards are enough.** With 5, a catapult has a target in 99 to 100% of the turns: 7 of them on average with two players, 10 with three, 11 to 12 with four. With 3 it is 95 to 100%, and with neighbours only 70 to 90%. With 7 hardly anything is added.
+
+**Stone is the real limit.** The owner of a catapult has a stone in only 10 to 20% of the turns.
+
+**Bronze was too rare.** How many players ever build a catapult:
+
+| Way, with four players | Players with a catapult |
+|---|---|
+| As in step 49 | 9% |
+| 4, 8 or 12 more labyrinth cards | 13 to 15% |
+| The same, and bronze for everybody in the labyrinth | 14 to 22% |
+| **1 bronze for everybody at the start** | 47 to 52% |
+
+With that bronze it is 63 to 79% with three players and 71 to 99% with two. With four players, games without any catapult fall from 66 to 69% to 6 to 9%, and the first catapult comes after 53% of the cards instead of 73 to 75%.
+
+| With 1 bronze at the start | Two | Three | Four |
+|---|---|---|---|
+| Shots in a game | 3.5 to 7.4 | 2.5 to 4.4 | 1.4 to 2.5 |
+
+A game loses 0.1 to 1.3 buildings. War costs whoever wages it: warlike players score about 165 points instead of 199 with two, and 40 instead of 55 with four. In Mayhem with two players (6 games only) there were 10 shots in a game.
+
+For it: one simple rule, the cards stay as they are, and no more Minotaurs. Against it: the first bronze is no longer earned, so the labyrinth matters a little less. Not measured: people, who choose their target better than by chance, and the Fox.

@@ -161,6 +161,10 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N145 | "for a tile with a treasure, the popup doesn't describe what was given." | (not asked yet) |
 | N146 | "that is problem.. he is stuck on an island created by gods.. .mmm", about Talos in Mayhem, and "perfect" to the repair | (not asked yet) |
 | N147 | "son says we need material from the labyrunth", and "bronze - great" to a new good | (not asked yet) |
+| N148 | "being able to destroy the other players tiles could also be fun", then "yes catapults" and "perfect" to the proposal | (not asked yet) |
+| N149 | "3 tiles from the city wall to the next city is not enough at least 5 or 7.. else it is not fun...", then "5 it is" | (not asked yet) |
+| N150 | "i should only select a city that is not mine?", "impossible.. we always have tiles ..." to sparing shared cities, then "perfect" to any city card of another player, "and you can only select those" | (not asked yet) |
+| N151 | Two recordings, the shot and the hit. The hit should sound "more... stoney" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -544,6 +548,15 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R373 | 49 | Who has more than 3 kinds of goods chooses which ones they keep, with a tap, for a gift and for a wonder. Until they tap, the game keeps their bronze for them, and offers it only to the Colossus. | N147 | Bronze is gone, and the player did not want to give it. |
 | R374 | 49 | The pile holds 10 cards with a labyrinth instead of 8: two more HPPP, one PRPR and one MPPP fewer. It stays at 96. (It changes R286.) | N147 | Whole games go by and nobody ever sees bronze. |
 | R375 | 49 | Every chest shows six things in one line, coins and five goods, also on a phone and around the table with four players, and nothing in a bar lies on something else. (It adds to R157.) | N147 | A number of the chest is cut off, or a good lies on the pile or on the points. |
+| R376 | 50 | "War" is a switch at the start, beside "Mayhem". It needs "Civilisation" and switches it on. Without it no catapult can be built and the game is the one of before. | N148 | A game without "War" offers a catapult, or "War" is on and nobody can ever build one. |
+| R377 | 50 | With "War", a closed city where one has a card can hold a catapult instead of a theatre. It costs 1 bronze and 1 wood and brings 3 points. A city holds one building. | N148 | A city has two buildings, or somebody without a card there builds the catapult. |
+| R378 | 50 | With "War", every player starts with 1 bronze. | N148 | With four players most games go by without a catapult. |
+| R379 | 50 | On their turn, before they take a card, a player with a catapult can shoot once. A shot costs 1 stone and always hits. | N148 | Somebody shoots twice in a turn, shoots after the card, or shoots without a stone. |
+| R380 | 50 | A shot reaches 5 cards, counted from the nearest card of the city with the catapult. A step over a corner counts as one. | N149 | A card 6 away can be hit, or one 5 away cannot. |
+| R381 | 50 | A target is a card with a city that another player laid, also in a city that they share. Only targets light up and only they can be tapped. The first tap aims, the second one shoots. Without a target there is no sign to shoot, and no stone is lost. | N150 | One can tap an own card, or a stone is gone and nothing was hit. |
+| R382 | 50 | The card that is hit breaks by the rules of Mayhem: it leaves a hole that anybody may fill, its lands are open again, all points stay, and a building falls only with its own card. Temples, creatures and the newest card are safe. | N148, N150 | Somebody loses points by a shot, or a temple breaks. |
+| R383 | 50 | One sees and hears the shot: the catapult stands large, the stone flies in an arc to its card, and the card shatters. A plate says who hit whom and what was lost. | N148, N151 | Somebody asks which card was hit, or who shot. |
+| R384 | 50 | The Owl and the Fox are peaceful: they never build a catapult and never shoot. | N148 | One of them shoots. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
