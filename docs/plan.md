@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 46 are accepted. Next: popups that a card sets off face the player who laid it. Step 2 is planned and not asked for yet.
+**Now:** Step 47, popups and signs that face the right player: Requirements, Architecture and Design wait for a sign-off. The mock-up shows them. Steps 1 and 4 to 46 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -50,6 +50,7 @@
 | 44 | Play alone with a map that keeps the size you gave it, and only glides when a new card would be out of sight | accepted |
 | 45 | Play Mayhem: 192 cards, and Zeus, Poseidon, Enceladus and Hephaestus break tiles without a warning, each with a habit that one can learn. In every game, one coin joins two roads that face each other | accepted |
 | 46 | Enter a fourth age in every game: build the Colossus together, the Library and the altar of Pergamon, lay cards with elephants, and pull the plug in the heel of Talos, the bronze giant | accepted |
+| 47 | Read every popup from your own seat when your card set it off, and see the signs for building the right way up when it is your turn | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

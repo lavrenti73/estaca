@@ -702,6 +702,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D703 | Civilisation | A ship that Talos has hit pays nothing in the evening. | R354 | Test |
 | D704 | Scourges | After the third pull Talos becomes a sleeping giant on his card, no ship is a wreck any more, and he never wakes again in this game. | R356 | Test |
 | D700 | Game | Mayhem changes only the numbers of stones. A god breaks a Library, an altar or a ship with its tile as before, and Talos marches along the new coast. | R358 | Test |
+| D706 | Game | It remembers who laid the last card or did the last deed (building, giving, feeding), also when the turn has passed on. | R359, R360 | Test |
+| D707 | Page | The pictures of the Minotaur, Scylla, Medusa and Talos, when one comes and when one is turned back, are turned to that player (D562 already said so, but the next player was taken). The two pictures of Circe are turned to whoever laid her temple. | R359 | Test |
+| D708 | Page | The welcome to a new age and the plate for the finished Colossus open turned to that player. The round arrow still turns them to the others. | R359 | Test |
+| D709 | Page | The plate of a god is turned to that player. For a player at the bottom or the top it lies on the half of the map, above or below, where no tile falls; for a player at the side it stands upright on the left or the right half. | R360 | Test |
+| D710 | Page | The hammer and the gold star are turned to whoever has the turn, as the fan of buildings always was. The buildings themselves stand on the map as before. | R361 | Test |
+| D711 | Page | The coin and the mirror on a marked square, the mirrors of the hint for Medusa, and the head of the bull on a refused square are turned to whoever has the turn. | R361 | Test |
+| D712 | Page | The setting sun is turned to whoever laid the last card of the day, also when it had to wait until a picture has closed. | R359 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |

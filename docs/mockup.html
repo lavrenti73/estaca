@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows the Hellenistic Age: the Colossus, two new wonders and Talos.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows popups and signs that face the right player.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -545,7 +545,7 @@
   #mayhemLabel { border-color: #b3261e; }
   #players:has(#mayhem:checked) #length { opacity: .35; pointer-events: none; }
   #wrath { position: fixed; z-index: 5; left: 50%; top: max(92px, 13%); translate: -50% 0; display: flex; gap: 12px; align-items: center; width: max-content; max-width: min(430px, 90vw); padding: 10px 18px 10px 12px; border: 3px solid #b3261e; border-radius: 14px; background: #fff8e2; color: #14233f; box-shadow: 0 4px 18px #0007; pointer-events: none; }
-  #wrath.low { top: auto; bottom: max(100px, 16%); } #wrath[hidden] { display: none; } #wrath svg { width: 62px; height: 62px; flex: none; } #wrath b { display: block; font-size: 21px; } #wrath p { margin: 2px 0 0; font-size: 16px; line-height: 1.25; }
+  #wrath.low { top: auto; bottom: max(100px, 16%); } #wrath.aside { left: max(160px, 18%); top: 50%; translate: -50% -50%; } #wrath.aside.right { left: min(100% - 160px, 82%); } #wrath[hidden] { display: none; } #wrath svg { width: 62px; height: 62px; flex: none; } #wrath b { display: block; font-size: 21px; } #wrath p { margin: 2px 0 0; font-size: 16px; line-height: 1.25; }
   :is(#civLabel, #mayhemLabel) small { display: block; font-size: 14px; }
   #length { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 2px solid var(--dark); border-radius: 10px; overflow: hidden; }
   #length label { position: relative; cursor: pointer; }
@@ -2602,6 +2602,7 @@ class Game {
     this.civilisation = withCivilisation ? new Civilisation(players, pile.left, this.board.minotaur, length) : null; // the extension
     this.firstNewCard = null; // who may reveal the first card of the new age
     this.player = 1;
+    this.mover = 1; // who laid the last card, or built or gave something after it
     this.hand = null; // the revealed card
     this.chosen = null; // the square where the card is shown, but not yet placed
     this.newest = { row: 0, column: 0 };
@@ -2754,6 +2755,7 @@ class Game {
     const { minotaur } = this.board;
     const before = ages.opening;
     this.scourges.story = {};
+    this.mover = this.player;
     deed();
     minotaur.temples = this.civilisation.greatTemples;
     if (ages.opening !== before) this.beginAge(ages.opening);
@@ -2835,6 +2837,7 @@ class Game {
     const crossing = this.crossingAt({ row, column });
     if (!crossing && !this.board.fits(this.hand, row, column)) return;
     this.board.lay(this.hand, { row, column }, this.player, crossing);
+    this.mover = this.player;
     if (crossing) this.coins[this.player - 1]--;
     const finished = Landscape.finishedAt(this.board, row, column);
     const { minotaur } = this.board;
@@ -3036,7 +3039,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: "46, mock-up", made: "27 Dec 2026" };
+const VERSION = { step: "47, mock-up", made: "27 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
@@ -5396,7 +5399,7 @@ class Painter {
   // The squares where only the Minotaur is in the way of a person.
   refusedPictures() {
     const refused = this.game.rivalsTurn ? [] : this.game.refusedPlaces;
-    return refused.map((place) => onSquare(place, REFUSED)).join("");
+    return refused.map((place) => onSquare(place, this.facing(REFUSED))).join("");
   }
   // What was built. It stands there until the end of the game.
   buildingsPicture() {
@@ -5447,7 +5450,12 @@ class Painter {
     ];
     return `<g class="scaffold" pointer-events="none">${cross}${poles}${boards}${builders.map(builderPicture).join("")}${blockPicture(30 - half, top - 6, 0.7)}</g>`;
   }
-  // A hammer where somebody can build now, and a gold star with its picture where it is a wonder. These signs lie above everything else.
+  // A sign on a square, turned around the middle of the square to whoever has the turn.
+  facing(picture) {
+    return `<g transform="rotate(${this.view.turnOf(this.game.player)} 50 50)">${picture}</g>`;
+  }
+  // A hammer where somebody can build now, and a gold star with its picture where it is a wonder. These signs lie above everything else,
+  // turned to the player who can tap them.
   hammersPicture() {
     const { civilisation, player } = this.game;
     return this.sitesThatShine()
@@ -5456,7 +5464,7 @@ class Painter {
         const isWonder = kind in WONDERS;
         const { x, y } = Painter.middleOf(site, kind);
         const sign = isWonder ? Painter.wonderSign(kind) : `<circle class="glow" r="30"/>${at(0, 0, 0.95, HAMMER)}`;
-        return `<g class="site${isWonder ? " wonder" : ""}" data-site="${civilisation.sites.indexOf(site)}" role="button" tabindex="0" aria-label="Build ${isWonder ? `a wonder: ${kind}` : "here"}" transform="translate(${x},${y})"><circle r="46" fill="transparent"/>${sign}</g>`;
+        return `<g class="site${isWonder ? " wonder" : ""}" data-site="${civilisation.sites.indexOf(site)}" role="button" tabindex="0" aria-label="Build ${isWonder ? `a wonder: ${kind}` : "here"}" transform="translate(${x},${y}) rotate(${this.view.turnOf(player)})"><circle r="46" fill="transparent"/>${sign}</g>`;
       })
       .join("");
   }
@@ -5823,10 +5831,10 @@ class Painter {
   squarePicture({ row, column }, chosen, costsCoin = false) {
     const isChosen = chosen !== null && isSameSquare(chosen, { row, column });
     const card = isChosen ? this.chosenPicture({ row, column }, costsCoin) : "";
-    const coin = costsCoin && !isChosen ? onSquare({ row, column }, at(50, 50, 1.9, COIN)) : "";
+    const coin = costsCoin && !isChosen ? onSquare({ row, column }, this.facing(at(50, 50, 1.9, COIN))) : "";
     const { game } = this;
     const showsMedusa = !isChosen && game.hand && game.closesLake(game.hand, { row, column }, game.crossingAt({ row, column }));
-    const mirror = showsMedusa ? onSquare({ row, column }, at(costsCoin ? 78 : 50, costsCoin ? 24 : 46, costsCoin ? 0.7 : 1.1, MIRROR)) : "";
+    const mirror = showsMedusa ? onSquare({ row, column }, this.facing(at(costsCoin ? 78 : 50, costsCoin ? 24 : 46, costsCoin ? 0.7 : 1.1, MIRROR))) : "";
     const showsPlug = !isChosen && game.scourges?.isHeel({ row, column });
     const plug = showsPlug ? onSquare({ row, column }, at(costsCoin ? 76 : 50, costsCoin ? 24 : 48, costsCoin ? 0.6 : 1, this.page.scourgeScene.heelSign())) : "";
     return `<g class="square${costsCoin ? " coin" : ""}${isChosen ? " chosen" : ""}" role="button" tabindex="0" data-row="${row}" data-column="${column}"
@@ -9195,7 +9203,7 @@ class ScourgeScene {
   // For Medusa the squares that help. Above Scylla a plate, never smaller than one can read.
   hintPicture() {
     const { name, places } = this.hint;
-    const mirrors = places.map((place) => onSquare(place, `<rect x="6" y="6" width="88" height="88" rx="8" fill="#14233f99" stroke="#bfe6f2" stroke-width="3" stroke-dasharray="8 6"/>${at(50, 46, 1.1, MIRROR)}`));
+    const mirrors = places.map((place) => onSquare(place, `<rect x="6" y="6" width="88" height="88" rx="8" fill="#14233f99" stroke="#bfe6f2" stroke-width="3" stroke-dasharray="8 6"/>${this.painter.facing(at(50, 46, 1.1, MIRROR))}`));
     if (name === "medusa") return mirrors.join("");
     const { x, y } = this.spotOfScourge(name, this.scourges.place);
     const size = Math.max(1, HINT_CARD / this.view.cardSize);
@@ -9265,21 +9273,22 @@ class Scene {
     this.stop();
   }
   // What the last turn changed is shown once. No later card ends it, only the time or the (x).
-  listen({ board, scourges, player }) {
+  // It faces whoever set it off. Circe faces the player who laid her temple.
+  listen({ board, scourges, mover }) {
     const { story, temple, helper } = board.minotaur;
     if (story !== this.seen.minotaur) {
       const { beast, circe, reward } = story;
       this.reward = reward ?? this.reward;
       if (story.hasMet) this.forget("out", "comes");
-      if (story.isOut) this.add("out", beast.at(-1), player, helper ? TEMPLE_WAITS : undefined);
+      if (story.isOut) this.add("out", beast.at(-1), mover, helper ? TEMPLE_WAITS : undefined);
       if (story.isMagic) this.add("comes", circe.at(-1), temple.player);
       if (story.hasMet) this.add("meets", circe.at(-1), reward.player);
     }
     const news = scourges?.story;
     if (news && news !== this.seen.scourges) {
       if (news.turned) this.forget(news.turned);
-      if (news.turned) this.add(TURNS_INTO[news.turned], scourges.turned[news.turned], player);
-      if (news.woke) this.add(news.woke, scourges.place, player);
+      if (news.turned) this.add(TURNS_INTO[news.turned], scourges.turned[news.turned], mover);
+      if (news.woke) this.add(news.woke, scourges.place, mover);
     }
     this.seen = { minotaur: story, scourges: news };
   }
@@ -10095,7 +10104,7 @@ class Welcome {
     byId("enter").textContent = isColossus ? "Play on" : "Enter the age";
     box.querySelector(".gifts").innerHTML = shares.map((share) => this.sharePicture(share, share.player === first, age)).join("");
     this.page.sounds.play("age");
-    this.turn = view.turnOf(game.player);
+    this.turn = view.turnOf(game.mover);
     box.style.rotate = `${this.turn}deg`;
     box.showModal();
   }
@@ -10550,7 +10559,7 @@ class Signs {
     const { name, left } = Signs.eveningStage(now - evening.from);
     if (!evening.isCounted) this.beginPayday(evening, evening.from + SUN_SETS - now);
     evening.isCounted = true;
-    if (name === "sun" && !evening.hasSun) this.letSunSet(left);
+    if (name === "sun" && !evening.hasSun) this.letSunSet(left, evening.by);
     if (name === "sun") evening.hasSun = true;
     if (name === "before" || name === "sun") this.later("evening", left, () => this.showEvening());
     if (name !== "points") return;
@@ -10567,7 +10576,7 @@ class Signs {
     } else if (this.evening?.paid !== paid) {
       const waited = this.page.showsScene;
       const start = this.page.placedAt + (lastFinished.length > 0 ? POINTS_STAY : 0);
-      this.evening = { paid, losses, waited, from: waited ? null : start };
+      this.evening = { paid, losses, by: this.game.mover, waited, from: waited ? null : start };
       this.payday = { stage: "waits", part: 0, ...Signs.totalsOf(paid, losses, this.game.players, withheld) };
     }
   }
@@ -10631,12 +10640,12 @@ class Signs {
   lossOf(player) {
     return this.losing.find((one) => one.player === player)?.points ?? 0;
   }
-  // In the middle of the free part of the map, turned to whoever has the turn. It takes no tap.
-  letSunSet(time) {
+  // In the middle of the free part of the map, turned to whoever laid the last card of the day. It takes no tap.
+  letSunSet(time, player) {
     this.page.sounds.play("bell");
     const map = byId("map").getBoundingClientRect();
     const { left, top, width, height } = this.view.freePart();
-    const place = `left:${map.left + left + width / 2}px;top:${map.top + top + height / 2}px;rotate:${this.view.turnOf(this.game.player)}deg`;
+    const place = `left:${map.left + left + width / 2}px;top:${map.top + top + height / 2}px;rotate:${this.view.turnOf(player)}deg`;
     document.body.insertAdjacentHTML("beforeend", `<svg class="dusk" viewBox="-50 -50 100 100" style="${place}" aria-hidden="true">${DUSK}</svg>`);
     const dusk = document.body.lastElementChild;
     setTimeout(() => dusk.remove(), time);
@@ -11078,12 +11087,23 @@ class Rage {
     const { title, why, sign } = WRATHS[kind];
     byId("wrath").innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${sign}</svg><div><b>${title}</b><p>${why}</p><p><strong>${tiles.length} ${tiles.length === 1 ? "card falls" : "cards fall"}.${Rage.lostText(lost)}</strong></p></div>`;
     byId("wrath").hidden = false;
-    const { view } = this.page;
-    const middle = tiles.reduce((sum, square) => sum + view.onScreen(middleOf(square).x, middleOf(square).y).y / tiles.length, 0);
-    const { top, height } = view.freePart();
-    byId("wrath").classList.toggle("low", middle < top + height / 2); // it never hides what falls
+    this.placePlate(tiles);
     clearTimeout(this.hides);
     this.hides = setTimeout(() => { byId("wrath").hidden = true; }, RAGE.plate);
+  }
+  // The plate faces whoever laid the last card, on the half of the map where nothing falls. For a player at the side it stands upright there.
+  placePlate(tiles) {
+    const { view, game } = this.page;
+    const { left, top, width, height } = view.freePart();
+    const spots = tiles.map(middleOf).map(({ x, y }) => view.onScreen(x, y));
+    const middle = (axis) => spots.reduce((sum, spot) => sum + spot[axis] / spots.length, 0);
+    const turn = view.turnOf(game.mover);
+    const isAside = turn % 180 !== 0;
+    const { classList, style } = byId("wrath");
+    classList.toggle("aside", isAside);
+    classList.toggle("low", !isAside && middle("y") < top + height / 2);
+    classList.toggle("right", isAside && middle("x") < left + width / 2);
+    style.rotate = `${turn}deg`;
   }
   // ---- How things move
   // A picture with its own film: each frame says when, and where the picture is then. The point (0,0) of the picture stays the hinge.
@@ -12307,101 +12327,83 @@ page.sky.hangUp();
 page.start(new Game());
 const controls = new Controls(page);
 controls.askWhoPlays();
-// ---------- Only in the mock-up: a game that is far on already, and a button for each new thing.
+// ---------- Only in the mock-up: buttons that let something happen just after the card or the deed of somebody who does not sit at the bottom.
 {
   const css = document.createElement("style");
-  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 17%; width: 190px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
-  #demo summary { padding: 6px 4px; font-weight: 700; cursor: pointer; } #demo:not([open]) { width: auto; }
-  #demo button { width: 100%; min-height: 40px; margin-top: 5px; padding: 3px 9px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }`;
+  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 50%; translate: 0 -50%; width: 178px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
+  #demo #title { background: none; color: inherit; margin: 0; font-weight: 700; } #demo:not(.open) { width: auto; } #demo:not(.open) > :not(#title) { display: none; } .table #demo { right: 84px; border-radius: 12px; }
+  #demo label { display: flex; gap: 8px; align-items: center; min-height: 34px; }
+  #demo button { width: 100%; min-height: 38px; margin-top: 5px; padding: 3px 9px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<details id="demo" open><summary>Mock-up 46</summary>
-    <button data-demo="age">1 The age begins</button><button data-demo="build">2 Library and altar</button><button data-demo="talos">3 Talos comes</button><button data-demo="pull">4 The last pull</button><button data-demo="colossus">5 The Colossus stands</button><button data-demo="whole">A whole game</button></details>`);
-  if (innerWidth < 700 || innerHeight < 500) byId("demo").open = false;
-  const RICH = { M: 2, O: 2, W: 2, [FISH]: 1 };
-  // Owls play for both until "isThere". They build no wonder of the last age, so that there is something left to build.
-  const world = (isThere, setUp = () => {}) => {
-    const g = Game.for(2, new Rival("Owl"), true, LENGTHS.normal);
-    const { rival } = g;
-    rival.sharpness = () => 0.6;
-    const isAllowed = ({ kind }) => !["library", "altar"].includes(kind);
-    while (!g.over && (!isThere(g) || g.player === COMPUTER)) {
-      for (let deed = g.rival.chooseDeed(g.civilisation, g.player, g.pile.left); deed && isAllowed(deed); deed = g.rival.chooseDeed(g.civilisation, g.player, g.pile.left)) g.act(deed);
+  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo" class="open"><button id="title">Mock-up 47</button>
+    <label><input type="checkbox" id="four">Four players</label>
+    <button data-demo="beast">1 The Minotaur gets out</button><button data-demo="creature">2 Scylla or Medusa wakes</button><button data-demo="build">3 Player 2 can build</button><button data-demo="age">4 A new age</button><button data-demo="evening">5 The evening</button><button data-demo="god">6 A god strikes</button><button data-demo="whole">A whole game</button></div>`);
+  if (innerWidth < 700 || innerHeight < 500) byId("demo").classList.remove("open");
+  byId("title").onclick = () => byId("demo").classList.toggle("open");
+  // Owls play for everybody, until "isThere" after a card or a deed of anybody but player 1.
+  const world = (players, length, isThere) => {
+    const g = Game.for(players, null, true, length);
+    const owl = new Rival("Owl");
+    owl.sharpness = () => 0.6;
+    while (!g.over) {
+      const { player } = g;
+      const deed = player === 2 && isThere.beforeCard ? null : owl.chooseDeed(g.civilisation, player, g.pile.left);
+      if (isThere.beforeCard && player === 2 && g.laid > 20 && isThere(g)) return g;
+      const before = g.civilisation.ages.opening;
+      if (deed) {
+        g.act(deed);
+        if (isThere.alsoDeed && player !== 1 && isThere(g, before)) return g;
+        continue;
+      }
       g.reveal();
-      if (!g.hand) break;
-      const move = rival.chooseMove(g.viewForRival);
+      if (!g.hand) return null;
+      const move = owl.chooseMove(g.viewForRival);
       g.prepare(move);
       g.choose(move.row, move.column);
       g.choose(move.row, move.column);
+      if (!isThere.beforeCard && player !== 1 && isThere(g, before)) return g;
     }
-    delete rival.sharpness;
-    if (!isThere(g) || g.over) return null;
-    Object.assign(g.civilisation.goods[0], RICH);
-    setUp(g);
-    return g;
+    return null;
   };
   const find = (...how) => {
-    for (let i = 0; i < 40; i++) {
-      const game = world(...how);
+    for (let i = 0; i < 60; i++) {
+      const game = world(byId("four").checked ? 4 : 2, ...how);
       if (game) return game;
     }
-    return new Game();
+    throw new Error("The mock-up found no such game");
   };
-  const open = (game, isNews = false) => {
+  const open = (game, isNews) => {
     document.querySelectorAll("dialog[open]").forEach((one) => one.close());
+    page.view.wishes = { two: true, many: true };
     page.start(game);
-    page.scene.stop();
     page.opening = game.civilisation.ages.opening;
-    if (!isNews) page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
+    if (!isNews) {
+      page.scene.stop();
+      page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
+    }
     byId("all").click();
     page.sounds.wake();
   };
-  // As many stones as are missing, but for one gift.
-  const almost = (g) => {
-    const { ages } = g.civilisation;
-    ages.stones = Array(ages.missing + ages.stones.length - GIFT.stones).fill(0).map((_, i) => [0, 1, 2][Math.floor(i / 2) % 3]);
-    ages.gifts = [1, 1];
-  };
-  const isFree = (g) => !g.scourges.out && g.board.minotaur.place === null;
-  const isLastAge = (g) => g.civilisation.ages.age === AGES_IN_GAME && !g.civilisation.ages.isColossusFinished;
-  const hasPlace = (g, kind) => g.civilisation.placesFor(1).some((site) => g.civilisation.choicesFor(site, 1).includes(kind));
-  const withGoods = (g, check) => {
-    const mine = { ...g.civilisation.goods[0] };
-    Object.assign(g.civilisation.goods[0], RICH);
-    const isGood = check();
-    Object.assign(g.civilisation.goods[0], mine);
-    return isGood;
-  };
+  const isQuiet = (g) => !g.board.minotaur.story.isOut && !g.board.minotaur.story.isMagic && !g.board.minotaur.story.hasMet && !g.scourges.story.woke && !g.scourges.story.turned;
+  const canBuild = (g) => g.sitesToBuild.length > 1;
+  canBuild.beforeCard = true;
+  const isNewAge = (g, before) => g.civilisation.ages.opening !== before;
+  isNewAge.alsoDeed = true;
   const shows = {
+    beast: () => open(find(LENGTHS.normal, (g) => g.board.minotaur.story.isOut), true),
+    creature: () => open(find(LENGTHS.normal, (g) => ["scylla", "medusa"].includes(g.scourges.story.woke)), true),
+    build: () => open(find(LENGTHS.normal, canBuild), false),
     age: () => {
-      open(find((g) => g.civilisation.ages.age === AGES_IN_GAME - 1 && g.laid > 44 && isFree(g), almost));
-      setTimeout(() => page.give(), 900);
+      open(find(LENGTHS.normal, isNewAge), false);
+      page.welcome.comeSoon();
     },
-    build: () => open(find((g) => isLastAge(g) && g.laid < 86 && isFree(g) && withGoods(g, () => hasPlace(g, "library") && hasPlace(g, "altar")), (g) => Object.assign(g.civilisation.goods[0], { M: 3, O: 3, W: 3, [FISH]: 2 }))),
-    talos: () => {
-      const game = find((g) => isLastAge(g) && g.board.minotaur.place === null && !g.scourges.turned.talos && g.civilisation.ships.length > 1, (g) => {
-        g.scourges.wrecks.clear();
-        Object.assign(g.scourges, { out: null, heel: null, pulled: 0 });
-        g.scourges.awaited = ["talos"];
-        g.scourges.story = {};
-        g.wakeScourge();
-      });
-      open(game, true);
-      page.scene.seen.minotaur = game.board.minotaur.story;
-      page.scene.stop();
-      page.scene.known.clear();
-      page.scene.add("talos", game.scourges.place, 1);
-    },
-    pull: () => open(find((g) => g.scourges.out === "talos" && g.scourges.wrecks.size > 0 && g.board.fitsSomewhere && g.pile.left > 6 && pullCard(g), (g) => {
-      g.scourges.pulled = PLUG.pulls - 1;
-      g.pile.cards.push(...g.pile.cards.splice(g.pile.cards.indexOf(pullCard(g)), 1));
-    })),
-    colossus: () => {
-      open(find((g) => isLastAge(g) && isFree(g), almost));
-      setTimeout(() => page.give(), 900);
+    evening: () => open(find(LENGTHS.normal, (g) => g.civilisation.paid.length > 2 && isQuiet(g)), false),
+    god: () => {
+      open(find(LENGTHS.mayhem ?? LENGTHS.normal, (g) => g.blow && isQuiet(g)), false);
+      page.rage.play();
     },
     whole: () => { page.start(new Game()); controls.askWhoPlays(); },
   };
-  const pullCard = (g) => g.pile.cards.find((edges) => Card.inEachTurn(edges).some((card) => g.board.places(card).some((place) => g.scourges.isHeel(place))));
   for (const button of document.querySelectorAll("[data-demo]")) button.onclick = () => shows[button.dataset.demo]();
   byId("civ").checked = true;
 }
