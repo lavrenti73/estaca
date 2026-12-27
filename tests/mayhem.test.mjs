@@ -64,7 +64,7 @@ test("D657: a switch below Civilisation begins Mayhem, for every number of playe
   assert.deepEqual(begin(false, 2, new Rival("Fox"), read("LENGTHS").long), [144, false]);
 });
 
-test("D658: Mayhem has 192 cards, twelve days, and Athena needs 10 stones and then 22", () => {
+test("D658: Mayhem has 192 cards, twelve days, and Athena needs 9, 12 and 9 stones, and the Colossus 24", () => {
   const count = (pile) => pile.cards.reduce((all, edges) => ({ ...all, [edges]: (all[edges] ?? 0) + 1 }), {});
   const [normal, long, mayhem] = [new Pile(), new Pile(read("LENGTHS").long), new Pile(length())].map(count);
   assert.equal(new Pile(length()).left, 192);
@@ -72,9 +72,11 @@ test("D658: Mayhem has 192 cards, twelve days, and Athena needs 10 stones and th
   const game = Game.for(2, null, true, length());
   assert.equal(game.days, 12);
   assert.equal(game.civilisation.evenings.length, 12);
-  assert.deepEqual(plain(length().statue), [10, 22]);
+  assert.deepEqual(plain(length().statue), [9, 12, 9, 24]);
 });
 
+// The pile is shuffled by chance: a map on which every god finds something to break.
+const hasAllLands = (game) => ["quake", "wave", "fire", "bolt"].every((kind) => new Wrath(chanceFrom(1)).strike(game, [kind]));
 test("D659: the gods come after 23 to 33 cards and then after 7 to 17, never the same twice in a row", () => {
   const firsts = [], pauses = [];
   for (let seed = 0; seed < 30; seed++) {
@@ -83,7 +85,7 @@ test("D659: the gods come after 23 to 33 cards and then after 7 to 17, never the
   }
   assert.ok(Math.min(...firsts) >= 23 && Math.max(...firsts) <= 33 && new Set(firsts).size > 5);
   assert.ok(Math.min(...pauses) >= 7 && Math.max(...pauses) <= 17);
-  const game = played(4, 60);
+  const game = [4, 5, 6, 7, 8, 9].map((seed) => played(seed, 60)).find(hasAllLands);
   const kinds = [];
   for (let i = 0; i < 30; i++) kinds.push(game.wrath.strike(game)?.kind);
   assert.ok(kinds.every((kind, i) => kind !== kinds[i - 1]));

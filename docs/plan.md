@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1 and 4 to 45 are accepted. Step 2 is planned and not asked for yet.
+**Now:** No step is open. Steps 1 and 4 to 46 are accepted. Next: popups that a card sets off face the player who laid it. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -49,6 +49,7 @@
 | 43 | Choose a long game when you play alone, with 48 more simple cards and time to build in the third age, against an Owl and a Fox that close holes for a beautiful map | accepted |
 | 44 | Play alone with a map that keeps the size you gave it, and only glides when a new card would be out of sight | accepted |
 | 45 | Play Mayhem: 192 cards, and Zeus, Poseidon, Enceladus and Hephaestus break tiles without a warning, each with a habit that one can learn. In every game, one coin joins two roads that face each other | accepted |
+| 46 | Enter a fourth age in every game: build the Colossus together, the Library and the altar of Pergamon, lay cards with elephants, and pull the plug in the heel of Talos, the bronze giant | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

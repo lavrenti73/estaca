@@ -11,7 +11,7 @@ const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 // Athena in this age with these stones, and the page of a game that can build.
 function pageIn({ age = 1, stones = [] } = {}) {
   const game = Game.for(2, null, true);
-  Object.assign(game.civilisation.ages, { age, stones: [...stones] });
+  Object.assign(game.civilisation.ages, { statue: [5, 11, 4, 9], age, stones: [...stones], isColossusFinished: age === 4 });
   const page = pageWith(game);
   page.statue.draw = () => {};
   const calls = [];
@@ -21,14 +21,14 @@ function pageIn({ age = 1, stones = [] } = {}) {
 }
 const build = ({ page, ages }) => page.doDeed(() => ages.addBuilding(), page.statue.shown);
 
-test("D604: the plate of a building shows a white stone with +1, and not when Athena is finished", () => {
-  for (const [age, isShown] of [[1, true], [2, true], [3, false]]) {
+test("D604: the plate of a building shows a white stone with +1, and not when the last statue is finished", () => {
+  for (const [age, isShown] of [[1, true], [2, true], [3, true], [4, false]]) {
     const { page } = pageIn({ age });
     const plate = page.painter.choicePicture("theatre", 0);
     assert.equal(plate.includes(`class="forAthena"`), isShown);
     assert.equal(/aria-label="[^"]*It gives Athena a stone"/.test(plate), isShown);
   }
-  assert.match(read("Painter").stoneSign(), /\+1</);
+  assert.match(read("Painter").stoneSign(1), /\+1</);
 });
 
 test("D605: she shows the stone only when it has landed, and a gift at once", () => {

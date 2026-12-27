@@ -8,6 +8,9 @@ const { Painter, controlsOf, pageWith, screen, Welcome } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const pileOf = (...cards) => Object.assign(new Pile(), { cards });
+// Ages with round numbers that a test can count with: 5, 11, 4 and then 9 stones, for every number of players. The numbers of the real game are tested in hellenistic.test.mjs.
+const COUNTED = [5, 11, 4, 9];
+const agesWith = (players = 2) => new Ages(players, { statue: COUNTED.map((count) => (count * players) / 2), early: 56 });
 const times = (count, make) => Array.from({ length: count }, (_, i) => make(i));
 
 function chanceFrom(seed) {
@@ -17,7 +20,7 @@ function chanceFrom(seed) {
 // The edges of a card from its first letter in the alphabet on, so that one sees whether two cards are the same one, turned.
 const shapeOf = (edges) => times(4, (i) => edges.slice(i) + edges.slice(0, i)).sort()[0];
 function agesAt(age, players = 2) {
-  const ages = new Ages(players);
+  const ages = agesWith(players);
   while (ages.age < age) ages.addBuilding();
   return ages;
 }
@@ -39,40 +42,28 @@ const placed = (edges, player, holds, column = 0) => ({ card: new Card(edges, ho
 
 // ---------- Ages
 
-test("D310: the three ages follow each other, for everybody, and never go back", () => {
-  const ages = new Ages(3), seen = [ages.age];
+test("D310: the ages follow each other, for everybody, and never go back", () => {
+  const ages = agesWith(3), seen = [ages.age];
   for (let i = 0; i < 40; i++) { ages.addBuilding(); if (ages.age !== seen.at(-1)) seen.push(ages.age); }
-  same(seen, [1, 2, 3]);
-});
-
-test("D539: Athena needs 5 stones for the second age, 11 for the third one, and then nothing more", () => {
-  const ages = new Ages(2), needed = [];
-  for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addBuilding(); if (ages.age > age) needed.push(count); }
-  same([needed, ages.missing], [[5, 16], 0]);
-});
-
-test("D558: 5 stones and then 11, also for four players", () => {
-  const ages = new Ages(4), missing = [ages.missing];
-  while (ages.age < 2) ages.addBuilding();
-  same([...missing, ages.missing], [5, 11]);
+  same(seen, [1, 2, 3, 4]);
 });
 
 test("D311: a stone that is too many does not count for the next age", () => {
-  const ages = new Ages(2);
+  const ages = agesWith(2);
   for (let i = 0; i < 4; i++) ages.addBuilding();
   ages.addGift(1);
   same([ages.age, ages.stones, ages.missing], [2, [], 11]);
 });
 
-test("D449: with 5 and 11 stones two gifts and a building open the second age, and four gifts the third", () => {
-  const ages = new Ages(2), given = [];
+test("D449: with 5 and 11 stones, two gifts and a building open the second age, and four gifts the third", () => {
+  const ages = agesWith(2), given = [];
   ages.addBuilding();
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addGift(1); if (ages.age > age) given.push([count, ages.opening.shares[0].points]); }
   same(given, [[2, 12], [6, 24]]);
 });
 
 test("D312: a building adds a white stone, and a gift three in the colour of the giver", () => {
-  const ages = new Ages(2);
+  const ages = agesWith(2);
   ages.addBuilding();
   ages.addGift(2);
   same(ages.stones, [0, 2, 2, 2]);
@@ -85,7 +76,7 @@ test("D312: a wonder adds no stone", () => {
 });
 
 test("D313: when the age begins, each gift for it brings 6 points", () => {
-  const ages = new Ages(3);
+  const ages = agesWith(3);
   ages.addBuilding();
   ages.addGift(1);
   assert.equal(ages.opening, null);
@@ -97,19 +88,19 @@ test("D313: when the age begins, each gift for it brings 6 points", () => {
 });
 
 test("D314: it names whoever gave most, and nobody when two gave the same or nobody gave", () => {
-  const openingAfter = (...givers) => { const ages = new Ages(3); for (const giver of givers) if (giver) ages.addGift(giver); else ages.addBuilding(); return ages.opening; };
+  const openingAfter = (...givers) => { const ages = agesWith(3); for (const giver of givers) if (giver) ages.addGift(giver); else ages.addBuilding(); return ages.opening; };
   same(openingAfter(0, 2, 0, 0, 0).first, 2);
   same(openingAfter(0, 1, 2).first, null);
   same(openingAfter(0, 0, 0, 0, 0, 0, 0).first, null);
 });
 
 test("D314: for the next age the gifts are counted again from 0", () => {
-  const ages = new Ages(2);
+  const ages = agesWith(2);
   ages.addBuilding();
   for (const giver of [1, 1]) ages.addGift(giver);
   same(ages.gifts, [0, 0]);
   for (const giver of [2, 1, 2, 2]) ages.addGift(giver);
-  same(ages.opening, { age: 3, shares: [{ player: 1, points: 6 }, { player: 2, points: 18 }], first: 2 });
+  same(ages.opening, { age: 3, shares: [{ player: 1, points: 6 }, { player: 2, points: 18 }], first: 2, isColossus: false });
 });
 
 // ---------- Civilisation
@@ -133,13 +124,13 @@ test("D318: a gift takes three different goods from whoever has the turn, also w
   same([goodsOf(game, 1), goodsOf(game, 2)], [[1, 0, 0, 0], [1, 1, 0, 1]]);
 });
 
-test("D318: without the goods, and in the Classical Age, a gift changes nothing", () => {
+test("D318, D685: without the goods a gift changes nothing, and in every age it brings 3 points", () => {
   const poor = gameWithLand("C", { W: 3, O: 3 });
   poor.give();
   const late = gameWithLand("C", ALL, { age: 3 });
   late.give();
   same([poor.canGive, goodsOf(poor, 1), poor.score.totals], [false, [3, 3, 0, 0], [0, 0]]);
-  same([late.canGive, goodsOf(late, 1), late.score.totals], [false, [1, 1, 0, 1], [0, 0]]);
+  same([late.canGive, goodsOf(late, 1), late.score.totals], [false, [0, 0, 0, 0], [3, 0]]);
 });
 
 test("D319: the ship of a harbour and one on a new card pay their owners 1 point each in the evening", () => {
@@ -485,7 +476,7 @@ test("D336: in the Classical Age both keep three different goods for a wonder", 
   for (const name of ["Owl", "Fox"]) {
     const late = (goods, left = 40, land = "C") => deedOf(name, { age: 3, goods, left, land });
     assert.equal(late(SOME, 40, "O"), "stadium");
-    same([late({ W: 1, M: 1 }), late({ W: 1, M: 1 }, 7), late({ W: 2, O: 1, M: 2 })], [null, "theatre", "theatre"]);
+    same([late({ W: 1, M: 1 }), late({ W: 1, M: 1 }, 7), late({ W: 2, O: 1, M: 2 })], [null, "theatre", "gives"]);
     same(late({ W: 1, L: 1 }, 7, "L"), "harbour");
   }
 });
@@ -531,7 +522,7 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
     }
     const { goods, ages } = game.civilisation;
     assert.ok(goods.every((own) => Object.values(own).every((count) => count >= 0)));
-    assert.ok(ages.stones.length < 13 && [1, 2, 3].includes(ages.age));
+    assert.ok(ages.stones.length < 13 && [1, 2, 3, 4].includes(ages.age));
     assert.equal(game.board.cards.length - 1 + game.pile.left, 96);
   }
 });
