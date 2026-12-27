@@ -998,7 +998,7 @@ In the second age an evening pays each of the two 5.0. Whoever builds the first 
 
 | Kind | Cards |
 |---|---|
-| Roads, 16 | 3 PRPR, 5 PPRR, 3 RRRP, 2 PPRP, 3 CPRP |
+| Roads, 16 | 4 PRPR, 6 PPRR, 3 RRRP, 3 CPRP |
 | One land alone, 20 | 4 CPPP, 3 LPPP, 3 OPPP, 3 MPPP, 2 HPPP, and one each of CPCP, LPLP, OPOP, MPMP, HPHP |
 | Fillers, 12 | One each of CLPP, CPPL, COPP, CPPO, CMPP, CPPM, LOPP, LPPO, LMPP, LPPM, OMPP, OPPM |
 
@@ -1010,10 +1010,12 @@ Games between programs, not people, with Civilisation. The player is a middling 
 |---|---|---|---|---|---|---|---|
 | 96 cards, as today | 16.4 | 4.3 | 22 | 52 | 11 | 0.9 | 63 |
 | 144 cards, only the player cares | 23.5 | 6.9 | 39 | 100 | 45 | 3.0 | 72 |
-| 144 cards, both care | 14.0 | 3.2 | 40 | 100 | 47 | 3.2 | 62 |
+| 144 cards, both care | 14.3 | 3.0 | 40 | 100 | 47 | 3.1 | 60 |
 | 96 cards, both care | 10.2 | 1.6 | 23 | 60 | 13 | 1.0 | 65 |
 
-Against the Fox, with 80 to 120 games for each and an error of about 5: the player wins 36 today, 40 with 96 cards where both care, and 39 with 144 cards. The third age brings 1.3 evenings today and 3.8 in a long game.
+Against the Fox, with 80 to 120 games for each and an error of about 5: the player wins 36 today, 40 with 96 cards where both care, and 39 with 144 cards (46 when 40 games with the final cards are added). The third age brings 1.3 evenings today and 3.8 in a long game.
+
+**The temples stay four.** The first mix had two more, and the student did not want them. In a long game the Minotaur is out for about 14 of 144 cards with four temples and 12 with six. He stays longer than 30 cards in 9 of 100 games instead of 4. The rows with "only the player cares" and the Fox were played with the first mix, except where it says the final cards.
 
 So the fillers alone hardly help: for each 100 cards there are 17 holes today and 16 with them. What closes the holes is that both care. It costs the rivals no strength, because the player pays the same.
 

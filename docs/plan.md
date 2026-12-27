@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 43 waits at the gate of Requirements, Architecture and Design: a long game for playing alone, with 48 simple cards more, and rivals that care for the map. The mock-up shows it. Steps 1 and 4 to 42 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 43 is built as version 43 and waits at the gates of Implementation and Validation: a long game for playing alone, with 48 simple cards more, and rivals that care for the map. Steps 1 and 4 to 42 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -46,7 +46,7 @@
 | 40 | See a coin rise only in the chest of whoever takes it, and see in the evening what Medusa or Scylla took | accepted |
 | 41 | Hear Athena being built when the stone of a building lands in her | accepted |
 | 42 | Read what the number above Circe's temple means, and see the stone of a building go up in smoke and be lifted into Athena, instead of flying over the map | accepted |
-| 43 | Choose a long game when you play alone, with 48 more simple cards and time to build in the third age, against an Owl and a Fox that close holes for a beautiful map | in design |
+| 43 | Choose a long game when you play alone, with 48 more simple cards and time to build in the third age, against an Owl and a Fox that close holes for a beautiful map | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
