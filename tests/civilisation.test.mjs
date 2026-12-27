@@ -50,21 +50,21 @@ test("D282: without the extension there is none, and the game knows no goods and
   assert.equal(new Game(undefined, undefined, 2, null, true).civilisation instanceof Civilisation, true);
 });
 
-test("D283: whoever finishes a grove, a lake or mountains gets two wood and one oil, two fish, or two stones. Other lands give nothing", () => {
-  for (const [land, goods] of [["O", [2, 1, 0, 0]], ["L", [0, 0, 2, 0]], ["M", [0, 0, 0, 2]], ["C", [0, 0, 0, 0]], ["H", [0, 0, 0, 0]]]) {
+test("D283: whoever finishes a grove, a lake or mountains gets two wood and one oil, two fish, or two stones and a bronze (D760), or two bronze for a labyrinth (D729). Other lands give nothing", () => {
+  for (const [land, goods] of [["O", [2, 1, 0, 0, 0]], ["L", [0, 0, 2, 0, 0]], ["M", [0, 0, 0, 2, 1]], ["C", [0, 0, 0, 0, 0]], ["H", [0, 0, 0, 0, 2]]]) {
     const { goods: [first, second] } = civOf(halves(land, 2), 2);
-    same([Object.values(first), Object.values(second)], [[0, 0, 0, 0], goods]);
+    same([Object.values(first), Object.values(second)], [[0, 0, 0, 0, 0], goods]);
   }
 });
 
 test("D446: after a taverna one wood of the grove is left, for a theatre or a harbour", () => {
   const civ = civOf(halves("O", 2), 2);
   civ.build(civ.sites[0], "taverna", 2);
-  same(civ.goods[1], { W: 1, O: 0, L: 0, M: 0 });
+  same(civ.goods[1], { W: 1, O: 0, L: 0, M: 0, B: 0 });
 });
 
 test("D283: what is not finished gives nothing", () => {
-  same(civOf(mapOf([0, 0, "PPPP"], [1, 0, "PPOP"])).goods[0], { W: 0, O: 0, L: 0, M: 0 });
+  same(civOf(mapOf([0, 0, "PPPP"], [1, 0, "PPOP"])).goods[0], { W: 0, O: 0, L: 0, M: 0, B: 0 });
 });
 
 test("D284: a finished city and a finished lake have one place, for everybody with a card in it", () => {
@@ -213,7 +213,7 @@ test("D295: the Owl builds as soon as it can, when it does not give", () => {
   rich(game, 2, { W: 1, O: 3, L: 0, M: 2 });
   game.playRival();
   same([game.civilisation.sites[0].building, game.score.totals[1]], [{ kind: "theatre", player: 2 }, 6]);
-  same(game.civilisation.goods[1], { W: 0, O: 3, L: 0, M: 1 });
+  same(game.civilisation.goods[1], { W: 0, O: 3, L: 0, M: 1, B: 0 });
 });
 
 test("D296: the Fox builds first where the other player can build too", () => {
@@ -228,8 +228,8 @@ test("D296: the Fox builds first where the other player can build too", () => {
 });
 
 test("D296: the Fox lays a card where it gets a good, and without the extension it does not know them", () => {
-  // Mountains and a road of two cards give the same points. Only the mountains give stones, two of them.
-  const board = mapOf([0, 0, "PMPR", 2]), worth = { good: 2.5, place: 2, trade: 6 };
+  // Mountains and a road of two cards give the same points. Only the mountains give goods, two stones and a bronze.
+  const board = mapOf([0, 0, "PMPR", 2]), worth = { good: 2.5, bronze: 7.5, place: 2, trade: 6 };
   const pointsAt = (edges, row, column, more) => {
     const table = { board, coins: [3, 3], player: 2, ...more };
     const move = { edges, row, column, crossing: null }, points = Rival.lay(table, move);
@@ -237,7 +237,7 @@ test("D296: the Fox lays a card where it gets a good, and without the extension 
     return plain(points);
   };
   same([pointsAt("PPPM", 0, 1, {}), pointsAt("PRPP", 0, -1, {})], [[0, 4], [0, 4]]);
-  same([pointsAt("PPPM", 0, 1, { worth }), pointsAt("PRPP", 0, -1, { worth })], [[0, 9], [0, 4]]);
+  same([pointsAt("PPPM", 0, 1, { worth }), pointsAt("PRPP", 0, -1, { worth })], [[0, 16.5], [0, 4]]);
 });
 
 test("D297: \"Who plays?\" has the box, off at first, and it remembers the last choice", () => {
@@ -259,10 +259,10 @@ test("D297: \"Who plays?\" has the box, off at first, and it remembers the last 
   screen.storage = null;
 });
 
-test("D299: the chest is one line: coin, wood, oil, fish and stone with their numbers", () => {
-  const banner = Object.assign(Object.create(Banner.prototype), { page: { game: gameWithCity({ W: 4, O: 2, L: 0, M: 1 }), flights: { ownChest: null } } });
+test("D299, D739: the chest is one line: coin, wood, oil, fish, stone and bronze with their numbers", () => {
+  const banner = Object.assign(Object.create(Banner.prototype), { page: { game: gameWithCity({ W: 4, O: 2, L: 0, M: 1, B: 5 }), flights: { ownChest: null } } });
   const text = banner.coins(1).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ").trim().split(/\s+/);
-  same(text, ["3", "4", "2", "0", "1"]);
+  same(text, ["3", "4", "2", "0", "1", "5"]);
   banner.page.game = new Game();
   same([banner.coins(1).match(/<svg/g).length, /\d<\/span>/.test(banner.coins(1))], [3, false]);
 });

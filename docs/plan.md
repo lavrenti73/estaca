@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 48, sounds for the moon, Icarus and the monsters, the name of the age on its own line, what a treasury gave, and a Talos who leaves an island: accepted as version 48. No step is open. Steps 1 and 4 to 48 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Steps 1 and 4 to 49 are accepted (version 49, bronze from labyrinths and mountains). Step 50, catapults, is next: its requirements, architecture and design have their yes in pull request 49. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -52,6 +52,7 @@
 | 46 | Enter a fourth age in every game: build the Colossus together, the Library and the altar of Pergamon, lay cards with elephants, and pull the plug in the heel of Talos, the bronze giant | accepted |
 | 47 | Read every popup from your own seat when your card set it off, and see the signs for building the right way up when it is your turn. No god breaks more than 3 cards, and a balloon, not a bridge, flies over a temple | accepted |
 | 48 | Hear the shell fly into the moon and Icarus fly, fall and splash, tap a monster and hear it, read the name of an age on one line, and see which goods a treasury or an elephant gave. In Mayhem, Talos never stays on an island that the gods have cut off | accepted |
+| 49 | Win bronze by closing a labyrinth or mountains, a fifth good that brings 5 points more in every gift and wonder, and make the Colossus grow faster with it | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

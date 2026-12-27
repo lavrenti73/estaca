@@ -30,7 +30,7 @@ function townGame({ age = 2, out = null, place = null } = {}) {
 test("D611: the pile has one simple corner for each of four lands, and four roads fewer", () => {
   const { cards } = new Pile(), count = (edges) => cards.filter((one) => one === edges).length;
   same(["CCPP", "LLPP", "OOPP", "MMPP", "HHPP"].map(count), [1, 1, 1, 1, 0]);
-  same([count("PRPR"), count("PPRR"), cards.length], [6, 5, 96]);
+  same([count("PRPR"), count("PPRR"), cards.length], [5, 5, 96]);
 });
 
 test("D611: a corner closes the hole of the student: a city above and at the right, meadow below", () => {
@@ -56,7 +56,7 @@ test("D612: below the plate of a gift stand +3 now and +6 later, turned to the p
 
 test("D613: the price list says +3, and +6 later with the head of Athena", () => {
   const picture = PriceList.pointsPicture("gift", { age: 1, missing: 5 });
-  assert.equal(wordsOf(picture), "+3 +6 later");
+  assert.equal(wordsOf(picture), "+3 +5 with bronze +6 later");
   assert.match(picture, /class="later"><svg/);
 });
 

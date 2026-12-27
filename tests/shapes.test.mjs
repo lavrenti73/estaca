@@ -200,7 +200,7 @@ test("D214: the pile has 96 cards, and two, three or four players share them", (
   for (const players of [2, 3, 4]) assert.equal(96 % players, 0);
   same([count("PPRP"), count("RRRP")], [4, 5]);
   const edges = cards().join("");
-  same([..."CLOM"].map((land) => edges.split(land).length - 1), [43, 27, 25, 25]);
+  same([..."CLOM"].map((land) => edges.split(land).length - 1), [43, 27, 25, 24]);
 });
 
 test("D215: at least 70 of the 216 holes with three sides have a card (D553)", () => {

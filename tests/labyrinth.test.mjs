@@ -7,16 +7,16 @@ const { Board, Card, Game, Landscape, Pile, Score } = loadRules();
 const { Painter } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
-test("D249: 8 of the 96 cards have a labyrinth", () => {
+test("D249: 10 of the 96 cards have a labyrinth", () => {
   const { cards } = new Pile(), count = {};
   assert.equal(cards.length, 96);
   for (const edges of cards.filter((edges) => edges.includes("H"))) count[edges] = (count[edges] ?? 0) + 1;
-  assert.deepEqual(count, { HPPP: 6, HPHP: 2 });
+  assert.deepEqual(count, { HPPP: 8, HPHP: 2 });
 });
 
 test("D385: a labyrinth touches one side of a card, or two opposite sides, so it stays small", () => {
   const cards = new Pile().cards.filter((edges) => edges.includes("H"));
-  assert.equal(cards.length, 8);
+  assert.equal(cards.length, 10);
   for (const edges of cards) {
     const sides = [0, 1, 2, 3].filter((i) => edges[i] === "H");
     assert.ok(sides.length === 1 || (sides.length === 2 && sides[1] - sides[0] === 2), edges);

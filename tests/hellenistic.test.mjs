@@ -133,7 +133,7 @@ test("D689: an elephant brings two goods, one after the other the one its player
   const card = placed("PCPP", 0, 5, 1, "elephant");
   civilisation.cardLaid([], card, 1);
   same(civilisation.brought.map(({ good, from }) => [good, from]), [["L", "elephant"], ["L", "elephant"]]);
-  same(civilisation.goods[0], { W: 3, O: 2, L: 2, M: 1 });
+  same(civilisation.goods[0], { W: 3, O: 2, L: 2, M: 1, B: 0 });
 });
 
 test("D701: a card knows its elephant", () => {
@@ -286,7 +286,7 @@ test("D695: the Colossus grows in rows, and finished he is of bronze, with a tor
   assert.ok(finished.includes('class="torch"') && finished.includes("bronzeColossus"));
   assert.match(Statue.promise(0, { age: LAST, missing: 0 }), /\+3/);
   assert.doesNotMatch(Statue.promise(0, { age: LAST, missing: 0 }), /later/);
-  assert.match(PriceList.pointsPicture("gift", { age: LAST, missing: 0 }), /^<span class="brings">\+3<\/span>$/);
+  assert.match(PriceList.pointsPicture("gift", { age: LAST, missing: 0 }), /^<span class="brings">\+3<small class="more">(?!.*later)/);
 });
 
 test("D696: his march takes 1.7 seconds, the rock 0.9, and the sign at his heel counts the pulls", () => {

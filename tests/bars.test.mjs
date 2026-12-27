@@ -13,7 +13,7 @@ const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
 const COLOURS = ["#d62f1f", "#1f5fd0", "#f7b500", "#00915a"];
 const placed = (edges, row, column, player = 1) => ({ card: new Card(edges), row, column, player });
 const siteOn = (land, ...cards) => ({ land, cards: new Set(cards), owners: [1, 2], building: null, wonder: null });
-const GOODS = (W, O, L, M) => ({ W, O, L, M });
+const GOODS = (W, O, L, M, B = 0) => ({ W, O, L, M, B });
 
 function gameWith({ players = 2, goods = {}, age = 1, sites = [], rival = null, ...scourge } = {}) {
   const pile = Object.assign(new Pile(), { cards: Array(30).fill("PPPP") });
