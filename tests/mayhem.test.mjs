@@ -178,6 +178,18 @@ test("D665: a broken tile is gone, and a card fits in its square as in any other
   assert.equal(game.board.fits(new Card("PPPP"), 0, 1), false);
 });
 
+test("D665: next to a ferryman, a bridge or a balloon the broken road card can be laid again, and nothing else", () => {
+  for (const crossed of ["PPPP", "HPHP", "RPRP"])
+    for (const broken of [0, 2]) {
+      const game = gameOn([["PRPR", 0, 0]]);
+      game.board.layAcross(new Card(crossed), 0, 1, 1);
+      game.board.put(new Card("PPPR"), 0, 2, 1);
+      breaks(game, [0, broken]);
+      assert.equal(game.board.fits(new Card(broken === 0 ? "PRPR" : "PPPR"), 0, broken), true, `${crossed}, ${broken}: a road`);
+      assert.equal(game.board.fits(new Card("PPPP"), 0, broken), false, `${crossed}, ${broken}: a meadow would cut the road`);
+    }
+});
+
 test("D666: over a broken way the Minotaur jumps to the nearest tile, and a princess alone on an island stays", () => {
   const game = gameOn([["PPPP", 0, 0], ["PPPP", 0, 3], ["PPPP", 0, 4], ["PPPP", 0, 5]]);
   const step = Minotaur.stepTowards ?? Minotaur.stepTo;

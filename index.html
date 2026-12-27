@@ -938,7 +938,7 @@ class Card {
   }
   // What the next card must show on this side.
   landOn(side) {
-    return this.ferry !== undefined && side === opposite(this.ferry) ? ROAD : this.edges[side];
+    return this.isOnCrossing(side) ? ROAD : this.edges[side];
   }
   fitsBeside(neighbour, side) {
     return this.landOn(side) === neighbour.landOn(opposite(side));
@@ -2894,7 +2894,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS }; // the land wh
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 45, made: "27 Dec 2026, 13:53" };
+const VERSION = { step: 45, made: "27 Dec 2026, 14:36" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
