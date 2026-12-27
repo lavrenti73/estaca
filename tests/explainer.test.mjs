@@ -214,11 +214,13 @@ test("D530: the map gets a new picture at most about 30 times a second, and time
 test("D531: a treasury, a ship and Circe's temple are explained where they stand, however the card is turned", () => {
   const { Painter } = loadPage();
   const turned = (edges, turns) => { const card = new Card(edges, Pile.whatStandsOn(edges)); for (let i = 0; i < turns; i++) card.turn(); return card; };
-  const cases = [["PRCR", /Treasury.*1 good/], ["PLPP", /Ship.*every evening/], ["RPPP", /Circe's temple/]];
+  const cases = [["PRCR", /Treasury.*got 1 oil/], ["PLPP", /Ship.*every evening/], ["RPPP", /Circe's temple/]];
   for (const [edges, expected] of cases)
     for (const turns of [0, 1, 2, 3]) {
       const game = gameWith(), card = turned(edges, turns);
       game.board.put(card, 0, 1, 1);
+      Object.assign(game.civilisation.goods[0], { W: 1, O: 0, L: 1, M: 1 });
+      game.civilisation.bringGoods([], game.board.at(0, 1));
       const [x, y] = middleOnCard(card, Painter);
       assert.match(wordsAt(game, 100 + x, y), expected, `${edges} turned ${turns} times`);
     }

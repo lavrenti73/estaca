@@ -722,6 +722,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D723 | Page | "Welcome to the" stands on the first line, and the name of the age larger (34 pixels, on a narrow phone less) on the second. "The Colossus stands!" stays one title. | R367 | Test |
 | D724 | Civilisation | It remembers for each square which goods a treasury or an elephant gave there. | R368 | Test |
 | D725 | Page | The plate says, for example, "(flag) got (picture) 1 oil. The good that this player had least of." The elephant names its 2 goods in the same way. | R368 | Test |
+| D726 | Scourges | The coast of Talos is that of the largest piece of the map. Cards that touch only at a corner are one piece. On another piece, or when the card below him is gone, he wades to the nearest place on that coast and marches on from there in the same turn. | R369 | Test |
+| D727 | Page | One sees him wade: his march begins where he stood, and takes 1.7 seconds as always. | R369 | Test |
+| D728 | Minotaur | When the gods have broken the way, he and Circe leap to the nearest card on the other side, and Medusa does the same. A princess stays on her island. (As since step 45.) | R369 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |

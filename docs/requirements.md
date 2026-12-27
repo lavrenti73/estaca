@@ -159,6 +159,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N143 | "when clicking on the minotaur (any other monster) it should do its noise." | (not asked yet) |
 | N144 | "the age should be on a line "Classical Age"" | (not asked yet) |
 | N145 | "for a tile with a treasure, the popup doesn't describe what was given." | (not asked yet) |
+| N146 | "that is problem.. he is stuck on an island created by gods.. .mmm", about Talos in Mayhem, and "perfect" to the repair | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -535,6 +536,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R366 | 48 | Somebody who taps a monster again and again hears one noise after the other, never two of the same at once. | N143 | Ten quick taps make ten bulls roar at once. |
 | R367 | 48 | In the welcome to a new age the name of the age stands whole on a line of its own, for every age and also on a phone. | N144 | "Classical" and "Age" stand on two lines, or the name touches the round arrow. |
 | R368 | 48 | The plate of a treasury or an elephant on the map says who got which goods from this card, with their pictures, and why these: the ones that this player had least of. | N145 | Somebody opens the plate and still does not know what the card gave. |
+| R369 | 48 | Nobody is caught on an island that the gods have cut off. Talos always walks around the largest piece of the map. If he stands on another piece, he wades through the sea to it with his next march. The Minotaur, Medusa and Circe can leap to the nearest card on the other side, as before. (It adds to R354.) | N146 | Talos walks around a small island and never comes back, or he jumps to the other side and nobody saw how. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -1876,10 +1876,11 @@ class Civilisation {
   }
 }
 
+const AROUND = [-1, 0, 1].flatMap((down) => [-1, 0, 1].map((right) => [down, right])).filter(([down, right]) => down !== 0 || right !== 0); // the eight squares around one
 // The way around the map, clockwise, for Talos: every free side of a card at the outer edge. "heel" is the free square there.
 class Coast {
   static around(board) {
-    const first = leastBy(board.cards, ({ row, column }) => row * 1000 + column);
+    const first = leastBy(Coast.largestPiece(board), ({ row, column }) => row * 1000 + column);
     const start = { row: first.row, column: first.column, side: 0 };
     const way = [];
     let here = start;
@@ -1888,6 +1889,23 @@ class Coast {
       here = Coast.next(board, here);
     } while (here.row !== start.row || here.column !== start.column || here.side !== start.side);
     return way;
+  }
+  // The gods can break the map into pieces. Cards that touch only at a corner are one piece, as on his way.
+  static largestPiece(board) {
+    const left = new Map(board.cards.map((placed) => [squareKey(placed.row, placed.column), placed]));
+    const pieces = [];
+    for (const [key, first] of left) {
+      left.delete(key);
+      const piece = [first];
+      for (const { row, column } of piece)
+        for (const [down, right] of AROUND) {
+          const next = squareKey(row + down, column + right);
+          if (left.has(next)) piece.push(left.get(next));
+          left.delete(next);
+        }
+      pieces.push(piece);
+    }
+    return leastBy(pieces, (piece) => -piece.length);
   }
   static beside({ row, column }, side) {
     return { row: row + SIDES[side].row, column: column + SIDES[side].column };
@@ -2031,7 +2049,9 @@ class Scourges {
     const canReach = ({ heel }) => left.some((edges) => Card.inEachTurn(edges).some((card) => board.matches(card, heel.row, heel.column)));
     const places = onwards.filter(isFarEnough);
     const goal = places.find(canReach) ?? places[0] ?? now;
-    const way = [now, ...onwards.slice(0, onwards.indexOf(goal) + 1)];
+    // On an island that the gods have cut off he does not stay: he wades to the nearest coast of the largest piece.
+    const island = coast.some((one) => isSameSquare(one, from)) ? [] : [{ ...from, heel: this.heel }];
+    const way = [...island, now, ...onwards.slice(0, onwards.indexOf(goal) + 1)];
     this.standAt(goal);
     this.story = { ...this.story, way };
     const near = ships.filter((ship) => !this.isWrecked(ship) && far(ship, this.place) <= TALOS.throws);

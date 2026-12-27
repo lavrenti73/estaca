@@ -320,7 +320,7 @@ test("D699: the welcome, the feast for the Colossus and \"How to play\" explain 
   const open = () => { new Welcome(page).open(); return Object.values(box.parts).map(({ innerHTML = "" }) => innerHTML).join(" "); };
   page.sounds.play = () => {};
   ages.opening = { age: LAST, shares: [], first: null, isColossus: false };
-  assert.match(open(), /the Hellenistic Age[\s\S]*Colossus[\s\S]*Library[\s\S]*altar[\s\S]*Talos/);
+  assert.match(open(), /the <b>Hellenistic Age[\s\S]*Colossus[\s\S]*Library[\s\S]*altar[\s\S]*Talos/);
   assert.equal(box.parts[".here"].hidden, false);
   ages.opening = { age: LAST, shares: [], first: null, isColossus: true };
   assert.match(open(), /The Colossus stands!/);
