@@ -233,7 +233,7 @@ test("D565: the first scene says what the creature does and what helps, the shor
   }
   assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She needs 5 fish\. Everybody can help!/);
   assert.match(texts(Scene.picture("medusa", 4)).join(" "), /Close a lake/);
-  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple card to call Circe/);
+  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple tile to call Circe/);
 });
 
 // The Minotaur stands on the first card, and Circe perhaps on the second one, where her temple is.

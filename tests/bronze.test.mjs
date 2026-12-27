@@ -17,6 +17,7 @@ function civOf(land) {
   board.at(0, 0).player = 1;
   board.put(new Card(`${land}PPP`), 1, 0, 2);
   const civ = new Civilisation(2, 96);
+  civ.fillChests(2, "");
   civ.cardLaid(Landscape.finishedAt(board, 1, 0), board.at(1, 0), 2);
   return civ;
 }
@@ -177,13 +178,13 @@ test("D737: below the plate stands +8 now with bronze, and +3 without", () => {
 
 test("D738: 96 cards, 10 of them with a labyrinth", () => {
   const { cards } = new Pile(), count = (edges) => cards.filter((one) => one === edges).length;
-  same([cards.length, ...["HPPP", "HPHP", "PRPR", "MPPP"].map(count)], [96, 8, 2, 5, 5]);
+  same([cards.length, ...["HPPP", "HPHP", "PRPR", "MPPP"].map(count)], [96, 8, 2, 5, 7]);
 });
 
 test("D740: a labyrinth that one holds, the price list and \"How to play\" speak of bronze", () => {
   const game = gameWith(goods(1, 1, 1, 1, 1)), page = pageWith(game);
   const text = new Explainer(page).whatItHides(false);
-  assert.match(text, /2 bronze/);
+  assert.match(text.replace(/<[^>]*>/g, ""), /gets 2 bronze/);
   assert.match(text, /Minotaur/);
   game.civilisation = null;
   assert.doesNotMatch(new Explainer(page).whatItHides(false), /bronze/);

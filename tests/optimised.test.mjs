@@ -57,9 +57,9 @@ test("D780: the waterfalls are found on the lowest sheet, so they go on flowing"
   screen.elements = {};
 });
 
-test("D781: the three sheets always show the same part of the map, and shake together", () => {
+test("D781: all sheets always show the same part of the map, and shake together", () => {
   const page = pageWith(new Game());
-  const sheets = { under: element(), land: element(), map: element({ getBoundingClientRect: () => ({ width: 1000, height: 800 }) }) };
+  const sheets = { under: element(), land: element(), light: element(), map: element({ getBoundingClientRect: () => ({ width: 1000, height: 800 }) }) };
   sheets.map.style = { setProperty() {} };
   screen.elements = sheets;
   Object.assign(page.view, { middle: { x: 50, y: 50 }, cardSize: 50, freePart: () => ({ left: 0, top: 0, width: 1000, height: 800 }) });
@@ -71,7 +71,7 @@ test("D781: the three sheets always show the same part of the map, and shake tog
   page.view.look();
   same([...views()], ["-750 -750 2000 1600"]);
   page.rage.shake(0, 3, 600);
-  same(Object.values(sheets).map(({ animated }) => animated), [1, 1, 1]);
+  same(Object.values(sheets).map(({ animated }) => animated), [1, 1, 1, 1]);
   screen.elements = {};
 });
 
@@ -81,6 +81,7 @@ test("D782: a tap on a card reaches the card below the map, and a tap beside it 
   let below = [map, card, land];
   screen.document.elementsFromPoint = () => below;
   const touched = [], page = pageWith(new Game());
+  page.view.onMap = () => ({ x: 0, y: 0 });
   const controls = controlsOf({ view: page.view, sky: { isOnMoon: () => false, isOnSun: () => false }, life: { touch: (target) => touched.push(target) } });
   controls.tapMap({ target: map, clientX: 0, clientY: 0 });
   below = [map, land];

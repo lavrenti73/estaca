@@ -142,6 +142,6 @@ test("D574: no sentence has more than 20 words, and nobody reads an old word for
     ...Object.values(CREATURES).flatMap(({ does, now }) => [does, now]), ...Object.values(SCENES).flatMap(({ title, does, helps }) => [title, does, helps])];
   for (const text of all.map((one) => one.replace(/<[^>]*>/g, " "))) {
     for (const sentence of text.split(/[.!?:]/)) assert.ok(sentence.trim().split(/\s+/).length <= 20, sentence);
-    assert.doesNotMatch(text, /\b(tile|reveal|whoever|snatch\w*)\b/i);
+    assert.doesNotMatch(text, /\b(cards?|reveal|whoever|snatch\w*)\b/i);
   }
 });

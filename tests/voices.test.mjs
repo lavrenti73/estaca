@@ -215,7 +215,7 @@ test("D725: the plate names the player, the goods with their pictures, and why t
   assert.ok(treasury.includes(read("GOOD_PICTURE").O));
   Object.assign(game.civilisation.goods[0], { W: 2, O: 2, L: 0, M: 0 });
   const elephant = plateOf("PCPP", "elephant", 2, 1, [50, 30]);
-  assert.match(words(elephant), /got 1 fish and 1 stone .*had least of/);
+  assert.match(words(elephant), /got 1 fish 1 stone .*had least of/);
   assert.equal(elephant.match(/class="given"/g).length, 2);
   Object.assign(game.civilisation.goods[0], { W: 5, O: 5, L: 0, M: 5 });
   assert.match(words(plateOf("PCPP", "elephant", 3, 1, [50, 30])), /got 2 fish /);

@@ -169,7 +169,7 @@ test("D589: a tap on the sign says what the player can do now", () => {
   const game = gameWith({ fish: 1 });
   assert.match(words(game, 1), /^Scylla is hungry Give her a fish today, or you lose 2 points this evening\. Give her a fish$/);
   assert.match(pageWith(game).explainer.tribute(1), /<button data-feeds>/);
-  assert.match(words(game, 2), /You have a fish\. Give it in your turn, before you take a card\.$/);
+  assert.match(words(game, 2), /You have a fish\. Give it in your turn, before you take a tile\.$/);
   assert.match(words(gameWith(), 1), /You have no fish\. Close a lake to get some\.$/);
   game.reveal();
   assert.doesNotMatch(pageWith(game).explainer.tribute(1), /<button/, "the card is taken");

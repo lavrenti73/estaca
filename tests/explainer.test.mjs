@@ -29,8 +29,8 @@ const wordsAt = (game, x, y, { land, inFront } = {}) => {
 
 test("D518: an open land says how many cards and gaps it has, whose they are, and what closing it brings", () => {
   const words = wordsAt(gameWith([["PCCP", 0, 1], ["PPPC", 0, 2, 2]]), 150, 50, { land: "C" });
-  for (const part of ["City", "2 cards", "1 gap", "2 points", "theatre"]) assert.ok(words.includes(part), `${part}: ${words}`);
-  assert.equal(words.match(/1 card\b/g).length, 2, "one card of each player");
+  for (const part of ["City", "2 tiles", "1 gap", "2 points", "theatre"]) assert.ok(words.includes(part), `${part}: ${words}`);
+  assert.equal(words.match(/1 tile\b/g).length, 2, "one tile of each player");
 });
 
 test("D518: a closed land says that it is closed and what it paid, and a big one paid three times as much (D549)", () => {
@@ -88,7 +88,7 @@ test("D518: the own card says what each of its lands gives, and whether it can f
   const game = gameWith([["PLPP", 0, 1]], { out: "medusa", place: { row: 0, column: 0 } });
   const say = (edges) => { game.hand = new Card(edges); return plain(explainerOf(game).ownCard()); };
   const words = say("PPPL");
-  for (const part of ["Lake: 2 points for each card", "turn", "Medusa"]) assert.ok(words.includes(part), words);
+  for (const part of ["Lake: 2 points for each tile", "turn", "Medusa"]) assert.ok(words.includes(part), words);
   assert.doesNotMatch(say("CPPP"), /Medusa/);
   assert.match(say("PPPP"), /Meadow/);
 });
@@ -117,7 +117,7 @@ test("D519: it goes with the next touch and after 9 seconds", (t) => {
 
 // The controls with a page that only remembers what was asked of it.
 function hands() {
-  const said = [], page = { crumbling: false, explainer: { hide: () => said.push("hide"), open: (target) => { said.push(`open ${target}`); return true; } } };
+  const said = [], page = { crumbling: false, light: { land: null, hide() {} }, explainer: { hide: () => said.push("hide"), hideTip() {}, open: (target) => { said.push(`open ${target}`); return true; } } };
   return { said, controls: Object.assign(controlsOf(page), { fingers: new Map() }) };
 }
 const press = (more = {}) => ({ target: "card", clientX: 100, clientY: 100, button: 0, isPrimary: true, ...more });
@@ -253,7 +253,7 @@ function templeThat(state) {
 const TEMPLE = { row: 1, column: 1 };
 
 test("D643: the plate of the temple says what the number means, for one card and for more", () => {
-  for (const [turnsOut, expected] of [[0, /number 3 .*After 3 more cards, Circe comes/], [1, /number 2 .*After 2 more cards, Circe/], [2, /number 1 .*After 1 more card, Circe/]]) {
+  for (const [turnsOut, expected] of [[0, /number 3 .*After 3 more tiles, Circe comes/], [1, /number 2 .*After 2 more tiles, Circe/], [2, /number 1 .*After 1 more tile, Circe/]]) {
     const words = wordsAt(templeThat({ helper: TEMPLE, turnsOut }), 150, 150);
     assert.match(words, expected);
     assert.match(words, /gets 5 points/);

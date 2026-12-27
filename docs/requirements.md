@@ -173,6 +173,10 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N157 | "i need an optimised version", without a switch, and "no, i don't want less smooth.. i like our smoothness" | (not asked yet) |
 | N158 | "before", to this proposal of Claude: hold a finger on a city, and the whole city lights up, the rest gets darker, its gaps glow and each tile shows whose it is. It answers a review that the student sent: on a large map decoration and information compete | (not asked yet) |
 | N159 | "it should be "tiles" not "cards" in the pop ips" | (not asked yet) |
+| N160 | "MEdusa came before the age was announced ... mistake?" | (not asked yet) |
+| N161 | "i am not getting excisive cities and lakes.. no mountains and grooves.. i can't build anyting ... bad luck?" and, to the proposal of 1 wood and 1 stone at the start, "i love it all" | (not asked yet) |
+| N162 | "too many cities!!!" and, to the swap of seven tiles, "Perfect.. let's do it" | (not asked yet) |
+| N163 | "i meant in the highlight..i would prefer to see the elemnts symbols.." | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -558,7 +562,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R375 | 49 | Every chest shows six things in one line, coins and five goods, also on a phone and around the table with four players, and nothing in a bar lies on something else. (It adds to R157.) | N147 | A number of the chest is cut off, or a good lies on the pile or on the points. |
 | R376 | 50 | "War" is a switch at the start, beside "Mayhem". It needs "Civilisation" and switches it on. Without it no catapult can be built and the game is the one of before. | N148 | A game without "War" offers a catapult, or "War" is on and nobody can ever build one. |
 | R377 | 50 | With "War", a closed city where one has a card can hold a catapult instead of a theatre. It costs 1 bronze and 1 wood and brings 3 points. A city holds one building. | N148 | A city has two buildings, or somebody without a card there builds the catapult. |
-| R378 | 50 | With "War", every player starts with 1 bronze. | N148 | With four players most games go by without a catapult. |
+| R378 | 50 | With "War", every player starts with 1 bronze. (Since step 54 with 1 wood and 1 bronze, R409.) | N148 | With four players most games go by without a catapult. |
 | R379 | 50 | On their turn, before they take a card, a player with a catapult can shoot once. A shot costs 1 stone and always hits. | N148 | Somebody shoots twice in a turn, shoots after the card, or shoots without a stone. |
 | R380 | 50 | A shot reaches 5 cards, counted from the nearest card of the city with the catapult. A step over a corner counts as one. | N149 | A card 6 away can be hit, or one 5 away cannot. |
 | R381 | 50 | A target is a card with a city that another player laid, also in a city that they share. The city where the catapult stands is never a target, no matter who laid its cards. Only targets light up and only they can be tapped. The first tap aims, the second one shoots. Without a target there is no sign to shoot, and no stone is lost. | N150 | One can tap an own card or a card of the city one shoots from, or a stone is gone and nothing was hit. |
@@ -588,6 +592,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R405 | 54 | The first three taps on a land say in one line that one can hold it. Whoever has held one never sees this line again. "How to play" says it in every game. | N158 | Somebody plays a whole game and never hears of it, or the line still comes after one has held a land. |
 | R406 | 54 | The map moves as smoothly as in version 53. No sheet below the light is painted again because of it, and without a finger it costs nothing. | N158, N157 | People or water move in jerks while a land is lit, or the game does more work than version 53 when nobody holds anything. |
 | R407 | 54 | Every text that a player can read says "tile" and "tiles", never "card": popups, words after holding, messages, the start, the welcome and "How to play". | N159 | Somebody reads "card" anywhere in the game. |
+| R408 | 54 | When an age begins, everybody first reads the welcome. The monster that woke with the age shows itself only after "Enter the age": on the map, with its grey tiles or resting ships, its smoke, its sound and then its popup. This holds for Scylla, Medusa and Talos. The rules stay as they are. | N160 | Somebody sees or hears a monster of an age that was not announced yet. |
+| R409 | 54 | With "Civilisation", everybody begins with 1 wood and 1 stone. With "War" it is 1 wood and 1 bronze (it replaces R378). So the first closed city can hold a building at once, but nobody has a gift for Athena before the first tile. | N161 | Somebody cannot build in their first closed city because their chest is empty, or an age ends before anybody has laid a tile. |
+| R410 | 54 | The first age still lasts long enough to be played, although everybody begins with goods. | N161 | Athena is finished before each player has laid about ten tiles, in a game of two. |
+| R411 | 54 | At most a quarter of the tiles have a city, in every length of the game. More have a grove or mountains, which bring wood and stone. | N162, N161 | A city stands on nearly every third tile, as in version 53. |
+| R412 | 54 | The words of a lit land show the goods as the same pictures as in the chest, with their number, and not as names. The chest, the prices and the gifts stay as they are, without names. | N163 | Somebody reads "2 wood" in the words of a grove, or a name beside a picture in the chest. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

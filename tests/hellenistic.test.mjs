@@ -54,13 +54,13 @@ test("D683: the stones of each statue fit the length of the game and the number 
     const ages = new Ages(players, read("LENGTHS")[length]);
     return [0, 1, 2, 3].map(() => { const { missing } = ages; ages.raise(0, missing); return missing; });
   };
-  same(["normal", "long", "mayhem"].map((length) => needs(2, length)), [[3, 5, 4, 9], [5, 9, 7, 16], [9, 12, 9, 24]]);
-  same([needs(3, "normal"), needs(4, "normal")], [[2, 3, 3, 6], [2, 3, 2, 5]]);
+  same(["normal", "long", "mayhem"].map((length) => needs(2, length)), [[5, 5, 4, 9], [8, 9, 7, 16], [13, 12, 9, 24]]);
+  same([needs(3, "normal"), needs(4, "normal")], [[3, 3, 3, 6], [3, 3, 2, 5]]);
 });
 
-test("D539: Athena needs more stones for the second age than for the first", () => {
+test("D539: Athena never needs fewer stones for the third age than for the second", () => {
   const { statue } = new Ages(2);
-  assert.ok(statue[1] > statue[0]);
+  assert.ok(statue[1] >= statue[0]);
 });
 
 test("D558: she needs a few stones only, so that every age can come", () => {

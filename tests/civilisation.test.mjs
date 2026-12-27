@@ -21,8 +21,9 @@ function mapOf(...cards) {
   for (const [row, column, edges, player = 1] of others) board.put(new Card(edges), row, column, player);
   return board;
 }
+const emptyChests = (players) => Array.from({ length: players }, () => ({ W: 0, O: 0, L: 0, M: 0, B: 0 }));
 // The extension after the last of these cards was laid by this player.
-function civOf(board, player = 1, civ = new Civilisation(2, 96)) {
+function civOf(board, player = 1, civ = Object.assign(new Civilisation(2, 96), { goods: emptyChests(2) })) {
   const last = board.cards.at(-1);
   civ.cardLaid(Landscape.finishedAt(board, last.row, last.column), last, player);
   return civ;

@@ -156,6 +156,7 @@ test("D572: the Owl and the Fox throw one, and then take their card", () => {
   for (const name of ["Owl", "Fox"]) {
     const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, awaited: [] });
     Object.assign(game, { rival: new Rival(name, () => 0), player: 2 });
+    game.civilisation.fillChests(2, "");
     fish(game, 2, 4);
     game.act(game.rivalsDeed);
     same([game.civilisation.goods[1].L, scourgesOf(game).eaten, game.rivalsDeed?.isFish ?? false], [3, 1, false]);
@@ -283,7 +284,7 @@ test("D434: the Owl and the Fox throw the last fish, and close a lake for Medusa
 
 test("D434: they give the goods they have most of, and build in the new places", () => {
   const owl = new Rival("Owl", () => 0), { civilisation } = gameWith({ sites: [siteOn("O", placed("OPPP", 0, 2))] });
-  Object.assign(civilisation.goods[1], { W: 1, O: 1 });
+  Object.assign(civilisation.goods[1], { W: 1, O: 1, M: 0 });
   assert.equal(owl.chooseDeed(civilisation, 2, 30).kind, "taverna");
   Object.assign(civilisation.goods[1], { W: 1, O: 5, L: 1, M: 1 });
   assert.equal(owl.chooseDeed(civilisation, 2, 30).isGift, true);

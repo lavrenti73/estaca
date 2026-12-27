@@ -48,7 +48,7 @@ function played(seed, laid, stops = () => false) {
 test("D657: a switch below Civilisation begins Mayhem, for every number of players, and it is off at first", () => {
   const box = html.match(/<label id="mayhemLabel">[\s\S]*?<\/label>/)[0];
   assert.match(box, /<input type="checkbox" id="mayhem">/);
-  assert.match(box, /192 cards, and the gods break some/);
+  assert.match(box, /192 tiles, and the gods break some/);
   assert.ok(html.indexOf('id="civLabel"') < html.indexOf(box) && html.indexOf(box) < html.indexOf("Or play alone"));
   assert.match(html, /#players:has\(#mayhem:checked\) #length \{[^}]*pointer-events: none/);
   const begin = (isMayhem, ...choice) => {
@@ -64,7 +64,7 @@ test("D657: a switch below Civilisation begins Mayhem, for every number of playe
   assert.deepEqual(begin(false, 2, new Rival("Fox"), read("LENGTHS").long), [144, false]);
 });
 
-test("D658: Mayhem has 192 cards, twelve days, and Athena needs 9, 12 and 9 stones, and the Colossus 24", () => {
+test("D658: Mayhem has 192 cards, twelve days, and Athena needs 13, 12 and 9 stones, and the Colossus 24", () => {
   const count = (pile) => pile.cards.reduce((all, edges) => ({ ...all, [edges]: (all[edges] ?? 0) + 1 }), {});
   const [normal, long, mayhem] = [new Pile(), new Pile(read("LENGTHS").long), new Pile(length())].map(count);
   assert.equal(new Pile(length()).left, 192);
@@ -72,7 +72,7 @@ test("D658: Mayhem has 192 cards, twelve days, and Athena needs 9, 12 and 9 ston
   const game = Game.for(2, null, true, length());
   assert.equal(game.days, 12);
   assert.equal(game.civilisation.evenings.length, 12);
-  assert.deepEqual(plain(length().statue), [9, 12, 9, 24]);
+  assert.deepEqual(plain(length().statue), [13, 12, 9, 24]);
 });
 
 // The pile is shuffled by chance: a map on which every god finds something to break.
@@ -267,7 +267,7 @@ function rageOf(game, cardSize = 60) {
   const page = pageWith(game);
   const shaken = [];
   const sheet = { animate: (steps, { delay }) => shaken.push(delay), getAttribute: () => "0 0 1600 1100" };
-  screen.elements = { under: sheet, land: sheet, map: sheet, wrath: { style: {}, classList: { toggle() {} } } };
+  screen.elements = { under: sheet, land: sheet, map: sheet, light: sheet, wrath: { style: {}, classList: { toggle() {} } } };
   Object.assign(page.view, { cardSize, middle: { x: 200, y: 0 }, freePart: () => ({ left: 0, top: 0, width: 1000, height: 700 }) });
   const rage = page.rage;
   rage.acts = [];
@@ -318,8 +318,8 @@ test("D676: the plate names who it was, the number of tiles and what is lost", (
   const tell = (...args) => { rage.tell(...args); clearTimeout(rage.hides); return screen.elements.wrath.innerHTML; };
   const text = tell({ kind: "fire", tiles: [{ row: 0, column: 0 }, { row: 0, column: 1 }] }, [{ building: { kind: "taverna" } }, { building: { kind: "taverna" } }]);
   assert.match(text, /Hephaestus/);
-  assert.match(text, /2 cards fall\. Lost: 2 × taverna\./);
-  assert.match(tell({ kind: "bolt", tiles: [{ row: 0, column: 0 }] }, []), /Zeus[\s\S]*1 card falls\.</);
+  assert.match(text, /2 tiles fall\. Lost: 2 × taverna\./);
+  assert.match(tell({ kind: "bolt", tiles: [{ row: 0, column: 0 }] }, []), /Zeus[\s\S]*1 tile falls\.</);
   assert.equal(read("RAGE").plate, 6000);
   screen.elements = {};
 });
@@ -397,5 +397,5 @@ test("D680: the Owl and the Fox know the way with a coin, and only with one", ()
 });
 
 test("D681: \"How to play\" says that one coin joins two roads", () => {
-  assert.match(html, /Do <b>two roads<\/b> face each other across your card\? Then <b>1 coin joins them<\/b>/);
+  assert.match(html, /Do <b>two roads<\/b> face each other across your tile\? Then <b>1 coin joins them<\/b>/);
 });

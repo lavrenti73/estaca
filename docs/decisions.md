@@ -284,3 +284,9 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Implementation and Validation, step 53 | Accept version 53 | Change something first | Student | "Accept version 53", by card, 27 Dec, 19:41. No reason given |
 | Requirements, step 54 | Hold a land and it lights up, before the Persians | A second, strategic view with points on the squares, as a review proposed | Student | "before", 27 Dec, 19:10. A yes to the idea. The mock-up waits for its own |
 | Requirements, step 54 | "Tiles" instead of "cards" in the popups. Claude reads it as every text of the game | Only the popups | Student | "it should be "tiles" not "cards" in the pop ips", 27 Dec, 19:47 |
+| Requirements, Architecture and Design, step 54 | Lit lands as in the mock-up, with the middle dark (B, 60%) | A light (40%), C dark (78%) | Student | "B is the best", 27 Dec, 19:58 |
+| Back from Design, step 54 | The words of a lit land show the goods as pictures. No names beside pictures anywhere else | Names beside the pictures in the chest and the prices, as Claude first understood it | Student | "i meant in the highlight", "exactly", and "no no" to the names, 27 Dec, 19:58 to 19:59 |
+| Back from Validation of step 53 | A monster waits until the welcome to its age was read | Leave it | Student | "MEdusa came before the age was announced ... mistake?", 27 Dec, 19:52 |
+| Requirements, step 54 | Everybody begins with 1 wood and 1 stone | An even pile (it did not help in the simulation) | Student | "i love it all", 27 Dec, 19:56 |
+| Requirements, step 54 | Seven tiles with a city become groves and mountains | Leave the 31 cities | Student | "too many cities!!!", then "Perfect.. let's do it", 27 Dec, 19:57 |
+| Design, step 54 | In War 1 wood and 1 bronze at the start, without the stone, and 2 stones more for the first Athena | All three goods, and 3 stones as before | Claude | The simulation: the first age was over before the first tile. Told to the student |
