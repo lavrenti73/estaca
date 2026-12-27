@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Steps 1 and 4 to 50 are accepted (version 50, War and catapults). No step is open. Step 2 is planned and not asked for yet.
+**Now:** Step 51 (the game offers its newest version) is at its first gate: Requirements, Architecture and Design wait for the student, with the mock-up. Steps 1 and 4 to 50 are accepted (version 50). Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -54,6 +54,7 @@
 | 48 | Hear the shell fly into the moon and Icarus fly, fall and splash, tap a monster and hear it, read the name of an age on one line, and see which goods a treasury or an elephant gave. In Mayhem, Talos never stays on an island that the gods have cut off | accepted |
 | 49 | Win bronze by closing a labyrinth or mountains, a fifth good that brings 5 points more in every gift and wonder, and make the Colossus grow faster with it | accepted |
 | 50 | Switch on "War", build catapults in your cities, and break a city card of another player with a stone | accepted |
+| 51 | Be offered the newest version of the game before a new game starts, also from the icon on the home screen | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

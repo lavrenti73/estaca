@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows catapults that break cities, and bronze from the labyrinth.">
+<meta name="claude:search" content="A mock-up for a card-laying game set in Greece. It shows how the game offers a newer version of itself before a new game starts.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -590,6 +590,12 @@
   /* The rival has its head in the bar in place of a name. Screen readers still hear the name. */
   .player .head { flex: none; width: 36px; height: 36px; margin: -4px 7px -4px 0; }
   .player .head + .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #versionNow { position: absolute; right: 12px; top: 8px; font-size: 12px; opacity: .7; }
+  #update { width: 100%; min-height: 52px; margin: 8px 0 0; padding: 6px 14px; background: #1f5f73; color: #fff; font-size: 19px; line-height: 1.2; }
+  #update[hidden] { display: none; } #update:disabled { opacity: .75; }
+  #update small { display: block; font-size: 14px; font-weight: 400; }
+  #waiting52 { max-width: 190px; }
+  @media (max-height: 480px) { #update { min-height: 44px; margin-top: 4px; padding-block: 2px; font-size: 16px; } #update small { display: inline; margin-left: 10px; } }
   #sure { text-align: center; }
   #sure button { width: 100%; min-height: 48px; }
   #sure #keep { margin-top: 10px; background: none; color: var(--dark); text-decoration: underline; }
@@ -631,6 +637,7 @@
         <button id="help">How to play</button>
         <button id="new">New game</button>
         <p id="soundState"></p>
+        <p id="waiting52" hidden><b>Version 52 is ready.</b><br>You can load it before your next game.</p>
         <p id="version"></p>
       </div>
     </details>
@@ -638,7 +645,9 @@
 </main>
 <div id="wayback" role="status">The page is too big. Pinch with two fingers to see everything again.</div>
 <dialog id="players">
+  <span id="versionNow"></span>
   <h2>Who plays?</h2>
+  <button id="update" hidden></button>
   <button class="count" data-players="2"><span class="number">2 players</span></button>
   <button class="count" data-players="3"><span class="number">3 players</span></button>
   <button class="count" data-players="4"><span class="number">4 players</span></button>
@@ -1616,7 +1625,7 @@ class Civilisation {
     if (land !== ROAD) return false;
     const passed = [...cards].map(({ card }) => card);
     const cities = passed.filter(({ edges }) => edges.includes(CITY)).length;
-    const isGoal = ({ edges, hasVillage }) => hasVillage || Object.keys(BRINGS).some((one) => edges.includes(one));
+    const isGoal = ({ edges, hasVillage }) => hasVillage || [GROVE, LAKE, MOUNTAINS].some((land) => edges.includes(land)); // no labyrinth
     return cities > 1 || (cities === 1 && passed.some(isGoal));
   }
   static ownersOf({ owners }) {
@@ -1922,7 +1931,7 @@ class Civilisation {
     this.pay(BUILDINGS[kind].cost, player);
     site.building = { kind, player };
     const own = [...site.cards].filter((placed) => placed.player === player);
-    site.home = Civilisation.homeOf(kind === CATAPULT ? { land: site.land, cards: own } : site); // a catapult stands on an own card, so that its owner cannot hit it
+    site.home = Civilisation.homeOf(kind === CATAPULT ? { land: site.land, cards: own } : site); // a catapult stands on an own card, so that everybody else can hit it
     this.ages.addBuilding();
     return 0;
   }
@@ -3193,7 +3202,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: "50, mock-up", made: "27 Dec 2026" };
+const VERSION = { step: "51, mock-up", made: "27 Dec 2026" };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
 const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 // The stone of a new building, in milliseconds: it rises and is gone in smoke, nothing is there, it appears before Athena, and it is lifted into her.
@@ -4825,7 +4834,7 @@ const HOUSE_DOES = {
   theatre: `A trade road to this city gives <b>${TRADE.withBuilding} points</b> every evening, not ${TRADE.alone}.`,
   agora: `It gives <b>${BUILDINGS.agora.every} more every evening</b>.`,
   harbour: `It gets a ship in the Archaic Age. The ship brings <b>${SHIP.points} every evening</b>.`,
-  catapult: `With <b>War</b>: before you take a card, it can shoot at a <b>city card</b> that another player laid, up to <b>${WAR.reach} cards</b> away, but not in this city. A shot costs <b>1 stone</b>. Only <b>1 shot</b> in a turn.`,
+  catapult: `With <b>War</b>, it can shoot before you take a card. It hits a <b>city card</b> that another player laid, up to <b>${WAR.reach} cards</b> away, but not in this city. A shot costs <b>1 stone</b>. Only <b>1 shot</b> in a turn.`,
   taverna: "Everybody meets here in the evening.",
   temple: "It makes <b>Circe</b> faster. Next to it, the <b>Minotaur</b> stops nobody.",
   lighthouse: "A <b>wonder</b>. There is only one in a game. Tap it to make it shine.",
@@ -10117,11 +10126,10 @@ class Explainer {
     const soon = isCalled && `<b>Circe</b> comes in <b>${Explainer.count(turnsToCirce, "turn")}</b>, out of the temple with the number.`;
     return Explainer.plate(picture, box, title, does, soon, now);
   }
-  house(site, { kind, player }) {
+  house(site, { kind, player, more: brought = 0 }) {
     const isStone = this.game.scourges.turnsToStone(site);
     const box = kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
-    const extra = (kind in WONDERS && site.wonder.more) || 0;
-    const points = `<b>${Explainer.count(pointsOf(kind) + extra, "point")}</b> for the player who built it.`;
+    const points = `<b>${Explainer.count(pointsOf(kind) + brought, "point")}</b> for the player who built it.`;
     const owner = `${Banner.flag(player)} built it.${isStone ? ` It is <b>stone</b> now, because Medusa is near.` : ""}`;
     const call = kind === "temple" ? this.callOfTemple([...site.cards][0]) : [];
     const now = kind === CATAPULT ? this.whyNoShot(site, player) : owner;
@@ -12704,9 +12712,7 @@ class Controls {
       if (element) return answer(element);
     }
     if (target === byId("map") && this.tapSky(clientX, clientY)) return undefined;
-    const spot = page.view.onMap(clientX, clientY);
-    const siege = page.game.civilisation?.sites.find((site) => site.building?.kind === CATAPULT && Wonders.isUnder(site, CATAPULT, spot.x, spot.y));
-    if (siege) return page.explainer.show(page.explainer.house(siege, siege.building), clientX, clientY);
+    if (page.game?.siege && this.tapCatapult(clientX, clientY)) return undefined;
     if (page.maze.tap(target, clientX, clientY)) return undefined;
     return page.life.touch(target, clientX, clientY);
   }
@@ -12718,6 +12724,14 @@ class Controls {
     if (onMoon) page.sky.shootAtMoon();
     if (onSun) page.sky.callIcarus();
     return onMoon || onSun;
+  }
+  // Is it a tap on a catapult? Then its plate says what it does, and why it cannot shoot now.
+  tapCatapult(x, y) {
+    const { view, game, explainer } = this.page;
+    const spot = view.onMap(x, y);
+    const site = game.civilisation.sites.find((one) => one.building?.kind === CATAPULT && Wonders.isUnder(one, CATAPULT, spot.x, spot.y));
+    if (site) explainer.show(explainer.house(site, site.building), x, y);
+    return Boolean(site);
   }
   chooseSquare(target) {
     const square = target.closest(".square");
@@ -12789,174 +12803,72 @@ page.sky.hangUp();
 page.start(new Game());
 const controls = new Controls(page);
 controls.askWhoPlays();
-// ---------- Only in the mock-up: a button for each thing that is new with war, and below them those of bronze.
+// ---------- Only in the mock-up: nothing is asked from any website. Three buttons show what the real check would do.
 {
   const css = document.createElement("style");
-  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 50%; translate: 0 -50%; width: 190px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 3px 12px #0006; font-size: 13px; }
-  #demo #title { background: none; color: inherit; margin: 0; font-weight: 700; } #demo:not(.open) { width: auto; } #demo:not(.open) > :not(#title) { display: none; } .table #demo { right: 84px; border-radius: 12px; }
-  #demo button { width: 100%; min-height: 38px; margin-top: 5px; padding: 3px 9px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; text-align: left; } #demo .war { background: #a3271d; } #demo summary { margin: 9px 4px 0; font-weight: 700; cursor: pointer; } #demo { max-height: calc(100dvh - 20px); overflow: auto; } #demo p { margin: 6px 4px 0; } #demo label { display: flex; gap: 6px; align-items: center; margin: 7px 4px 0; }`;
+  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; top: 50%; translate: 0 -50%; width: 190px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 4px 18px #0008; font-size: 13px; text-align: left; }
+  #demo button { width: 100%; min-height: 40px; margin-top: 5px; padding: 3px 9px; border: 0; border-radius: 8px; background: #1f5f73; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }
+  #demo #title { background: none; color: inherit; margin: 0; font-weight: 700; } #demo:not(.open) { width: auto; } #demo:not(.open) > :not(#title) { display: none; } #demo p { margin: 6px 0 0; }`;
   document.head.append(css);
-  document.querySelector("main").insertAdjacentHTML("beforeend", `<div id="demo" class="open"><button id="title">Mock-up</button>
-    <details open><summary>Bronze</summary><button data-demo="range">1 Close mountains</button><button data-demo="wonder">2 Bronze for a wonder</button><button data-demo="athena">3 Bronze for Athena</button><button data-demo="colossus">4 Bronze for the Colossus</button><button data-demo="maze">5 Close a labyrinth</button><button data-demo="prices">6 The price list</button><button data-demo="rules">7 How to play</button></details>
-    <details><summary>Catapults</summary><button class="war" data-demo="build">1 Build a catapult</button><button class="war" data-demo="shoot">2 Shoot at a city</button><button class="war" data-demo="theatre">3 Hit a theatre</button><button class="war" data-demo="empty">4 No stone, no shot</button><button class="war" data-demo="switch">5 The switch "War"</button><button class="war" data-demo="warRules">6 How to play</button></details>
-    <button data-demo="whole">A whole game</button><label><input type="checkbox" id="four"> Four players</label><p id="todo">Tap a number.</p></div>`);
-  const isSmall = () => innerWidth < 700 || innerHeight < 500;
-  if (isSmall()) byId("demo").classList.remove("open");
-  byId("title").onclick = () => byId("demo").classList.toggle("open");
-  // Owls play for everybody until "isThere" before a card is taken.
-  const world = (players, isThere) => {
-    const g = Game.for(players, null, true, LENGTHS.normal, isWar);
-    const owl = new Rival("Owl");
-    owl.sharpness = () => 0.6;
-    while (!g.over) {
-      if (isThere(g)) return g;
-      g.reveal();
-      if (!g.hand) return null;
-      const move = owl.chooseMove(g.viewForRival);
-      g.prepare(move);
-      g.choose(move.row, move.column);
-      g.choose(move.row, move.column);
-      for (let deed = owl.chooseDeed(g.civilisation, g.player, g.pile.left), i = 0; deed && g.civilisation.ages.age < wantedAge && i < 9; deed = owl.chooseDeed(g.civilisation, g.player, g.pile.left), i++) g.act(deed);
-      if (g.civilisation.ages.age < wantedAge && g.laid % 8 === 0) g.civilisation.ages.raise(0, 3);
-    }
-    return null;
+  const demo = document.createElement("div");
+  demo.id = "demo";
+  demo.innerHTML = `<button id="title">Mock-up</button><button data-demo="there">1 A new version is there</button><button data-demo="offline">2 The internet is gone</button><button data-demo="game">3 In the middle of a game</button><p id="todo">Tap a number.</p>`;
+  const isSmall = () => innerWidth < 760 || innerHeight < 500;
+  demo.classList.toggle("open", !isSmall());
+  // While "Who plays?" is open, only what is inside it can be tapped.
+  const follow = () => (byId("players").open ? byId("players") : document.querySelector("main")).append(demo);
+  new MutationObserver(follow).observe(byId("players"), { attributes: true, attributeFilter: ["open"] });
+  follow();
+  demo.querySelector("#title").onclick = () => demo.classList.toggle("open");
+  const say = (text) => (demo.querySelector("#todo").textContent = text);
+  const wait = (time) => new Promise((done) => setTimeout(done, time));
+  let isOnline = true;
+  const offer = (words = "Tap to load it") => {
+    byId("update").hidden = false;
+    byId("update").disabled = false;
+    byId("update").innerHTML = `<span><b>New version 52</b><small>${words}</small></span>`;
   };
-  let wantedAge = 1;
-  let isWar = false;
-  const open = (age, isThere, setUp) => {
-    wantedAge = age;
-    const players = byId("four").checked ? 4 : 2;
-    let game = null;
-    for (let i = 0; i < 80 && !game; i++) game = world(players, isThere);
-    if (!game) throw new Error("The mock-up found no such game");
-    setUp?.(game);
+  const setVersion = (number) => {
+    byId("versionNow").textContent = `Version ${number}`;
+    byId("version").textContent = `Version ${number}`;
+  };
+  const freshStart = () => {
     document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-    page.start(game);
-    page.opening = game.civilisation.ages.opening;
-    page.scene.stop();
-    page.scene.seen = { minotaur: game.board.minotaur.story, scourges: game.scourges.story };
-    byId("all").click();
-    page.sky.hour = page.sky.hourOfGame();
-    page.sky.showSky();
-    if (isSmall()) byId("demo").classList.remove("open");
-    return game;
+    page.start(new Game());
+    setVersion(51);
+    byId("waiting52").hidden = true;
+    byId("update").hidden = true;
+    controls.askWhoPlays();
   };
-  const isCalm = (g) => g.scourges.out === null && g.board.minotaur.place === null;
-  const give = (g, [W, O, L, M, B]) => Object.assign(g.civilisation.goods[g.player - 1], { W, O, L, M, B });
-  const say = (text) => (byId("todo").textContent = text);
-  // A place where this card closes a labyrinth or mountains, or null.
-  const closing = (g, edges = "HPPP", closes = LABYRINTH) => {
-    for (const card of Card.inEachTurn(edges))
-      for (const { row, column } of g.board.places(card))
-        if (g.board.tryOut(card, { row, column }, g.player, null, (all) => all.some(({ land }) => land === closes))) return { turns: card.turns, row, column };
-    return null;
-  };
-  // A closed city where this player can build, or none.
-  const freeCity = (g, player) => g.civilisation.sites.find((site) => site.land === CITY && Civilisation.isFree(site) && site.owners.includes(player) && !g.civilisation.forbids(site));
-  // The player at turn has a catapult with at least three targets. "withTheatre": and somebody else has a theatre on one of them.
-  const battle = (withTheatre = false, stones = 2) => {
-    let site = null;
-    let target = null;
-    const isThere = (g) => {
-      if (!isCalm(g) || g.laid < 26) return false;
-      const { player, civilisation } = g;
-      site = freeCity(g, player);
-      if (!site) return false;
-      const goods = [...civilisation.goods.map((own) => ({ ...own }))];
-      Object.assign(civilisation.goods[player - 1], { W: 1, B: 1 });
-      const near = (all) => [...all.cards].some((one) => Siege.isInReach(site, one));
-      const victim = withTheatre && civilisation.sites.find((one) => one !== site && one.land === CITY && Civilisation.isFree(one) && near(one) && !civilisation.forbids(one) && one.owners.some((owner) => owner !== player) && !one.cards.has([...site.cards][0]));
-      const before = JSON.stringify(civilisation.ages.stones);
-      const undo = () => { site.building = null; delete site.home; if (victim) { victim.building = null; delete victim.home; } civilisation.goods = goods; civilisation.ages.stones = JSON.parse(before); return false; };
-      if (withTheatre && !victim) { civilisation.goods = goods; return false; }
-      site.building = { kind: CATAPULT, player };
-      site.home = Civilisation.homeOf({ land: CITY, cards: [...site.cards].filter((one) => one.player === player) });
-      const targets = Siege.targetsOf(g, site);
-      if (victim) {
-        victim.building = { kind: "theatre", player: victim.owners.find((owner) => owner !== player) };
-        victim.home = Civilisation.homeOf(victim);
-        target = targets.find((one) => isSameSquare(one, victim.home));
-        if (!target) return undo();
-      }
-      return targets.length < 3 || targets.length > 9 ? undo() : true;
-    };
-    const game = open(1, isThere, (g) => give(g, [1, 1, 1, stones, 1]));
-    page.view.bringIntoView(site.home);
-    page.draw(); // the signs fit the size of the map now
-    return { game, site, target };
-  };
-  let later = 0;
-  const closes = (edges, land, words) => {
-    let place = null;
-    const isThere = (g) => g.laid > 14 && isCalm(g) && g.pile.cards.includes(edges) && (place = closing(g, edges, land));
-    const game = open(1, isThere, (g) => g.civilisation.goods.forEach((own, i) => Object.assign(own, { W: 1 + (i % 2), O: 1, L: 0, M: 1, B: 0 })));
-    game.reveal();
-    game.hand = new Card(edges);
-    for (let i = 0; i < 4 && !game.board.fits(game.hand, place.row, place.column); i++) game.turn();
-    page.draw();
-    say(words);
-    later = setTimeout(() => { if (page.game !== game || !game.hand) return; game.choose(place.row, place.column); page.draw(); later = setTimeout(() => page.game === game && game.hand && controls.choose(place.row, place.column), 1300); }, 1200);
+  byId("update").onclick = async () => {
+    byId("update").disabled = true;
+    byId("update").innerHTML = `<span><b>Loading version 52</b><small>A few seconds</small></span>`;
+    await wait(1500);
+    if (!isOnline) return offer("No internet. Play, or tap again");
+    byId("update").hidden = true;
+    byId("players").close();
+    await wait(350); // the page opens again
+    freshStart();
+    setVersion(52);
+    say("The game has opened again, now as version 52.");
+    return undefined;
   };
   const shows = {
-    maze: () => closes("HPPP", LABYRINTH, "This card closes the labyrinth. Watch the chest of the player: 2 bronze."),
-    range: () => closes("MPPP", MOUNTAINS, "This card closes the mountains. Watch the chest of the player: 2 stones, and now 1 bronze too."),
-    colossus: () => {
-      open(4, (g) => g.civilisation.ages.isLast && isCalm(g) && g.pile.left > 6, (g) => { give(g, [2, 1, 3, 1, 2]); g.civilisation.ages.stones = []; });
-      page.statue.isAsked = true;
-      page.draw();
-      say("With bronze: 5 stones instead of 3, and 8 points instead of 3. Tap the bronze to keep it, and see the difference.");
+    there() { isOnline = true; freshStart(); offer(); say("Tap the new version. Or just start a game: nobody has to load it."); },
+    offline() { isOnline = false; freshStart(); offer(); say("Tap the new version. It cannot come, and you can still play."); },
+    game() {
+      isOnline = true;
+      freshStart();
+      controls.newGame(2);
+      byId("waiting52").hidden = false;
+      byId("options").open = true;
+      offer();
+      say("Nothing on the map. Only the menu says it. \"New game\" then offers it.");
     },
-    athena: () => {
-      open(2, (g) => g.civilisation.ages.age === 2 && isCalm(g), (g) => { give(g, [2, 1, 3, 1, 1]); g.civilisation.ages.stones = []; });
-      page.statue.isAsked = true;
-      page.draw();
-      say("With bronze: 8 points instead of 3. Tap the bronze to keep it, and see the difference.");
-    },
-    wonder: () => {
-      const hasPlace = (g) => g.civilisation.sites.find((site) => Civilisation.isFree(site) && site.owners.includes(g.player) && !g.civilisation.forbids(site) && g.civilisation.wondersLeft.some((kind) => WONDERS[kind].land === site.land));
-      const game = open(3, (g) => g.civilisation.ages.age === 3 && isCalm(g) && hasPlace(g), (g) => give(g, [1, 1, 2, 1, 1]));
-      page.openSite = hasPlace(game);
-      page.draw();
-      say("With bronze: 5 points more. Tap the bronze to keep it, and see the difference.");
-    },
-    prices: () => {
-      const game = open(3, (g) => g.civilisation.ages.age === 3 && isCalm(g), (g) => give(g, [1, 0, 2, 1, 2]));
-      page.priceList.open(game.player);
-      say("One also gets here with a tap on the chest.");
-    },
-    rules: () => { if (!page.game.civilisation) open(1, (g) => g.laid > 6); document.querySelectorAll("dialog[open]").forEach((one) => one.close()); byId("rulebook").showModal(); document.querySelector("[data-picture=B]").scrollIntoView({ block: "center" }); },
-    whole: () => { page.start(new Game()); controls.askWhoPlays(); },
-    build: () => {
-      const game = open(1, (g) => isCalm(g) && g.laid > 12 && freeCity(g, g.player), (g) => give(g, [2, 0, 1, 2, 1]));
-      page.openSite = freeCity(game, game.player);
-      page.view.bringIntoView(Painter.homeOf(page.openSite));
-      page.draw();
-      say("A closed city with your card has room for one: theatre or catapult.");
-    },
-    shoot: () => {
-      battle();
-      say("Tap the red sign above your catapult. Then tap a card twice.");
-    },
-    theatre: () => {
-      const { site, target } = battle(true);
-      later = setTimeout(() => {
-        if (page.game.siege === null || !page.game.readyCatapults.includes(site)) return;
-        controls.openAim({ dataset: { site: page.game.civilisation.sites.indexOf(site) } });
-        controls.aimAt({ dataset: { row: target.row, column: target.column } });
-        say("The way of the stone is shown. Tap the card again to shoot. The theatre on it falls too.");
-      }, 900);
-      say("Watch.");
-    },
-    empty: () => {
-      battle(false, 0);
-      say("This catapult has no red sign. Tap the catapult to read why.");
-    },
-    switch: () => { page.start(new Game()); byId("war").checked = byId("civ").checked = true; controls.askWhoPlays(); },
-    warRules: () => { if (!page.game.siege) open(1, (g) => g.laid > 6); byId("rulebook").showModal(); byId("warRules").scrollIntoView(); },
   };
-  for (const button of document.querySelectorAll("[data-demo]")) button.onclick = () => { clearTimeout(later); isWar = button.classList.contains("war"); shows[button.dataset.demo](); };
-  byId("civ").checked = true;
-  byId("players").close(); // so that the buttons answer at once
+  for (const button of demo.querySelectorAll("[data-demo]")) button.onclick = () => { shows[button.dataset.demo](); if (isSmall()) demo.classList.remove("open"); };
+  setVersion(51);
+  offer();
 }
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));

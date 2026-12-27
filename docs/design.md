@@ -731,6 +731,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D761 | Civilisation | A gift or a wonder with bronze brings 5 points more, at once and once, however much bronze the player has. The wonder remembers it. | R386 | Test |
 | D762 | Page | The plate of a wonder shows "+17" in gold instead of "+12" while bronze is in it, that of a gift "+8 now" instead of "+3 now". The points above the new wonder and a tap on it say the same number. | R386 | Test |
 | D763 | Page | The price list says "+5 with (bronze)" at the gift and at each wonder. "How to play" and the note on a place for a wonder say it in words. | R385, R386 | Test |
+| D764 | Page | The first lines of the file hold the number of its version. `Update` asks the website for the file, past every saved copy, reads only up to this number and stops. | R387 | Test |
+| D765 | Page | It asks when the game opens and when the game comes back into view, at most once a minute. | R387 | Test |
+| D766 | Page | Only a higher number counts as newer. Then "Who plays?" has a button at the top: "New version 52, Tap to load it". | R387 | Test |
+| D767 | Controls | A tap on the button starts the loading. A second tap meanwhile does nothing. | R388 | Test |
+| D768 | Page | The whole new file is loaded first, past the saved copy and into its place. Only then the game opens again. If the old version still opens, the next tap opens the address with the new number behind it, which no saved copy can answer. | R388 | Test |
+| D769 | Page | During a game nothing appears on the map. The menu says "Version 52 is ready. You can load it before your next game." | R389 | Test |
+| D770 | Page | No answer, an error, a wrong answer or more than 5 seconds: the game says nothing. It never waits for the answer. If loading fails after a tap, the button says "No internet. Play, or tap again". | R390 | Test |
+| D771 | Page | "Version 51" stands small in the upper right corner of "Who plays?". | R391 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |
@@ -1291,3 +1299,9 @@ The student wants "not too many" catapults. 50 games for each row that is calm, 
 | Four, warlike | 2.4 | 51% | 2.0 | 0.1 | 100% |
 
 These Owls build a catapult whenever they can, so this is an upper limit. A catapult stays at 3 points: the 5 points more for bronze (R386) count only for gifts and wonders. So bronze given to Athena or a wonder pays more than bronze in a catapult, and that keeps catapults rarer.
+
+## Step 51: why the icon showed an old version
+
+Not proven. Others report the same since 2016 on [Apple's developer forum](https://developer.apple.com/forums/thread/31599): an icon on the home screen keeps showing an old saved copy while Safari shows the new page. The forum names no sure repair, so D768 has two ways. The other possible cause is a game that stayed open in the background since version 47, so the game also asks when somebody comes back to it (D765).
+
+Limits: a version without this check cannot offer anything. So version 51 must reach the iPad once in the old way. Only a real iPad can show whether D768 works from the icon.

@@ -166,6 +166,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N150 | "i should only select a city that is not mine?", "impossible.. we always have tiles ..." to sparing shared cities, then "perfect" to any city card of another player, "and you can only select those". After the mock-up: "Percect!.. Only one thing,.. you can attack the city you shot from :)" | (not asked yet) |
 | N151 | Two recordings, the shot and the hit. The hit should sound "more... stoney" | (not asked yet) |
 | N152 | "as bronze is rare, we should get more in return when we use it", and later "not enough bronze.. there shouldbe other sources of bronze.. not too many of course... we don't want catapults over the place" | (not asked yet) |
+| N153 | "mmm why does ipad open v47 with the shortcut but browsers opens 49... never happened before", and "perfect" to a game that looks for its newest version | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -560,6 +561,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R384 | 50 | The Owl and the Fox are peaceful: they never build a catapult and never shoot. | N148 | One of them shoots. |
 | R385 | 49 | With "Civilisation", whoever closes a mountain range gets 1 bronze as well as the 2 stones. (It adds to R150.) | N152 | Somebody closes mountains and gets no bronze, or most players never see bronze in a game of two. |
 | R386 | 49 | Bronze brings 5 points more, at once, wherever it is used: in a gift to Athena or the Colossus and in a wonder. The plate shows the higher number before one gives or builds, and the price list and "How to play" say it. | N152 | Somebody uses bronze and gets as many points as without it, or sees the higher number only afterwards. |
+| R387 | 51 | When the game opens, and when somebody comes back to it, it looks on its own website for a newer version. If there is one, "Who plays?" offers it with its number. | N153 | The website has a newer version, the iPad has internet, and "Who plays?" does not say so. |
+| R388 | 51 | One tap loads the newer version, and the game opens again with it, also from the icon on the home screen. | N153 | After the tap the old version opens again. |
+| R389 | 51 | A running game is never stopped, covered or lost for this. During a game only the menu says that a newer version is ready. | N153 | A message lies over the map, or a game is gone because a new version came. |
+| R390 | 51 | Without internet, or where asking is not possible, the game starts and plays as before and says nothing. If the internet goes away after the offer, the tap says so and one can still play. | N153 | The game waits for the internet, shows an error, or does not start. |
+| R391 | 51 | "Who plays?" always shows in a corner which version this is. | N153 | Two devices lie side by side, and one must open a menu to see whether they have the same version. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
