@@ -643,6 +643,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D644 | Page | Without a number the plate says the rule, or that Circe came out of this temple and looks for him, or that it called her already and its fires are out. The great temple says the same. (It adds to D531.) | R327 | Test |
 | D645 | Page | While a temple counts, the plate of the Minotaur says "Circe comes in 2 turns, out of the temple with the number." | R327 | Test |
 | D646 | Page | The level of this swell is 0.2 instead of 0.6. It still takes 4 seconds, and stays more than twice as loud as the cicadas at noon. | R329 | Test |
+| D647 | Controls | "Who plays?" has two buttons in one frame between "Or play alone" and the two rivals: "Normal, 96 cards" and "Long, 144 cards". Normal is chosen at first. They count only for a game against the Owl or the Fox. | R330 | Test |
+| D648 | Game | A game knows its length, normal or long, and gives it to the pile, to the days and to Athena. A game of several people is always normal. | R330 | Test |
+| D649 | Pile | In a long game the 48 cards of the table "The 48 extra cards" are shuffled into the pile from the beginning. | R330, R331 | Test |
+| D650 | Civilisation | A long game has nine evenings, one after every 16 cards as before. The sky passes nine days too. | R332 | Test |
+| D651 | Ages | In a long game she needs 6 stones for the second age and 13 for the third. | R332 | Test |
+| D652 | Rival | It never overlooks a hole. A move that closes one counts 2 points more, and 2 points less for each hole that it makes and that no hidden card fits. It knows the kinds of card that are left, not their order. | R333 | Test |
+| D653 | Rival | In a long game it gives early to Athena for as large a part of the game as before: so long as more than 84 cards are hidden, not 56. Nothing else changes in how it thinks. The Fox still has one second for a move. | R334 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
 | D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
 | D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
@@ -984,3 +991,32 @@ Games between programs, not people, with Civilisation: 4,000 of two middling pla
 | 8 and 3 every evening | 10.9 | 63 | 61 | 1 | 9.5 |
 
 In the second age an evening pays each of the two 5.0. Whoever builds the first wonder was already 5 points ahead before it, so the 63 of 100 do not come from the wonder alone. The third age begins late, with about one evening left, so a wonder pays about once: 2 points more in a game that ends about 34 points apart. The extension gives 37 to 39 of 100 points, below the 45 of R171. Not known: games with three or four, and people who reach the third age much earlier. There a wonder can pay two or three times or more, up to 2 points for each evening that is left.
+
+### Step 43: a long game alone
+
+**The 48 extra cards**, edges clockwise from the top:
+
+| Kind | Cards |
+|---|---|
+| Roads, 16 | 3 PRPR, 5 PPRR, 3 RRRP, 2 PPRP, 3 CPRP |
+| One land alone, 20 | 4 CPPP, 3 LPPP, 3 OPPP, 3 MPPP, 2 HPPP, and one each of CPCP, LPLP, OPOP, MPMP, HPHP |
+| Fillers, 12 | One each of CLPP, CPPL, COPP, CPPO, CMPP, CPPM, LOPP, LPPO, LMPP, LPPM, OMPP, OPPM |
+
+Why these fillers: of the holes that stay in simulated games, about half ask for two different lands or roads. A filler with a city and a road round a corner was tried and left out: the violet temple would stand on the city.
+
+Games between programs, not people, with Civilisation. The player is a middling program that cares for the map. "Holes" are empty squares at the end with cards on three or four sides, and "closed in" are those with cards on all four. 200 games against the Owl for each row; the error is about 3 of 100 for wins.
+
+| Against the Owl | Holes | Closed in | Finished lands | Third age comes | Cards left then | Evenings left then | The player wins |
+|---|---|---|---|---|---|---|---|
+| 96 cards, as today | 16.4 | 4.3 | 22 | 52 | 11 | 0.9 | 63 |
+| 144 cards, only the player cares | 23.5 | 6.9 | 39 | 100 | 45 | 3.0 | 72 |
+| 144 cards, both care | 14.0 | 3.2 | 40 | 100 | 47 | 3.2 | 62 |
+| 96 cards, both care | 10.2 | 1.6 | 23 | 60 | 13 | 1.0 | 65 |
+
+Against the Fox, with 80 to 120 games for each and an error of about 5: the player wins 36 today, 40 with 96 cards where both care, and 39 with 144 cards. The third age brings 1.3 evenings today and 3.8 in a long game.
+
+So the fillers alone hardly help: for each 100 cards there are 17 holes today and 16 with them. What closes the holes is that both care. It costs the rivals no strength, because the player pays the same.
+
+120 cards were tried as well (against the Owl, only 60 games): the third age came in nearly every game, with 26 to 30 cards and about two evenings left. A real choice between good squares came in 27 of 100 turns with 144 cards and in 23 today, so the plain cards do not make it duller.
+
+Price: the finished map is about 19 squares wide instead of 16, so each card is about a fifth smaller when one sees the whole map. The Fox computes about twice as long for a move at the same depth, and is stopped after one second as before.
