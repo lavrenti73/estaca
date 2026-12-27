@@ -696,7 +696,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D697 | Page | The scene "Talos is coming!" shows how he strides in and hits a ship. The scene "The plug is out!" shows people at a rope, the gold that runs into the sea, and how he falls asleep. | R356, R357 | By eye |
 | D698 | Page | Scrolls fly out of the Library, and after a tap the librarian says one of six sentences. The fire of the altar always moves. After a tap it flares up for 5 seconds and the giants on the wall fight. | R357 | By eye |
 | D699 | Page | The welcome, a plate when the Colossus stands, "How to play", and the plates for a tile that one holds, explain the new things in short sentences. | R357 | Test |
-| D700 | Score | It adds 3 points for a gift and 6 more when the Colossus is finished, 12 or 15 for a wonder, and 2, 2 and 5 for the pulls. | R349, R350, R351, R355 | Test |
+| D705 | Score | It adds 3 points for a gift and 6 more when the Colossus is finished, 12 or 15 for a wonder, and 2, 2 and 5 for the pulls. | R349, R350, R351, R355 | Test |
 | D701 | Card | It knows whether it holds an elephant. The elephant stands on the meadow of the card. | R353 | Test |
 | D702 | Page | One sees the elephant with its two baskets on the card, and the goods fly from it into the chest. The plates of two wonders for the same place stand side by side. | R351, R353 | Test |
 | D703 | Civilisation | A ship that Talos has hit pays nothing in the evening. | R354 | Test |
