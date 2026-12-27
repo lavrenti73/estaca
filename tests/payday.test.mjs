@@ -56,7 +56,7 @@ test("D612: below the plate of a gift stand +3 now and +6 later, turned to the p
 
 test("D613: the price list says +3, and +6 later with the head of Athena", () => {
   const picture = PriceList.pointsPicture("gift", { age: 1, missing: 5 });
-  assert.equal(wordsOf(picture), "+3 +6 later");
+  assert.equal(wordsOf(picture), "+3 +5 with bronze +6 later");
   assert.match(picture, /class="later"><svg/);
 });
 

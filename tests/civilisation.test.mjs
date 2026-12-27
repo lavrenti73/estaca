@@ -50,8 +50,8 @@ test("D282: without the extension there is none, and the game knows no goods and
   assert.equal(new Game(undefined, undefined, 2, null, true).civilisation instanceof Civilisation, true);
 });
 
-test("D283: whoever finishes a grove, a lake or mountains gets two wood and one oil, two fish, or two stones, and since D729 two bronze for a labyrinth. Other lands give nothing", () => {
-  for (const [land, goods] of [["O", [2, 1, 0, 0, 0]], ["L", [0, 0, 2, 0, 0]], ["M", [0, 0, 0, 2, 0]], ["C", [0, 0, 0, 0, 0]], ["H", [0, 0, 0, 0, 2]]]) {
+test("D283: whoever finishes a grove, a lake or mountains gets two wood and one oil, two fish, or two stones and a bronze (D760), or two bronze for a labyrinth (D729). Other lands give nothing", () => {
+  for (const [land, goods] of [["O", [2, 1, 0, 0, 0]], ["L", [0, 0, 2, 0, 0]], ["M", [0, 0, 0, 2, 1]], ["C", [0, 0, 0, 0, 0]], ["H", [0, 0, 0, 0, 2]]]) {
     const { goods: [first, second] } = civOf(halves(land, 2), 2);
     same([Object.values(first), Object.values(second)], [[0, 0, 0, 0, 0], goods]);
   }
@@ -228,8 +228,8 @@ test("D296: the Fox builds first where the other player can build too", () => {
 });
 
 test("D296: the Fox lays a card where it gets a good, and without the extension it does not know them", () => {
-  // Mountains and a road of two cards give the same points. Only the mountains give stones, two of them.
-  const board = mapOf([0, 0, "PMPR", 2]), worth = { good: 2.5, place: 2, trade: 6 };
+  // Mountains and a road of two cards give the same points. Only the mountains give goods, two stones and a bronze.
+  const board = mapOf([0, 0, "PMPR", 2]), worth = { good: 2.5, bronze: 7.5, place: 2, trade: 6 };
   const pointsAt = (edges, row, column, more) => {
     const table = { board, coins: [3, 3], player: 2, ...more };
     const move = { edges, row, column, crossing: null }, points = Rival.lay(table, move);
@@ -237,7 +237,7 @@ test("D296: the Fox lays a card where it gets a good, and without the extension 
     return plain(points);
   };
   same([pointsAt("PPPM", 0, 1, {}), pointsAt("PRPP", 0, -1, {})], [[0, 4], [0, 4]]);
-  same([pointsAt("PPPM", 0, 1, { worth }), pointsAt("PRPP", 0, -1, { worth })], [[0, 9], [0, 4]]);
+  same([pointsAt("PPPM", 0, 1, { worth }), pointsAt("PRPP", 0, -1, { worth })], [[0, 16.5], [0, 4]]);
 });
 
 test("D297: \"Who plays?\" has the box, off at first, and it remembers the last choice", () => {

@@ -155,7 +155,7 @@ test("D320: each wonder has its own land, and takes three different goods", () =
     same(civilisation.sites.flatMap((site) => civilisation.choicesFor(site, 1)).filter((kind) => !["theatre", "harbour", "taverna"].includes(kind)), wonders, land);
     if (wonders.length === 0) continue;
     civilisation.build(civilisation.sites[0], wonders[0], 1);
-    same([civilisation.sites[0].wonder, goodsOf(game, 1)], [{ kind: wonders[0], player: 1 }, [1, 1, 0, 1, 0]]);
+    same([civilisation.sites[0].wonder, goodsOf(game, 1)], [{ kind: wonders[0], player: 1, more: 0 }, [1, 1, 0, 1, 0]]);
   }
 });
 
