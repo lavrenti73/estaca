@@ -123,3 +123,26 @@ test("D605: the stone lands in the row where it belongs", () => {
   assert.equal(place.x, 10 + 48 - left);
   assert.ok(Math.abs(place.y - (20 + 103 - 30 - top)) < 0.01, "the second of five rows");
 });
+
+// ---------- Step 41: one hears the stone.
+test("D636: the stone of a building sounds like a gift when it lands, not before", async () => {
+  const { page } = pageIn(), { flights } = page, heard = [];
+  let arrive;
+  page.sounds = { play: (name) => heard.push(name) };
+  page.view.onScreen = () => ({ x: 0, y: 0 });
+  Object.defineProperty(page.statue, "placeForStone", { value: { x: 100, y: 100 } });
+  const flying = { animate: () => ({ finished: new Promise((done) => (arrive = done)) }), remove() {} };
+  read("document").body = { insertAdjacentHTML() {}, lastElementChild: flying };
+  read("Painter").middleOf = () => ({ x: 0, y: 0 });
+  const flight = flights.flyStone({}, "theatre");
+  same(heard, []);
+  arrive();
+  await flight;
+  same(heard, ["gift"]);
+});
+
+test("D637: the page asks only for sounds that exist", () => {
+  const names = [...html.matchAll(/sounds\.play\("(\w+)"/g)].map(([, name]) => name);
+  assert.ok(names.length > 8);
+  same(names.filter((name) => !(name in read("SOUND"))), []);
+});
