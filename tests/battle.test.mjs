@@ -290,12 +290,17 @@ test("D824: in the last turn a plate says what the chest sinks and brings, and l
   assert.match(words(on.lastTurn.innerHTML), /Your chest is empty\..*Go on/);
 });
 
+test("D824: every good, catapult and ship has a field of its own: what it is, how many, and how many ships that sinks", () => {
+  const fields = page55.Armada.force("You can throw", [[2, "wood", 2], [0, "fish", 0], [1, "bronze", 2]]);
+  same([...fields.matchAll(/<span>(.*?)<b>(\d+)<\/b><small>(.*?)<\/small>/g)].map((found) => found.slice(1)), [["wood", "2", "sink 2"], ["bronze", "1", "sinks 2"]]);
+  assert.equal(page55.Armada.force("You can throw", [[0, "fish", 0]]), "", "nothing to show, no empty row");
+});
 test("D824: the plate also counts the catapults and the ships of this player", () => {
   const game = layAll(gameWith({ left: 3 }));
   const { armada, on } = armadaOf(game);
   game.persians.forcesOf = () => ({ goods: 0, ships: 3, catapults: 2 });
   armada.askForLastTurn();
-  assert.match(words(on.lastTurn.innerHTML), /Also in the battle: 1catapult sinks 2 3ships sink 3/);
+  assert.match(words(on.lastTurn.innerHTML), /They fight by themselves ?catapult ?1 ?sinks 2 ?ships ?3 ?sink 3/);
 });
 
 test("D825: the catapults and the ships of a player stand beside the tower, and a volley of a catapult moves its arm", () => {
@@ -385,10 +390,11 @@ test("D821: with every tile a pack comes closer to the shore, also when a tile i
   page.view.middle = { x: 50, y: 50 };
   const packs = armada.packsAtSea(Armada.packsOf(28), cards);
   const farOf = (pack) => Armada.shoreFrom(pack, cards).far;
+  const inFrontOf = (pack) => { const { x, y, far } = Armada.shoreFrom(pack, cards); return cardAt(Math.floor((y + (pack.y - y) / far) / 100), Math.floor((x + (pack.x - x) / far) / 100)); };
   const first = packs.map(farOf);
   for (let left = 12; left >= 0; left--) {
     const before = packs.map(farOf);
-    if (left % 2) for (const { x, y } of packs.slice(0, 2).map((pack) => Armada.shoreFrom(pack, cards))) cards.push(cardAt(Math.floor(y / 100), Math.floor(x / 100)));
+    if (left % 2) for (const pack of packs.slice(0, 2)) cards.push(inFrontOf(pack));
     const places = packs.map(({ x, y }) => ({ x, y }));
     packs.forEach((pack) => armada.rowCloser(pack, cards, 1 - left / 13));
     packs.forEach((pack, i) => {
