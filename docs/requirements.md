@@ -138,6 +138,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N122 | "When the coin is being used by the opponent (Fox) it is also getting bright in my player bar." | "It is also getting bright in my player bar" |
 | N123 | On an evening in the third age: "I was paid 10 in age 2, and then 6 on age 3", then "ooo medusa ;)" and "maybe we can show that.. x - y ?" | (not asked yet) |
 | N124 | "A little thing: missing sound when Athena is build because of a building." | "missing sound when Athena is build because of a building" |
+| N125 | "Circe's temple with the number of turns left - in the popup, this could be explained" | (not asked yet) |
+| N126 | "The flying brick.. I don't like it at all.. maybe it flies up puffs away and it appears near athena and it is then use to build?" | (not asked yet) |
+| N127 | "one more thing.. I don't like the sound of a finish olive grove too much (although it is very true that cicadas are noisier there :) )" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -472,6 +475,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R324 | 40 | A coin that somebody takes shows only in the chest of that player. The bars of the others stay quiet. | N122, N15 | The Fox or the Owl takes a coin, and a coin in the bar of the player glows, rises or grows. |
 | R325 | 40 | When Medusa or Scylla keeps points from a player in the evening, the plate shows the pay of the whole day and beside it her small head and what she took, such as "+10 −4". For Scylla this is the pay of the ships and also the 2 points for no fish. The two numbers together are always what the total gains or loses. The points themselves do not change. (It adds to R303 and R317.) | N123, N105, N39 | An evening pays less because of a creature and nobody can see it, the numbers do not add up to the change of the total, or they do not fit on a plate. |
 | R326 | 41 | When the stone of a building lands in Athena, one hears her being built, with the same hammer and chisel as for a gift, also from the Owl and the Fox. If it finishes her, the song of the new age comes after it. (It adds to R248 and R282.) | N124, N77 | A stone lands in her in silence, the sound comes before it lands, or the song covers it. |
+| R327 | 42 | Who holds a finger on the number above Circe's temple, or on the temple, reads what it means now: after how many more cards she comes, that the cards of all players count, and who gets the 5 points. The plate of the Minotaur says the turns too. (It adds to R295.) | N125, N99 | Somebody holds the number and reads about the meadow below it, or cannot say what the number counts. |
+| R328 | 42 | The stone of a building does not fly over the map. It rises a little, is gone in a puff of smoke, appears in smoke before Athena, and the builders lift it into her. (It changes R313.) | N126, N112 | A stone flies over the map, nobody notices that the building gave it, or it stands beside her and is not built in. |
+| R329 | 42 | When an olive grove is finished, the cicadas get a little louder for a moment, at a third of the loudness before. (It changes R249.) | N127, N77 | A finished grove is louder than a finished lake, or one hears nothing by day. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

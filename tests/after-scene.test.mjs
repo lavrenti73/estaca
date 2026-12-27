@@ -119,7 +119,8 @@ test("D607: the stone starts at most a quarter of a second after the picture has
   page.statue.draw = () => {};
   page.statue.inAir = 1;
   let started = 0;
-  page.flights.flyStone = async () => { started = performance.now(); };
+  page.flights.stoneGoes = async () => { started = performance.now(); };
+  page.flights.stoneIsLifted = async () => {};
   page.scene.playing = { age: 1 };
   const flight = page.flights.sendStone({}, "theatre");
   await new Promise((done) => setTimeout(done, 3100));
