@@ -50,7 +50,7 @@ test("D490: a new game says nothing about the last one", () => {
 test("D490: each land has its own sound, and a big city another one than a small one", () => {
   const sound = (land, size) => names(laid({ finished: [{ land, size }] })).slice(1);
   same(["L", "M", "O", "C", "R", "H"].map((land) => sound(land, 2)[0]), ["lake", "mountains", "grove", "city", "road", "labyrinth"]);
-  same([sound("C", 4), sound("C", 5), sound("L", 9)], [["city"], ["bigcity"], ["lake"]]);
+  same([sound("C", 3), sound("C", 4), sound("L", 9)], [["city"], ["bigcity"], ["lake"]]);
 });
 
 test("D490: in a real game a lake of two cards is heard when it is finished", () => {
@@ -559,7 +559,7 @@ const goatsOn = (board) => {
 test("D506: two goats graze on finished mountains, three on big ones, and none on open ones", () => {
   same(goatsOn(mapOf("PMPP")).goats.length, 0);
   same(goatsOn(mapOf("PMPP", [0, 1, "PPPM"])).goats.length, 2);
-  same(goatsOn(mapOf("PMPP", [0, 1, "PMPM"], [0, 2, "PMPM"], [0, 3, "PPPM"])).goats.length, 2);
+  same(goatsOn(mapOf("PMPP", [0, 1, "PMPM"], [0, 2, "PPPM"])).goats.length, 2);
   same(goatsOn(mapOf("PMPP", [0, 1, "PMPM"], [0, 2, "PMPM"], [0, 3, "PMPM"], [0, 4, "PPPM"])).goats.length, 3);
   same(goatsOn(mapOf("PLPP", [0, 1, "PPPL"])).goats.length, 0, "not in a lake");
 });

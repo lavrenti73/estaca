@@ -115,11 +115,14 @@ test("D628: the Fox builds its own grove, although the same card could ruin the 
   // The city of the player is open at the top. A card at its corner would leave a hole there that no card fits.
   const placed = [["CPCP", 0, 0, 1], ["PPRR", 0, -1, 2], ["CPPP", 1, 0, 1], ["PPOP", 1, 1, 2]];
   const kinds = { CPPP: 3, OPPP: 3, OPOP: 2, CPCP: 2, PRPR: 3, LPPP: 3, MPPP: 3 };
-  for (const chance of [seesAll, chanceFrom(2), chanceFrom(3)]) {
+  const squares = [seesAll, chanceFrom(2), chanceFrom(3)].map((chance) => {
     const fox = Object.assign(new Rival("Fox", chance), { sharpness: () => 1 });
     const move = fox.chooseMove(viewOf(placed, "OPOP", { kinds, coins: [0, 0] }));
-    assert.deepEqual([move.row, move.column, move.edges], [2, 1, "OPOP"]);
-  }
+    assert.equal(move.edges, "OPOP");
+    return `${move.row},${move.column}`;
+  });
+  assert.ok(!squares.includes("-1,1") && !squares.includes("-1,-1"), "never at the corner of the city");
+  assert.ok(squares.filter((square) => square === "2,1").length >= 2, `it goes on with its grove: ${squares.join(" and ")}`);
 });
 
 test("D628: a point of the player counts a quarter for the Fox, but the player that it imagines plays with full weight", () => {

@@ -98,14 +98,14 @@ test("D744: a catapult is no theatre for a trade road", () => {
   assert.equal(civilisation.hasBuilding(site.cards), true);
 });
 
-test("D745: a catapult brings 3 points, bronze brings no 5 more there, and a shot changes nobody's points", () => {
+test("D745: a catapult brings 3 points, bronze brings no 5 more there, and the points of a shot are for the shooter (D819)", () => {
   const { game, site } = warOn([theirs(3, 0)], { isBuilt: false, goods: { W: 1, B: 1, M: 1 } });
   const before = [...game.score.totals];
   game.build(site, "catapult");
   same(game.score.totals, [before[0] + 3, before[1]]);
   game.shoot(site, { row: 3, column: 0 });
   game.suffer();
-  same(game.score.totals, [before[0] + 3, before[1]]);
+  same(game.score.totals, [before[0] + 3 + 2, before[1]]);
 });
 
 test("D746: a catapult reaches 5 cards from the nearest card of its city, also aslant, and no further", () => {

@@ -23,5 +23,5 @@ test("D463: a card that finishes a land and has a treasury brings goods from bot
 
 test("D463: \"How to play\" and the welcome speak of the chest of gold", () => {
   assert.match(html, /treasury with a big <b>chest of gold<\/b>/);
-  assert.match(html, /A new tile with a <b>chest of gold<\/b> gives you a good/);
+  assert.match(html, /each has a <b>chest of gold<\/b>\. Lay one, and it gives you a good/);
 });

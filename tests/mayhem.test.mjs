@@ -255,7 +255,7 @@ test("D670: the tiles go before the next card at the latest, points stay, and th
   assert.deepEqual(plain(game.score.totals), totals);
   for (let seed = 20; seed < 28; seed++) {
     const whole = played(seed, 999);
-    assert.deepEqual([whole.pile.left, whole.over], [0, true], `seed ${seed}`);
+    assert.deepEqual([whole.pile.left, whole.isPileOut], [0, true], `seed ${seed}`);
   }
 });
 

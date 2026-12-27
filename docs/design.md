@@ -772,6 +772,34 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D803 | Pile | Seven tiles change: 2 CPPP, 1 CPCP, 2 CPRP, 1 CPLP and 1 CCCP go. 2 OPPP, 2 MPPP, 1 OPOP, 1 MPMP and 1 OPMP come. Of the 48 extra tiles 2 CPPP and 1 CPRP go, and 1 OPPP and 2 MPPP come, twice for Mayhem. With "Civilisation" 24 of 96, 35 of 144 and 46 of 192 tiles have a city (31, 45 and 59 before). | R411 | Test |
 | D804 | Page | A good in the words of a land is its number and its picture, 26 pixels large. A price is the pictures with a plus. A screen reader still says the names. The words of a village, a temple, a treasury and an elephant use the same pictures. | R412 | Test |
 | D805 | Page | A good that somebody pays or gets is a number and its picture, 26 pixels large: in the welcome to an age, in the plates of Scylla, the catapult and the wonders, in Scylla's scene, and in "How to play". There the first lines name each good once. A screen reader says the names. | R413 | Test |
+| D806 | Persians | The fleet has 28, 22 or 20 ships for two, three or four players, 41 in the long game, 44, 32 or 29 in Mayhem, and 2 more with "War". Without "Civilisation" it has 8, 5 or 4, in the long game 9, and in Mayhem 10, 6 or 5. | R419 | Test |
+| D807 | Persians | One sees it from the tile on after which 12 or fewer are hidden. | R414 | Test |
+| D808 | Persians | From the next tile on, each land or road that somebody closes sinks one ship for each of its tiles, for that player. | R415 | Test |
+| D809 | Persians | What we can sink: 1 for each good, 2 for a bronze, 1 for each ship that sails, 2 for each catapult that works, and 5 for the finished Colossus. "Too many" is what is left then. | R416 | Test |
+| D810 | Game | After the last tile, with "Civilisation", everybody has one more turn, beginning with the next player. One can build, but not give, feed or shoot. "Throw everything" empties the chest, gives 2 points for each ship, and ends the turn. | R417 | Test |
+| D811 | Persians | After the last of these turns, or after the last tile without "Civilisation", the battle is decided: it holds when nothing is too many. Whoever sank most is the Saviour, together with others who sank as many. | R417, R418 | Test |
+| D812 | Rival | Under sail the Owl and the Fox build or give only if we could still stop the fleet without these goods. In the last turn they build if that still holds, and then throw everything. | R419 | Test |
+| D813 | Scourges | Once the fleet is seen, nobody new wakes up. | R420 | Test |
+| D814 | Siege | Once the fleet is seen, no catapult can shoot at a player. Its plate says why. | R420 | Test |
+| D815 | Civilisation | The goods of a finished land go to whoever closed it, and also to the one player with the most tiles in it. With as many tiles as another nobody has the most. | R421 | Test |
+| D816 | Civilisation | A land of 4 tiles or more gives its goods twice. | R422 | Test |
+| D817 | Score | From 4 tiles on every tile counts three times, in every land. (It changes D15, D55, D254, D506 and D549.) | R422 | Test |
+| D818 | Rival | The Fox knows what a land will bring, to whom, and that it doubles at 4 tiles. | R421, R422 | Test |
+| D819 | Siege | A hit is worth 2 points, or 6 when the city was closed and big, and the points of the building or the wonder on that tile. They come when the stone lands. | R423 | Test |
+| D820 | Page | A small sign with "+2" or "+17" stands below the rings of each target, turned to who shoots. The plate after the hit says who gets how much. | R423 | Test |
+| D821 | Page | The Persian ships sail in packs of about six behind the map. They are small, all of one size, with striped sails, and one golden sail for the leader. Each pack comes from the side with the most water and has a place on the map. With each tile it rows a little closer to the nearest shore, slowly, with moving oars, and it looks where it sails. When a tile is laid in front of it, it waits. It never sails away, and no ship grows, also when somebody moves or zooms the map. One that is sunk burns, leans over and is gone. | R414 | Test |
+| D822 | Page | A plate at the top right shows the ships that are left and a bar: sunk, ready, too many. It turns to who has the turn. A tap on it says what sinks how many. | R414, R416 | Test |
+| D823 | Page | The popup "Sails on the horizon!" faces whoever laid the tile and can be turned. The game waits until somebody closes it, and it comes after a new age or a scene. It shows what sinks how many: four real tiles for the lands (city, mountains, grove, lake), and in "War" also the catapult. | R414 | Test |
+| D824 | Page | In the last turn a plate lies before the player. It says if we are strong enough. Then every thing has a field of its own, all of one size: what it is, how many, and how many ships that sinks. First what one can throw, then the catapults and ships, which fight by themselves. Below it stand the two choices: build with a hammer, or one button that throws everything and says how many ships and points that brings. | R417 | Test |
+| D825 | Page | The battle fills the screen. A plate over each player shows how many of what they throw. Equal things fly together, at most six, each with a tail in the colour of the player and to a ship of its own: burning wood and oil set it on fire, stone breaks it in two, for a fish a dog of Scylla pulls it down, and our own ships tip it over; with a bow of bronze they hit two. Beside the tower of a player stand the catapults, and before it lie the ships. A number shows the ships that are left. A tap makes it three times as fast, and "Skip" ends it. It lasts at most about 20 seconds. With less motion it does not come. | R418 | Test |
+| D826 | Page | The last popup says "We won together!" and crowns the winner with a wreath, or "The Persians have won". Then the Saviour, and the ships and points of everybody. It faces the winner and can be turned. | R418 | Test |
+| D827 | Page | The goods of two players rise in two lines from the land and fly to both chests. | R421 | Test |
+| D828 | Page | A ship, its sun and its harbour name the same reason: Scylla is hungry, Talos hit it, or it is stone. On a small map a finger finds the ship within 22 pixels. | R424 | Test |
+| D829 | Page | The scene "The plug is out!": the plug flies off, small sparks rise to the side like fireflies, green follows the fading glow from the head down in 1.3 seconds, and he sits down. "His golden fire goes out. Talos sleeps." The sleeper is green on the map and on his plate. | R425 | By eye |
+| D830 | Page | The welcome to an age and "How to play" say "6 new tiles come into the pile" and what each of them has. "How to play" begins with the Last Battle. | R426, R414 | Test |
+| D831 | Page | The battle begins with single throws. Then the volleys come faster and closer together. | R418 | Test |
+| D832 | Page | One throw waits for the last ship, the golden sail nearest to us. It gets dark around it, the ship comes on alone, and the throw flies half as fast. After a victory it hits. After a defeat a last stone falls short into the water, and it sinks nothing in the count. | R418 | Test |
+| D833 | Page | After a victory the sun rises and the people on the towers jump, and after a defeat the ships land and the light goes. Then comes the last popup. | R418 | By eye |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |
@@ -1361,3 +1389,77 @@ The student played alone twice and could build nothing. The shuffle is fair, but
 **The first Athena needs 5 stones instead of 3.** With goods from the start and the old number, the second age came after 14% of the tiles instead of 30%. With 5 it comes after 23%.
 
 The price: about one trade road less in a game, and an earlier last age. The Fox beat the Owl as clearly as before (10 games each only). Not measured: people.
+
+## Step 55: how large the fleet is, and what the new rules change
+
+All games below are played by the program alone, mostly by Owls. People play in other ways, above all when they build big on purpose. The scripts are in the project's folder notes/step-55/simulation.
+
+**Why the end needs something.** Version 54, 20 kinds of game with 40 to 150 games each: whoever leads 12 tiles before the end also wins in 85 to 98% of the games, and about 6 goods stay unused with two players.
+
+**Goods for the main builder, double goods and big from 4 tiles.** Each number is for one player.
+
+| Two Owls, 200 games | Points | Buildings | Goods | Big lands a game | Second, third, fourth age after | Roads, share of all points |
+|---|---|---|---|---|---|---|
+| Version 54 | 236 | 7.1 | 31.4 | 0.9 | 23, 41, 56 tiles | 10% |
+| New rules, big from 5 | 240 | 7.5 | 32.7 | 0.9 | 23, 40, 54 | 10% |
+| New rules, big from 4 | 256 | 7.7 | 33.8 | 2.6 | 23, 40, 53 | 11% |
+
+With three players (100 games) 110 points become 113, with four 72 become 75, in the long game (40 games) 388 become 416. No land takes over: the share of roads and cities moves by one point in a hundred at most. The Fox won 58% of 60 games against the Owl before and 48% now. With so few games this can be chance (each number can be wrong by 6 in a hundred), so it is to be measured again when the Fox is built.
+
+**Points for a hit.** One player with catapults against an Owl without, 500 games with two players:
+
+| | The shooter wins | Points from shots |
+|---|---|---|
+| No points for a hit | 46% | 0 |
+| Half the points for a wonder | 52% | 8 a game |
+| All points, as proposed | 53% | 10 a game |
+
+So today a catapult costs more than it brings, and the points repair that. The Library falls in about three of ten such games and brings 17. That is much for one stone, but it does not decide the game, so it keeps all its points. With three players the shooter wins 31%, where 33% would be fair. The same square was hit twice only 26 times in 500 games: after the first hit the city is open, and a tile in it is worth 2.
+
+**The size of the fleet.** "Plays on" builds and gives as today. "Helps" spends only what the group can spare. The size was chosen so that a group that plays on holds in about three of four games.
+
+| Game | Ships | Plays on, holds in | Helps, holds in | Games of each |
+|---|---|---|---|---|
+| Two players | 28 | 75% | 92% | 150 |
+| Three | 22 | 70% | 95% | 150 |
+| Four | 20 | 69% | 92% | 100 |
+| Long game, two | 41 | 73% | 93% | 40 |
+| Mayhem: two, three, four | 44, 32, 29 | 80%, 70%, 67% | 100%, 90%, 93% | 30 |
+| War: two, three, four | 30, 24, 22 | 76%, 69%, 76% | 83%, 93%, 90% | 70 |
+| Without "Civilisation": two, three, four | 8, 5, 4 | 81%, 74%, 82% | nothing to save | 150 |
+| The same, long game, two | 9 | 82% | nothing to save | 60 |
+| The same, Mayhem: two, three, four | 10, 6, 5 | 85%, 83%, 73% | nothing to save | 40 |
+
+These games are other ones than those from which the numbers were chosen. With 30 or 40 games a number can be wrong by 8 in a hundred, with 150 by 4.
+
+The points for thrown goods are 3 to 7% of all points and change the winner in about one game of twenty. The Saviour of Greece is somebody other than the winner in about half of the games.
+
+### Step 55, second round: the fleet and the battle
+
+The student after the first mock-up (27 Dec, 21:03): "but the ships could be nicer... they could be in packs and slowly approaching , no need to get bigger", "and the final battle.. at least we could see what we are throwing and going down". So D821 and D825 changed. Numbers and rules did not.
+
+| Number | Value | Why |
+|---|---|---|
+| Ships in a pack | about 6 | One reads five packs faster than 28 ships |
+| Size of a ship | 30 pixels, 25 on a phone | Always the same. It was 50 and 36 before the third round |
+| Way of a pack after a tile | 6 seconds | Slow, and then the sheet is still again. The browser only shifts a finished picture |
+| Things in one volley | 6 | Thirty throws one after the other would take a minute |
+| Battle | about 20 seconds, a tap makes it 3 times faster | A longer one is played faster |
+
+What somebody throws in the last turn does not sink a ship at once any more. It is "ready" on the plate, and it hits in the battle. Otherwise the battle would have nothing left to show. A fish is worth one ship, as every good.
+
+### Step 55, third round: the catapults, the lands, the slow fleet and the story of the battle
+
+What the student said (27 Dec): "catapults should count as well, no?" (21:15), "i dont see it in here.. and the closed land icon is uglu... we should just show a city, a mountain, a grove..." (21:17), "ships can still be small..and let's make sur the come slow to the shores (in the mockup some moved away)" (21:19), "Final animation is better but … could be improved? But I like it already." (21:20), and "OK" (21:21) to three ideas for the battle: it builds up, one last ship, and a real ending.
+
+**Why some packs sailed away.** The place of a pack was worked out from the middle of the screen and the outermost tile on its side. A tile laid there pushed the pack outwards, and so did every move and zoom of the map. Now a pack has a place on the map, and it can only go straight to the nearest shore. Going straight to the nearest point always makes the way to the shore shorter. Measured ten times a second in four games played to the end (computer, tablet, phone, low phone): no pack went away from the shore, and no ship grew.
+
+| Number | Value | Why |
+|---|---|---|
+| Where a pack waits | half a tile and 48 pixels from the shore | One more tile fits between |
+| First volley | 450 ms between two throws, later 150 | One can count the first ones |
+| Speed of the volleys | from 1 to 1.6 times | It builds up |
+| All volleys together | at most 10.5 seconds | The quiet moment and the end need the rest |
+| Last throw | half as fast, after 2.2 seconds of quiet | Everybody sees it and waits |
+| Battle | about 20 seconds | As agreed |
+In the last round no new age begins: a statue that would be finished then waits with its last stone (found while building: six new tiles would have come after the last turn). The Colossus can still be finished.

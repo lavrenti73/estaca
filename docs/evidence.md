@@ -264,3 +264,28 @@ In Chromium, version 52 does a little less in a second because it shows half as 
 - Three long pieces of games in Chromium (the Owl on an iPad sideways, two people in Mayhem on an iPad upright, the Fox in Mayhem on a phone) ran without an error. With the symbols in all popups, "How to play", two welcomes, Scylla's scene, and the plates of Scylla and a catapult were looked at on a phone size.
 - In the engine of Safari without a graphics chip the map makes 13.4 to 14 pictures a second while a land is lit, and 15.6 to 15.8 without. This was measured on the mock-up.
 - Not checked: a real iPad, and the final file in the engine of Safari. No code review.
+
+## Step 55, the Last Battle: the proposal
+
+| Phase | Checked with | Result |
+|---|---|---|
+| Requirements | `verify.mjs requirements 55` | 7 needs, 13 requirements, no gap |
+| Architecture | `verify.mjs architecture 55` | One new box, Persians. No gap |
+| Design | `verify.mjs design 55` | D806 to D830, no gap |
+| Mock-up | Played by a script from the sails to the crown: alone on a tablet and a phone, two players on a tall tablet, four on a tablet, and the short game on a phone | It came to the crown each time, without an error on the page. Once the Persians won, by one ship |
+| Version 54 | `node --test` | index.html is unchanged, all 1,141 tests pass |
+
+Not checked: a real iPad, Safari, the sounds by ear (the battle uses sounds of the game that exist), and how it is for people. The rules in the mock-up are the real ones, but they have no tests yet. Some tests of version 54 do not pass with them, for example those that say "big from five".
+
+## Step 55, version 55
+
+- `node tests/verify.mjs` finds no gap in any phase, and all 1,199 tests pass. 42 of the first 43 new tests failed on version 54. The other one guards what was right before.
+- **Two old tests ran without an end** (whole games in `ages.test.mjs` and `prices.test.mjs`): they did not know the last round. They play it now, and the price list agrees with the rules there too.
+- **Broken on purpose:** packs were allowed to sail back. The first form of the test did not see it, because it laid its new tile on a tile. The test was repaired, saw the fault, and the code was put right again.
+- **The fleet that sailed away:** measured ten times a second in four games to the end (tablet, tall tablet, phone, low phone). No pack went away from the shore, none grew, none was hidden below a tile.
+- **Played by a script to the crown**, without an error on the page: alone and with four on a tablet, short on a phone, two in War on a low phone, two in Mayhem with War on a tablet, four in Mayhem on a tall tablet, three with less motion on a phone. In each the group won. Then "New game" opened "Who plays?".
+- **The Fox against the Owl**, 240 games each with the same seeds: the Fox wins 59% (version 54: 60%), and by 10 points instead of 13.
+- **Smoothness:** work for one second of a late game in Chromium, four games: 763 ms in the mean (version 54: 710). The games are not the same, because the rules changed, and single runs differ by as much. The oars were made cheaper on the way. During the battle this computer without a graphics chip showed 46 pictures a second, and 59 on the map with the fleet.
+- **The plate of the last turn** was looked at in six sizes, with all five goods, with none, and turned round.
+- Not checked: a real iPad, Safari, and the sounds by ear (the battle uses sounds of the game that exist). No code review.
+- **Validation:** the student accepted version 55 by card, about an hour after it was delivered (27 Dec, 22:58), without naming a "Fails if" or "Not met if".

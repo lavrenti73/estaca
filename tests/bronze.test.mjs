@@ -183,11 +183,11 @@ test("D738: 96 cards, 10 of them with a labyrinth", () => {
 
 test("D740: a labyrinth that one holds, the price list and \"How to play\" speak of bronze", () => {
   const game = gameWith(goods(1, 1, 1, 1, 1)), page = pageWith(game);
-  const text = new Explainer(page).whatItHides(false);
+  const text = new Explainer(page).whatItHides({ land: "H", size: 2, finished: false });
   assert.match(text.replace(/<[^>]*>/g, ""), /gets 2 bronze/);
   assert.match(text, /Minotaur/);
   game.civilisation = null;
-  assert.doesNotMatch(new Explainer(page).whatItHides(false), /bronze/);
+  assert.doesNotMatch(new Explainer(page).whatItHides({ land: "H", size: 2, finished: false }), /bronze/);
   assert.match(readAloud(html), /Close a <b>labyrinth<\/b> and you get <b>2 bronze<\/b>/);
   assert.match(readAloud(html), /With <b>bronze<\/b> he grows faster!/);
   same(read("GOODS").B, "bronze");

@@ -397,7 +397,7 @@ test("D448: three of the 6 cards of the Archaic Age have an olive grove, and the
   const inOrder = html.match(/2: \{ holds: "ship", cards: (\[.*?\])/)[1];
   same(JSON.parse(inOrder).map((edges) => edges.includes("O")), [true, true, true, false, false, false]);
   same(newCards(2).filter(({ edges }) => edges.includes("O")).length, 3);
-  assert.match(html.match(/const AGES = \{[\s\S]*?\n\};/)[0], /Three of the six new tiles/);
+  assert.match(html.match(/const AGES = \{[\s\S]*?\n\};/)[0], /<b>Three of the 6<\/b> have an olive grove/);
 });
 
 test("D329: the 6 cards of the Archaic Age have a lake and a ship, also when they are turned", () => {
@@ -514,7 +514,8 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
       const { canGive, sitesToBuild, player } = game;
       if (canGive && chance() < 0.6) game.give();
       else if (sitesToBuild.length > 0) game.build(sitesToBuild[0], game.civilisation.choicesFor(sitesToBuild[0], player)[0]);
-      if (game.over) break;
+      if (game.isLastRound) game.throwAll();
+      if (game.isPileOut) continue;
       game.reveal();
       while (game.places.length === 0) game.turn();
       const { row, column } = game.places[Math.floor(chance() * game.places.length)];
