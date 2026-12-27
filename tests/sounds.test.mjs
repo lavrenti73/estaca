@@ -659,3 +659,13 @@ test("D504: the line of a building place is not drawn around the plate of a play
   assert.ok(rules.length > 0);
   for (const selector of rules) assert.match(selector, /svg|choice/, selector);
 });
+
+test("D646: when a grove is finished the cicadas swell softly: a third of what it was until step 42", () => {
+  const { read, Speaker } = loadPage(), { grove } = read("SOUND"), heard = [];
+  assert.equal(grove.swells, true);
+  const source = { stop() {} }, out = { gain: { setValueAtTime() {}, linearRampToValueAtTime: (level) => heard.push(level) } };
+  Speaker.goRound = () => source;
+  Speaker.swell({}, {}, out, 0, grove.level);
+  assert.ok(Math.abs(Math.max(...heard) - 0.28) < 0.001, `${Math.max(...heard)}`);
+  assert.ok(Math.max(...heard) > 2 * read("INSECTS").cicadas.loud, "one still hears them over the cicadas of the day");
+});

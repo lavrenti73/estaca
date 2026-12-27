@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 42 is built as version 42. The student now also wants another sound for a finished olive grove, and chooses it in the mock-up. After that the step waits to be accepted. Steps 1 and 4 to 41 are accepted. Step 2 is planned and not asked for yet.
+**Now:** Step 42 is built (version 42, 10:01) and waits for the student to accept it. Steps 1 and 4 to 41 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
