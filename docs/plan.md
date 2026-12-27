@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 44 is built as version 44 and waits for the student to play it and accept: when one plays alone, the size of the map stays as the player set it. Steps 1 and 4 to 43 are accepted. Step 2 is planned and not asked for yet.
+**Now:** No step is open. Steps 1 and 4 to 44 are accepted. Step 2 is planned and not asked for yet.
 
 ## Steps
 
@@ -47,7 +47,7 @@
 | 41 | Hear Athena being built when the stone of a building lands in her | accepted |
 | 42 | Read what the number above Circe's temple means, and see the stone of a building go up in smoke and be lifted into Athena, instead of flying over the map | accepted |
 | 43 | Choose a long game when you play alone, with 48 more simple cards and time to build in the third age, against an Owl and a Fox that close holes for a beautiful map | accepted |
-| 44 | Play alone with a map that keeps the size you gave it, and only glides when a new card would be out of sight | in validation |
+| 44 | Play alone with a map that keeps the size you gave it, and only glides when a new card would be out of sight | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
