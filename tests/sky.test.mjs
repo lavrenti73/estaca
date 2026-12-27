@@ -11,7 +11,7 @@ const hours = Array.from({ length: 1001 }, (_, i) => i / 1000);
 
 // A page without a screen, on which "laid" of 60 cards are laid. It counts how often a shooting star is sent.
 function skyAfter(laid, hour) {
-  const game = { days: 6, board: { cards: Array(laid + 1) }, pile: { left: 60 - laid }, hand: null, over: laid === 60 };
+  const game = { days: 6, laid, board: { cards: Array(laid + 1) }, pile: { left: 60 - laid }, hand: null, over: laid === 60 };
   return Object.assign(pageWith(game).sky, { hour, sent: 0, showSky() {}, moveSky() {}, sendStar() { this.sent++; } });
 }
 const pass = (sky, seconds) => { for (let i = 0; i < seconds * 10; i++) sky.passTime(0.1); };
@@ -43,7 +43,7 @@ test("D115: the stars are gone by day", () => {
 test("D252: with 96 cards it is midnight after every 16 cards", () => {
   const hourAfter = (laid) => {
     const sky = skyAfter(0, 0);
-    sky.page.game = { days: 6, board: { cards: Array(laid + 1) }, pile: { left: 96 - laid }, hand: null, over: laid === 96 };
+    sky.page.game = { days: 6, laid, board: { cards: Array(laid + 1) }, pile: { left: 96 - laid }, hand: null, over: laid === 96 };
     return sky.hourOfGame();
   };
   assert.deepEqual([0, 16, 32, 48, 64, 80, 96].map(hourAfter), [0, 1, 2, 3, 4, 5, 6]);
@@ -53,7 +53,7 @@ test("D224: one game has six days, by the cards of a real pile", () => {
   const { left } = new Pile();
   assert.equal(left % 6, 0);
   const sky = skyAfter(0, 0);
-  sky.page.game = { days: 6, board: { cards: Array(left / 6 + 1) }, pile: { left: 5 * left / 6 }, hand: null, over: false };
+  sky.page.game = { days: 6, laid: left / 6, board: { cards: Array(left / 6 + 1) }, pile: { left: 5 * left / 6 }, hand: null, over: false };
   assert.equal(sky.hourOfGame(), 1);
 });
 
