@@ -755,6 +755,17 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D785 | Page | Everything that sways without an end takes its steps with the pictures of the map, also outside it: the flame of the statue, the light around the pile, the rays of the sun, the signs in the bars. It completes D530, which reached only the map. Before, each of them made the browser draw 60 times a second. | R395, R396 | Test |
 | D786 | Page | The map keeps its 30 pictures a second (D530), on every screen. A test guards it. | R396 | Test |
 | D787 | Page | The clock of a scene does not count the time while nobody sees the page. | R398 | Test |
+| D788 | Page | While a land is held, a fourth sheet lies on the map: dark everywhere, cut out exactly along the jagged border of this land. The rest of its own tiles is a little less dark. The sheets below do not change. | R399, R406 | Test, and by eye |
+| D789 | Page | The dark covers the map and the sky at one of three strengths, 40%, 60% or 78%. It comes and goes in 0.3 seconds, or at once for whoever wants less motion. The statue gets pale too. | R399, R403 | By eye |
+| D790 | Page | A line of warm light runs along the border of the land. A road lights up in its whole width. A building of this land is lit as a whole. | R399, R400 | By eye |
+| D791 | Page | A gap is a golden square with a white line where the land goes in. It does not pulse. | R400 | Test |
+| D792 | Page | On each tile of the land lies a paper sign with the flag of its owner and a frame in the same colour, about 25 pixels or more on a map of usual size. It is turned to whoever has the turn. The first tile has no owner and no sign. | R401 | Test, and by eye |
+| D793 | Page | The words look for the place on the screen that hides least: a gap counts twice as much as a tile, the finger nine times. Of equal places the nearest one wins. | R402 | Test |
+| D794 | Controls | The light goes when the finger goes, when the words go, or when a second finger comes. Moving the finger moves the map and keeps the light. | R403 | Test |
+| D795 | Page | A finger on a building or on a hammer lights up the land where it stands. Villages, small temples, ships, treasuries, elephants, creatures, suns and the meadow have only words. | R399, R404 | Test |
+| D796 | Controls | After a tap on a land one line stands beside the finger for 3.5 seconds: "Hold it longer, and the whole city lights up". It comes at most three times after each start of the game, and never after one has held a land. The device remembers that, if it can. | R405 | Test |
+| D797 | Page | "How to play" explains holding for every game. Until now it stood in the part for Civilisation, so a simple game did not show it. | R405 | Test |
+| D798 | Page | All texts say "tile". Names inside the code stay. | R407 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |

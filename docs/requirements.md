@@ -171,6 +171,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N155 | "the catapult could be smaller" | (not asked yet) |
 | N156 | "and the cataput pop up doesn't tell me what I need ot send someting :)" | (not asked yet) |
 | N157 | "i need an optimised version", without a switch, and "no, i don't want less smooth.. i like our smoothness" | (not asked yet) |
+| N158 | "before", to this proposal of Claude: hold a finger on a city, and the whole city lights up, the rest gets darker, its gaps glow and each tile shows whose it is. It answers a review that the student sent: on a large map decoration and information compete | (not asked yet) |
+| N159 | "it should be "tiles" not "cards" in the pop ips" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -577,6 +579,15 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R396 | 53 | It moves as smoothly as version 51: the map gets the same 30 new pictures in a second, and dragging, zooming, scenes and flying things keep their speed. There is no mode with less. | N157 | Somebody sees people, animals or water move in jerks that version 51 did not have. |
 | R397 | 53 | It looks and answers as version 51: the same drawings in the same order, and a tap on any land, person or building does the same. | N157 | Something is missing, stands still or lies behind something else, or a tap does nothing. |
 | R398 | 53 | Who leaves the game in the middle of a scene and comes back sees the rest of it. | N157 | The scene is gone after a look at another app. |
+| R399 | 54 | Whoever holds a finger on a land sees the whole land light up on the map: every tile of it, also around corners, and only this land where a tile has two. The rest of the map gets darker. This holds for a city, a lake, an olive grove, mountains, a labyrinth and a road, and for a building that stands on one. (It adds to the words of step 33.) | N158 | A tile of the land stays dark, another land lights up too, or one still has to search for its end. |
+| R400 | 54 | Every gap of an open land glows, with a bright line on the side where the land goes in. A closed land has a border of light and no gap. | N158 | The words say "3 gaps left" and one finds only two of them. |
+| R401 | 54 | Every tile of the lit land shows the flag of its owner, large, in every zoom. The shape of the flag alone says who it is. | N158 | Somebody who cannot tell red from green cannot tell two players apart. |
+| R402 | 54 | The words stand beside the lit land and its gaps as far as there is room, never under the finger, and turned to the player who has the turn. | N158 | The words hide a gap although another place was free. |
+| R403 | 54 | The finger goes, and the map is at once as before. The words stay for a while, as today. While one holds, one can move the map, and the light goes with it. | N158 | The map stays dark, or the light lies beside its land. |
+| R404 | 54 | A meadow, a creature, a sign and the own tile have only words, as today: nothing gets dark. | N158 | The map gets dark and nothing on it is lit. |
+| R405 | 54 | The first three taps on a land say in one line that one can hold it. Whoever has held one never sees this line again. "How to play" says it in every game. | N158 | Somebody plays a whole game and never hears of it, or the line still comes after one has held a land. |
+| R406 | 54 | The map moves as smoothly as in version 53. No sheet below the light is painted again because of it, and without a finger it costs nothing. | N158, N157 | People or water move in jerks while a land is lit, or the game does more work than version 53 when nobody holds anything. |
+| R407 | 54 | Every text that a player can read says "tile" and "tiles", never "card": popups, words after holding, messages, the start, the welcome and "How to play". | N159 | Somebody reads "card" anywhere in the game. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
