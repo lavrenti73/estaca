@@ -294,3 +294,14 @@ test("D978: two end tiles make a square labyrinth, and its ways meet", () => {
   const [across, down] = [0, 1].map((axis) => area.map((corner) => corner[axis])).map((all) => Math.max(...all) - Math.min(...all));
   assert.equal(across, 2 * down);
 });
+
+test("D979: a race plays the crowd once, and its loudest cheer comes with the first runner", () => {
+  assert.equal(read("SOUND").stadium.tape, "stadium");
+  assert.ok("stadium" in read("RECORDING"));
+  const page = pageWith(Game.for(2, null, true)), heard = [];
+  page.sounds.play = (...what) => heard.push(what);
+  page.wonders.startRace();
+  page.wonders.startRace();
+  same(heard, [["stadium"]]);
+  assert.equal(read("RACE").runs, 6.4, "the recording is cut for this length");
+});
