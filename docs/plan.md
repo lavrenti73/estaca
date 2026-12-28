@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 64, tighter round popups, whole points pills and a nicer end of the game, is built as version 70 and waits for the student: play it, then "accept". Step 63, the clean-up of the design, is accepted as version 66. Steps 1, 4 to 51, 53 to 59 and 61 to 63 are accepted. Step 60 (Eris) was accepted and is undone in step 62; the last version with her is commit 2e3f362, and the last one with the battle is c4ff6ef. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
+**Now:** Step 64, tighter round popups, whole points pills and a nicer end of the game, is built as version 71 and waits for the student: play it, then "accept". Step 63, the clean-up of the design, is accepted as version 66. Steps 1, 4 to 51, 53 to 59 and 61 to 63 are accepted. Step 60 (Eris) was accepted and is undone in step 62; the last version with her is commit 2e3f362, and the last one with the battle is c4ff6ef. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 

@@ -471,7 +471,7 @@ Not checked: how all this sounds. It was cut and placed by measuring, and nobody
 
 **Verdict of the student, 28 Dec, 20:21:** "accept".
 
-## Step 64, versions 67 to 70
+## Step 64, versions 67 to 71
 
 | Phase | Verified against | Result |
 |---|---|---|
@@ -495,3 +495,5 @@ Not checked: a real iPad, Safari, a whole game from its first tile, no code revi
 **Version 69:** R530: did the balloon fly away in silence, or does the burner sound cut off? The tests of D1027 and D1028 failed first, then passed. All 1344 tests pass, and `verify.mjs` finds no gap. In Chromium a real tap on a balloon started the burner at once and the twinkle 3.4 seconds later, once each, also with a second tap on the way. The sound was measured, not heard.
 
 **Version 70:** R531: does more than one thing move, or stand more than one line below the name? R532: did "New game" flash before the sinking island? The tests of D1029 to D1032 fail on version 69. All 1348 tests pass, and `verify.mjs` finds no gap. In Chromium, on a tablet with two and three players and against the Fox, and on a phone: in version 69 the button was there for 1.5 seconds before the island sank, now never, and nothing old flashes between the sinking and the winner. Not checked: a real Minotaur in a whole game, a real iPad.
+
+**Version 71:** Claude had read "too much going on" as the pictures; the student meant the information below. The code of the nine pictures is again exactly that of version 69 (compared). R531: do two capsules stand below a picture, or is one of the five different? All 1349 tests pass. `verify.mjs`: no gap. The capsules of all five were measured in Chromium on four screens, from 320 pixels wide: each fits, in the picture and in the popup. Not checked: a real iPad.

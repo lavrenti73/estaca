@@ -81,7 +81,7 @@ test("D518, D960: every creature has its name, what it takes, what it wants and 
   const says = (name) => wordsAt(game, 50, 50, { inFront: `.${name}` });
   assert.match(says("medusa"), /Medusa Takes: all near her Wants: a closed lake = \+5/);
   assert.match(says("scylla"), /Scylla Every evening: −2 in the evening Wants: (fish ?2 ){4}fish ?5/);
-  assert.match(says("beast"), /^\s*The Minotaur Wants: a temple = \+5/);
+  assert.match(says("beast"), /^\s*The Minotaur Takes: 8 squares Wants: a temple = \+5/);
   for (const [name, part] of [["nymph", "Was: Scylla + fish"], ["girl", "Was: Medusa + a closed lake"], ["circe", "Looks for: the Minotaur = +5"], ["princess", "Was: The Minotaur + Circe"], ["guard", "Cost: 1 coin = a road across"], ["balloon", "Cost: 1 coin = a road across"]])
     assert.ok(says(name).includes(part), says(name));
 });
@@ -280,7 +280,7 @@ test("D644: without a number the plate shows whether she is on her way or came a
 
 test("D645: the plate of the Minotaur leaves the number to the temple (D1030)", () => {
   const says = (state) => wordsAt(templeThat(state), 50, 50, { inFront: ".beast" });
-  for (const state of [{ helper: TEMPLE, turnsOut: 1 }, { helper: null }]) assert.match(says(state), /^\s*The Minotaur Wants: a temple = \+5\s*$/);
+  for (const state of [{ helper: TEMPLE, turnsOut: 1 }, { helper: null }]) assert.match(says(state), /^\s*The Minotaur Takes: 8 squares Wants: a temple = \+5\s*$/);
 });
 
 test("D1031: Circe's temple has at most one line below its name", () => {
