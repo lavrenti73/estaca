@@ -503,3 +503,5 @@ Not checked: a real iPad, Safari, a whole game from its first tile, no code revi
 ## Step 65, version 72: the creatures are heard in their pictures
 
 R533: does a picture of a creature open in silence, or is Talos silent when he comes or when he is defeated? Cause: the noise began with the smoke on the map. The picture of Talos opens 2.8 seconds later, and his noise was a deep rumble that a small speaker hardly plays. The tests of D1033 and D1034 failed first, then passed. All tests pass. In Chromium all nine pictures play their sound at its moment. Not checked: a real iPad, Safari, and nobody has judged it by ear.
+
+**Requirements of the ships, simulated only:** 1,700 whole games, each kind of island sunk 2,400 times. "Saved means you get it back" makes building a mistake: a builder wins 42% against somebody who never builds, 88% before the sinking. With own buildings double and those of others half it is 65%. The maelstrom catches somebody in 21 to 41% of the games (today 51 to 63% on the same islands). Whoever led still wins 72 to 85% (today 75 to 87%). Not simulated: Mayhem, War, real people.
