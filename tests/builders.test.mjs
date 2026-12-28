@@ -47,10 +47,10 @@ test("D480: two buildings after each other each keep their scaffold and their po
   assert.match(code, /this\.built\.push\(/);
 });
 
-test("D481: the version in the menu is that of the newest step, with the day and the time", () => {
-  const [, step, made] = code.match(/const VERSION = \{ step: (\d+), made: "([^"]+)" \}/);
+test("D481: the version in the menu is at least the number of the newest step, with the day and the time", () => {
+  const [, version, made] = code.match(/const VERSION = \{ number: (\d+), made: "([^"]+)" \}/);
   const built = steps.filter(({ state }) => /implementation|validation|accepted/.test(state)).map(({ number }) => Number(number));
-  assert.equal(Number(step), Math.max(...built));
+  assert.ok(Number(version) >= Math.max(...built), "each file for the website has a number of its own: D987");
   assert.match(made, /^\d{1,2} [A-Z][a-z]{2} 20\d\d, \d\d:\d\d$/);
   assert.match(html, /<p id="version"><\/p>\s*<\/div>\s*<\/details>/, "it is the last line of the menu");
 });

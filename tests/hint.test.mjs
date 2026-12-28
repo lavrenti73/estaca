@@ -4,8 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Pile } = loadRules();
-const { controlsOf, pageWith, read, screen } = loadPage();
-const [AGES, CREATURES, HOUSE_DOES, SCENES] = ["AGES", "CREATURES", "HOUSE_DOES", "SCENES"].map(read);
+const { Welcome, controlsOf, pageWith, read, screen } = loadPage();
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
 
 // One card in the middle, a scourge on it, and these cards in the pile.
@@ -138,8 +137,7 @@ test("D469: a gold star stands where a wonder can be built, and a hammer everywh
 test("D574: no sentence has more than 20 words, and nobody reads an old word for a thing", () => {
   const rules = [...html.matchAll(/<dialog id="rulebook">[\s\S]*?<\/dialog>/g)].map(([part]) => part);
   const lines = rules[0].split("\n").filter((line) => !line.includes("<td>"));
-  const all = [...lines, ...Object.values(AGES).map(({ can }) => can), ...Object.values(HOUSE_DOES),
-    ...Object.values(CREATURES).flatMap(({ does, now }) => [does, now]), ...Object.values(SCENES).flatMap(({ title, does, helps }) => [title, does, helps])];
+  const all = [...lines, ...[2, 3, 4, "colossus"].flatMap((age) => Welcome.newsOf(age).map(([, , text]) => text))];
   for (const text of all.map((one) => one.replace(/<[^>]*>/g, " "))) {
     for (const sentence of text.split(/[.!?:]/)) assert.ok(sentence.trim().split(/\s+/).length <= 20, sentence);
     assert.doesNotMatch(text, /\b(cards?|reveal|whoever|snatch\w*)\b/i);

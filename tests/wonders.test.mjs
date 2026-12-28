@@ -35,11 +35,11 @@ test("D521: after a tap three run, the crowd cheers once, and one of them wins w
   const { wonders, tap, played } = withWonder("stadium", "O");
   assert.ok(tap());
   assert.ok(tap(), "a second tap starts no second race");
-  same(played, ["city"]);
-  wonders.race.start = -3;
+  same(played, ["stadium"]);
+  wonders.race.start = -2;
   assert.equal(runnersIn(wonders.pictureAt(0)), 3);
   assert.doesNotMatch(wonders.pictureAt(0), /wreath/);
-  assert.equal(wonders.pictureAt(4.5).match(/class="wreath"/g).length, 1);
+  assert.equal(wonders.pictureAt(1.5).match(/class="wreath"/g).length, 1);
   assert.equal(runnersIn(wonders.pictureAt(7)), 1, "the race is over");
 });
 

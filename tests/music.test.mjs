@@ -39,8 +39,13 @@ test("D904: a small tune comes back three times, a little different, and always 
   }
 });
 
-test("D905: after a phrase there are only cicadas for 8 seconds or more", () => {
-  for (const mood of MOODS) assert.ok(phrases(mood, false).every(({ pause }) => pause >= 8 && pause <= 20));
+test("D905: at night the rests between two phrases are longer, and never more than 9.1 seconds", () => {
+  const longest = (isNight) => Math.max(...MOODS.flatMap((mood) => phrases(mood, isNight).map(({ pause }) => pause)));
+  assert.ok(longest(true) > longest(false) && longest(true) <= 9.1);
+});
+
+test("D950: after a phrase there are only cicadas for 3 to 7 seconds", () => {
+  for (const mood of MOODS) assert.ok(phrases(mood, false).every(({ pause }) => pause >= 3 && pause <= 7));
 });
 
 test("D906: at night the music is slower, lower and softer, with longer silences, and only then the low string sounds", () => {
@@ -50,7 +55,7 @@ test("D906: at night the music is slower, lower and softer, with longer silences
     assert.ok(of(night, "pitch") < of(day, "pitch"));
     assert.ok(of(night, "loud") < 0.8 * of(day, "loud"));
     assert.ok(average(night.map(({ lasts }) => lasts)) > 1.2 * average(day.map(({ lasts }) => lasts)));
-    assert.ok(average(night.map(({ pause }) => pause)) > 1.4 * average(day.map(({ pause }) => pause)));
+    assert.ok(average(night.map(({ pause }) => pause)) > 1.2 * average(day.map(({ pause }) => pause)));
     assert.ok(Math.max(...night.flatMap(({ notes }) => notes.map(({ pitch }) => pitch))) <= 69, "nothing above A");
     same([day, night].map((list) => list.some(({ notes }) => notes.some(({ isBreath }) => isBreath))), [false, true]);
   }
@@ -67,12 +72,12 @@ function musicianWith({ isHeard = true } = {}) {
   return { musician, log, tick };
 }
 
-test("D907: one mood stays for 2 to 3.5 minutes, then only cicadas for 40 seconds or more, and then another mood", async () => {
+test("D907: one mood stays for 2 to 3.5 minutes, then only cicadas for a few seconds, and then another mood", async () => {
   const { musician, log, tick } = musicianWith();
   musician.begin();
   same(log.waits, [], "nothing before the first touch");
   musician.wake();
-  same(log.waits, [20]);
+  same(log.waits, [8]);
   const moods = [];
   let time = 0;
   for (let i = 0; i < 1500; i++) {
@@ -84,7 +89,7 @@ test("D907: one mood stays for 2 to 3.5 minutes, then only cicadas for 40 second
   }
   const over = moods.filter(({ long }) => long);
   assert.ok(over.length > 50);
-  for (const { long, rest } of over) assert.ok(rest >= 48 && long > 160 && long < 360, `${long} ${rest}`);
+  for (const { long, rest } of over) assert.ok(rest >= 5 && long > 120 && long < 260, `${long} ${rest}`);
   same([...new Set(moods.map(({ mood }) => mood))].sort(), MOODS);
 });
 
@@ -159,7 +164,7 @@ test("D912: the notes of a phrase are sent to the device at once, and when the m
 test("D914: the two notes are recordings of their own", () => {
   const { code: tapes } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   for (const name of ["pluck", "breath"]) assert.match(tapes, new RegExp(`^  ${name}: "`, "m"));
-  assert.ok(tapes.length < 1_150_000);
+  assert.ok(tapes.length < 1_250_000);
 });
 
 test("D913: the music is much softer than the other sounds", () => {

@@ -37,7 +37,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D27 | Page | At the end it names the winner or a draw, and a button "New game" stands in the place of the empty pile. | R8 | By eye |
 | D28 | Page | On a wide screen the panel is beside the map, and on an upright screen below it. On a phone held sideways it is beside the map too. The page never scrolls sideways. | R9 | By eye |
 | D29 | Page | All scores are always visible. When something is finished, the points on the cards (D175) and the gain beside the scores (D102) tell what each player got and why. | R13 | By eye |
-| D30 | Page | Each card has a small flag in the corner: a red triangle for player 1, a blue square for player 2, none on the starting card. For players 3 and 4 see D142. | R18 | By eye |
+| D30 | Page | Each card has a small round emblem in the corner: red with a lion for player 1, blue with a dragon for player 2, none on the starting card. For players 3 and 4 see D142. | R18 | By eye |
 | D31 | Page | The chosen square shows the card slightly pale until it is placed. | R19 | By eye |
 | D32 | Controls | A click or tap on the card in the hand turns it. So do the key R, and Enter when the card has the focus. The message tells the players to tap the card. | R2 | By eye |
 | D33 | Controls | Dragging or the arrow keys move the map. The wheel, two fingers or the keys + and − change its size. "All" shows the whole map again. | R5 | By eye |
@@ -127,7 +127,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D119 | Page | The sky lies behind the map and takes no tap, except the moon (D193). With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
 | D120 | Page | At a new game the moon fades out, the sky gets dark in less than two seconds, and the moon fades in where it rises. Time never runs back. | R60, R62 | By eye |
 | D121 | Page | The moon is a picture of its own. New colours come twice a second, and its place changes with every picture (D276). Nothing on the map is drawn again for it. | R65 | By eye |
-| D122 | Page | One drawing makes the flag on the cards, in the bars, in the sentences and in the big points: a red triangle for player 1, a blue square for player 2. | R66 | Test |
+| D122 | Page | One drawing makes the round emblem on the cards, in the bars, in the sentences and in the big points: red with a lion for player 1, blue with a dragon for player 2 (D958). | R66 | Test |
 | D123 | Page | In a bar the flag stands on a small light square before the name, so that the red flag is also clear while the name has a red background. It is there from the first moment to the end. | R66 | By eye |
 | D124 | Page | Face to face, the bar on the side of player 2 names player 2 first, and the bar on the side of player 1 names player 1 first. | R67 | By eye |
 | D125 | Page | In every sentence the flag stands before "Player 1" or "Player 2" and never on another line than the name. A screen reader hears only the name. | R68 | Test |
@@ -146,7 +146,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D138 | Page | Around the table each bar is 76 high and turned to its edge. On a sideways screen the bars of players 2 and 4 take the whole side, and those of 1 and 3 lie between them. On an upright screen it is the other way round. | R74, R75 | Test |
 | D139 | Page | Beside each bar, at the right hand of its player, is room for the two buttons "All" and "⋯". They come with the turn, and never lie on the map. | R74, R75 | By eye |
 | D140 | Page | A bar holds the own flag and points first, then those of the others, and then the coins. The bar of the player whose turn it is also holds the card and the pile. | R77 | By eye |
-| D142 | Page | Flag 3 is a gold disc with a dark line around it, flag 4 a green cloth with two tails. Their marked squares are yellow and light green. | R76 | Test |
+| D142 | Page | Emblem 3 is gold with a griffin, emblem 4 green with a deer. Their marked squares are yellow and light green. | R76, R494 | Test |
 | D144 | Page | At the end the own bar says "You win!", "You win together!", "You are second.", "third" or "fourth". | R79 | Test |
 | D145 | Page | There are bars at the edges only if the shorter side of the screen has at least 600 pixels and the longer one 760. On other screens the flags and points of 3 or 4 players stand in the one panel, without the word "Player". | R80 | Test |
 | D146 | Controls | With 3 or 4 players the checkbox is called "Around the table". It is on when a game starts on a touch screen, and off with a mouse. On a phone it is hidden. | R80, R81 | By eye |
@@ -252,7 +252,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D248 | Page | The icon for the home screen is a picture of 180 by 180 pixels inside the page, with no clear parts. The page gives its name, "Estaca", and asks for the full screen. | R131 | Test |
 | D249 | Pile | 96 cards: 88 without a labyrinth and 8 with one (H): HPPP 6 and HPHP 2. | R132, R194 | Test |
 | D250 | Board | A labyrinth is a land like the others: it fits only beside a labyrinth. | R132 | Test |
-| D251 | Page | Every card with a labyrinth has its own maze of 8 by 8 rooms, where every room can be reached. The gates in the sides are always rooms 3 and 6, so the ways of two cards meet. Lilac floor, violet walls, the horns of a bull on a red pillar. | R132 | Test |
+| D251 | Page | Every card with a labyrinth has its own maze of 8 by 8 rooms, where every room can be reached. The gates in the sides are always rooms 3 and 6, so the ways of two cards meet. Ochre floor, dark red walls, the horns of a bull on a red pillar. | R132 | Test |
 | D252 | Page | With 96 cards midnight comes after every 16 cards. | R132 | Test |
 | D253 | Landscape | It follows a labyrinth from card to card like every land. | R133 | Test |
 | D254 | Score | A labyrinth gives 3 points a card, 9 from 5 cards on, and 2 extra for the last card. | R133 | Test |
@@ -399,7 +399,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D395 | Game | When an age begins, every player has 3 coins. | R201 | Test |
 | D396 | Page | At most two walkers on a road, one for every four cards, a second worker only from nine cards on, and two people in a city. | R202 | Test |
 | D397 | Page | The theatre stands at the point of its city that is nearest to the middle of all its cards. A card with much city is preferred to the line between two cards. | R203 | Test |
-| D398 | Page | The small temple is 1.25 times as large as before, on a green hill, with violet smoke that rises slowly. Replaced by D559 in step 36. | R204 | By eye |
+| D398 | Page | The small temple is 1.25 times as large as before, on a green hill, with smoke that rises slowly. Replaced by D559 in step 36. | R204 | By eye |
 | D399 | Civilisation | A place takes one building or one wonder: C theatre, village agora, L harbour, O taverna, small temple great temple. | R205 | Test |
 | D400 | Score | Points at once: theatre 6, agora 3, harbour 4, taverna 3, great temple 6, wonder 12. | R205 | Test |
 | D401 | Page | The price list has one line for each building, with its one place, then the gift or the wonders. The hammer and the choice work as before. | R205 | Test |
@@ -429,7 +429,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D425 | Controls | The first tap on Scylla shows a fish and its points, the second one throws it. Who has no fish only gets a snap. | R213 | Test |
 | D426 | Scourges | Medusa starts in the mountains that were finished last and walks one card a turn over the cards, towards the nearest land with a building or with room for one. She stays there while it has a building. | R214 | Test |
 | D427 | Civilisation | Buildings on her land pay nothing, and a trade road past it pays 1, as without a building. Nobody builds on her land or on the eight squares around her. | R214 | Test |
-| D428 | Page | Medusa: a violet dress, a green face and seven snakes that move. Buildings on her land are grey. | R214 | By eye |
+| D428 | Page | Medusa: a dark red dress, a green face and seven snakes that move. Buildings on her land are grey. | R214 | By eye |
 | D429 | Scourges | A new card with a lake in her row, in her column or beside her transforms her. Cards and holes between them do not matter. | R215 | Test |
 | D430 | Game | After a card is laid: if it is a mirror for her, she is transformed at once. If not, she walks. | R215 | Test |
 | D431 | Score | 5 points for the mirror. | R215 | Test |
@@ -482,7 +482,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D478 | Page | A stone is a block with a light top, a front and a darker side, in sand colours, with three marks of the chisel. A missing one is the same block with dashed lines. The price of a gift shows a heap of three. | R239 | By eye |
 | D479 | Page | The scaffold of Athena has two poles, two boards and a cross behind her. Two people hammer, each at their own speed, one leans on a shovel, and one carries stones along her island. When nothing moves they stand still. | R240 | Test |
 | D480 | Page | The scaffold of a building is there for 3 seconds with four workers and a block on top. The building grows from below meanwhile. Then the scaffold sinks away within 0.6 seconds and the points stay for their usual 3 seconds. The next player can go on at once. | R241 | Test |
-| D481 | Page | The last line of the menu: "Version 30" and below it "25 Dec 2026, 20:15". A test compares the number with the newest step that has reached Implementation in `docs/plan.md`. The time is written when the file for the website is made. | R242 | Test |
+| D481 | Page | The last line of the menu: "Version 30" and below it "25 Dec 2026, 20:15". The number is at least that of the newest step that has reached Implementation in `docs/plan.md`, and a test compares them (D987). The time is written when the file for the website is made. | R242 | Test |
 | D482 | Controls | The question for the storage stands inside "try". Where the browser blocks saving, the box "Civilisation" is off at first, and everything else works. | R243 | Test |
 | D483 | Controls | Revealing a card forgets the open place, the open price and the good that somebody keeps. The computer forgets that good too, before its turn. | R244 | Test |
 | D484 | Controls | A fault in the turn of the computer is named in the console. Then a coin that it took goes back, and its card is laid on the first square where it fits, as it lies or turned. Nothing happens in a new game. (It completes D278.) | R245 | Test |
@@ -495,7 +495,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
 | D492 | Page | A game begins, a new age begins and the game ends with three pieces of one song, see D546. | R248, R281 | By eye and ear |
 | D493 | Page | The cicadas follow the hour of the sky (`HOURS`, noon is 0.5): silent until 0.22, then up along half a sine wave to noon and down to silence at 0.80. The hour moves with each card, so the loudness glides to its new value in about 4 seconds. At noon they are at 4 of 10. From 0.88 to 0.12 the owl calls every 10 to 25 seconds. All recordings but the cicadas are each time up to 4% higher or lower. | R249 | Test |
-| D494 | Page | (Since step 58 there are 44: D914.) The recordings stand as text in a script of their own, before that of the page: about 950 KB. Each is mono, starts at once and is at most 4 seconds long, the hammer of Hephaestus 5, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D494 | Page | (Since step 62 there are 46: D980.) The recordings stand as text in a script of their own, before that of the page: about 950 KB. Each is mono, starts at once and is at most 4 seconds long, the hammer of Hephaestus 5, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
 | D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
 | D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
 | D497 | Controls | The first touch or key makes the sound ready, and every later one wakes it if the device has stopped it. When the game is out of sight, it is silent. A sound that comes more than a second late is left out, the song of D492 only after 4 seconds. | R251 | Test |
@@ -522,8 +522,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D518 | Page | The class Explainer finds what lies there, in this order: own card, creature, building, land, meadow. It asks the rules for all numbers and has none of its own. | R262 | Test |
 | D519 | Page | The plate stands above the finger, or below it where no room is, turned to the player at turn. It goes with the next touch, or after 9 seconds. | R262 | Test |
 | D520 | Page | A tap on Medusa makes her snakes snap and opens the same plate. Scylla keeps her plate in pictures on a tap, and has one in words when held. | R263 | Test |
-| D521 | Page | One runner goes round the stadium in 7 seconds. After a tap three run two rounds in about 6 seconds, chance decides who wins, and the winner jumps with a wreath, with petals and the crowd of a city. | R264, R265 | Test |
-| D522 | Page | Six puffs rise from the oracle. After a tap they are 16 and violet, the priestess rises, and one of her sentences stands above her for 6.5 seconds, never the same twice in a row. | R264, R265 | Test |
+| D521 | Page | One runner goes round the stadium in 7 seconds. After a tap three run a little more than one round in 2.6 seconds, chance decides who wins, and the winner jumps with a wreath, with petals and a crowd that cheers (D979). | R264, R265 | Test |
+| D522 | Page | Six puffs rise from the oracle. After a tap they are 16 and golden, the priestess rises, and one of her sentences stands above her for 6.5 seconds, never the same twice in a row. | R264, R265 | Test |
 | D523 | Page | The fire of the lighthouse flickers. A touch still lights the beams of D460. | R264, R265 | By eye |
 | D524 | Page | Wonders of stone, or with "Animals move" off, stand still. The plate of a held wonder comes also then. | R264, R262 | Test |
 | D525 | Page | Circe leaves small gold and white stars on her way: 12 on each card, spread by chance over 9 to each side, that twinkle, each at its own time. They appear as she passes, and stay until the next card. The nearer to her, the larger. Without moving things they lie still. | R266 | Test |
@@ -560,15 +560,15 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D556 | Civilisation | A finished road is a trade road if one of its cards shows a city, and it also has a second card with a city, a village, a grove, a lake or mountains. A card that it crosses for a coin counts. (It changes D287.) | R289 | Test |
 | D557 | Page | "What scores?" and the plate of a road say the rule of D556, and that a land crossed for a coin counts. | R289 | By eye |
 | D558 | Ages | Athena needs only a few stones, so that every age can come in a game. (5 and 11 until step 46, D683.) | R290 | Test |
-| D559 | Page | Circe's temple is about 70 wide and stands near the middle of its card: a violet dome, a gold star, white columns, a lit door and two violet fires. The great temple has a violet roof with the same star. | R291 | By eye |
+| D559 | Page | Circe's temple is of white marble: a golden dome, a gold star, white columns, a lit door and two golden fires. The great temple has a golden roof with the same star. The sizes stand in D966. | R291, R495 | By eye |
 | D560 | Page | Seven scenes in a round picture that opens out of the square where it happens: the Minotaur leaps out of the labyrinth and roars, Circe steps out of her temple, she turns him into the princess, Scylla rises and a ship stops, three fish make her a nymph, Medusa turns houses and trees to stone, and a lake makes her a girl again and the colours come back. | R292 | Test |
 | D561 | Page | A scene takes 6.5 seconds. From the second time in a game on it takes 2, goes faster and has only its name, without the sentences and the small picture of what helps. It begins 0.5 to 2.7 seconds after the card. Two in one turn follow each other. They wait until everybody has read the welcome to a new age. The 5 points for the temple come when the scene has closed. (It adds to D266.) | R292, R294 | Test |
 | D562 | Page | The picture is at most 460 wide, and four fifths of the shorter side of the map. It is turned to whoever had the turn, or laid the temple. It takes no tap, and the next card ends it. Without moving things it stands still. | R292 | Test |
-| D565 | Page | Below the picture stand its name, what the creature does and what helps. After 2.6 seconds a small round picture shows what helps: a temple, her five fish or a lake. | R294 | Test |
+| D565 | Page | Below the picture of a creature that comes stand its name and the same rows as on its plate (D961, D973). | R294, R496 | Test |
 | D566 | Minotaur | It counts the turns since he got out. A temple that is laid now brings Circe at once. After three turns the newest temple on the map that has not called her yet does. (It changes D263.) | R295 | Test |
 | D567 | Minotaur | It keeps which temples have called her. If none is left on the map that has not, and none in the pile, the one that was laid last helps again, so that he never stays for ever. | R295 | Test |
 | D568 | Civilisation | It asks the Minotaur before it lets anybody build: a land with one card where he stands or beside him allows no building and no wonder, and the price list knows it. | R296 | Test |
-| D569 | Page | Above the temple that will help stand the violet light and a number: 3, 2, 1. The scene in which he gets out says "The temple calls Circe. She comes in 3 turns." A temple that has called her has no fires any more. Who holds a finger on a land beside him reads that nobody builds there until he walks on. | R295, R296 | Test |
+| D569 | Page | Above the temple that will help stand the golden light and a number: 3, 2, 1. The scene in which he gets out says "The temple calls Circe. She comes in 3 turns." A temple that has called her has no fires any more. Who holds a finger on a land beside him reads that nobody builds there until he walks on. | R295, R296 | Test |
 | D570 | Page | The hammer has a gold ring for every player (the colour of the player until now). A wonder has a gold star with 12 points around its picture, and is larger. | R297 | Test |
 | D571 | Minotaur | He forbids to build in a land with one card where he stands or on the 8 squares around him, unless a great temple stands beside that card, or while he is mild (D261). | R296 | Test |
 | D572 | Game | A player throws Scylla one fish in a turn at most. After the next card somebody can throw one again. The Owl and the Fox do the same. | R298 | Test |
@@ -587,7 +587,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D585 | Page | After the sun has set, the sign of each player who loses stays for 4 seconds, and her voice sounds. Then it goes. It stays also when the next card comes. | R302, R303 | Test |
 | D586 | Page | The sign covers no number, no flag and no points won, and the bar never changes its size. Small plates close together, on a phone and beside the map, get a little more room as long as she is there. | R303 | By eye |
 | D588 | Game | It says who will lose points this evening if nothing changes: who owes her a fish and had a turn, or still has one before the evening. | R303 | Test |
-| D589 | Page | A tap on a plate with the sign opens the plate of words, turned to that player: "Give her a fish today, or you lose 2 points this evening." Below it stands what they can do: a button "Give her a fish", or that they have to wait for their turn, or that they have no fish and can close a lake. For the Owl and the Fox it says what they will lose. | R306 | Test |
+| D589 | Page | A tap on a plate with the sign opens the rows of Scylla, turned to that player. Below them stands the button "Give her a fish", or one short sentence why not now (D962). | R306, R499 | Test |
 | D590 | Page | When a player has fed her, a small puff of smoke stands for 0.9 seconds where the sign was. Without motion the sign is just gone. | R306 | Test |
 | D591 | Page | Points, signs and goods have the weight 500 instead of 700. The own plate on a tablet has a flag of 32 instead of 42, a number of 28 and 16 to 20 of room at its sides. The other plates and the signs have 2 to 4 more. (It changes D387.) | R309 | Test |
 | D592 | Page | On a phone held upright three or four plates share the row equally, at most 92 wide, with the flag and the number in the middle. | R309 | Test |
@@ -777,7 +777,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D817 | Score | From 4 tiles on every tile counts three times, in every land. (It changes D15, D55, D254, D506 and D549.) | R422 | Test |
 | D818 | Rival | The Fox knows what a land will bring, to whom, and that it doubles at 4 tiles. | R421, R422 | Test |
 | D819 | Siege | A hit is worth 2 points, or 6 when the city was closed and big, and the points of the building or the wonder on that tile. They come when the stone lands. | R423 | Test |
-| D820 | Page | A small sign with "+2" or "+17" stands below the rings of each target, turned to who shoots. The plate after the hit says who gets how much. | R423 | Test |
+| D820 | Page | A small sign with "+2" or "+17" stands below the rings of each target, turned to who shoots. After the hit the points fly (D964). | R423 | Test |
 | D827 | Page | The goods of two players rise in two lines from the land and fly to both chests. | R421 | Test |
 | D828 | Page | A ship, its sun and its harbour name the same reason: Scylla is hungry, Talos hit it, or it is stone. On a small map a finger finds the ship within 22 pixels. | R424 | Test |
 | D829 | Page | The scene "The plug is out!": the plug flies off, small sparks rise to the side like fireflies, green follows the fading glow from the head down in 1.3 seconds, and he sits down. "His golden fire goes out. Talos sleeps." The sleeper is green on the map and on his plate. | R425 | By eye |
@@ -806,7 +806,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D856 | Page | The welcome to the Classical Age, the price list and "How to play" say the upgrade, one gift in a turn, 4 points for later, and what a catapult can hit. | R438 | Test |
 | D857 | Siege | A hit gives the points of the tile in its best land, three times in a closed big one, and those of the building or wonder that falls with it. For an own tile below a building of theirs it gives only the points of the building. | R440 | Test |
 | D858 | Civilisation | A wonder that fell is free again: whoever has a place and the goods can build it, for 12 points. | R440 | Test |
-| D859 | Page | The words about War say it: the plate of the catapult, the hint while one aims, the plate after a hit with the flag of whoever lost the thing, and "How to play". | R439, R440 | Test |
+| D859 | Page | The words about War say it: the plate of the catapult, the hint while one aims and "How to play". | R439, R440 | Test |
 | D860 | Page | Ships rock and ring a bell, small temples and treasuries hop, the elephant lifts his front legs and comes down with a heavy step, each for about 1 second, and then their plate comes. A wonder keeps its own answer. Its plate comes 1.8 seconds later, and after a voice when it has ended. | R436 | Test |
 | D863 | Page | The note goes when the browser says that the page is small, or when one sees its whole width. | R442 | Test |
 | D864 | Controls | While the page counts as enlarged, it looks every half second whether it still is. | R442 | Test |
@@ -833,15 +833,15 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D751 | Page | A red target with a stone, at least 46 pixels wide, stands above a catapult that is ready. | R381 | Test |
 | D752 | Page | While one aims, the map is dark, targets light up red, and a dashed line shows how far the stone flies. The chosen card has a white frame, a dotted way and the price. | R381 | By eye |
 | D753 | Controls | The first tap on a target chooses it, the second one shoots. A tap anywhere else, and Escape, stops the aiming and costs nothing. | R379, R381 | Test |
-| D754 | Page | The catapult grows large with two soldiers, throws after 1.6 seconds, and the stone lands after 2.65. The card shatters with dust, and the plate names both players and what was lost. All of it lasts 4.7 seconds. | R383 | By eye |
+| D754 | Page | The catapult grows large with two soldiers, throws after 1.6 seconds, and the stone lands after 2.65. The card shatters with dust, and after 2.9 seconds the points fly to whoever shot (D964). All of it lasts 4.7 seconds. | R383 | By eye |
 | D755 | Page | Two recordings: the shot, 2.1 seconds, and the hit, 3.6 seconds, with less rumble and more of the high, stony part. | R383 | By eye |
 | D756 | Page | A tap on a catapult says what it does, whose it is, and why it cannot shoot now. "How to play" has a part "War". | R381, R383 | Test |
 | D758 | Controls | A tap on "War" starts the next game with it or without it. | R376 | Test |
 | D759 | Civilisation | A shot takes its stone from the chest of the shooter, and from nobody else. | R379 | Test |
 | D757 | Rival | The Owl and the Fox never choose a catapult and never shoot. | R384 | Test |
 | D587 | Page | The plate in pictures above her has a fourth line: no fish, the evening, −2. Her scene, her plate in words, the welcome and "How to play" say the rule. | R305 | Test |
-| D563 | Page | While he is out and she is not there, a card with a temple in the hand glows violet, and the squares for it are violet. | R293 | Test |
-| D564 | Page | A violet light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
+| D563 | Page | While he is out and she is not there, a card with a temple in the hand glows golden, and the squares for it are golden. | R293 | Test |
+| D564 | Page | A golden light stands above the temple that called her, until she has found him. On the map Circe is 1.6 times her drawing (1.2 before), the Minotaur 1.55 and the princess 1.4. | R293 | Test |
 
 "Checked by" is "Test" or "By eye". Example of a row: D1, Snake, "when its head is on a wall square, the round is over", R1, Test.
 
@@ -1547,8 +1547,8 @@ The rows for War with three and four were played before gifts to the finished Co
 | D887 | Page | Each gift flies alone, so one sees how often somebody gave. Players take turns. A flight lasts 0.9 seconds in a bow, the next one leaves 0.26 seconds later, and with many gifts all have left after one second. | R455 | Test |
 | D888 | Page | The finished statue shines for 0.9 seconds, with the sound of a harp, before the first points leave. The welcome opens 0.7 seconds after the last ones have landed. Until somebody enters the age she stands there finished. (It changes D606 and D347.) | R455 | Test |
 | D890 | Page | In the picture of a defeat a golden badge at the upper left has the flag and the points, from the first moment to the last, also in the short picture. | R457 | Test |
-| D891 | Page | The sentences in the pictures name the points: "Close a lake to stop her: 5 points!" | R456, R457 | Test |
-| D892 | Page | The plate after a tap has the points beside the name, as small golden fields. | R456 | Test |
+| D891 | Page | The picture of a creature that comes shows the points for it, in its sum (D892). | R456, R457 | Test |
+| D892 | Page | A creature that pays once has its points after "=": a closed lake = 5. Scylla and Talos pay more than once, so the points stand below each fish and each pull: 2 each, and 5 for the last one. Those that somebody has had are pale. | R456, R496 | Test |
 | D893 | Page | When the picture closes, by itself or with (x), its points stand for 1.1 seconds where the monster was, or at the nearest place that no bar covers, and then fly. The next picture waits for them. | R457 | By eye |
 | D894 | Page | With "Animals move" off or less motion nothing flies: the points of a monster stand on the map for 3 seconds, those for gifts count at once, and the welcome names them. | R455, R457 | By eye |
 | D895 | Page | Sounds of a poke: a boar grunts twice (1.2 seconds), mountains rumble for 3 seconds, an elephant trumpets. A sound ends before it begins anew. | R458 | Test |
@@ -1561,9 +1561,9 @@ The rows for War with three and four were played before gifts to the finished Co
 | D902 | Page | Four kinds of goods get the same larger plate as five (65, not 54), two by two, 0.9 as large, so that all of them lie on it. The points stand below the plate. | R468 | Test |
 | D903 | Page | The music has the five tones of the song of the game (D, E, G, A, C), from a low D to a high E. All of them come from the high note of the student, played higher or lower. The class Composer makes the phrases up, and knows no sound and no page. | R463 | Test |
 | D904 | Page | Three moods. "Single notes": two to four notes that come to rest on D or A. "A small tune": a question and an answer that ends on D. It stays for three rounds, a little different each time, and then a new one comes. "Wind in the strings": one or two open chords, string by string. No phrase comes twice in a row. | R463 | Test |
-| D905 | Page | After each phrase there are only cicadas: 8 to 15 seconds after single notes, 12 to 20 after a small tune, 9 to 16 after the wind. | R463 | Test |
+| D905 | Page | After each phrase there are only cicadas, at night for longer than by day. The seconds stand in D950. | R463 | Test |
 | D906 | Page | As long as the cicadas are silent it is night for the music: 1.35 times slower, silences 1.5 times longer, a quarter softer, and nothing above A. Only then the low note of the student sounds, as a soft deep string. | R464 | Test |
-| D907 | Page | The class Musician plays one mood for 2 to 3.5 minutes, then nothing for 40 to 75 seconds more, and then one of the two others. The first one begins 20 seconds after the first touch or a new game. (`MUSIC`) | R463 | Test |
+| D907 | Page | The class Musician plays one mood for 2 to 3.5 minutes, then nothing for 5 to 10 seconds, and then one of the two others. The first one begins 8 seconds after the first touch or a new game. (`MUSIC`) | R463 | Test |
 | D908 | Page | When a song of the game begins, the lyre falls silent in 0.6 seconds and waits until 14 seconds after its beginning. | R467 | Test |
 | D909 | Controls | The box "Music" stands below "Sounds". It is on until somebody switches it off, and the device remembers it, inside "try". Whoever switches it on hears a phrase after 1.5 seconds. "Sounds" off silences the music too. On a phone held sideways the menu has two columns, because one would be too long. | R465 | Test |
 | D912 | Page | The echo round the two notes is calculated once, before the game begins. While the music plays, the device only mixes finished notes, and gets a new order once in a phrase. | R467 | Test |
@@ -1573,35 +1573,60 @@ The rows for War with three and four were played before gifts to the finished Co
 | D916 | Page | At the sun of each such thing stands a grey sign with the flag of the owner and the points, crossed out in red. The head of Medusa, Scylla or Talos looks over it, the same as in the plate. A road that was stopped gets a grey line around its tiles, where a road that pays has a gold one. | R469 | Test |
 | D917 | Page | On the screen the sign is at least 47 pixels wide, as large as the points that fly to the plates, however small the map is. If two signs would cover each other, one moves to the nearest free place. (`KEPT_ROOM`) | R469 | Test |
 | D918 | Page | The signs come when the points of the day rise, and go when the number in the plate begins to count, about 5.7 seconds later. The next tile does not end them. | R469 | Test |
-| D919 | Eris | She lays her tile where it brings her most points now, and a little for what stays open, like the Owl. She overlooks some squares, but never a hole. She never lays a tile on her apple or on the heel of Talos, except when it fits nowhere else. (`ERIS`) | R471, R478 | Test |
-| D920 | Eris | She notices 35% of the squares, and 45% with "Civilisation". (`ERIS`) Before her tile she builds a wonder, an upgrade or a building when she can. She never gives, feeds, builds a catapult or shoots, and in the last turn she does nothing. | R471, R476 | Test |
-| D921 | Eris | The first evening she throws her apple, and then every evening while another evening comes. It lands on an empty square beside a tile of the person who leads, where the fewest hidden tiles fit, but at least one of twenty, and not next to the Minotaur or on the heel of Talos. | R472 | Test |
-| D922 | Eris | Does no hidden tile fit at the apple any more? Then she throws it again, to another square. | R472 | Test |
-| D923 | Game | Whoever lays a tile on the square of the apple gets 3 points. Eris herself gets nothing for it. | R473 | Test |
-| D924 | Game | In the evening, after the tile and its points, an apple that still lies there brings Eris 5 points, or 10 with "Civilisation", from the person who leads. If two lead, it is the one beside whose tile the apple lies. Nobody gets below 0. The evenings are those of the sky, also without "Civilisation". | R474 | Test |
-| D925 | Game | The winners are the people with the most points. If Eris has more than each of them, nobody wins. | R475 | Test |
-| D926 | Game | With Eris the statues have own numbers of stones: 5, 6, 6 and 9 for two people, 5, 6, 6 and 8 for three, and in a long game 8, 10, 10 and 16 for both. (`withEris`) | R476 | Test |
-| D927 | Controls | The switch "Eris" stands below the others in "Who plays?". While it is on, "4 players" cannot be tapped, and her head stands beside the flags of the people. The Owl and the Fox play without her. | R470 | Test |
-| D928 | Page | Eris is violet, with a dark hood and a gold band. Two people and Eris around a table: the people at the long sides, she at a short side. In her turn the panel is already on the side of the person who comes next. | R470, R477 | Test |
-| D929 | Controls | Her turn: she waits 0.3 seconds, takes a tile, shows the square for 0.7 seconds, and lays it. When she builds, it takes 1.2 seconds more. A violet line stays around her tile until the next one is taken. (`ERIS_TIME`) | R477 | Test |
-| D930 | Page | The apple lies on its square, gold with the word of the myth, in a violet square with a gold edge. When the first one lands, its plate opens by itself and says the rule and who leads. A tap or a long press on the apple opens it again. | R479 | Test |
-| D931 | Page | The 3 points stand at the square and fly to the plate of whoever took the apple. In the evening the 5 or 10 points fly from the apple to the plate of Eris, and for 5 seconds the plate of the robbed person shows her head and the minus. | R473, R474 | Test |
-| D932 | Page | At the end, if she is first: "Eris wins. You all lose." in the popup and in the bars. Otherwise a person gets the crown,. | R475 | Test |
-| D933 | Page | "How to play" has a part "Eris" when she plays. | R479 | Test |
-| D934 | Page | Three players around the table: the points of the others stand below their flags, the head of Eris beside her flag, and the rooms between plates and goods are 10 pixels, not 16. So there are at least 12 pixels between four digits and the coin. | R480 | Test |
-| D935 | Page | Four players: the same in a short bar. On a phone up to 400 pixels wide the flag stands above the number in all four plates, and Eris shows only her head. | R480 | Test |
+| D934 | Page | Three players around the table: the points of the others stand below their flags, and the rooms between plates and goods are 10 pixels, not 16. So there are at least 12 pixels between four digits and the coin. | R480 | Test |
+| D935 | Page | Four players: the same in a short bar. On a phone up to 400 pixels wide the flag stands above the number in all four plates. | R480 | Test |
 | D936 | Game | The game is over as soon as the last tile lies, or when no hidden tile fits any more. Goods that are left are worth nothing. | R481 | Test |
-| D937 | Page | The popup at the end: a wreath with the flags of the winners, or the head of Eris, and the points of everybody, the most first. It faces the winner and can be turned. | R481 | Test |
+| D937 | Page | The popup at the end: a wreath with the flags of the winners, and the points of everybody, the most first. It faces the winner and can be turned. | R481 | Test |
 | D938 | Page | It comes once, 1.5 seconds after everything else is over: the points of the last evening, a scene, the god, another popup. A new game takes it away. (`CROWN_WAITS`) | R481 | Test |
 | D939 | Wrath | Every god breaks 2 tiles at most. They come as often as before, each 7 to 17 tiles, so in a normal game about 6 times and in a long one 10 times. | R482 | Test |
 | D940 | Ages | In a long game three players need 7, 9, 8 and 15 stones, four 6, 7, 7 and 11: about the same part of the number for two as in the old Mayhem. | R483 | By eye |
 | D941 | Civilisation | Every evening: theatre, harbour, taverna, great temple and catapult 1, agora 2, every wonder 2. Upgrades and trade roads come on top, as before. | R484 | Test |
 | D942 | Civilisation | The point of a harbour is that of its ship: before the Archaic Age the harbour pays it, and then the ship. It is never paid twice. | R484 | Test |
-| D943 | Rival | The Owl, the Fox and Eris add to the points of a building what it still pays in all evenings that are left. A building place is worth 3 points to the Fox when it lays a tile, not 2. | R484 | Test |
+| D943 | Rival | The Owl and the Fox add to the points of a building what it still pays in all evenings that are left. A building place is worth 3 points to the Fox when it lays a tile, not 2. | R484 | Test |
 | D944 | Page | Each building and each wonder has its small sun, and in the evening its own number with the flag of its owner. | R485 | Test |
 | D945 | Page | The sign to build, the price list, the plate of a long press, the welcome to an age and "How to play" name the points at once and those of every evening. | R485 | Test |
 | D946 | Page | While one aims, every building that can fall stands above the dark, and a tap within 32 hundredths of a tile around it aims at the tile that carries it. A second tap there shoots. (`HOUSE_TAKES`) | R486 | Test |
 | D947 | Page | The tile that carries a building or a wonder has a thick red frame, and beside its number a small picture of what falls, without rings. The rings of another tile move to a corner when a building would cover them. What is out of reach, belongs to the shooter, or stands in the city of the catapult has no mark. | R486, R487 | Test |
+| D948 | Controls | "Who plays?" has three switches: Civilisation, Mayhem and War. Two, three and four people can always be chosen. | R488 | Test |
+| D949 | Page | No word, picture or rule of Eris is in the file. | R488 | Test |
+| D950 | Page | The silence after a phrase is 3 to 7 seconds by day and at most 9.1 at night. After a mood it is 5 to 10 seconds instead, not in addition. (`MOODS`, `AT_NIGHT`, `MUSIC`) | R489 | Test |
+| D951 | Rival | A computer counts the points of its moves for as many players as there are, also as the third or the fourth. (It stays from step 60, for simulations.) | R488 | Test |
+| D952 | Sinking | What one can take: every building, every wonder, and the treasury, ship or elephant on a tile. Without "Civilisation" each closed land has a chest of gold. Worth 10, 20 and 5 points. Whoever has the fewest points begins, then it goes round. With fewer things than players there is no finale. (`SINKING.worth`) | R490 | Test |
+| D953 | Sinking | The island holds a secret number of points. It is chosen once, evenly between a sure part and the last moment. The sure part is at least the greatest thing once for each player, so the first round never breaks it. (`SINKING.sure`, `SINKING.most`) | R491 | Test |
+| D954 | Sinking | There are always enough tiles with cracks for the greatest thing. After each thing some of them fall, chosen by chance, in proportion to its points. What stood on them is lost. Tiles at the edge crack first. | R491 | Test |
+| D955 | Sinking | One must take one thing before one may leave. Leaving adds what is aboard to the points. When it breaks, all who are still there lose what is aboard and nothing else. When nothing is left to take, everybody sails away. | R491, R492 | Test |
+| D956 | Sinking | The Owl and the Fox compare what they can win with the danger that everybody sees. To the Owl the danger looks 1.4 times as large as it is, to the Fox 0.7 times. (`SINKING.dares`) | R493 | Test |
+| D957 | Page | The class Finale shows it on a sheet of its own: the island floats, shakes and loses tiles, the sea turns faster with the danger, the ships wait at the corners. A tap on a thing chooses it, then "Take it" or "Sail away with 15". The result of a shaking is seen only when it is over. The words face whoever has the turn. After it comes the crown, with what each one saved or lost and how much the island would still have held. | R490, R491, R492 | Test |
+| D958 | Page | One drawing makes the round emblem everywhere: a light head of a strong animal of the myths on the full colour of the player. Red is the lion of Nemea, blue the dragon of the Golden Fleece, gold the griffin, green the deer of Artemis with golden antlers. | R494 | Test |
+| D959 | Page | No building, no labyrinth, no creature and no dress has a violet colour. | R495 | Test |
+| D960 | Page | A plate has a picture, a name with the emblem of the owner, and rows of symbols, for a land with a word on the left. A row without anything is not there. A price is a sum (D973). | R496 | Test |
+| D961 | Page | Below the large picture of a creature stand its name and the same rows as on its plate, on a plate of their own, so nothing lies on the drawing. | R496, R498 | Test |
+| D962 | Page | Every player's plate shows Scylla's head while she is there. The answer to a tap is the button, or one of: "She is gone.", "The Fox plays by itself.", "You have no fish.", "Wait for your turn.", "One fish a turn.", "First lay your tile.", "Wait a moment." | R499 | Test |
+| D963 | Controls | The tap on the points counts when the finger leaves them, wherever the bar has been drawn anew meanwhile. | R499 | Test |
+| D964 | Page | 2.9 seconds after a shot the points fly from the tile to the bar of whoever shot, with a small picture of the building that fell. No popup. (`SHOT.points`) | R497 | Test |
+| D965 | Page | Each welcome has two to five paragraphs of at most 22 words, each beside its own picture. On a sideways phone they stand in two columns. | R498 | Test |
+| D966 | Page | Circe's small temple is drawn at 0.66 (before 1.1), the great one at 0.86, and upgraded at 1. No upgraded building is smaller than before. (`TEMPLE_SIZE`, `SIZE_ON_MAP`, `LARGER_ON_MAP`) | R500 | Test |
+| D967 | Page | The harbour: a stone quay with a white house with a red roof, and a wooden jetty over calm water. Upgraded it is larger, and has a second house and a light on a stone of its own. | R500 | By eye |
+| D968 | Page | While one aims, the first tap on a target opens a plate above it: the name of what falls, and the sum: one stone = the points. The second tap shoots. | R496 | Test |
+| D969 | Game | After the last tile and its evening the game makes one finale, if there are things enough. Until that is over, nobody has won yet. | R490 | Test |
+| D970 | Page | The row "Wants" of Scylla and of Talos counts: five fish and three pulls, pale at first, and one more is bright after each fish and each pull. | R496 | Test |
+| D971 | Page | One drawing stands for "in the evening" in every popup, in the price list, in the bars and on what pays: a round picture with a red and orange sky, the sun with its rays half in the sea, and its light on the water. On what does not pay it is grey. | R496 | Test |
+| D972 | Page | The row of what comes every evening begins with the setting sun and no words, in the plates of buildings, wonders, ships and roads. Only a screen reader says "Every evening". "How to play" says once what the sun means. | R496 | Test |
+| D973 | Page | A price is a little sum: the goods with "+" between them, "=", and the points or the building. A wonder and a gift say "any 3" before the symbols of all goods, and a line below says what bronze brings more. No symbol has a name below it; only a screen reader says it. An upgrade is a sum after a gold arrow. A creature shows first what it takes, without a minus, and then its sum. What it wants more than once stands in one line, each with its points below it: 2, 2, 2, 2, 5 for Scylla and 2, 2, 5 for Talos. | R496 | Test |
+| D974 | Page | The boat that Talos takes is grey. A closed lake is a lake in a golden ring, and "How to play" says that the ring means "closed all around". | R496 | Test |
+| D975 | Page | A tap on a taverna plays 5 seconds of a bouzouki, a recording of the student. A second tap does not begin it anew, and the lyre waits until it is over. The boar in the same grove is quiet meanwhile. The switch "Sounds" covers it. | R501 | Test |
+| D976 | Page | In the plate of a statue the picture of the finished statue stands before the points that come when it is finished, and the statue as it is now before the number of stones that are missing. | R496 | Test |
+| D977 | Page | The popup of a princess, the nymph and the sleeping Talos has two lines, each with a picture and a name: who it is now, and below which monster it was. The word "Was" is only for a screen reader. | R496 | Test |
+| D978 | Page | The outer wall of a labyrinth has only right angles and lies on the walls of its rooms. At each side of its tile is a hall 6 rooms wide and 3 deep, and between two halls that face each other a way 2 rooms wide. A labyrinth of two end tiles is a square. (It changes the round wall of D251.) | R502 | Test |
+| D979 | Page | A race in the stadium has its own sound, a recording of the student: the crowd rises at once and roars after 2.6 seconds, when the first runner comes in. It ends softly after 4.6 seconds. (It takes the place of the sound of a city at the finish.) | R503 | Test |
+| D980 | Page | The recordings may have 1250 KB, not 1150. Two are new, the stadium and the strings of D981, so there are 46. (It changes D914.) | R252 | Test |
+| D981 | Page | When the island begins to sink, the lyre and every song that still plays fade in 0.6 seconds, and the scary strings of the old invasion swell for 1.3 seconds, while the ground begins to tremble. When they are loudest, the quake breaks out and the popup opens. With the sounds off nobody waits. The strings swell again each time when the sea grows wilder. The lyre comes back when the island is gone. | R504 | Test |
+| D982 | Page | While the island sinks, the game makes scary music instead of the lyre: a low drum that beats without a pause, and whose tone slips by half a step. With the danger that everybody sees, a beat takes 0.95 to 0.45 seconds and the music gets louder. From one fifth of the danger on, high strings tremble. The switch "Music" covers it. (`DREAD`) | R505 | Test |
+| D983 | Page | A tap on one's own ship in the finale asks "Leave the island now?", and a second tap or the button sails away. Whoever has nothing aboard reads that they must take one thing first. | R506 | Test |
+| D984 | Sinking | Each turn has three choices: take, sail away, or pass. Whoever passes gets nothing, and the island sinks as if a treasure had been taken: tiles fall, and it can break. (`SINKING.pass`) | R507 | Test |
+| D985 | Page | A golden ring round the own ship and a bar on the words run out: 6 seconds in the first turn of a player, then 4, 3, and 2 in every later one. What one has tapped counts when the time is over, so one tap is enough, also on the ship. Without a tap the turn passes. (`SINKING.time`) | R507 | Test |
+| D986 | Page | The time runs only while somebody can choose, and stops while the page is out of sight. The computers have no ring. With "Animals move" off, or when the device asks for less motion, nobody has one. | R507 | Test |
+| D987 | Page | Every file for the website gets a new number, also inside one step, because an older copy only sees a higher whole number. So the number of the version is no longer the number of the step. | R387 | By eye |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

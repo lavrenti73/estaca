@@ -8,12 +8,12 @@ const { Scene, pageWith, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const HERE = { row: 0, column: 0 };
-const hidden = () => ({ style: {}, setAttribute() {}, toggleAttribute() {} });
+const hidden = () => ({ style: {}, offsetHeight: 80, setAttribute() {}, toggleAttribute() {} });
 const PAID = [{ ...HERE, player: 1, points: 2 }];
 
 // A page whose signs and later deeds are only written down, and a scene that nobody sees.
 function pageOf(story = {}) {
-  Object.assign(screen.elements, { scene: hidden(), closeScene: hidden() });
+  Object.assign(screen.elements, { scene: hidden(), sceneWords: hidden(), closeScene: hidden() });
   const page = pageWith(Game.for(2, null, true));
   const { scene, signs, game } = page;
   const shown = [], later = [];

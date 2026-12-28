@@ -21,13 +21,13 @@ function crossing([x, y]) {
   return null;
 }
 
-test("D57: a land crosses the side of a card at 14 and 86, however the card is turned", () => {
+test("D57: a land crosses the side of a card at 14 and 86, and a labyrinth at a wall of its rooms, however the card is turned", () => {
   for (const start of allCards()) for (let turns = 0; turns < 4; turns++) {
     const card = turned(start.edges, turns);
     for (const land of landsOf(card)) {
       const found = plain(Painter.landShape(card, land, 7, [false, false, false, false])).borders
         .flatMap((line) => [crossing(line[0]), crossing(line.at(-1))]);
-      const expected = [0, 1, 2, 3].filter((side) => card.edges[side] === land).flatMap((side) => [`${side} 14`, `${side} 86`]);
+      const expected = [0, 1, 2, 3].filter((side) => card.edges[side] === land).flatMap((side) => (land === "H" ? [12.5, 87.5] : [14, 86]).map((at) => `${side} ${at}`));
       assert.deepEqual(found.map(({ side, at }) => `${side} ${at}`).sort(), expected, `${card.edges} ${land}`);
     }
   }

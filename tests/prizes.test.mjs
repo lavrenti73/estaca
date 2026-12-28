@@ -97,29 +97,26 @@ test("D890: the picture of a defeat has the points of the rules, in the colour o
   }
 });
 
-test("D891: the picture of a monster that comes says what one gets for it", () => {
-  const says = (kind) => { const { does, helps } = read("SCENES")[kind]; return `${does} ${helps}`; };
-  assert.match(says("out"), /5 points!/);
-  assert.match(says("medusa"), /5 points!/);
-  assert.match(says("talos"), /2, 2 and 5 points!/);
-  assert.match(says("scylla"), /Each one brings points!/);
+test("D891: the picture of a monster that comes shows what one gets for it", () => {
+  for (const name of ["beast", "medusa", "scylla", "talos"]) assert.match(Explainer.creatureRows(name).find(([word]) => word === "Wants")[1], />5<\/b>/, name);
 });
 
-test("D892: the plate of a monster has its points beside the name, and those that are gone are pale", () => {
-  const page = pageWith(Game.for(2, null, true)), { game, explainer } = page;
-  const paid = (name) => [...explainer.paysOf(name).matchAll(/<span( class="done")?>\+(\d)<\/span>/g)].map(([, done, points]) => (done ? -points : +points));
-  same([paid("beast"), paid("circe"), paid("medusa"), paid("scylla"), paid("talos")], [[5], [5], [5], [2, 2, 2, 2, 5], [2, 2, 5]]);
-  Object.assign(game.scourges, { eaten: 2, pulled: 1 });
-  same([paid("scylla"), paid("talos")], [[-2, -2, 2, 2, 5], [-2, 2, 5]]);
-  assert.equal(explainer.paysOf("nymph"), "");
+test("D892: a creature that pays once has a sum, and one that pays more than once shows the points below each thing it wants", () => {
+  const paid = (name, state) => [...(Explainer.creatureRows(name, state).find(([word]) => /Wants|Looks for/.test(word))?.[1] ?? "").matchAll(/>(\d)<\/b>/g)].map(([, points]) => Number(points));
+  for (const name of ["beast", "circe", "medusa"]) same(paid(name), [5]);
+  same(paid("scylla"), [2, 2, 2, 2, 5]);
+  same(paid("talos"), [2, 2, 5]);
+  same(paid("nymph"), []);
+  const pale = (eaten) => Explainer.creatureRows("scylla", { eaten })[1][1].split("points done").length - 1;
+  same([0, 3, 4].map(pale), [0, 3, 4]);
 });
 
 // ---------- Pokes
 
-test("D895: a boar and any mountains answer a poke, and nothing else does it for them", () => {
+test("D895: a boar and any mountains answer a poke, and nothing else on the map does it for them", () => {
   assert.match(code, /if \(land === GROVE && concerned\.length > 0\) this\.page\.sounds\.once\("boar"\);\s+if \(land === MOUNTAINS\) this\.page\.sounds\.once\("avalanche"\);/);
   assert.equal(code.split('"boar")').length - 1, 1, "never by itself");
-  assert.equal(code.split('"avalanche")').length - 1, 1);
+  assert.equal(code.split('sounds.once("avalanche")').length - 1, 1);
   assert.equal(read("POKED").elephant.sound, "elephant");
 });
 
@@ -157,11 +154,11 @@ test("D897: the feet of Talos and his sound come at the same moments", () => {
   same(down, plain(read("STAMP").at));
 });
 
-test("D901: the five new recordings are there, the voice that a program made is gone, and all fit into 1150 KB", () => {
+test("D901: the five new recordings are there, the voice that a program made is gone, and all fit into 1250 KB", () => {
   const recordings = scripts.find(({ attributes }) => /id="recordings"/.test(attributes)).code;
   for (const name of ["boar", "avalanche", "trumpet", "colossus", "stomps"]) assert.match(recordings, new RegExp(`^  ${name}: "`, "m"));
   assert.doesNotMatch(recordings, /^  bronze:/m);
-  assert.ok(recordings.length < 1_150_000);
+  assert.ok(recordings.length < 1_250_000);
 });
 
 // ---------- A second corner
@@ -213,16 +210,13 @@ test("D900: with four players the points of the others stand below their flags, 
   assert.ok(free + 10 >= 12, `${free + 10}`);
 });
 
-// The student saw it with two people and Eris: the first good lay on the last digit of the points.
-test("D934: with three around the table the points of the others stand below their flags, and four digits stay clear of the coin, also with Eris", () => {
+test("D934: with three around the table the points of the others stand below their flags, and four digits stay clear of the coin", () => {
   const bar = ".many.table:not(.over, .four, .tight)", others = ".many.table:not(.over, .four) .player:not(.mine)";
   assert.match(rule(others), /display: grid/);
-  assert.match(rule(`${others} > .flag:not(:has(+ .head)), ${others} > b`), /grid-column: 1 \/ -1/);
   const digits = 4 * DIGIT * size("body:not(.over) .player b", "font-size");
   const own = ":is(.table, .low):not(.over) .player.mine";
   const plate = size(own, "padding", 1) + size(own, "padding", 3) + size(own, "gap") + size(`${own} > .flag`, "width") + 4 * DIGIT * size(`${own} b`, "font-size");
-  const head = 28 + 3 + 24 + 8; // her flag beside her head, and the room at both sides
-  const chips = Math.max(size(others, "min-width"), digits + 10) + Math.max(head, digits + 10);
+  const chips = 2 * Math.max(size(others, "min-width"), digits + 10);
   const edge = size(`${bar} :is(#panel, .bar)`, "padding-inline"), gap = size(`${bar} :is(#panel, .bar)`, "column-gap");
   const chest = 6 * size(".token", "width") + 5 * size(".civ .purse", "gap");
   const free = 680 - 2 * edge - 4 * gap - 62 - 62 - chest - plate - chips - 2 * size(`${bar} :is(.who, .others)`, "gap");
@@ -231,4 +225,15 @@ test("D934: with three around the table the points of the others stand below the
 
 test("D935: in a short bar the points of three others stand below their flags too", () => {
   assert.match(rule(".four.table:not(.over) .player:not(.mine)"), /flex-direction: column/);
+});
+
+test("D970: what a creature wants is pale at first and gets bright with each fish and each pull, for Scylla and for Talos", () => {
+  const page = pageWith(Game.for(2, null, true)), { scourges } = page.game;
+  const bright = (words) => { const wants = words.match(/>Wants<[\s\S]*?<\/dd>/)[0]; return [wants.match(/class="sign[^"]*"/g).length, wants.match(/class="sign"/g)?.length ?? 0]; };
+  for (const [name, count, all] of [["scylla", "eaten", 5], ["talos", "pulled", 3]])
+    for (let done = 0; done < all; done++) {
+      scourges[count] = done;
+      same(bright(page.explainer.creature(name)), [all, done]);
+      same(bright(Scene.words({ kind: name, isShort: false }, { [count]: done })), [all, done]);
+    }
 });

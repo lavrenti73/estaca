@@ -202,7 +202,7 @@ test("D724: the extension remembers what each treasury and each elephant gave", 
   same([...civilisation.gifts.values()], ["O", "ML"], "the plain card gave nothing");
 });
 
-test("D725: the plate names the player, the goods with their pictures, and why these", () => {
+test("D725: the plate names the thing, whose it is, and the goods with their pictures", () => {
   const game = new Game(Object.assign(new Pile(), { cards: Array(9).fill("PPPP") }), new Card("PPPP"), 2, null, true);
   const page = pageWith(game);
   const plateOf = (edges, holds, column, player, spot) => {
@@ -213,12 +213,10 @@ test("D725: the plate names the player, the goods with their pictures, and why t
   const words = (plate) => plate.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
   Object.assign(game.civilisation.goods[1], { W: 2, O: 0, L: 1, M: 2 });
   const treasury = plateOf("PPOP", "treasury", 1, 2, [50, 26]);
-  assert.match(words(treasury), /got 1 oil .*had least of/);
+  assert.match(words(treasury), /Treasury Gave ?:? oil/);
   assert.ok(treasury.includes(read("GOOD_PICTURE").O));
   Object.assign(game.civilisation.goods[0], { W: 2, O: 2, L: 0, M: 0 });
-  const elephant = plateOf("PCPP", "elephant", 2, 1, [50, 30]);
-  assert.match(words(elephant), /got 1 fish 1 stone .*had least of/);
-  assert.equal(elephant.match(/class="given"/g).length, 3, "two goods, and bronze, which does not count");
+  assert.match(words(plateOf("PCPP", "elephant", 2, 1, [50, 30])), /Elephant Gave ?:? fish stone/);
   Object.assign(game.civilisation.goods[0], { W: 5, O: 5, L: 0, M: 5 });
-  assert.match(words(plateOf("PCPP", "elephant", 3, 1, [50, 30])), /got 2 fish /);
+  assert.match(words(plateOf("PCPP", "elephant", 3, 1, [50, 30])), /Gave ?:? fish fish/);
 });

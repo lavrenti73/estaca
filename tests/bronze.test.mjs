@@ -79,7 +79,7 @@ test("D762: the plate of a wonder shows +17 with bronze and +12 when one keeps i
 test("D762: a tap on a wonder says the points that it brought", () => {
   const range = siteOn("M"), game = gameWith(goods(1, 0, 0, 1, 1), { age: 3, missing: 3, sites: [range] });
   game.build(range, "oracle");
-  assert.match(new Explainer(pageWith(game)).house(range, range.wonder), /17 points/);
+  assert.match(new Explainer(pageWith(game)).house(range, range.wonder), />17</);
 });
 
 test("D763: the price list says +5 with bronze at the gift and at each wonder, and nowhere else", () => {
@@ -183,13 +183,14 @@ test("D738: 96 cards, 10 of them with a labyrinth", () => {
 
 test("D740: a labyrinth that one holds, the price list and \"How to play\" speak of bronze", () => {
   const game = gameWith(goods(1, 1, 1, 1, 1)), page = pageWith(game);
-  const text = new Explainer(page).whatItHides({ land: "H", size: 2, finished: false });
-  assert.match(text.replace(/<[^>]*>/g, ""), /gets 2 bronze/);
-  assert.match(text, /Minotaur/);
+  game.board.put(new Card("HPPP"), 0, 1, 1);
+  page.view.cardSize = 100;
+  const says = () => page.explainer.land(game.board.at(0, 1), "H", [50, 10]).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
+  assert.match(says(), /Goods\W+2\s+bronze/);
+  assert.match(says(), /Lets out\W+Minotaur/);
   game.civilisation = null;
-  assert.doesNotMatch(new Explainer(page).whatItHides({ land: "H", size: 2, finished: false }), /bronze/);
+  assert.doesNotMatch(says(), /bronze/);
   assert.match(readAloud(html), /Close a <b>labyrinth<\/b> and you get <b>2 bronze<\/b>/);
-  assert.match(readAloud(html), /With <b>bronze<\/b> he grows faster!/);
   same(read("GOODS").B, "bronze");
   assert.ok(read("GOOD_PICTURE").B.length > 100);
 });

@@ -267,9 +267,8 @@ test("D432: the squares that would be her mirror carry a small mirror, while a c
 });
 
 test("D433: the welcome names the new scourge, and \"How to play\" has lines for all that is new", () => {
-  const ages = readAloud(code).match(/const AGES = \{[\s\S]*?\n\};/)[0];
-  assert.match(ages, /2: \{[^}]*Scylla/);
-  assert.match(ages, /3: \{[^}]*Medusa/);
+  const { Welcome } = loadPage();
+  for (const [age, name] of [[2, "Scylla"], [3, "Medusa"], [4, "Talos"]]) assert.ok(Welcome.newsOf(age).at(-1)[2].includes(name), name);
   const words = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");
   for (const word of ["Scylla", "Medusa", "village", "taverna", "3 different goods", "nymph", "mirror"]) assert.ok(words.includes(word), word);
 });

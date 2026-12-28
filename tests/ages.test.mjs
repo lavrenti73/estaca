@@ -393,11 +393,11 @@ test("D328: no card that was in the pile from the start looks like a new one", (
   for (const { edges } of [...newCards(2), ...newCards(3)]) assert.equal(old.has(edges), false, edges);
 });
 
-test("D448: three of the 6 cards of the Archaic Age have an olive grove, and the welcome shows these three first", () => {
+test("D448: three of the 6 cards of the Archaic Age have an olive grove, and How to play says so", () => {
   const inOrder = html.match(/2: \{ holds: "ship", cards: (\[.*?\])/)[1];
   same(JSON.parse(inOrder).map((edges) => edges.includes("O")), [true, true, true, false, false, false]);
   same(newCards(2).filter(({ edges }) => edges.includes("O")).length, 3);
-  assert.match(html.match(/const AGES = \{[\s\S]*?\n\};/)[0], /<b>Three of the 6<\/b> have an olive grove/);
+  assert.match(html.replace(/<[^>]*>/g, ""), /each has a ship\. Three of them have an olive grove/);
 });
 
 test("D329: the 6 cards of the Archaic Age have a lake and a ship, also when they are turned", () => {
