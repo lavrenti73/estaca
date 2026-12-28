@@ -145,7 +145,7 @@ test("D829: no gold runs out of Talos any more, and he sleeps in green", () => {
 test("D830: the welcome to an age and the rules say that 6 new tiles come, and what each has", () => {
   const text = words(html);
   assert.match(text, /6 new tiles come into the pile, and each has a ship/);
-  assert.match(text, /6 new tiles come into the pile, and each has a treasury/);
+  assert.match(text, /6 new tiles come into the pile, and each has a treasure/);
   assert.match(text, /6 new tiles come into the pile, and each has an elephant/);
   assert.doesNotMatch(text, /every new tile has a ship/i);
 });

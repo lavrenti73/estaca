@@ -165,10 +165,10 @@ test("D772: the sign for building shows a hammer and each building that one can 
   assert.ok(Painter.widthOfSign(["theatre", "catapult"]) > Painter.widthOfSign(["theatre"]));
 });
 
-test("D773: the sign is at least 34 pixels high, but never more than 1.6 times its size", () => {
+test("D773: the sign is at least 36 pixels high, but never more than 1.6 times its size", () => {
   const sizeOf = (cardSize) => Object.getOwnPropertyDescriptor(View.prototype, "signSize").get.call({ cardSize });
   assert.equal(sizeOf(150), 1);
-  assert.ok(Math.abs(sizeOf(45) * 0.45 * 58 - 34) < 0.01);
+  assert.ok(Math.abs(sizeOf(45) * 0.45 * 50 - 36) < 0.01);
   assert.equal(sizeOf(20), 1.6);
 });
 
@@ -192,13 +192,12 @@ test("D775: the catapult is smaller than a theatre, and as easy to tap as before
   for (const [right, down] of [[-41, 0], [41, 0], [0, -51], [0, 31]]) assert.ok(Wonders.isUnder(site, "catapult", x + right, y + down));
 });
 
-test("D778: before one builds a catapult one sees that each shot costs a stone", () => {
+test("D778: whoever chooses a catapult with a screen reader hears that each shot costs a stone", () => {
   const page = pageWith({ civilisation: { ages: { missing: 0 } } });
   page.openSite = { building: null };
   const plate = page.painter.choicePicture("catapult", 0);
-  assert.ok(plate.includes(Painter.shotPicture()) && Painter.shotPicture().includes(read("GOOD_PICTURE").M));
   assert.match(plate, /Each shot costs stone/);
-  assert.ok(!page.painter.choicePicture("theatre", 0).includes(Painter.shotPicture()));
+  assert.doesNotMatch(page.painter.choicePicture("theatre", 0), /Each shot/);
 });
 
 test("D779: while one place is open, no other sign for building lies in the way", () => {

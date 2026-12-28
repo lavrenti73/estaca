@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Pile } = loadRules();
-const { Painter, Rooms, Sounds, Speaker, Statue, controlsOf, pageWith, screen } = loadPage();
+const { Painter, Rooms, Sounds, Speaker, Statue, controlsOf, pageWith, read, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected, why) => assert.deepEqual(plain(actual), expected, why);
 const names = (heard) => plain(heard).map(({ name }) => name);
@@ -397,7 +397,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 46]);
+  same([log.contexts.length, log.decoded], [0, 47]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -407,12 +407,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [46, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [47, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 46, "who has switched them off needs none");
+  assert.equal(log.decoded, 47, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -449,17 +449,17 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D980: the stadium is one of 46 recordings, which have at most 1250 KB together", () => {
+test("D980: the stadium is one of 47 recordings, which have at most 1250 KB together", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   assert.match(code, /^  stadium: "/m);
-  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 46);
+  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 47);
   assert.ok(code.length < 1_250_000);
 });
 
 test("D494: the recordings stand in a script of their own, and are not more than 1250 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 46);
+  assert.equal(tapes.length, 47);
   assert.ok(code.length < 1_250_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
@@ -606,6 +606,56 @@ function touched() {
   return { page, played, heard, tap: () => page.life.touch(target, 0, 0) };
 }
 
+test("D1016: a touched city crows, and all its houses hop once, one tile after the other from the finger on, but none of stone", () => {
+  const { page } = goatsOn(mapOf("PCPP", [0, 1, "PCPC"], [0, 2, "PPPC"], [0, 4, "PCPP"])), heard = [];
+  page.sounds = { play() {}, once: (name) => heard.push(name) };
+  page.view.onMap = () => ({ x: 90, y: 50 });
+  const { cards } = page.game.board;
+  const houses = cards.map(() => ({ highest: 0, getAttribute: () => null, setAttribute(name, value) { const high = -Number(value.match(/,(-?[\d.e-]+)\)/)[1]); if (high > 1 && !this.from) this.from = page.life.touched.age; this.highest = Math.max(this.highest, high); }, removeAttribute() { this.isStill = true; } }));
+  page.life.housesOn = (placed) => [houses[cards.indexOf(placed)]];
+  const isGrey = page.painter.isGrey;
+  const tap = () => page.life.touch({ closest: (selector) => (selector === ".card" ? {} : { dataset: { land: "C" }, querySelectorAll: () => [] }) }, 0, 0);
+  const play = () => { for (let i = 0; i < 40; i++) { page.life.touched.age += 0.05; page.life.shakeThings(); } page.life.calmDown(); };
+  tap();
+  same(heard, ["roosters"]);
+  play();
+  assert.ok(houses.slice(0, 3).every(({ highest, isStill }) => highest > 5 && isStill));
+  assert.ok(houses[0].from < houses[1].from && houses[1].from < houses[2].from);
+  assert.equal(houses[3].highest, 0, "another city stays still");
+  for (const house of houses) house.highest = 0;
+  page.painter.isGrey = (placed) => placed === cards[1];
+  tap();
+  play();
+  same(houses.map(({ highest }) => highest > 0), [true, false, true, false]);
+  page.painter.isGrey = isGrey;
+  heard.length = 0;
+  page.life.touch({ closest: (selector) => (selector === ".card" ? {} : { dataset: { land: "C" } }) }, 0, 0, true);
+  same(heard, [], "its theatre has answered already");
+});
+
+test("D1017: one rooster crows, and others answer, higher and lower: three in a small city and five in a big one", async () => {
+  const SOUND = read("SOUND");
+  assert.equal(SOUND.roosters.tape, "rooster");
+  same([SOUND.roosters, SOUND.manyroosters].map(({ parts }) => parts.length), [3, 5]);
+  const log = studio(), speaker = await ready(), before = log.started.length;
+  await speaker.play(SOUND.roosters);
+  await soon(5);
+  const crows = log.started.slice(before);
+  assert.equal(crows.length, 3);
+  assert.ok(crows.every(({ at }, i) => i === 0 || at > crows[i - 1].at), "one after the other");
+  assert.equal(new Set(crows.map(({ source }) => source.playbackRate.value.toFixed(1))).size > 1, true, "not the same bird");
+  assert.ok(speaker.isPlaying(SOUND.roosters), "another poke waits for the last one");
+  const heard = [];
+  for (const count of [2, 4]) {
+    const { page } = goatsOn(mapOf("PCPP", ...Array.from({ length: count - 1 }, (_, i) => [0, i + 1, i === count - 2 ? "PPPC" : "PCPC"])));
+    page.sounds = { play() {}, once: (name) => heard.push(name) };
+    page.view.onMap = () => ({ x: 90, y: 50 });
+    page.life.housesOn = () => [];
+    page.life.touch({ closest: (selector) => (selector === ".card" ? {} : { dataset: { land: "C" } }) }, 0, 0);
+  }
+  same(heard, ["roosters", "manyroosters"]);
+});
+
 test("D507: a touch rings the bells once, and again only after 3 seconds", () => {
   const { page, played, tap } = touched();
   tap();
@@ -641,25 +691,6 @@ test("D507: a touched goat looks up, hops and rings, and then grazes again", () 
 });
 
 // ---------- The small wishes.
-
-test("D500: the five goods stand in two rows, three above and two below, and their line has more room", () => {
-  const picture = Statue.howToFinish(gameWith(["PPPP"], "PPPP", true).civilisation);
-  const gift = picture.match(/data-way="gift"[\s\S]*?(?=<g data-way|$)/)[0];
-  const spots = [...gift.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)[^>]*scale\(0?\.6\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
-  assert.equal(spots.length, 5);
-  const [columns, rows] = [0, 1].map((i) => [...new Set(spots.map((spot) => spot[i]))]);
-  same([columns.length, rows.length], [5, 2]);
-  assert.ok(spots.every(([x, y], i) => spots.slice(i + 1).every(([x2, y2]) => Math.hypot(x - x2, y - y2) >= 20)));
-  const middles = [...picture.matchAll(/data-way="\w+" transform="translate\(0,(-?[\d.]+)\)"/g)].map(([, y]) => Number(y));
-  assert.ok(middles[1] - middles[0] >= 45 && middles[2] - middles[1] >= 45);
-});
-
-test("D501: the block that counts the missing stones looks like all the others", () => {
-  const picture = Statue.howToFinish(gameWith(["PPPP"], "PPPP", true).civilisation);
-  const looks = picture.match(/<g class="block"[\s\S]*?<\/g>/g).map((block) => block.replace(/translate\([^)]*\) scale\([^)]*\)/, ""));
-  assert.equal(new Set(looks).size, 1);
-  assert.doesNotMatch(picture, /stroke-dasharray/);
-});
 
 test("D504: the line of a building place is not drawn around the plate of a player", () => {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];

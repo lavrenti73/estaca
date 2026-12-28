@@ -29,7 +29,7 @@ test("D473: alone, there is one bar on tablets and computers, and phones keep th
   assert.equal(layout(390, 844), "below", "a phone");
   assert.equal(layout(659, 700), "below");
   assert.equal(layout(1180, 820, false), "beside", "two people on a computer");
-  assert.match(html, /\.ownbar:not\(\.over\) #panel \{[^}]*width: 620px/);
+  assert.match(html, /\.ownbar:not\(\.over\) #panel \{[^}]*width: 704px/);
 });
 
 test("D474: the bar keeps the chest of the player on the turn of the computer, and only the border goes", () => {

@@ -289,16 +289,16 @@ test("D755: the shot and the hit have recordings of their own", () => {
   }
 });
 
-test("D776: the plate of a catapult shows its cost, its points, what a shot needs, and in one sentence why it cannot shoot now", () => {
+test("D776: the plate of a catapult shows its points every evening, what a shot costs, and in one sentence why it cannot shoot now", () => {
   const { game, site, civilisation } = warOn([theirs(3, 0)]);
   const { page } = pageOf(game);
   const says = () => words(page.explainer.house(site, site.building));
-  for (const part of [/Cost.*= ?3/, /stone ?: yes/, /up to 5 tiles: yes/, /before a tile: yes/]) assert.match(says(), part);
+  for (const part of [/Every evening.*\+1/, /A shot.*stone ?= ?a hit/]) assert.match(says(), part);
   civilisation.goods[0].M = 0;
-  assert.match(says(), /stone ?: not now[\s\S]*No stone\./);
+  assert.match(says(), /No stone\./);
   civilisation.goods[0].M = 1;
   game.siege.hasShot = true;
-  assert.match(says(), /before a tile: not now[\s\S]*One shot a turn\./);
+  assert.match(says(), /One shot a turn\./);
   game.player = 2;
   assert.match(says(), /Wait for the turn of its owner\./);
   site.isBroken = true;
@@ -307,7 +307,7 @@ test("D776: the plate of a catapult shows its cost, its points, what a shot need
 
 test("D777: without a stone and without a target, it names the stone first", () => {
   const { game, site } = warOn([], { goods: { M: 0 } });
-  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /up to 5 tiles: not now[\s\S]*No stone\./);
+  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /No stone\./);
 });
 
 test("D756: How to play has a part about War, which one sees only in a game with War", () => {

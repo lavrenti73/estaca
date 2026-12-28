@@ -185,20 +185,20 @@ test("D854: the finished Colossus does not shine, and How to play says that he n
   assert.match(words(html), /When he stands, he needs no more gifts\./);
 });
 
-test("D850: whoever holds the statue reads the cost of a gift, what it gives now and later, and how many stones are missing", () => {
+test("D850: whoever holds the statue reads the cost of a gift, and what it gives now and later", () => {
   const says = (age, isFinished) => {
     const game = gameOn(pair("C", 0, 0), { age }), { ages } = game.civilisation;
     if (isFinished) ages.raise(0, ages.missing);
     return words(pageOf(game).explainer.statue());
   };
-  for (const one of [/Athena/, /Cost.*any 3.*= ?3/, /bronze ?\+5/, /When finished.*\+4/, /Still missing.*7 stones/]) assert.match(says(1), one);
-  for (const one of [/The Colossus/, /11 stones/, /bronze/]) assert.match(says(LAST), one);
+  for (const one of [/Athena/, /A gift.*any 3.*Brings.*\+3 ?\+4 when the statue is finished/]) assert.match(says(1), one);
+  for (const one of [/The Colossus/, /bronze/]) assert.match(says(LAST), one);
   assert.match(says(LAST, true), /Finished.*✓/);
 });
 
 // ---------- What one sees of an upgrade
 
-test("D847: a gold arrow stands where one can upgrade, and the plate shows the price, +3 for every evening left, and the stone", () => {
+test("D847: a gold arrow stands where one can upgrade, and the plate shows the price, and +3 for every evening left", () => {
   const { game, site } = gameWith("C", "theatre"), page = pageOf(game);
   page.view.cardSize = 100;
   assert.match(page.painter.hammersPicture(), /aria-label="Build a bigger theatre"/);
@@ -206,7 +206,6 @@ test("D847: a gold arrow stands where one can upgrade, and the plate shows the p
   const plate = page.painter.choicePicture("theatre", 0), left = game.civilisation.eveningsLeft;
   assert.match(plate, new RegExp(`Upgrade the theatre, for [^"]*It gives 3 points more every evening, ${left} evenings left`));
   assert.ok(plate.includes("choice upgrade") && plate.includes(read("UPGRADED_PICTURE").theatre));
-  assert.ok(plate.includes("+1"));
 });
 
 test("D849: the plate of a held building shows its upgrade with the cost and the points, and then the higher number", () => {
@@ -222,7 +221,7 @@ test("D849: the plate of a held building shows its upgrade with the cost and the
 test("D856: the welcome, the price list and How to play say the new rules", () => {
   assert.match(words(loadPage().Welcome.newsOf(3).map(([, , text]) => text).join(" ")), /upgrade/i);
   const game = gameOn(pair("C", 0, 0));
-  assert.match(words(pageOf(game).priceList.picture(1)), /Upgrade: pay the same again for your building, and it gives \+3/);
+  assert.match(words(pageOf(game).priceList.picture(1)), /pay the same again for an upgrade.*\+3/);
   const rules = words(html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0]);
   for (const one of [/one gift in a turn/, /3 points now and 4 when he is finished/, /Upgrades: from the Classical Age on/, /once/]) assert.match(rules, one);
   assert.doesNotMatch(rules, /6 points more/);

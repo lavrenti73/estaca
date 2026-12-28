@@ -283,9 +283,7 @@ test("D695: the Colossus grows in rows, and finished he is of bronze, with a tor
   assert.ok(!growing.includes('class="torch"') && growing.includes("goldAthena"));
   const finished = Statue.athena({ age: LAST, stones: Array(9).fill(0), missing: 0 }, true);
   assert.ok(finished.includes('class="torch"') && finished.includes('class="bends"'));
-  assert.match(Statue.promise(0, { age: LAST, missing: 0 }), /\+3/);
-  assert.doesNotMatch(Statue.promise(0, { age: LAST, missing: 0 }), /later/);
-  assert.match(PriceList.pointsPicture("gift", { age: LAST, missing: 0 }), /^<span class="brings">\+3<small class="more">(?!.*later)/);
+  assert.match(PriceList.pointsPicture("gift", { age: LAST, missing: 0 }), /^<span class="brings"><b class="pill">\+3<\/b><\/span>$/);
 });
 
 test("D696: his march takes 1.7 seconds, the rock 0.9, and the sign at his heel counts the pulls", () => {
@@ -320,10 +318,8 @@ test("D699: the welcome, the feast for the Colossus and \"How to play\" explain 
   page.sounds.play = () => {};
   ages.opening = { age: LAST, shares: [], first: null, isColossus: false };
   assert.match(open(), /the <b>Hellenistic Age[\s\S]*Colossus[\s\S]*Library[\s\S]*altar[\s\S]*Talos/);
-  assert.equal(box.parts[".here"].hidden, false);
   ages.opening = { age: LAST, shares: [], first: null, isColossus: true };
   assert.match(open(), /The Colossus stands!/);
-  assert.equal(box.parts[".here"].hidden, true);
   screen.elements = {};
   const help = html.slice(html.indexOf("The four ages"));
   for (const words of ["The Hellenistic Age:", "the Library", "the altar", "elephant", "gold plug", "3 pulls"]) assert.ok(help.includes(words), words);

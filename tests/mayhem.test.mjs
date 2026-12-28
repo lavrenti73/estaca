@@ -336,16 +336,17 @@ test("D671: nobody lays a card while the tiles fall", () => {
   screen.elements = {};
 });
 
-test("D676: the plate names who it was, the number of tiles and what is lost", () => {
-  const game = gameOn([["PPPP", 0, 0]]);
-  const { page, rage } = rageOf(game);
+test("D1015: when a god strikes one reads only the name, in the same form for all four, and it goes with the scene", () => {
+  const { page, rage } = rageOf(gameOn([["PPPP", 0, 0]]));
   page.view.onScreen = () => ({ x: 0, y: 0 });
-  const tell = (...args) => { rage.tell(...args); clearTimeout(rage.hides); return screen.elements.wrath.innerHTML; };
-  const text = tell({ kind: "fire", tiles: [{ row: 0, column: 0 }, { row: 0, column: 1 }] }, [{ building: { kind: "taverna" } }, { building: { kind: "taverna" } }]);
-  assert.match(text, /Hephaestus/);
-  assert.match(text, /2 tiles fall\. Lost: 2 × taverna\./);
-  assert.match(tell({ kind: "bolt", tiles: [{ row: 0, column: 0 }] }, []), /Zeus[\s\S]*1 tile falls\.</);
-  assert.equal(read("RAGE").plate, 6000);
+  const name = screen.elements.wrath;
+  const said = ["quake", "wave", "fire", "bolt"].map((kind) => { rage.tell({ kind, tiles: [{ row: 0, column: 0 }] }); return name.textContent; });
+  assert.deepEqual(said, ["Enceladus", "Poseidon", "Hephaestus", "Zeus"].map((god) => `The wrath of ${god}`));
+  assert.equal(name.hidden, false);
+  rage.hideName();
+  assert.equal(name.hidden, true);
+  const line = html.split("\n").find((one) => one.startsWith("  #wrath {"));
+  assert.doesNotMatch(line, /background|border/, "no box");
   screen.elements = {};
 });
 
@@ -356,6 +357,20 @@ test("D677: each of the four, and the shot, has a recording of its own, and the 
   assert.equal(new Set(tapes).size, 5);
   for (const kind of Object.keys(read("WRATHS"))) assert.equal(read("SOUND")[kind].tape, kind);
   assert.deepEqual(plain(read("BLOWS")), [1000, 2050, 3100]);
+});
+
+test("D1018: one hears every blow of a god when it lands: two bolts thunder twice, each fist knocks, and the hammer has its three blows in its recording", () => {
+  const Rage = read("Rage"), SOUND = read("SOUND"), BOLTS = read("BOLTS");
+  const heard = (kind, count, canMove = true) => plain(Rage.soundsOf({ kind, tiles: Array(count).fill({}) }, canMove));
+  assert.deepEqual([1, 2].map((count) => heard("bolt", count)), [[["bolt", 0]], [["bolts", 0]]]);
+  const [first, second] = SOUND.bolts.parts;
+  assert.equal(SOUND.bolts.tape, "bolt");
+  assert.ok(Math.abs(second.at - first.at - (BOLTS[1] - BOLTS[0]) / 1000) < 0.001, "the second thunder comes with the second bolt");
+  assert.ok(first.fades > BOLTS[0] / 1000 + 0.5 && first.fades < BOLTS[1] / 1000, "the first one makes way just before");
+  assert.deepEqual(heard("quake", 2), [["quake", 0], ["fist", 0.56], ["fist", 0.94]]);
+  assert.deepEqual([heard("wave", 2), heard("fire", 2)], [[["wave", 0]], [["fire", 0]]]);
+  assert.deepEqual([heard("bolt", 2, false), heard("quake", 2, false), heard("shot", 1, false)], [[["bolt", 0]], [["quake", 0]], [["hit", 0]]], "without motion there is one blow");
+  assert.deepEqual(heard("shot", 1), [["shot", 0], ["hit", 2.65]]);
 });
 
 test("D678: \"How to play\" explains Mayhem and names the habit of each god", () => {

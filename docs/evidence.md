@@ -413,3 +413,60 @@ Not checked: a real iPad, Safari, the sounds by ear, no code review, and whether
 **After the first delivery** the student played and sent remarks, and all of them are built in version 63: sums in the popups, animal emblems, right-angled labyrinths, the bouzouki, the stadium, scary music, a tap on the own ship, the clock with go, take or pass, and the harbour. All 1,311 tests pass, and verify.mjs finds no gap. An early copy with the number 62 found version 63 on a test website and loaded it.
 
 **Validation:** the student accepted by the word "accept" (28 Dec, 17:55), without naming a "Fails if" or "Not met if". Reported before: "yes.. i love it" on the sinking island. Not reported yet: whether 2 seconds are fair, how the joins in the recordings and the scary music sound, and a real iPad and Safari. No code review was made.
+
+## Step 63, version 64
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N203 to N205, R508 to R517, D988 to D1006. No new box and no new arrow. 20 older behaviours changed, and 12 are replaced |
+| Implementation | Design | `verify.mjs`: no gap. The tests in `design.test.mjs` were written after most of the code. They fail on version 63 and pass now. About 45 old tests checked the older form and were changed or removed with their behaviours. All 1318 pass |
+| Looked at in Chromium | R508 to R517 | A tablet with 2, 3 and 4 players and alone, 800 by 620, phones of 390 and 360 pixels, one held sideways, all popups and windows, the start of the sinking. Found and repaired: on a phone the statue stood on the cards to choose from, and the popup of the statue broke into two lines |
+| Real taps in Chromium | R509, R512 | A theatre, a wonder and a gift, the last two also with a good swapped, and a poke at the statue. Then 34 tiles against the Fox without an error |
+| Broken on purpose | D992 | A pill at a target that brings nothing: D992 failed. Repaired |
+
+Not checked: a real iPad, Safari, a game to its end, no code review, and whether a child finds the symbols clear.
+
+**For the validation**, after a game: did you see one of these?
+
+- R508: the same points have two forms, or the points of every evening look like points now.
+- R509, R510: two choices of the same kind look different, or gold where a tap does nothing.
+- R511, R512: a popup repeats something, or that of the statue is still messy.
+- R513, R515: you missed the points of the others, or a picture or a number touches a border.
+- R514, R516, R517: a colour that is not Greek, "All" missing when a tile is out of sight, or a window that says something twice.
+- N203: "a child can't guess it or has forgotten it after one game". N204, N205: it is not warm, or still cramped.
+
+## Step 63, version 65
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N206 to N210, R518 to R523, D1007 to D1016. No new box and no new arrow |
+| Implementation | Design | `verify.mjs`: no gap. All 1328 tests pass. The tests of the popups were written together with the code; that of the poked city (D1016) failed first |
+| Looked at in Chromium | R518 to R523 | All popups, the choices, the wonder and the gift on a tablet and a phone, some on a phone held sideways; the choices turned to the other three sides of the table; the name of a god's wrath on both. Found and repaired: a price list with "any 3" lay over the picture of the land, and the circles of two buildings stood too close |
+| Real taps in Chromium | R520, R523 | A theatre and a wonder built, goods swapped at the wonder and at the gift, a gift given, a poke at Athena, a poke at a city. Then 31 tiles against the Fox without an error. Found and repaired: a tap on the pills below the gift did nothing |
+| Broken on purpose | D1016 | The houses hopped all at once: D1016 failed. Repaired |
+
+Not checked: a real iPad, Safari, a game to its end, a god's scene in a real game, no code review.
+
+**For the validation**, after a game: did you see one of these?
+
+- R518, R519: a popup that is not round, too large, or lies on the thing it explains. Near the top of the screen the pills of a wonder can still lie on a part of its lake.
+- R520: you cannot see or choose which three goods you give.
+- R521: a treasure with a house behind it.
+- R522: a text that explains what a god does.
+- R523: you tap a city, and it stays still or silent.
+- N206: "too big… ugly". N207: you miss seeing what you could use.
+
+## Step 63, version 66
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N211, N212, R524, R525, D1017, D1018. No new box and no new arrow |
+| Implementation | Design | `verify.mjs`: no gap. The tests of D1017 and D1018 failed first, and all 1330 tests pass |
+| Tried in Chromium | R524, R525 | A poked city plays three crows, and a second poke meanwhile adds none. All four gods, each with two tiles: Zeus is heard twice, 0.97 seconds apart, Enceladus knocks at 0.56 and 0.94 seconds, and each name comes and goes with its scene. No error |
+| Broken on purpose | D1018 | Zeus thundered once for two bolts: D1018 failed. Repaired |
+
+Not checked: how all this sounds. It was cut and placed by measuring, and nobody here can hear it. Also no real iPad, no Safari, no game to its end, no code review.
+
+**For the validation:** R524: one rooster only, or the same crow again and again. R525: two bolts fall, and it thunders once.
+
+**Verdict of the student, 28 Dec, 20:21:** "accept".

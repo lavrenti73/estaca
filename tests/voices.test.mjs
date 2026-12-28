@@ -213,7 +213,7 @@ test("D725: the plate names the thing, whose it is, and the goods with their pic
   const words = (plate) => plate.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
   Object.assign(game.civilisation.goods[1], { W: 2, O: 0, L: 1, M: 2 });
   const treasury = plateOf("PPOP", "treasury", 1, 2, [50, 26]);
-  assert.match(words(treasury), /Treasury Gave ?:? oil/);
+  assert.match(words(treasury), /Treasure Gave ?:? oil/);
   assert.ok(treasury.includes(read("GOOD_PICTURE").O));
   Object.assign(game.civilisation.goods[0], { W: 2, O: 2, L: 0, M: 0 });
   assert.match(words(plateOf("PCPP", "elephant", 2, 1, [50, 30])), /Elephant Gave ?:? fish stone/);

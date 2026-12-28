@@ -168,7 +168,7 @@ test("D585: in the evening the sign shows what a player lost, and it goes after 
 test("D962: a tap on the sign opens her five fish, and a button or one short reason why not", () => {
   const words = (game, player) => wordsOf(pageWith(game).explainer.tribute(player));
   const game = gameWith({ fish: 1 });
-  assert.match(words(game, 1), /^Scylla Every evening : −2 Wants : fish 2 fish 2 fish 2 fish 2 fish 5 Give her a fish$/);
+  assert.match(words(game, 1), /^Scylla Every evening : −2 in the evening Wants : fish 2 fish 2 fish 2 fish 2 fish 5 Give her a fish$/);
   assert.match(pageWith(game).explainer.tribute(1), /<button data-feeds>/);
   assert.match(words(game, 2), /Wait for your turn\.$/);
   assert.match(words(gameWith(), 1), /You have no fish\.$/);
@@ -192,7 +192,7 @@ test("D962: at the Fox there is no button", () => {
 function pageToTap(game) {
   const page = pageWith(game), shown = [];
   Object.assign(page, { draw() {}, changing: false, moving: false, opening: game.civilisation.ages.opening });
-  page.explainer.show = (words, x, y, reader) => shown.push({ words: wordsOf(words), x, y, reader });
+  page.explainer.show = (words, x, y, { reader }) => shown.push({ words: wordsOf(words), x, y, reader });
   page.explainer.hide = () => shown.push("hidden");
   return { page, shown, controls: controlsOf(page) };
 }

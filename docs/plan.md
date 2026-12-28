@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1, 4 to 51, 53 to 59, 61 and 62 are accepted; step 62 is version 63 (every file for the website has its own number now). Next, in a thread of its own: a design rework, warm and with more space, that begins with one page of all symbols, popups, bars and buttons. Step 60 (Eris) was accepted and is undone in step 62; the last version with her is commit 2e3f362, and the last one with the battle is c4ff6ef. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
+**Now:** Step 63, the clean-up of the design, is accepted as version 66. No step is open. Steps 1, 4 to 51, 53 to 59 and 61 to 63 are accepted. Step 60 (Eris) was accepted and is undone in step 62; the last version with her is commit 2e3f362, and the last one with the battle is c4ff6ef. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -67,6 +67,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 60 | Two or three people play against Eris, the enemy within: she plays along, throws a golden apple every day, and if she has the most points at the end, all lose | undone |
 | 61 | Read all numbers in the bars, play without the Last Battle, choose 96 or 144 tiles for every game, lose at most 2 tiles to a god, get points every evening from everything that you build, and see which tile brings a building down | accepted |
 | 62 | Take turns to save one more thing from the sinking island, or sail away before the maelstrom; play without Eris; hear the music more often; and read every popup at a glance: a name and symbols, emblems without a pole, no violet | accepted |
+| 63 | Play the same game with one clean, warm look: one pill for every number, one card for every choice, little sums in every popup, blue skies with a golden sunset, calm bars with only one's own points | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

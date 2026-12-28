@@ -214,6 +214,16 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N200 | "in the pop ups about something we need NAME, cost: symbols, reward: symbols, income: symbols. All the rest is in the game play", "same for destroying something with the catapult", "the welcome to the age pop up.. use paragraphs.. it is unreadable", "the message of scylla... the ! goes into the drawing", and "the hit popup.. too big and ugly" | (not asked yet) |
 | N201 | "sometimes I can click on my points in the bar to feed the monster with fish, sometimes I can't" | (not asked yet) |
 | N202 | "when click the tavern, could we hear buzzuki ?:)" | (not asked yet) |
+| N203 | "maybe you can do a 'cleanification' phase?... simple, not repetition, same symbols to represent the same messages throughout (symbols can be easily learnt, ambiguity not), minimalism, symmetry" | "if a child can't guess it or has forgotten it after one game - no" |
+| N204 | "the game should feel warm like greece", "cozy at times", "a lot of blue.. greece is shades of blue", "beautiful colours of the setting sun", "yes.. players have strong colours" | (not asked yet) |
+| N205 | "More space / padding in those pills and badges.. please… part of the redesign.. less cramped" | (not asked yet) |
+| N206 | "Bah… too big… ugly! All the boxes need to be right size" | (not asked yet) |
+| N207 | "I can't chose anymore for Athena… any 3. It was nicer when we saw what we could use?" and "Didn't we say “any 3”?" | (not asked yet) |
+| N208 | "Only the treasure, no structure" | (not asked yet) |
+| N209 | "we just need a name “wrath of zeus” … no pop up… we can see what happens.. no need to explain" | (not asked yet) |
+| N210 | "we still need an animation for the city when poked? and a sound?" | (not asked yet) |
+| N211 | "you can sample a few roosters together..." | (not asked yet) |
+| N212 | "when a good does his action twice.. (lightning) can we get the sounds twice, if possible?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -699,5 +709,23 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R505 | 62 | Scary music plays while the island sinks, and it grows with the danger. | N202 | The nice lyre plays while the island sinks, or the music tells more about the end than the sea does. |
 | R506 | 62 | One can leave the island with a tap on one's own ship. | N202 | Somebody wants to leave and does not find how. |
 | R507 | 62 | Who has the turn on the sinking island goes, takes or passes, and has less time from turn to turn: at the end 2 seconds. Whoever does not decide in time passes, and a tile falls all the same. | N202 | Somebody can think as long as they like, or passing is a safe trick. |
+| R508 | 63 | Every number that one can win looks the same everywhere: on the map, in a popup and in the price list. What comes now, what comes every evening and what comes with the statue differ in one way only, and always in the same way. | N203 | The same points have two forms, or somebody takes the points of every evening for points now. |
+| R509 | 63 | Everything that one can choose has one form: a building, an upgrade, a wonder and a gift. So has every sign that one can build or hit there. | N203 | Two things that ask for the same kind of choice look different. |
+| R510 | 63 | One sign has one meaning: gold is "tap here", a golden ring is "closed". | N203 | A gold line where a tap does nothing, or another colour where it does. |
+| R511 | 63 | A popup has a name and little sums of symbols. It never says what one sees already, on the map or in another row, and has no word that a symbol can say. | N203 | A popup repeats something, or somebody has to read a word to learn what a number is for. |
+| R512 | 63 | The popup of the statue is calm: what a gift costs, and what it brings. | N203 | It has more than one line below the name. |
+| R513 | 63 | A bar shows only what belongs to its player, and its goods stand in the middle. | N203 | The points of somebody else stand in it during a game around a tablet, or the bar looks lopsided. |
+| R514 | 63 | The colours are those of Greece: blues for sky, sea, bars and lines, sand and white for paper, and the setting sun for the evening and for the one button that matters. The colours of the players stay strong. | N204 | A teal, brown or grey panel, or a player's colour that one no longer finds at once. |
+| R515 | 63 | Pills, badges, signs and bars have room around what they hold. | N205 | A picture or a number touches a border or its neighbour. |
+| R516 | 63 | The button "All" is there only when something lies outside the screen. | N203 | It is there although one sees the whole map, or it is missing when a tile is out of sight. |
+| R517 | 63 | All windows are the same paper with the same line, say nothing twice, and have one button that stands out. | N203, N204 | A window names the winner twice, or two buttons call equally loudly. |
+| R518 | 63 | Every box is as large as what is in it, with everything around its middle. | N206 | A popup is half empty, or stands to one side. |
+| R519 | 63 | A popup stands close to its thing and does not cover it. | N206 | Somebody taps a stadium, and the popup hides it or stands far away. |
+| R520 | 63 | Where any three goods are asked, one sees all five: what one has, what one gives, and what is missing. | N207 | Somebody does not know which goods go. |
+| R521 | 63 | The treasure of a new tile is only its chest. (It replaces the house of R232 and R273.) | N208 | A house stands behind the chest. |
+| R522 | 63 | When a god strikes, one reads only the name, "The wrath of Zeus", without a box. (It replaces the words of R342 and R345.) | N209 | A text explains what one sees happen. |
+| R523 | 63 | A tap on a city makes the whole city move and makes a sound, also when nothing is built there. | N210 | One taps a city, and its houses stay still, or one hears nothing. |
+| R524 | 63 | In a poked city a few roosters crow, one after the other, and more of them in a big city. | N211 | One hears a single rooster, or the same crow again and again. |
+| R525 | 63 | When a god strikes several tiles one after the other, one hears each blow when it lands. | N212 | Two bolts fall, and it thunders once. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
