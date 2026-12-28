@@ -3,27 +3,27 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadPage, scripts } from "./load.mjs";
 
-const { Banner } = loadPage();
-const RED_TRIANGLE = /fill="#d62f1f"[^>]*><path d="M10,4L15\.400,13\.200H4\.600z"/, BLUE_SQUARE = /fill="#1f5fd0"[^>]*><path d="M6,6H14V14H6z"/;
+const page = loadPage(), { Banner } = page, PLAYER_ANIMAL = page.read("PLAYER_ANIMAL");
+const LION = PLAYER_ANIMAL[1], DRAGON = PLAYER_ANIMAL[2];
 
-test("D122: player 1 has a red round emblem with a triangle and player 2 a blue one with a square, without a pole", () => {
-  assert.match(Banner.flag(1), RED_TRIANGLE);
-  assert.doesNotMatch(Banner.flag(1), BLUE_SQUARE);
-  assert.match(Banner.flag(2), BLUE_SQUARE);
-  assert.doesNotMatch(Banner.flag(2), RED_TRIANGLE);
+test("D122: player 1 has a red round emblem with a lion and player 2 a blue one with a dragon, without a pole", () => {
+  assert.ok(Banner.flag(1).includes(LION) && !Banner.flag(1).includes(DRAGON));
+  assert.match(Banner.flag(1), /fill="#d62f1f"/);
+  assert.ok(Banner.flag(2).includes(DRAGON) && !Banner.flag(2).includes(LION));
+  assert.match(Banner.flag(2), /fill="#1f5fd0"/);
 });
 
-test("D958: the shapes of the emblems are written only once in the code, and no flag on a pole is left", () => {
+test("D958: one drawing makes the emblem everywhere, with an animal, and no flag on a pole and no old sign is left", () => {
   const code = scripts.map((script) => script.code).join("");
-  assert.equal(code.split("M10,4L15.400,13.200H4.600z").length - 1, 1);
-  assert.equal(code.split("M6,6H14V14H6z").length - 1, 1);
+  assert.equal(code.split("function emblem(").length - 1, 1);
   assert.doesNotMatch(code, /M3,0L19,6L3,12z|M3,0H18V12H3z/, "the old cloths");
+  assert.doesNotMatch(code, /M10,4L15\.400,13\.200H4\.600z|M6,6H14V14H6z/, "the triangle and the square");
 });
 
 test("D125: the emblem of the right player stands before each name in a sentence", () => {
   const [before, afterFirst, afterSecond] = Banner.withFlags("This finishes: city. Player 1 +6, Player 2 +4.").split(/Player [12]/);
-  assert.match(before, RED_TRIANGLE);
-  assert.match(afterFirst, BLUE_SQUARE);
+  assert.ok(before.includes(LION));
+  assert.ok(afterFirst.includes(DRAGON));
   assert.doesNotMatch(afterSecond, /<svg/);
 });
 

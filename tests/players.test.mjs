@@ -99,9 +99,9 @@ test("D138: with four players the map is as high as with two face to face", () =
   assert.equal(View.tableMiddle({ width: 1180, height: 690 }, 4).height, 690 - 2 * 88);
 });
 
-test("D142: four emblems with four shapes and four colours", () => {
+test("D142: four emblems with four animals and four colours", () => {
   const flags = [1, 2, 3, 4].map((player) => Banner.flag(player));
-  assert.equal(new Set(flags.map((flag) => flag.match(/<path d="([^"]+)"/)[1])).size, 4);
+  assert.equal(new Set(flags.map((flag) => flag.match(/<g transform="translate\(10,10\)[\s\S]*<\/g>/)[0])).size, 4);
   same(flags.map((flag) => flag.match(/<circle[^>]*? fill="([^"]+)"/)[1]), ["#d62f1f", "#1f5fd0", "#f7b500", "#00915a"]);
   assert.match(Banner.withFlags("Player 4, reveal a card."), /#00915a/);
 });

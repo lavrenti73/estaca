@@ -3591,7 +3591,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 62, made: "28 Dec 2026, 16:58" }; // the number stands also at the top of the file
+const VERSION = { step: 62, made: "28 Dec 2026, 17:09" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -5036,18 +5036,28 @@ function paySun(pays) {
   const rays = [-56, 0, 56].map((turn) => `<path d="M0,-7.500V-9.500" transform="translate(0,3) rotate(${turn})"/>`).join("");
   return `<circle r="11.500" fill="#d9d9d4" stroke="${INK}" stroke-width="1.100"/><path d="M-5.500,3a5.500,5.500 0 0 1 11,0z" fill="#9b9c98"/><g stroke="#9b9c98" stroke-width="1.700" stroke-linecap="round">${rays}</g><path d="M-8,3.600H8" stroke="${INK}" stroke-width="1.300" stroke-linecap="round"/>`;
 }
-// The emblem of each player, a small round shield with a sign: triangle, square, ring, and a cloth with two tails.
+// The emblem of each player, a small round shield with the head of a strong animal of the myths: the lion of Nemea, the
+// dragon of the Golden Fleece, the griffin and the deer of Artemis. All four are light on the full colour of the player.
 // It stands everywhere for "this is mine": on tiles, buildings and points, in the bars and in the sentences. The first tile has none.
-const PLAYER_SIGN = [
-  "",
-  "M10,4L15.400,13.200H4.600z",
-  "M6,6H14V14H6z",
-  "M10,5a5,5 0 1 1 0,10a5,5 0 1 1 0,-10zM10,7.600a2.400,2.400 0 1 0 0,4.800a2.400,2.400 0 1 0 0,-4.800z",
-  "M4.500,6.200H15.800L12.600,10L15.800,13.800H4.500z",
-];
+const CREAM = "#fff4d6";
+function lionHead(dark) {
+  return `<path d="M0.0,-43.0L9.0,-30.7L23.2,-36.2L24.2,-21.0L39.1,-17.9L31.7,-4.6L42.6,6.1L29.1,13.3L32.5,28.2L17.3,26.9L12.1,41.3L0.0,32.0L-12.1,41.3L-17.3,26.9L-32.5,28.2L-29.1,13.3L-42.6,6.1L-31.7,-4.6L-39.1,-17.9L-24.2,-21.0L-23.2,-36.2L-9.0,-30.7z" fill="#8a160c" stroke="${CREAM}" stroke-width="2.600" stroke-linejoin="round"/><circle cx="-19" cy="-19" r="8" fill="${CREAM}" stroke="${dark}" stroke-width="3"/><circle cx="19" cy="-19" r="8" fill="${CREAM}" stroke="${dark}" stroke-width="3"/><path d="M-22,-12Q-20,-26 0,-26T22,-12Q24,6 14,18Q8,28 0,28T-14,18Q-24,6 -22,-12z" fill="${CREAM}" stroke="${dark}" stroke-width="3"/><path d="M-17,-11L-5,-6M17,-11L5,-6" stroke="${dark}" stroke-width="4.500" stroke-linecap="round"/><circle cx="-10" cy="-3" r="3.600" fill="${dark}"/><circle cx="10" cy="-3" r="3.600" fill="${dark}"/><path d="M-8,6H8L0,14z" fill="${dark}"/><path d="M0,13V18M-9,19Q-4,23 0,18Q4,23 9,19" fill="none" stroke="${dark}" stroke-width="3.200" stroke-linecap="round"/>`;
+}
+function dragonHead(dark) {
+  return `<path d="M14,-20L38,-32Q34,-20 26,-10z" fill="#ffc93c" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/><path d="M4,-26L20,-44Q21,-32 16,-20z" fill="#ffc93c" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/><path d="M28,-14L43,-8L33,2L45,12L33,20L41,32L28,43H-8Q-10,30 0,20Q-8,24 -18,21L-33,24L-30,15L-20,11L-8,8L-22,6L-41,9Q-45,2 -42,-6L-34,-12Q-24,-11 -16,-19Q-6,-31 10,-28Q24,-26 28,-14z" fill="${CREAM}" stroke="${dark}" stroke-width="3.500" stroke-linejoin="round"/><path d="M-33,8L-30,14L-26,7z" fill="${CREAM}" stroke="${dark}" stroke-width="2"/><path d="M-13,-16L3,-9" stroke="${dark}" stroke-width="4.500" stroke-linecap="round"/><circle cx="-5" cy="-7" r="4" fill="#d62f1f"/><circle cx="-36" cy="-3" r="2.600" fill="${dark}"/><path d="M12,2q7,2 6,9M4,18q8,1 9,8M18,18q7,2 6,9M4,32q7,1 8,8" fill="none" stroke="#6ea8ef" stroke-width="4" stroke-linecap="round"/>`;
+}
+function griffinHead(dark) {
+  return `<path d="M-24,-26L-22,-46L-8,-32Q12,-38 22,-22Q43,-20 43,2Q42,9 36,13Q35,3 21,2Q13,6 16,15L23,43H-28L-39,30L-28,26L-41,12L-29,9L-38,-6L-27,-9L-33,-21z" fill="${CREAM}" stroke="${dark}" stroke-width="3.500" stroke-linejoin="round"/><path d="M20,-20Q41,-18 41,2Q40,7 37,9Q35,0 20,-.500Q14,-10 20,-20z" fill="#f08a1c" stroke="${dark}" stroke-width="2.500"/><path d="M4,-18L18,-12" stroke="${dark}" stroke-width="4" stroke-linecap="round"/><circle cx="10" cy="-8" r="3.800" fill="${dark}"/><path d="M-19,-2l7,5l-7,5M-6,8l7,5l-7,5M-20,16l7,5l-7,5M-5,24l7,5l-7,5" fill="none" stroke="#d99a00" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function deerHead(dark) {
+  const antler = (color, width) => `<path d="M-7,-10Q-12,-22 -26,-25Q-36,-28 -35,-37M-25,-25Q-22,-34 -24,-42M-13,-19Q-8,-28 -11,-40M-30,-28Q-38,-24 -42,-18" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const side = `${antler(dark, 10)}${antler("#ffc93c", 5.5)}<path d="M-12,-3Q-26,-14 -39,-6Q-32,8 -14,8z" fill="${CREAM}" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/><path d="M-18,1Q-26,-4 -32,-3" stroke="#5cc295" stroke-width="3.500" stroke-linecap="round" fill="none"/>`;
+  return `<g transform="translate(0,2) scale(.94)">${side}<g transform="scale(-1,1)">${side}</g></g><path d="M0,-14Q16,-14 17,0Q17,12 11,22Q11,42 0,42T-11,22Q-17,12 -17,0Q-16,-14 0,-14z" fill="${CREAM}" stroke="${dark}" stroke-width="3" stroke-linejoin="round"/><path d="M-13,1L-4,5M13,1L4,5" stroke="${dark}" stroke-width="3.500" stroke-linecap="round"/><circle cx="-8" cy="9" r="3.400" fill="${dark}"/><circle cx="8" cy="9" r="3.400" fill="${dark}"/><path d="M-7,29Q0,25 7,29Q5,36 0,36T-7,29z" fill="${dark}"/><path d="M0,-9L4,-3L0,4L-4,-3z" fill="#5cc295"/>`;
+}
+const PLAYER_ANIMAL = ["", lionHead("#5a1009"), dragonHead("#0c2a63"), griffinHead("#4a220a"), deerHead("#043f28")];
 function emblem(player) {
-  const sign = player === 3 ? INK : "#fff";
-  return `<circle cx="10" cy="10" r="10" fill="${PLAYER_COLOR[player]}" stroke="${INK}" stroke-width="1.200"/><path d="${PLAYER_SIGN[player]}" fill="${sign}"/>`;
+  const ring = `<circle cx="10" cy="10" r="10" fill="none" stroke="${INK}" stroke-width="1.200"/>`;
+  return `<circle cx="10" cy="10" r="10" fill="${PLAYER_COLOR[player]}"/><g transform="translate(10,10) scale(.188)">${PLAYER_ANIMAL[player]}</g>${ring}`;
 }
 function emblemOnTile(player) {
   return player === 0 ? "" : `<g transform="translate(3,3)">${emblem(player)}</g>`;

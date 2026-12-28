@@ -37,7 +37,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D27 | Page | At the end it names the winner or a draw, and a button "New game" stands in the place of the empty pile. | R8 | By eye |
 | D28 | Page | On a wide screen the panel is beside the map, and on an upright screen below it. On a phone held sideways it is beside the map too. The page never scrolls sideways. | R9 | By eye |
 | D29 | Page | All scores are always visible. When something is finished, the points on the cards (D175) and the gain beside the scores (D102) tell what each player got and why. | R13 | By eye |
-| D30 | Page | Each card has a small round emblem in the corner: red with a triangle for player 1, blue with a square for player 2, none on the starting card. For players 3 and 4 see D142. | R18 | By eye |
+| D30 | Page | Each card has a small round emblem in the corner: red with a lion for player 1, blue with a dragon for player 2, none on the starting card. For players 3 and 4 see D142. | R18 | By eye |
 | D31 | Page | The chosen square shows the card slightly pale until it is placed. | R19 | By eye |
 | D32 | Controls | A click or tap on the card in the hand turns it. So do the key R, and Enter when the card has the focus. The message tells the players to tap the card. | R2 | By eye |
 | D33 | Controls | Dragging or the arrow keys move the map. The wheel, two fingers or the keys + and − change its size. "All" shows the whole map again. | R5 | By eye |
@@ -127,7 +127,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D119 | Page | The sky lies behind the map and takes no tap, except the moon (D193). With "Animals move" off, or less motion, hour, moon and colours stay as they are and no shooting star comes. | R64 | Test |
 | D120 | Page | At a new game the moon fades out, the sky gets dark in less than two seconds, and the moon fades in where it rises. Time never runs back. | R60, R62 | By eye |
 | D121 | Page | The moon is a picture of its own. New colours come twice a second, and its place changes with every picture (D276). Nothing on the map is drawn again for it. | R65 | By eye |
-| D122 | Page | One drawing makes the round emblem on the cards, in the bars, in the sentences and in the big points: red with a white triangle for player 1, blue with a white square for player 2 (D958). | R66 | Test |
+| D122 | Page | One drawing makes the round emblem on the cards, in the bars, in the sentences and in the big points: red with a lion for player 1, blue with a dragon for player 2 (D958). | R66 | Test |
 | D123 | Page | In a bar the flag stands on a small light square before the name, so that the red flag is also clear while the name has a red background. It is there from the first moment to the end. | R66 | By eye |
 | D124 | Page | Face to face, the bar on the side of player 2 names player 2 first, and the bar on the side of player 1 names player 1 first. | R67 | By eye |
 | D125 | Page | In every sentence the flag stands before "Player 1" or "Player 2" and never on another line than the name. A screen reader hears only the name. | R68 | Test |
@@ -146,7 +146,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D138 | Page | Around the table each bar is 76 high and turned to its edge. On a sideways screen the bars of players 2 and 4 take the whole side, and those of 1 and 3 lie between them. On an upright screen it is the other way round. | R74, R75 | Test |
 | D139 | Page | Beside each bar, at the right hand of its player, is room for the two buttons "All" and "⋯". They come with the turn, and never lie on the map. | R74, R75 | By eye |
 | D140 | Page | A bar holds the own flag and points first, then those of the others, and then the coins. The bar of the player whose turn it is also holds the card and the pile. | R77 | By eye |
-| D142 | Page | Emblem 3 is gold with a dark ring, emblem 4 green with a white cloth of two tails. Their marked squares are yellow and light green. | R76, R494 | Test |
+| D142 | Page | Emblem 3 is gold with a griffin, emblem 4 green with a deer. Their marked squares are yellow and light green. | R76, R494 | Test |
 | D144 | Page | At the end the own bar says "You win!", "You win together!", "You are second.", "third" or "fourth". | R79 | Test |
 | D145 | Page | There are bars at the edges only if the shorter side of the screen has at least 600 pixels and the longer one 760. On other screens the flags and points of 3 or 4 players stand in the one panel, without the word "Player". | R80 | Test |
 | D146 | Controls | With 3 or 4 players the checkbox is called "Around the table". It is on when a game starts on a touch screen, and off with a mouse. On a phone it is hidden. | R80, R81 | By eye |
@@ -1597,7 +1597,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D955 | Sinking | One must take one thing before one may leave. Leaving adds what is aboard to the points. When it breaks, all who are still there lose what is aboard and nothing else. When nothing is left to take, everybody sails away. | R491, R492 | Test |
 | D956 | Sinking | The Owl and the Fox compare what they can win with the danger that everybody sees. To the Owl the danger looks 1.4 times as large as it is, to the Fox 0.7 times. (`SINKING.dares`) | R493 | Test |
 | D957 | Page | The class Finale shows it on a sheet of its own: the island floats, shakes and loses tiles, the sea turns faster with the danger, the ships wait at the corners. A tap on a thing chooses it, then "Take it" or "Sail away with 15". The result of a shaking is seen only when it is over. The words face whoever has the turn. After it comes the crown, with what each one saved or lost and how much the island would still have held. | R490, R491, R492 | Test |
-| D958 | Page | One drawing makes the round emblem everywhere: red with a white triangle, blue with a white square, gold with a dark ring, green with a white cloth of two tails. | R494 | Test |
+| D958 | Page | One drawing makes the round emblem everywhere: a light head of a strong animal of the myths on the full colour of the player. Red is the lion of Nemea, blue the dragon of the Golden Fleece, gold the griffin, green the deer of Artemis with golden antlers. | R494 | Test |
 | D959 | Page | No building, no labyrinth, no creature and no dress has a violet colour. | R495 | Test |
 | D960 | Page | A plate has a picture, a name with the emblem of the owner, and rows: a word on the left, symbols on the right. A row without anything is not there. The names of goods stay below their symbols. | R496 | Test |
 | D961 | Page | Below the large picture of a creature stand its name and the same rows as on its plate, on a plate of their own, so nothing lies on the drawing. | R496, R498 | Test |
