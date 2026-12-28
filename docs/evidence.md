@@ -499,3 +499,7 @@ Not checked: a real iPad, Safari, a whole game from its first tile, no code revi
 **Version 71:** Claude had read "too much going on" as the pictures; the student meant the information below. The code of the nine pictures is again exactly that of version 69 (compared). R531: do two capsules stand below a picture, or is one of the five different? All 1349 tests pass. `verify.mjs`: no gap. The capsules of all five were measured in Chromium on four screens, from 320 pixels wide: each fits, in the picture and in the popup. Not checked: a real iPad.
 
 **Verdict of the student, 28 Dec, 22:21:** "accept and good night".
+
+## Step 65, version 72: the creatures are heard in their pictures
+
+R533: does a picture of a creature open in silence, or is Talos silent when he comes or when he is defeated? Cause: the noise began with the smoke on the map. The picture of Talos opens 2.8 seconds later, and his noise was a deep rumble that a small speaker hardly plays. The tests of D1033 and D1034 failed first, then passed. All tests pass. In Chromium all nine pictures play their sound at its moment. Not checked: a real iPad, Safari, and nobody has judged it by ear.

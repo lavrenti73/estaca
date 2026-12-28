@@ -224,8 +224,9 @@ test("D624: a fish is heard as a splash when it has arrived, and the last one as
   assert.match(scripts.at(-1).code, /now\.eaten === HUNGER\.fish \? "full" : "fish", FEEDING\.flies \/ 1000\]/);
 });
 
-test("D625: the harp comes only after the bubbles", () => {
-  assert.match(scripts.at(-1).code, /"calmed", now\.eaten > before\.eaten \? FEEDING\.flies \/ 1000 \+ 2 : afterLands\]/);
+test("D625: the harp comes only after the bubbles, with the magic in the picture of the nymph", () => {
+  const { flies } = read("FEEDING"), harp = read("SCENE_HEARD").nymph[0], opens = read("SCENES").nymph.waits;
+  assert.ok(harp[0] === "calmed" && opens + harp[1] >= flies / 1000 + 1.9, "2 seconds after the fish has landed");
 });
 
 // ---------- Princess Medusa, and stars

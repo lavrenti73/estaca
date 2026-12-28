@@ -109,10 +109,11 @@ test("D719: with a fish, the first tap on Scylla has her noise and the second on
   same([cries, calls], [["scylla"], ["fish"]]);
 });
 
-test("D721: each monster has a voice, and only Talos another one than when he comes", () => {
-  const voices = plain(read("VOICE")), sounds = plain(read("SOUND"));
+test("D721: each monster has one voice, for a tap and for when it comes", () => {
+  const voices = plain(read("VOICE")), heard = plain(read("SCENE_HEARD"));
   same(Object.keys(voices).sort(), ["medusa", "minotaur", "scylla", "talos"]);
-  same(Object.keys(voices).filter((who) => voices[who] !== who), ["talos"]);
+  for (const [who, voice] of Object.entries(voices)) same(heard[who === "minotaur" ? "out" : who][0][0], voice);
+  const sounds = plain(read("SOUND"));
   for (const name of [...Object.values(voices), "cannon", "splat", "wings", "falling", "sea"]) assert.ok(sounds[name].tape in read("RECORDING"), name);
 });
 

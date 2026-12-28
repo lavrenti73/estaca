@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="71">
+<meta name="version" content="72">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -3622,7 +3622,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 71, made: "28 Dec 2026, 22:18" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 72, made: "28 Dec 2026, 22:37" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -10378,6 +10378,18 @@ const SCENES = {
   talos: { waits: 2.8, still: 1.9, title: "Talos", who: "talos" },
   sleeper: { waits: 1.2, still: 5, title: "Sleeping Talos" },
 };
+// What one hears in each picture, and at which of its moments. So a sound never comes before a picture that had to wait.
+const SCENE_HEARD = {
+  out: [["minotaur", 1.2]], // he roars
+  comes: [["oracle", 1.9]], // her wand sparkles
+  meets: [["calmed", 1.8]],
+  scylla: [["scylla", 0.7]], // she comes out of the water
+  nymph: [["calmed", 2.1]],
+  medusa: [["medusa", 0.7]],
+  girl: [["calmed", 2.1]],
+  talos: [["stomps", 0.1], ["rock", 3.2]], // two of his steps, and then his rock hits the ship
+  sleeper: [["pull", 1.5], ["colossus", 2.3]], // the plug comes out; his bronze creaks while he sinks down, and a gong sounds
+};
 const DEFEATED = { meets: REWARD, nymph: HUNGER.last, girl: MIRROR_POINTS, sleeper: PLUG.last }; // the scenes in which a monster is defeated, and the points
 const SCENE = { tapFrom: 0.6, lasts: 12, opens: 0.35, closes: 0.45 };
 const SHORT_SCENE = { lasts: 4, from: 0.5, pace: 1.2 }; // from the second time in a game on: only the name below it, and faster
@@ -10465,9 +10477,17 @@ class Scene {
   // So many seconds passed. A picture that is not open yet waits until everybody has read the welcome to a new age.
   grow(seconds) {
     if (this.page.waitsForAge && !this.isOpen) return;
+    const before = this.playing.age;
     this.playing.age += seconds;
+    this.sound(before);
     if (this.playing.age > Scene.lengthOf(this.playing)) this.playNext();
     else this.draw(this.playing);
+  }
+  // What one hears between the age before and now.
+  sound(before) {
+    const { kind, age, isShort } = this.playing;
+    const momentAt = (time) => (time < 0 ? -1 : Scene.momentOf(time, isShort));
+    for (const [name, moment] of SCENE_HEARD[kind]) if (momentAt(before) < moment && moment <= momentAt(age)) this.page.sounds.play(name);
   }
   static lengthOf({ isShort }) {
     return isShort ? SHORT_SCENE.lasts : SCENE.lasts;
@@ -11734,7 +11754,6 @@ const SOUND = {
   fish: { tape: "fish", level: 0.85 }, // a splash
   full: { tape: "full", level: 0.85 }, // the last one: a splash, a gulp and bubbles
   medusa: { tape: "medusa", level: 0.83 },
-  talos: { tape: "quake", level: 0.5 },
   rock: { tape: "fish", level: 0.85 },
   pull: { tape: "build", level: 0.7 },
   calmed: { tape: "calmed", level: 0.29 },
@@ -12060,6 +12079,7 @@ class Sounds {
     this.musician.begin();
   }
   // Compares the game with how it was before. So the moves of the computer sound the same as those of a person.
+  // The creatures are not here: one hears them in their round picture (SCENE_HEARD).
   listen(game) {
     try {
       const now = Sounds.snapshot(game);
@@ -12069,19 +12089,15 @@ class Sounds {
       Speaker.tell(error);
     }
   }
-  static snapshot({ hand, newest, isDecided, score, scourges, board: { minotaur } }) {
+  static snapshot({ hand, newest, isDecided, score, scourges }) {
     return {
       hand,
       turns: hand?.turns ?? 0,
       newest,
       finished: score.lastFinished,
-      beast: minotaur.place !== null,
-      princesses: minotaur.princesses.length,
-      out: scourges?.out ?? null,
       eaten: scourges?.eaten ?? 0,
       pulled: scourges?.pulled ?? 0,
       wrecks: scourges?.wrecks.size ?? 0,
-      turned: Object.keys(scourges?.turned ?? {}).length,
       over: isDecided,
     };
   }
@@ -12096,13 +12112,9 @@ class Sounds {
       [isLaid, "lay", 0],
       [isLaid && now.newest.crossing, "coin", (0.95 * COIN_FALLS) / 1000],
       ...lands.map((name, i) => [true, name, landAt(i)]),
-      [now.beast && !before.beast, "minotaur", CAST.out + 0.8],
-      [now.out !== null && now.out !== before.out, now.out, afterLands],
       [now.eaten > before.eaten, now.eaten === HUNGER.fish ? "full" : "fish", FEEDING.flies / 1000],
       [now.pulled > before.pulled, "pull", 0.5],
       [now.wrecks > before.wrecks, "rock", TALOS_MARCHES / 1000 + ROCK_FLIES],
-      [now.turned > before.turned, "calmed", now.eaten > before.eaten ? FEEDING.flies / 1000 + 2 : afterLands],
-      [now.princesses > before.princesses, "calmed", CAST.smoke],
       [now.over && !before.over, "end", afterLands + SONG_WAITS],
     ];
     return all.filter(([isHeard]) => isHeard).map(([, name, wait]) => ({ name, wait }));
@@ -15483,7 +15495,7 @@ function sinkAtOnce(players, rival) {
 }
 const chooser = document.createElement("dialog");
 chooser.id = "chooser";
-chooser.innerHTML = `<style>#chooser{width:min(92vw,420px);box-sizing:border-box;padding:22px;border:3px solid #1d4f91;border-radius:22px;background:#fff8e2;color:#14233f;text-align:center;font:17px/1.4 Commissioner,system-ui,sans-serif}#chooser::backdrop{background:#0f2138cc}#chooser h2{margin:0 0 6px;font:700 27px/1.2 "GFS Didot",serif}#chooser p{margin:0 0 14px}#chooser button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:16px;background:#1d4f91;color:#fff;font-weight:650}@media(max-height:500px){#chooser{width:min(92vw,560px);padding:14px}#chooser .ends{display:grid;grid-template-columns:1fr 1fr;gap:8px}#chooser button{margin:0}}#chooser button[data-rival]{background:#ffb75e;color:#14233f}</style><h2>The last tile is laid</h2><p>This is only the end of a game. Who plays it?</p><div class="ends">${[2, 3, 4].map((n) => `<button data-n="${n}">${n} players</button>`).join("")}<button data-n="2" data-rival="Owl">Me and the Owl</button><button data-n="2" data-rival="Fox">Me and the Fox</button></div>`;
+chooser.innerHTML = `<style>#chooser{width:min(92vw,420px);box-sizing:border-box;padding:22px;border:0;border-radius:18px;background:#f6ecca;color:#14233f;text-align:center;font:17px/1.4 Commissioner,system-ui,sans-serif}#chooser::backdrop{background:#0f2138cc}#chooser h2{margin:0 0 6px;font:700 27px/1.2 "GFS Didot",serif}#chooser p{margin:0 0 14px}#chooser button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:12px;background:#14233f;color:#fff;font-weight:650}@media(max-height:500px){#chooser{width:min(92vw,560px);padding:14px}#chooser .ends{display:grid;grid-template-columns:1fr 1fr;gap:8px}#chooser button{margin:0}}#chooser button[data-rival]{background:#ffc93c;color:#14233f}</style><h2>The last tile is laid</h2><p>This is only the end of a game. Who plays it?</p><div class="ends">${[2, 3, 4].map((n) => `<button data-n="${n}">${n} players</button>`).join("")}<button data-n="2" data-rival="Owl">Me and the Owl</button><button data-n="2" data-rival="Fox">Me and the Fox</button></div>`;
 document.body.append(chooser);
 chooser.addEventListener("cancel", (event) => event.preventDefault());
 chooser.addEventListener("click", ({ target }) => {

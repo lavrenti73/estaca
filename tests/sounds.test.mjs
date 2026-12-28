@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Pile } = loadRules();
-const { Painter, Rooms, Sounds, Speaker, Statue, controlsOf, pageWith, read, screen } = loadPage();
+const { Painter, Rooms, Scene, Sounds, Speaker, Statue, controlsOf, pageWith, read, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected, why) => assert.deepEqual(plain(actual), expected, why);
 const names = (heard) => plain(heard).map(({ name }) => name);
@@ -65,33 +65,54 @@ test("D499: several lands sound one after another, 0.5 seconds apart, and each l
   same(all.map(({ wait }) => wait), [0, 0.5, 1, 1.5]);
 });
 
-test("D490: the coin, the monsters and the end of the game", () => {
+test("D490: the coin and the end of the game", () => {
   same(names(laid({ newest: { row: 0, column: 1, crossing: {} } })), ["lay", "coin"]);
-  same(names(laid({ beast: true })), ["lay", "minotaur"]);
-  same(names(laid({ out: "scylla" })), ["lay", "scylla"]);
-  same(names(laid({ out: "medusa", turned: 1 })), ["lay", "medusa", "calmed"]);
-  same(names(laid({ princesses: 1 })), ["lay", "calmed"]);
   same(names(laid({ over: true })), ["lay", "end"]);
   const waits = plain(laid({ over: true, finished: [{ land: "L", size: 2 }, { land: "R", size: 2 }] }));
   assert.ok(waits.at(-1).name === "end" && waits.at(-1).wait > 1.5, "the song comes after the lands");
 });
 
-test("D490: a scourge that a fish turns back is heard without a card, and so is one that comes with a new age", () => {
-  const before = Sounds.snapshot(gameWith(["PPPP"], "PPPP", true));
-  same(names(Sounds.heardBetween({ ...before, out: "scylla" }, { ...before, turned: 1 })), ["calmed"]);
-  same(names(Sounds.heardBetween(before, { ...before, out: "scylla" })), ["scylla"]);
+// Plays one round picture from the time before it opens, and gives what one hears and how many seconds after it opened.
+function heardIn(kind, { isKnown = false, waitsFor = 0, closesAt = Infinity } = {}) {
+  const game = gameWith(["PPPP"], "PPPP", true), scene = new Scene(null), all = [];
+  let age = 0;
+  scene.page = Object.assign(pageWith(game), { signs: { prizesFrom: () => [], showAfterScene() {} }, flights: { flyPrizes: () => 0 }, sounds: { play: (name) => all.push([name, Math.round(age * 10) / 10]) } });
+  Object.defineProperty(scene.page, "waitsForAge", { get: () => waitsFor > 0 });
+  Object.assign(scene, { draw() {}, stop() { scene.playing = null; } });
+  if (isKnown) scene.known.add(kind);
+  scene.add(kind, { row: 0, column: 0 }, 1);
+  for (let i = 0; i < 400 && scene.playing; i++) {
+    waitsFor -= 0.05;
+    scene.grow(0.05);
+    age = scene.playing?.age ?? 0;
+    if (age >= closesAt) scene.close();
+  }
+  return all;
+}
+const near = (heard, expected) => {
+  same(heard.map(([name]) => name), expected.map(([name]) => name));
+  heard.forEach(([name, time], i) => assert.ok(Math.abs(time - expected[i][1]) < 0.2, `${name} at ${time}`));
+};
+
+test("D1033: every creature is heard while its picture is open, and Talos stamps, and his rock falls into the sea", () => {
+  near(heardIn("talos"), [["stomps", 0.1], ["rock", 3.2]]);
+  for (const [kind, name] of [["out", "minotaur"], ["scylla", "scylla"], ["medusa", "medusa"], ["comes", "oracle"]]) same(heardIn(kind).map(([one]) => one), [name]);
+  for (const kind of ["meets", "nymph", "girl"]) assert.equal(heardIn(kind).at(-1)[0], "calmed", kind);
+  near(heardIn("sleeper"), [["pull", 1.5], ["colossus", 2.3]]);
 });
 
-test("D490: a snapshot knows the Minotaur, the princesses and the scourges of a real game", () => {
-  const game = gameWith(["PPPP"], "PPPP", true);
-  same([Sounds.snapshot(game).beast, Sounds.snapshot(game).out, Sounds.snapshot(game).turned], [false, null, 0]);
-  game.board.minotaur.place = { row: 0, column: 0 };
-  game.board.minotaur.princesses = [{ row: 0, column: 0 }];
-  Object.assign(game.scourges, { out: "scylla", place: { row: 0, column: 0 } });
-  const { beast, princesses, out } = Sounds.snapshot(game);
-  same([beast, princesses, out], [true, 1, "scylla"]);
-  game.scourges.transform();
-  same([Sounds.snapshot(game).out, Sounds.snapshot(game).turned], [null, 1]);
+test("D1033: the noise waits when the welcome to a new age holds the picture back", () => {
+  near(heardIn("talos", { waitsFor: 9 }), [["stomps", 0.1], ["rock", 3.2]]);
+});
+
+test("D1033: a picture that somebody closes says nothing more, and a short one is heard too", () => {
+  near(heardIn("talos", { closesAt: 1 }), [["stomps", 0.1]]);
+  near(heardIn("out", { isKnown: true }), [["minotaur", 0.6]]);
+});
+
+test("D1034: the map itself is silent about who comes and who is turned back, so that nothing is heard twice", () => {
+  const before = Sounds.snapshot(gameWith(["PPPP"], "PPPP", true));
+  same(names(Sounds.heardBetween(before, { ...before, out: "talos", beast: true, turned: 1, princesses: 1 })), []);
 });
 
 // ---------- The cicadas and the owl.

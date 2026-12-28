@@ -19,6 +19,7 @@ function withStories(minotaur = {}, scourges = {}) {
   const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, eaten: 0, pulled: 0, turned: { scylla: HERE, medusa: HERE }, place: HERE } };
   const closed = [], flown = []; // when the last scene has closed, and whose points fly
   const page = { game, waitsForAge: false, signs: { showAfterScene: () => closed.push("closed"), prizesFrom: ({ kind }) => [kind] }, flights: { flyPrizes: ([kind]) => { flown.push(kind); return 0; } } };
+  page.sounds ??= { play() {} };
   const scene = new Scene(page);
   scene.draw = () => {};
   scene.begin();
