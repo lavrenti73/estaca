@@ -377,3 +377,5 @@ Not checked: a real iPad, Safari, and Talos on the screen, who uses the same sig
 | Her turn, measured | R477 | 1.2 to 1.7 seconds, and 2.9 to 3.9 seconds when she builds |
 
 Found on the way: a computer as third or fourth player counted its own points wrongly, which nobody could meet before. Points of 10 and more now fit on their sign for everybody. On very small phones one still scrolls in "Who plays?" to reach the Owl and the Fox. Not checked: a real iPad, Safari, and how strong Eris is against real people. No code review.
+
+**Validation:** the student accepted version 60 by card, about two minutes after it was delivered (28 Dec, 12:15), without naming a "Fails if" or "Not met if". Not reported yet: a whole game against Eris, whether she is too strong or too weak for real people, and what would show the kids that she is no good.
