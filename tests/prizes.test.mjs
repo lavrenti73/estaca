@@ -169,9 +169,9 @@ test("D901: the five new recordings are there, the voice that a program made is 
 const CORNERS = ["CCPP", "LLPP", "OOPP", "MMPP"];
 const isRound = (edges) => [0, 1, 2, 3].some((n) => /^([CLOMH])\1PP$/.test(edges.slice(n) + edges.slice(0, n)));
 
-test("D898: a long game and Mayhem have two corners of each land, a normal game one, and all keep their number of tiles", () => {
+test("D898: a long game has two corners of each land, a normal game one, and all keep their number of tiles", () => {
   const LENGTHS = read("LENGTHS");
-  for (const [name, all, each] of [["normal", 96, 1], ["long", 144, 2], ["mayhem", 192, 2]]) {
+  for (const [name, all, each] of [["normal", 96, 1], ["long", 144, 2]]) {
     const { cards } = new Pile(LENGTHS[name]);
     assert.equal(cards.length, all, name);
     for (const corner of CORNERS) assert.equal(cards.filter((edges) => edges === corner).length, each, `${name} ${corner}`);
@@ -203,12 +203,32 @@ test("D899: in the bars along the edge there are 12 pixels between points of fou
 });
 
 test("D900: with four players the points of the others stand below their flags, so that they do not reach the coin", () => {
-  const bar = ".four.table:not(.over, .tight)";
-  assert.match(rule(`${bar} .player:not(.mine)`), /flex-direction: column/);
-  const chip = Math.max(size(`${bar} .player:not(.mine)`, "min-width"), 4 * DIGIT * size(`${bar} .player b`, "font-size"));
+  const bar = ".four.table:not(.over, .tight)", others = ".four.table:not(.over) .player:not(.mine)";
+  assert.match(rule(others), /flex-direction: column/);
+  const chip = Math.max(size(others, "min-width"), 4 * DIGIT * size(`${bar} .player b`, "font-size"));
   const own = `${bar} .player.mine`;
   const plate = size(own, "padding", 1) + size(own, "padding", 3) + size(own, "gap") + size(`${own} > .flag`, "width") + 4 * DIGIT * size(`${own} b`, "font-size");
   const chest = 6 * size(".token", "width") + 5 * size(`${bar} .purse`, "gap");
   const free = 680 - 20 - 3 * 10 - 62 - 62 - chest - plate - 3 * (chip + 8);
   assert.ok(free + 10 >= 12, `${free + 10}`);
+});
+
+// The student saw it with two people and Eris: the first good lay on the last digit of the points.
+test("D934: with three around the table the points of the others stand below their flags, and four digits stay clear of the coin, also with Eris", () => {
+  const bar = ".many.table:not(.over, .four, .tight)", others = ".many.table:not(.over, .four) .player:not(.mine)";
+  assert.match(rule(others), /display: grid/);
+  assert.match(rule(`${others} > .flag:not(:has(+ .head)), ${others} > b`), /grid-column: 1 \/ -1/);
+  const digits = 4 * DIGIT * size("body:not(.over) .player b", "font-size");
+  const own = ":is(.table, .low):not(.over) .player.mine";
+  const plate = size(own, "padding", 1) + size(own, "padding", 3) + size(own, "gap") + size(`${own} > .flag`, "width") + 4 * DIGIT * size(`${own} b`, "font-size");
+  const head = 28 + 3 + 24 + 8; // her flag beside her head, and the room at both sides
+  const chips = Math.max(size(others, "min-width"), digits + 10) + Math.max(head, digits + 10);
+  const edge = size(`${bar} :is(#panel, .bar)`, "padding-inline"), gap = size(`${bar} :is(#panel, .bar)`, "column-gap");
+  const chest = 6 * size(".token", "width") + 5 * size(".civ .purse", "gap");
+  const free = 680 - 2 * edge - 4 * gap - 62 - 62 - chest - plate - chips - 2 * size(`${bar} :is(.who, .others)`, "gap");
+  assert.ok(free + gap >= 12, `${free + gap}`);
+});
+
+test("D935: in a short bar the points of three others stand below their flags too", () => {
+  assert.match(rule(".four.table:not(.over) .player:not(.mine)"), /flex-direction: column/);
 });

@@ -191,12 +191,12 @@ test("D321: a treasury gives the good one has least of: wood before oil before f
   same([goodFrom(0, 0, 0, 0), goodFrom(2, 1, 1, 1), goodFrom(2, 2, 1, 1), goodFrom(2, 2, 2, 1)], ["W", "O", "L", "M"]);
 });
 
-test("D349: every evening an agora gives its owner 1 point, in every age", () => {
+test("D349: every evening an agora gives its owner 2 points, in every age", () => {
   for (const age of [1, 2, 3]) {
     const { civilisation } = gameWithVillage({ L: 1, M: 1 }, { age });
     same(civilisation.payToday(), []);
     civilisation.build(civilisation.sites.at(-1), "agora", 1);
-    same(civilisation.payToday().map(({ player, points }) => [player, points]), [[1, 1]]);
+    same(civilisation.payToday().map(({ player, points }) => [player, points]), [[1, 2]]);
   }
 });
 
@@ -439,7 +439,7 @@ test("D332: ships and agoras are paid in the evening, together with the trade ro
   game.reveal();
   const [{ row, column }] = game.places;
   game.choose(row, column); game.choose(row, column);
-  same([game.score.totals, game.score.lastExtras.length], [[1, 2], 3]);
+  same([game.score.totals, game.score.lastExtras.length], [[2, 2], 3]);
 });
 
 test("D333: a wonder gives 12 points", () => {
@@ -514,7 +514,6 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
       const { canGive, sitesToBuild, player } = game;
       if (canGive && chance() < 0.6) game.give();
       else if (sitesToBuild.length > 0) game.build(sitesToBuild[0], game.civilisation.choicesFor(sitesToBuild[0], player)[0]);
-      if (game.isLastRound) game.throwAll();
       if (game.isPileOut) continue;
       game.reveal();
       while (game.places.length === 0) game.turn();

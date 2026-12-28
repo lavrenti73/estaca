@@ -22,18 +22,18 @@ test("D391: with 96 cards there are six evenings, one in each day", () => {
   same(new Civilisation(2, 96).evenings, [12, 28, 44, 60, 76, 92]);
 });
 
-test("D391: in the evening a trade road pays 1, or 2 with a building in its city, and an agora 1", () => {
+test("D391: in the evening a trade road pays 1, or 2 with a building in its city, a theatre 1 and an agora 2", () => {
   const civ = civWith([5, 5, 5, 5], { lands: "CV" }), [city, village] = civ.sites;
   civ.roads.push({ cards: new Set(city.cards), owners: [1] });
   same(civ.payToday().map(({ points }) => points), [1]);
   civ.build(city, "theatre", 1);
-  same(civ.payToday().map(({ points }) => points), [2]);
-  civ.build(village, "agora", 1);
   same(civ.payToday().map(({ points }) => points), [2, 1]);
+  civ.build(village, "agora", 1);
+  same(civ.payToday().map(({ points }) => points), [2, 1, 2]);
 });
 
-test("D393: from the Archaic Age on the first ship pays its owner 1, and in the Bronze Age none does", () => {
-  for (const [age, paid] of [[1, []], [2, [[1, 1]]], [3, [[1, 1]]]]) {
+test("D393: a harbour pays its owner 1 in every age: before the Archaic Age by itself, and then by its ship, never twice", () => {
+  for (const [age, paid] of [[1, [[1, 1]]], [2, [[1, 1]]], [3, [[1, 1]]]]) {
     const civ = civWith([1, 0, 1, 0], { lands: "L", age });
     civ.build(civ.sites[0], "harbour", 1);
     same(civ.payToday().map(({ player, points }) => [player, points]), paid);

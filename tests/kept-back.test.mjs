@@ -46,7 +46,7 @@ test("D915: for a road that still pays 1, only the missing 1 is kept back", () =
   civilisation.roads[0].cards = new Set([...civilisation.roads[0].cards].slice(0, 3));
   civilisation.sites[0].cards.add([...civilisation.roads[0].cards].at(-1)); // the city touches the road,
   civilisation.scourges.turnsToStone = ({ building }) => Boolean(building); // and only the theatre is stone
-  same(civilisation.withheldToday().map(({ player, points }) => [player, points]), [[1, 1], [2, 1]]);
+  same(civilisation.withheldToday().map(({ player, points }) => [player, points]), [[1, 1], [2, 1], [1, 1]]); // the last one is the 1 of the theatre itself
 });
 
 test("D916: each thing shows its points, crossed out, with the head of the monster, and a stopped road has a grey line", () => {

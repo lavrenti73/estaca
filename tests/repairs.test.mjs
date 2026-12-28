@@ -80,14 +80,14 @@ test("D484: a fault after a new game began changes nothing in it", async () => {
   same([next.board.cards.length, next.hand], [1, null]);
 });
 
-test("D485: when no card fits any more after the computer has built, its last turn comes, and then that of the player", async () => {
+test("D485: when no card fits any more after the computer has built, the game is over", async () => {
   const { game, page, said, controls } = rivalsTurn();
   let deeds = 1;
   game.rival.chooseDeed = () => (deeds-- > 0 ? {} : null);
   controls.letRivalAct = async () => { game.pile.cards = []; return true; };
   await controls.playRival();
-  same([game.persians.heard, game.isLastRound, game.player, game.hand, said], [1, true, 1, null, []]);
-  assert.ok(page.drawn > 0, "the last round is drawn");
+  same([game.over, game.hand, said], [true, null, []]);
+  assert.ok(page.drawn > 0, "the end is drawn");
 });
 
 test("D486: alone, a tap on the chest of the computer opens no list, also while it plays", () => {

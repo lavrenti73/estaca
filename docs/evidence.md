@@ -379,3 +379,16 @@ Not checked: a real iPad, Safari, and Talos on the screen, who uses the same sig
 Found on the way: a computer as third or fourth player counted its own points wrongly, which nobody could meet before. Points of 10 and more now fit on their sign for everybody. On very small phones one still scrolls in "Who plays?" to reach the Owl and the Fox. Not checked: a real iPad, Safari, and how strong Eris is against real people. No code review.
 
 **Validation:** the student accepted version 60 by card, about two minutes after it was delivered (28 Dec, 12:15), without naming a "Fails if" or "Not met if". Not reported yet: a whole game against Eris, whether she is too strong or too weak for real people, and what would show the kids that she is no good.
+
+## Step 61, version 61
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N191 to N195, R480 to R487, D934 to D947. One box less: Persians |
+| Implementation | Design | `verify.mjs`: no gap. New tests in `income.test.mjs`, `mayhem.test.mjs` and `prizes.test.mjs`, most of them written after the code. The tests of the battle went with it; others were changed where a number changed |
+| The bars, measured in Chromium | R480 | Before: with two people and Eris the first good lay 4 pixels on the points with two digits, 36 with three and 43 with four. Now 41, 27 and 14 pixels of room. 418 layouts in 19 sizes of screen, with 2, 3 and 4 digits: no overlap |
+| Whole games to the crown, by script in Chromium | R481, R482, R483 | Six games with the last tiles played on the page: two, three and four people, alone against the Fox, with Eris, without "Civilisation", with War and with Mayhem, 96 and 144 tiles, tablet and phone. The crown came 0.7 to 1.5 seconds later, "New game" worked, no error on the page |
+| Broken on purpose | D942, D939, D934 | The harbour paid twice, a fire of 3 tiles, and the old rooms of 16 pixels in the bars: each time the right test failed. Repaired |
+| Aiming, by script in Chromium | R486, R487 | Tablet and phone: a tap on a theatre, a harbour, a taverna and an oracle chose the tile that carries each. A second tap shot, and the theatre fell |
+
+Not checked: a real iPad, Safari, no code review, long games of three and four people in the simulation.

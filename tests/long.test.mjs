@@ -17,24 +17,28 @@ function mapOf(...cards) {
   return board;
 }
 
-test("D647: who plays alone chooses normal or long, and normal is chosen at first", () => {
+test("D647: whoever plays chooses normal or long, and normal is chosen at first", () => {
   const choice = html.match(/<div id="length"[\s\S]*?<\/div>/)[0];
   assert.match(choice, /value="normal" checked><span><b>Normal<\/b><small>96 tiles/);
   assert.match(choice, /value="long"><span><b>Long<\/b><small>144 tiles/);
-  assert.ok(html.indexOf("Or play alone") < html.indexOf(choice) && html.indexOf(choice) < html.indexOf('id="rivals"'));
+  assert.ok(html.indexOf('id="warLabel"') < html.indexOf(choice) && html.indexOf(choice) < html.indexOf("Or play alone"));
 });
 
-test("D648: the chosen length counts, and a game of several people is always normal", () => {
-  const begin = (...choice) => {
+test("D648: the chosen length counts for every number of players, alone or together", () => {
+  const { document } = screen, { querySelector } = document;
+  const begin = (value, ...choice) => {
     let started = null;
+    document.querySelector = (selector) => (selector === "#length :checked" ? { value } : querySelector(selector));
     screen.elements = { players: { close() {} }, civ: { checked: true }, pile: { focus() {} } };
     controlsOf({ start: (game) => { started = game; }, sounds: { play() {} } }).newGame(...choice);
     screen.elements = {};
     return [started.pile.left, started.days, started.civilisation.evenings.length];
   };
-  assert.deepEqual(begin(3), [96, 6, 6]);
-  assert.deepEqual(begin(2, new Rival("Fox")), [96, 6, 6]);
-  assert.deepEqual(begin(2, new Rival("Fox"), lengths().long), [144, 9, 9]);
+  assert.deepEqual(begin("normal", 3), [96, 6, 6]);
+  assert.deepEqual(begin("normal", 2, new Rival("Fox")), [96, 6, 6]);
+  assert.deepEqual(begin("long", 2, new Rival("Fox")), [144, 9, 9]);
+  for (const players of [2, 3, 4]) assert.deepEqual(begin("long", players), [144, 9, 9]);
+  document.querySelector = querySelector;
 });
 
 test("D649: the 48 extra cards are 15 roads, 21 with one land and 12 fillers, and no temple is among them", () => {

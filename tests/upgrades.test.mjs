@@ -76,8 +76,8 @@ test("D834: it cannot grow without the goods, open, of stone, after the last eve
   same(civilisation.choicesFor(site, 1), []);
 });
 
-test("D835: the bigger building pays 3 more every evening, 2 in a long game and in Mayhem, and nothing while it is open", () => {
-  for (const [length, pays] of [["normal", 3], ["long", 2], ["mayhem", 2]]) {
+test("D835: the bigger building pays 3 more every evening, 2 in a long game, and nothing while it is open", () => {
+  for (const [length, pays] of [["normal", 3], ["long", 2]]) {
     const { game, site, civilisation } = gameWith("C", "theatre", { length });
     const today = () => civilisation.payingBuildings?.find((one) => one.site === site)?.points ?? civilisation.everyEvening(site.building);
     const before = today();
@@ -87,7 +87,7 @@ test("D835: the bigger building pays 3 more every evening, 2 in a long game and 
   const { game, site, civilisation } = gameWith("C", "theatre");
   game.build(site, "theatre");
   const paid = () => civilisation.payToday().filter(({ player }) => player === 1).reduce((sum, { points }) => sum + points, 0);
-  assert.equal(paid(), 3);
+  assert.equal(paid(), 1 + 3);
   site.isBroken = true;
   assert.equal(paid(), 0);
 });
@@ -104,7 +104,7 @@ test("D837: an upgrade gives no points at once", () => {
   same(game.score.totals, before);
 });
 
-test("D845: the Owl and the Fox upgrade before they give when it brings 9 points or more, and not for less than 4", () => {
+test("D845: the Owl and the Fox upgrade before they give when it brings 9 points or more, and still for the last evening", () => {
   for (const name of ["Owl", "Fox"]) {
     const { game, site, civilisation } = gameWith("C", "theatre"), rival = new Rival(name);
     rival.wantsToGive = () => true;
@@ -113,7 +113,8 @@ test("D845: the Owl and the Fox upgrade before they give when it brings 9 points
     assert.equal(deedWith(2).isGift, true, "6 points are less than a gift");
     rival.wantsToGive = () => false;
     assert.equal(deedWith(2).site, site);
-    assert.notEqual(deedWith(1)?.site, site, "3 points are too few");
+    assert.equal(deedWith(1).site, site, "goods that are left are worth nothing at the end");
+    assert.notEqual(deedWith(0)?.site, site);
     assert.ok(game);
   }
 });
@@ -142,8 +143,7 @@ test("D839: the next player can give again", () => {
 test("D840: the stones of each statue, by players and by length", () => {
   const needs = (length, players) => plain(new Ages(players, read("LENGTHS")[length]).statue);
   same([2, 3, 4].map((players) => needs("normal", players)), [[7, 9, 8, 11], [4, 5, 5, 8], [3, 4, 4, 6]]);
-  same([2, 3, 4].map((players) => needs("mayhem", players)), [[16, 20, 18, 32], [10, 13, 12, 22], [8, 10, 9, 17]]);
-  same(needs("long", 2), [11, 14, 14, 20]);
+  same([2, 3, 4].map((players) => needs("long", players)), [[11, 14, 14, 20], [7, 9, 8, 15], [6, 7, 7, 11]]);
 });
 
 test("D841: a gift brings 4 points when the statue is finished", () => {
@@ -151,11 +151,6 @@ test("D841: a gift brings 4 points when the statue is finished", () => {
   ages.addGift(1);
   ages.raise(0, ages.missing);
   same(ages.opening.shares, [{ player: 1, points: 4 }]);
-});
-
-test("D846: the fleet of the long game has 39 ships, and War brings no more", () => {
-  const ships = (length, isWar) => Game.for(2, null, true, read("LENGTHS")[length], isWar).persians.ships;
-  same([ships("long", false), ships("long", true), ships("normal", true) - ships("normal", false)], [39, 39, 0]);
 });
 
 test("D842: a finished Colossus counts no more gifts and no more stones", () => {
@@ -187,7 +182,6 @@ test("D854: the finished Colossus does not shine, and his welcome says what he i
   const finished = gameOn(pair("C", 0, 0), { age: LAST }), { ages } = finished.civilisation;
   ages.raise(0, ages.missing);
   assert.equal(pageOf(finished).statue.shines, false);
-  assert.match(words(read("COLOSSUS_STANDS").can), /5 ships/);
   assert.match(words(read("COLOSSUS_STANDS").can), /no more gifts/);
 });
 
@@ -198,9 +192,8 @@ test("D850: whoever holds the statue reads what is missing, the gift, that there
     return words(pageOf(game).explainer.statue());
   };
   for (const one of [/Athena/, /7 stones to go/, /3 different goods/, /\+3 now and \+4/, /One gift in a turn/, /Archaic Age begins/]) assert.match(says(1), one);
-  for (const one of [/The Colossus/, /11 stones to go/, /with bronze/, /5 ships/]) assert.match(says(LAST), one);
+  for (const one of [/The Colossus/, /11 stones to go/, /with bronze/]) assert.match(says(LAST), one);
   assert.match(says(LAST, true), /no more gifts/);
-  assert.match(says(LAST, true), /5 ships/);
 });
 
 // ---------- What one sees of an upgrade
@@ -384,38 +377,7 @@ test("D860: ships, small temples, treasuries and elephants have a sound and a mo
 
 // ---------- The last popup, and the note about an enlarged page
 
-const { Persians } = loadRules();
 const sumOf = (list) => list.reduce((sum, one) => sum + one, 0);
-
-test("D861: the ships that everybody sank are together exactly the fleet, with those of the Colossus", () => {
-  same([Persians.shareOut(41, [49, 16]), Persians.shareOut(41, [10, 20]), Persians.shareOut(10, [0, 9, 9, 9])], [[31, 10], [10, 20], [0, 4, 3, 3]]);
-  for (let ships = 1; ships < 50; ships++) assert.equal(sumOf(Persians.shareOut(ships, [23, 31, 7])), ships);
-  for (const [colossusStands, goods, expected] of [[true, [49, 16], [5, 31, 10]], [false, [49, 16], [0, 35, 11]], [true, [20, 10], [5, 20, 10]]]) {
-    const game = gameOn(pair("C", 0, 0), { age: LAST }), { persians, civilisation } = game;
-    if (colossusStands) civilisation.ages.raise(0, civilisation.ages.missing);
-    persians.ships = 46;
-    persians.thrown = goods;
-    civilisation.goods[0] = { ...NOTHING };
-    persians.fight(game);
-    same([persians.end.ofColossus, ...persians.end.by.map(({ share }) => share)], expected);
-    same(persians.end.saviours, [1]);
-  }
-});
-
-test("D862: the last popup says who sank how many of the fleet, what the Colossus sank, and what the goods paid", () => {
-  const game = gameOn(pair("C", 0, 0), { age: LAST }), page = pageOf(game);
-  game.persians.ships = 46;
-  game.persians.end = { holds: true, missing: 0, colossus: 5, ofColossus: 5, by: [{ player: 1, all: 49, share: 31, goods: 31 }, { player: 2, all: 16, share: 10, goods: 0 }], saviours: [1] };
-  const inside = {};
-  screen.elements = { crown: { querySelector: () => inside } };
-  page.armada.openFor = () => {};
-  page.armada.crown();
-  screen.elements = {};
-  const says = words(inside.innerHTML);
-  for (const one of [/All 46 Persian ships/, /sank the most ships: 31\./, /The Colossus ?5/, /62 for the goods/, /shared out/]) assert.match(says, one);
-  same([...inside.innerHTML.matchAll(/class="sank">(\d+) /g)].map(([, count]) => Number(count)), [31, 10, 5]);
-  assert.equal(says.match(/for the goods/g).length, 1, "whoever threw nothing reads nothing");
-});
 
 test("D863: the note about an enlarged page goes as soon as one sees the whole page again", () => {
   const page = pageOf(gameOn(pair("C", 0, 0))), marks = new Set();

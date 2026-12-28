@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1, 4 to 51 and 53 to 60 are accepted. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
+**Now:** Step 61 is built and waits for the student at Implementation and Validation: clear numbers in the bars, no Last Battle, a gentler Mayhem, income from every building, and clear targets for the catapult. Steps 1, 4 to 51 and 53 to 60 are accepted. The student wants another final later; the last version with the battle is commit c4ff6ef. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -65,6 +65,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 58 | Hear a quiet lyre behind the cicadas, in three moods that the game makes up itself, calmer at night, with its own switch, and scary strings when the Persian fleet comes into sight. See all goods on the plate of a gift | accepted |
 | 59 | See in the evening what Medusa, Scylla or Talos kept back: each thing that did not pay shows its own crossed-out number on the map | accepted |
 | 60 | Two or three people play against Eris, the enemy within: she plays along, throws a golden apple every day, and if she has the most points at the end, all lose | accepted |
+| 61 | Read all numbers in the bars, play without the Last Battle, choose 96 or 144 tiles for every game, lose at most 2 tiles to a god, get points every evening from everything that you build, and see which tile brings a building down | in validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

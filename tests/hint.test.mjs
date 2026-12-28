@@ -116,7 +116,7 @@ test("D468: a wonder has a large plate with its name, its points and all goods i
     const game = gameWith("medusa");
     game.civilisation.goods[0] = Object.fromEntries(Object.keys(game.civilisation.goods[0]).map((good, i) => [good, goods[i]]));
     const picture = pageWith(game).painter.wonderPicture("lighthouse");
-    same(texts({ markup: picture }), ["Lighthouse", "+12"]);
+    same(texts({ markup: picture }), ["Lighthouse", "+12", "+2"]);
     assert.match(picture, /class="choice wonder" data-kind="lighthouse"/);
     const spots = [...picture.matchAll(/data-good=.*?translate\((-?\d+),(\d+)\)/g)];
     assert.equal(spots.length, inRow);

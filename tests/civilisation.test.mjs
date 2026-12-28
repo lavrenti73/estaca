@@ -137,7 +137,7 @@ test("D288: it pays 2 when a building stands in one of its cities, whoever built
   assert.equal(civ.payToday()[0].points, 1);
   civ.goods[1] = { W: 1, O: 0, L: 0, M: 1 };
   civ.build(civ.sites.find(({ land }) => land === "C"), "theatre", 2);
-  same(civ.payToday().map(({ player, points }) => [player, points]), [[1, 2]]);
+  same(civ.payToday().map(({ player, points }) => [player, points]), [[1, 2], [2, 1]]); // and 1 for the theatre itself
 });
 
 test("D290: every game can start with the extension, and also without", () => {
@@ -208,12 +208,13 @@ test("D294: the points of the evening are added, apart from those of the last ca
   same(score.lastExtras, []);
 });
 
+const sumOfEvening = ({ score }) => score.lastExtras.filter(({ player }) => player === 2).reduce((sum, { points }) => sum + points, 0); // the turn ends in the evening
 test("D295: the Owl builds as soon as it can, when it does not give", () => {
   const game = gameWithCity({}, { rival: new Rival("Owl", chanceFrom(3)), player: 2 });
   game.civilisation.ages.gifts = [0, 1];
   rich(game, 2, { W: 1, O: 3, L: 0, M: 2 });
   game.playRival();
-  same([game.civilisation.sites[0].building, game.score.totals[1]], [{ kind: "theatre", player: 2 }, 6]);
+  same([game.civilisation.sites[0].building, game.score.totals[1]], [{ kind: "theatre", player: 2 }, 6 + sumOfEvening(game)]);
   same(game.civilisation.goods[1], { W: 0, O: 3, L: 0, M: 1, B: 0 });
 });
 

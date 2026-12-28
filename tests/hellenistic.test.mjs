@@ -54,9 +54,9 @@ test("D683: the stones of each statue fit the length of the game and the number 
     const ages = new Ages(players, read("LENGTHS")[length]);
     return [0, 1, 2, 3].map(() => { const { missing } = ages; ages.raise(0, missing); return missing; });
   };
-  same(["normal", "long", "mayhem"].map((length) => needs(2, length)), [[7, 9, 8, 11], [11, 14, 14, 20], [16, 20, 18, 32]]);
+  same(["normal", "long"].map((length) => needs(2, length)), [[7, 9, 8, 11], [11, 14, 14, 20]]);
   same([needs(3, "normal"), needs(4, "normal")], [[4, 5, 5, 8], [3, 4, 4, 6]]);
-  same([needs(3, "mayhem"), needs(4, "mayhem")], [[10, 13, 12, 22], [8, 10, 9, 17]]);
+  same([needs(3, "long"), needs(4, "long")], [[7, 9, 8, 15], [6, 7, 7, 11]]);
 });
 
 test("D539: Athena never needs fewer stones for the third age than for the second", () => {
@@ -261,8 +261,8 @@ test("D694: they give what is too much, also when no wonder is left", () => {
 });
 
 test("D700: the rules are the same with and without Mayhem, and a wonder falls with its own card", () => {
-  const { mayhem, normal } = read("LENGTHS");
-  same(Object.keys(mayhem).filter((name) => name !== "isMayhem").sort(), Object.keys(normal).sort());
+  const [calm, wild] = [false, true].map((withMayhem) => Game.for(2, null, true, read("LENGTHS").long, false, withMayhem));
+  same([wild.days, wild.pile.left, wild.civilisation.ages.missing, wild.civilisation.upgradePays], [calm.days, calm.pile.left, calm.civilisation.ages.missing, calm.civilisation.upgradePays]);
   const site = siteOn("C", 0, 3, 1), game = lateGame({ sites: [site], goods: ALL, ships: [{ row: 0, column: 2, player: 1 }] });
   game.build(site, "library");
   const fallen = game.civilisation.forget([{ row: 0, column: 3 }, { row: 0, column: 2 }]);

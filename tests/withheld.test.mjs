@@ -31,7 +31,7 @@ const sumFor = (list) => [1, 2].map((player) => list.filter((one) => one.player 
 
 test("D632: without a scourge nothing is withheld", () => {
   const { civilisation } = eveningGame();
-  same([sumFor(civilisation.payToday()), civilisation.withheldToday()], [[2, 3], []]);
+  same([sumFor(civilisation.payToday()), civilisation.withheldToday()], [[3, 3], []]);
 });
 
 test("D632: Medusa keeps the pay of what is stone, also the second point of a road whose theatre is stone", () => {
@@ -39,15 +39,15 @@ test("D632: Medusa keeps the pay of what is stone, also the second point of a ro
   atCity.roads[0].cards = new Set([...atCity.roads[0].cards].slice(0, 3)); // the road itself stays free
   atCity.sites[0].cards.add([...atCity.roads[0].cards].at(-1)); // and it touches the city
   atCity.scourges.isGrey = ({ column }) => column === 3;
-  same([sumFor(atCity.payToday()), sumFor(atCity.withheldToday())], [[1, 2], [1, 1]]);
+  same([sumFor(atCity.payToday()), sumFor(atCity.withheldToday())], [[1, 2], [2, 1]]);
   const atRoad = eveningGame({ out: "medusa", place: { row: 0, column: 1 } }).civilisation;
-  same([sumFor(atRoad.payToday()), sumFor(atRoad.withheldToday())], [[0, 1], [2, 2]]);
+  same([sumFor(atRoad.payToday()), sumFor(atRoad.withheldToday())], [[1, 1], [2, 2]]);
   assert.ok(atRoad.withheldToday().every(({ by }) => by === "medusa"));
 });
 
 test("D632: Scylla keeps the pay of the ships, and paid and withheld together are always the whole day", () => {
   const { civilisation } = eveningGame({ out: "scylla", place: FAR });
-  same([sumFor(civilisation.payToday()), civilisation.withheldToday()], [[2, 2], [{ player: 2, row: 5, column: 5, points: 1, isShip: true, by: "scylla" }]]);
+  same([sumFor(civilisation.payToday()), civilisation.withheldToday()], [[3, 2], [{ player: 2, row: 5, column: 5, points: 1, isShip: true, by: "scylla" }]]);
 });
 
 test("D632: the evening keeps the list, and the next card forgets it", () => {
