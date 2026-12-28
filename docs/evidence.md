@@ -364,3 +364,16 @@ The student heard the three moods, the loudness and the strings on the page to l
 Not checked: a real iPad, Safari, and Talos on the screen, who uses the same sign. No code review.
 
 **Validation:** the student accepted version 59 by card, about four minutes after it was delivered (28 Dec, 09:56), without naming a "Fails if" or "Not met if". Not reported: whether they saw an evening with a monster.
+
+## Step 60, version 60
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N190, R470 to R479, D919 to D933. One new box: Eris |
+| Implementation | Design | `verify.mjs`: no gap. 27 new tests in `eris.test.mjs`, which failed first. One stand-in of an older test was changed. All 1317 tests pass |
+| Broken on purpose | D924 | Eris stole more points than the leader had: the test of D924 failed. Repaired |
+| Simulated games, 60 to 80 of each kind, played by programs | N190 | When people take the apples that they can take, Eris is first in 18 to 30% of the games, and in 26 to 36% in Mayhem. When they take only half of them, in 32 to 51%. The fleet is stopped in 75 to 86% of the games |
+| In Chromium | R470 to R479 | Two and three people with Eris on a tablet, a phone upright and sideways, with all switches, with less motion, a theft, the last turn, and both ends: no error on the page |
+| Her turn, measured | R477 | 1.2 to 1.7 seconds, and 2.9 to 3.9 seconds when she builds |
+
+Found on the way: a computer as third or fourth player counted its own points wrongly, which nobody could meet before. Points of 10 and more now fit on their sign for everybody. On very small phones one still scrolls in "Who plays?" to reach the Owl and the Fox. Not checked: a real iPad, Safari, and how strong Eris is against real people. No code review.

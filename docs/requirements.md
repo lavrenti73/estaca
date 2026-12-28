@@ -202,6 +202,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N187 | "sounds scary haha", "yes" to that recording for the moment when the Persian fleet comes into sight, and "the fleet sound is great too" | (not asked yet) |
 | N188 | "Can we lower the points a bit.. it covers the goods?", with a screenshot of the plate for a gift to Athena | (not asked yet) |
 | N189 | "Why do I receive -4 on Medusa and fox only -1?", and "Ha yes perfect !" to the idea that each thing she stopped shows its own crossed-out number | "Why do I receive -4": the question comes again |
+| N190 | "idea from the kids: when play multiplayer, add an enemy within ... (AI-ish)", "but not against the persians.. through the game", and "perfect" to Eris, who plays against all | (asked, not answered yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -668,5 +669,15 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R467 | 58 | While a song of the game plays, the lyre waits. The music stays smooth on the iPad, also late in a long game. | N186, N77 | Two pieces of music sound at the same time, or the sound stutters. |
 | R468 | 58 | On the plate of a gift, for Athena and for the Colossus, one sees all goods whole, and the signs with the points stand below them, for three, four and five kinds, for every player and on small screens. | N188 | A sign with points covers a good, or a good sticks out of the plate. |
 | R469 | 59 | When Medusa, Scylla or Talos keeps points back in the evening, each thing that did not pay shows on the map its own crossed-out number, with the flag of its owner and the head of the monster. For each player these numbers together are what the monster kept back. They stand there from the sunset until the minus in the plate goes, also when the next tile is laid. No points change. The 2 points for no fish stay at the plate only. (It adds to R325.) | N189, N123 | A minus from a monster stands in a plate and no place on the map explains it, the numbers do not add up to it, or they are too small to read or cover each other. |
+| R470 | 60 | In "Who plays?" one can switch on Eris for two or three people. She has the last place at the table, with her own flag, colour, face, bar, turns and points. When two people sit face to face, they stay opposite each other, and she sits at a short side. | N190 | Four people can choose her, or two people do not sit opposite each other any more. |
+| R471 | 60 | She plays for herself: she lays tiles, closes lands and builds. She never helps: no gift, no fish, no pull at the plug of Talos, and no shot. | N190 | She gives something, or she only gets in the way and never builds. |
+| R472 | 60 | From the second day on she throws a golden apple each day. It lies on an empty square beside a tile of the person who leads, where few of the hidden tiles fit, but at least some. | N190 | The apple lies where no tile can come, or nobody knows how to get it. |
+| R473 | 60 | Whoever lays a tile on the square of the apple gets 3 points, and the apple is gone. | N190 | Somebody lays a tile there and gets nothing. |
+| R474 | 60 | Does the apple still lie there in the evening? Then Eris takes 5 points from the person who leads then, or 10 with "Civilisation". One sees whose points go, and that they go to her. | N190 | A total goes down and somebody asks why. |
+| R475 | 60 | If Eris alone has the most points at the end, all people lose, and the game says so. If a person has as many as she has, or more, that person wins. | N190 | Eris is first, and the game says that a person has won. |
+| R476 | 60 | She does nothing against the Persians. The fleet and the statue are made for the people alone: a group that plays on holds in about eight of ten games, as before. | N190 | Her goods or ships sink something, or the fleet nearly always wins because she plays. |
+| R477 | 60 | Her turn is quick, about two seconds, and one still sees which tile she laid. | N190 | People wait for her, or ask what she did. |
+| R478 | 60 | In simulated games she wins in about one of three games when the people take the apples, and in about two of three when they do not care. | N190 | She nearly always wins or nearly never, whatever people do. |
+| R479 | 60 | The first apple explains itself with a plate, a tap on an apple shows it again, and "How to play" says the rules of Eris. | N190 | A child sees the apple and has to ask what it is. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

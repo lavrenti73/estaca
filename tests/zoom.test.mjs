@@ -86,7 +86,7 @@ test("D655: on a phone the glide also leaves the room of the button \"All\" free
 
 test("D655: the map glides to the square of the rival before it lays its card", async () => {
   const said = [], move = { row: 2, column: 3 };
-  const game = { rival: { name: "Owl", think: () => null }, reveal: () => said.push("reveals"), hand: {}, prepare() {}, choose() {} };
+  const game = { isAlone: true, rival: { name: "Owl", think: () => null }, reveal: () => said.push("reveals"), hand: {}, prepare() {}, choose() {} };
   const page = { game, draw() {}, view: { showAround: (square) => said.push(square), bringIntoView: () => said.push("jumps") } };
   const controls = controlsOf(page);
   controls.letThink = async () => move;
