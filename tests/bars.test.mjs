@@ -157,6 +157,19 @@ test("D438: everything that one taps for a gift lies inside the box of the statu
   }
 });
 
+test("D902: all goods lie on the plate of a gift, and the points stand outside it, however it is turned", () => {
+  for (const goods of [GOODS(1, 1, 1, 0), GOODS(1, 1, 1, 1), [{ W: 1, O: 1, L: 0, M: 1, B: 1 }, { W: 0, O: 0, L: 0, M: 0, B: 0 }], [{ W: 1, O: 1, L: 1, M: 1, B: 1 }, { W: 0, O: 0, L: 0, M: 0, B: 0 }]]) for (const turn of [0, 90, 180, 270]) {
+    const page = pageWith(gameWith({ goods }));
+    page.view.turnOf = () => turn;
+    const picture = page.statue.pricePicture(1), round = Number(picture.match(/class="plate" r="([\d.]+)"/)[1]);
+    const middleY = Number(picture.match(/translate\(56,([\d.]+)\)/)[1]), signsY = Number(picture.match(/class="promise" transform="translate\(56,([\d.]+)\)/)[1]);
+    const spots = [...picture.matchAll(/class="offered[^>]*translate\((-?[\d.]+),(-?[\d.]+)\) scale\(([\d.]+)\)/g)].map(([, ...numbers]) => numbers.map(Number));
+    for (const [x, y, size] of spots) assert.ok(Math.hypot(x, y) + 21 * size <= round, `${spots.length} kinds: a good at ${x},${y} sticks out of the plate`);
+    for (const [i, [x, y, size]] of spots.entries()) for (const other of spots.slice(i + 1)) assert.ok(Math.hypot(x - other[0], y - other[1]) >= 42 * size, "two goods touch");
+    assert.ok(signsY - (turn % 180 === 0 ? 30 : 50) >= middleY + round, "the points cover the plate");
+  }
+});
+
 test("D439: the offering takes a tap a little outside its round plate too", () => {
   const picture = pageWith(gameWith({ goods: GOODS(1, 1, 1, 0) })).statue.pricePicture(1);
   assert.ok(Number(picture.match(/class="reach" r="(\d+)" fill="transparent"/)?.[1]) >= 62);

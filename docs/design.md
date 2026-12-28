@@ -1577,6 +1577,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D899 | Page | The bar at the edge is 620 pixels long for one player and 704 for two (it was 594 and 672), the plate of the Owl and the Fox 404 (384). The own plate has 6 pixels less inside. | R461 | Test |
 | D900 | Page | With four players around the table the points of the others stand below their flags, like the numbers of the goods below their pictures. | R461 | Test |
 | D901 | Page | The recordings may have 1050 KB, not 1000. Five are new, and the voice of Talos that a program had made is gone. | R458, R460 | Test |
+| D902 | Page | Four kinds of goods get the same larger plate as five (65, not 54), two by two, 0.9 as large, so that all of them lie on it. The points stand below the plate. | R468 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

@@ -343,3 +343,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Validation, step 57 | Accept version 57 | Change something | Student | "Accept, merge it", by card, 28 Dec, 09:16. No reason given |
 | Requirements, step 58 | The game makes up its music itself, by rules (it changes the choice of step 32 to have none) | A recorded piece that repeats | Student | "yes" to "it never repeats exactly. It can get calmer at night and silent during the Last Battle", 28 Dec |
 | Requirements, step 58 | The scary recording is for the moment when the fleet comes into sight | Use it as the low note of the music | Student | "sounds scary haha" and "yes", 28 Dec |
+| Requirements and Design, step 58 | The points stand below the goods on the plate of a gift | They cover the lower row when somebody has four kinds | Student | "Can we lower the points a bit.. it covers the goods?", 28 Dec, with a screenshot |

@@ -200,6 +200,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N185 | "yes" to a second corner tile for each land in long games and Mayhem, so that more holes can be closed | (not asked yet) |
 | N186 | "let's see if we can compose some background music? simple, light... behind the cicadas". "yes" to music that the game makes up itself, never exactly the same, calmer at night and silent during the Last Battle | (not asked yet) |
 | N187 | "sounds scary haha", and "yes" to that recording for the moment when the Persian fleet comes into sight | (not asked yet) |
+| N188 | "Can we lower the points a bit.. it covers the goods?", with a screenshot of the plate for a gift to Athena | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -664,5 +665,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R465 | 58 | A box "Music" of its own in the menu "⋯": music off, and all other sounds stay. The device remembers it. (Draft, proposed by Claude.) | N186 | Somebody who wants no music has to lose the cicadas too. |
 | R466 | 58 | When the Persian fleet comes into sight, the music falls silent, for a moment there are only the cicadas, then the scary strings swell, and the sails appear when they are loudest. No music plays from then until the battle is over. | N187, N186 | The strings begin over the music, the sails come at another moment, or the lyre plays during the battle. |
 | R467 | 58 | While a song of the game plays, the lyre waits. The music stays smooth on the iPad, also late in a long game. | N186, N77 | Two pieces of music sound at the same time, or the sound stutters. |
+| R468 | 58 | On the plate of a gift, for Athena and for the Colossus, one sees all goods whole, and the signs with the points stand below them, for three, four and five kinds, for every player and on small screens. | N188 | A sign with points covers a good, or a good sticks out of the plate. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

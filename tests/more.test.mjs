@@ -17,6 +17,7 @@ function richGame(rival = null) {
 
 function layAnywhere(game) {
   game.reveal();
+  while (game.places.length === 0) game.turn(); // a tile of the new age may fit only when it is turned
   const [{ row, column }] = game.places;
   for (let i = 0; i < 2; i++) game.choose(row, column);
 }
