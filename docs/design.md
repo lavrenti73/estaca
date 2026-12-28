@@ -482,7 +482,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D478 | Page | A stone is a block with a light top, a front and a darker side, in sand colours, with three marks of the chisel. A missing one is the same block with dashed lines. The price of a gift shows a heap of three. | R239 | By eye |
 | D479 | Page | The scaffold of Athena has two poles, two boards and a cross behind her. Two people hammer, each at their own speed, one leans on a shovel, and one carries stones along her island. When nothing moves they stand still. | R240 | Test |
 | D480 | Page | The scaffold of a building is there for 3 seconds with four workers and a block on top. The building grows from below meanwhile. Then the scaffold sinks away within 0.6 seconds and the points stay for their usual 3 seconds. The next player can go on at once. | R241 | Test |
-| D481 | Page | The last line of the menu: "Version 30" and below it "25 Dec 2026, 20:15". A test compares the number with the newest step that has reached Implementation in `docs/plan.md`. The time is written when the file for the website is made. | R242 | Test |
+| D481 | Page | The last line of the menu: "Version 30" and below it "25 Dec 2026, 20:15". The number is at least that of the newest step that has reached Implementation in `docs/plan.md`, and a test compares them (D987). The time is written when the file for the website is made. | R242 | Test |
 | D482 | Controls | The question for the storage stands inside "try". Where the browser blocks saving, the box "Civilisation" is off at first, and everything else works. | R243 | Test |
 | D483 | Controls | Revealing a card forgets the open place, the open price and the good that somebody keeps. The computer forgets that good too, before its turn. | R244 | Test |
 | D484 | Controls | A fault in the turn of the computer is named in the console. Then a coin that it took goes back, and its card is laid on the first square where it fits, as it lies or turned. Nothing happens in a new game. (It completes D278.) | R245 | Test |
@@ -1626,6 +1626,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D984 | Sinking | Each turn has three choices: take, sail away, or pass. Whoever passes gets nothing, and the island sinks as if a treasure had been taken: tiles fall, and it can break. (`SINKING.pass`) | R507 | Test |
 | D985 | Page | A golden ring round the own ship and a bar on the words run out: 6 seconds in the first turn of a player, then 4, 3, and 2 in every later one. What one has tapped counts when the time is over, so one tap is enough, also on the ship. Without a tap the turn passes. (`SINKING.time`) | R507 | Test |
 | D986 | Page | The time runs only while somebody can choose, and stops while the page is out of sight. The computers have no ring. With "Animals move" off, or when the device asks for less motion, nobody has one. | R507 | Test |
+| D987 | Page | Every file for the website gets a new number, also inside one step, because an older copy only sees a higher whole number. So the number of the version is no longer the number of the step. | R387 | By eye |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

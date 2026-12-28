@@ -409,3 +409,7 @@ Not checked: a real iPad, Safari, no code review, long games of three and four p
 | Broken on purpose | D953, D955, D966 | The secret below the sure part, the maelstrom takes points of the game too, and the small temple as large as before: each time the right test failed. Repaired |
 
 Not checked: a real iPad, Safari, the sounds by ear, no code review, and whether people find the end exciting.
+
+**After the first delivery** the student played and sent remarks, and all of them are built in version 63: sums in the popups, animal emblems, right-angled labyrinths, the bouzouki, the stadium, scary music, a tap on the own ship, the clock with go, take or pass, and the harbour. All 1,311 tests pass, and verify.mjs finds no gap. An early copy with the number 62 found version 63 on a test website and loaded it.
+
+**Validation:** the student accepted by the word "accept" (28 Dec, 17:55), without naming a "Fails if" or "Not met if". Reported before: "yes.. i love it" on the sinking island. Not reported yet: whether 2 seconds are fair, how the joins in the recordings and the scary music sound, and a real iPad and Safari. No code review was made.

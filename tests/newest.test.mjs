@@ -6,7 +6,7 @@ import { html, loadPage, loadRules, scripts } from "./load.mjs";
 const code = scripts.at(-1).code;
 const { Card } = loadRules();
 const { Update, Painter, View, Wonders, Controls, controlsOf, pageWith, read, screen } = loadPage();
-const OWN = read("VERSION").step;
+const OWN = read("VERSION").number;
 const HOME = "https://games.example/estaca/";
 const fileOf = (number, more = "") => `<!doctype html><meta charset="utf-8">\n<meta name="version" content="${number}">${more}`;
 const answer = (text, ok = true) => new Response(text, { status: ok ? 200 : 404 });
