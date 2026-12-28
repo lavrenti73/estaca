@@ -323,7 +323,7 @@ Not checked: a real iPad, Safari, the sounds by ear, whether people play like th
 | Phase | Verified against | Result |
 |---|---|---|
 | Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N181 to N185, R455 to R462, D886 to D901 |
-| Implementation | Design | `verify.mjs`: no gap. 20 new tests in `prizes.test.mjs`. The tests were written after the code this time, because the step began as a mock-up. About 30 older tests said old numbers, old words or an old order, or used stand-ins without the new parts, and were changed. All 1,261 tests pass |
+| Implementation | Design | `verify.mjs`: no gap. 19 new tests in `prizes.test.mjs`. The tests were written after the code this time, because the step began as a mock-up. Tests in 13 older files said old numbers, old words or an old order, or used stand-ins without the new parts, and were changed. All 1,261 tests pass |
 | Broken on purpose | D886 | The plates counted the points at once: "points that still fly are not in the total" failed. Repaired |
 | Moments by script in Chromium | R455, R457 | Athena and the Colossus finished by a gift, and the Minotaur, Scylla, Medusa and Talos defeated: each time the plate showed the old total until the points landed, then the new one, and the welcome opened after that. Two of them also with less motion |
 | Last tiles of whole games by script | All | Four players, three in Mayhem with War, against the Fox on a phone in a long game, against the Owl with less motion: all four reached the last popup, with no error on the page |
