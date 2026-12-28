@@ -350,7 +350,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D346 | Controls | A tap on Athena, when she shines, opens the price, and a tap on the price gives. A tap anywhere else closes it and gives nothing. The keys Tab, Enter and Escape do the same. | R162 | Test |
 | D347 | Controls | The round arrow turns the welcome to the next player: half a turn for two players, a quarter turn for three and four around the table. "Enter the age" closes it. | R165 | Test |
 | D348 | Rival | The Owl and the Fox choose between a building and a temple that grows by the points they still get from it, also in the evenings to come. | R172, R174 | Test |
-| D349 | Civilisation | Every evening an agora gives its owner 1 point, in every age. | R178 | Test |
+| D349 | Civilisation | Every evening an agora gives its owner 2 points, in every age (1 until step 60). | R178 | Test |
 | D350 | Civilisation | A player who laid a card with a small temple can make it grow once, for one stone and one oil, to a great temple. The road does not have to be finished. | R174 | Test |
 | D351 | Civilisation | Theatre, agora, harbour, taverna and a temple that grows add a white stone to Athena. | R174 | Test |
 | D352 | Score | A temple that grows adds 6 points for its owner. | R174 | Test |
@@ -392,7 +392,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D388 | Page | On a phone all plates stand in one row, and below them card, pile and chest. Beside the map the plates stand two by two. | R196 | By eye |
 | D389 | Page | Colours: red #d62f1f, blue #1f5fd0, yellow #f7b500, green #00915a, the same in the bars, on the flags, on Athena's stones and on the points. | R197 | Test |
 | D390 | Page | An ivory border (#fffbe8, 3.5 pixels) stands around the plate of whoever has the turn: in their own bar, or on the shared panel. No other bar shows it. | R198 | Test |
-| D391 | Civilisation | Evenings come at three quarters of each of six equal days. A trade road pays 1, or 2 with a building in its city, an agora 1, a ship 1. | R199 | Test |
+| D391 | Civilisation | Evenings come at three quarters of each of six equal days. A trade road pays 1, or 2 with a building in its city, an agora 2 (1 until step 60), a ship 1. The other buildings: D941. | R199 | Test |
 | D392 | Page | A whole day takes at least 200 seconds. Sun and moon creep at most about 12 pixels a second on a tablet. Icarus still has his whole flight. | R199 | Test |
 | D393 | Civilisation | From the Archaic Age on every ship pays its owner, from the first one on. | R200 | Test |
 | D394 | Page | Each ship glides to and fro on its own lake, about 18 of 100 wide, in 22 seconds each way. No lines. In the evening its points stand above it. | R200 | Test |
@@ -469,7 +469,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D465 | Page | The plate stands above her for 5 seconds, turned to the player at turn. Medusa: a card with a lake, a mirror, +5. Scylla: the fish that are missing; a lake that is closed, 2 fish; a fish from the chest, +2, or +5 for the last one. The dogs or the snakes snap once a second. When nothing moves, the plate comes without that. A new game or her change takes it away. | R233 | Test |
 | D466 | Page | The mirrors of the hint stand on the squares as in D432, but on dark glass, and they take no tap. | R233 | By eye |
 | D467 | Controls | A tap on Scylla still shows and throws a fish when the player can do that now. Otherwise it shows the hint. (It changes D425.) | R233 | Test |
-| D468 | Page | The plate of a wonder is 200 by 224 hundredths of a card, and never drawn as if cards were smaller than 82 pixels. From top to bottom: +12, the name, the picture on gold rays at 155%, and the goods in one row; the fourth good, which one keeps, is paler as in D411. | R234 | Test |
+| D468 | Page | The plate of a wonder is 200 by 224 hundredths of a card, and never drawn as if cards were smaller than 82 pixels. From top to bottom: +12 and +2 every evening, the name, the picture on gold rays at 155%, and the goods in one row; the fourth good, which one keeps, is paler as in D411. | R234 | Test |
 | D469 | Page | The sign for a wonder is a gold star with 12 points, 104 hundredths of a card wide, with the picture of the wonder in it. Every other place keeps the hammer. | R234 | Test |
 | D470 | Game | As long as no card is in the hand, every deed that the chest can pay is possible, one after the other. | R235 | Test |
 | D471 | Controls | The Owl and the Fox show each deed for itself, with the same pauses, and then reveal their card. | R235 | Test |
@@ -643,8 +643,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D644 | Page | Without a number the plate says the rule, or that Circe came out of this temple and looks for him, or that it called her already and its fires are out. The great temple says the same. (It adds to D531.) | R327 | Test |
 | D645 | Page | While a temple counts, the plate of the Minotaur says "Circe comes in 2 turns, out of the temple with the number." | R327 | Test |
 | D646 | Page | The level of this swell is 0.2 instead of 0.6. It still takes 4 seconds, and stays more than twice as loud as the cicadas at noon. | R329 | Test |
-| D647 | Controls | "Who plays?" has two buttons in one frame between "Or play alone" and the two rivals: "Normal, 96 cards" and "Long, 144 cards". Normal is chosen at first. They count only for a game against the Owl or the Fox. | R330 | Test |
-| D648 | Game | A game knows its length, normal or long, and gives it to the pile, to the days and to Athena. A game of several people is always normal. | R330 | Test |
+| D647 | Controls | "Who plays?" has two buttons in one frame above "Or play alone": "Normal, 96 cards" and "Long, 144 cards". Normal is chosen at first. They count for every game (since step 61). | R330 | Test |
+| D648 | Game | A game knows its length, normal or long, and gives it to the pile, to the days and to Athena. | R330 | Test |
 | D649 | Pile | In a long game the 48 cards of the table "The 48 extra cards" are shuffled into the pile from the beginning. | R330, R331 | Test |
 | D650 | Civilisation | A long game has nine evenings, one after every 16 cards as before. The sky passes nine days too. | R332 | Test |
 | D651 | Ages | In a long game she needs more stones than in a normal one. (6 and 13 until step 46; the numbers are in D683.) | R332 | Test |
@@ -653,12 +653,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D654 | Page | Alone, laying a card never changes the size of the cards. This is so for both players, also after "All", and at the end of the game. | R335 | Test |
 | D655 | Page | Alone, the map glides to the square that the Owl or the Fox has chosen, before it lays its card, and to every new card. It glides only as far as needed to show the square and the squares around it, and not at all when they can be seen already. None of them lies below the plate of the computer. (It changes D25 for playing alone.) | R336 | Test |
 | D656 | Page | Alone, a new game begins with cards of at most 110 pixels and two more free squares, as it does face to face, so that there is room for some turns. | R335 | Test |
-| D657 | Controls | "Who plays?" has a second switch below Civilisation: "Mayhem, 192 cards, and the gods break some". While it is on, the choice between Normal and Long is pale and does nothing. | R337 | Test |
-| D658 | Pile | With Mayhem it has 192 cards: the 96 of a normal game and twice the 48 extra cards of the long game. With Civilisation the statues need 13, 12, 9 and 24 stones (10 and 22 until step 46), and there are 12 days. | R337 | Test |
+| D657 | Controls | "Who plays?" has a second switch below Civilisation: "Mayhem: the gods break some tiles". It works with both lengths (since step 61). | R337 | Test |
+| D658 | Pile | Mayhem changes neither the pile nor the days: 96 tiles and six days, or 144 and nine. (Until step 60 it had 192 and twelve.) | R337 | Test |
 | D659 | Wrath | It strikes after 7 to 17 more cards, by chance each time, and for the first time after 23 to 33. The same god never comes twice in a row. If the evening comes with that card, he waits for the next one. With an empty pile nobody comes. | R338, R345 | Test |
-| D660 | Wrath | Earthquake: 3 tiles side by side out of the longest straight row or column (5 until step 47). No god breaks more than 3. | R339, R362 | Test |
-| D661 | Wrath | Tsunami: up to 3 (4 until step 47) of the tiles around the largest open lake, also those that touch it only at a corner. The lake itself stays. | R339, R362 | Test |
-| D662 | Wrath | Fire: up to 3 tiles of the largest open olive grove that lie close together. | R339 | Test |
+| D660 | Wrath | Earthquake: 2 tiles side by side out of the longest straight row or column (5 until step 47, 3 until step 60). No god breaks more than 2. | R339, R362 | Test |
+| D661 | Wrath | Tsunami: up to 2 (4 until step 47, 3 until step 60) of the tiles around the largest open lake, also those that touch it only at a corner. The lake itself stays. | R339, R362 | Test |
+| D662 | Wrath | Fire: up to 2 tiles (3 until step 60) of the largest open olive grove that lie close together. | R339 | Test |
 | D663 | Wrath | Zeus: up to 2 tiles of the land, open or closed, in which the leader has the most cards. No road. If two lead, he does not come. | R339 | Test |
 | D664 | Wrath | It leaves out tiles with a small temple, with the Minotaur, Circe, Scylla, Medusa or somebody who was turned back, and the tile that was laid last. | R340 | Test |
 | D665 | Board | A tile that is broken is gone, and its square is empty like any other. | R341 | Test |
@@ -679,7 +679,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D680 | Rival | The Owl and the Fox know this way too, and pay one coin for it. | R346 | Test |
 | D681 | Page | The square is gold like every square for a coin. "How to play" says that one coin joins two roads that face each other. | R346 | Test |
 | D682 | Ages | There are four ages. When Athena has the stones of the third age, the Hellenistic Age begins like the ages before it. | R347 | Test |
-| D683 | Ages | It knows the stones for each length: normal 5, 5, 4 and 9, long 8, 9, 7 and 16, Mayhem 13, 12, 9 and 24 (the first ones were 3, 5 and 9 until step 54). The last number is the Colossus. With three players it takes two thirds of each number and with four players half, rounded. | R348, R349, R410 | Test |
+| D683 | Ages | It knows the stones for each length: normal 5, 5, 4 and 9, long 8, 9, 7 and 16 (the first ones were 3, 5 and 9 until step 54). The last number is the Colossus. With three players it takes two thirds of each number and with four players half, rounded. | R348, R349, R410 | Test |
 | D684 | Ages | When the Colossus has all his stones he is finished: each gift for him pays 6 points, the age stays, and later stones are lost. | R349 | Test |
 | D685 | Civilisation | Whoever has 3 different goods can give them for 3 points until the last card, also when the statue is finished. | R350 | Test |
 | D686 | Civilisation | A wonder has a land, an age and points: lighthouse, oracle and stadium from the third age for 12 points, the Library (city) and the altar (mountains) from the fourth for 15. Nobody has to wait until the statue is finished. | R351, R352 | Test |
@@ -772,47 +772,28 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D803 | Pile | Seven tiles change: 2 CPPP, 1 CPCP, 2 CPRP, 1 CPLP and 1 CCCP go. 2 OPPP, 2 MPPP, 1 OPOP, 1 MPMP and 1 OPMP come. Of the 48 extra tiles 2 CPPP and 1 CPRP go, and 1 OPPP and 2 MPPP come, twice for Mayhem. With "Civilisation" 24 of 96, 35 of 144 and 46 of 192 tiles have a city (31, 45 and 59 before). | R411 | Test |
 | D804 | Page | A good in the words of a land is its number and its picture, 26 pixels large. A price is the pictures with a plus. A screen reader still says the names. The words of a village, a temple, a treasury and an elephant use the same pictures. | R412 | Test |
 | D805 | Page | A good that somebody pays or gets is a number and its picture, 26 pixels large: in the welcome to an age, in the plates of Scylla, the catapult and the wonders, in Scylla's scene, and in "How to play". There the first lines name each good once. A screen reader says the names. | R413 | Test |
-| D806 | Persians | The fleet has 28, 22 or 20 ships for two, three or four players, 41 in the long game, 44, 32 or 29 in Mayhem, and 2 more with "War". Without "Civilisation" it has 8, 5 or 4, in the long game 9, and in Mayhem 10, 6 or 5. | R419 | Test |
-| D807 | Persians | One sees it from the tile on after which 12 or fewer are hidden. | R414 | Test |
-| D808 | Persians | From the next tile on, each land or road that somebody closes sinks one ship for each of its tiles, for that player. | R415 | Test |
-| D809 | Persians | What we can sink: 1 for each good, 2 for a bronze, 1 for each ship that sails, 2 for each catapult that works, and 5 for the finished Colossus. "Too many" is what is left then. | R416 | Test |
-| D810 | Game | After the last tile, with "Civilisation", everybody has one more turn, beginning with the next player. One can build, but not give, feed or shoot. "Throw everything" empties the chest, gives 2 points for each ship, and ends the turn. | R417 | Test |
-| D811 | Persians | After the last of these turns, or after the last tile without "Civilisation", the battle is decided: it holds when nothing is too many. Whoever sank most is the Saviour, together with others who sank as many. | R417, R418 | Test |
-| D812 | Rival | Under sail the Owl and the Fox build or give only if we could still stop the fleet without these goods. In the last turn they build if that still holds, and then throw everything. | R419 | Test |
-| D813 | Scourges | Once the fleet is seen, nobody new wakes up. | R420 | Test |
-| D814 | Siege | Once the fleet is seen, no catapult can shoot at a player. Its plate says why. | R420 | Test |
 | D815 | Civilisation | The goods of a finished land go to whoever closed it, and also to the one player with the most tiles in it. With as many tiles as another nobody has the most. | R421 | Test |
 | D816 | Civilisation | A land of 4 tiles or more gives its goods twice. | R422 | Test |
 | D817 | Score | From 4 tiles on every tile counts three times, in every land. (It changes D15, D55, D254, D506 and D549.) | R422 | Test |
 | D818 | Rival | The Fox knows what a land will bring, to whom, and that it doubles at 4 tiles. | R421, R422 | Test |
 | D819 | Siege | A hit is worth 2 points, or 6 when the city was closed and big, and the points of the building or the wonder on that tile. They come when the stone lands. | R423 | Test |
 | D820 | Page | A small sign with "+2" or "+17" stands below the rings of each target, turned to who shoots. The plate after the hit says who gets how much. | R423 | Test |
-| D821 | Page | The Persian ships sail in packs of about six behind the map. They are small, all of one size, with striped sails, and one golden sail for the leader. Each pack comes from the side with the most water and has a place on the map. With each tile it rows a little closer to the nearest shore, slowly, with moving oars, and it looks where it sails. When a tile is laid in front of it, it waits. It never sails away, and no ship grows, also when somebody moves or zooms the map. One that is sunk burns, leans over and is gone. | R414 | Test |
-| D822 | Page | A plate at the top right shows the ships that are left and a bar: sunk, ready, too many. It turns to who has the turn. A tap on it says what sinks how many. | R414, R416 | Test |
-| D823 | Page | The popup "Sails on the horizon!" faces whoever laid the tile and can be turned. The game waits until somebody closes it, and it comes after a new age or a scene. It shows what sinks how many: four real tiles for the lands (city, mountains, grove, lake), and in "War" also the catapult. | R414 | Test |
-| D824 | Page | In the last turn a plate lies before the player. It says if we are strong enough. Then every thing has a field of its own, all of one size: what it is, how many, and how many ships that sinks. First what one can throw, then the catapults and ships, which fight by themselves. Below it stand the two choices: build with a hammer, or one button that throws everything and says how many ships and points that brings. | R417 | Test |
-| D825 | Page | The battle fills the screen. A plate over each player shows how many of what they throw. Equal things fly together, at most six, each with a tail in the colour of the player and to a ship of its own: burning wood and oil set it on fire, stone breaks it in two, for a fish a dog of Scylla pulls it down, and our own ships tip it over; with a bow of bronze they hit two. Beside the tower of a player stand the catapults, and before it lie the ships. A number shows the ships that are left. A tap makes it three times as fast, and "Skip" ends it. It lasts at most about 20 seconds. With less motion it does not come. | R418 | Test |
-| D826 | Page | The last popup says "We won together!" and crowns the winner with a wreath, or "The Persians have won". Then the Saviour, and the ships and points of everybody. It faces the winner and can be turned. | R418 | Test |
 | D827 | Page | The goods of two players rise in two lines from the land and fly to both chests. | R421 | Test |
 | D828 | Page | A ship, its sun and its harbour name the same reason: Scylla is hungry, Talos hit it, or it is stone. On a small map a finger finds the ship within 22 pixels. | R424 | Test |
 | D829 | Page | The scene "The plug is out!": the plug flies off, small sparks rise to the side like fireflies, green follows the fading glow from the head down in 1.3 seconds, and he sits down. "His golden fire goes out. Talos sleeps." The sleeper is green on the map and on his plate. | R425 | By eye |
-| D830 | Page | The welcome to an age and "How to play" say "6 new tiles come into the pile" and what each of them has. "How to play" begins with the Last Battle. | R426, R414 | Test |
-| D831 | Page | The battle begins with single throws. Then the volleys come faster and closer together. | R418 | Test |
-| D832 | Page | One throw waits for the last ship, the golden sail nearest to us. It gets dark around it, the ship comes on alone, and the throw flies half as fast. After a victory it hits. After a defeat a last stone falls short into the water, and it sinks nothing in the count. | R418 | Test |
-| D833 | Page | After a victory the sun rises and the people on the towers jump, and after a defeat the ships land and the light goes. Then comes the last popup. | R418 | By eye |
+| D830 | Page | The welcome to an age and "How to play" say "6 new tiles come into the pile" and what each of them has. | R426 | Test |
 | D834 | Civilisation | From the third age on, a building of this player that is not bigger yet can grow, for its own price, while an evening is left that pays. Not while it is stone, broken, beside the Minotaur, or in a lake while Scylla is out. A catapult cannot. | R427, R428 | Test |
-| D835 | Civilisation | A bigger building pays 3 points more every evening, 2 in a long game and in Mayhem. It pays nothing while its land is open or it is stone, and a harbour nothing extra while Scylla is out. | R428 | Test |
+| D835 | Civilisation | A bigger building pays 3 points more every evening, 2 in a long game. It pays nothing while its land is open or it is stone, and a harbour nothing extra while Scylla is out. | R428 | Test |
 | D836 | Civilisation | An upgrade brings Athena or the Colossus 1 stone, like a building. | R427 | Test |
 | D837 | Game | An upgrade gives no points at once. | R428 | Test |
 | D838 | Civilisation | After one gift nobody can give again until the next tile lies. | R431 | Test |
 | D839 | Game | The next player can give again. | R431 | Test |
-| D840 | Ages | The stones for the three ages of Athena and for the Colossus. Normal game: 7, 9, 8, 11 for two players, 4, 5, 5, 8 for three, 3, 4, 4, 6 for four. Long game: 11, 14, 14, 20. Mayhem: 16, 20, 18, 32, then 10, 13, 12, 22, then 8, 10, 9, 17. (It changes D683.) | R432, R433 | Test |
+| D840 | Ages | The stones for the three ages of Athena and for the Colossus. Normal game: 7, 9, 8, 11 for two players, 4, 5, 5, 8 for three, 3, 4, 4, 6 for four. Long game: 11, 14, 14, 20, then 7, 9, 8, 15, then 6, 7, 7, 11. (It changes D683.) | R432, R433 | Test |
 | D841 | Ages | A gift brings 4 points when the statue is finished, not 6. (It changes D449 and D705.) | R432 | Test |
 | D842 | Ages | A finished Colossus counts no more gifts and no more stones. | R434 | Test |
 | D843 | Civilisation | When he stands, nobody can give, and the price list has no gift. (It changes D684.) | R434 | Test |
 | D844 | Siege | Within 5 tiles a catapult can hit every tile that belongs to another player, on every land. What stands on a tile decides whose it is, and otherwise whoever laid it. So a building of another player on an own tile is a target, and an own building on a tile of theirs is not. Small temples, creatures, the newest tile and the own city stay safe. (It changes D747.) | R430, R439 | Test |
-| D845 | Rival | The Owl and the Fox upgrade before they give when it still brings 9 points or more, and after their buildings when it brings 4 or more. | R437 | Test |
-| D846 | Persians | The fleet of the long game has 39 ships, not 41, that of Mayhem with two players 48, not 44, and "War" brings no 2 extra ships. (It changes D806.) | R437 | Test |
+| D845 | Rival | The Owl and the Fox upgrade before they give when it still brings 9 points or more, and after their buildings when it brings 2 or more (4 until step 60, when the goods were worth something in the battle). | R437 | Test |
 | D847 | Page | A gold arrow stands where one can upgrade. The plate shows the price, "+3" with the number of evenings that are left, and the stone for the statue. | R429, R428 | Test |
 | D848 | Page | Each kind has a bigger picture: the theatre more rows and pennants, the agora a long hall and a golden statue, the harbour a second pier and a light, the taverna a second floor and lanterns, the temple golden columns. | R429 | By eye |
 | D849 | Page | The words of a held building say what its upgrade gives. | R429 | Test |
@@ -827,8 +808,6 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D858 | Civilisation | A wonder that fell is free again: whoever has a place and the goods can build it, for 12 points. | R440 | Test |
 | D859 | Page | The words about War say it: the plate of the catapult, the hint while one aims, the plate after a hit with the flag of whoever lost the thing, and "How to play". | R439, R440 | Test |
 | D860 | Page | Ships rock and ring a bell, small temples and treasuries hop, the elephant lifts his front legs and comes down with a heavy step, each for about 1 second, and then their plate comes. A wonder keeps its own answer. Its plate comes 1.8 seconds later, and after a voice when it has ended. | R436 | Test |
-| D861 | Persians | When everybody together is stronger than the fleet, the ships are shared out: first the 5 of the Colossus, then the rest among the players, as their strengths are, in whole ships. The Saviour is still whoever is strongest. (It adds to D811.) | R441 | Test |
-| D862 | Page | The last popup lists for each player the ships from D861, the points, and small below them how many points the thrown goods paid. The Colossus has a line. One sentence says that the ships are shared out, if they are. (It changes D826.) | R441 | Test |
 | D863 | Page | The note goes when the browser says that the page is small, or when one sees its whole width. | R442 | Test |
 | D864 | Controls | While the page counts as enlarged, it looks every half second whether it still is. | R442 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
@@ -1421,6 +1400,8 @@ The student played alone twice and could build nothing. The shuffle is fair, but
 
 The price: about one trade road less in a game, and an earlier last age. The Fox beat the Owl as clearly as before (10 games each only). Not measured: people.
 
+(The fleet and the battle of step 55 went in step 61. Their numbers stand in the version of commit c4ff6ef.)
+
 ## Step 55: how large the fleet is, and what the new rules change
 
 All games below are played by the program alone, mostly by Owls. People play in other ways, above all when they build big on purpose. The scripts are in the project's folder notes/step-55/simulation.
@@ -1573,7 +1554,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D895 | Page | Sounds of a poke: a boar grunts twice (1.2 seconds), mountains rumble for 3 seconds, an elephant trumpets. A sound ends before it begins anew. | R458 | Test |
 | D896 | Page | A poke at Athena: her owl calls, finished or not. While she is being built, a small Athena with helmet and spear steps out at the left, waves for 5 seconds and hides again. | R459 | Test |
 | D897 | Page | A poke at the Colossus: metal creaks from the first moment, and after 0.8 seconds, when he has bent down, a gong sounds. He takes 2.9 seconds now, not 2. Talos: the recording of one stomp comes twice, at 0.48 and 1.2 seconds, when his feet come down. The second one is 8% deeper and quieter. | R460 | Test |
-| D898 | Pile | CCPP, LLPP, OOPP and MMPP come twice in a long game and in Mayhem. Each takes the place of a tile where the same land goes straight on (CPCP, LPLP, OPOP, MPMP). So there are still 144 and 192 tiles. | R462 | Test |
+| D898 | Pile | CCPP, LLPP, OOPP and MMPP come twice in a long game. Each takes the place of a tile where the same land goes straight on (CPCP, LPLP, OPOP, MPMP). So there are still 144 tiles. | R462 | Test |
 | D899 | Page | The bar at the edge is 620 pixels long for one player and 704 for two (it was 594 and 672), the plate of the Owl and the Fox 404 (384). The own plate has 6 pixels less inside. | R461 | Test |
 | D900 | Page | With four players around the table the points of the others stand below their flags, like the numbers of the goods below their pictures. | R461 | Test |
 | D901 | Page | The recordings may have 1050 KB, not 1000. Five are new, and the voice of Talos that a program had made is gone. | R458, R460 | Test |
@@ -1585,11 +1566,9 @@ The rows for War with three and four were played before gifts to the finished Co
 | D907 | Page | The class Musician plays one mood for 2 to 3.5 minutes, then nothing for 40 to 75 seconds more, and then one of the two others. The first one begins 20 seconds after the first touch or a new game. (`MUSIC`) | R463 | Test |
 | D908 | Page | When a song of the game begins, the lyre falls silent in 0.6 seconds and waits until 14 seconds after its beginning. | R467 | Test |
 | D909 | Controls | The box "Music" stands below "Sounds". It is on until somebody switches it off, and the device remembers it, inside "try". Whoever switches it on hears a phrase after 1.5 seconds. "Sounds" off silences the music too. On a phone held sideways the menu has two columns, because one would be too long. | R465 | Test |
-| D910 | Page | From the first sails until the crown of the Last Battle, or a new game, no music plays. | R466 | Test |
-| D911 | Page | The fleet comes into sight: the music fades in 1.5 seconds, 3.1 seconds after the tile the strings begin, and 1.3 seconds later, when they are loudest, one sees the ships, their plate and the popup. (It changes D823: no bell.) With the sounds off nobody waits for the strings. | R466 | Test |
 | D912 | Page | The echo round the two notes is calculated once, before the game begins. While the music plays, the device only mixes finished notes, and gets a new order once in a phrase. | R467 | Test |
 | D913 | Page | The loudness is the middle one of the three that the student heard: the loudest moment of a note is about as loud as a tenth of a second of cicadas at noon and a little more. The five notes of a chord together stay below the other sounds. | R463 | Test, and by ear |
-| D914 | Page | The recordings may have 1150 KB, not 1050. Three are new: the two notes and the strings of the fleet. (It changes D901.) | R463, R466 | Test |
+| D914 | Page | The recordings may have 1150 KB, not 1050. Two are new: the two notes. (The strings of the fleet went in step 61, so there are 43 now.) (It changes D901.) | R463 | Test |
 | D915 | Civilisation | For each player and each thing that did not pay, the evening knows the points and also the place: the road, the building or the ship. For a road that pays 1 instead of 2, because the building in its city is stone, it is the missing 1. | R469 | Test |
 | D916 | Page | At the sun of each such thing stands a grey sign with the flag of the owner and the points, crossed out in red. The head of Medusa, Scylla or Talos looks over it, the same as in the plate. A road that was stopped gets a grey line around its tiles, where a road that pays has a gold one. | R469 | Test |
 | D917 | Page | On the screen the sign is at least 47 pixels wide, as large as the points that fly to the plates, however small the map is. If two signs would cover each other, one moves to the nearest free place. (`KEPT_ROOM`) | R469 | Test |
@@ -1601,14 +1580,28 @@ The rows for War with three and four were played before gifts to the finished Co
 | D923 | Game | Whoever lays a tile on the square of the apple gets 3 points. Eris herself gets nothing for it. | R473 | Test |
 | D924 | Game | In the evening, after the tile and its points, an apple that still lies there brings Eris 5 points, or 10 with "Civilisation", from the person who leads. If two lead, it is the one beside whose tile the apple lies. Nobody gets below 0. The evenings are those of the sky, also without "Civilisation". | R474 | Test |
 | D925 | Game | The winners are the people with the most points. If Eris has more than each of them, nobody wins. | R475 | Test |
-| D926 | Persians | Her goods, her ships and the lands that she closes sink nothing. With Eris the fleet has 21 ships for two people and 25 for three (5 and 4 without "Civilisation", 35 and 38 in Mayhem, 7 and 8 without "Civilisation"), and the statues have own numbers of stones. (`withEris`) | R476 | Test |
+| D926 | Game | With Eris the statues have own numbers of stones: 5, 6, 6 and 9 for two people, 5, 6, 6 and 8 for three, and in a long game 8, 10, 10 and 16 for both. (`withEris`) | R476 | Test |
 | D927 | Controls | The switch "Eris" stands below the others in "Who plays?". While it is on, "4 players" cannot be tapped, and her head stands beside the flags of the people. The Owl and the Fox play without her. | R470 | Test |
 | D928 | Page | Eris is violet, with a dark hood and a gold band. Two people and Eris around a table: the people at the long sides, she at a short side. In her turn the panel is already on the side of the person who comes next. | R470, R477 | Test |
 | D929 | Controls | Her turn: she waits 0.3 seconds, takes a tile, shows the square for 0.7 seconds, and lays it. When she builds, it takes 1.2 seconds more. A violet line stays around her tile until the next one is taken. (`ERIS_TIME`) | R477 | Test |
 | D930 | Page | The apple lies on its square, gold with the word of the myth, in a violet square with a gold edge. When the first one lands, its plate opens by itself and says the rule and who leads. A tap or a long press on the apple opens it again. | R479 | Test |
 | D931 | Page | The 3 points stand at the square and fly to the plate of whoever took the apple. In the evening the 5 or 10 points fly from the apple to the plate of Eris, and for 5 seconds the plate of the robbed person shows her head and the minus. | R473, R474 | Test |
-| D932 | Page | At the end, if she is first: "Eris wins. You all lose." in the popup and in the bars. Otherwise a person gets the crown, and she has no part in the list of sunk ships. | R475 | Test |
+| D932 | Page | At the end, if she is first: "Eris wins. You all lose." in the popup and in the bars. Otherwise a person gets the crown,. | R475 | Test |
 | D933 | Page | "How to play" has a part "Eris" when she plays. | R479 | Test |
+| D934 | Page | Three players around the table: the points of the others stand below their flags, the head of Eris beside her flag, and the rooms between plates and goods are 10 pixels, not 16. So there are at least 12 pixels between four digits and the coin. | R480 | Test |
+| D935 | Page | Four players: the same in a short bar. On a phone up to 400 pixels wide the flag stands above the number in all four plates, and Eris shows only her head. | R480 | Test |
+| D936 | Game | The game is over as soon as the last tile lies, or when no hidden tile fits any more. Goods that are left are worth nothing. | R481 | Test |
+| D937 | Page | The popup at the end: a wreath with the flags of the winners, or the head of Eris, and the points of everybody, the most first. It faces the winner and can be turned. | R481 | Test |
+| D938 | Page | It comes once, 1.5 seconds after everything else is over: the points of the last evening, a scene, the god, another popup. A new game takes it away. (`CROWN_WAITS`) | R481 | Test |
+| D939 | Wrath | Every god breaks 2 tiles at most. They come as often as before, each 7 to 17 tiles, so in a normal game about 6 times and in a long one 10 times. | R482 | Test |
+| D940 | Ages | In a long game three players need 7, 9, 8 and 15 stones, four 6, 7, 7 and 11: about the same part of the number for two as in the old Mayhem. | R483 | By eye |
+| D941 | Civilisation | Every evening: theatre, harbour, taverna, great temple and catapult 1, agora 2, every wonder 2. Upgrades and trade roads come on top, as before. | R484 | Test |
+| D942 | Civilisation | The point of a harbour is that of its ship: before the Archaic Age the harbour pays it, and then the ship. It is never paid twice. | R484 | Test |
+| D943 | Rival | The Owl, the Fox and Eris add to the points of a building what it still pays in all evenings that are left. A building place is worth 3 points to the Fox when it lays a tile, not 2. | R484 | Test |
+| D944 | Page | Each building and each wonder has its small sun, and in the evening its own number with the flag of its owner. | R485 | Test |
+| D945 | Page | The sign to build, the price list, the plate of a long press, the welcome to an age and "How to play" name the points at once and those of every evening. | R485 | Test |
+| D946 | Page | While one aims, every building that can fall stands above the dark, and a tap within 32 hundredths of a tile around it aims at the tile that carries it. A second tap there shoots. (`HOUSE_TAKES`) | R486 | Test |
+| D947 | Page | The tile that carries a building or a wonder has a thick red frame, and beside its number a small picture of what falls, without rings. The rings of another tile move to a corner when a building would cover them. What is out of reach, belongs to the shooter, or stands in the city of the catapult has no mark. | R486, R487 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1637,3 +1630,20 @@ On phones and with three players nothing overlapped, and nothing changed there.
 So the lands lie a little more diagonally, about as much as in a normal game (0.17), and there are no stairs. The gain is small too: half a hole less in a long game, and nothing that one could measure in Mayhem. 8 of 144 tiles are such corners, 6 of 100. In step 18 the student found 16 of 84 (19 of 100) too many and 5 of 84 (6 of 100) "much much better".
 
 Not chosen: four tiles more. Evenings, ships and stones all follow the number of tiles, and one would have to balance them anew.
+
+## Step 61: what every building brings, simulated
+
+Two Owls, or the Owl and the Fox, played the real rules of this version. "Before" has the evening numbers of version 60 (only the agora paid 1). 160 games for each normal row, 80 for each long one. Programs do not play like people.
+
+| Game | Points of a player | First builder wins | More buildings after a third of the game: wins |
+|---|---|---|---|
+| Normal, before | 252 | 53% | 54% |
+| Normal, now | 271 | 53% | 55% |
+| Long, before | 423 | 61% | 68% |
+| Long, now | 471 | 61% | 71% |
+
+So a player has about 19 points more in a normal game and 47 in a long one (8% and 11%). Whoever builds first does not win more often than before. The 3 points more in the last row are less than what chance does with 65 games. A smaller number (wonders 1) was not needed.
+
+Mayhem, the Owl against the Fox: 6.1 catastrophes and 10.5 broken tiles in a normal game, 10.2 and 17.9 in a long one, never more than 2 at once. The fourth age began in 99 and 100% of the games. The Fox beats the Owl in 72% of 160 normal games.
+
+Not simulated: three and four people in a long game.

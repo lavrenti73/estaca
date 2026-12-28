@@ -223,7 +223,7 @@ test("D427: buildings on her land pay nothing, and a trade road past it pays 1",
   const { civilisation } = gameWith({ age: 3, sites: [city, village] });
   civilisation.roads.push({ cards: new Set([card]), owners: [1] });
   const paidWithHerAt = (row, column) => { Object.assign(civilisation.scourges, { out: "medusa", place: { row, column } }); return civilisation.payToday().map(({ points }) => points); };
-  same([paidWithHerAt(9, 9), paidWithHerAt(0, 2), paidWithHerAt(3, 3)], [[2, 1], [1, 1], [2]]);
+  same([paidWithHerAt(9, 9), paidWithHerAt(0, 2), paidWithHerAt(3, 3)], [[2, 1, 2], [1, 2], [2, 1]]); // road, theatre, agora
 });
 
 test("D427: nobody builds on her land or on the eight squares around her", () => {
@@ -265,7 +265,7 @@ test("D431: the mirror brings 5 points, and what was stone pays the same evening
   game.civilisation.evenings = [1];
   lay(game, 2, 5);
   const [forLake] = game.score.lastFinished.map(({ points }) => points);
-  same(game.score.totals.map((all, i) => all - forLake[i]), [5, 1]);
+  same(game.score.totals.map((all, i) => all - forLake[i]), [5, 2]);
 });
 
 test("D434: the Owl and the Fox throw the last fish, and close a lake for Medusa", () => {

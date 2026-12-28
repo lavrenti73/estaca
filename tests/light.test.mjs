@@ -151,7 +151,7 @@ test("D801: everybody begins with one wood and one stone, and with War with one 
 });
 
 test("D803: at most a quarter of the tiles have a city, in every length of the game", () => {
-  for (const [length, count, city] of [["normal", 96, 24], ["long", 144, 35], ["mayhem", 192, 46]]) {
+  for (const [length, count, city] of [["normal", 96, 24], ["long", 144, 35]]) {
     const { cards } = Game.for(2, null, true, read("LENGTHS")[length]).pile;
     same([cards.length, cards.filter((edges) => edges.includes("C")).length], [count, city], length);
   }

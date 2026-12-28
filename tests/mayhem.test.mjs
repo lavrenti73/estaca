@@ -6,7 +6,7 @@ import { html, loadPage, loadRules, scripts } from "./load.mjs";
 const rules = loadRules();
 const { Board, Card, Game, Landscape, Minotaur, Pile, Rival, Wrath } = rules;
 const { controlsOf, pageWith, read, screen, Rage } = loadPage();
-const length = () => read("LENGTHS").mayhem;
+const length = (name = "long") => read("LENGTHS")[name];
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const at = ({ row, column }) => `${row},${column}`;
 // Numbers by chance that are the same in every run.
@@ -16,7 +16,7 @@ function chanceFrom(seed) {
 }
 // A game of Mayhem in which nobody strikes by himself, on a map from [edges, row, column, player].
 function gameOn(cards, { players = 2, withCivilisation = true, newest = { row: 99, column: 99 } } = {}) {
-  const game = Game.for(players, null, withCivilisation, length());
+  const game = Game.for(players, null, withCivilisation, length(), false, true);
   game.board.squares.clear();
   for (const [edges, row, column, player = 1] of cards) game.board.put(new Card(edges), row, column, player);
   game.newest = newest;
@@ -32,7 +32,7 @@ const breaks = (game, ...squares) => {
 // Two Owls lay so many cards.
 function played(seed, laid, stops = () => false) {
   const owls = [new Rival("Owl", chanceFrom(seed)), new Rival("Owl", chanceFrom(seed + 50))];
-  const game = Game.for(2, new Rival("Owl"), true, length());
+  const game = Game.for(2, new Rival("Owl"), true, length(), false, true);
   game.wrath = new Wrath(chanceFrom(seed));
   while (!game.over && game.laid < laid && !stops(game)) {
     game.reveal();
@@ -44,40 +44,6 @@ function played(seed, laid, stops = () => false) {
   }
   return game;
 }
-
-test("D657: a switch below Civilisation begins Mayhem, for every number of players, and it is off at first", () => {
-  const box = html.match(/<label id="mayhemLabel">[\s\S]*?<\/label>/)[0];
-  assert.match(box, /<input type="checkbox" id="mayhem">/);
-  assert.match(box, /192 tiles, and the gods break some/);
-  assert.ok(html.indexOf('id="civLabel"') < html.indexOf(box) && html.indexOf(box) < html.indexOf("Or play alone"));
-  assert.match(html, /#players:has\(#mayhem:checked\) #length \{[^}]*pointer-events: none/);
-  const begin = (isMayhem, ...choice) => {
-    let started = null;
-    screen.elements = { players: { close() {} }, civ: { checked: true }, mayhem: { checked: isMayhem }, pile: { focus() {} } };
-    controlsOf({ start: (game) => { started = game; }, sounds: { play() {} } }).newGame(...choice);
-    screen.elements = {};
-    return [started.pile.left, Boolean(started.wrath)];
-  };
-  assert.deepEqual(begin(true, 4), [192, true]);
-  assert.deepEqual(begin(true, 2, new Rival("Fox"), read("LENGTHS").long), [192, true]);
-  assert.deepEqual(begin(false, 4), [96, false]);
-  assert.deepEqual(begin(false, 2, new Rival("Fox"), read("LENGTHS").long), [144, false]);
-});
-
-test("D658: Mayhem has 192 cards, twelve days, and Athena needs 16, 20 and 18 stones, and the Colossus 32", () => {
-  const count = (pile) => pile.cards.reduce((all, edges) => ({ ...all, [edges]: (all[edges] ?? 0) + 1 }), {});
-  const [normal, long, mayhem] = [new Pile(), new Pile(read("LENGTHS").long), new Pile(length())].map(count);
-  assert.equal(new Pile(length()).left, 192);
-  const [corners, straight] = [["CCPP", "LLPP", "OOPP", "MMPP"], ["CPCP", "LPLP", "OPOP", "MPMP"]]; // these have one more of each, see D898
-  for (const edges of Object.keys(mayhem)) {
-    const more = corners.includes(edges) || straight.includes(edges) ? 1 : 2 * ((long[edges] ?? 0) - (normal[edges] ?? 0));
-    assert.equal(mayhem[edges], (normal[edges] ?? 0) + more, edges);
-  }
-  const game = Game.for(2, null, true, length());
-  assert.equal(game.days, 12);
-  assert.equal(game.civilisation.evenings.length, 12);
-  assert.deepEqual(plain(length().statue), [[16, 20, 18, 32], [10, 13, 12, 22], [8, 10, 9, 17]]);
-});
 
 // The pile is shuffled by chance: a map on which every god finds something to break.
 const hasAllLands = (game) => ["quake", "wave", "fire", "bolt"].every((kind) => new Wrath(chanceFrom(1)).strike(game, [kind]));
@@ -108,23 +74,72 @@ test("D659: nobody comes with an evening or with an empty pile", () => {
   assert.equal(game.wrath.cardLaid(game), null);
 });
 
-test("D660: an earthquake breaks three tiles side by side out of the longest line", () => {
+test("D657: a switch below Civilisation begins Mayhem, for every number of players and both lengths, and it is off at first", () => {
+  const box = html.match(/<label id="mayhemLabel">[\s\S]*?<\/label>/)[0];
+  assert.match(box, /<input type="checkbox" id="mayhem">/);
+  assert.match(box, /The gods break some tiles/);
+  assert.ok(html.indexOf('id="civLabel"') < html.indexOf(box) && html.indexOf(box) < html.indexOf('id="length"'));
+  const { document } = screen, { querySelector } = document;
+  const begin = (isMayhem, value, ...choice) => {
+    let started = null;
+    document.querySelector = (selector) => (selector === "#length :checked" ? { value } : querySelector(selector));
+    screen.elements = { players: { close() {} }, civ: { checked: true }, mayhem: { checked: isMayhem }, pile: { focus() {} } };
+    controlsOf({ start: (game) => { started = game; }, sounds: { play() {} } }).newGame(...choice);
+    screen.elements = {};
+    document.querySelector = querySelector;
+    return [started.pile.left, Boolean(started.wrath)];
+  };
+  assert.deepEqual([begin(true, "normal", 4), begin(true, "long", 4)], [[96, true], [144, true]]);
+  assert.deepEqual([begin(true, "normal", 2, new Rival("Fox")), begin(true, "long", 2, new Rival("Fox"))], [[96, true], [144, true]]);
+  assert.deepEqual([begin(false, "normal", 4), begin(false, "long", 2, new Rival("Fox"))], [[96, false], [144, false]]);
+});
+
+test("D658: the game has only two piles, of 96 and of 144 tiles, and Mayhem changes neither the pile nor the days", () => {
+  assert.deepEqual(Object.keys(read("LENGTHS")), ["normal", "long"]);
+  for (const [name, tiles, days] of [["normal", 96, 6], ["long", 144, 9]]) {
+    const game = Game.for(2, null, true, length(name), false, true);
+    assert.deepEqual([game.pile.left, game.days, game.civilisation.evenings.length, Boolean(game.wrath)], [tiles, days, days, true]);
+  }
+});
+
+test("D939: no god ever breaks more than 2 tiles, in whole games of both lengths", () => {
+  let strikes = 0;
+  for (let seed = 1; seed < 4; seed++)
+    for (const name of ["normal", "long"]) {
+      const game = Game.for(2, null, true, length(name), false, true), chance = chanceFrom(seed);
+      game.wrath = new Wrath(chanceFrom(seed + 20));
+      while (!game.over) {
+        game.reveal();
+        if (!game.hand) break;
+        while (game.places.length === 0) game.turn();
+        const { row, column } = game.places[Math.floor(chance() * game.places.length)];
+        game.choose(row, column); game.choose(row, column);
+        if (!game.blow) continue;
+        strikes++;
+        assert.ok(game.blow.tiles.length <= 2, `${game.blow.kind} breaks ${game.blow.tiles.length}`);
+        game.suffer();
+      }
+    }
+  assert.ok(strikes > 20, `${strikes} catastrophes`);
+});
+
+test("D660: an earthquake breaks two tiles side by side out of the longest line", () => {
   const row = Array.from({ length: 7 }, (_, i) => ["PPPP", 0, i]);
   const game = gameOn([...row, ["PPPP", 1, 0], ["PPPP", 2, 0], ["PPPP", 3, 0]]);
   for (let i = 0; i < 12; i++) {
     const { tiles } = game.wrath.quake(game);
-    assert.equal(tiles.length, 3);
+    assert.equal(tiles.length, 2);
     assert.ok(tiles.every((tile, n) => tile.row === 0 && tile.column === tiles[0].column + n));
   }
-  assert.equal(gameOn(row.slice(0, 2)).wrath.quake(gameOn(row.slice(0, 2))), null, "no line is long enough");
+  assert.equal(gameOn(row.slice(0, 1)).wrath.quake(gameOn(row.slice(0, 1))), null, "no line is long enough");
 });
 
-test("D661: a tsunami takes up to three tiles around the largest open lake, and the lake stays", () => {
+test("D661: a tsunami takes up to two tiles around the largest open lake, and the lake stays", () => {
   const shore = [[-1, 0], [-1, 1], [1, 0], [1, 1], [0, -1], [-1, -1]].map(([row, column]) => ["PPPP", row, column]);
   const game = gameOn([["LLPP", 0, 0], ["PLPL", 0, 1], ...shore, ["PPPP", 0, 5], ["PLPP", 0, 6]]);
   for (let i = 0; i < 12; i++) {
     const { from, tiles } = game.wrath.wave(game);
-    assert.equal(tiles.length, 3);
+    assert.equal(tiles.length, 2);
     assert.ok(["0,0", "0,1"].includes(at(from)));
     for (const { row, column } of tiles) assert.ok(shore.some(([, r, c]) => r === row && c === column), `${row},${column}`);
   }
@@ -132,14 +147,14 @@ test("D661: a tsunami takes up to three tiles around the largest open lake, and 
   assert.equal(calm.wrath.wave(calm), null, "a closed lake is calm");
 });
 
-test("D662: Hephaestus takes up to three tiles of the largest open grove, and a closed one is safe", () => {
+test("D662: Hephaestus takes up to two tiles of the largest open grove, and a closed one is safe", () => {
   const game = gameOn([["POPP", 0, 0], ["POPO", 0, 1], ["POPO", 0, 2], ["POPO", 0, 3], ["OPPP", 5, 5]]);
   for (let i = 0; i < 12; i++) {
     const { tiles } = game.wrath.fire(game);
-    assert.equal(tiles.length, 3);
+    assert.equal(tiles.length, 2);
     assert.ok(tiles.every(({ row }) => row === 0));
     const columns = tiles.map(({ column }) => column).sort();
-    assert.ok(columns[2] - columns[0] <= 3);
+    assert.ok(columns[1] - columns[0] <= 2);
   }
   const safe = gameOn([["POPP", 0, 0], ["PPPO", 0, 1]]);
   assert.equal(safe.wrath.fire(safe), null);
@@ -159,13 +174,19 @@ test("D663: Zeus strikes the largest land of whoever leads, never a road, and st
 });
 
 test("D664: temples, creatures, who was turned back, and the newest tile are spared", () => {
-  const row = Array.from({ length: 5 }, (_, i) => ["PPPP", 0, i]);
-  const game = gameOn(row, { newest: { row: 0, column: 0 } });
-  const { minotaur } = game.board;
-  minotaur.place = { row: 0, column: 1 };
-  minotaur.princesses.push({ row: 0, column: 2 });
-  game.scourges.place = { row: 0, column: 3 };
-  assert.deepEqual(plain(game.wrath.strike(game, ["quake"]).tiles.map(at)), ["0,4"]);
+  const spare = (change) => {
+    const game = gameOn([["PPPP", 0, 0], ["PPPP", 0, 1]]);
+    change(game);
+    return plain(game.wrath.strike(game, ["quake"]).tiles.map(at));
+  };
+  const here = { row: 0, column: 0 };
+  for (const change of [
+    (game) => { game.newest = here; },
+    (game) => { game.board.minotaur.place = here; },
+    (game) => { game.board.minotaur.princesses.push(here); },
+    (game) => { game.scourges.place = here; },
+  ]) assert.deepEqual(spare(change), ["0,1"], String(change));
+  const game = gameOn([["PPPP", 0, 0]]);
   const temple = Object.keys(read("CARDS_IN_PILE")).map((edges) => new Card(edges)).find((card) => card.hasTemple);
   assert.ok(Wrath.isSpared(game, { card: temple, row: 7, column: 7 }));
   for (let seed = 1; seed < 6; seed++) {
@@ -339,7 +360,7 @@ test("D677: each of the four, and the shot, has a recording of its own, and the 
 
 test("D678: \"How to play\" explains Mayhem and names the habit of each god", () => {
   const text = html.match(/<h2>Mayhem<\/h2>[\s\S]*?<\/div><!-- the end of Mayhem -->/)[0].replace(/<[^>]+>/g, "").replaceAll("&nbsp;", " ");
-  for (const word of ["Enceladus", "longest", "Poseidon", "lake", "Hephaestus", "grove", "Zeus", "leads", "192"]) assert.ok(text.includes(word), word);
+  for (const word of ["Enceladus", "longest", "Poseidon", "lake", "Hephaestus", "grove", "Zeus", "leads", "never more than 2"]) assert.ok(text.includes(word), word);
   for (const sentence of text.split(/[.!?:]/)) assert.ok(sentence.trim().split(/\s+/).length <= 20, sentence);
 });
 

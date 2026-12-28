@@ -1,9 +1,9 @@
-// The music behind the cicadas: what the game makes up, when it plays, and the strings of the Persian fleet.
+// The music behind the cicadas: what the game makes up, and when it plays.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { html, loadPage, scripts } from "./load.mjs";
 
-const { Armada, Composer, Musician, Sounds, Speaker, controlsOf, screen } = loadPage();
+const { Composer, Musician, Sounds, Speaker, controlsOf, screen } = loadPage();
 const code = scripts.at(-1).code;
 const same = (actual, expected, why) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected, why);
 const MOODS = ["drops", "tune", "wind"];
@@ -127,42 +127,14 @@ test("D909: the box \"Music\" stops only the music, and the device remembers it"
   assert.equal(log.waits.at(-1), 1.5, "one hears soon that it is on");
 });
 
-test("D910: from the first sails until the battle is over no music plays, whatever happens", () => {
+test("D936: the music plays until the end of the game and after it: nothing hushes it any more", () => {
   const { musician, log } = musicianWith();
   musician.wake();
-  musician.hush();
   const { length } = log.waits;
-  musician.makeWay(0);
-  musician.setOn(true);
   musician.sleep();
   musician.wake();
-  same([log.waits.length, musician.timer], [length, null]);
-  musician.comeBack();
-  assert.equal(log.waits.at(-1), 20);
-  musician.hush();
-  musician.begin();
-  assert.equal(musician.isHushed, false, "a new game begins with music");
-});
-
-test("D911: first the music falls silent, then the strings swell, and at their loudest one sees the sails", async () => {
-  const seen = [];
-  const armada = Object.assign(Object.create(Armada.prototype), {
-    page: { moving: true, sounds: { isOn: true, musician: { hush: () => seen.push("hush") }, play: (name) => seen.push(name) } },
-    whenCalm: async (wait) => { seen.push(wait); return seen.length < 4; }, // the last answer: a new game has begun
-  });
-  await armada.announce();
-  same(seen, ["hush", 3100, "dread", 1300]);
-});
-
-test("D911: without sound nobody waits for the strings", async () => {
-  const seen = [];
-  const armada = Object.assign(Object.create(Armada.prototype), {
-    page: { moving: true, sounds: { isOn: false, musician: { hush() {} }, play() {} } },
-    whenCalm: async (wait) => { seen.push(wait); return seen.length < 2; },
-  });
-  await armada.announce();
-  same(seen, [2200, 0]);
-  assert.notEqual(armada.isSighted, true);
+  assert.ok(log.waits.length > length);
+  assert.equal(musician.hush, undefined);
 });
 
 test("D912: the notes of a phrase are sent to the device at once, and when the music falls silent all of them fade", async () => {
@@ -184,14 +156,13 @@ test("D912: the notes of a phrase are sent to the device at once, and when the m
   same([glides, speaker.music], [[0], null]);
 });
 
-test("D914: the two notes and the strings of the fleet are recordings of their own", () => {
+test("D914: the two notes are recordings of their own", () => {
   const { code: tapes } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
-  for (const name of ["pluck", "breath", "dread"]) assert.match(tapes, new RegExp(`^  ${name}: "`, "m"));
+  for (const name of ["pluck", "breath"]) assert.match(tapes, new RegExp(`^  ${name}: "`, "m"));
   assert.ok(tapes.length < 1_150_000);
 });
 
-test("D913: the music is much softer than the other sounds, and the strings of the fleet are not", () => {
+test("D913: the music is much softer than the other sounds", () => {
   const level = (name) => Number(code.match(new RegExp(`${name}: \\{ tape: "${name}"[^}]*level: ([\\d.]+)`))[1]);
   assert.ok(level("pluck") <= 0.06 && level("breath") <= 0.08);
-  assert.ok(level("dread") >= 0.5);
 });

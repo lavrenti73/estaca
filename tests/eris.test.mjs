@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Game, Card, Pile, Eris, Rival } = loadRules();
-const { Banner, View, Explainer, PriceList, Armada, pageWith, controlsOf, screen, read } = loadPage();
+const rulesOf = (name) => read(name);
+const { Banner, View, Explainer, PriceList, pageWith, controlsOf, screen, read } = loadPage();
 // The page has rules of its own in the test, so its games come from there.
 const [PageGame, PageEris] = [read("Game"), read("Eris")];
 const same = (actual, expected) => assert.deepEqual(JSON.parse(JSON.stringify(actual)), expected);
@@ -38,7 +39,6 @@ function playAll(game, afterEach = () => {}) {
   while (!game.over && turns++ < 400) {
     const player = game.player;
     if (game.rivalsTurn) game.playRival();
-    else if (game.isLastRound) game.throwAll();
     else {
       game.reveal();
       if (!game.hand) break;
@@ -192,26 +192,12 @@ test("D925: if Eris alone is first, nobody wins, and a tie goes to the people", 
   same([usual.winners, usual.isErisFirst], [[2], false]);
 });
 
-test("D926: what she has sinks nothing, and she has no part in the battle", () => {
-  const game = gameWithEris({ civ: true });
-  game.civilisation.goods[2] = { W: 9, O: 9, L: 9, M: 9, B: 9 };
-  same(game.persians.forcesOf(game, 3), { goods: 0, ships: 0, catapults: 0 });
-  game.persians.areSeen = true;
-  game.player = 3;
-  game.board.put(new Card("LPPP"), 5, 5, 3);
-  layHere(game, "PPLP", { row: 4, column: 5 });
-  same(game.persians.fires, [0, 0, 0]);
-  playAll(game);
-  same(game.persians.end.by.map(({ player }) => player), [1, 2]);
-});
-
-test("D926: the fleet and the statue are other ones when she plays", () => {
-  for (const people of [2, 3]) {
-    const [hers, usual] = [new Eris(), null].map((rival) => Game.for(people + 1, rival, true));
-    assert.notEqual(hers.persians.ships, usual.persians.ships);
-    assert.ok(hers.civilisation.ages.missing > usual.civilisation.ages.missing);
-    assert.ok(Number.isInteger(hers.persians.ships));
-  }
+test("D926: the statue needs other numbers of stones when she plays", () => {
+  for (const people of [2, 3])
+    for (const length of ["normal", "long"]) {
+      const [hers, usual] = [new Eris(), null].map((rival) => Game.for(people + 1, rival, true, rulesOf("LENGTHS")[length]));
+      assert.ok(hers.civilisation.ages.missing > usual.civilisation.ages.missing, `${people} ${length}`);
+    }
 });
 
 test("D927: the switch is there, and with it four people cannot play", () => {
@@ -297,7 +283,6 @@ test("D931: the points of the apple fly, and the robbed player sees her head and
 test("D932: at the end one reads that all lose, or who won", () => {
   const { banner } = pageWith(pageGame());
   Object.defineProperty(banner.game, "over", { value: true });
-  banner.game.persians.end = { holds: true };
   banner.game.score.totals = [10, 20, 30];
   assert.equal(banner.result(), "Player 3 wins with 30 points. You all lose.");
   same([1, 3].map((player) => banner.standing(player)), ["Eris wins. You all lose.", "Eris wins!"]);
