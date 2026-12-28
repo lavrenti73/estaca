@@ -1666,6 +1666,8 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1024 | Page | What somebody saved is a pill with a ship and a green number. What the maelstrom took is a pill with a grey ship in a whirl and a crossed-out number. When the island did not break, one line still says how much it would have held. (It changes D957.) | R528 | Test |
 | D1025 | Page | In the popup of a catapult the stone before "=" is pale, as the goods one lacks at the statue, when its owner has no stone. No line stands below then, also when nothing is near enough. A screen reader says "stone, missing". (It changes D777.) | R529 | Test |
 | D1026 | Page | Without a fish, the button "Give her a fish" in Scylla's popup is there, but pale and not to be tapped. A pale fish in the row above cannot say it, because there it means a fish that she has not had yet. (It changes D962.) | R529 | Test |
+| D1027 | Page | The burner begins with the tap and lasts 2.4 seconds. The twinkle comes after 3.4 seconds, when the balloon is a star. More taps on the way do nothing, and the way back is silent. | R530 | Test |
+| D1028 | Page | The burner is the student's recording, cut: its strong start (from 3.12 to 4.05 seconds) goes over in a quarter of a second into its soft end (from 0.55 to 2.3), a little louder, so the pause between them is gone. The twinkle is four high notes of the lyre: A, D, E, A. There are 48 recordings now, still within 1250 KB. (It changes D980.) | R530 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

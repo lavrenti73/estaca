@@ -228,6 +228,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N214 | "Many of these points pills are cut off" | (not asked yet) |
 | N215 | "This could be nicer", about the window at the end of a game | (not asked yet) |
 | N216 | "A faded stone would enough instead of “no stone”" | (not asked yet) |
+| N217 | "And what sound for the ballon that flies of to the sky?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -735,5 +736,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R527 | 64 | A points pill is whole wherever it stands or flies, with one or two digits, and its number touches neither the emblem nor the end. | N214 | One end of a pill is straight, or "+10" lies on the emblem. |
 | R528 | 64 | The end of a game shows at a glance who won, with how many points, how the others did, and what each one saved or lost. Nothing stands there twice. | N215 | One reads the result or "New game" twice, words stick together, or a part of the window is empty. |
 | R529 | 64 | A popup shows a good that is missing as its pale picture, and no sentence says so. | N216 | One reads "No stone.", or a stone that one does not have looks like one that one has. |
+| R530 | 64 | A balloon that is sent into space can be heard: its burner when it takes off, and a soft twinkle when it becomes a star. | N217 | It flies away in silence, the burner comes late, or one hears it stop suddenly. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

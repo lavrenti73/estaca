@@ -471,7 +471,7 @@ Not checked: how all this sounds. It was cut and placed by measuring, and nobody
 
 **Verdict of the student, 28 Dec, 20:21:** "accept".
 
-## Step 64, versions 67 and 68
+## Step 64, versions 67 to 69
 
 | Phase | Verified against | Result |
 |---|---|---|
@@ -491,3 +491,5 @@ Not checked: a real iPad, Safari, a whole game from its first tile, no code revi
 - R529: "No stone." in words, or a stone that looks as if one had it. N216: the pale stone is not clear enough.
 
 **Version 68:** the tests of D1025 and D1026 failed first, then passed. `verify.mjs`: no gap. All 1342 tests pass. Both popups were looked at in Chromium, on a tablet and on a phone, without a stone and without a fish. Not tried by tapping through a real game.
+
+**Version 69:** R530: did the balloon fly away in silence, or does the burner sound cut off? The tests of D1027 and D1028 failed first, then passed. All 1344 tests pass, and `verify.mjs` finds no gap. In Chromium a real tap on a balloon started the burner at once and the twinkle 3.4 seconds later, once each, also with a second tap on the way. The sound was measured, not heard.
