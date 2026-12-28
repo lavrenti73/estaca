@@ -270,6 +270,20 @@ test("D217: a second tap in space does nothing, and none without motion", () => 
   }
 });
 
+test("D1027: the burner sounds once, when a balloon takes off, and a twinkle once, when it becomes a star", () => {
+  const { life, element } = balloonMap(), heard = [];
+  life.page.sounds = { play: (name) => heard.push([name, time]), twinkle: () => heard.push(["twinkle", time]) };
+  let time = 0;
+  life.sendToSpace(element);
+  for (; time < 12; time += 1 / 30) {
+    if (time > 1 && time < 5) life.sendToSpace(element); // more taps on the way
+    life.stepFlights(1 / 30);
+  }
+  same(heard.map(([name]) => name), ["burner", "twinkle"]);
+  assert.equal(heard[0][1], 0);
+  assert.ok(Math.abs(heard[1][1] - 3.4) < 0.1, `${heard[1][1]}`);
+});
+
 test("D218: who rides flies along, nobody gets on or off in space, and the map stays the same", () => {
   const { board, life, element, placed } = balloonMap(), people = life.walkersOn(new Landscape(board, 0, 0, "R"));
   life.living = people;

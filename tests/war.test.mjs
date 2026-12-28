@@ -289,14 +289,16 @@ test("D755: the shot and the hit have recordings of their own", () => {
   }
 });
 
-test("D776: the plate of a catapult shows its points every evening, what a shot costs, and in one sentence why it cannot shoot now", () => {
+test("D776: the plate of a catapult shows its points every evening, what a shot costs, and in one sentence why it cannot shoot now, but a missing stone is only pale", () => {
   const { game, site, civilisation } = warOn([theirs(3, 0)]);
   const { page } = pageOf(game);
   const says = () => words(page.explainer.house(site, site.building));
   for (const part of [/Every evening.*\+1/, /A shot.*stone ?= ?a hit/]) assert.match(says(), part);
   civilisation.goods[0].M = 0;
-  assert.match(says(), /No stone\./);
+  assert.match(says(), /A shot.*stone, missing ?= ?a hit ?$/, "no sentence below");
+  assert.match(page.explainer.house(site, site.building), /class="sign pale"/);
   civilisation.goods[0].M = 1;
+  assert.doesNotMatch(page.explainer.house(site, site.building), /class="sign pale"/);
   game.siege.hasShot = true;
   assert.match(says(), /One shot a turn\./);
   game.player = 2;
@@ -305,9 +307,18 @@ test("D776: the plate of a catapult shows its points every evening, what a shot 
   assert.match(says(), /Close its city again\./);
 });
 
-test("D777: without a stone and without a target, it names the stone first", () => {
+test("D777: without a stone, nothing below speaks of a missing target either", () => {
   const { game, site } = warOn([], { goods: { M: 0 } });
-  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /No stone\./);
+  assert.doesNotMatch(pageOf(game).page.explainer.house(site, site.building), /class="now"/);
+});
+
+test("D1025: the stone in the popup of a catapult is pale exactly when its owner has none", () => {
+  const { game, site, civilisation } = warOn([theirs(3, 0)], { goods: { M: 0 } });
+  const plate = () => pageOf(game).page.explainer.house(site, site.building);
+  assert.match(plate(), /class="sign pale"/);
+  assert.match(words(plate()), /stone, missing/);
+  civilisation.goods[0].M = 1;
+  assert.doesNotMatch(plate(), /class="sign pale"|missing/);
 });
 
 test("D756: How to play has a part about War, which one sees only in a game with War", () => {

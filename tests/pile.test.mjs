@@ -9,10 +9,11 @@ const css = html.match(/<style>[\s\S]*?<\/style>/)[0];
 const rule = (selector) => css.split("\n").filter((line) => line.trim().startsWith(selector + " {")).join("\n");
 
 // The pile and the place beside it, as the page draws them now.
-function trayOf(game) {
+function trayOf(game, crown) {
   const element = () => ({ firstElementChild: {}, lastElementChild: {}, setAttribute() {}, focus() {}, classList: { toggle() {} } });
   for (const id of ["pile", "hand", "theirs", "again"]) screen.elements[id] = element();
-  const { banner } = pageWith(game);
+  const { banner, page = banner.page } = pageWith(game);
+  if (crown) page.crown = crown;
   banner.drawPurse = () => {};
   banner.drawTray();
   return screen.elements;
@@ -104,4 +105,12 @@ test("D603: the back goes from the pile to the place of the card, and is taken a
   assert.ok(moves.every(({ duration }) => duration === 420));
   back.onfinish();
   assert.equal(back.removed, true);
+});
+
+test("D1032: after the last tile nobody sees \"New game\" in the bar until the winner is shown", () => {
+  const game = new Game();
+  Object.defineProperty(game, "over", { value: true });
+  assert.equal(trayOf(game).again.hidden, true, "the points are counted, or the island sinks");
+  assert.equal(trayOf(game, { isOpen: true }).again.hidden, false);
+  assert.equal(trayOf(game, { isOpen: false }).again.hidden, true, "a new game");
 });

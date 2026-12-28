@@ -120,7 +120,7 @@ test("D468: a wonder has a large card with its points and all goods like a chain
     const spots = [...picture.matchAll(/data-good=.*?translate\((-?[\d.]+),([\d.]+)\)/g)].map(([, ...spot]) => spot.map(Number));
     assert.equal(spots.length, inRow);
     for (const [i, [x, y]] of spots.entries()) {
-      assert.ok(Math.abs(Math.hypot(x, y) - 86) < 1, "on the edge");
+      assert.ok(Math.abs(Math.hypot(x, y) - (Number(picture.match(/class="plate" r="(\d+)"/)[1]) - 12)) < 1, "on the edge");
       if (i > 0) assert.ok(Math.hypot(x - spots[i - 1][0], y - spots[i - 1][1]) > 40, "clear of each other");
     }
   }

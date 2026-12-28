@@ -171,7 +171,6 @@ test("D962: a tap on the sign opens her five fish, and a button or one short rea
   assert.match(words(game, 1), /^Scylla Every evening : −2 in the evening Wants : fish 2 fish 2 fish 2 fish 2 fish 5 Give her a fish$/);
   assert.match(pageWith(game).explainer.tribute(1), /<button data-feeds>/);
   assert.match(words(game, 2), /Wait for your turn\.$/);
-  assert.match(words(gameWith(), 1), /You have no fish\.$/);
   game.feed();
   scourgesOf(game).isFed = true;
   game.civilisation.goods[0].L = 1;
@@ -180,6 +179,12 @@ test("D962: a tap on the sign opens her five fish, and a button or one short rea
   other.reveal();
   assert.match(words(other, 1), /First lay your tile\.$/);
   assert.doesNotMatch(pageWith(other).explainer.tribute(1), /<button/, "the card is taken");
+});
+
+test("D1026: without a fish her button is pale and cannot be tapped, and no sentence says why", () => {
+  const plate = pageWith(gameWith()).explainer.tribute(1);
+  assert.match(plate, /<button disabled>.*Give her a fish.*missing.*<\/button>/);
+  assert.doesNotMatch(plate, /data-feeds|You have no fish/);
 });
 
 test("D962: at the Fox there is no button", () => {

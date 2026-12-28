@@ -397,7 +397,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 47]);
+  same([log.contexts.length, log.decoded], [0, 48]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -407,12 +407,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [47, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [48, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 47, "who has switched them off needs none");
+  assert.equal(log.decoded, 48, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -449,17 +449,17 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D980: the stadium is one of 47 recordings, which have at most 1250 KB together", () => {
+test("D980: the stadium is one of 48 recordings, which have at most 1250 KB together", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   assert.match(code, /^  stadium: "/m);
-  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 47);
+  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 48);
   assert.ok(code.length < 1_250_000);
 });
 
 test("D494: the recordings stand in a script of their own, and are not more than 1250 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 47);
+  assert.equal(tapes.length, 48);
   assert.ok(code.length < 1_250_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
@@ -467,6 +467,23 @@ test("D494: the recordings stand in a script of their own, and are not more than
     assert.ok(bytes.length > 1000);
   }
   assert.equal(scripts.at(-1).code.match(/[A-Za-z0-9+/]{2000}/), null, "none is in the script of the page");
+});
+
+test("D1028: the burner is a recording of its own, and the twinkle four soft notes of the lyre that rise, silent when the sounds are off", () => {
+  const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
+  assert.match(code, /^  burner: "[A-Za-z0-9+/=]{10000,20000}"/m);
+  const phrases = [], speaker = { playNotes: async (notes) => { phrases.push(notes); } };
+  const sounds = new Sounds(speaker);
+  sounds.twinkle();
+  sounds.isOn = false;
+  sounds.twinkle();
+  assert.equal(phrases.length, 1);
+  assert.equal(phrases[0].length, 4);
+  phrases[0].forEach(({ pitch, loud, at }, i) => {
+    assert.ok([2, 4, 7, 9, 0].includes(pitch % 12), "a note of the song");
+    assert.ok(loud < 2);
+    if (i > 0) assert.ok(loud < phrases[0][i - 1].loud && pitch > phrases[0][i - 1].pitch && at > phrases[0][i - 1].at);
+  });
 });
 
 // ---------- The switch in the menu.

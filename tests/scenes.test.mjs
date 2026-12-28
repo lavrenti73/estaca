@@ -272,7 +272,7 @@ test("D564: a golden light stands above the temple that called her, and only as 
   assert.equal(lights(false), 0);
 });
 
-test("D569: the scene of the Minotaur says when a waiting temple will help, and a number above it counts the turns", () => {
+test("D569: a number above a waiting temple counts the turns, and the scene of the Minotaur does not repeat it", () => {
   const { game, page } = withMinotaur(false);
   const { minotaur } = game.board;
   const picture = () => {
@@ -282,7 +282,6 @@ test("D569: the scene of the Minotaur says when a waiting temple will help, and 
   assert.doesNotMatch(picture(), /class="countdown"/);
   Object.assign(minotaur, { helper: { row: 0, column: 1 }, turnsOut: 1 });
   assert.match(picture(), /class="countdown".*>2</);
-  assert.match(Scene.words({ kind: "out", isShort: false }, { turnsToCirce: 3 }), /Circe comes.*3 tiles/);
   assert.doesNotMatch(Scene.words({ kind: "out", isShort: false }, {}), /Circe comes/);
 });
 
@@ -309,4 +308,31 @@ test("D570: the sign for building has a gold ring for every player, and a wonder
   assert.doesNotMatch(signs[0], /polygon/);
   assert.equal(signs[0], signs[1]);
   assert.match(Painter.buildSign(["oracle"]), /class="toBuild"><rect class="glow"[^>]*><rect [^>]*fill="#ffd36b"/);
+});
+
+test("D1029: the pictures of the Minotaur and Circe keep their wall, dust, temple, rays and night sky", () => {
+  const { beast, circe, princess } = read("CREATURES");
+  const has = (kind, age, ...drawings) => drawings.every((one) => Scene.picture(kind, age).includes(one));
+  for (const kind of KINDS) assert.match(Scene.picture(kind, 1.5), /url\(#dusk\)/);
+  assert.ok(has("out", 1.5, beast.picture));
+  assert.ok(has("comes", 3, circe.picture, read("CIRCES_HOME"), 'class="ray"'));
+  assert.ok(has("meets", 1.5, circe.picture, beast.picture) && has("meets", 4, circe.picture, princess.picture));
+  assert.notEqual(Scene.picture("comes", 2), Scene.picture("comes", 2.5), "they move");
+});
+
+test("D1030: below each picture stand only the name, and for who comes one capsule: what it does, a divider, what helps", () => {
+  const NAMES = { out: ["The Minotaur", 2], comes: ["Circe", 1], scylla: ["Scylla", 2], medusa: ["Medusa", 2], talos: ["Talos", 2], meets: ["The princess", 0], nymph: ["The nymph", 0], girl: ["Princess Medusa", 0], sleeper: ["Sleeping Talos", 0] };
+  assert.deepEqual(Object.keys(read("SCENES")).sort(), Object.keys(NAMES).sort());
+  for (const [kind, [name, parts]] of Object.entries(NAMES)) {
+    const words = Scene.words({ kind, isShort: false }, {});
+    assert.ok(words.startsWith(`<h3>${name}</h3>`), words);
+    assert.equal(words.match(/<dl class="rows line"><div>/g)?.length ?? 0, parts > 0 ? 1 : 0);
+    assert.equal(words.match(/<dd>/g)?.length ?? 0, parts);
+  }
+  assert.match(html, /\.line > div \{ min-width: 210px; min-height: 72px;/, "one size for all; only the five fish need more");
+});
+
+test("D1030: the popup after a tap has the same capsule", () => {
+  const { page } = withMinotaur(false);
+  for (const name of ["beast", "circe", "scylla", "medusa", "talos"]) assert.equal(page.explainer.creature(name).match(/<dl class="rows line"><div>/g)?.length, 1, name);
 });

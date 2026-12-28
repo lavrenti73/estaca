@@ -470,3 +470,32 @@ Not checked: how all this sounds. It was cut and placed by measuring, and nobody
 **For the validation:** R524: one rooster only, or the same crow again and again. R525: two bolts fall, and it thunders once.
 
 **Verdict of the student, 28 Dec, 20:21:** "accept".
+
+## Step 64, versions 67 to 71
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N213 to N215, R526 to R528, D1019 to D1024. No new box and no new arrow |
+| Implementation | Design | `verify.mjs`: no gap. All 1340 tests pass. The six new tests were written after the first sketch in the code; each of them fails on the code from before its change |
+| Every points pill, measured in Chromium | R527 | On the map, in the evening, kept back, at the statue, in the picture of a monster and in flight, with 5, 10 and 18 points, two and four players, tablet and phone both ways. Before: cut off in flight and in the picture of a monster, and "+10" lay on the emblem. Now whole, and no number touches anything. On a phone a pill can start to fly from a building that lies outside the screen, as before |
+| Played in Chromium | R526, R528 | The sinking island to its end, three players on a tablet, against the Fox on a phone, against the Owl on a phone held sideways. "Look at the map" and "New game" work. A theatre, a wonder and gifts with real taps |
+
+Not checked: a real iPad, Safari, a whole game from its first tile, no code review.
+
+**For the validation**, after a game: did you see one of these?
+
+- R526: a hole in the middle of a round popup, or a good that is covered.
+- R527: a pill with a straight end, or a number on the emblem.
+- R528: the result or "New game" twice, words that stick together, or an empty part at the end of the game.
+- N213: it still looks empty. N214: a pill is cut off. N215: it could still be nicer.
+- R529: "No stone." in words, or a stone that looks as if one had it. N216: the pale stone is not clear enough.
+
+**Version 68:** the tests of D1025 and D1026 failed first, then passed. `verify.mjs`: no gap. All 1342 tests pass. Both popups were looked at in Chromium, on a tablet and on a phone, without a stone and without a fish. Not tried by tapping through a real game.
+
+**Version 69:** R530: did the balloon fly away in silence, or does the burner sound cut off? The tests of D1027 and D1028 failed first, then passed. All 1344 tests pass, and `verify.mjs` finds no gap. In Chromium a real tap on a balloon started the burner at once and the twinkle 3.4 seconds later, once each, also with a second tap on the way. The sound was measured, not heard.
+
+**Version 70:** R531: does more than one thing move, or stand more than one line below the name? R532: did "New game" flash before the sinking island? The tests of D1029 to D1032 fail on version 69. All 1348 tests pass, and `verify.mjs` finds no gap. In Chromium, on a tablet with two and three players and against the Fox, and on a phone: in version 69 the button was there for 1.5 seconds before the island sank, now never, and nothing old flashes between the sinking and the winner. Not checked: a real Minotaur in a whole game, a real iPad.
+
+**Version 71:** Claude had read "too much going on" as the pictures; the student meant the information below. The code of the nine pictures is again exactly that of version 69 (compared). R531: do two capsules stand below a picture, or is one of the five different? All 1349 tests pass. `verify.mjs`: no gap. The capsules of all five were measured in Chromium on four screens, from 320 pixels wide: each fits, in the picture and in the popup. Not checked: a real iPad.
+
+**Verdict of the student, 28 Dec, 22:21:** "accept and good night".
