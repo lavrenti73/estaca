@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 57 is open: the first island of the Odyssey, the Labyrinth. A proposal for Requirements, Architecture and Design and a mock-up that one can play wait for the student. `index.html` is still version 56. Steps 1, 4 to 51 and 53 to 56 are accepted. Step 2 is planned and not asked for yet.
+**Now:** No step is open. Step 57, the first island of the Odyssey, is on ice since 28 Dec: the student looked at the mock-up, chose "Not yet, I want changes", and then said "Let's put odessey on ice for now". What should change was not said. The proposal, the mock-up and how to build it (docs/odyssey/README.md) wait on the branch of pull request 55, unmerged. `index.html` is version 56. Steps 1, 4 to 51 and 53 to 56 are accepted. Step 2 is planned and not asked for yet.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
