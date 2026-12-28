@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="58">
+<meta name="version" content="59">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1883,17 +1883,20 @@ class Civilisation {
   }
   // The square is where the page shows the points.
   payToday() {
-    return this.payers.filter(({ pays }) => pays).flatMap(({ kind, site, ship, cards, owners, points }) => {
-      if (ship) return [{ ...ship, points, isShip: true }];
-      return owners.map((player) => ({ ...Civilisation.squareOf(player, cards), points, ...(kind === "road" ? { cards } : { site }) }));
-    });
+    return this.payers.filter(({ pays }) => pays).flatMap((payer) => Civilisation.sharesOf(payer, payer.points));
+  }
+  // So many points for each owner of a payer, with the place where they show.
+  static sharesOf({ kind, site, ship, cards, owners }, points) {
+    if (ship) return [{ ...ship, points, isShip: true }];
+    return owners.map((player) => ({ ...Civilisation.squareOf(player, cards), points, ...(kind === "road" ? { cards } : { site }) }));
   }
   // What each player would have got too, if no scourge were out: Medusa's stone gives nothing, and Scylla stops the ships.
   withheldToday() {
+    const by = this.scourges.out;
+    const missing = ({ points, full = points, pays }) => full - (pays ? points : 0);
     return this.payers
-      .map(({ owners, points, full = points, pays }) => ({ owners, points: full - (pays ? points : 0) }))
-      .filter(({ points }) => points > 0)
-      .flatMap(({ owners, points }) => owners.map((player) => ({ player, points, by: this.scourges.out })));
+      .filter((payer) => missing(payer) > 0)
+      .flatMap((payer) => Civilisation.sharesOf(payer, missing(payer)).map((share) => ({ ...share, by })));
   }
   // Everything that can pay in the evening: who gets how much, and whether it pays now. What is stone does not.
   get payers() {
@@ -3460,6 +3463,8 @@ const WATER_SPEED = 38;
 const GOLD_STAYS = 1000; // the line around a new card, in milliseconds
 const POINTS_STAY = 3000; // milliseconds: how long the points stand on the cards
 const POINTS_SIZE = 0.65; // of the sign with the points, which is drawn 72 by 40 on a card of 100
+const KEPT_LINE = "#77787a"; // around a road that a scourge stopped, where a road that pays has gold
+const KEPT_ROOM = [49, 43]; // of a crossed-out number with the head above it, for its player: wide and high
 const SUN_SETS = 1200; // in the evening a small sun sets first, after the points of the last card
 const EVENING_STAYS = 4000; // and then the points of the day stand there for so long
 const SUNS_FROM = Infinity; // the small suns on what pays stand on the map from so many cards before the evening on
@@ -3548,7 +3553,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 58, made: "28 Dec 2026, 09:36" }; // the number stands also at the top of the file
+const VERSION = { step: 59, made: "28 Dec 2026, 09:51" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -5013,6 +5018,11 @@ function eveningSign(player, points) {
   const sun = `<g class="day" transform="translate(0,-12)"><path d="M-12,1a12,12 0 0 1 24,0z" fill="#ff9c3c" stroke="${INK}" stroke-width="1.2"/><g stroke="${INK}" stroke-width="4.5" stroke-linecap="round">${rays}</g><g stroke="#ff9c3c" stroke-width="2.6" stroke-linecap="round">${rays}</g></g>`;
   return sun + pointsSign(player, points, 0);
 }
+// Points that a scourge kept back in the evening: on grey stone and crossed out, and its head looks over the sign.
+function keptSign(player, points, by) {
+  const face = SCOURGE_FACE[by].replace("<svg ", `<svg x="-14" y="-45" width="28" height="28" `);
+  return `<g class="keptBack" transform="scale(${POINTS_SIZE})"><circle cy="-29" r="17" fill="${INK}"/>${face}<rect x="-36" y="-20" width="72" height="40" rx="12" fill="#dddcd7" stroke="${INK}" stroke-width="2.5"/><rect x="-32" y="-14" width="27" height="28" rx="6" fill="#f6ecca"/><g transform="translate(-28.5,-10)">${flagShape(player)}</g><text x="15" y="10.5">+${points}</text><path d="M-2,5L32,-5" stroke="#c22a1e" stroke-width="3.5" stroke-linecap="round"/></g>`;
+}
 function flagShape(player) {
   return (
     `<path d="M2,0V20" stroke="${INK}" stroke-width="2.5"/>` +
@@ -5387,6 +5397,7 @@ Object.assign(SCOURGE_PICTURE, { talos: TALOS_PICTURE, sleeper: SLEEPER_PICTURE 
 Object.assign(SCOURGE_SIZE, { talos: 1.6, sleeper: 1.45 });
 TURNS_INTO.talos = "sleeper";
 const FACE_OF_TALOS = `<svg viewBox="-11 -45 22 22" aria-hidden="true">${TALOS_AWAKE}</svg>`;
+const SCOURGE_FACE = { medusa: FACE_OF_MEDUSA, scylla: FACE_OF_SCYLLA, talos: FACE_OF_TALOS };
 // A ship that he has hit.
 const WRECK = `<g transform="rotate(-24) translate(0,3)"><path d="M-1,-9V2" stroke="#5a3325" stroke-width="1.600"/><path d="M-1,-9L6,-6L4,0L-1,-2z" fill="#fff6e4" stroke="#5a3325" stroke-width=".8"/><path d="M-16,0Q-8,5 11,2L15,-5Q16,10 8,10H-9Q-15,9 -16,0z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-5,3L-1,6L-3,9L3,8L2,3z" fill="#3a2418"/></g><path d="M-18,8q4.500,-3.500 9,0t9,0t9,0t9,0V15H-18z" fill="#7fcdc9"/><path d="M-18,8q4.500,-3.500 9,0t9,0t9,0t9,0" fill="none" stroke="#fff" stroke-width="1.500"/>`;
 // The elephant of Alexander carries goods for whoever lays its card.
@@ -6361,6 +6372,36 @@ class Painter {
     const lines = [...roads].map((road) => this.goldLine({ cards: road }));
     return `<g pointer-events="none">${lines.join("")}</g>${[...cards.values()].map((one) => this.signsAt(middleOf(one), one.player, eveningSign(one.player, one.points))).join("")}${[...atSites, ...aboveShips].join("")}`;
   }
+  // Where the points of one thing leave the map: at its little sun.
+  spotOfShare(share) {
+    const { site, isShip, cards } = share;
+    return this.spotOfPay({ kind: site && !isShip ? site.building.kind : "road", site, ship: isShip ? share : null, cards });
+  }
+  // What a scourge kept back: a crossed-out number on the sun of each thing that did not pay, and a grey line around a road that it stopped.
+  // On the screen the numbers are never smaller than those that fly to the plates, and none covers another.
+  keptPicture(withheld, paid) {
+    const size = Math.max(1, 100 / this.view.cardSize);
+    const stopped = new Set(withheld.map(({ cards }) => cards).filter((cards) => cards && !paid.some((one) => one.cards === cards)));
+    const lines = [...stopped].map((cards) => this.goldLine({ cards }, KEPT_LINE));
+    const boxes = [];
+    const signs = withheld.map((share) => {
+      const { player, points, by } = share;
+      const isUpright = this.view.turnOf(player) % 180 === 0;
+      const [wide, high] = (isUpright ? KEPT_ROOM : KEPT_ROOM.toReversed()).map((one) => one * size);
+      const box = Painter.freeBox({ ...this.spotOfShare(share), wide, high }, boxes);
+      boxes.push(box);
+      return this.signsAt(box, player, `<g transform="scale(${size})">${keptSign(player, points, by)}</g>`);
+    });
+    return `<g pointer-events="none">${lines.join("")}</g>${signs.join("")}`;
+  }
+  // The nearest place for this box where it covers none of the others. In a crowd it goes up, down or aside in steps of half its size.
+  static freeBox(box, others) {
+    const covers = (one, other) => Math.abs(one.x - other.x) < (one.wide + other.wide) / 2 && Math.abs(one.y - other.y) < (one.high + other.high) / 2;
+    const steps = times(13, (i) => i / 2 - 3);
+    const places = steps.flatMap((right) => steps.map((down) => ({ ...box, x: box.x + right * box.wide, y: box.y + down * box.high })));
+    const far = (place) => Math.hypot(place.x - box.x, place.y - box.y);
+    return leastBy(places.filter((place) => !others.some((other) => covers(place, other))), far) ?? box;
+  }
   // The small suns on what pays every evening, turned to whoever has the turn. After the last evening there are none.
   paySuns() {
     const { civilisation, player } = this.game;
@@ -6495,12 +6536,12 @@ class Painter {
     );
     return `<g class="gold" style="animation-delay: ${left}ms">${frame}${finished.map((landscape) => this.goldLine(landscape)).join("")}</g>`;
   }
-  goldLine({ cards }) {
+  goldLine({ cards }, color = GOLD) {
     const { board } = this.game;
     const isBorder = (placed, side) => !cards.has(board.beside(placed, side));
     const line = (side) =>
       stroke(
-        GOLD,
+        color,
         2,
         pathOf(
           turnLine(
@@ -12130,7 +12171,7 @@ class Signs {
       const waited = this.page.showsScene;
       const start = this.page.placedAt + (lastFinished.length > 0 ? POINTS_STAY : 0);
       this.evening = { paid, losses, by: this.game.mover, waited, from: waited ? null : start };
-      this.payday = { stage: "waits", part: 0, ...Signs.totalsOf(paid, losses, this.game.players, withheld) };
+      this.payday = { stage: "waits", part: 0, ...Signs.totalsOf(paid, losses, this.game.players, withheld), back: withheld.length > 0 ? { isOut: false, withheld, paid } : null };
     }
   }
   // What the evening gives to each player, what Scylla takes from them, and what a scourge kept from them, and which one.
@@ -12145,6 +12186,12 @@ class Signs {
     const flies = page.canMove && paid.length > 0;
     const arrive = wait + (flies ? PAYDAY.rises + PAYDAY.flies : 0);
     if (flies) this.later("payday flies", wait + PAYDAY.rises, () => page.flights.flyPoints(paid));
+    if (payday.back) {
+      this.later("payday back", wait, () => {
+        payday.back.isOut = true;
+        this.showKept();
+      });
+    }
     this.later("payday", arrive, () => {
       payday.stage = "shown";
       if (losses.length > 0) this.showLosses(losses);
@@ -12152,9 +12199,23 @@ class Signs {
       this.later("payday", PAYDAY.stays, () => this.countIn(performance.now()));
     });
   }
+  // On the map: where the minus in the plates comes from. It stands there until that number goes, also when the next card comes.
+  showKept() {
+    byId("map").querySelector(".signs.back")?.remove();
+    const { back } = this.payday ?? {};
+    if (!back?.isOut) return;
+    const { painter, canMove } = this.page;
+    byId("map").insertAdjacentHTML("beforeend", `<g class="signs back">${painter.keptPicture(back.withheld, back.paid)}</g>`);
+    if (!back.isSeen && canMove) Signs.popUp(byId("map").lastElementChild);
+    back.isSeen = true;
+  }
   // The number goes, and the total counts up.
   countIn(start) {
     const { payday, page } = this;
+    if (payday.back) {
+      payday.back = null;
+      this.showKept();
+    }
     payday.stage = "counts";
     payday.part = page.canMove ? limit((performance.now() - start) / PAYDAY.counts) : 1;
     if (payday.part < 1) this.later("payday", 60, () => this.countIn(start));
@@ -12219,14 +12280,16 @@ class Signs {
   put(name, pictures, left, isNew) {
     byId("map").insertAdjacentHTML("beforeend", `<g class="signs">${pictures}</g>`);
     const group = byId("map").lastElementChild;
+    if (isNew && this.page.canMove) Signs.popUp(group);
+    if (left < Infinity) this.later(name, left, () => group.remove());
+  }
+  static popUp(group) {
     const grow = [
       { transform: "scale(.4)", opacity: 0 },
       { transform: "scale(1.1)", opacity: 1, offset: 0.6 },
       { transform: "scale(1)" },
     ];
-    if (isNew && this.page.canMove)
-      group.querySelectorAll(".points").forEach((sign) => sign.animate(grow, { duration: 450, easing: "ease-out" }));
-    if (left < Infinity) this.later(name, left, () => group.remove());
+    group.querySelectorAll(".points").forEach((sign) => sign.animate(grow, { duration: 450, easing: "ease-out" }));
   }
   clear() {
     Object.values(this.timers).forEach(clearTimeout);
@@ -12387,7 +12450,7 @@ class Flights {
     for (const one of paid) {
       const plate = [...document.querySelectorAll(`.plate[data-player="${one.player}"]`)].find(({ offsetWidth }) => offsetWidth > 0);
       if (!plate) continue;
-      const { x, y } = this.page.painter.spotOfPay({ kind: one.site && !one.isShip ? one.site.building.kind : "road", site: one.site, ship: one.isShip ? one : null, cards: one.cards });
+      const { x, y } = this.page.painter.spotOfShare(one);
       const [from, to] = [this.view.onScreen(x, y), Flights.middleOfBox(plate.getBoundingClientRect())];
       const turn = this.view.turnOf(one.player);
       const step = (spot, size, more) => ({ transform: `translate(${spot.x}px,${spot.y}px) scale(${size}) rotate(${turn}deg)`, ...more });
@@ -13176,6 +13239,7 @@ class Page {
     this.scene.listen(this.game);
     this.signs.showPoints(finished, isNew);
     this.signs.showEvening();
+    this.signs.showKept();
     this.signs.showBuildings();
     this.scourgeScene.show();
     document.body.classList.toggle("calls", this.painter.callsCirce);

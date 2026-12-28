@@ -1590,6 +1590,10 @@ The rows for War with three and four were played before gifts to the finished Co
 | D912 | Page | The echo round the two notes is calculated once, before the game begins. While the music plays, the device only mixes finished notes, and gets a new order once in a phrase. | R467 | Test |
 | D913 | Page | The loudness is the middle one of the three that the student heard: the loudest moment of a note is about as loud as a tenth of a second of cicadas at noon and a little more. The five notes of a chord together stay below the other sounds. | R463 | Test, and by ear |
 | D914 | Page | The recordings may have 1150 KB, not 1050. Three are new: the two notes and the strings of the fleet. (It changes D901.) | R463, R466 | Test |
+| D915 | Civilisation | For each player and each thing that did not pay, the evening knows the points and also the place: the road, the building or the ship. For a road that pays 1 instead of 2, because the building in its city is stone, it is the missing 1. | R469 | Test |
+| D916 | Page | At the sun of each such thing stands a grey sign with the flag of the owner and the points, crossed out in red. The head of Medusa, Scylla or Talos looks over it, the same as in the plate. A road that was stopped gets a grey line around its tiles, where a road that pays has a gold one. | R469 | Test |
+| D917 | Page | On the screen the sign is at least 47 pixels wide, as large as the points that fly to the plates, however small the map is. If two signs would cover each other, one moves to the nearest free place. (`KEPT_ROOM`) | R469 | Test |
+| D918 | Page | The signs come when the points of the day rise, and go when the number in the plate begins to count, about 5.7 seconds later. The next tile does not end them. | R469 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
