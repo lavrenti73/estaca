@@ -32,7 +32,9 @@ export function loadPage() {
   const matchMedia = (query) => ({ matches: query.includes("reduced-motion") && screen.lessMotion });
   const document = { getElementById: (id) => screen.elements[id] ?? { focus() {} }, querySelector: (selector) => (selector === "dialog[open]" ? null : { focus() {}, getAnimations: () => [], animate() {} }) };
   screen.document = document;
-  const context = vm.createContext({ matchMedia, document, performance, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, console: screen.console, atob });
+  // The music waits for its next phrase all the time. A test does not wait for that.
+  const patient = (action, time, ...more) => { const timer = setTimeout(action, time, ...more); if (time >= 4000) timer.unref(); return timer; };
+  const context = vm.createContext({ matchMedia, document, performance, setTimeout: patient, clearTimeout, setInterval, clearInterval, queueMicrotask, console: screen.console, atob });
   context.requestAnimationFrame = () => 0; // the next picture never comes by itself
   context.cancelAnimationFrame = () => {};
   // What the page uses to ask its website for a newer version.

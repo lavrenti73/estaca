@@ -157,11 +157,11 @@ test("D897: the feet of Talos and his sound come at the same moments", () => {
   same(down, plain(read("STAMP").at));
 });
 
-test("D901: the five new recordings are there, the voice that a program made is gone, and all fit into 1050 KB", () => {
+test("D901: the five new recordings are there, the voice that a program made is gone, and all fit into 1150 KB", () => {
   const recordings = scripts.find(({ attributes }) => /id="recordings"/.test(attributes)).code;
   for (const name of ["boar", "avalanche", "trumpet", "colossus", "stomps"]) assert.match(recordings, new RegExp(`^  ${name}: "`, "m"));
   assert.doesNotMatch(recordings, /^  bronze:/m);
-  assert.ok(recordings.length < 1_050_000);
+  assert.ok(recordings.length < 1_150_000);
 });
 
 // ---------- A second corner

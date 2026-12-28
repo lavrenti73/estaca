@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 58 is in Requirements: the student listens to three moods of the music and chooses. Steps 1, 4 to 51 and 53 to 57 are accepted. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
+**Now:** Step 58 (version 58) is built and waits for the student to play it. Steps 1, 4 to 51 and 53 to 57 are accepted. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -62,7 +62,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 55 | Fight the Persian fleet together at the end of every game, win as a group and crown one player. Get the goods of a land that you built and somebody else closed, and double from 4 tiles on. Get points for a hit with the catapult | accepted |
 | 56 | Make each building bigger once, so that it pays more every evening until the game ends or a catapult hits it. Give one gift in a turn, and fight for the Colossus until the last tiles. Hold the statue to read about it, and poke everything on the map. In "War", hit everything that belongs to another player | accepted |
 | 57 | See points fly to the players when Athena or the Colossus is finished and when a monster is defeated, and read before how many a monster brings. Poke the boar, the mountains, the elephant, Athena, the Colossus and Talos, and hear a voice of their own. See the goods clearly apart from the points. In long games and Mayhem, close more holes with a second corner of each land | accepted |
-| 58 | Hear a quiet lyre behind the cicadas, made up by the game, calmer at night, and scary strings when the Persian fleet comes into sight | in requirements |
+| 58 | Hear a quiet lyre behind the cicadas, in three moods that the game makes up itself, calmer at night, with its own switch, and scary strings when the Persian fleet comes into sight. See all goods on the plate of a gift | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
