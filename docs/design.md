@@ -1615,6 +1615,9 @@ The rows for War with three and four were played before gifts to the finished Co
 | D973 | Page | A price is a little sum: the goods with "+" between them, "=", and the points or the building. A wonder and a gift say "any 3" before the symbols of all goods, and a line below says what bronze brings more. No symbol has a name below it; only a screen reader says it. An upgrade is a sum after a gold arrow. A creature shows first what it takes, without a minus, and then its sum. What it wants more than once stands in one line, each with its points below it: 2, 2, 2, 2, 5 for Scylla and 2, 2, 5 for Talos. | R496 | Test |
 | D974 | Page | The boat that Talos takes is grey. A closed lake is a lake in a golden ring, and "How to play" says that the ring means "closed all around". | R496 | Test |
 | D975 | Page | A tap on a taverna plays 5 seconds of a bouzouki, a recording of the student. A second tap does not begin it anew, and the lyre waits until it is over. The boar in the same grove is quiet meanwhile. The switch "Sounds" covers it. | R501 | Test |
+| D976 | Page | In the plate of a statue the picture of the finished statue stands before the points that come when it is finished, and the statue as it is now before the number of stones that are missing. | R496 | Test |
+| D977 | Page | The popup of a princess, the nymph and the sleeping Talos has two lines, each with a picture and a name: who it is now, and below which monster it was. The word "Was" is only for a screen reader. | R496 | Test |
+| D978 | Page | The outer wall of a labyrinth has only right angles and lies on the walls of its rooms. At each side of its tile is a hall 6 rooms wide and 3 deep, and between two halls that face each other a way 2 rooms wide. A labyrinth of two end tiles is a square. (It changes the round wall of D251.) | R502 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

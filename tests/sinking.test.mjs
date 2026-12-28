@@ -256,3 +256,41 @@ test("D975: a tap on a taverna plays the bouzouki once, and the lyre makes way",
   sounds.once("boar");
   same([heard, ways], [["bouzouki"], [0]], "and the boar beside it is quiet");
 });
+
+test("D976: the plate of a statue shows the finished statue and the one of now, and no words for them", () => {
+  const page = pageWith(Game.for(2, null, true)), plate = page.explainer.statue();
+  assert.equal(plate.split('class="statue"').length - 1, 2);
+  assert.match(plate, /<dt class="hidden">When finished/);
+  assert.match(plate, /id="plateDone-goldAthena"/);
+  assert.match(plate, /url\(#plateDone-goldAthena/);
+  assert.doesNotMatch(plate, /url\(#(goldAthena|athena)/);
+  assert.match(plate, /<dt class="hidden">Still missing/);
+});
+
+test("D977: who was a monster has a second line with the picture and the name of that monster, and no word", () => {
+  const page = pageWith(Game.for(2, null, true));
+  for (const [who, monster] of [["princess", "The Minotaur"], ["nymph", "Scylla"], ["girl", "Medusa"], ["sleeper", "Talos"]]) {
+    const plate = page.explainer.creature(who);
+    assert.match(plate, /<dt class="hidden">Was/, who);
+    assert.match(plate, new RegExp(`<svg [^>]*>.*</svg></span><b class="name">${monster}</b>`, "s"), who);
+  }
+});
+
+test("D978: every wall of a labyrinth is upright or level and lies on the walls of its rooms, however the tile lies", () => {
+  for (const edges of ["HPPP", "HPHP", "HHPP", "HHHP", "HHHH"]) for (let turns = 0; turns < 4; turns++) for (const filled of [true, false]) {
+    const card = Object.assign(new Card(edges), { turns });
+    const { area, borders } = Painter.landShape(card, "H", 7, Array(4).fill(filled));
+    assert.equal(borders.length, edges === "HHHH" && filled ? 0 : edges === "HPHP" ? 2 : borders.length);
+    for (const line of [...borders, [...area, area[0]]]) line.slice(1).forEach(([x, y], i) => {
+      const [fromX, fromY] = line[i];
+      assert.ok((x === fromX) !== (y === fromY), `${edges} ${turns}`);
+      assert.ok([x, y].every((number) => number % 12.5 === 0), `${edges} ${turns}`);
+    });
+  }
+});
+
+test("D978: two end tiles make a square labyrinth, and its ways meet", () => {
+  const { area } = Painter.landShape(new Card("HPPP"), "H", 7);
+  const [across, down] = [0, 1].map((axis) => area.map((corner) => corner[axis])).map((all) => Math.max(...all) - Math.min(...all));
+  assert.equal(across, 2 * down);
+});

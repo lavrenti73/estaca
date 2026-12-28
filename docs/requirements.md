@@ -693,5 +693,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R499 | 62 | As long as Scylla is there, a tap on one's own points always answers: with a button to give her a fish, or with the reason why not now. | N201 | Somebody taps their points and nothing happens. |
 | R500 | 62 | A greater building looks greater: Circe's small temple is clearly smaller than the great one, and an upgraded building is never smaller than before. The harbour has a quay, calm water and white houses. | N199 | Somebody takes the small temple for the great one. |
 | R501 | 62 | A tap on a taverna plays a short piece on a bouzouki. | N202 | Somebody taps a taverna and hears no bouzouki, or hears it twice at once. |
+| R502 | 62 | All walls of a labyrinth on the map stand at right angles, also the outer one. | N199 | Somebody sees a round or slanting wall. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

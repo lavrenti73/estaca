@@ -482,6 +482,8 @@
   .rows dt { flex: none; width: 86px; font-size: 15px; line-height: 1.15; } .rows dd { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 20px; line-height: 1; }
   .rows dd > svg { width: 34px; height: 34px; } .rows .mark { font-size: 18px; opacity: .75; } .rows dd > small { font-size: 14px; }
   .rows dt.hidden + dd .sign svg { width: 36px; height: 36px; } .rows dt.hidden + dd .any .sign svg { width: 24px; height: 24px; } .rows .gone svg { filter: grayscale(1); opacity: .6; }
+  .rows dt.hidden + dd .statue svg { width: 44px; height: 60px; }
+  .rows .name { font-size: 18px; font-weight: 600; }
   .rows .steps { display: flex; gap: 8px; } .rows .step { display: grid; justify-items: center; gap: 3px; font-size: 17px; }
   .rows .sign { display: inline-grid; justify-items: center; gap: 1px; } .rows .sign svg { width: 32px; height: 30px; } .rows .or > small { font-size: 12px; line-height: 1; }
   .rows .pale svg { opacity: .3; } .rows .any { display: inline-flex; gap: 2px; } .rows .any .sign svg { width: 24px; height: 24px; }
@@ -3595,7 +3597,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 62, made: "28 Dec 2026, 17:26" }; // the number stands also at the top of the file
+const VERSION = { step: 62, made: "28 Dec 2026, 17:32" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3710,6 +3712,7 @@ const CAST = {
 const CAST_SIZE = { beast: 1.55, circe: 1.6, princess: 1.4 };
 // Ariadne and the hiding Minotaur in the newest labyrinth. Ways are in hundredths of a card a second, times in seconds.
 const ROOM = 100 / ROOMS; // how wide a room is
+const HALL = { deep: 3, wayBetween: 3 }; // rooms: how deep a hall is at the side of a card, and how many rooms lie beside the way between two halls
 const PARTS_OF_ROOM = [[0.5, 0.5], [0.2, 0.35], [0.8, 0.35], [0.2, 0.7], [0.8, 0.7]]; // all of these lie inside the outer wall
 const SMALLEST_MAZE = 3; // rooms
 const ARIADNE = { walks: 17, runs: 66, leaves: 48 };
@@ -3934,6 +3937,7 @@ const fill = (color, path) => `<path d="${path}" fill="${color}"/>`;
 const stroke = (color, width, path, more = "") =>
   `<path d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" ${more}/>`;
 const FLAT_ENDS = `style="stroke-linecap: butt"`; // a line that ends exactly at its last point
+const RIGHT_ANGLES = `style="stroke-linejoin: miter; stroke-linecap: square"`; // for walls
 const shade = (width, y = 8) => `<ellipse cx="1.5" cy="${y}" rx="${width}" ry="2.2" fill="#8d8347" opacity=".38"/>`;
 
 const HOUSE =
@@ -4102,8 +4106,8 @@ const LAND = {
   H: {
     color: "#ded6c6",
     border: [
-      ["#6b1f16", 5],
-      ["#dc9f45", 2],
+      ["#6b1f16", 5, RIGHT_ANGLES],
+      ["#dc9f45", 2, RIGHT_ANGLES],
     ],
     things: [[HORNS, 0.8]],
     scene: [[HORNS, 1, 50, 50]],
@@ -5503,10 +5507,13 @@ class Painter {
   static landShape({ edges, turns }, land, seed, corners = [true, true, true, true]) {
     const own = (side) => (side + turns) % 4; // the lines are made for the card before it was turned
     const sides = ALL_SIDES.filter((side) => edges[own(side)] === land);
+    const { shape, from } = placesOf(sides);
+    const isWalled = land === LABYRINTH;
+    const walls = isWalled ? Painter.outerWall(sides, (side) => corners[own(side + 1)]) : null;
     const passes = (side) => "CLOMH".includes(edges[own(side + 1)]) && edges[own(side + 1)] === edges[own(side + 3)];
     const borders = [];
     const area = [];
-    for (const side of sides) {
+    for (const side of isWalled ? [] : sides) {
       const { guide, aroundCorner } = borderFrom(side, sides, passes(side));
       area.push(quarterTurns([14, 0], side), quarterTurns([86, 0], side));
       if (aroundCorner && corners[own(side + 1)]) {
@@ -5521,17 +5528,59 @@ class Painter {
       borders.push(line);
       area.push(...line);
     }
-    const { shape, from } = placesOf(sides);
     const places = turnLine(PLACES[shape], from % 4).map(([x, y], i) => [
       x + 5 * luck(seed + i) - 2.5,
       y + 4 * luck(seed + i + 0.5) - 2,
     ]);
     return {
       shape,
-      area: turnLine(area, turns),
-      borders: borders.map((line) => turnLine(line, turns)),
+      area: turnLine(walls?.area ?? area, turns),
+      borders: (walls?.borders ?? borders).map((line) => turnLine(line, turns)),
       places: turnLine(places, turns),
     };
+  }
+  // The rooms of a labyrinth on one card, before it was turned: a wide hall at each of its sides. Two halls that face each other have a way between them.
+  // "isFilled" says whether the corner after this side belongs to it.
+  static hasRoom(sides, isFilled, [row, column]) {
+    const last = ROOMS - 1;
+    const isBetween = (number, low, high) => number >= low && number <= high;
+    // seen from each side: how deep the room lies, and how far along that side
+    const isInHall = sides.some((side) => {
+      const [deep, along] = [[row, column], [last - column, row], [last - row, last - column], [column, last - row]][side];
+      const isInCorner = deep === 0 && along === last && sides.includes((side + 1) % 4) && isFilled(side);
+      return isInCorner || (deep < HALL.deep && isBetween(along, 1, last - 1));
+    });
+    const between = sides.length > 2 ? 1 : HALL.wayBetween;
+    const isOnTheWay = sides.some((side) => sides.includes((side + 2) % 4)) && [row, column].every((number, i) => (sides.length === 2 && i === sides[0] % 2 ? true : isBetween(number, between, last - between)));
+    return isInHall || isOnTheWay;
+  }
+  // The outer wall goes around these rooms, so all its corners are right angles. At the sides of the labyrinth it is open to the next card.
+  static outerWall(sides, isFilled) {
+    const has = (row, column) => row >= 0 && column >= 0 && row < ROOMS && column < ROOMS && Painter.hasRoom(sides, isFilled, [row, column]);
+    const next = new Map(); // from each corner of the wall to the one after it
+    for (const row of times(ROOMS, (i) => i))
+      for (const column of times(ROOMS, (i) => i)) {
+        if (!has(row, column)) continue;
+        const around = [[column, row], [column + 1, row], [column + 1, row + 1], [column, row + 1]];
+        SIDES.forEach((side, i) => {
+          if (!has(row + side.row, column + side.column)) next.set(around[i].join(), around[(i + 1) % 4]);
+        });
+      }
+    const isOpen = ([x1, y1], [x2, y2]) => (x1 === x2 && x1 % ROOMS === 0) || (y1 === y2 && y1 % ROOMS === 0);
+    const loop = [[...next.keys()][0].split(",").map(Number)];
+    while (loop.length < next.size) loop.push(next.get(loop.at(-1).join()));
+    const place = (corner) => corner.map((number) => number * ROOM);
+    const start = loop.findIndex((corner, i) => isOpen(loop.at(i - 1), corner));
+    const borders = [];
+    let line = [];
+    for (const corner of [...loop.slice(start), ...loop.slice(0, start + 1)]) {
+      if (line.length > 0 && isOpen(line.at(-1), corner)) {
+        if (line.length > 1) borders.push(line);
+        line = [];
+      }
+      line.push(corner);
+    }
+    return { area: loop.map(place), borders: borders.map((one) => one.map(place)) };
   }
   // A road from one side to the other, or from one side to where it ends.
   // "crosses" is for the road that was paid with a coin, on the boat or on the bridge.
@@ -5717,7 +5766,7 @@ class Painter {
       .map(([x, y, right, down]) => `M${x},${y}l${right},${down}`)
       .join("");
     const drawn = (color, width) =>
-      `<g transform="rotate(${(turns % 4) * 90} 50 50)">${stroke(color, width, walls)}</g>`;
+      `<g transform="rotate(${(turns % 4) * 90} 50 50)">${stroke(color, width, walls, RIGHT_ANGLES)}</g>`;
     return `<g transform="translate(1,1.6)">${drawn("#b9a88a", 3.4)}</g>${drawn("#a8641f", 2.7)}`;
   }
   // The golden light above the temple that called Circe, as long as she looks for the Minotaur, and above the one that will call her soon.
@@ -11032,12 +11081,21 @@ class Explainer {
   static bronzeRow() {
     return ["With bronze", Explainer.good(INGOT) + Explainer.points(BRONZE_USED.points), true];
   }
-  // Athena or the Colossus: what a gift costs and brings, and how many stones are missing.
+  // Athena or the Colossus: what a gift costs and brings, what comes when the statue is finished, and how many stones are missing.
   statue() {
-    const { age, isLast, missing } = this.game.civilisation.ages;
+    const { ages } = this.game.civilisation;
+    const { age, isLast, missing } = ages;
+    // The same statue can stand in a closed window, and a clip from there cuts nothing: so each picture here has clips of its own.
+    const ownClips = (picture, name) => picture.replace(/(id="|url\(#)/g, `$1${name}-`);
+    const whole = (state, name, says) => `<span class="statue">${Explainer.icon("-10 -26 122 164", ownClips(Statue.athena(state), name), { says })}</span>`;
     const thing = { picture: Statue.headAt(age), box: "22 -4 56 46", name: isLast ? "The Colossus" : "Athena" };
     if (missing === 0) return Explainer.plate(thing, [["Finished", "✓"]]);
-    return Explainer.plate(thing, [Explainer.sum([Explainer.anyThree()], GIFT.now), Explainer.bronzeRow(), ["When finished", Explainer.points(GIFT.later)], ["Still missing", `<b>${Explainer.count(missing, "stone")}</b>`]]);
+    return Explainer.plate(thing, [
+      Explainer.sum([Explainer.anyThree()], GIFT.now),
+      Explainer.bronzeRow(),
+      ["When finished", whole({ ...ages, age, stones: [], missing: 0 }, "plateDone", "the finished statue") + Explainer.points(GIFT.later), true],
+      ["Still missing", `${whole(ages, "plateNow", "the statue now")}<b>${Explainer.count(missing, "stone")}</b>`, true],
+    ]);
   }
   static count(number, one) {
     return `${number} ${one}${number === 1 ? "" : "s"}`;
@@ -11047,7 +11105,7 @@ class Explainer {
     const { icon, sum } = Explainer;
     const takes = (box, picture, says, isGone = false) => ["Takes", icon(box, picture, { says, isGone }), true];
     const coin = icon("-16 -16 32 32", COIN, { says: "1 coin" });
-    const was = (one) => [["Was", icon(CREATURES[one].box, CREATURES[one].picture, { says: CREATURES[one].title })]];
+    const was = (one) => [["Was", `${icon(CREATURES[one].box, CREATURES[one].picture)}<b class="name">${CREATURES[one].title}</b>`, true]];
     const minotaur = icon(CREATURES.beast.box, MINOTAUR, { says: "the Minotaur" });
     return {
       scylla: () => [Explainer.everyEvening(-HUNGRY_EVENING), Explainer.steps(HUNGER.fish, eaten, HUNGER, ["-16 -16 32 32", GOOD_PICTURE[FISH], "fish"])],
