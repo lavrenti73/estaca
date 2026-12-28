@@ -1611,6 +1611,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D969 | Game | After the last tile and its evening the game makes one finale, if there are things enough. Until that is over, nobody has won yet. | R490 | Test |
 | D970 | Page | The row "Wants" of Scylla and of Talos counts: five fish and three pulls, pale at first, and one more is bright after each fish and each pull. | R496 | Test |
 | D971 | Page | One drawing stands for "in the evening" in every popup, in the price list, in the bars and on what pays: a round picture with a red and orange sky, the sun with its rays half in the sea, and its light on the water. On what does not pay it is grey. | R496 | Test |
+| D972 | Page | The row of what comes every evening begins with the setting sun and no words, in the plates of buildings, wonders, ships and roads. Only a screen reader says "Every evening". "How to play" says once what the sun means. | R496 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

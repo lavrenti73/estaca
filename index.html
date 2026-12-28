@@ -480,6 +480,7 @@
   /* The name, and then rows: a word and its symbols. */
   .rows { margin: 6px 0 0; } .rows > div { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 3px 0; border-top: 1px solid #14233f2b; }
   .rows dt { flex: none; width: 86px; font-size: 15px; line-height: 1.15; } .rows dd { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 20px; line-height: 1; }
+  .rows dt > svg { display: block; width: 32px; height: 32px; }
   .rows .sign { display: inline-grid; justify-items: center; gap: 1px; } .rows .sign svg { width: 32px; height: 30px; } .rows .sign small, .rows .or > small { font-size: 12px; line-height: 1; }
   .rows .pale svg { opacity: .3; } .rows .any { display: inline-flex; gap: 2px; } .rows .any .sign svg { width: 24px; height: 24px; } .rows .any small { font-size: 10px; }
   .rows .or { display: inline-flex; align-items: center; gap: 5px; padding-left: 8px; border-left: 1px solid #14233f55; }
@@ -833,7 +834,7 @@
   <p id="beast"><svg viewBox="-24 -34 48 58" aria-hidden="true"></svg><span>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out! He walks 1 square each turn, to a land that is almost closed. <b>Nobody can lay a tile or build next to him</b>, on all 8 sides. Before he gets out, you can see his <b>eyes</b> in the labyrinth. Tap him! But do not scare <b>Ariadne</b> too much.</span></p>
   <p id="circe"><svg viewBox="-20 -28 40 46" aria-hidden="true"></svg><span>Lay a tile with a <b>temple</b>, and <b>Circe</b> comes to help at once. Is there already a temple? Then she comes after <b>3 turns</b>: the number above the temple counts the tiles of all players. Lay a new temple before that, and she comes at once. Each temple calls her only once. <span id="templeStages">(With "Civilisation" there is one temple at first. Two come in the second age, and one in the third.) </span>When she finds the Minotaur, he becomes a <b>princess</b>. The player who laid the temple gets <b>5 points</b>. The next closed labyrinth lets out a <b>new Minotaur</b>, but there is <b>never more than one</b>.</span></p>
   <p>A tile that you cross counts as a tile of your road.</p>
-  <p><b>Hold your finger</b> on a land. The <b>whole land lights up</b>: you see its gaps, and whose tiles are in it. You can hold everything else too, also your tile. Then you see what it is, its <b>cost</b>, the points you get <b>now</b>, and those of <b>every evening</b>. Creatures show what they <b>take</b>, what they <b>want</b>, and the <b>reward</b>.</p>
+  <p><b>Hold your finger</b> on a land. The <b>whole land lights up</b>: you see its gaps, and whose tiles are in it. You can hold everything else too, also your tile. Then you see what it is, its <b>cost</b>, and the points you get <b>now</b>. Beside the <b>setting sun</b> stand those of <b>every evening</b>. Creatures show what they <b>take</b>, what they <b>want</b>, and the <b>reward</b>.</p>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
   <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>{2 wood, named} and {1 oil, named}</b>. A <b>lake</b> gives <b>{2 fish, named}</b>. <b>Mountains</b> give <b>{2 stones, named} and {1 bronze, named}</b>. <b>Big</b> lands, with 4 tiles or more, give <b>double</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
@@ -847,7 +848,7 @@
     <tr><td>Olive grove: <b>taverna</b></td><td>{wood} + {oil}</td><td>3 points, and 1 every evening</td></tr>
     <tr><td>Small temple: <b>great temple</b></td><td>{stone} + {oil}</td><td>6 points, and 1 every evening</td></tr>
   </table>
-  <p><b>Every building pays you every evening</b>, so build early! The statue pays only for gifts. You can build in your <b>village</b> at once. You do not have to close anything. The <b>great temple</b> makes Circe faster. Next to it, the Minotaur stops nobody.</p>
+  <p class="civRule"><svg viewBox="-10.500 -10.500 21 21" data-picture="sunset"></svg><span><b>The setting sun</b> means <b>every evening</b>. The number beside it is what you get each time the sun sets. <b>Every building pays you every evening</b>, so build early! The statue pays only for gifts. You can build in your <b>village</b> at once. You do not have to close anything. The <b>great temple</b> makes Circe faster. Next to it, the Minotaur stops nobody.</span></p>
   <p class="civRule"><svg viewBox="-20 -20 40 40" data-picture="donkey"></svg><span>A <b>trade road</b> is a closed road that goes past a <b>city</b> and one more place: <b>another city, a village, a grove, a lake or mountains</b>. A land that it crosses for a coin counts too. Every <b>evening</b> it gives <b>1 point</b> to each player with a tile in it. With a theatre in the city it gives <b>2 points</b>. A game has <b>six evenings</b>, and a long game has <b>nine</b>.</span></p>
   <h2>The four ages</h2>
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one big <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she gets <b>3 stones</b> in your colour. You get <b>3 points</b>. You can give her <b>one gift in a turn</b>. Every new building and every upgrade gives her <b>1</b> white stone.</span></p>
@@ -3590,7 +3591,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 62, made: "28 Dec 2026, 17:09" }; // the number stands also at the top of the file
+const VERSION = { step: 62, made: "28 Dec 2026, 17:16" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -10995,10 +10996,17 @@ class Explainer {
   static points(number, isDone = false) {
     return `<b class="${isDone ? "points done" : "points"}">${number < 0 ? "−" : "+"}${Math.abs(number)}</b>`;
   }
-  // The points of each evening, with a small sun. "stops" are the creatures that keep them back now.
-  static evening(number, stops = []) {
+  // Points that come or go in the evening, with the setting sun. "stops" are the creatures that keep them back now.
+  static evening(number) {
+    return `<span class="evening">${Explainer.points(number)}${SUNSET}<span class="hidden"> in the evening</span></span>`;
+  }
+  // The row of what somebody gets every evening: the setting sun stands on the left, where other rows have a word.
+  static eveningRow(symbols) {
+    return [`${SUNSET}<span class="hidden">Every evening</span>`, symbols];
+  }
+  static everyEvening(number, stops = []) {
     const why = stops.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { word: CREATURES[name].title }));
-    return `<span class="${stops.length > 0 ? "evening none" : "evening"}">${Explainer.points(number)}${SUNSET}<span class="hidden"> in the evening</span></span>${why.join("")}`;
+    return Explainer.eveningRow(`<span class="${stops.length > 0 ? "evening none" : "evening"}">${Explainer.points(number)}</span>${why.join("")}`);
   }
   static costRow(kind) {
     return ["Cost", kind in WONDERS ? Explainer.anyThree() : [...BUILDINGS[kind].cost].map((good) => Explainer.good(good)).join("")];
@@ -11066,7 +11074,7 @@ class Explainer {
     const rows = [
       Explainer.costRow(kind),
       ["Now", Explainer.points(pointsOf(kind) + brought)],
-      ["Every evening", Explainer.evening(each, this.stopsAt(site, kind))],
+      Explainer.everyEvening(each, this.stopsAt(site, kind)),
       canGrow && ["Upgrade", `${Explainer.costRow(kind)[1]}<span class="or">${Explainer.evening(civilisation.upgradePays)}</span>`],
       kind === "temple" && this.callOfTemple([...site.cards][0]),
       kind === CATAPULT && ["A shot", this.shotNeeds(site, player)],
@@ -11138,7 +11146,7 @@ class Explainer {
   }
   ship(ship) {
     const stop = this.stopsShip(ship);
-    return Explainer.plate({ picture: SHIP_PICTURE, box: "-20 -22 40 36", name: "Ship", owner: ship.player }, [["Every evening", Explainer.evening(SHIP.points, stop ? [stop] : [])]]);
+    return Explainer.plate({ picture: SHIP_PICTURE, box: "-20 -22 40 36", name: "Ship", owner: ship.player }, [Explainer.everyEvening(SHIP.points, stop ? [stop] : [])]);
   }
   // The ship under the finger, or close to its sun. On a small map a finger is larger than a ship.
   shipAt(x, y) {
@@ -11156,7 +11164,8 @@ class Explainer {
     const isShut = kind === "harbour" && this.game.scourges.out === "scylla";
     const stop = pays ? null : ((ship && this.stopsShip(ship)) ?? (isShut ? "scylla" : "medusa"));
     const why = stop ? Explainer.icon(CREATURES[stop].box, CREATURES[stop].picture, { word: CREATURES[stop].title }) : "";
-    return Explainer.plate({ picture: paySun(pays), box: "-13 -13 26 26", name: kind === "road" ? "Trade road" : Explainer.nameOf(kind) }, [["Every evening", each + why]]);
+    const thing = kind === "road" ? { picture: DONKEY, box: "-20 -20 40 40", name: "Trade road" } : { picture: paySun(pays), box: "-13 -13 26 26", name: Explainer.nameOf(kind) };
+    return Explainer.plate(thing, [Explainer.eveningRow(each + why)]);
   }
   static nameOf(kind) {
     return kind === "temple" ? "Great temple" : kind[0].toUpperCase() + kind.slice(1);
@@ -11169,7 +11178,7 @@ class Explainer {
     if (kinds.length === 1) {
       const [kind] = kinds;
       const thing = { picture: BUILDING_PICTURE[kind], box: kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66", name: Explainer.nameOf(kind) };
-      return Explainer.plate(thing, [Explainer.costRow(kind), ["Now", nowOf(kind)], ["Every evening", Explainer.evening(everyOf(kind))]]);
+      return Explainer.plate(thing, [Explainer.costRow(kind), ["Now", nowOf(kind)], Explainer.everyEvening(everyOf(kind))]);
     }
     const rows = kinds.map((kind) => [Explainer.nameOf(kind), `${Explainer.costRow(kind)[1]}<span class="or">${nowOf(kind)} ${Explainer.evening(everyOf(kind))}</span>`]);
     return Explainer.plate({ picture: HAMMER, box: "-20 -20 40 40", name: "Build here" }, rows);
@@ -11227,7 +11236,7 @@ class Explainer {
       finished ? ["Closed", "✓"] : ["Gaps", `<b>${holes.size}</b>`],
       civilisation && !finished && BRINGS[land] && ["Goods", Explainer.goodsIn(Civilisation.goodsOf(land, size).join(""))],
       land === LABYRINTH && !finished && ["Lets out", Explainer.icon(CREATURES.beast.box, MINOTAUR, { word: "Minotaur" })],
-      civilisation && land === ROAD && Civilisation.isTradeRoad(found) && ["Every evening", Explainer.evening(TRADE.alone)],
+      civilisation && land === ROAD && Civilisation.isTradeRoad(found) && Explainer.everyEvening(TRADE.alone),
       civilisation && ["Build", Explainer.buildingsOn(land)],
       ["Near", near.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { word: CREATURES[name].title })).join("")],
       ["Tiles", Explainer.ownersOf(owners)],
@@ -14331,7 +14340,7 @@ class Controls {
     document.querySelector("#circe svg").innerHTML = CIRCE;
     for (const text of document.querySelectorAll("#rulebook :is(p, td)"))
       if (text.innerHTML.includes("{")) text.innerHTML = Explainer.inSymbols(text.innerHTML);
-    const pictures = { ...GOOD_PICTURE, ...BUILDING_PICTURE, upgraded: UPGRADED_PICTURE.taverna, ...SCOURGE_PICTURE, donkey: DONKEY };
+    const pictures = { ...GOOD_PICTURE, ...BUILDING_PICTURE, upgraded: UPGRADED_PICTURE.taverna, ...SCOURGE_PICTURE, donkey: DONKEY, sunset: SETTING_SUN };
     for (const svg of document.querySelectorAll(":is(#civRules, #warRules) svg[data-picture]"))
       svg.innerHTML = pictures[svg.dataset.picture] ?? Statue.athena({ age: svg.dataset.picture === "colossus" ? AGES_IN_GAME : AGES_IN_GAME - 1, stones: Array(8).fill(0), missing: 0 });
     setPlace(document.querySelector("#bridge .spear"), "translate(7,-2)");

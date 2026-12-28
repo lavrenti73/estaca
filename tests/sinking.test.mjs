@@ -225,3 +225,11 @@ test("D960: the popup of Talos shows the ship without the word below it", () => 
   assert.equal(word, "Takes");
   assert.doesNotMatch(ship, /<small>/);
 });
+
+test("D972: in every plate the setting sun stands for the words of the row, and only a screen reader says them", () => {
+  const [label, symbols] = Explainer.everyEvening(2);
+  assert.ok(label.includes(read("SETTING_SUN")) && !symbols.includes("<svg"), "one sun in the row");
+  assert.match(label, /<span class="hidden">Every evening<\/span>/);
+  const code = read("Explainer").toString();
+  assert.doesNotMatch(code, /\["Every evening"/, "no row writes the words");
+});
