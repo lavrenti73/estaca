@@ -227,3 +227,14 @@ test("D934: with three around the table the points of the others stand below the
 test("D935: in a short bar the points of three others stand below their flags too", () => {
   assert.match(rule(".four.table:not(.over) .player:not(.mine)"), /flex-direction: column/);
 });
+
+test("D970: what a creature wants is pale at first and gets bright with each fish and each pull, for Scylla and for Talos", () => {
+  const page = pageWith(Game.for(2, null, true)), { scourges } = page.game;
+  const bright = (words) => { const wants = words.match(/<dt>Wants[\s\S]*?<\/dd>/)[0]; return [wants.match(/class="sign[^"]*"/g).length, wants.match(/class="sign"/g)?.length ?? 0]; };
+  for (const [name, count, all] of [["scylla", "eaten", 5], ["talos", "pulled", 3]])
+    for (let done = 0; done < all; done++) {
+      scourges[count] = done;
+      same(bright(page.explainer.creature(name)), [all, done]);
+      same(bright(Scene.words({ kind: name, isShort: false }, { [count]: done })), [all, done]);
+    }
+});
