@@ -357,8 +357,10 @@ The student heard the three moods, the loudness and the strings on the page to l
 | Phase | Verified against | Result |
 |---|---|---|
 | Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N189, R469, D915 to D918. No new box and no new arrow |
-| Implementation | Design | `verify.mjs`: no gap. 5 new tests in `kept-back.test.mjs`. Four failed before the code was there; the one for the missing 1 passed already, because that sum was right before. One test of step 40 was changed, because the evening now also gives the place. All 1289 tests pass |
+| Implementation | Design | `verify.mjs`: no gap. 5 new tests in `kept-back.test.mjs`. Four failed before the code was there; the one for the missing 1 passed already, because that sum was right before. One test of step 40 was changed, because the evening now also gives the place. All 1290 tests pass |
 | Broken on purpose | D915 | The missing points were counted wrongly: the tests of D915 and D632 failed. Repaired |
 | In Chromium | R469 | Medusa on a tablet, a phone and with four players (10 numbers), and Scylla on a tablet: no number covers another, and for each player they add up to what was kept back. They stay when the next tile comes, also with less motion. No error on the page |
 
 Not checked: a real iPad, Safari, and Talos on the screen, who uses the same sign. No code review.
+
+**Validation:** the student accepted version 59 by card, about four minutes after it was delivered (28 Dec, 09:56), without naming a "Fails if" or "Not met if". Not reported: whether they saw an evening with a monster.
