@@ -191,7 +191,7 @@ test("D850: whoever holds the statue reads the cost of a gift, what it gives now
     if (isFinished) ages.raise(0, ages.missing);
     return words(pageOf(game).explainer.statue());
   };
-  for (const one of [/Athena/, /Cost.*3 of/, /Now.*\+3/, /When finished.*\+4/, /Still missing.*7 stones/]) assert.match(says(1), one);
+  for (const one of [/Athena/, /Cost.*any 3.*= ?3/, /bronze ?\+5/, /When finished.*\+4/, /Still missing.*7 stones/]) assert.match(says(1), one);
   for (const one of [/The Colossus/, /11 stones/, /bronze/]) assert.match(says(LAST), one);
   assert.match(says(LAST, true), /Finished.*✓/);
 });

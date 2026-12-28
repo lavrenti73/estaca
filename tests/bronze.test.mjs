@@ -79,7 +79,7 @@ test("D762: the plate of a wonder shows +17 with bronze and +12 when one keeps i
 test("D762: a tap on a wonder says the points that it brought", () => {
   const range = siteOn("M"), game = gameWith(goods(1, 0, 0, 1, 1), { age: 3, missing: 3, sites: [range] });
   game.build(range, "oracle");
-  assert.match(new Explainer(pageWith(game)).house(range, range.wonder), /\+17\b/);
+  assert.match(new Explainer(pageWith(game)).house(range, range.wonder), />17</);
 });
 
 test("D763: the price list says +5 with bronze at the gift and at each wonder, and nowhere else", () => {

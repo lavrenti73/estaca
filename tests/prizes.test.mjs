@@ -98,18 +98,17 @@ test("D890: the picture of a defeat has the points of the rules, in the colour o
 });
 
 test("D891: the picture of a monster that comes shows what one gets for it", () => {
-  const last = (name) => Explainer.creatureRows(name).at(-1)[0];
-  same(["beast", "medusa", "scylla", "talos"].map(last), ["Reward", "Reward", "Last", "Last"]);
+  for (const name of ["beast", "medusa", "scylla", "talos"]) assert.match(Explainer.creatureRows(name).find(([word]) => word === "Wants")[1], />5<\/b>/, name);
 });
 
-test("D892: a creature that pays once has the row Reward, and one that pays more than once the rows Each and Last", () => {
-  const paid = (name, state) => Explainer.creatureRows(name, state).filter(([word]) => /Reward|Each|Last/.test(word)).map(([word, value]) => [word, Number(value.match(/\+(\d)/)[1])]);
-  for (const name of ["beast", "circe", "medusa"]) same(paid(name), [["Reward", 5]]);
-  for (const name of ["scylla", "talos"]) same(paid(name), [["Each", 2], ["Last", 5]]);
+test("D892: a creature that pays once has a sum, and one that pays more than once shows the points below each thing it wants", () => {
+  const paid = (name, state) => [...(Explainer.creatureRows(name, state).find(([word]) => /Wants|Looks for/.test(word))?.[1] ?? "").matchAll(/>(\d)<\/b>/g)].map(([, points]) => Number(points));
+  for (const name of ["beast", "circe", "medusa"]) same(paid(name), [5]);
+  same(paid("scylla"), [2, 2, 2, 2, 5]);
+  same(paid("talos"), [2, 2, 5]);
   same(paid("nymph"), []);
-  const each = (state) => Explainer.creatureRows("scylla", state).find(([word]) => word === "Each")[1];
-  assert.doesNotMatch(each({ eaten: 3 }), /done/);
-  assert.match(each({ eaten: 4 }), /done/, "only the last one is left");
+  const pale = (eaten) => Explainer.creatureRows("scylla", { eaten })[1][1].split("points done").length - 1;
+  same([0, 3, 4].map(pale), [0, 3, 4]);
 });
 
 // ---------- Pokes
@@ -230,7 +229,7 @@ test("D935: in a short bar the points of three others stand below their flags to
 
 test("D970: what a creature wants is pale at first and gets bright with each fish and each pull, for Scylla and for Talos", () => {
   const page = pageWith(Game.for(2, null, true)), { scourges } = page.game;
-  const bright = (words) => { const wants = words.match(/<dt>Wants[\s\S]*?<\/dd>/)[0]; return [wants.match(/class="sign[^"]*"/g).length, wants.match(/class="sign"/g)?.length ?? 0]; };
+  const bright = (words) => { const wants = words.match(/>Wants<[\s\S]*?<\/dd>/)[0]; return [wants.match(/class="sign[^"]*"/g).length, wants.match(/class="sign"/g)?.length ?? 0]; };
   for (const [name, count, all] of [["scylla", "eaten", 5], ["talos", "pulled", 3]])
     for (let done = 0; done < all; done++) {
       scourges[count] = done;

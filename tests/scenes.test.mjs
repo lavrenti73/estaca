@@ -225,11 +225,11 @@ test("D562: without moving things the picture stands still", () => {
 });
 
 test("D961: the first scene has the rows of the creature below its name, and the short one only the name", () => {
-  const rows = (kind, isShort = false) => [...Scene.words({ kind, isShort }, {}).matchAll(/<dt>([^<]*)/g)].map(([, word]) => word);
-  assert.deepEqual(rows("scylla"), ["Takes", "Wants", "Each", "Last"]);
-  assert.deepEqual(rows("medusa"), ["Takes", "Wants", "Reward"]);
-  assert.deepEqual(rows("out"), ["Takes", "Wants", "Reward"]);
-  assert.deepEqual(rows("comes"), ["Looks for", "Reward"]);
+  const rows = (kind, isShort = false) => [...Scene.words({ kind, isShort }, {}).matchAll(/<dt[^>]*>([^<]*)/g)].map(([, word]) => word);
+  assert.deepEqual(rows("scylla"), ["Every evening", "Wants"]);
+  assert.deepEqual(rows("medusa"), ["Takes", "Wants"]);
+  assert.deepEqual(rows("out"), ["Takes", "Wants"]);
+  assert.deepEqual(rows("comes"), ["Looks for"]);
   for (const kind of KINDS) {
     assert.deepEqual(rows(kind, true), []);
     assert.doesNotMatch(Scene.picture(kind, 4), /<text[^>]*>[^<]*[a-z]{3}/, "no words run into the picture");

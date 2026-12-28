@@ -58,7 +58,7 @@ test("D518, D960: every building and every wonder has its name, its cost, its po
   const game = gameWith([["CPPP", 0, 1]]), points = { theatre: 6, agora: 3, harbour: 4, taverna: 3, temple: 6, lighthouse: 12, oracle: 12, stadium: 12 };
   for (const [kind, count] of Object.entries(points)) {
     const words = plain(explainerOf(game).house({ land: "C", cards: new Set([game.board.at(0, 1)]), building: { kind, player: 2 } }, { kind, player: 2 }));
-    assert.match(words.toLowerCase(), new RegExp(`${kind} cost: .+ now: \\+${count} every evening: \\+[12]`));
+    assert.match(words.toLowerCase(), new RegExp(`${kind} cost: .+ = ${count} every evening: \\+[12]`));
   }
 });
 
@@ -75,10 +75,10 @@ test("D518: a building comes before the land below it, and shows Medusa when it 
 test("D518, D960: every creature has its name, what it takes, what it wants and the reward", () => {
   const game = gameWith([], { out: "medusa", place: { row: 0, column: 0 } });
   const says = (name) => wordsAt(game, 50, 50, { inFront: `.${name}` });
-  assert.match(says("medusa"), /Medusa Takes: all near her Wants: a closed lake Reward: \+5/);
-  assert.match(says("scylla"), /Scylla Takes: .*2.* Wants: (fish ?){5} ?Each: fish ?\+2 Last: fish ?\+5/);
-  assert.match(says("beast"), /The Minotaur Takes: 8 squares Wants: a temple .*Reward: \+5/);
-  for (const [name, part] of [["nymph", "Was: Scylla"], ["girl", "Was: Medusa"], ["circe", "Looks for: Minotaur"], ["princess", "Was: The Minotaur"], ["guard", "Cost: 1 coin"], ["balloon", "Cost: 1 coin"]])
+  assert.match(says("medusa"), /Medusa Takes: all near her Wants: a closed lake = 5/);
+  assert.match(says("scylla"), /Scylla Every evening: −2 Wants: (fish ?2 ){4}fish ?5/);
+  assert.match(says("beast"), /The Minotaur Takes: 8 squares Wants: a temple = 5/);
+  for (const [name, part] of [["nymph", "Was: Scylla"], ["girl", "Was: Medusa"], ["circe", "Looks for: the Minotaur = 5"], ["princess", "Was: The Minotaur"], ["guard", "Cost: 1 coin"], ["balloon", "Cost: 1 coin"]])
     assert.ok(says(name).includes(part), says(name));
 });
 
@@ -237,8 +237,8 @@ test("D531: a gold star or a hammer shows what one can build there, its cost and
   for (const land of Landscape.all(game.board)) if (land.finished) civilisation.addLand(land);
   const target = { closest: (selector) => (selector === ".site" ? { dataset: { site: "0" } } : null) };
   const says = (kinds) => { civilisation.choicesFor = () => kinds; return plain(explainerOf(game).wordsFor(target, { x: 176, y: 50 }, "L")); };
-  assert.match(says(["lighthouse"]), /Lighthouse Cost: 3 of .*Now: \+12 bronze \+17 Every evening: \+2/);
-  assert.match(says(["harbour"]), /Harbour Cost: wood fish Now: \+4 Every evening: \+1/);
+  assert.match(says(["lighthouse"]), /Lighthouse Cost: any 3 .*= 12 With bronze: bronze \+5 Every evening: \+2/);
+  assert.match(says(["harbour"]), /Harbour Cost: wood \+ fish = 4 Every evening: \+1/);
 });
 
 // ---------- Step 42: the number above Circe's temple.
@@ -250,10 +250,10 @@ function templeThat(state) {
 const TEMPLE = { row: 1, column: 1 };
 
 test("D643: the plate of the temple says after how many tiles Circe comes, and the reward", () => {
-  for (const [turnsOut, expected] of [[0, /Circe comes: 3 tiles/], [1, /Circe comes: 2 tiles/], [2, /Circe comes: 1 tile /]]) {
+  for (const [turnsOut, expected] of [[0, /Circe comes: in 3 tiles/], [1, /Circe comes: in 2 tiles/], [2, /Circe comes: in 1 tile /]]) {
     const words = wordsAt(templeThat({ helper: TEMPLE, turnsOut }), 150, 150);
     assert.match(words, expected);
-    assert.match(words, /Reward: \+5/);
+    assert.match(words, /the Minotaur = 5/);
   }
   assert.match(html.replace(/<[^>]*>/g, ""), /number above/, "How to play explains the number");
 });
@@ -276,7 +276,7 @@ test("D644: without a number the plate shows whether she is on her way or came a
 
 test("D645: the plate of the Minotaur says after how many tiles she comes, only while a temple counts", () => {
   const says = (state) => wordsAt(templeThat(state), 50, 50, { inFront: ".beast" });
-  assert.match(says({ helper: TEMPLE, turnsOut: 1 }), /Circe comes: 2 tiles/);
-  assert.match(says({ helper: TEMPLE, turnsOut: 2 }), /Circe comes: 1 tile /);
+  assert.match(says({ helper: TEMPLE, turnsOut: 1 }), /Circe comes: in 2 tiles/);
+  assert.match(says({ helper: TEMPLE, turnsOut: 2 }), /Circe comes: in 1 tile /);
   assert.doesNotMatch(says({ helper: null }), /Circe comes/);
 });

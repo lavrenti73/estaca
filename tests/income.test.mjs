@@ -159,7 +159,7 @@ test("D946: while one aims, a tap on a building aims at the tile that carries it
   const element = { dataset: { row: String(house.row), column: String(house.column) } };
   controls.tapMap({ target: { closest: (selector) => (selector === ".target" ? element : null) } });
   same(page.aim.target, theirs.home);
-  assert.match(words(told), /Theatre.*Cost.*Now.*\+\d/, "D968: the plate before the shot");
+  assert.match(words(told), /Theatre.*Cost.*stone ?= ?\d/, "D968: the plate before the shot");
   game.shoot(site, page.aim.target);
   game.suffer();
   assert.ok(!game.civilisation.sites.some(({ building }) => building?.kind === "theatre"), "the theatre falls");

@@ -293,9 +293,9 @@ test("D776: the plate of a catapult shows its cost, its points, what a shot need
   const { game, site, civilisation } = warOn([theirs(3, 0)]);
   const { page } = pageOf(game);
   const says = () => words(page.explainer.house(site, site.building));
-  for (const part of [/Cost.*Now.*\+3/, /stone: yes/, /up to 5 tiles: yes/, /before a tile: yes/]) assert.match(says(), part);
+  for (const part of [/Cost.*= ?3/, /stone ?: yes/, /up to 5 tiles: yes/, /before a tile: yes/]) assert.match(says(), part);
   civilisation.goods[0].M = 0;
-  assert.match(says(), /stone: not now[\s\S]*No stone\./);
+  assert.match(says(), /stone ?: not now[\s\S]*No stone\./);
   civilisation.goods[0].M = 1;
   game.siege.hasShot = true;
   assert.match(says(), /before a tile: not now[\s\S]*One shot a turn\./);
