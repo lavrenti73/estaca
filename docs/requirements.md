@@ -698,5 +698,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R504 | 62 | The sinking of the island begins with the scary strings that announced the Persian fleet until step 61, and no lyre plays while it sinks. | N202 | The island begins to sink without the strings, or the lyre plays over them. |
 | R505 | 62 | Scary music plays while the island sinks, and it grows with the danger. | N202 | The nice lyre plays while the island sinks, or the music tells more about the end than the sea does. |
 | R506 | 62 | One can leave the island with a tap on one's own ship. | N202 | Somebody wants to leave and does not find how. |
+| R507 | 62 | Who has the turn on the sinking island goes, takes or passes, and has less time from turn to turn: at the end 2 seconds. Whoever does not decide in time passes, and a tile falls all the same. | N202 | Somebody can think as long as they like, or passing is a safe trick. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

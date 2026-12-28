@@ -364,3 +364,59 @@ test("D983: a tap on one's own ship asks, a second one sails away, and an empty 
   tapOn();
   same(decided, [null]);
 });
+
+test("D984: whoever passes gets nothing, tiles fall all the same, and the island can break", () => {
+  const { sinking } = islandOf(), first = sinking.now;
+  const falling = sinking.pass();
+  assert.ok(falling.length > 0 && falling.every(({ state }) => state === "fallen"));
+  same([first.aboard, sinking.taken], [[], 5]);
+  assert.notEqual(sinking.now, first);
+  for (let i = 0; i < 1000 && !sinking.isOver; i++) sinking.pass();
+  assert.ok(sinking.isOver, "nobody can wait for ever");
+  same(sinking.pass(), []);
+});
+
+// The finale without its pictures: "seconds" is its clock.
+function clockOf({ isCalm = false } = {}) {
+  const Finale = read("Finale"), { sinking } = islandOf(), left = [], decided = [];
+  const finale = Object.assign(Object.create(Finale.prototype), { sinking, now: sinking.now, clock: 0, clockEnds: null, turnsOf: new Map(), chosen: null, wantsToGo: false,
+    box: { style: { setProperty: (_, value) => left.push(value) } }, decide: (what) => decided.push(what) });
+  Object.defineProperty(finale, "isCalm", { value: isCalm });
+  const waitFor = (seconds) => { finale.clock += seconds; finale.checkClock(); };
+  return { finale, sinking, left, decided, waitFor };
+}
+
+test("D985: the time gets shorter from turn to turn: 6, 4, 3 and then always 2 seconds", () => {
+  const { finale } = clockOf();
+  same([1, 2, 3, 4, 5].map(() => { finale.startClock(); return finale.clockEnds; }), [6, 4, 3, 2, 2]);
+});
+
+test("D985: when the time is over, the tapped thing counts, or the tapped ship, and otherwise the turn passes", () => {
+  const { finale, sinking, left, decided, waitFor } = clockOf();
+  finale.startClock();
+  waitFor(3);
+  same([left, decided], [["0.500"], []]);
+  waitFor(3);
+  same(decided, ["passes"]);
+  finale.chosen = sinking.things[0];
+  finale.checkClock();
+  assert.equal(decided[1], sinking.things[0]);
+  finale.chosen = null;
+  finale.wantsToGo = true;
+  finale.checkClock();
+  assert.equal(decided[2], "passes", "an empty ship cannot leave");
+  sinking.now.aboard.push(sinking.things[0]);
+  finale.checkClock();
+  assert.equal(decided[3], null, "it sails");
+});
+
+test("D986: the ring runs with the pictures and only for somebody who can choose, and without motion there is none", () => {
+  const { finale, decided, waitFor } = clockOf();
+  waitFor(100);
+  same([decided, finale.timeLeft], [[], null]);
+  assert.match(read("Finale").prototype.frame.toString(), /Math\.min\(0\.1[\s\S]*checkClock/, "a page out of sight gets no pictures, and then at most 0.1 seconds at once");
+  assert.doesNotMatch(read("Finale").prototype.rivalChooses.toString(), /startClock/);
+  const calm = clockOf({ isCalm: true });
+  calm.finale.startClock();
+  assert.equal(calm.finale.timeLeft, null);
+});

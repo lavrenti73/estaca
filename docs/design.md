@@ -1623,6 +1623,9 @@ The rows for War with three and four were played before gifts to the finished Co
 | D981 | Page | When the island begins to sink, the lyre falls silent and the scary strings of the old invasion swell for 1.3 seconds, while the ground begins to tremble. When they are loudest, the quake breaks out and the popup opens. With the sounds off nobody waits. The strings swell again each time when the sea grows wilder. The lyre comes back when the island is gone. | R504 | Test |
 | D982 | Page | While the island sinks, the game makes scary music instead of the lyre: a low drum that beats without a pause, and whose tone slips by half a step. With the danger that everybody sees, a beat takes 0.95 to 0.45 seconds and the music gets louder. From one fifth of the danger on, high strings tremble. The switch "Music" covers it. (`DREAD`) | R505 | Test |
 | D983 | Page | A tap on one's own ship in the finale asks "Leave the island now?", and a second tap or the button sails away. Whoever has nothing aboard reads that they must take one thing first. | R506 | Test |
+| D984 | Sinking | Each turn has three choices: take, sail away, or pass. Whoever passes gets nothing, and the island sinks as if a treasure had been taken: tiles fall, and it can break. (`SINKING.pass`) | R507 | Test |
+| D985 | Page | A golden ring round the own ship and a bar on the words run out: 6 seconds in the first turn of a player, then 4, 3, and 2 in every later one. What one has tapped counts when the time is over, so one tap is enough, also on the ship. Without a tap the turn passes. (`SINKING.time`) | R507 | Test |
+| D986 | Page | The time runs only while somebody can choose, and stops while the page is out of sight. The computers have no ring. With "Animals move" off, or when the device asks for less motion, nobody has one. | R507 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

@@ -568,6 +568,7 @@
   #sinking .crew .lost { color: #ff9a80; text-decoration: line-through; }
   #sinking .crew .safe { color: #7ff0bd; }
   #sinking .ask { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; box-sizing: border-box; width: min(600px, 100% - 16px); min-height: 142px; padding: 10px 14px; border: 1px solid #e8eff533; border-radius: 16px; background: #10243bee; text-align: center; font-size: 16px; line-height: 1.35; }
+  #sinking .ask::before { content: ""; position: absolute; top: -1px; left: 50%; translate: -50% 0; width: calc(var(--left, 0) * (100% - 32px)); height: 7px; border-radius: 0 0 7px 7px; background: #ffc93c; }
   #sinking[data-turn="180"] .ask { bottom: auto; top: 8px; rotate: 180deg; }
   #sinking:is([data-turn="90"], [data-turn="270"], [data-turn="-90"]) .ask { bottom: auto; top: 50%; width: 320px; }
   #sinking[data-turn="90"] .ask { left: 80px; translate: -50% -50%; rotate: 90deg; }
@@ -2945,6 +2946,8 @@ const SINKING = {
   most: { 2: 0.78, 3: 1, 4: 1.17 },
   falls: 0.8, // so much of the island has fallen when the last possible moment comes
   dares: { Owl: 1.4, Fox: 0.7 }, // how large the danger looks to them
+  pass: 5, // points: who lets the turn pass takes nothing, but the island sinks as if a treasure had gone
+  time: [6, 4, 3, 2], // seconds to decide in the first, second, third turn, and in every later one
   others: 6, // points: what they think that each of the others takes before their next turn
 };
 class Sinking {
@@ -3021,10 +3024,16 @@ class Sinking {
     if (this.isOver || !this.things.includes(thing)) return [];
     this.things = this.things.filter((one) => one !== thing);
     this.now.aboard.push(thing);
-    this.taken += thing.worth;
+    return this.sink(thing.worth);
+  }
+  pass() {
+    return this.isOver ? [] : this.sink(SINKING.pass);
+  }
+  sink(worth) {
+    this.taken += worth;
     if (this.taken > this.holds) return this.breakUp();
     const loose = this.tiles.filter(({ state }) => state === "loose").map((tile) => ({ tile, chance: this.random() }));
-    const falling = loose.toSorted((a, b) => a.chance - b.chance).slice(0, this.tilesThatFallFor(thing.worth)).map(({ tile }) => tile);
+    const falling = loose.toSorted((a, b) => a.chance - b.chance).slice(0, this.tilesThatFallFor(worth)).map(({ tile }) => tile);
     for (const tile of falling) tile.state = "fallen";
     this.things = this.things.filter((one) => this.tileOf(one)?.state !== "fallen");
     this.loosen();
@@ -3600,7 +3609,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 62, made: "28 Dec 2026, 17:39" }; // the number stands also at the top of the file
+const VERSION = { step: 62, made: "28 Dec 2026, 17:43" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -13705,6 +13714,7 @@ const BIG_CRACKS = [["#e9fbfb", 7, ".5"], ["#2c1a12", 4, "1"]].map(([color, wide
 const SPIRAL = `<circle r="46" fill="#10465a"/>${[0, 120, 240].map((turn) => `<path d="M0,0C14,-4 20,-18 8,-28C-10,-40 -38,-26 -38,2" transform="rotate(${turn})" fill="none" stroke="#d9f5f5" stroke-width="4.500" stroke-linecap="round"/>`).join("")}`;
 // The finale: the island sinks, and everybody saves what they can. It covers the whole screen, and everything on it is drawn on one canvas,
 // because the whole island moves at once. The class Sinking has the rules.
+const PASSES = "passes"; // instead of a thing: whoever has not decided in time
 const DREAD_SWELLS = 1.3; // seconds until the strings are loudest
 class Finale {
   constructor(page) {
@@ -13712,6 +13722,8 @@ class Finale {
     this.box = null;
     this.clock = 0; // seconds
     this.moves = []; // what moves for a while
+    this.clockEnds = null; // when the time to decide is over
+    this.turnsOf = new Map(); // how many turns each player has had
   }
   get isCalm() {
     return !this.page.moving || wantsLessMotion();
@@ -13772,7 +13784,8 @@ class Finale {
     this.isTurn = false;
     this.chosen = null;
     if (!goesOn()) return;
-    if (thing) await this.take(me, thing, goesOn);
+    if (thing === PASSES) await this.pass(me, goesOn);
+    else if (thing) await this.take(me, thing, goesOn);
     else await this.leave(me);
   }
   rivalOf({ player }) {
@@ -13781,7 +13794,35 @@ class Finale {
   // The promise ends when somebody has decided: a thing, or null to sail away.
   personChooses() {
     this.ask();
-    return new Promise((done) => { this.decide = done; }).finally(() => { this.decide = null; });
+    this.startClock();
+    return new Promise((done) => { this.decide = done; }).finally(() => {
+      this.decide = null;
+      this.clockEnds = null;
+      this.box?.style.removeProperty("--left");
+    });
+  }
+  // The time to decide gets shorter from turn to turn. It runs with the pictures, so it stops while the page is out of sight.
+  // Whoever wants less motion gets no clock.
+  startClock() {
+    if (this.isCalm) return;
+    const { player } = this.now;
+    const turns = this.turnsOf.get(player) ?? 0;
+    this.turnsOf.set(player, turns + 1);
+    this.clockLasts = SINKING.time[Math.min(turns, SINKING.time.length - 1)];
+    this.clockEnds = this.clock + this.clockLasts;
+  }
+  // The part of the time that is left, or null without a clock.
+  get timeLeft() {
+    return this.clockEnds === null ? null : limit((this.clockEnds - this.clock) / this.clockLasts);
+  }
+  // What one has tapped counts. Without a tap the turn passes.
+  checkClock() {
+    const { timeLeft } = this;
+    if (timeLeft === null || !this.decide) return;
+    this.box.style.setProperty("--left", timeLeft.toFixed(3));
+    if (timeLeft > 0) return;
+    if (this.wantsToGo && this.sinking.mayLeave) this.decide(null);
+    else this.decide(this.chosen ?? PASSES);
   }
   async rivalChooses(me, goesOn) {
     this.ask();
@@ -13819,6 +13860,14 @@ class Finale {
     if (!goesOn()) return;
     const falling = sinking.take(thing);
     this.hear("cling");
+    await this.shake(falling, goesOn);
+  }
+  async pass(me, goesOn) {
+    this.say(`<p class="big">${this.nameOf(me)} ${this.verb(me, "let")} the turn pass.</p><p>The island sinks a little more.</p>`);
+    await this.shake(this.sinking.pass(), goesOn);
+  }
+  async shake(falling, goesOn) {
+    const { sinking } = this;
     // The ground shakes, and nobody knows for how long, and whether it stops.
     this.hear(this.wild > 0.45 ? "quake" : "avalanche");
     this.isSecret = true;
@@ -13891,6 +13940,8 @@ class Finale {
       [`<svg viewBox="0 0 100 116"><rect width="100" height="100" fill="#eddf9f"/>${BIG_CRACKS}</svg>`, `Then the ground shakes, and tiles with <b>cracks</b> can fall. The bigger the thing, the more it shakes.`],
       [`<svg viewBox="-50 -50 100 100">${SPIRAL}</svg>`, `Nobody knows when it all breaks. Then a <b>maelstrom</b> takes every ship that is still here!`],
     ];
+    const ring = `<circle r="36" fill="none" stroke="#14233f33" stroke-width="13"/><path d="M0,-36A36,36 0 1 1 -36,0" fill="none" stroke="#d98a1c" stroke-width="13" stroke-linecap="round"/>`;
+    if (!this.isCalm) parts.push([`<svg viewBox="-50 -50 100 100">${ring}</svg>`, `Be quick! Tap <b>before the ring runs out</b>, or your turn passes. The ring gets faster.`]);
     this.face(this.page.game.mover);
     const card = this.box.querySelector(".card");
     card.innerHTML = `<div><h2>The island sinks!</h2>${parts.map(([picture, words]) => `<div class="new">${picture}<p>${words}</p></div>`).join("")}<p class="last">So: one more, or <b>sail away</b> in time?</p><button>To the ships!</button></div>`;
@@ -13942,6 +13993,8 @@ class Finale {
     this.face(this.page.game.mover);
     [this.tiles, this.pictures, this.sails] = [new Map(), new Map(), new Map()];
     [this.rumble, this.wild, this.turned, this.sinksAt, this.chosen, this.now, this.isTurn, this.isSecret, this.wantsToGo, this.roughness] = [0, 0.1, 0, null, null, null, false, false, false, 0];
+    this.clockEnds = null;
+    this.turnsOf = new Map();
     this.readInput();
     this.watcher = new ResizeObserver(() => this.fit());
     this.watcher.observe(this.box);
@@ -14053,6 +14106,7 @@ class Finale {
     else this.drawIslandGoingDown(down);
     if (down === null) this.drawThings();
     for (const one of this.sinking.crew) this.drawShip(one, down);
+    this.checkClock();
     this.moveOn();
     this.next = requestAnimationFrame((later) => this.frame(later));
   }
@@ -14225,11 +14279,23 @@ class Finale {
     }
     this.inside(spot, () => {
       if (this.isTurn && one === this.now) this.disc(0, -14, 78, 62, "#fffbe8", 0.28 + 0.1 * Math.sin(this.clock * 4));
+      if (one === this.now) this.drawClock();
       this.put(this.pictures.get(one), 0, 0);
       one.aboard.slice(-7).forEach((thing, i) => this.put(this.pictures.get(thing), -36 + 12.5 * i, i % 2 ? 2 : -5, 0.3));
     });
     const worth = Sinking.worthOf(one);
     if (worth > 0 && down === null && sails === 0) this.label(worth, home.x, home.y + 34 * view.ship, 19 * Math.max(0.8, view.ship), GOLD);
+  }
+  // A ring round the own ship runs out, and is red at the end.
+  drawClock() {
+    const { pen, timeLeft } = this;
+    if (timeLeft === null) return;
+    pen.strokeStyle = timeLeft < 0.34 ? "#ff6a4d" : GOLD;
+    pen.lineWidth = 9;
+    pen.lineCap = "round";
+    pen.beginPath();
+    pen.ellipse(0, -14, 73, 57, 0, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * timeLeft);
+    pen.stroke();
   }
   // ---------- Taps and keys
   readInput() {
