@@ -248,3 +248,47 @@ test("D1013: \"any 3\" in the popup of the statue, with the goods that one has b
   game.civilisation.goods[1].O = 1;
   assert.equal(page.explainer.statue().split("sign pale").length - 1, 4, "alone, always the person's own goods");
 });
+
+// ---------- Version 67: tighter circles, and whole points pills
+
+const roundOf = (picture) => Number(picture.match(/class="plate" r="(\d+)"/)[1]);
+const KINDS_OF_GOODS = [{ W: 3, O: 1, L: 1, M: 0, B: 0 }, { W: 3, O: 1, L: 1, M: 1, B: 0 }, { W: 3, O: 1, L: 1, M: 1, B: 1 }];
+
+test("D1019: the circle of a gift and of a wonder is only as large as its goods need", () => {
+  const rounds = KINDS_OF_GOODS.map((goods) => {
+    const { page } = pageOf({ goods, age: 3 });
+    return [page.statue.pricePicture(1), page.painter.wonderPicture("lighthouse")].map(roundOf);
+  });
+  assert.deepEqual(rounds, [[54, 76], [59, 80], [62, 84]]);
+});
+
+test("D1020: every building fills the room in its circle and stands in the middle of it", () => {
+  const [buildings, upgraded, edgesOf] = ["BUILDING_PICTURE", "UPGRADED_PICTURE", "edgesOf"].map(read);
+  const all = [...Object.keys(buildings).map((kind) => ({ kind })), ...Object.keys(upgraded).map((kind) => ({ kind, isUpgraded: true }))];
+  for (const built of all) {
+    const [x, y, size] = Painter.fitted(built, -9, 88, 66).match(/translate\((-?[\d.]+),(-?[\d.]+)\) scale\(([\d.]+)\)/).slice(1).map(Number);
+    const [left, top, right, bottom] = edgesOf(built);
+    assert.ok(Math.abs(x + (size * (left + right)) / 2) < 0.06 && Math.abs(y + (size * (top + bottom)) / 2 + 9) < 0.06, built.kind);
+    const [wide, high] = [size * (right - left), size * (bottom - top)];
+    assert.ok(wide < 88.01 && high < 66.01 && (wide > 87.9 || high > 65.9), `${built.kind} is ${wide} by ${high}`);
+  }
+  assert.equal(read("FAN").round, 60);
+});
+
+test("D1021: the circle of a popup is 104 pixels, and the picture of a building fills it", () => {
+  assert.match(rule(".medal .disc"), /width: 104px; height: 104px/);
+  assert.equal(Explainer.lookOf({ kind: "theatre" }).box, "-35 -21 72 48");
+});
+
+test("D1022: a points pill is whole wherever it flies, and two digits have room beside the emblem", () => {
+  const [pointsSign, keptSign, size] = ["pointsSign", "keptSign", "POINTS_SIZE"].map(read);
+  const halfOf = (sign) => Number(sign.match(/<rect x="-(\d+)" y="-21"/)[1]);
+  for (const sign of [pointsSign, (player, points) => keptSign(player, points, "medusa")]) assert.deepEqual([5, 10].map((points) => halfOf(sign(1, points, 0))), [44, 52]);
+  const widest = (52 + 1.25) * size;
+  const flying = [...html.matchAll(/class="flying points[^"]*" viewBox="-(\d+) /g)].map(([, half]) => Number(half));
+  assert.equal(flying.length, 2);
+  for (const half of flying) assert.ok(widest < half);
+  assert.match(rule(".flying.points"), /left: -60px; top: -60px; width: 120px; height: 120px/, "drawn as large as before");
+  const [, x, grows] = read("Scene").prize(1, 10, 2.2).match(/translate\((-?\d+),-?\d+\) scale\(([\d.]+)\)/).map(Number);
+  assert.ok(x - widest * 1.45 * Math.max(grows, 1.04) > -110, "inside the picture of the monster");
+});

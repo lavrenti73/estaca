@@ -224,6 +224,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N210 | "we still need an animation for the city when poked? and a sound?" | (not asked yet) |
 | N211 | "you can sample a few roosters together..." | (not asked yet) |
 | N212 | "when a good does his action twice.. (lightning) can we get the sounds twice, if possible?" | (not asked yet) |
+| N213 | "Love the medallions… could just be a bit tighter… it looks empty a bit" | (not asked yet) |
+| N214 | "Many of these points pills are cut off" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -727,5 +729,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R523 | 63 | A tap on a city makes the whole city move and makes a sound, also when nothing is built there. | N210 | One taps a city, and its houses stay still, or one hears nothing. |
 | R524 | 63 | In a poked city a few roosters crow, one after the other, and more of them in a big city. | N211 | One hears a single rooster, or the same crow again and again. |
 | R525 | 63 | When a god strikes several tiles one after the other, one hears each blow when it lands. | N212 | Two bolts fall, and it thunders once. |
+| R526 | 64 | In every round popup and every round choice, the picture and the goods fill the circle, and nothing covers a good. | N213 | There is a hole in the middle, or a good is covered or pushed over the edge. |
+| R527 | 64 | A points pill is whole wherever it stands or flies, with one or two digits, and its number touches neither the emblem nor the end. | N214 | One end of a pill is straight, or "+10" lies on the emblem. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
