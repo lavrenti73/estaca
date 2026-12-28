@@ -212,3 +212,16 @@ test("D968: before the shot a plate names what falls, its cost and the points", 
   const says = page.explainer.target(home).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
   assert.match(says, /Theatre.*Cost.*stone.*Now.*\+\d/);
 });
+
+test("D971: the same sunset stands for the evening in a popup, in the price list and on what pays, and the grey one where nothing comes", () => {
+  const SUN = read("SETTING_SUN"), paySun = read("paySun"), { PriceList } = loadPage();
+  assert.ok(Explainer.evening(1).includes(SUN) && paySun(true).includes(SUN));
+  assert.ok(PriceList.pointsPicture("harbour", { age: 1, missing: 0 }).includes(SUN));
+  assert.ok(!paySun(false).includes(SUN));
+});
+
+test("D960: the popup of Talos shows the ship without the word below it", () => {
+  const [[word, ship]] = Explainer.creatureRows("talos");
+  assert.equal(word, "Takes");
+  assert.doesNotMatch(ship, /<small>/);
+});

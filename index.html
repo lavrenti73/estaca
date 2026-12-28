@@ -267,8 +267,7 @@
   #plate button svg { width: 30px; height: 20px; }
   /* The evening pays: for a moment a plate shows the setting sun and the points of the day in place of its flag and its total. */
   .payday { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; }
-  .payday svg, #panel .payday svg { flex: none; display: block; width: 26px; height: 15px; }
-  .payday svg path { stroke: #fff8e2; }
+  .payday svg, #panel .payday svg { flex: none; display: block; width: 24px; height: 24px; }
   /* What a scourge kept: her head and the number on a dark ground, beside the points of the whole day. */
   .payday.robbed { gap: 4px; font-size: 16px; }
   :is(.table, .low):not(.over) .player.mine > .payday.robbed { font-size: 21px; }
@@ -278,9 +277,9 @@
   .payday .kept svg, #panel .payday .kept svg { width: 1.25em; height: 1.25em; overflow: hidden; }
   .player:has(> .payday) > :is(.flag, .head, b) { visibility: hidden; }
   :is(.table, .low):not(.over) .player.mine > .payday { font-size: 28px; }
-  :is(.table, .low):not(.over) .player.mine > .payday svg { width: 32px; height: 18px; }
+  :is(.table, .low):not(.over) .player.mine > .payday svg { width: 30px; height: 30px; }
   .tight:not(.over) .player.mine > .payday { font-size: 20px; gap: 3px; }
-  .tight:not(.over) .player.mine > .payday svg { width: 20px; height: 11px; }
+  .tight:not(.over) .player.mine > .payday svg { width: 19px; height: 19px; }
   body:not(.still) .payday { animation: pays .4s ease-out; }
   @keyframes pays { from { transform: scale(.5); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } }
   .pays { cursor: pointer; pointer-events: auto; }
@@ -484,7 +483,7 @@
   .rows .sign { display: inline-grid; justify-items: center; gap: 1px; } .rows .sign svg { width: 32px; height: 30px; } .rows .sign small, .rows .or > small { font-size: 12px; line-height: 1; }
   .rows .pale svg { opacity: .3; } .rows .any { display: inline-flex; gap: 2px; } .rows .any .sign svg { width: 24px; height: 24px; } .rows .any small { font-size: 10px; }
   .rows .or { display: inline-flex; align-items: center; gap: 5px; padding-left: 8px; border-left: 1px solid #14233f55; }
-  .rows .evening { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .rows .evening > svg { width: 30px; height: 17px; } .rows .evening .flag { width: 24px; height: 24px; margin: 0; }
+  .rows .evening { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .rows .evening > svg { width: 32px; height: 32px; } .rows .evening .flag { width: 24px; height: 24px; margin: 0; }
   .rows .none, .rows .done { opacity: .45; } .rows .none .points { text-decoration: line-through; }
   .rows dd > span:not([class]) { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; }
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
@@ -529,7 +528,7 @@
   #prices .upgrades svg + .hidden { display: inline; }
   #prices .brings { font-size: 21px; font-weight: 700; text-align: right; white-space: nowrap; }
   #prices .brings small { display: block; font-size: 14px; }
-  #prices .brings small svg { display: inline-block; width: 20px; height: 11px; }
+  #prices .brings small svg { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; }
   #prices .brings .more { display: flex; justify-content: end; align-items: center; gap: 3px; font-weight: 600; }
   #prices .brings .more svg { width: 20px; height: 20px; }
   #prices .brings .later { display: flex; width: max-content; margin-left: auto; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 7px; background: #ffd75e; }
@@ -3591,7 +3590,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 62, made: "28 Dec 2026, 16:47" }; // the number stands also at the top of the file
+const VERSION = { step: 62, made: "28 Dec 2026, 16:58" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -5030,11 +5029,11 @@ function fallerPicture({ person, x, y, side, age }) {
 
 // ---------- Signs and places without a card
 
-// On everything that pays in the evening: a small setting sun, 24 wide. It is grey while that thing does not pay.
+// On everything that pays in the evening: the setting sun, 24 wide. It is grey while that thing does not pay.
 function paySun(pays) {
-  const [sky, sun] = pays ? ["#fff3cf", "#ff9c3c"] : ["#d9d9d4", "#9b9c98"];
+  if (pays) return at(0, 0, 1.15, SETTING_SUN);
   const rays = [-56, 0, 56].map((turn) => `<path d="M0,-7.500V-9.500" transform="translate(0,3) rotate(${turn})"/>`).join("");
-  return `<circle r="11.500" fill="${sky}" stroke="${INK}" stroke-width="1.100"/><path d="M-5.500,3a5.500,5.500 0 0 1 11,0z" fill="${sun}"/><g stroke="${sun}" stroke-width="1.700" stroke-linecap="round">${rays}</g><path d="M-8,3.600H8" stroke="${INK}" stroke-width="1.300" stroke-linecap="round"/>`;
+  return `<circle r="11.500" fill="#d9d9d4" stroke="${INK}" stroke-width="1.100"/><path d="M-5.500,3a5.500,5.500 0 0 1 11,0z" fill="#9b9c98"/><g stroke="#9b9c98" stroke-width="1.700" stroke-linecap="round">${rays}</g><path d="M-8,3.600H8" stroke="${INK}" stroke-width="1.300" stroke-linecap="round"/>`;
 }
 // The emblem of each player, a small round shield with a sign: triangle, square, ring, and a cloth with two tails.
 // It stands everywhere for "this is mine": on tiles, buildings and points, in the bars and in the sentences. The first tile has none.
@@ -5401,7 +5400,15 @@ const ONE_FISH = "M-11,0Q-3,-9 6,-1L12,-6V6L6,1Q-3,9 -11,0z";
 const FACE_OF_MEDUSA = `<svg viewBox="-13 -27 26 26" aria-hidden="true">${SCOURGE_PICTURE.medusa}</svg>`;
 const FACE_OF_SCYLLA = `<svg viewBox="-11 -23 22 22" aria-hidden="true">${SCOURGE_PICTURE.scylla}</svg>`;
 const NO_FISH_TODAY = `<path d="${ONE_FISH}" fill="none" stroke="#5a6a78" stroke-width="2" stroke-dasharray="3 2.2"/>`;
-const SUNSET = `<svg viewBox="-10 -8 20 11" aria-hidden="true"><path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.800"/></svg>`;
+// The evening, 20 by 20: the sun sinks into the sea, with its rays and its light on the water. "belowLine" is the part of the round picture below a height.
+const belowLine = (y, fill) => { const x = Math.sqrt(100 - y * y).toFixed(2); return `<path d="M${-x},${y}A10,10 0 ${y < 0 ? 1 : 0} 0 ${x},${y}z" fill="${fill}"/>`; };
+const SETTING_SUN =
+  `<circle r="10" fill="#e2574c"/>${belowLine(-5, "#f28a4b")}${belowLine(-1, "#ffb75e")}` +
+  `<path d="M0,-3.200V-8M-3.600,-1.700L-6.800,-5.200M3.600,-1.700L6.800,-5.200M-5.200,1.300L-8.700,-.3M5.200,1.300L8.700,-.3" stroke="#ffe9a3" stroke-width="1.100" stroke-linecap="round"/>` +
+  `<path d="M-4.300,3a4.300,4.300 0 0 1 8.600,0z" fill="#fff0a8"/><path d="M-3.300,3a3.300,3.300 0 0 1 6.600,0z" fill="#ffd23f"/>` +
+  `${belowLine(3, "#1f7f86")}<path d="M-3.600,4.400H3.600M-2.300,6.200H2.700M-1.200,8H1" stroke="#ffd23f" stroke-width="1" stroke-linecap="round"/>` +
+  `<circle r="10" fill="none" stroke="#8a3a2a" stroke-width=".9"/>`;
+const SUNSET = `<svg viewBox="-10.500 -10.500 21 21" aria-hidden="true">${SETTING_SUN}</svg>`;
 // Where each building belongs, for the price list: a card that shows it, and the part of the card that one sees.
 const PLACE_TO_BUILD = {
   C: { name: "a closed city", edges: "PPCP", box: "15 40 70 60" },
@@ -6419,7 +6426,7 @@ class Painter {
   static gainPicture(points, every, color = "#fff") {
     const half = Painter.gainHalf(every, points);
     const aside = half - Painter.gainHalf(every);
-    const evening = `<g transform="translate(${aside / 2},0)"><path d="M-1,5a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-4,6H16" stroke="${GOLD}" stroke-width="1.8"/><text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text></g>`;
+    const evening = `<g transform="translate(${aside / 2},0)">${at(6, 0, 0.88, SETTING_SUN)}<text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text></g>`;
     return `<rect x="${-half}" y="-13" width="${2 * half}" height="26" rx="9" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="${every > 0 ? -17 - aside / 3 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="${color}">+${points}</text>${every > 0 ? evening : ""}`;
   }
   // What the evening pays: a gold line around each trade road, one number for each card, one at each building and wonder, and one above each ship.
@@ -10266,7 +10273,7 @@ class ScourgeScene {
       `${ScourgeScene.hintText(-14, hunger)}<g opacity=".5">${fish(10)}</g>`,
       `${this.lakeCard(-40)}${ScourgeScene.hintText(-14, "=")}${BRINGS[LAKE].split("").map((_, i) => fish(12 + i * 26)).join("")}`,
       `${fish(-40)}${ScourgeScene.hintText(-14, "=")}${ScourgeScene.hintText(24, `+${isHungryForLast ? HUNGER.last : HUNGER.each}`)}`,
-      `${at(-40, 0, 1.05, NO_FISH_TODAY)}${at(-10, 3, 1.5, `<path d="M-7,1a7,7 0 0 1 14,0z" fill="#ff9c3c"/><path d="M-10,2H10" stroke="#c78f22" stroke-width="1.8"/>`)}<text x="30" y="7" font-size="20" font-weight="700" text-anchor="middle" fill="${LOSS_RED}">\u2212${HUNGRY_EVENING}</text>`,
+      `${at(-40, 0, 1.05, NO_FISH_TODAY)}${at(-10, 0, 1.2, SETTING_SUN)}<text x="30" y="7" font-size="20" font-weight="700" text-anchor="middle" fill="${LOSS_RED}">\u2212${HUNGRY_EVENING}</text>`,
     ];
   }
   lakeCard(x) {
@@ -11013,7 +11020,7 @@ class Explainer {
     return {
       scylla: () => [["Takes", Explainer.evening(-HUNGRY_EVENING)], ["Wants", Explainer.fishFor(eaten)], ...steps(HUNGER, icon("-16 -16 32 32", GOOD_PICTURE[FISH], { says: "fish" }), eaten >= HUNGER.fish - 1)],
       medusa: () => [["Takes", icon("-32 -32 64 64", GREY_AROUND, { word: "all near her" })], ["Wants", icon("-28 -20 56 40", CLOSED_LAKE, { word: "a closed lake" })], ["Reward", points(MIRROR_POINTS)]],
-      talos: () => [["Takes", icon("-20 -22 40 36", SHIP_AT_REST, { word: "ships" })], ["Wants", times(PLUG.pulls, (i) => plug({ isPale: i >= pulled, says: i < pulled ? "pull, done" : "pull" })).join("")], ...steps(PLUG, plug(), pulled >= PLUG.pulls - 1)],
+      talos: () => [["Takes", icon("-20 -22 40 36", SHIP_AT_REST, { says: "ships" })], ["Wants", times(PLUG.pulls, (i) => plug({ isPale: i >= pulled, says: i < pulled ? "pull, done" : "pull" })).join("")], ...steps(PLUG, plug(), pulled >= PLUG.pulls - 1)],
       beast: () => [["Takes", icon("-32 -32 64 64", BLOCKED_AROUND, { word: "8 squares" })], ["Wants", icon("-36 -52 72 80", CIRCES_HOME, { word: "a temple" })], ["Circe comes", turnsToCirce > 0 && `<b>${Explainer.count(turnsToCirce, "tile")}</b>`], ["Reward", points(REWARD)]],
       circe: () => [["Looks for", icon(CREATURES.beast.box, MINOTAUR, { word: "Minotaur" })], ["Reward", points(REWARD)]],
       nymph: () => was("scylla"),

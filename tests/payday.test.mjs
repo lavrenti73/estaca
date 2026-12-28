@@ -193,8 +193,8 @@ test("D621: each of them has one sun, grey when it pays nothing, and none is sma
   painter.shipSpot = () => ({ x: 350, y: 350 });
   for (const cardSize of [18, 60, 150]) {
     Object.defineProperty(view, "cardSize", { value: cardSize, configurable: true });
-    const suns = [...painter.paySuns().matchAll(/<g class="pays"[\s\S]*?scale\(([\d.]+)\)[\s\S]*?r="11\.500" fill="([^"]+)"/g)];
-    same(suns.map(([, , sky]) => sky), ["#fff3cf", "#d9d9d4"]);
+    const suns = [...painter.paySuns().matchAll(/<g class="pays"[\s\S]*?scale\(([\d.]+)\)[\s\S]*?<circle r="1[\d.]+" fill="([^"]+)"/g)];
+    same(suns.map(([, , sky]) => sky), ["#e2574c", "#d9d9d4"]);
     for (const [, size] of suns) assert.ok((23 * size * cardSize) / 100 >= 19.9, `${cardSize}`);
   }
 });
