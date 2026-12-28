@@ -334,3 +334,20 @@ Not checked: a real iPad, Safari, the sounds by ear, whether people play like th
 Not checked: the sounds by ear (only their loudness was measured), a real iPad, Safari. No code review.
 
 **Validation:** the student accepted version 57 by card, about two minutes after it was delivered (28 Dec, 09:16), without naming a "Fails if" or "Not met if". Not reported yet: the choices that Claude made, how the recordings sound, whether a held land stays smooth on the iPad, and whether the icon offered version 57 by itself.
+
+## Step 58, version 58
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N186 to N188, R463 to R468, D902 to D914 |
+| Implementation | Design | `verify.mjs`: no gap. The test of the goods (D902) failed first. 14 new tests in `music.test.mjs`, written after the code, because the rules of the music came from the page to listen to. Older tests with the old number of recordings, the bell, or stand-ins without the new parts were changed. All tests pass |
+| An old test that failed by chance | D470 | It failed about once in 20 runs, also in version 57: a tile of a new age sometimes fits only when it is turned. The test turns it now, and passed 60 times |
+| Broken on purpose | D910, D907, D902 | Music that is not hushed, the same mood twice, and the small plate for four kinds: each time the right test failed. Repaired |
+| Music in a real game, by script in Chromium | R463, R465, R467 | With shorter waits: music after the song, silent when out of sight and when switched off, back afterwards, no error on the page |
+| The fleet, by script in Chromium | R466 | Music silent with the tile, strings 3.1 seconds later, sails, plate and popup about 1.4 seconds after them, and no music after that |
+| Plate of a gift | R468 | Four and five kinds, Athena and the Colossus, one to four players, a phone upright and sideways: no overlap, and a tap reaches every good |
+| Menu | R465 | It fits on 390x700, 844x390, 667x375 and 640x360. Before, it was cut off on a phone held sideways, also in version 57 |
+
+The student heard the three moods, the loudness and the strings on the page to listen to: "all the sounds are perfect", "the fleet sound is great too". Not checked: how the music feels in a whole game, a real iPad with this version, Safari. No code review.
+
+**Validation:** the student accepted version 58 by card, about six minutes after it was delivered (28 Dec, 09:43), without naming a "Fails if" or "Not met if". Not reported yet: whether the music is still pleasant after 20 minutes, and whether the game stays smooth on the iPad while it plays.

@@ -164,6 +164,7 @@ function studio({ fails = false, state = "suspended" } = {}) {
     createGain() { return this.node({ gain: value("gain") }); }
     createBiquadFilter() { return this.node({ frequency: value(), gain: value(), Q: value() }); }
     createDynamicsCompressor() { return this.node({ threshold: value(), ratio: value(), attack: value(), release: value(), knee: value() }); }
+    createConvolver() { return this.node(); }
     createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBufferSource() {
       const source = this.node({ playbackRate: value("speed"), stop() {} });
@@ -396,7 +397,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 41]);
+  same([log.contexts.length, log.decoded], [0, 44]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -406,12 +407,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [41, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [44, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 41, "who has switched them off needs none");
+  assert.equal(log.decoded, 44, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -448,11 +449,11 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 1050 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 1150 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 41);
-  assert.ok(code.length < 1_050_000, `${code.length} signs`);
+  assert.equal(tapes.length, 44);
+  assert.ok(code.length < 1_150_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);

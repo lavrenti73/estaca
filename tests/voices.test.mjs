@@ -123,6 +123,8 @@ async function studio() {
     constructor() { Object.assign(this, { state: "suspended", currentTime: 0, destination: {} }); }
     node(more) { return { connect: (next) => next, disconnect() {}, ...more }; }
     createGain() { return this.node({ gain: {} }); }
+    createConvolver() { return this.node(); }
+    createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
     createDynamicsCompressor() { return this.node({ threshold: {}, ratio: {}, attack: {}, release: {} }); }
     createBiquadFilter() { return this.node({ frequency: {}, gain: {} }); }
     createBufferSource() { return this.node({ playbackRate: {}, start: () => started.push(1), stop() {} }); }

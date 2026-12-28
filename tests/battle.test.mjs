@@ -258,12 +258,14 @@ test("D823: the popup comes once, faces whoever laid the tile, can be turned, an
   page.moving = false;
   game.persians.areSeen = true;
   game.mover = 2;
+  let shown = 0;
+  armada.showSails = () => { shown++; };
   const isOver = armada.announce();
   assert.equal(armada.isBusy, true);
   const controls = controlsOf(page);
   assert.equal(controls.mayPlay, false);
   await isOver;
-  assert.equal(on.sails.open, true);
+  same([on.sails.open, armada.isSighted, shown], [true, true, 1]);
   assert.equal(on.sails.style.rotate, "180deg");
   assert.match(words(on.sails.inside.innerHTML), /Sails on the horizon!.*28 ships.*last 20 tiles.*If one ship gets through, nobody wins.*one more turn/);
   armada.turnOn(on.sails);
