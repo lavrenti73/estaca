@@ -305,3 +305,62 @@ test("D979: a race plays the crowd once, and its loudest cheer comes with the fi
   same(heard, [["stadium"]]);
   assert.equal(read("RACE").runs, 2.6, "the recording is cut for this length");
 });
+
+test("D981: first the lyre falls silent, then the strings swell, and the quake comes when they are loudest", async () => {
+  const seen = [], Finale = read("Finale");
+  const finale = Object.assign(Object.create(Finale.prototype), {
+    page: { moving: true, sounds: { isOn: true, play: (name) => seen.push(name) } },
+    move: async (lasts, draw) => { draw(1); seen.push(lasts); },
+  });
+  Object.defineProperty(finale, "isCalm", { value: false });
+  await finale.dread();
+  same([seen, finale.rumble], [["dread", 1.3], 0.5]);
+  finale.page.sounds.isOn = false;
+  await finale.dread();
+  same(seen, ["dread", 1.3, "dread"], "without sound nobody waits");
+  assert.match(Finale.prototype.play.toString(), /scare\([\s\S]*dread\(\)[\s\S]*hear\("quake"\)/);
+  assert.match(Finale.prototype.stop.toString(), /comeBack\(\)/);
+});
+
+test("D982: the scary music beats without a pause, faster and louder with the danger, and high strings come later", () => {
+  const Composer = read("Composer");
+  const [quiet, wild] = [0, 1].map((danger) => Composer.dread(danger, () => 0));
+  same([quiet.lasts, wild.lasts].map((one) => Number(one.toFixed(2))), [7.6, 3.6]);
+  const loudest = ({ notes }) => Math.max(...notes.map(({ loud }) => loud));
+  assert.ok(loudest(wild) > loudest(quiet));
+  assert.ok(quiet.notes.every(({ pitch }) => pitch < 55) && wild.notes.some(({ pitch }) => pitch > 60));
+  for (const { notes, lasts } of [quiet, wild]) assert.ok(notes.every(({ at }) => at >= 0 && at < lasts));
+});
+
+test("D982: it takes the place of the lyre while the island sinks, and the lyre comes back", async () => {
+  const Musician = read("Musician"), waits = [], played = [];
+  const musician = new Musician({ playNotes: async (notes) => { played.push(notes); return true; }, silenceMusic() {} }, () => false);
+  musician.later = (_, seconds) => waits.push(seconds);
+  musician.wake();
+  musician.scare(() => 0);
+  await musician.play();
+  same([waits.at(-2), Number(waits.at(-1).toFixed(2))], [4, 7.6]);
+  assert.ok(played[0].every(({ pitch }) => pitch < 55));
+  musician.comeBack();
+  same([waits.at(-1), musician.danger], [8, null]);
+});
+
+test("D983: a tap on one's own ship asks, a second one sails away, and an empty ship cannot leave", () => {
+  const Finale = read("Finale"), { sinking } = islandOf();
+  const said = [], decided = [];
+  const finale = Object.assign(Object.create(Finale.prototype), { sinking, page: { banner: {} }, chosen: null, say: (words) => said.push(words), decide: (what) => decided.push(what),
+    box: { querySelector: () => null, contains: () => true } });
+  const tapOn = () => finale.chooseShip();
+  finale.nameOf = () => "Red";
+  tapOn();
+  tapOn();
+  assert.match(said.at(-1), /Take one thing first/);
+  same(decided, []);
+  sinking.take(treasureOf(sinking));
+  sinking.take(treasureOf(sinking));
+  finale.wantsToGo = false;
+  tapOn();
+  assert.match(said.at(-1), /Leave the island now\?[\s\S]*Sail away with 5/);
+  tapOn();
+  same(decided, [null]);
+});
