@@ -642,25 +642,6 @@ test("D507: a touched goat looks up, hops and rings, and then grazes again", () 
 
 // ---------- The small wishes.
 
-test("D500: the five goods stand in two rows, three above and two below, and their line has more room", () => {
-  const picture = Statue.howToFinish(gameWith(["PPPP"], "PPPP", true).civilisation);
-  const gift = picture.match(/data-way="gift"[\s\S]*?(?=<g data-way|$)/)[0];
-  const spots = [...gift.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)[^>]*scale\(0?\.6\)/g)].map(([, x, y]) => [Number(x), Number(y)]);
-  assert.equal(spots.length, 5);
-  const [columns, rows] = [0, 1].map((i) => [...new Set(spots.map((spot) => spot[i]))]);
-  same([columns.length, rows.length], [5, 2]);
-  assert.ok(spots.every(([x, y], i) => spots.slice(i + 1).every(([x2, y2]) => Math.hypot(x - x2, y - y2) >= 20)));
-  const middles = [...picture.matchAll(/data-way="\w+" transform="translate\(0,(-?[\d.]+)\)"/g)].map(([, y]) => Number(y));
-  assert.ok(middles[1] - middles[0] >= 45 && middles[2] - middles[1] >= 45);
-});
-
-test("D501: the block that counts the missing stones looks like all the others", () => {
-  const picture = Statue.howToFinish(gameWith(["PPPP"], "PPPP", true).civilisation);
-  const looks = picture.match(/<g class="block"[\s\S]*?<\/g>/g).map((block) => block.replace(/translate\([^)]*\) scale\([^)]*\)/, ""));
-  assert.equal(new Set(looks).size, 1);
-  assert.doesNotMatch(picture, /stroke-dasharray/);
-});
-
 test("D504: the line of a building place is not drawn around the plate of a player", () => {
   const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
   const rules = [...css.matchAll(/^\s*([^{}@\n]*\.plate)\s*\{[^}]*stroke/gm)].map(([, selector]) => selector.trim());

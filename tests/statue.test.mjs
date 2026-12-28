@@ -14,30 +14,7 @@ function gameIn(age) {
   while (game.civilisation.ages.age < age) game.civilisation.ages.addBuilding();
   return game;
 }
-// What each line of the plate says: its name and its number.
-const linesOf = (game) =>
-  [...Statue.howToFinish(game.civilisation).matchAll(/data-way="(\w+)"[\s\S]*?<text[^>]*>(\+?\d+)<\/text>/g)].map(([, way, number]) => `${way} ${number}`);
-
-test("D458: the plate says how many stones are missing, and what a gift and a building bring", () => {
-  const game = gameIn(1);
-  assert.deepEqual(linesOf(game), ["missing 5", "gift +3", "building +1"]);
-  assert.match(Statue.howToFinish(game.civilisation), />3 of<\/text>/);
-  game.civilisation.ages.addBuilding();
-  assert.equal(linesOf(game)[0], "missing 4");
-});
-
-test("D458: Scylla is on the plate in her age, until she is a nymph again", () => {
-  const game = gameIn(2), { scourges } = game.civilisation;
-  assert.deepEqual(linesOf(game), ["missing 11", "gift +3", "building +1", "scylla +1"]);
-  Object.assign(scourges, { out: "scylla", awaited: ["medusa"], place: { row: 0, column: 0 } });
-  assert.ok(linesOf(game).includes("scylla +1"));
-  const before = game.civilisation.ages.missing;
-  game.turnBack();
-  assert.equal(before - game.civilisation.ages.missing, 1, "the number on the plate is that of the rules");
-  assert.ok(!linesOf(game).some((line) => line.startsWith("scylla")));
-});
-
-// A box for her that only counts what is put in and taken away.
+const shown = []; // the popups that came
 function pokedBox(moving) {
   const parts = [];
   const element = (markup) => ({
@@ -53,15 +30,19 @@ function pokedBox(moving) {
   screen.elements.statue = box;
   const page = pageWith(gameIn(1));
   page.moving = moving;
+  shown.length = 0;
+  page.explainer.show = (words) => shown.push(words);
   page.statue.poke();
   return { page, parts, ends: () => element.ends.forEach((done) => done()) };
 }
 const settled = () => new Promise((done) => setTimeout(done, 5));
 
-test("D459: the plate comes and goes together with the stonemason", async () => {
+test("D459: the popup of the statue comes together with the stonemason, and he goes by himself", async () => {
   const { page, parts, ends } = pokedBox(true);
   assert.equal(parts.length, 2, "and the small Athena (D896)");
-  assert.match(parts[1].markup, /class="mason"[\s\S]*class="how"|class="how"[\s\S]*class="mason"/);
+  assert.match(parts[1].markup, /class="mason"/);
+  await new Promise((done) => setTimeout(done, 5));
+  assert.equal(shown.length, 1);
   page.statue.poke();
   assert.equal(parts.length, 2, "a second poke does nothing");
   ends();
@@ -70,14 +51,12 @@ test("D459: the plate comes and goes together with the stonemason", async () => 
   assert.match(code, /const MASON_TIME = 5000;/);
 });
 
-test("D459: when nothing moves, the plate comes alone and goes after the same time", (t) => {
+test("D459: when nothing moves, the same popup comes alone, and she answers every poke", () => {
   const { page, parts } = pokedBox(false);
-  t.after(() => clearTimeout(page.signs.timers.how));
-  assert.equal(parts.length, 1);
-  assert.ok(parts[0].markup.includes(`class="how"`) && !parts[0].markup.includes("mason"));
-  page.statue.begin(); // a new game stops the timers, and she answers again
-  assert.equal(page.statue.isPoked, false);
-  assert.match(code, /signs\.later\("how", MASON_TIME,/);
+  assert.equal(parts.length, 0);
+  assert.equal(shown.length, 1);
+  page.statue.poke();
+  assert.equal(shown.length, 2);
 });
 
 test("D457: the points of both fit beside the head of the computer in the panel beside the map", () => {

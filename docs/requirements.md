@@ -214,6 +214,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N200 | "in the pop ups about something we need NAME, cost: symbols, reward: symbols, income: symbols. All the rest is in the game play", "same for destroying something with the catapult", "the welcome to the age pop up.. use paragraphs.. it is unreadable", "the message of scylla... the ! goes into the drawing", and "the hit popup.. too big and ugly" | (not asked yet) |
 | N201 | "sometimes I can click on my points in the bar to feed the monster with fish, sometimes I can't" | (not asked yet) |
 | N202 | "when click the tavern, could we hear buzzuki ?:)" | (not asked yet) |
+| N203 | "maybe you can do a 'cleanification' phase?... simple, not repetition, same symbols to represent the same messages throughout (symbols can be easily learnt, ambiguity not), minimalism, symmetry" | "if a child can't guess it or has forgotten it after one game - no" |
+| N204 | "the game should feel warm like greece", "cozy at times", "a lot of blue.. greece is shades of blue", "beautiful colours of the setting sun", "yes.. players have strong colours" | (not asked yet) |
+| N205 | "More space / padding in those pills and badges.. please… part of the redesign.. less cramped" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -699,5 +702,15 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R505 | 62 | Scary music plays while the island sinks, and it grows with the danger. | N202 | The nice lyre plays while the island sinks, or the music tells more about the end than the sea does. |
 | R506 | 62 | One can leave the island with a tap on one's own ship. | N202 | Somebody wants to leave and does not find how. |
 | R507 | 62 | Who has the turn on the sinking island goes, takes or passes, and has less time from turn to turn: at the end 2 seconds. Whoever does not decide in time passes, and a tile falls all the same. | N202 | Somebody can think as long as they like, or passing is a safe trick. |
+| R508 | 63 | Every number that one can win looks the same everywhere: on the map, in a popup and in the price list. What comes now, what comes every evening and what comes with the statue differ in one way only, and always in the same way. | N203 | The same points have two forms, or somebody takes the points of every evening for points now. |
+| R509 | 63 | Everything that one can choose has one form: a building, an upgrade, a wonder and a gift. So has every sign that one can build or hit there. | N203 | Two things that ask for the same kind of choice look different. |
+| R510 | 63 | One sign has one meaning: gold is "tap here", a golden ring is "closed". | N203 | A gold line where a tap does nothing, or another colour where it does. |
+| R511 | 63 | A popup has a name and little sums of symbols. It never says what one sees already, on the map or in another row, and has no word that a symbol can say. | N203 | A popup repeats something, or somebody has to read a word to learn what a number is for. |
+| R512 | 63 | The popup of the statue is calm: what a gift costs, and what it brings. | N203 | It has more than one line below the name. |
+| R513 | 63 | A bar shows only what belongs to its player, and its goods stand in the middle. | N203 | The points of somebody else stand in it during a game around a tablet, or the bar looks lopsided. |
+| R514 | 63 | The colours are those of Greece: blues for sky, sea, bars and lines, sand and white for paper, and the setting sun for the evening and for the one button that matters. The colours of the players stay strong. | N204 | A teal, brown or grey panel, or a player's colour that one no longer finds at once. |
+| R515 | 63 | Pills, badges, signs and bars have room around what they hold. | N205 | A picture or a number touches a border or its neighbour. |
+| R516 | 63 | The button "All" is there only when something lies outside the screen. | N203 | It is there although one sees the whole map, or it is missing when a tile is out of sight. |
+| R517 | 63 | All windows are the same paper with the same line, say nothing twice, and have one button that stands out. | N203, N204 | A window names the winner twice, or two buttons call equally loudly. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

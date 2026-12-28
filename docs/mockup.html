@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="63">
+<meta name="version" content="64">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -22,10 +22,14 @@
   :root {
     color-scheme: dark;
     --gold: #ffc93c;
-    --ink: #e8eff5;
-    --panel: #10243bee; --panel-now: #356a94f2;
-    --line: #e8eff533;
-    --paper: #f6ecca;
+    --ink: #fff8e2;
+    --panel: #123f7bf0; --panel-now: #2a6db3f5;
+    --line: #ffffff30;
+    --paper: #fff8e2;
+    --sand: #fbe9bf; /* what one can tap on paper */
+    --aegean: #1d4f91;
+    --sunset: #ffb75e; /* the evening, and the one button to go on */
+    --round: 22px;
     --dark: #14233f;
     --player1: #d62f1f;
     --player2: #1f5fd0;
@@ -36,13 +40,13 @@
     --mark3: #ffd75e;
     --mark4: #7ff0bd;
     --now: #fffbe8;
-    --place: #1b3b56e6;
+    --place: #1d4f91d9;
   }
   * { box-sizing: border-box; min-width: 0; }
   html, body { height: 100%; }
   /* Holding a finger on something never selects it as text, and never opens the menu of the browser. */
   html { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
-  body { margin: 0; overflow: hidden; background: #0f2138; color: var(--ink); font: 15px/1.3 Commissioner, system-ui, sans-serif; }
+  body { margin: 0; overflow: hidden; background: #142a5e; color: var(--ink); font: 15px/1.3 Commissioner, system-ui, sans-serif; }
   button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; }
   /* A pinch or a double tap never enlarges the page. "enlarged" means that the browser did it anyway: then every touch is for the browser. */
@@ -51,7 +55,7 @@
   :is(button, input, summary):focus-visible { outline: 3px solid #ffc93c; outline-offset: 2px; border-radius: 8px; }
 
   /* The sky and the map fill the screen. The panels lie on top, and Page keeps the map in the part that is left. */
-  main { position: relative; height: 100%; overflow: hidden; background: linear-gradient(var(--sky-top, #0f2138), var(--sky-middle, #183951), var(--sky-bottom, #21506a)); }
+  main { position: relative; height: 100%; overflow: hidden; background: linear-gradient(var(--sky-top, #142a5e), var(--sky-middle, #1d4685), var(--sky-bottom, #4379b3)); }
   /* The moon and the shooting stars, behind the map. No finger ever touches them. */
   #night { overflow: hidden; pointer-events: none; }
   #night > * { position: absolute; left: 0; top: 0; }
@@ -79,8 +83,8 @@
   .gold { opacity: .55; animation: leave .4s forwards; }
   @keyframes leave { to { opacity: 0; } }
   .piece { transform-box: fill-box; transform-origin: center; }
-  .square > rect { fill: var(--place); stroke: var(--mark); stroke-width: 3; stroke-dasharray: 7 5; }
-  .square:hover > rect, .square:focus-visible > rect { fill: color-mix(in srgb, var(--mark) 35%, #1b3b56); }
+  .square > rect { fill: var(--place); stroke: var(--gold); stroke-width: 3; stroke-dasharray: 7 5; }
+  .square:hover > rect, .square:focus-visible > rect { fill: color-mix(in srgb, var(--mark) 35%, #1d4f91); }
   .square.chosen > rect { fill: none; stroke-width: 5; }
   .square:focus { outline: none; }
   /* A square that costs a coin. */
@@ -89,7 +93,7 @@
   .square.coin.chosen > rect { fill: none; }
 
   /* On an upright screen the panel is below the map. Its height is fixed: if it grew with the text, the map would move. */
-  #panel, #other { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 122px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  #panel, #other { position: absolute; left: 6px; right: 6px; bottom: 6px; height: 122px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); }
   #panel { display: grid; grid-template: "who who menu" 34px "hand pile message" 1fr / 62px 62px 1fr; gap: 4px 12px; align-items: center; padding: 6px 10px; }
   .who { grid-area: who; display: flex; gap: 6px; }
   .player { position: relative; flex: none; display: flex; align-items: center; padding: 1px 11px 1px 2px; border: 1px solid var(--line); border-radius: 9px; white-space: nowrap; }
@@ -137,17 +141,17 @@
   details { grid-area: menu; justify-self: end; position: relative; }
   summary { min-width: 44px; height: 34px; display: grid; place-items: center; list-style: none; font-size: 22px; line-height: 1; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
-  #menu { position: absolute; z-index: 2; right: 0; bottom: 42px; width: 180px; padding: 8px 14px; border-radius: 12px; background: #fff; color: var(--dark); box-shadow: 0 4px 18px #0005; }
+  #menu { position: absolute; z-index: 2; right: 0; bottom: 42px; width: 180px; padding: 10px 16px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); box-shadow: 0 4px 18px #0005; }
   #menu > * { width: 100%; min-height: 44px; display: flex; gap: 10px; align-items: center; cursor: pointer; }
   #menu > p { min-height: 0; margin: 4px 0 0; padding: 6px 0 2px; border-top: 1px solid #17323f33; display: block; cursor: default; font-size: 12px; line-height: 1.35; opacity: .75; }
   #menu > p:empty { display: none; }
   /* A phone held sideways has no room for one long column. */
   @media (max-height: 480px) { #menu { width: 330px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; } #menu > h1 { display: none; } #menu > p { grid-column: 1 / -1; } }
   h1, h2 { margin: 0; font: 28px/1.05 "GFS Didot", Didot, Georgia, serif; }
-  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #1f5f73; }
+  input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--aegean); }
 
   #zoom { position: absolute; right: 8px; bottom: 134px; display: flex; gap: 4px; }
-  #zoom button { min-width: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); font-weight: 600; }
+  #zoom button { min-width: 44px; height: 44px; padding: 0 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); font-weight: 600; }
 
   /* Face to face: a second panel waits on the other side. On the turn of player 2 everything except the map is upside down. */
   #other { display: none; top: 6px; bottom: auto; padding: 8px 14px; align-content: safe center; gap: 8px; overflow-y: auto; text-align: center; rotate: 180deg; }
@@ -214,7 +218,7 @@
   .table :is(#panel, .bar) { display: grid; inset: 0 auto auto 0; height: 76px; padding: 5px 12px; gap: 2px 12px; }
   .table #panel { z-index: 1; grid-template: "who purse hand pile" 30px "message purse hand pile" 34px / 1fr max-content 62px 62px; }
   .table #purse { position: static; grid-area: purse; height: 48px; }
-  .bar { position: absolute; grid-template: 30px 34px / 1fr max-content; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .bar { position: absolute; grid-template: 30px 34px / 1fr max-content; background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); }
   .bar p { margin: 0; align-self: center; text-align: center; }
   .table .who { flex-direction: row; gap: 9px; }
   .bar .who { grid-area: auto; }
@@ -232,30 +236,36 @@
   .table #zoom { inset: 0 auto auto 0; width: 44px; height: 76px; align-content: start; }
   .table #zoom button { height: 36px; }
   .table details { position: absolute; left: calc(100% + 7px); bottom: -1px; }
-  .table summary { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+  .table summary { width: 44px; height: 36px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
   .table #menu { right: 0; bottom: 44px; }
 
   /* ---------- The quiet bars. During a game no sentence is visible: only screen readers get it. At the end the rules above count again. */
   body:not(.over) :is(#message, #waiting) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   body:not(.over) #purse { position: static; grid-area: message; justify-self: end; }
   .beside:not(.over) #other { height: min(160px, 100% - 12px); }
-  .low:not(.over) #panel { grid-template: "who purse hand pile menu" 1fr / 1fr max-content 62px 62px 44px; }
+  /* The left column is as wide as the tile, the pile and the menu together, so that the goods stand in the middle. */
+  .low:not(.over) #panel { grid-template: "who purse hand pile menu" 1fr / 200px 1fr 62px 62px 44px; }
   .low:not(.over) #purse { grid-area: purse; }
-  .low:not(.over) #other { grid-template-columns: 1fr max-content; }
   .low:not(.over) #other .who { justify-content: start; }
-  .table:not(.over) #panel { grid-template: "who purse hand pile" 1fr / 1fr max-content 62px 62px; }
+  .table:not(.over) #panel { grid-template: "who purse hand pile" 1fr / 140px 1fr 62px 62px; }
   .table:not(.over) #purse { grid-area: purse; }
-  .table:not(.over) .bar { grid-template: 1fr / 1fr max-content 62px 62px; }  /* the place of the card and the pile stays free */
+  .table:not(.over) .bar { grid-template: 1fr / 140px 1fr 62px 62px; }  /* the place of the card and the pile stays free */
   .table:not(.over) .bar .purse { grid-area: 1 / 2; }
+  :is(.low, .table):not(.over) :is(#purse, .purse) { justify-self: center; }
   /* The points on the cards. */
   :is(.points, .thanks) text { fill: var(--dark); font: 700 30px Commissioner, system-ui, sans-serif; text-anchor: middle; }
   :is(.points, .thanks) text[fill] { fill: #fff; }
+  /* The one pill for every number that one can win: see PILL for the same on the map. */
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border: 2px solid var(--dark); border-radius: 17px; background: var(--paper); color: var(--dark); font-size: 18px; font-weight: 700; line-height: 1; white-space: nowrap; }
+  .pill svg { flex: none; width: 24px; height: 24px; margin-left: -4px; }
+  .pill.sun { background: var(--sunset); }
+  .pill.loss { color: #b3261e; }
   /* ---------- The nameplates. Whose bar it is has a large plate in their colour, and the others stand small beside it. */
   .player1 { --own: var(--player1); }
   .player2 { --own: var(--player2); }
   .player3 { --own: var(--player3); }
   /* While Scylla is hungry: her small head and -2 at the lower corner of a plate, like the points won at the upper one. */
-  .tribute { position: absolute; right: -4px; bottom: -8px; z-index: 1; display: flex; align-items: center; gap: 2px; height: 18px; margin: 0; padding: 0 7px 0 3px; border: 0; border-radius: 9px; background: var(--dark); color: #fff; font: inherit; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
+  .tribute { position: absolute; right: -4px; bottom: -11px; z-index: 1; display: flex; align-items: center; gap: 4px; height: 22px; margin: 0; padding: 0 9px 0 5px; border: 0; border-radius: 11px; background: var(--dark); color: #fff; font: inherit; font-size: 12px; font-weight: 500; line-height: 1; white-space: nowrap; cursor: pointer; }
   .tribute svg, #panel .tribute svg { flex: none; display: block; width: 15px; height: 15px; overflow: hidden; }
   /* Plates in two rows need a little room for it, as long as she is there. */
   .many.beside.hungry:not(.over) #panel .who { row-gap: 26px; }
@@ -264,14 +274,14 @@
   .puff { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
   .puff span { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #f4f1e6; }
   /* The plate that explains takes no touch, but its button does. */
-  #plate button { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0 0; padding: 0 16px 0 10px; border: 0; border-radius: 10px; background: #1f5f73; color: #fff; font: inherit; font-weight: 700; pointer-events: auto; cursor: pointer; }
+  #plate button { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 6px 0 0; padding: 0 22px 0 16px; border: 2px solid var(--dark); border-radius: 23px; background: var(--sunset); color: var(--dark); font: inherit; font-weight: 700; pointer-events: auto; cursor: pointer; }
   #plate button svg { width: 30px; height: 20px; }
   /* The evening pays: for a moment a plate shows the setting sun and the points of the day in place of its flag and its total. */
   .payday { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; }
   .payday svg, #panel .payday svg { flex: none; display: block; width: 24px; height: 24px; }
   /* What a scourge kept: her head and the number on a dark ground, beside the points of the whole day. */
   .payday.robbed { gap: 4px; font-size: 16px; }
-  :is(.table, .low):not(.over) .player.mine > .payday.robbed { font-size: 21px; }
+  :is(.table, .low):not(.over) .player.mine > .payday.robbed { font-size: 18px; }
   .tight:not(.over) .player.mine > .payday.robbed, .many:not(.over) .player:not(.mine) > .payday.robbed { font-size: 15px; gap: 2px; }
   .beside:not(.over) .player > .payday.robbed { font-size: 13px; gap: 2px; }
   .kept { display: flex; align-items: center; gap: .25em; padding: .12em .55em .12em .4em; border-radius: .6em; background: var(--dark); color: #fff; font-size: .8em; line-height: 1.45; }
@@ -287,45 +297,29 @@
   body:not(.over) #other { overflow: visible; } /* it would cut the tag at the edge */
   .player4 { --own: var(--player4); }
   .others { display: contents; }
-  body:not(.over) .others { display: flex; }
-  body:not(.over) :is(.who, .others) { align-items: center; justify-content: start; gap: 14px; }
+  /* During a game each bar shows only its own points. A screen reader still reads those of the others. */
+  body:not(.over) .others { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  body:not(.over) .who { align-items: center; justify-content: start; gap: 14px; }
   body:not(.over) .player { gap: 5px; height: auto; padding: 0; border: 0; border-radius: 10px; }
   body:not(.over) .player > .flag { width: 27px; height: 27px; margin: 0; }
   body:not(.over) .player > .head { width: 32px; height: 32px; margin: -3px 0; }
   body:not(.over) .player b { margin: 0; font-size: 19px; font-variant-numeric: tabular-nums; }
   body:not(.over) .player > .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  body:not(.over) .player > i:not(:empty) { position: absolute; right: -3px; top: auto; bottom: calc(100% - 3px); margin: 0; padding: 0 6px; border-radius: 8px; background: var(--dark); font-size: 12px; line-height: 16px; font-weight: 500; }
+  body:not(.over) .player > i:not(:empty) { position: absolute; right: -3px; top: auto; bottom: calc(100% - 3px); margin: 0; padding: 2px 9px; border: 2px solid var(--dark); border-radius: 11px; background: var(--paper); color: var(--dark); font-size: 12px; line-height: 14px; font-weight: 700; }
   body:not(.over) .player.plate { padding: 7px 15px 7px 9px; background: var(--own); color: #fff; gap: 8px; border-radius: 12px; }
   body:not(.over) .player3.plate { color: var(--dark); }
   body:not(.over) .player.now { box-shadow: 0 0 0 3.5px var(--now); }
   /* Around the table and face to face on a tablet: the own plate, the others, the chest, the card and the pile. */
   :is(.table, .low):not(.over) :is(#panel, .bar, #other) { padding: 6px 12px; column-gap: 16px; align-items: center; }
-  :is(.table, .low):not(.over) .player.mine { height: 62px; padding: 0 17px 0 13px; gap: 11px; border-radius: 14px; }
+  :is(.table, .low):not(.over) .player.mine { height: 62px; padding: 0 17px 0 13px; gap: 11px; border-radius: 17px; }
   :is(.table, .low):not(.over) .player.mine > .flag { width: 32px; height: 32px; }
   :is(.table, .low):not(.over) .player.mine b { margin: 0; font-size: 28px; }
-  /* Three players: the points of the others stand below their flags, so that also long numbers stay clear of the goods. */
-  .many.table:not(.over, .four) .player:not(.mine) { display: grid; justify-content: center; justify-items: center; min-width: 46px; }
-  .many.table:not(.over, .four) .player:not(.mine) b { line-height: 22px; }
-  .many.table:not(.over, .four, .tight) :is(#panel, .bar) { padding-inline: 9px; column-gap: 10px; }
-  .many.table:not(.over, .four, .tight) :is(.who, .others) { gap: 10px; }
-  /* Four players: more points and less room. */
-  .four.table:not(.over, .tight) :is(#panel, .bar) { padding-inline: 9px; column-gap: 10px; }
-  .four.table:not(.over, .tight) :is(.who, .others) { gap: 8px; }
-  .four.table:not(.over, .tight) .player { gap: 3px; }
-  .four.table:not(.over) .player:not(.mine) { flex-direction: column; gap: 0; min-width: 34px; }
-  .four.table:not(.over, .tight) .player > .flag { width: 24px; height: 24px; }
-  .four.table:not(.over, .tight) .player b { font-size: 17px; line-height: 20px; }
-  .four.table:not(.over, .tight) .player.mine { padding: 0 16px 0 13px; gap: 10px; }
-  .four.table:not(.over, .tight) .player.mine > .flag { width: 30px; height: 30px; }
-  .four.table:not(.over, .tight) .player.mine b { font-size: 26px; }
-  .four.table:not(.over, .tight) .purse { gap: 1px; }
   .low:not(.over) :is(#panel, #other) { left: 50%; right: auto; width: 704px; translate: -50% 0; }
-  .low:not(.over) #other { grid-template: 1fr / 1fr max-content 62px 62px 44px; }
+  .low:not(.over) #other { grid-template: 1fr / 200px 1fr 62px 62px 44px; }
   /* The class "tight" means: the bars are shorter than 650. */
   .tight:not(.over) :is(#panel, .bar) { padding-inline: 6px; column-gap: 7px; }
-  .tight:not(.over) #panel { grid-template-columns: 1fr max-content 50px 50px; }
-  .tight:not(.over) .bar { grid-template-columns: 1fr max-content 50px 50px; }
-  .tight:not(.over) :is(.who, .others) { gap: 6px; }
+  .tight:not(.over) #panel { grid-template-columns: 107px 1fr 50px 50px; }
+  .tight:not(.over) .bar { grid-template-columns: 107px 1fr 50px 50px; }
   .tight:not(.over) .player { gap: 3px; }
   .tight:not(.over) .player > .flag { width: 20px; height: 20px; }
   .tight:not(.over) .player b { font-size: 16px; }
@@ -349,6 +343,7 @@
     body.four:not(.over, .table, .low, .beside) .player.plate { flex-direction: column; gap: 0; padding: 0 2px; }
     body.four:not(.over, .table, .low, .beside) .player.plate > .flag { width: 19px; height: 19px; padding: 1px; margin: 0; }
     body.four:not(.over, .table, .low, .beside) .player.plate b { font-size: 16px; line-height: 18px; margin: 0; }
+    body.four:not(.over, .table, .low, .beside) .tribute { bottom: -17px; }
   }
   body:not(.over, .table, .low, .beside) #hand:not(:disabled)::after { right: -5px; top: -5px; }
   /* One panel beside the map: the plates two by two. */
@@ -362,9 +357,9 @@
   .solo.beside:not(.over) .player { gap: 4px; }
   .solo.beside:not(.over) .player.plate { padding: 4px 7px 4px 5px; }
   .solo.beside:not(.over) .player > .flag { width: 24px; height: 24px; }
-  .solo.beside:not(.over) .player > .head { width: 28px; height: 28px; margin: -2px 0; }
+  .solo.beside:not(.over) .player > .head { flex: none; width: 28px; height: 28px; margin: -2px 0; }
   /* Alone on a tablet or a computer: the own bar at the bottom, always the same, and a small plate for the computer at the top right. */
-  .ownbar:not(.over) #panel { width: 620px; }
+  .ownbar:not(.over) #panel { width: 704px; }
   .ownbar #other { display: none; }
   .ownbar:not(.over) #other { left: auto; right: 6px; width: 404px; height: 52px; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 4px 12px 4px 5px; overflow: visible; rotate: none; translate: none; }
   .ownbar:not(.over) #other .player.plate { height: 42px; padding: 0 14px 0 9px; gap: 8px; }
@@ -381,20 +376,22 @@
   /* Light numbers, small flags and room around them, in every bar. */
   body:not(.over) :is(.player b, .token) { font-weight: 500; }
   body:not(.over) .player.plate > .flag { width: 25px; height: 25px; }
-  .four.table:not(.over, .tight) :is(.who, .others) { column-gap: 8px; }
   body.many:not(.over, .table, .low, .beside) .player.plate > .flag { width: 22px; height: 22px; }
   .beside:not(.over) .player.plate > .flag { width: 22px; height: 22px; }
   .beside:not(.over) .player.plate b { font-size: 18px; }
   /* Whose turn it is: that bar is a lighter blue. */
   :is(.face, .table):not(.over) #panel { background: var(--panel-now); border-color: #a9cdea; }
+  /* Without a tile in the hand its place is empty. */
+  body:not(.over) #hand:disabled svg { opacity: 0; }
   /* The card in the hand shows that a tap turns it, and more clearly when it fits nowhere this way. */
   #hand { position: relative; }
-  #hand:not(:disabled)::after { content: "\21BB"; position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--mark); color: var(--dark); font-size: 17px; font-weight: 700; line-height: 1; }
+  #hand:not(:disabled)::after { content: "\21BB"; position: absolute; right: -7px; top: -7px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: var(--dark); font-size: 17px; font-weight: 700; line-height: 1; }
   #hand.stuck::after { background: #ffc93c; animation: beckon 1.2s ease-in-out infinite; }
   .still #hand.stuck::after { animation: none; scale: 1.3; }
   @media (prefers-reduced-motion: reduce) { #hand.stuck::after { animation: none; scale: 1.3; } }
   @keyframes beckon { 50% { scale: 1.45; } }
   /* Marked squares lie outside the screen: "All" shows them. */
+  body:not(.over) #zoom #all:not(.useful, .needed) { visibility: hidden; } /* everything is on the screen */
   #zoom #all.needed { border: 2px solid var(--gold); }
 
   /* ---------- The extension "Civilisation". The chest is one line: coins, wood, oil, fish, stone and bronze, each with its number below it. */
@@ -427,9 +424,8 @@
   #wrath p svg { width: 22px; height: 22px; vertical-align: -5px; }
   .siege, .target { cursor: pointer; pointer-events: auto; } :is(.siege, .target):focus { outline: none; } .glow.aims { stroke: #ff5a45; } .siege:focus-visible .glow { stroke-width: 9; }
   .rings { animation: aims 1.3s ease-in-out infinite; } @keyframes aims { 50% { transform: scale(.84); } } .still .rings { animation: none; }
-  .site.wonder .glow { stroke: #ffd75e; }
-  svg .plate { stroke: var(--mark); stroke-width: 4; }
-  .choice:is(:hover, :focus-visible) .plate { stroke-width: 8; }
+  svg .plate { stroke: var(--dark); stroke-width: 3; }
+  .choice:is(:hover, :focus-visible) .plate { stroke-width: 7; }
   .choice.wonder .plate { stroke: #d9a520; stroke-width: 7; }
   .choice.wonder:is(:hover, :focus-visible) .plate { stroke-width: 11; }
   @keyframes call { 50% { stroke-width: 9; } }
@@ -445,9 +441,9 @@
   #scene { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 6px 18px #0009); }
   /* A moment later a tap anywhere on it closes it. Until then a tap still reaches the map, for which it was meant. */
   #scene.ready > * { pointer-events: auto; cursor: pointer; }
-  #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; padding: 8px 14px; border: 3px solid var(--gold); border-radius: 16px; background: #fff8e2; color: #14233f; box-shadow: 0 6px 18px #0007; pointer-events: none; }
+  #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; padding: 10px 16px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); box-shadow: 0 6px 18px #0007; pointer-events: none; }
   #scene, #closeScene { transform-origin: 0 0; }
-  #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { margin: 0; color: #6b3d12; font-size: 22px; text-align: center; }
+  #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { margin: 0; font-size: 22px; text-align: center; }
   #scene[hidden], #sceneWords[hidden], #closeScene[hidden] { display: none; }
   /* Large enough for a finger: 48 to tap, of which one sees 36. */
   #closeScene { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -470,7 +466,7 @@
   .still :is(.flame, .ray, .sways, .snaps) { animation: none; }
   @media (prefers-reduced-motion: reduce) { .flame, .ray, .sways, .snaps { animation: none; } }
   /* ---------- What is under the finger: the plate after a long press. It takes no touch itself. */
-  #plate { position: fixed; z-index: 5; left: 0; top: 0; width: min(330px, 88vw); padding: 12px 14px; border: 2px solid #14233f; border-radius: 14px; background: #fff8e2; color: #14233f; box-shadow: 0 6px 22px #0008; font-size: 16px; line-height: 1.35; pointer-events: none; }
+  #plate { position: fixed; z-index: 5; left: 0; top: 0; width: min(370px, 94vw); padding: 16px 18px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); box-shadow: 0 6px 22px #0008; font-size: 16px; line-height: 1.35; pointer-events: none; }
   #plate[hidden] { display: none; }
   #plate h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 20px; }
   #plate h3 svg { flex: none; width: 54px; height: 54px; }
@@ -479,87 +475,74 @@
   #plate h3 .flag { width: 26px; height: 26px; margin-left: 8px; vertical-align: -5px; }
   #plate h3.large { flex-direction: column; gap: 2px; } #plate h3.large svg { width: 104px; height: 84px; }
   /* The name, and then rows: a word and its symbols. */
-  .rows { margin: 6px 0 0; } .rows > div { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 3px 0; border-top: 1px solid #14233f2b; }
-  .rows dt { flex: none; width: 86px; font-size: 15px; line-height: 1.15; } .rows dd { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font-size: 20px; line-height: 1; }
+  .rows { margin: 6px 0 0; } .rows > div { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-top: 1px solid #1d4f9126; }
+  .rows dt { flex: none; width: 74px; font-size: 15px; line-height: 1.15; } .rows dd { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin: 0; font-size: 20px; line-height: 1; }
   .rows dd > svg { width: 34px; height: 34px; } .rows .mark { font-size: 18px; opacity: .75; } .rows dd > small { font-size: 14px; }
   .rows dt.hidden + dd .sign svg { width: 36px; height: 36px; } .rows dt.hidden + dd .any .sign svg { width: 24px; height: 24px; } .rows .gone svg { filter: grayscale(1); opacity: .6; }
-  .rows dt.hidden + dd .statue svg { width: 44px; height: 60px; }
-  .rows .name { font-size: 18px; font-weight: 600; }
   .rows .steps { display: flex; gap: 8px; } .rows .step { display: grid; justify-items: center; gap: 3px; font-size: 17px; }
-  .rows .sign { display: inline-grid; justify-items: center; gap: 1px; } .rows .sign svg { width: 32px; height: 30px; } .rows .or > small { font-size: 12px; line-height: 1; }
+  .rows .sign { display: inline-grid; justify-items: center; gap: 1px; } .rows .sign svg { width: 32px; height: 30px; } .rows .many { display: inline-flex; } .rows .many .sign + .sign { margin-left: -14px; }
+  /* Three of five goods and both pills stand in one line. */
+  .rows dd:has(.any) { gap: 6px 5px; } .rows .any .sign + .sign { margin-left: -4px; }
   .rows .pale svg { opacity: .3; } .rows .any { display: inline-flex; gap: 2px; } .rows .any .sign svg { width: 24px; height: 24px; }
-  .rows .or { display: inline-flex; align-items: center; gap: 5px; padding-left: 8px; border-left: 1px solid #14233f55; }
-  .rows .evening { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .rows .evening > svg { width: 32px; height: 32px; } .rows .evening .flag { width: 24px; height: 24px; margin: 0; }
-  .rows .none, .rows .done { opacity: .45; } .rows .none .points { text-decoration: line-through; }
-  .rows dd > span:not([class]) { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; }
+  .rows .or { display: inline-flex; align-items: center; gap: 7px; } .rows .or + .or { margin-left: 8px; }
+  .rows .evening { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .rows .evening .flag { width: 24px; height: 24px; margin: 0; }
+  .rows .done { opacity: .45; } .rows .none { filter: grayscale(1); text-decoration: line-through; } .rows .none .pill { text-decoration: line-through; }
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
   .good { white-space: nowrap; font-weight: 700; }
-  #plate .needs { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-  #plate .need { position: relative; display: block; padding: 4px 2px; border: 2px dashed #9a8f78; border-radius: 10px; font-size: 12px; line-height: 1.2; text-align: center; }
-  #plate .need.there { border: 2px solid #3c8a4b; background: #e6f0d8; }
-  #plate .need svg { display: block; width: 30px; height: 30px; margin: 0 auto 3px; } #plate .need:not(.there) svg { opacity: .45; }
-  #plate .need.there::after { content: "\2713"; position: absolute; right: -5px; top: -7px; width: 18px; height: 18px; border-radius: 50%; background: #3c8a4b; color: #fff; font: 700 13px/18px sans-serif; }
   #plate .now { padding-top: 6px; border-top: 1px solid #14233f33; }
   .offered { cursor: pointer; pointer-events: auto; }
   .offered:focus { outline: none; }
-  .offered:focus-visible circle { stroke-width: 5; }
+  .offered:focus-visible .reach { stroke: var(--dark); stroke-width: 3; }
   .flying { position: fixed; z-index: 2; left: -26px; top: -26px; width: 52px; height: 52px; pointer-events: none; }
   :is(#civRules, #warRules) h2 { margin-top: 20px; }
   :is(#civRules, #warRules) p:has(> svg) { display: flex; gap: 12px; align-items: center; }
   :is(#civRules, #warRules) p > svg { flex: none; width: 58px; }
 
   /* A tap on a chest: what each building costs, and what is still missing. A line that can be built now is gold. */
-  #prices { width: min(440px, 94vw, 94vh); max-width: none; max-height: min(94vw, 94vh); box-sizing: border-box; padding: 12px 12px 14px; border-top: 7px solid var(--of); border-radius: 16px; background: #fff8e2; box-shadow: 0 8px 30px #0007; }
+  #prices { width: min(480px, 94vw, 94vh); max-width: none; max-height: min(94vw, 94vh); box-sizing: border-box; padding: 18px; box-shadow: 0 8px 30px #0007; }
   #prices::backdrop { background: #0003; }
-  #prices .price { display: grid; grid-template-columns: 74px 1fr 48px 90px; align-items: center; gap: 6px; width: 100%; min-height: 58px; padding: 3px 8px 3px 4px; border: 2px solid transparent; border-radius: 12px; background: none; color: inherit; font-weight: 400; text-align: left; cursor: default; }
+  #prices .price { display: grid; grid-template-columns: 62px 1fr 40px 144px; align-items: center; gap: 6px; width: 100%; min-height: 58px; padding: 4px 10px; border: 2px solid transparent; border-radius: 16px; background: none; color: inherit; font-weight: 400; text-align: left; cursor: default; }
   #prices .price + .price { margin-top: 3px; }
-  #prices .price.ready { background: #ffe9a8; border-color: #e0a21c; cursor: pointer; }
+  #prices .price.ready { background: #ffe3a6; border-color: var(--dark); cursor: pointer; }
   #prices svg { display: block; overflow: visible; }
-  #prices .what { width: 70px; height: 52px; }
+  #prices .what { width: 60px; height: 50px; }
   #prices .cost { display: flex; gap: 7px; }
   #prices .any .cost { align-items: center; gap: 1px; }
   #prices .any .cost b { flex: none; margin-right: 2px; font-size: 14px; white-space: nowrap; }
-  #prices .part { position: relative; flex: none; display: block; box-sizing: border-box; width: 42px; height: 42px; border: 2px solid #3c8a4b; border-radius: 50%; background: #fff; }
+  #prices .part { position: relative; flex: none; display: block; box-sizing: border-box; width: 42px; height: 42px; }
   #prices .part svg { width: 30px; height: 30px; margin: 4px; }
-  #prices .part.none { border: 2px dashed #9a8f78; background: none; }
   #prices .part.none svg { opacity: .3; }
-  #prices .any .cost .part { width: 26px; height: 26px; }
-  #prices .any .cost .part svg { width: 18px; height: 18px; margin: 2px; }
-  #prices .any .cost .part::after { display: none; }
-  #prices .part:not(.none)::after { content: "\2713"; position: absolute; right: -6px; bottom: -5px; width: 18px; height: 18px; border-radius: 50%; background: #3c8a4b; color: #fff; font: 700 13px/18px system-ui, sans-serif; text-align: center; }
-  #prices .part.land { width: 46px; height: 46px; border-radius: 8px; }
-  #prices .part.land svg { width: 42px; height: 42px; margin: 0; border-radius: 6px; overflow: hidden; }
-  #prices .upgrades { margin-top: 8px; padding: 7px 8px; border-radius: 10px; background: #fff1c4; }
-  #prices .upgrades svg { display: inline-block; width: 22px; height: 20px; vertical-align: -4px; }
-  #prices .upgrades svg + .hidden { display: inline; }
-  #prices .brings { font-size: 21px; font-weight: 700; text-align: right; white-space: nowrap; }
-  #prices .brings small { display: block; font-size: 14px; }
-  #prices .brings small svg { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; }
-  #prices .brings .more { display: flex; justify-content: end; align-items: center; gap: 3px; font-weight: 600; }
-  #prices .brings .more svg { width: 20px; height: 20px; }
-  #prices .brings .later { display: flex; width: max-content; margin-left: auto; align-items: center; gap: 2px; padding: 1px 6px 1px 3px; border-radius: 7px; background: #ffd75e; }
-  #prices .brings .later svg { width: 18px; height: 19px; }
-  #prices p { margin: 10px 6px 0; font-size: 16px; text-align: center; text-wrap: balance; }
-  :is(#prices, #plate, #welcome, #rulebook, #sceneWords) .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #prices .any .cost .part { width: 23px; height: 26px; }
+  #prices .any .cost .part svg { width: 24px; height: 24px; margin: 1px 0; }
+  #prices .part.land { width: 40px; height: 40px; }
+  #prices .part.land svg { width: 40px; height: 40px; margin: 0; border-radius: 8px; overflow: hidden; }
+  #prices .brings { display: flex; gap: 6px; }
+  #prices .pill { height: 30px; padding: 0 10px; font-size: 16px; } #prices .pill svg { width: 21px; height: 21px; }
+  #prices .more { display: flex; justify-content: center; gap: 28px; margin: 0; padding-top: 12px; }
+  #prices .more > span { display: flex; align-items: center; gap: 8px; } #prices .more > span > svg { width: 32px; height: 32px; }
+  :is(#prices, #plate, #welcome, #rulebook, #sceneWords, #crown) .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 480px), (max-height: 480px) {
-    #prices .price { grid-template-columns: 52px 1fr 46px 88px; gap: 4px; min-height: 50px; }
+    #prices { padding: 12px 8px; }
+    #prices .price { grid-template-columns: 46px 1fr 32px 126px; gap: 4px; min-height: 50px; padding: 3px 6px; }
     #prices .any .cost { flex-wrap: wrap; }
     #prices .any .cost b { width: 100%; line-height: 15px; }
-    #prices .any .cost .part { flex: 1 1 0; width: auto; max-width: 26px; height: auto; aspect-ratio: 1; }
-    #prices .any .cost .part svg { width: 80%; height: 80%; margin: 10%; }
-    #prices .what { width: 56px; height: 44px; }
-    #prices .cost { gap: 3px; }
-    #prices .part { width: 38px; height: 38px; }
-    #prices .part svg { margin: 2px; }
+    #prices .any .cost .part { flex: 1 1 0; width: auto; max-width: 24px; height: auto; aspect-ratio: 1; }
+    #prices .any .cost .part svg { width: 100%; height: 100%; margin: 0; }
+    #prices .what { width: 46px; height: 42px; }
+    #prices .cost { gap: 2px; }
+    #prices .part { width: 34px; height: 36px; }
+    #prices .part svg { margin: 3px 2px; }
+    #prices .part.land, #prices .part.land svg { width: 32px; height: 32px; }
+    #prices .brings { gap: 4px; } #prices .pill { padding: 0 8px; gap: 4px; font-size: 15px; }
   }
   /* The finale. The words stand at the side of whoever has the turn: "around" means that people sit around the screen, so both ends have room for them. */
-  #sinking { --ask: 158px; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #0e4a5c; color: #e8eff5; outline: none; }
+  #sinking { --ask: 158px; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #0e4a5c; color: var(--ink); outline: none; }
   #sinking canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   #sinking .field { position: absolute; inset: 66px 0 var(--ask); pointer-events: none; }
   #sinking.around .field { inset: var(--ask) 0; }
   #sinking .crew { position: absolute; inset: 0 0 auto; display: flex; gap: 6px; justify-content: center; padding: 8px; pointer-events: none; }
   #sinking[data-turn="180"] .crew { inset: auto 0 0; rotate: 180deg; }
-  #sinking .crew > div { flex: 0 1 210px; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 2px solid transparent; border-radius: 12px; background: #10243bd9; }
+  #sinking .crew > div { flex: 0 1 210px; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 2px solid transparent; border-radius: 16px; background: #123f7bd9; }
   #sinking .crew > .now { border-color: #fffbe8; }
   #sinking .crew .flag { width: 26px; height: 26px; margin: 0; }
   #sinking .crew b { font-size: 20px; line-height: 1.1; }
@@ -567,7 +550,7 @@
   #sinking .crew .here { color: #ffc93c; }
   #sinking .crew .lost { color: #ff9a80; text-decoration: line-through; }
   #sinking .crew .safe { color: #7ff0bd; }
-  #sinking .ask { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; box-sizing: border-box; width: min(600px, 100% - 16px); min-height: 142px; padding: 10px 14px; border: 1px solid #e8eff533; border-radius: 16px; background: #10243bee; text-align: center; font-size: 16px; line-height: 1.35; }
+  #sinking .ask { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; flex-direction: column; justify-content: center; gap: 8px; box-sizing: border-box; width: min(600px, 100% - 16px); min-height: 142px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--round); background: var(--panel); text-align: center; font-size: 16px; line-height: 1.35; }
   #sinking .ask::before { content: ""; position: absolute; top: -1px; left: 50%; translate: -50% 0; width: calc(var(--left, 0) * (100% - 32px)); height: 7px; border-radius: 0 0 7px 7px; background: #ffc93c; }
   #sinking[data-turn="180"] .ask { bottom: auto; top: 8px; rotate: 180deg; }
   #sinking:is([data-turn="90"], [data-turn="270"], [data-turn="-90"]) .ask { bottom: auto; top: 50%; width: 320px; }
@@ -576,18 +559,18 @@
   #sinking p { margin: 0; }
   #sinking .big { font-size: 19px; font-weight: 650; }
   #sinking .row { display: flex; gap: 8px; justify-content: center; }
-  #sinking button { min-height: 46px; padding: 6px 16px; border-radius: 12px; background: #fff8e2; color: var(--dark); font-weight: 650; font-size: 17px; }
+  #sinking button { min-height: 46px; padding: 6px 20px; border: 2px solid var(--dark); border-radius: 23px; background: #fff8e2; color: var(--dark); font-weight: 650; font-size: 17px; }
   #sinking .leave { background: #7ff0bd; }
   #sinking .take { background: #ffc93c; }
   #sinking .card { position: absolute; inset: 0; display: grid; place-items: center; overflow: auto; padding: 8px; background: #0b2436a8; }
   #sinking .card[hidden] { display: none; }
-  #sinking .card > div { box-sizing: border-box; width: min(500px, 94vw, 94vh); padding: 18px 22px; border-radius: 18px; background: #f6ecca; color: var(--dark); text-align: center; rotate: 0deg; }
+  #sinking .card > div { box-sizing: border-box; width: min(500px, 94vw, 94vh); padding: 18px 22px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); text-align: center; rotate: 0deg; }
   #sinking[data-turn="180"] .card > div { rotate: 180deg; }
   #sinking[data-turn="90"] .card > div { rotate: 90deg; }
   #sinking:is([data-turn="270"], [data-turn="-90"]) .card > div { rotate: -90deg; }
   #sinking .card h2 { margin: 0 0 6px; font-size: 32px; }
   #sinking .card .last { margin: 8px 0 12px; font-size: 18px; }
-  #sinking .card button { min-height: 52px; padding: 6px 30px; background: var(--dark); color: #fff; font-size: 20px; }
+  #sinking .card button { min-height: 52px; padding: 6px 30px; background: var(--sunset); font-size: 20px; border-radius: 26px; }
   /* One new thing for each paragraph, with its picture in front. */
   .new { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: center; margin: 12px 0; text-align: left; font-size: 17px; line-height: 1.35; }
   .new > svg { display: block; width: 54px; height: 54px; }
@@ -605,17 +588,18 @@
   }
   /* The three ages: the statue that everybody builds, and the welcome to a new age. */
   /* Its box also holds the offering below her, because Safari takes no tap outside the box of a picture. The box itself lets taps through to the map. */
-  #statue { position: absolute; z-index: 1; width: 164px; height: 298px; margin: -2px 0 0 -12px; overflow: visible; pointer-events: none; }
+  #statue { position: absolute; z-index: 1; width: 164px; height: 312px; margin: -2px 0 0 -12px; overflow: visible; pointer-events: none; }
   #statue .offer, #statue .gift { pointer-events: auto; cursor: pointer; }
   #statue .halo { fill: none; stroke: none; }
-  #statue .offer .halo { fill: #fff8e222; stroke: var(--mark); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
+  #statue .offer .halo { fill: #fff8e222; stroke: var(--gold); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
   #statue .offer:focus, #statue .gift:focus { outline: none; }
   #statue .offer:focus-visible .halo { stroke-width: 9; }
-  #statue.small { width: 112px; height: 204px; margin: -1px 0 0 -8px; }
+  #statue.small { width: 112px; height: 213px; margin: -1px 0 0 -8px; }
   body:not(.civ) #statue { display: none; }
+  .choosing #statue.small { visibility: hidden; } /* on a phone she would stand on the cards to choose from */
   .hoist { position: fixed; z-index: 2; overflow: visible; pointer-events: none; }
   #statue .poke { pointer-events: auto; cursor: pointer; }
-  #statue .thanks, #statue .mason, #statue .peeps, #statue .how { pointer-events: none; }
+  #statue .thanks, #statue .mason, #statue .peeps { pointer-events: none; }
   .owl .wings { visibility: hidden; }
   .dusk { position: fixed; z-index: 2; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
   .flyingOwl { left: -38px; top: -38px; width: 76px; height: 76px; }
@@ -632,15 +616,13 @@
   #welcome { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: visible; transition: rotate .4s; }
   #welcome h2 { font-size: 27px; padding: 0 48px; }
   #welcome h2 b { display: block; margin: 0 -48px; font-size: min(34px, 8.4vw); line-height: 1.15; white-space: nowrap; }
-  #welcome h2 small { display: block; font: 600 17px Commissioner, system-ui, sans-serif; margin-top: 4px; }
-  #welcome .here { font-weight: 600; margin: 14px 0 6px; }
-  #welcome .newCards { display: flex; justify-content: center; gap: 12px; }
+  #welcome .newCards { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
   #welcome .newCards .colossus { width: 48%; max-width: 190px; }
   #welcome .newCards svg:not(.colossus) { width: 29%; max-width: 124px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px #0004; }
   #welcome .can { margin: 14px 0; }
   @media (max-height: 500px) and (orientation: landscape) {
-    #welcome { width: min(780px, 94vw); padding: 10px 20px; } #welcome :is(.here, .newCards:not(:has(.colossus))) { display: none; }
-    #welcome h2 { margin: 0; font-size: 18px; } #welcome h2 b { font-size: 24px; } #welcome h2 small { margin: 0; font-size: 15px; } #welcome .colossus { max-width: 60px; }
+    #welcome { width: min(780px, 94vw); padding: 10px 20px; } #welcome .newCards:not(:has(.colossus)) { display: none; }
+    #welcome h2 { margin: 0; font-size: 18px; } #welcome h2 b { font-size: 24px; } #welcome .colossus { max-width: 60px; }
     #welcome .can { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin: 6px 0; }
     #welcome .gifts { margin: 4px 0 6px; } #welcome #enter { min-height: 44px; }
   }
@@ -650,14 +632,14 @@
   #welcome .gifts > span > svg { margin-left: 6px; width: 34px; height: 34px; border-radius: 4px; }
   #welcome .gifts small { margin-left: 6px; font-weight: 400; }
   #welcome #enter { min-height: 52px; padding: 6px 30px; font-size: 20px; }
-  #welcome #turnIt { position: absolute; right: 10px; top: 10px; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: #f6ecca; color: #14233f; font-size: 27px; line-height: 1; }
+  #welcome #turnIt { position: absolute; right: 10px; top: 10px; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: var(--sand); color: var(--dark); font-size: 27px; line-height: 1; }
 
   /* The way back when the page is enlarged. Page puts it at the top of the part that one sees. */
   #wayback { display: none; position: fixed; z-index: 3; left: 0; top: 0; width: max-content; max-width: 340px; padding: 12px 18px; border: 2px solid #ffc93c; border-radius: 14px;
              background: #fff; color: var(--dark); font-size: 17px; font-weight: 600; text-align: center; pointer-events: none; transform-origin: 0 0; }
   .enlarged #wayback { display: block; }
 
-  dialog { max-width: min(420px, 92vw); padding: 24px; border: 0; border-radius: 14px; background: #fff; color: var(--dark); font-size: 16px; }
+  dialog { max-width: min(420px, 92vw); padding: 24px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); font-size: 16px; }
   dialog::backdrop { background: #0009; }
   dialog p { margin: 12px 0; }
   dialog td { padding: 3px 18px 3px 0; }
@@ -666,25 +648,24 @@
   #ferry svg, #bridge svg, #balloon svg, #market svg, #beast svg, #circe svg { flex: none; width: 58px; }
   @media (max-width: 480px) { dialog { padding: 14px 20px; font-size: 15px; } dialog p { margin: 8px 0; } }
   #players { width: min(430px, 92vw); text-align: center; }
-  #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; background: var(--paper); color: var(--dark); font-size: 19px; text-align: left; }
+  #players .count { display: flex; width: 100%; min-height: 68px; margin: 10px 0 0; align-items: center; gap: 10px; padding-inline: 18px; background: var(--sand); color: var(--dark); font-size: 19px; text-align: left; }
   .count > .number { flex: 1; }
   .count .flag { width: 40px; height: 40px; margin: 0; padding: 1px; }
   #players .alone { margin: 16px 0 0; font-size: 19px; font-weight: 600; }
-  :is(#civLabel, #mayhemLabel, #warLabel) { display: flex; gap: 12px; align-items: center; min-height: 60px; margin-top: 12px; padding: 6px 14px; border: 2px solid #c78f22; border-radius: 8px; text-align: left; font-size: 19px; cursor: pointer; }
+  :is(#civLabel, #mayhemLabel, #warLabel) { display: flex; gap: 12px; align-items: center; min-height: 60px; margin-top: 12px; padding: 6px 18px; border-radius: 16px; background: var(--sand); text-align: left; font-size: 19px; cursor: pointer; }
   #civ, #mayhem, #war { color-scheme: light; }
-  #mayhemLabel, #warLabel { border-color: #b3261e; }
-  #wrath { position: fixed; z-index: 5; left: 50%; top: max(92px, 13%); translate: -50% 0; display: flex; gap: 12px; align-items: center; width: max-content; max-width: min(430px, 90vw); padding: 10px 18px 10px 12px; border: 3px solid #b3261e; border-radius: 14px; background: #fff8e2; color: #14233f; box-shadow: 0 4px 18px #0007; pointer-events: none; }
+  #wrath { position: fixed; z-index: 5; left: 50%; top: max(92px, 13%); translate: -50% 0; display: flex; gap: 12px; align-items: center; width: max-content; max-width: min(430px, 90vw); padding: 10px 18px 10px 12px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); box-shadow: 0 4px 18px #0007; pointer-events: none; }
   #wrath.low { top: auto; bottom: max(100px, 16%); } #wrath.aside { left: max(160px, 18%); top: 50%; translate: -50% -50%; } #wrath.aside.right { left: min(100% - 160px, 82%); } #wrath[hidden] { display: none; } #wrath svg { width: 62px; height: 62px; flex: none; } #wrath b { display: block; font-size: 21px; } #wrath p { margin: 2px 0 0; font-size: 16px; line-height: 1.25; }
   :is(#civLabel, #mayhemLabel, #warLabel) small { display: block; font-size: 14px; }
-  #length { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 2px solid var(--dark); border-radius: 10px; overflow: hidden; }
+  #length { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 2px solid var(--aegean); border-radius: 16px; overflow: hidden; }
   #length label { position: relative; cursor: pointer; }
   #length input { position: absolute; opacity: 0; }
   #length span { display: block; min-height: 44px; padding: 4px 8px; font-size: 18px; line-height: 1.15; }
   #length small { display: block; font-size: 14px; }
-  #length :checked + span { background: var(--dark); color: #fff; }
+  #length :checked + span { background: var(--aegean); color: #fff; }
   #length :focus-visible + span { outline: 3px solid #c78f22; outline-offset: -5px; }
   #rivals { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
-  #rivals button { padding: 10px 8px; background: var(--paper); color: var(--dark); font-size: 19px; }
+  #rivals button { padding: 10px 8px; background: var(--sand); color: var(--dark); font-size: 19px; }
   #rivals small { display: block; font-size: 14px; font-weight: 400; }
   #rivals .head { display: block; width: 84px; height: 84px; margin: 0 auto 4px; }
   .head svg { display: block; width: 100%; height: 100%; }
@@ -709,7 +690,7 @@
   .player .head { flex: none; width: 36px; height: 36px; margin: -4px 7px -4px 0; }
   .player .head + .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #versionNow { position: absolute; right: 12px; top: 8px; font-size: 12px; opacity: .7; }
-  #update { width: 100%; min-height: 52px; margin: 8px 0 0; padding: 6px 14px; background: #1f5f73; color: #fff; font-size: 19px; line-height: 1.2; }
+  #update { width: 100%; min-height: 52px; margin: 8px 0 0; padding: 6px 14px; font-size: 19px; line-height: 1.2; }
   #update[hidden] { display: none; } #update:disabled { opacity: .75; }
   #update small { display: block; font-size: 14px; font-weight: 400; }
   #newer { max-width: 190px; }
@@ -717,16 +698,18 @@
   #sure { text-align: center; }
   #sure button { width: 100%; min-height: 48px; }
   #sure #keep { margin-top: 10px; background: none; color: var(--dark); text-decoration: underline; }
-  dialog button { min-height: 44px; padding: 6px 14px; border-radius: 8px; background: var(--dark); color: #fff; font-weight: 600; }
+  dialog button { min-height: 44px; padding: 6px 14px; border-radius: 16px; background: var(--aegean); color: #fff; font-weight: 600; }
+  /* The one button that goes on has the colours of the setting sun. */
+  dialog :is(#enter, #playAgain, #end, #close, #update) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
   /* ---- The end: who gets the crown. */
   #crown { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: auto; transition: rotate .4s; }
-  #crown .turnIt { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; background: #f6ecca; color: #14233f; font-size: 26px; line-height: 1; }
-  #crown h2 { margin: 0 44px 4px; font-size: 28px; line-height: 1.1; }
+  #crown .turnIt { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; background: var(--sand); color: var(--dark); font-size: 26px; line-height: 1; }
+  #crown > div { padding-top: 40px; }
   #crown > button:not(.turnIt) { min-height: 50px; padding: 6px 26px; font-size: 19px; } #crown #lookBack { background: none; color: var(--dark); text-decoration: underline; }
-  .crowned { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; padding: 8px 10px; border-radius: 12px; background: #f6ecca; text-align: left; font-size: 17px; line-height: 1.25; } .crowned > svg { flex: none; width: 92px; height: 92px; } .crowned b { font-size: 20px; } .crowned .named .flag { display: none; }
+  .crowned { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; padding: 8px 10px; border-radius: 16px; background: var(--sand); text-align: left; font-size: 17px; line-height: 1.25; } .crowned > svg { flex: none; width: 92px; height: 92px; } .crowned b { font-size: 20px; } .crowned .named .flag { display: none; }
   #crown table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 17px; } #crown td { padding: 4px 6px; border-top: 1px solid #14233f22; text-align: right; } #crown td:first-child { text-align: left; } #crown td svg { height: 22px; width: 26px; vertical-align: -5px; }
-  @media (max-height: 760px) { #crown { padding: 14px 16px; } #crown h2 { font-size: 23px; } }
-  @media (max-width: 480px), (max-height: 560px) { #crown h2 { font-size: 23px; } .crowned > svg { width: 64px; height: 64px; } }
+  @media (max-height: 760px) { #crown { padding: 14px 16px; } }
+  @media (max-width: 480px), (max-height: 560px) { .crowned > svg { width: 64px; height: 64px; } }
 </style>
 </head>
 <body>
@@ -740,7 +723,7 @@
   <svg id="scene" viewBox="-110 -110 220 220" aria-hidden="true" hidden></svg>
   <div id="sceneWords" role="status" hidden></div>
   <button id="closeScene" aria-label="Close the picture" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.500" fill="#fff8e2" stroke="#d9a92e" stroke-width="2"/><path d="M12,12L24,24M24,12L12,24" stroke="#4a2a7a" stroke-width="3" stroke-linecap="round"/></svg></button>
-  <svg id="statue" viewBox="-26 -18 164 298" role="group" aria-label="The statue of Athena that everybody builds"></svg>
+  <svg id="statue" viewBox="-26 -18 164 312" role="group" aria-label="The statue of Athena that everybody builds"></svg>
   <div id="zoom">
     <button id="all" aria-label="Show the whole map">All</button>
   </div>
@@ -805,7 +788,6 @@
 <dialog id="welcome">
   <button id="turnIt" aria-label="Turn this to the next player">&#x21BB;</button>
   <h2></h2>
-  <p class="here">Here are the new tiles</p>
   <div class="newCards"></div>
   <div class="can"></div>
   <div class="gifts"></div>
@@ -3609,7 +3591,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 63, made: "28 Dec 2026, 17:55" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 64, made: "28 Dec 2026, 18:33" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3618,19 +3600,19 @@ const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_TIME = { rises: 800, isGone: 400, appears: 400, isLifted: 1000 };
 const STONE_RISES = 46; // pixels: above the building
 const HOIST = { x: 48, top: 3, foot: 86, above: 13 }; // in the picture of Athena: its rope, where the stone appears, and how far above its row it stops
-const STATUE_BOX = [-26, -18, 164, 298]; // the part of the picture of Athena that one sees, as in the page above
+const STATUE_BOX = [-26, -18, 164, 312]; // the part of the picture of Athena that one sees, as in the page above
 const STONE_FALLS = 900; // milliseconds, as all of these
 const MASON_TIME = 5000; // also of the plate that says how to finish her
 const OWL_TIME = 5200;
 const OWL_STEPS = 9; // of its round over the map
 const AGES = {
-  2: { name: "Archaic Age", what: "Ships can sail!" },
-  3: { name: "Classical Age", what: "We can build wonders!" },
-  4: { name: "Hellenistic Age", what: "The world grows big!" },
+  2: { name: "Archaic Age" },
+  3: { name: "Classical Age" },
+  4: { name: "Hellenistic Age" },
 };
 const GROUND_SHAKES = "The last tile is laid. The ground shakes!";
 const CROWN_WAITS = 1500; // milliseconds: before the popup with the crown, and between two looks whether everything else is over
-const COLOSSUS_STANDS = { name: "The Colossus stands!", what: "We built it together." };
+const COLOSSUS_STANDS = { name: "The Colossus stands!" };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
 const HINT_STAYS = 5000; // milliseconds: the squares that help, and for Scylla how to turn her back, after a tap on her
 const HINT_CARD = 84; // pixels: on smaller cards the plate is drawn larger
@@ -3652,10 +3634,8 @@ const GLITTER = { each: 12, wide: 9 }; // stars of Circe on each card of her way
 const RUNS_ROUND = 7; // seconds: once round the stadium
 const RACE = { runs: 2.6, over: 4.6, start: 0.02, rounds: 1.24, behind: 0.05 }; // seconds, and the way in rounds: the first one is so much ahead of the next one
 const SAYS = 6.5; // seconds: how long the priestess speaks
-const WONDER_PLATE = { wide: 100, high: 112, card: 82 }; // half of its size in hundredths of a card, and on cards of fewer pixels it is drawn larger
-const STONE_SIGN = { wide: 42, high: 26 }; // on the plate of a building: the stone for Athena
-const FAN = { apart: 124, high: 96, plate: 54 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and how large
-const UPGRADE_PLATE = { wide: 84, high: 80, card: 66 }; // the same for an upgrade
+const WONDER_PLATE = { wide: 105, high: 105, card: 82 }; // half of its size in hundredths of a card, and on cards of fewer pixels it is drawn larger
+const FAN = { apart: 172, high: 122, plate: 80, card: 62 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and half of one. "card" as above
 const HOUSE_TAKES = 32; // hundredths of a card: so far around a building a tap aims at it
 const FINGER = 46; // pixels: no building to choose from is smaller
 // The bridge and its guard, in hundredths of a card and in seconds.
@@ -4683,28 +4663,28 @@ const SKY =
     .map((one) => cloud(...one))
     .join("");
 
-// The colours of the sky. "stars", "moon" and "sun" say how clear they are, from 0 to 1.
-const NIGHT = { top: "#0f2138", middle: "#183951", bottom: "#21506a", cloud: "#6f9db0", stars: 1, moon: 1, sun: 0 };
+// The colours of the sky: the blues of the Aegean, and a sunset of gold, peach and rose. "stars", "moon" and "sun" say how clear they are, from 0 to 1.
+const NIGHT = { top: "#142a5e", middle: "#1d4685", bottom: "#4379b3", cloud: "#8fb4dc", stars: 1, moon: 1, sun: 0 };
 const VIOLET = {
-  top: "#17213f",
-  middle: "#43274f",
-  bottom: "#8d3348",
-  cloud: "#a8688a",
+  top: "#182f6b",
+  middle: "#54407f",
+  bottom: "#d8655a",
+  cloud: "#b98ab0",
   stars: 0.75,
   moon: 0.9,
   sun: 0,
 };
 const CRIMSON = {
-  top: "#33254f",
-  middle: "#7e2c4b",
-  bottom: "#bb4244",
-  cloud: "#e58a78",
+  top: "#2c3f86",
+  middle: "#c0566b",
+  bottom: "#ff9a52",
+  cloud: "#ffb99a",
   stars: 0.35,
   moon: 0.22,
   sun: 0.85,
 };
-const PEACH = { top: "#3b5f86", middle: "#8a6d86", bottom: "#cc8a6e", cloud: "#f3cdb0", stars: 0.05, moon: 0, sun: 1 };
-const DAYLIGHT = { top: "#3a6479", middle: "#557f8d", bottom: "#7d9c98", cloud: "#e6ead9", stars: 0, moon: 0, sun: 1 };
+const PEACH = { top: "#3f74b3", middle: "#dc9c8a", bottom: "#ffc67f", cloud: "#ffe6c8", stars: 0.05, moon: 0, sun: 1 };
+const DAYLIGHT = { top: "#2f7fc2", middle: "#6fb3de", bottom: "#f3dfb8", cloud: "#fffaf0", stars: 0, moon: 0, sun: 1 };
 // The hours of a day: 0 is midnight, 0.5 noon, and 1 the next midnight.
 const HOURS = [
   [0, NIGHT],
@@ -5082,23 +5062,33 @@ function emblem(player) {
 function emblemOnTile(player) {
   return player === 0 ? "" : `<g transform="translate(3,3)">${emblem(player)}</g>`;
 }
+// Every number that one can win stands in the same pill: on cream what one gets now, on the orange of the setting sun what comes
+// every evening, and with the head of Athena or the Colossus what comes when the statue is finished. The middle of a row is at 0, 0.
+const PILL = { high: 32, apart: 8, paper: "#fff8e2", evening: "#ffb75e" };
+const numberInPill = (x, words) => `<text x="${x}" y="7" text-anchor="middle" font-size="20" font-weight="700" fill="${INK}">${words}</text>`;
+const pointsPill = (points) => ({ kind: "now", wide: points > 9 ? 66 : 54, fill: PILL.paper, inside: numberInPill(0, `+${points}`) });
+const eveningPill = (points) => ({ kind: "evening", wide: 80, fill: PILL.evening, inside: at(-18, 0, 1.05, SETTING_SUN) + numberInPill(16, `+${points}`) });
+const statuePill = (points, age) => ({ kind: "finished", wide: 80, fill: PILL.paper, inside: `<g transform="translate(-18,0) scale(.62) translate(-50,-18)">${Statue.headAt(age)}</g>${numberInPill(16, `+${points}`)}` });
+function pillRow(pills) {
+  const all = pills.reduce((sum, { wide }) => sum + wide, PILL.apart * (pills.length - 1));
+  const startOf = (i) => pills.slice(0, i).reduce((sum, { wide }) => sum + wide + PILL.apart, -all / 2);
+  return pills.map(({ kind, wide, fill, inside }, i) => `<g class="pill ${kind}" transform="translate(${startOf(i) + wide / 2},0)"><rect x="${-wide / 2}" y="${-PILL.high / 2}" width="${wide}" height="${PILL.high}" rx="${PILL.high / 2}" fill="${fill}" stroke="${INK}" stroke-width="2"/>${inside}</g>`).join("");
+}
 // The points of one card, on the colour of the player: with the emblem, or with a star for the extra points.
 function pointsSign(player, points, y, isExtra = false) {
   const mark = isExtra
-    ? `<path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(-19,0)" fill="${GOLD}" stroke="#14233f"/>`
-    : `<circle cx="-18.500" r="14" fill="#f6ecca"/><g transform="translate(-30.500,-12) scale(1.200)">${emblem(player)}</g>`;
-  return `<g transform="translate(0,${y}) scale(${POINTS_SIZE})"><rect x="-36" y="-20" width="72" height="40" rx="12" fill="var(--player${player})" stroke="${isExtra ? GOLD : "#fff"}" stroke-width="${isExtra ? 4 : 2.5}"/>${mark}<text x="15" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
+    ? `<path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(-21,0)" fill="${GOLD}" stroke="#14233f"/>`
+    : `<g transform="translate(-34,-13) scale(1.300)">${emblem(player)}</g>`;
+  return `<g transform="translate(0,${y}) scale(${POINTS_SIZE})"><rect x="-44" y="-21" width="88" height="42" rx="21" fill="var(--player${player})" stroke="#fff" stroke-width="2.5"/>${mark}<text x="16" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
 }
-// The points of an evening: a little sun sets behind the sign, because it is the day that pays and not the last card.
+// The points of an evening: the setting sun stands above the sign, because it is the day that pays and not the last card.
 function eveningSign(player, points) {
-  const rays = [-60, -30, 0, 30, 60].map((turn) => `<path d="M0,-15V-20" transform="rotate(${turn})"/>`).join("");
-  const sun = `<g class="day" transform="translate(0,-12)"><path d="M-12,1a12,12 0 0 1 24,0z" fill="#ff9c3c" stroke="${INK}" stroke-width="1.2"/><g stroke="${INK}" stroke-width="4.5" stroke-linecap="round">${rays}</g><g stroke="#ff9c3c" stroke-width="2.6" stroke-linecap="round">${rays}</g></g>`;
-  return sun + pointsSign(player, points, 0);
+  return pointsSign(player, points, 0) + `<g class="day">${at(0, -17, 0.95, SETTING_SUN)}</g>`;
 }
 // Points that a scourge kept back in the evening: on grey stone and crossed out, and its head looks over the sign.
 function keptSign(player, points, by) {
   const face = SCOURGE_FACE[by].replace("<svg ", `<svg x="-14" y="-45" width="28" height="28" `);
-  return `<g class="keptBack" transform="scale(${POINTS_SIZE})"><circle cy="-29" r="17" fill="${INK}"/>${face}<rect x="-36" y="-20" width="72" height="40" rx="12" fill="#dddcd7" stroke="${INK}" stroke-width="2.5"/><circle cx="-18.500" r="14" fill="#f6ecca"/><g transform="translate(-30.500,-12) scale(1.200)">${emblem(player)}</g><text x="15" y="10.5">+${points}</text><path d="M-2,5L32,-5" stroke="#c22a1e" stroke-width="3.5" stroke-linecap="round"/></g>`;
+  return `<g class="keptBack" transform="scale(${POINTS_SIZE})"><circle cy="-29" r="17" fill="${INK}"/>${face}<rect x="-44" y="-21" width="88" height="42" rx="21" fill="#dddcd7" stroke="${INK}" stroke-width="2.5"/><g transform="translate(-34,-13) scale(1.300)">${emblem(player)}</g><text x="16" y="10.5">+${points}</text><path d="M-1,5L33,-5" stroke="#c22a1e" stroke-width="3.5" stroke-linecap="round"/></g>`;
 }
 // ---------- The ferryman, with his boat, his water and his coins.
 const COIN =
@@ -5360,8 +5350,6 @@ const CATAPULT_PICTURE = `${CATAPULT_BACK}${armAt(ARM_DOWN)}<path d="M-27,3L-31,
 const GUNNER = `<path d="M-5,0Q-6,-9 -2.500,-13H2.500Q6,-9 5,0z" fill="#d5513f" stroke="#7a261c" stroke-width=".8"/><path d="M-3,0V7M3,0V7" stroke="#d9a07c" stroke-width="2.600" stroke-linecap="round"/><circle cy="-16" r="3.800" fill="#d9a07c"/><path d="M-4.500,-16Q-4,-21.500 0,-21.500T4.500,-16L2,-17.500H-2z" fill="#c9742a" stroke="#6b3a12" stroke-width=".7"/><path d="M-3,-21Q0,-27 5,-24" fill="none" stroke="#fff8e2" stroke-width="2.400" stroke-linecap="round"/>`;
 // A stone and a target: here somebody can shoot now.
 const RINGS = `<circle r="30" fill="#fff8e2" stroke="#b3261e" stroke-width="7"/><circle r="17" fill="none" stroke="#b3261e" stroke-width="6"/>`;
-// A shot comes before the card, and once in a turn: a hidden card with "1x".
-const ONCE_BEFORE_A_CARD = `<rect x="-20" y="-20" width="40" height="40" rx="5" fill="#6b4127" stroke="#3a2418" stroke-width="2"/><rect x="-15" y="-15" width="30" height="30" rx="3" fill="none" stroke="#c78f22" stroke-width="1.500"/><text y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#fff8e2">1×</text>`;
 // The scene of a shot, in milliseconds. The recordings begin with it: in the first one the arm goes up at "leaves", the second one begins with the crack.
 const SHOT = { grows: 280, leaves: 1600, lands: 2650, lasts: 4700, points: 2900 };
 
@@ -5439,6 +5427,10 @@ const SETTING_SUN =
   `<path d="M-4.300,3a4.300,4.300 0 0 1 8.600,0z" fill="#fff0a8"/><path d="M-3.300,3a3.300,3.300 0 0 1 6.600,0z" fill="#ffd23f"/>` +
   `${belowLine(3, "#1f7f86")}<path d="M-3.600,4.400H3.600M-2.300,6.200H2.700M-1.200,8H1" stroke="#ffd23f" stroke-width="1" stroke-linecap="round"/>` +
   `<circle r="10" fill="none" stroke="#8a3a2a" stroke-width=".9"/>`;
+// A small tile with a road that goes over another one: what a coin pays for.
+const CROSSING = `<rect x="-14" y="-14" width="28" height="28" rx="3" fill="#ece0a2"/>${stroke(INK, 8, "M0,-14V14")}${stroke("#fff", 5, "M0,-14V14")}${stroke(INK, 11, "M-14,0H14")}${stroke("#fff", 7, "M-14,0H14")}<rect x="-14" y="-14" width="28" height="28" rx="3" fill="none" stroke="${INK}" stroke-width="2"/>`;
+const EQUALS = `<span class="mark">=</span>`; // in a popup
+const GROUND_OF = { [CITY]: "#f6d9c2", [LAKE]: "#7fcdc9", [GROVE]: "#a9b663", [MOUNTAINS]: "#d99a63", [ROAD]: "#fdf3da", [LABYRINTH]: "#b0713f", [MEADOW]: "#cfd49a" };
 const SUNSET = `<svg viewBox="-10.500 -10.500 21 21" aria-hidden="true">${SETTING_SUN}</svg>`;
 // Where each building belongs, for the price list: a card that shows it, and the part of the card that one sees.
 const PLACE_TO_BUILD = {
@@ -5453,7 +5445,7 @@ const PLACE_TO_BUILD = {
 const METAL = { dark: "#6b3a14", usual: "#b8722c", light: "#e6a955", old: "#6fae9b" };
 const rivets = (...spots) => spots.map(([x, y]) => dot(x, y, 0.8, 0.8, "#ffd98a")).join("");
 const ROCK = `<path d="M-11,3L-9,-6L-2,-9L7,-8L12,-1L9,6L-1,8L-8,7z" fill="#a9a39a" stroke="#5b544c" stroke-width="1.200" stroke-linejoin="round"/><path d="M-9,-6L-3,-2L7,-8M-3,-2L-1,8" fill="none" stroke="#7d766c" stroke-width="1"/><path d="M-6,-5L-2,-7L4,-7" fill="none" stroke="#d6d1c8" stroke-width="1.200"/>`;
-const PLUG_PICTURE = `<circle r="8" fill="#ffc93c" opacity=".35"/><circle r="4.600" fill="#ffc93c" stroke="#6b3a14" stroke-width="1.300"/><path d="M-2.300,0H2.300M0,-2.300V2.300" stroke="#6b3a14" stroke-width="1.300" stroke-linecap="round"/>`;
+const PLUG_PICTURE = `<circle r="8" fill="#ffc93c" opacity=".35"/><circle r="4.800" fill="#c98a3a" stroke="#6b3a14" stroke-width="1.300"/><path d="M-2.700,0H2.700" stroke="#6b3a14" stroke-width="1.600" stroke-linecap="round"/>`;
 const TALOS_LEGS = `<g fill="${METAL.usual}" stroke="${METAL.dark}" stroke-width="1.100" stroke-linejoin="round"><path d="M-10,-2H-1.500L-2.500,14H-11z"/><path d="M1.500,-2H10L11,14H2.500z"/><path d="M-15,17Q-15,11.500 -9,11.500H-1.500V17z"/><path d="M1.500,11.500H9Q15,11.500 15,17H1.500z"/></g><path d="M-8.500,1L-9,10M8.500,1L9,10" stroke="${METAL.light}" stroke-width="1.600" stroke-linecap="round"/>`;
 const TALOS_BODY = `<path d="M-11,-7H11L13,3L8,1.500L4,4L0,1.500L-4,4L-8,1.500L-13,3z" fill="#8a2a20" stroke="${METAL.dark}" stroke-width="1"/><path d="M-12,-23Q0,-28 12,-23L9.500,-6H-9.500z" fill="${METAL.usual}" stroke="${METAL.dark}" stroke-width="1.200"/><path d="M-9,-20Q-4,-14 0,-19Q4,-14 9,-20M0,-19V-8M-5,-11.500H5" fill="none" stroke="${METAL.dark}" stroke-width="1" opacity=".75"/><path d="M-9.500,-21.500Q-5,-23.800 -1,-23.800" fill="none" stroke="${METAL.light}" stroke-width="1.600" stroke-linecap="round"/><path d="M-10,-7.500H10" stroke="${GOLD}" stroke-width="2.200"/><path d="M4,-16q3,2 2,6M-8,-10q2,1 3,3" fill="none" stroke="${METAL.old}" stroke-width="1.600" stroke-linecap="round" opacity=".8"/>${rivets([-9.5, -12], [9.5, -12], [-6, -8.500], [6, -8.500])}`;
 const talosHead = (eyes) => `<path d="M-6.500,-29Q-7,-37 0,-37Q7,-37 6.500,-29L4.500,-22.500H-4.500z" fill="${METAL.usual}" stroke="${METAL.dark}" stroke-width="1.100"/><path d="M-7,-30Q-8,-39.500 0,-39.500Q8,-39.500 7,-30L4,-32H-4z" fill="${METAL.light}" stroke="${METAL.dark}" stroke-width="1"/><path d="M-1.600,-38.500Q0,-46 9,-43Q5,-40 3,-37.500z" fill="${RED}" stroke="#8a2a20" stroke-width=".8"/>${eyes}`;
@@ -5487,8 +5479,8 @@ const GIANTS_ON_WALL = times(4, (i) => [-1, 1].map((way) => `<path d="M${way * (
 BUILDING_PICTURE.altar = `${GROUND}<path d="M-41,18H41V22H-41z" fill="#fff" stroke="#8d8370" stroke-width=".8"/><path d="M-39,2H39V18H-39z" fill="#2f6f8a" stroke="#1d4657" stroke-width="1"/>${GIANTS_ON_WALL}<path d="M-18,22L-13,1H13L18,22z" fill="#fff8e8" stroke="#8d8370" stroke-width=".9"/><path d="M-14,5H14M-15,9H15M-16,13.500H16M-17,18H17" stroke="#b7ab92" stroke-width="1"/><path d="M-37,-16H-13V1H-37zM13,-16H37V1H13z" fill="#6f8c93"/>${pillars(-38, 5, 5.900, -16, 17)}${pillars(11, 5, 5.900, -16, 17)}<path d="M-41,-20H-11V-16H-41zM11,-20H41V-16H11z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-41,-20L-37,-25H-15L-11,-20zM11,-20L15,-25H37L41,-20z" fill="#d5513f" stroke="#8a2a20" stroke-width=".8"/><path d="M-8,-9H8L9,-6V1H-9V-6z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1"/><g class="byItself"><path d="M-6,-9Q-10,-20 -2,-27Q-2,-21 2,-19Q3,-25 1,-30Q10,-22 6,-9z" fill="#e2742b"/><path d="M-3,-9Q-5,-16 0,-20Q5,-15 3,-9z" fill="#ffe38a"/></g>`;
 Object.assign(SIZE_ON_MAP, { library: 1.2, altar: 1.2 });
 // The sign where somebody can build: a hammer, and beside it a small picture of each building that they can pay for here.
-const BUILD_SIGN = { high: 58, hammer: 46, each: 50, smallest: 34, largest: 1.6, sizes: { theatre: 0.62, catapult: 0.54, agora: 0.56, harbour: 0.58, taverna: 0.5, temple: 0.46 } }; // "smallest" is its height in pixels
-const HAMMER = `<circle r="27" fill="#fff8e2"/><path d="M-9,15L5,-5" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M-5,-12L3,-18L17,-6L10,3z" fill="#8fa2ab" stroke="#14233f" stroke-width="1.500" stroke-linejoin="round"/>`;
+const BUILD_SIGN = { high: 62, hammer: 54, each: 58, smallest: 36, largest: 1.6, sizes: { theatre: 0.62, catapult: 0.54, agora: 0.56, harbour: 0.58, taverna: 0.5, temple: 0.46, lighthouse: 0.62, oracle: 0.62, stadium: 0.6, library: 0.58, altar: 0.54 } }; // "smallest" is its height in pixels
+const HAMMER = `<path d="M-9,15L5,-5" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M-5,-12L3,-18L17,-6L10,3z" fill="#8fa2ab" stroke="#14233f" stroke-width="1.500" stroke-linejoin="round"/>`;
 
 // Draws the pictures of the earth, the cards and the marked squares. It gives them back as text and puts nothing on the screen itself.
 class Painter {
@@ -6185,7 +6177,7 @@ class Painter {
     const signs = this.sitesThatShine().map((site) => {
       const kinds = civilisation.choicesFor(site, player);
       const isWonder = kinds[0] in WONDERS;
-      const halves = isWonder ? [50, 50] : [Painter.widthOfSign(kinds) / 2, BUILD_SIGN.high / 2].map((half) => half * this.view.signSize);
+      const halves = [Painter.widthOfSign(kinds) / 2, BUILD_SIGN.high / 2].map((half) => half * this.view.signSize);
       const [wide, high] = turn % 180 === 0 ? halves : halves.toReversed();
       return { site, kinds, isWonder, wide, high, ...Painter.middleOf(site, kinds[0]) };
     });
@@ -6194,7 +6186,7 @@ class Painter {
       .map(({ site, kinds, isWonder, x, y }) => {
         const isUpgrade = site.building !== null;
         const what = isUpgrade ? `a bigger ${kinds[0]}` : isWonder ? `a wonder: ${kinds[0]}` : `here: ${kinds.join(" or ")}`;
-        const sign = isWonder ? `<circle r="46" fill="transparent"/>${Painter.wonderSign(kinds[0])}` : Painter.buildSign(kinds, isUpgrade);
+        const sign = Painter.buildSign(kinds, isUpgrade);
         return `<g class="site${isWonder ? " wonder" : ""}" data-site="${civilisation.sites.indexOf(site)}" role="button" tabindex="0" aria-label="Build ${what}" transform="translate(${x},${y}) rotate(${turn})">${sign}</g>`;
       })
       .join("");
@@ -6218,21 +6210,16 @@ class Painter {
     }
   }
   static widthOfSign(kinds) {
-    return BUILD_SIGN.hammer + BUILD_SIGN.each * kinds.length + 8;
+    return BUILD_SIGN.hammer + BUILD_SIGN.each * kinds.length + 16;
   }
   // It grows when the map is small, so that one can always read it: see View.look.
+  // A wonder has the same sign, all in gold.
   static buildSign(kinds, isUpgrade = false) {
     const { high, hammer, each, sizes } = BUILD_SIGN;
     const wide = Painter.widthOfSign(kinds);
     const pictures = kinds.map((kind, i) => at(hammer + each * (i + 0.5) - wide / 2, 2, sizes[kind] * (isUpgrade ? 0.86 : 1), pictureOf({ kind, isUpgraded: isUpgrade })));
-    return `<g class="toBuild"><rect class="glow" x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="${high / 2}"/><rect x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="${high / 2}" fill="#fff8e2"/>${isUpgrade ? at(hammer / 2 + 2 - wide / 2, 0, 1.15, BIGGER) : at(hammer / 2 + 4 - wide / 2, 2, 0.8, HAMMER)}${pictures.join("")}</g>`;
-  }
-  static wonderSign(kind) {
-    const corners = Array.from({ length: 24 }, (_, i) => {
-      const [far, angle] = [i % 2 === 0 ? 52 : 40, (i * Math.PI) / 12];
-      return `${(far * Math.sin(angle)).toFixed(1)},${(-far * Math.cos(angle)).toFixed(1)}`;
-    });
-    return `<circle class="glow" r="48"/><polygon points="${corners.join(" ")}" fill="#f2b92e" stroke="${INK}" stroke-width="2"/><circle r="35" fill="#fff8e2" stroke="#b07d12" stroke-width="2"/>${at(0, 5, 0.78, BUILDING_PICTURE[kind])}`;
+    const box = `x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="${high / 2}"`;
+    return `<g class="toBuild"><rect class="glow" ${box}/><rect ${box} fill="${kinds[0] in WONDERS ? "#ffd36b" : PILL.paper}"/>${isUpgrade ? at(hammer / 2 + 6 - wide / 2, 0, 1.15, BIGGER) : at(hammer / 2 + 6 - wide / 2, 2, 0.8, HAMMER)}${pictures.join("")}</g>`;
   }
   // When the computer plays, only the place that it has chosen.
   sitesThatShine() {
@@ -6352,9 +6339,8 @@ class Painter {
     const marks = aimed.map(({ placed, sites, isChosen, loot }) => {
       const { x, y } = isChosen ? middleOf(placed) : Painter.spotOfRings(placed, spots, sites.length > 0, turn);
       const cost = `<g class="shoots"><circle r="31" fill="#b3261e" stroke="#fff8e2" stroke-width="4"/>${at(-8, 0, 1.15, GOOD_PICTURE.M)}<text x="17" y="8" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">1</text></g>`;
-      const rings = at(0, 0, 0.62 * size, `<g class="rings" opacity=".93">${RINGS}<circle r="6" fill="#b3261e"/></g>`) + at(0, 34 * size, size, Painter.lootSign(loot));
       const kinds = sites.map((one) => builtAt(one));
-      const picture = isChosen ? at(0, 0, size, cost) : sites.length > 0 ? at(0, 0, size, Painter.lootSign(loot, kinds)) : rings;
+      const picture = at(0, 0, size, isChosen ? cost : Painter.lootSign(loot, kinds));
       return `<g ${tapsAt(placed, " mark")}><g transform="translate(${x},${y}) rotate(${turn})">${picture}</g></g>`;
     });
     return `${dark}${reach}${frames.join("")}${target ? Painter.wayOfStone(home, middleOf(target)) : ""}${machine}${houses.join("")}${marks.join("")}`;
@@ -6369,11 +6355,12 @@ class Painter {
     const corners = (isWide ? edges : [[-1, -1], [1, -1], [-1, 1], [1, 1]]).map(([right, down]) => ({ x: middle.x + 27 * right, y: middle.y + 27 * down }));
     return leastBy(corners, ({ x, y }) => -Math.min(...spots.map((spot) => Math.hypot(spot.x - x, spot.y - y))));
   }
-  // What a hit brings, below the rings. Beside the number stands what falls with the tile.
+  // What a hit brings, and before the number what falls with the tile. The light on a tile says already that one can hit it, so nothing stands where nothing is to be won.
   static lootSign(points, falls = []) {
-    const half = 21 + 17 * falls.length;
-    const pictures = falls.map((one, i) => at(17 - half + 34 * i + 3, 3, 0.36, pictureOf(one)));
-    return `<rect x="${-half}" y="-15" width="${2 * half}" height="30" rx="15" fill="#fff8e2" stroke="#b3261e" stroke-width="${falls.length > 0 ? 3 : 2}"/>${pictures.join("")}<text x="${17 * falls.length}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="${INK}">+${points}</text>`;
+    if (points === 0 && falls.length === 0) return "";
+    const wide = pointsPill(points).wide + 34 * falls.length;
+    const pictures = falls.map((one, i) => at(27 + 34 * i - wide / 2, 3, 0.36, pictureOf(one)));
+    return pillRow([{ kind: "now", wide, fill: PILL.paper, inside: pictures.join("") + numberInPill(17 * falls.length, `+${points}`) }]);
   }
   static wayOfStone(from, to) {
     const high = Math.max(110, 0.42 * Math.hypot(to.x - from.x, to.y - from.y));
@@ -6401,13 +6388,12 @@ class Painter {
     const kinds = civilisation.choicesFor(openSite, player);
     const turn = this.view.turnOf(player);
     const isWonder = kinds[0] in WONDERS; // then no building is offered, but in mountains there can be two wonders
-    const isUpgrade = openSite.building !== null;
-    const smallest = isWonder ? WONDER_PLATE.card : isUpgrade ? UPGRADE_PLATE.card : FINGER;
+    const smallest = isWonder ? WONDER_PLATE.card : FAN.card;
     const size = Math.max(1, smallest / this.view.cardSize);
     const { x, y } = Painter.middleOf(openSite, kinds[0]);
     const above = isWonder ? WONDER_PLATE.high + FAN.high - FAN.plate : FAN.high;
     const [right, down] = quarterTurns([50, 50 - above * size], remainder(turn / 90, 4));
-    const halves = isWonder ? [kinds.length * (WONDER_PLATE.wide + 5), WONDER_PLATE.high + 22] : isUpgrade ? [UPGRADE_PLATE.wide, UPGRADE_PLATE.high] : [((kinds.length - 1) / 2) * FAN.apart + FAN.plate, FAN.plate + (kinds.includes(CATAPULT) ? 46 : 14)];
+    const halves = isWonder ? [kinds.length * (WONDER_PLATE.wide + 5), WONDER_PLATE.high + 20] : [((kinds.length - 1) / 2) * FAN.apart + FAN.plate + 3, FAN.plate + 20];
     const [wide, high] = halves.map((half) => half * size);
     const half = turn % 180 === 0 ? [wide, high] : [high, wide];
     const place = this.view.inside({ x: x + right - 50, y: y + down - 50 }, ...half);
@@ -6416,94 +6402,58 @@ class Painter {
       : kinds.map((kind, i) => this.choicePicture(kind, (i - (kinds.length - 1) / 2) * FAN.apart));
     return `<g transform="translate(${place.x},${place.y}) rotate(${turn}) scale(${size})">${choices.join("")}</g>`;
   }
-  // What each shot costs, below the catapult that one can build: a target, and a stone.
-  static shotPicture() {
-    return `<rect x="-42" y="-17" width="84" height="34" rx="17" fill="#fff8e2" stroke="#b3261e" stroke-width="2.500"/>${at(-24, 0, 0.36, RINGS)}<text x="1" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="${INK}">${WAR.cost.length}</text>${at(22, 1, 0.85, GOOD_PICTURE[WAR.cost])}`;
+  // Everything that one can choose is the same card: above its edge what it brings, then its picture, and below that what it costs.
+  static offerCard(wide, high, pills, picture) {
+    return `<rect class="plate" x="${-wide}" y="${-high}" width="${2 * wide}" height="${2 * high}" rx="20" fill="${PILL.paper}"/>${picture}${at(0, -high, 1, pillRow(pills))}`;
   }
   choicePicture(kind, x) {
     if (this.page.openSite.building) return this.upgradePicture(kind, x);
     const { cost, points, every } = BUILDINGS[kind];
-    const forAthena = this.game.civilisation.ages.missing > 0;
-    const half = Painter.gainHalf(every);
-    const brings = forAthena
-      ? at(-STONE_SIGN.wide / 2 - 2, 0, 1, Painter.gainPicture(points, every)) + at(half + 2, 0, 1, Painter.stoneSign(this.game.civilisation.ages.age))
-      : Painter.gainPicture(points, every);
-    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for ${Painter.inWords(cost)}${kind === CATAPULT ? `. Each shot costs ${Painter.inWords(WAR.cost)}` : ""}${forAthena ? `. It gives ${Statue.nameAt(this.game.civilisation.ages.age)} a stone` : ""}" transform="translate(${x},0)"><circle class="plate" r="54" fill="#fff8e2"/>${at(0, -8, 1, BUILDING_PICTURE[kind])}${Painter.costPicture(cost, 44)}${at(0, -54, 1, brings)}${kind === CATAPULT ? at(0, 80, 1, Painter.shotPicture()) : ""}</g>`;
+    const { ages } = this.game.civilisation;
+    const more = `${kind === CATAPULT ? `. Each shot costs ${Painter.inWords(WAR.cost)}` : ""}${ages.missing > 0 ? `. It gives ${Statue.nameAt(ages.age)} a stone` : ""}`;
+    const label = `Build: ${kind}, for ${Painter.inWords(cost)}. ${points} points now, and ${every} every evening${more}`;
+    const picture = at(0, -6, 1.12, BUILDING_PICTURE[kind]) + Painter.costPicture(cost, 52);
+    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN.plate, FAN.plate, [pointsPill(points), eveningPill(every)], picture)}</g>`;
   }
-  // The building as it will be, its price, and what it brings: so much every evening, and how many evenings are left.
+  // The building as it will be, its price, and what it brings more every evening.
   upgradePicture(kind, x) {
-    const { civilisation } = this.game;
     const { cost } = BUILDINGS[kind];
-    const { upgradePays: pays, eveningsLeft: left, ages } = civilisation;
-    const forAthena = ages.missing > 0;
-    const [half, shift] = [54, forAthena ? -STONE_SIGN.wide / 2 - 2 : 0];
-    const gain = `<rect x="${-half}" y="-15" width="${2 * half}" height="30" rx="10" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="-36" y="7" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">+${pays}</text><text x="-15" y="6" text-anchor="middle" font-size="15" font-weight="700" fill="#ffd75e">×</text><text x="2" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="#ffd75e">${left}</text><path d="M18,6a10,10 0 0 1 20,0z" fill="#ff9c3c"/><path d="M13,7H43" stroke="${GOLD}" stroke-width="2"/><g stroke="#ff9c3c" stroke-width="2" stroke-linecap="round"><path d="M28,-7V-10M18.500,-3.500L16,-6M37.500,-3.500L40,-6"/></g>`;
-    const stone = forAthena ? at(shift + half + STONE_SIGN.wide / 2 + 3, 0, 1, Painter.stoneSign(ages.age)) : "";
+    const { upgradePays: pays, eveningsLeft: left } = this.game.civilisation;
     const label = `Upgrade the ${kind}, for ${Painter.inWords(cost)}. It gives ${pays} points more every evening, ${Explainer.count(left, "evening")} left`;
-    return `<g class="choice upgrade" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)"><circle class="plate" r="58" fill="#fff8e2"/>${at(0, -4, 0.92, UPGRADED_PICTURE[kind])}${at(-45, 14, 0.9, BIGGER)}${Painter.costPicture(cost, 46)}${at(0, -62, 1, at(shift, 0, 1, gain) + stone)}</g>`;
+    const picture = at(8, -4, 0.95, UPGRADED_PICTURE[kind]) + at(-60, -34, 1, BIGGER) + Painter.costPicture(cost, 52);
+    return `<g class="choice upgrade" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN.plate, FAN.plate, [eveningPill(pays)], picture)}</g>`;
   }
-  // A wonder is something special: a large plate with a gold frame and rays, its points, its name, a large picture and the goods in one row.
+  // A wonder is something special: a larger card with a gold frame.
   wonderPicture(kind, x = 0) {
     const { wide, high } = WONDER_PLATE;
     const { civilisation, player } = this.game;
-    const more = Civilisation.bronzePoints(civilisation.offeringOf(player, this.page.kept));
-    const rays = Array.from({ length: 12 }, (_, i) => `<path d="M-7,-62L0,-22L7,-62z" transform="rotate(${i * 30})" fill="#ffd75e" opacity=".45"/>`);
-    const name = `<text y="-68" text-anchor="middle" font-size="25" font-weight="700" fill="${INK}">${kind[0].toUpperCase()}${kind.slice(1)}</text>`;
-    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="Build: ${kind}, for three different goods" transform="translate(${x},0)"><rect class="plate" x="${-wide}" y="${-high}" width="${2 * wide}" height="${2 * high}" rx="22" fill="#fff8e2"/>${at(0, 4, 1, rays.join(""))}${at(0, 8, 1.55, BUILDING_PICTURE[kind])}${name}${this.offeringPicture(84, true)}${at(0, -high, 1.5, Painter.gainPicture(pointsOf(kind) + more, everyOf(kind), more > 0 ? "#ffd75e" : "#fff"))}</g>`;
+    const points = pointsOf(kind) + Civilisation.bronzePoints(civilisation.offeringOf(player, this.page.kept));
+    const label = `Build: ${kind}, for three different goods. ${points} points now, and ${everyOf(kind)} every evening`;
+    const picture = at(0, 2, 1.5, BUILDING_PICTURE[kind]) + this.offeringPicture(74);
+    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(wide, high, [pointsPill(points), eveningPill(everyOf(kind))], picture)}</g>`;
   }
   // The three goods for a statue or a wonder. Who has more kinds sees the others too, paler: they keep them, and a tap on any one changes that.
-  offeringPicture(y, isInRow = false) {
+  // "wide" is the room that they have, and "size" how large they are.
+  offeringPicture(y, wide = 190, size = 1.05) {
     const { civilisation, player } = this.game;
     const offered = civilisation.offeringOf(player, this.page.kept);
     const all = Object.keys(GOODS).filter((good) => civilisation.goods[player - 1][good] > 0);
-    if (all.length === offered.length) return Painter.costPicture(offered.join(""), y);
-    const spots = all.map((_, i) => (isInRow ? [(i - (all.length - 1) / 2) * (all.length > 4 ? 39 : 46), y] : Painter.spotOnGift(i, all.length, y)));
-    const size = isInRow && all.length < 5 ? 1 : 0.9;
+    const apart = Math.min(46, wide / all.length);
     return all
       .map((good, i) => {
         const isKept = !offered.includes(good);
-        const look = isKept ? ` opacity=".38"` : "";
+        const look = isKept ? ` opacity=".3"` : "";
         const label = isKept ? `You keep ${GOODS[good]}. Give it` : `Keep ${GOODS[good]}`;
-        return `<g class="offered${isKept ? " kept" : ""}" data-good="${good}" role="button" tabindex="0" aria-label="${label}" transform="translate(${spots[i]}) scale(${size})"><circle r="24" fill="transparent"/><circle r="21" fill="#fff8e2" stroke="${INK}" stroke-width="1.5"${isKept ? ` stroke-dasharray="4 4"` : ""}/><g${look}>${GOOD_PICTURE[good]}</g></g>`;
+        const button = all.length > offered.length ? ` class="offered${isKept ? " kept" : ""}" data-good="${good}" role="button" tabindex="0" aria-label="${label}"` : "";
+        return `<g${button} transform="translate(${(i - (all.length - 1) / 2) * apart},${y})"><circle class="reach" r="${apart / 2}" fill="transparent"/><g${look} transform="scale(${size})">${GOOD_PICTURE[good]}</g></g>`;
       })
       .join("");
-  }
-  // On the round plate of a gift: four goods two by two, or three above and two below.
-  static spotOnGift(i, count, y) {
-    if (count < 5) return [i % 2 === 0 ? -22 : 22, y + (i < 2 ? -28 : 12)];
-    return i < 3 ? [(i - 1) * 41, y - 25] : [(i - 3.5) * 42, y + 13];
   }
   static inWords(cost) {
     return [...cost].map((good) => GOODS[good]).join(", ");
   }
   static costPicture(cost, y) {
-    const apart = cost.length > 2 ? 35 : 42;
-    return [...cost]
-      .map((good, i) =>
-        at(
-          (i - (cost.length - 1) / 2) * apart,
-          y,
-          1,
-          `<circle r="17" fill="#fff" stroke="${INK}" stroke-width="1.5"/>${at(0, 1, 0.85, GOOD_PICTURE[good])}`,
-        ),
-      )
-      .join("");
-  }
-  // The points at once, and beside a setting sun those of every evening.
-  // Two digits need more room beside the sun.
-  static gainHalf(every, points = 0) {
-    return every > 0 ? 36 + (points > 9 ? 7 : 0) : 20;
-  }
-  // A white stone with the head of Athena or the Colossus: what a building brings.
-  static stoneSign(age) {
-    const { wide, high } = STONE_SIGN;
-    return `<g class="forAthena"><rect x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="4" fill="#fff" stroke="${INK}" stroke-width="2"/><g transform="translate(-9,0) scale(.6) translate(-50,-18)">${Statue.headAt(age)}</g><text x="9" y="5.500" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">+${BUILDING_STONES}</text></g>`;
-  }
-  static gainPicture(points, every, color = "#fff") {
-    const half = Painter.gainHalf(every, points);
-    const aside = half - Painter.gainHalf(every);
-    const evening = `<g transform="translate(${aside / 2},0)">${at(6, 0, 0.88, SETTING_SUN)}<text x="25" y="7" text-anchor="middle" font-size="17" font-weight="700" fill="#ffd75e">+${every}</text></g>`;
-    return `<rect x="${-half}" y="-13" width="${2 * half}" height="26" rx="9" fill="${INK}" stroke="${GOLD}" stroke-width="2"/><text x="${every > 0 ? -17 - aside / 3 : 0}" y="7" text-anchor="middle" font-size="19" font-weight="700" fill="${color}">+${points}</text>${every > 0 ? evening : ""}`;
+    return [...cost].map((good, i) => at((i - (cost.length - 1) / 2) * 46, y, 1.15, GOOD_PICTURE[good])).join("");
   }
   // What the evening pays: a gold line around each trade road, one number for each card, one at each building and wonder, and one above each ship.
   eveningPicture(paid) {
@@ -7067,6 +7017,7 @@ class View {
   }
   // Is the middle of this square outside the part of the map that the players see?
   isOutside(square) {
+    if (!this.middle) return false; // before the first picture
     const { width, height } = this.freePart();
     const { x, y } = middleOf(square);
     const right = (Math.abs(x - this.middle.x) * this.cardSize) / 100;
@@ -9230,12 +9181,12 @@ class Banner {
     if (this.said?.toDo !== now.toDo) toDo.innerHTML = this.named(now.toDo);
     if (this.said?.small !== now.small) small.innerHTML = this.named(now.small);
     this.said = now;
+    const isOutside = (place) => this.view.isOutside(place);
+    byId("all").classList.toggle("useful", this.game.board.cards.some(isOutside));
     byId("all").classList.toggle(
       "needed",
       !this.game.rivalsTurn &&
-        [...this.game.places, ...this.game.coinPlaces, ...this.game.sitesToBuild.map((site) => Painter.homeOf(site))].some((place) =>
-          this.view.isOutside(place),
-        ),
+        [...this.game.places, ...this.game.coinPlaces, ...this.game.sitesToBuild.map((site) => Painter.homeOf(site))].some(isOutside),
     );
   }
   // The emblem of a player outside the map, with the same drawing as on the cards.
@@ -9280,6 +9231,7 @@ class Banner {
     classList.toggle("over", over);
     classList.toggle("hungry", this.game.scourges?.out === "scylla");
     classList.toggle("four", players === 4);
+    classList.toggle("choosing", Boolean(this.page.openSite));
     style.setProperty("--mark", `var(--mark${player})`);
   }
   // The flag, name, points and gain of everybody. "mine" is whose bar it is: that player has a large plate and comes first.
@@ -9570,8 +9522,7 @@ const COLOSSUS_GOLD = `<g fill="#8f4f1e" stroke="#6b3a14" stroke-width="1">${COL
 const HEAD_OF_COLOSSUS = `<g fill="${GOLD}" stroke="#c78f22" stroke-width="1.200">${COLOSSUS.rays}</g><path d="M42,31V26Q38,14 49,13Q60,14 56,26V31z" fill="#e6a955" stroke="${INK}" stroke-width="1.800"/><path d="M45,22h3M51,22h3M46.500,27.500q2.700,2 5.500,0" fill="none" stroke="${INK}" stroke-width="2"/>`;
 const HARBOUR_ISLAND = `<path d="M-2,112H98L88,122L74,125L62,135L48,129L34,136L22,125L8,122z" fill="#8a5a3a" stroke="#5a3325"/><path d="M-4,107H100V114H-4z" fill="#4ea9ad" stroke="#1f7f86"/><path d="M-4,103H45V113H-1zM53,103H100V113H56z" fill="#efe2a6" stroke="#b98a52"/><path d="M44,109q2.500,-2 5,0t5,0" fill="none" stroke="#fff" stroke-width="1.300"/>`;
 // A white stone, as each building sends her one.
-const GIFT_PLATE = { three: { round: 54, up: 0 }, more: { round: 65, up: 19 } }; // for three kinds of goods, and for four or five: how large it is, and how much higher the stones lie on it
-const GIFT_TAG = { wide: 100, high: 28, apart: 4, away: 6 }; // below the plate of a gift: the points at once, and those when she is finished
+const GIFT_CARD = { wide: 78, high: 56, y: 214 }; // half of its size, and where its middle is: below the statue, inside STATUE_BOX, however it is turned
 const WHITE_STONE = `<g class="block" transform="translate(-17,3.500) scale(1.300)" stroke="${INK}" stroke-linejoin="round"><path d="M0,-6H20V7H0z" fill="#f1efe6"/><path d="M0,-6L6,-12H26L20,-6z" fill="#fff"/><path d="M20,-6L26,-12V1L20,7z" fill="#c3c7cf"/></g>`;
 const HELMET = `<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/></g>`;
 // Her head, small, with the helmet and a face.
@@ -9780,36 +9731,17 @@ class Statue {
     if (missing === 0) return "";
     return `<g transform="translate(48,122) rotate(${turn})"><rect x="-17" y="-12" width="34" height="24" rx="7" fill="#fff8e2" stroke="${INK}"/><text y="7.500" text-anchor="middle" font-size="22" font-weight="700" fill="${INK}">${missing}</text></g>`;
   }
-  // The goods and the stones that they bring, below her and turned to the player. A tap just beside the plate counts too.
+  // The goods and the stones that they bring, below her and turned to the player: the same card as for a building. A tap a little beside it counts too.
+  // Once the Colossus is finished, a gift only brings the points at once.
   pricePicture(player) {
     const { civilisation } = this.page.game;
     const offered = civilisation.offeringOf(player, this.page.kept);
-    const more = Civilisation.bronzePoints(offered);
-    const { round, up } = Object.values(civilisation.goods[player - 1]).filter((count) => count > 0).length > GIFT.kinds ? GIFT_PLATE.more : GIFT_PLATE.three;
-    const spots = civilisation.bronzeStones(offered) > 0 ? [[-36, -10], [-11, -10], [14, -10], [-24, -24], [1, -24]] : [[-24, -10], [1, -10], [-11, -24]];
-    const stones = spots.map(([x, y]) => blockPicture(x, y - up));
-    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,${142 + round}) rotate(${this.view.turnOf(player)})"><circle class="reach" r="${round + 8}" fill="transparent"/><circle class="plate" r="${round}" fill="#fff8e2"/>${stones.join("")}${this.page.painter.offeringPicture(28)}</g>${Statue.promise(this.view.turnOf(player), civilisation.ages, more, round)}`;
-  }
-  // What a gift brings, below its plate: a dark sign for now, and a gold one with the finished Athena for later.
-  // Once the Colossus is finished, a gift only brings the points at once.
-  static promise(turn, { age, missing }, more = 0, round = GIFT_PLATE.three.round) {
-    const { wide, high, apart, away } = GIFT_TAG;
-    const row = (high + apart) / 2;
-    const reach = turn % 180 === 0 ? high + apart / 2 : wide / 2; // how far the two signs stand out, turned to this player
-    const sign = (y, look, words) => `<g transform="translate(0,${y})"><rect x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="9" stroke-width="2" ${look}/>${words}</g>`;
-    const text = (x, size, color, words) => `<text x="${x}" y="6.500" text-anchor="middle" font-size="${size}" font-weight="700" fill="${color}">${words}</text>`;
-    const now = sign(-row, `fill="${INK}" stroke="${GOLD}"`, text(-6, 20, more > 0 ? "#ffd75e" : "#fff", `+${GIFT.now + more}`) + text(28, 14, "#fff", "now"));
-    const head = `<g transform="translate(-33,1) scale(.62) translate(-50,-18)">${Statue.headAt(age)}</g>`;
-    const later = sign(row, `fill="#ffd75e" stroke="${INK}"`, head + text(-6, 20, INK, `+${GIFT.later}`) + text(28, 14, INK, "later"));
-    return `<g class="promise" transform="translate(56,${142 + 2 * round + away + reach}) rotate(${turn})">${now}${missing > 0 ? later : ""}</g>`;
-  }
-  // What waits for each player who gave: their flag and the points that come when she is finished.
-  static waitingPicture({ gifts }) {
-    const givers = gifts.flatMap((count, i) => (count > 0 ? [{ player: i + 1, points: count * GIFT.later }] : []));
-    return givers.map(({ player, points }, i) => {
-      const x = (i - (givers.length - 1) / 2) * Math.min(52, 158 / givers.length);
-      return `<g transform="translate(${x},0)"><g transform="translate(-19,-8) scale(.75)">${emblem(player)}</g><text x="8" y="6" text-anchor="middle" font-size="15" font-weight="700" fill="${INK}">+${points}</text></g>`;
-    }).join("");
+    const { wide, high, y } = GIFT_CARD;
+    const { age, missing } = civilisation.ages;
+    const pills = [pointsPill(GIFT.now + Civilisation.bronzePoints(offered)), ...(missing > 0 ? [statuePill(GIFT.later, age)] : [])];
+    const spots = civilisation.bronzeStones(offered) > 0 ? [[-36, -8], [-11, -8], [14, -8], [-24, -22], [1, -22]] : [[-24, -8], [1, -8], [-11, -22]];
+    const stones = spots.map(([right, down]) => blockPicture(right, down)).join("");
+    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,${y}) rotate(${this.view.turnOf(player)})"><rect class="around" x="${-wide - 4}" y="${-high - 20}" width="${2 * wide + 8}" height="${2 * high + 24}" fill="transparent"/>${Painter.offerCard(wide, high, pills, stones + this.page.painter.offeringPicture(30, 146, 0.95))}</g>`;
   }
   // The last stones fall into their place, once she is drawn again.
   grow(count) {
@@ -9834,39 +9766,6 @@ class Statue {
     if (left > 0) this.page.signs.later("thanks", left, () => { group.innerHTML = ""; });
   }
 
-  // What brings stones, and how many: also each scourge that is out or that can still come in this age.
-  static waysToFinish({ ages, scourges }) {
-    const helping = Object.keys(SCOURGES).filter((name) => ages.age >= SCOURGES[name].age && (scourges.out === name || scourges.awaited.includes(name)));
-    const goods = Object.values(GOOD_PICTURE).map((picture, i) => at(i < 3 ? -10 + i * 20 : i * 20 - 60, i < 3 ? -12 : 13, 0.6, picture)).join("");
-    return [
-      { way: "missing", number: ages.missing, picture: "" },
-      { way: "gift", high: 56, number: `+${GIFT.stones}`, picture: `<text x="-47" y="5" font-size="14" font-weight="700" fill="${INK}">${GIFT.kinds} of</text>${goods}` },
-      ...(ages.isLast && ages.missing > 0 ? [{ way: "bronze", number: `+${GIFT.stones + BRONZE_USED.stones}`, picture: `<text x="-47" y="5" font-size="14" font-weight="700" fill="${INK}">with</text>${at(10, 0, 0.8, GOOD_PICTURE[INGOT])}` }] : []),
-      { way: "building", number: `+${BUILDING_STONES}`, picture: at(0, 1, 0.42, BUILDING_PICTURE.theatre) },
-      ...(ages.gifts.some((count) => count > 0) ? [{ way: "waiting", number: "", picture: Statue.waitingPicture(ages) }] : []),
-      ...helping.map((name) => ({ way: name, number: `+${THANKS_STONES}`, picture: at(0, name === "talos" ? 9 : 0, name === "talos" ? 0.42 : 0.55, SCOURGE_PICTURE[name]) })),
-    ];
-  }
-  // One line for each way, around the middle: its picture, the number, and a stone. The line with the goods is higher.
-  static howToFinish(civilisation) {
-    const ways = Statue.waysToFinish(civilisation);
-    const heights = ways.map(({ high = 34 }) => high);
-    const all = heights.reduce((sum, high) => sum + high, 0);
-    const middle = (i) => heights.slice(0, i).reduce((sum, high) => sum + high, heights[i] / 2) - all / 2;
-    const lines = ways.map(({ way, number, picture }, i) => {
-      const isMissing = way === "missing";
-      const stone = isMissing ? blockPicture(1, 2.5, 1.1) : blockPicture(51, 2.5, 0.95);
-      if (way === "waiting") return `<g data-way="${way}" transform="translate(0,${middle(i)})"><rect x="-80" y="-15" width="158" height="30" rx="9" fill="#ffd75e"/>${picture}</g>`;
-      const text = `<text x="${isMissing ? -6 : 47}" y="7" text-anchor="end" font-size="20" font-weight="700" fill="${INK}">${number}</text>`;
-      return `<g data-way="${way}" transform="translate(0,${middle(i)})">${at(-31, 0, 1, picture)}${text}${stone}</g>`;
-    });
-    const half = all / 2 + 3;
-    return `<rect x="-84" y="${-half}" width="166" height="${2 * half}" rx="14" fill="#fff8e2" stroke="${INK}"/>${lines.join("")}`;
-  }
-  howPicture() {
-    const { civilisation, player } = this.page.game;
-    return `<g class="how" transform="translate(74,223) rotate(${this.view.turnOf(player)})">${Statue.howToFinish(civilisation)}</g>`;
-  }
   // Somebody taps her when she does not shine. It says nothing to the rules.
   poke() {
     if (this.isPoked) return;
@@ -9875,30 +9774,25 @@ class Statue {
     this.isPoked = true;
     const { isLast } = this.page.game.civilisation.ages;
     this.page.sounds.play(isLast ? "colossus" : "owl");
-    if (!this.page.canMove) return this.showHow();
     const { left, top, width, height } = this.box.getBoundingClientRect();
-    if (isFinished) this.page.signs.later("poke", STATUE_BENDS - 400, () => this.page.explainer.show(this.page.explainer.statue(), left + width / 2, top + height / 2));
+    const explain = () => this.page.explainer.show(this.page.explainer.statue(), left + width / 2, top + height / 2);
+    if (!this.page.canMove) {
+      this.isPoked = false;
+      return explain();
+    }
+    this.page.signs.later("poke", isFinished ? STATUE_BENDS - 400 : 0, explain);
     const whenFinished = () => (isLast ? this.flareUp() : this.flyOwl());
     const done = isFinished ? whenFinished() : this.wobble();
     done.catch(() => {}).finally(() => { this.isPoked = false; });
   }
-  // When nothing moves, only the plate comes.
-  showHow() {
-    this.box.insertAdjacentHTML("beforeend", this.howPicture());
-    const plate = this.box.lastElementChild;
-    this.page.signs.later("how", MASON_TIME, () => {
-      plate.remove();
-      this.isPoked = false;
-    });
-  }
-  // The upper stone wobbles, and the stonemason comes out and shakes his fist. With him comes the plate.
+  // The upper stone wobbles, and the stonemason comes out and shakes his fist.
   wobble() {
     const stone = [...this.box.querySelectorAll(".stone")].at(-1) ?? this.box.querySelector(".poke");
     const tilts = [0, -5, 5, -4, 3, -1, 0].map((turn) => ({ transform: `rotate(${turn}deg)` }));
     stone.style.transformBox = "fill-box";
     stone.style.transformOrigin = "50% 100%";
     stone.animate(tilts, { duration: 900, easing: "ease-in-out" });
-    this.box.insertAdjacentHTML("beforeend", `<g><g class="mason"><g transform="translate(94,107)">${STONEMASON}</g></g>${this.howPicture()}</g>`);
+    this.box.insertAdjacentHTML("beforeend", `<g><g class="mason"><g transform="translate(94,107)">${STONEMASON}</g></g></g>`);
     const both = this.box.lastElementChild;
     if (!this.page.game.civilisation.ages.isLast) this.peep();
     const mason = both.querySelector(".mason");
@@ -9907,7 +9801,6 @@ class Statue {
     fist.style.transformOrigin = "4px -18px";
     fist.animate(shakes, { duration: MASON_TIME, easing: "ease-in-out" });
     const comes = [{ transform: "translateY(26px)", opacity: 0 }, { transform: "none", opacity: 1, offset: 0.12 }, { transform: "none", opacity: 1, offset: 0.86 }, { transform: "translateY(26px)", opacity: 0 }];
-    both.querySelector(".how").animate(comes.map(({ opacity, offset }) => ({ opacity, offset })), { duration: MASON_TIME });
     return mason.animate(comes, { duration: MASON_TIME, easing: "ease-out" }).finished.finally(() => both.remove());
   }
   // A small Athena steps out from behind her statue, on the other side than the stonemason, waves, and hides again.
@@ -10180,7 +10073,7 @@ class ScourgeScene {
     if (!this.isAsked) return "";
     const points = this.scourges.isHungryForLast ? HUNGER.last : HUNGER.each;
     const size = Math.max(1, FINGER / this.view.cardSize);
-    return `<g transform="rotate(${this.view.turnOf(this.page.game.player)}) translate(0,-62) scale(${size})"><circle class="plate" r="30" fill="#fff8e2"/>${at(0, 4, 1.2, GOOD_PICTURE[FISH])}${at(0, -30, 1, Painter.gainPicture(points, 0))}</g>`;
+    return `<g transform="rotate(${this.view.turnOf(this.page.game.player)}) translate(0,-62) scale(${size})"><circle class="plate" r="30" fill="#fff8e2"/>${at(0, 4, 1.2, GOOD_PICTURE[FISH])}${at(0, -32, 1, pillRow([pointsPill(points)]))}</g>`;
   }
   // The points for a fish stand above her for a while.
   thank(player, points, square) {
@@ -11053,10 +10946,10 @@ class Explainer {
     const lines = seen.map(([word, symbols, isSilent]) => `<div><dt${isSilent ? ` class="hidden"` : ""}>${word}<span class="hidden">:</span></dt><dd>${symbols}</dd></div>`);
     return lines.length > 0 ? `<dl class="rows">${lines.join("")}</dl>` : "";
   }
-  // A little sum: what one gives, and after "=" what one gets, points or a building.
-  static sum(parts, result, word = "Cost") {
-    const gets = typeof result === "number" ? `<b class="points">${result}</b>` : result;
-    return [word, `${parts.join(`<span class="mark">+</span>`)}<span class="mark">=</span>${gets}`, true];
+  // A little sum: what one gives, and after "=" what one gets, points or a building. "also" is what comes on top.
+  static sum(parts, result, word = "Cost", also = "") {
+    const gets = typeof result === "number" ? Explainer.points(result) : result;
+    return [word, `${parts.join(`<span class="mark">+</span>`)}${EQUALS}${gets}${also}`, true];
   }
   // A picture in a row. It has no name below it: only a screen reader says "says".
   static icon(box, picture, { says = "", isPale = false, isGone = false } = {}) {
@@ -11065,48 +10958,56 @@ class Explainer {
   static good(letter, isPale = false) {
     return Explainer.icon("-16 -16 32 32", GOOD_PICTURE[letter], { says: GOODS[letter], isPale });
   }
-  static points(number, isDone = false) {
-    return `<b class="${isDone ? "points done" : "points"}">${number < 0 ? "−" : "+"}${Math.abs(number)}</b>`;
+  // Every number that one can win or lose stands in a pill, as on the map: on cream what comes now.
+  static pill(words, looks = "") {
+    return `<b class="pill${looks ? ` ${looks}` : ""}">${words}</b>`;
   }
-  // Points that come in the evening, beside the setting sun.
+  static signed(number) {
+    return `${number < 0 ? "−" : "+"}${Math.abs(number)}`;
+  }
+  static points(number) {
+    return Explainer.pill(Explainer.signed(number), number < 0 ? "loss" : "");
+  }
+  // Points that come in the evening: beside the setting sun, and in its colour.
   static evening(number) {
-    return `<span class="evening">${SUNSET}${Explainer.points(number)}<span class="hidden"> in the evening</span></span>`;
+    return Explainer.pill(`${SUNSET}${Explainer.signed(number)}<span class="hidden"> in the evening</span>`, number < 0 ? "sun loss" : "sun");
   }
-  // The row of what somebody gets every evening: the setting sun, and then the points.
-  static eveningRow(symbols) {
-    return ["Every evening", SUNSET + symbols, true];
-  }
-  // "stops" are the creatures that keep the points back now.
+  // The row of what somebody gets every evening. "stops" are the creatures that keep the points back now.
   static everyEvening(number, stops = []) {
     const why = stops.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { says: CREATURES[name].title }));
-    return Explainer.eveningRow(`<span class="${stops.length > 0 ? "evening none" : "evening"}">${Explainer.points(number)}</span>${why.join("")}`);
+    return ["Every evening", `<span class="${stops.length > 0 ? "evening none" : "evening"}">${Explainer.evening(number)}</span>${why.join("")}`, true];
+  }
+  // One small square of this land, or as many as make it big.
+  static landIcon(land, many) {
+    const square = (x, y, size) => `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${GROUND_OF[land]}" stroke="${INK}" stroke-width="1.6"/>`;
+    const squares = many === 1 ? square(-8, -8, 16) : times(many, (i) => square(-14 + 15 * (i % 2), -14 + 15 * Math.floor(i / 2), 13)).join("");
+    return Explainer.icon("-16 -16 32 32", squares, { says: many === 1 ? "each tile" : `each tile, from ${many} tiles` });
+  }
+  // A golden ring means "closed", around every land. "name" keeps two rings in one popup apart.
+  static ringOf(picture, name) {
+    return `<clipPath id="ring-${name}"><circle cx="50" cy="50" r="41"/></clipPath><g clip-path="url(#ring-${name})">${picture}</g><circle cx="50" cy="50" r="43" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="50" cy="50" r="43" fill="none" stroke="${GOLD}" stroke-width="8"/>`;
   }
   // The parts of a price.
   static priceOf(kind) {
     return kind in WONDERS ? [Explainer.anyThree()] : [...BUILDINGS[kind].cost].map((good) => Explainer.good(good));
   }
   static anyThree() {
-    return `<small>any ${GIFT.kinds}</small><span class="any">${Object.keys(GOODS).map((good) => Explainer.icon("-16 -16 32 32", GOOD_PICTURE[good], { says: GOODS[good] })).join("")}</span>`;
+    return `<small>${GIFT.kinds} of</small><span class="any">${Object.keys(GOODS).map((good) => Explainer.icon("-16 -16 32 32", GOOD_PICTURE[good], { says: GOODS[good] })).join("")}</span>`;
   }
   // What bronze among the three goods brings on top.
   static bronzeRow() {
-    return ["With bronze", Explainer.good(INGOT) + Explainer.points(BRONZE_USED.points), true];
+    return ["With bronze", Explainer.good(INGOT) + EQUALS + Explainer.points(BRONZE_USED.points), true];
   }
-  // Athena or the Colossus: what a gift costs and brings, what comes when the statue is finished, and how many stones are missing.
+  // Athena or the Colossus: what a gift costs, and what it brings, now and when the statue is finished. The stones that are still missing one sees on the statue itself.
   statue() {
-    const { ages } = this.game.civilisation;
-    const { age, isLast, missing } = ages;
-    // The same statue can stand in a closed window, and a clip from there cuts nothing: so each picture here has clips of its own.
-    const ownClips = (picture, name) => picture.replace(/(id="|url\(#)/g, `$1${name}-`);
-    const whole = (state, name, says) => `<span class="statue">${Explainer.icon("-10 -26 122 164", ownClips(Statue.athena(state), name), { says })}</span>`;
+    const { age, isLast, missing } = this.game.civilisation.ages;
     const thing = { picture: Statue.headAt(age), box: "22 -4 56 46", name: isLast ? "The Colossus" : "Athena" };
-    if (missing === 0) return Explainer.plate(thing, [["Finished", "✓"]]);
-    return Explainer.plate(thing, [
-      Explainer.sum([Explainer.anyThree()], GIFT.now),
-      Explainer.bronzeRow(),
-      ["When finished", whole({ ...ages, age, stones: [], missing: 0 }, "plateDone", "the finished statue") + Explainer.points(GIFT.later), true],
-      ["Still missing", `${whole(ages, "plateNow", "the statue now")}<b>${Explainer.count(missing, "stone")}</b>`, true],
-    ]);
+    if (missing === 0) return Explainer.plate(thing, [["Finished", "✓", true]]);
+    return Explainer.plate(thing, [Explainer.sum([Explainer.anyThree()], GIFT.now, "A gift", Explainer.whenFinished(age))]);
+  }
+  // The points of a gift when the statue is finished, beside its head.
+  static whenFinished(age) {
+    return Explainer.pill(`<svg viewBox="30 -3 40 42" aria-hidden="true">${Statue.headAt(age)}</svg>+${GIFT.later}<span class="hidden"> when the statue is finished</span>`);
   }
   static count(number, one) {
     return `${number} ${one}${number === 1 ? "" : "s"}`;
@@ -11115,21 +11016,25 @@ class Explainer {
   static creatureRows(name, { eaten = 0, pulled = 0, turnsToCirce = 0 } = {}) {
     const { icon, sum } = Explainer;
     const takes = (box, picture, says, isGone = false) => ["Takes", icon(box, picture, { says, isGone }), true];
-    const coin = icon("-16 -16 32 32", COIN, { says: "1 coin" });
-    const was = (one) => [["Was", `${icon(CREATURES[one].box, CREATURES[one].picture)}<b class="name">${CREATURES[one].title}</b>`, true]];
+    const head = (one) => icon(CREATURES[one].box, CREATURES[one].picture, { says: CREATURES[one].title });
+    const lake = icon("-33 -33 66 66", CLOSED_LAKE, { says: "a closed lake" });
+    const many = (number, sign) => `<span class="many">${times(number, () => sign).join("")}</span>`;
+    // Whoever was a monster: the monster, and what turned it back.
+    const was = (one, turnedBy) => [sum([head(one), turnedBy], head(name), "Was")];
+    const cross = [sum([icon("-16 -16 32 32", COIN, { says: "1 coin" })], icon("-16 -16 32 32", CROSSING, { says: "a road across" }))];
     const minotaur = icon(CREATURES.beast.box, MINOTAUR, { says: "the Minotaur" });
     return {
       scylla: () => [Explainer.everyEvening(-HUNGRY_EVENING), Explainer.steps(HUNGER.fish, eaten, HUNGER, ["-16 -16 32 32", GOOD_PICTURE[FISH], "fish"])],
-      medusa: () => [takes("-32 -32 64 64", GREY_AROUND, "all near her"), sum([icon("-33 -33 66 66", CLOSED_LAKE, { says: "a closed lake" })], MIRROR_POINTS, "Wants")],
+      medusa: () => [takes("-32 -32 64 64", GREY_AROUND, "all near her"), sum([lake], MIRROR_POINTS, "Wants")],
       talos: () => [takes("-20 -22 40 36", SHIP_AT_REST, "ships", true), Explainer.steps(PLUG.pulls, pulled, PLUG, ["-9 -9 18 18", PLUG_PICTURE, "pull"])],
       beast: () => [takes("-32 -32 64 64", BLOCKED_AROUND, "8 squares"), sum([icon("-36 -52 72 80", CIRCES_HOME, { says: "a temple" })], REWARD, "Wants"), Explainer.circeRow(turnsToCirce)],
       circe: () => [sum([minotaur], REWARD, "Looks for")],
-      nymph: () => was("scylla"),
-      girl: () => was("medusa"),
-      sleeper: () => was("talos"),
-      princess: () => was("beast"),
-      guard: () => [["Cost", coin]],
-      balloon: () => [["Cost", coin]],
+      nymph: () => was("scylla", many(HUNGER.fish, Explainer.good(FISH))),
+      girl: () => was("medusa", lake),
+      sleeper: () => was("talos", many(PLUG.pulls, icon("-9 -9 18 18", PLUG_PICTURE, { says: "pull" }))),
+      princess: () => was("beast", head("circe")),
+      guard: () => cross,
+      balloon: () => cross,
     }[name]();
   }
   // What a creature wants more than once, such as her five fish: each with its points below it. What it has had is bright, and its points are pale.
@@ -11137,7 +11042,7 @@ class Explainer {
     const step = (i) => {
       const isDone = i < done;
       const sign = Explainer.icon(box, picture, { isPale: !isDone, says: isDone ? `${says}, done` : says });
-      return `<span class="step">${sign}<b class="${isDone ? "points done" : "points"}">${i === number - 1 ? last : each}</b></span>`;
+      return `<span class="step">${sign}<b${isDone ? ` class="done"` : ""}>${i === number - 1 ? last : each}</b></span>`;
     };
     return ["Wants", `<span class="steps">${times(number, step).join(" ")}</span>`, true];
   }
@@ -11158,17 +11063,16 @@ class Explainer {
     const stops = [scourges.turnsToStone(site) && "medusa", kind === "harbour" && scourges.out === "scylla" && "scylla", ship && this.stopsShip(ship)];
     return [...new Set(stops.filter(Boolean))];
   }
-  house(site, { kind, player, isUpgraded, more: brought = 0 }) {
+  house(site, { kind, player, isUpgraded }) {
     const { civilisation } = this.game;
     const box = kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
     const each = everyOf(kind) + (isUpgraded ? civilisation.upgradePays : 0);
     const canGrow = kind in UPGRADED_PICTURE && !isUpgraded && civilisation.canGrow(site, player);
     const rows = [
-      Explainer.sum(Explainer.priceOf(kind), pointsOf(kind) + brought),
       Explainer.everyEvening(each, this.stopsAt(site, kind)),
       canGrow && this.upgradeRow(kind),
       kind === "temple" && this.callOfTemple([...site.cards][0]),
-      kind === CATAPULT && ["A shot", this.shotNeeds(site, player)],
+      kind === CATAPULT && Explainer.sum([Explainer.good(WAR.cost)], Explainer.icon("-36 -36 72 72", RINGS, { says: "a hit" }), "A shot"),
     ];
     const answer = kind === CATAPULT ? this.whyNoShot(site, player) : site.isBroken ? "Close its land again." : "";
     return Explainer.plate({ picture: pictureOf({ kind, isUpgraded }), box: isUpgraded ? "-52 -54 104 88" : box, name: Explainer.nameOf(kind), owner: player }, rows, answer);
@@ -11176,7 +11080,7 @@ class Explainer {
   // The gold arrow, the same price again, and what more it brings every evening.
   upgradeRow(kind) {
     const [, sum] = Explainer.sum(Explainer.priceOf(kind), Explainer.evening(this.game.civilisation.upgradePays));
-    return ["Upgrade", Explainer.icon("-15 -15 30 29", BIGGER) + sum, true];
+    return ["Upgrade", Explainer.icon("-15 -15 30 29", BIGGER, { says: "upgrade" }) + sum, true];
   }
   // What a catapult aims at: what falls, what the shot costs, and what it brings.
   target(square) {
@@ -11187,17 +11091,6 @@ class Explainer {
     const box = falls.length === 0 ? "0 0 100 100" : falls[0].isUpgraded ? "-52 -54 104 88" : "-44 -50 88 78";
     const name = falls.map(({ kind }) => Explainer.nameOf(kind)).join(" + ") || "A tile";
     return Explainer.plate({ picture, box, name, owner: Siege.ownerOf(game, placed) }, [Explainer.sum([Explainer.good(WAR.cost)], Siege.lootOf(game, placed))]);
-  }
-  // The three things that a shot needs, as pictures, each with a tick when it is there now.
-  shotNeeds(site, player) {
-    const { game } = this;
-    const { civilisation, siege } = game;
-    const needs = [
-      ["-16 -16 32 32", GOOD_PICTURE[WAR.cost], `<span class="hidden">${GOODS[WAR.cost]}</span>`, civilisation.canPay(WAR.cost, player)],
-      ["-36 -36 72 72", RINGS, `up to ${WAR.reach} tiles`, Siege.targetsOf(game, site).length > 0],
-      ["-24 -24 48 48", ONCE_BEFORE_A_CARD, "before a tile", player === game.player && !siege.hasShot && !game.hand],
-    ];
-    return `<span class="needs">${needs.map(([box, picture, text, isThere]) => `<span class="need${isThere ? " there" : ""}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span>${text}<span class="hidden">: ${isThere ? "yes" : "not now"}.</span></span></span>`).join("")}</span>`;
   }
   // Can this catapult shoot, and if not, why?
   whyNoShot(site, player) {
@@ -11256,27 +11149,29 @@ class Explainer {
   // A small sun on the map: what it pays every evening and to whom, and what keeps that back now.
   payer(number) {
     const { kind, ship, owners, points, pays } = this.game.civilisation.payers[number];
-    const each = owners.map((player) => `<span class="evening${pays ? "" : " none"}">${Banner.flag(player)}${Explainer.points(points)}</span>`).join(" ");
+    const each = owners.map((player) => `<span class="evening${pays ? "" : " none"}">${owners.length > 1 || kind === "road" ? Banner.flag(player) : ""}${Explainer.evening(points)}</span>`).join("");
     const isShut = kind === "harbour" && this.game.scourges.out === "scylla";
     const stop = pays ? null : ((ship && this.stopsShip(ship)) ?? (isShut ? "scylla" : "medusa"));
     const why = stop ? Explainer.icon(CREATURES[stop].box, CREATURES[stop].picture, { says: CREATURES[stop].title }) : "";
-    const thing = kind === "road" ? { picture: DONKEY, box: "-20 -20 40 40", name: "Trade road" } : { picture: paySun(pays), box: "-13 -13 26 26", name: Explainer.nameOf(kind) };
-    return Explainer.plate(thing, [Explainer.eveningRow(each + why)]);
+    const thing = kind === "road" ? { picture: DONKEY, box: "-20 -20 40 40", name: "Trade road" } : { picture: paySun(pays), box: "-13 -13 26 26", name: Explainer.nameOf(kind), owner: owners.length === 1 ? owners[0] : 0 };
+    return Explainer.plate(thing, [["Every evening", each + why, true]]);
   }
   static nameOf(kind) {
     return kind === "temple" ? "Great temple" : kind[0].toUpperCase() + kind.slice(1);
   }
-  // The gold star or the hammer over a place where the player at turn can build now: one thing in three rows, more things in one row each.
+  // The hammer over a place where the player at turn can build now: a row for each thing, with its price, its points now and those of every evening.
   placeToBuild(site) {
     if (site.building) return this.house(site, site.building);
     const kinds = this.game.civilisation.choicesFor(site, this.game.player);
+    const boxOf = (kind) => (kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66");
+    const evening = (kind) => Explainer.evening(everyOf(kind));
     if (kinds.length === 1) {
       const [kind] = kinds;
-      const thing = { picture: BUILDING_PICTURE[kind], box: kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66", name: Explainer.nameOf(kind) };
-      return Explainer.plate(thing, [Explainer.sum(Explainer.priceOf(kind), pointsOf(kind)), kind in WONDERS && Explainer.bronzeRow(), Explainer.everyEvening(everyOf(kind))]);
+      const thing = { picture: BUILDING_PICTURE[kind], box: boxOf(kind), name: Explainer.nameOf(kind) };
+      return Explainer.plate(thing, [Explainer.sum(Explainer.priceOf(kind), pointsOf(kind), "Cost", evening(kind)), kind in WONDERS && Explainer.bronzeRow()]);
     }
-    const rows = kinds.map((kind) => [Explainer.nameOf(kind), `${Explainer.sum(Explainer.priceOf(kind), pointsOf(kind))[1]}${Explainer.evening(everyOf(kind))}`]);
-    return Explainer.plate({ picture: HAMMER, box: "-20 -20 40 40", name: "Build here" }, rows);
+    const rows = kinds.map((kind) => [Explainer.nameOf(kind), Explainer.icon(boxOf(kind), BUILDING_PICTURE[kind]) + Explainer.priceOf(kind).join("") + Explainer.points(pointsOf(kind)) + evening(kind), true]);
+    return Explainer.plate({ picture: HAMMER, box: "-20 -22 42 42", name: "Build here" }, rows);
   }
   // A village, a small temple, a treasury or a ship on this card, if the finger is there.
   special(placed, [x, y]) {
@@ -11300,7 +11195,7 @@ class Explainer {
   // Which goods this card gave.
   giftOf({ row, column }) {
     const given = this.game.civilisation.gifts.get(squareKey(row, column)) ?? "";
-    return ["Gave", [...given].map((good) => Explainer.good(good)).join("")];
+    return ["Gave", [...given].map((good) => Explainer.good(good)).join(""), true];
   }
   // Circe's temple, small or great: what it brings, and after how many tiles she comes out of it.
   temple({ row, column }) {
@@ -11313,29 +11208,38 @@ class Explainer {
   // What this temple does for her now. null: it waits for the Minotaur, or another one calls.
   callOfTemple(square) {
     const { circe, temple, helper, called, turnsToCirce } = this.game.board.minotaur;
-    if (circe && isSameSquare(temple, square)) return ["Circe", "is on her way"];
+    if (circe && isSameSquare(temple, square)) return Explainer.circeSays("is on her way");
     if (helper && isSameSquare(helper, square)) return Explainer.circeRow(Math.max(1, turnsToCirce));
-    return called.includes(squareKey(square.row, square.column)) ? ["Circe", "came ✓"] : null;
+    return called.includes(squareKey(square.row, square.column)) ? Explainer.circeSays("✓") : null;
   }
-  // A land: what each tile gives, its gaps, the goods, what one can build on it, and whose tiles are in it.
+  static circeSays(words) {
+    return ["Circe", `${Explainer.icon(CREATURES.circe.box, CREATURES.circe.picture)}<small>${words}</small>`, true];
+  }
+  // A land: what each tile gives, small and big, what comes when it is closed, and what one can build on it. A closed one stands in a golden ring.
   land(placed, land, spot) {
     const found = this.landscapeAt(placed, land, spot);
     if (!found) return this.meadow();
-    const { finished, size, holes, owners } = found;
+    const { finished, size } = found;
     const { board, scourges, civilisation } = this.game;
-    const bigger = finished || Score.isBig(size) ? "" : `<span class="or"><small>from ${BIG_LANDSCAPE} tiles</small>${Explainer.points(Score.eachCard(land, BIG_LANDSCAPE))}</span>`;
     const near = [scourges?.turnsToStone(found) && "medusa", board.minotaur.forbids(found) && "beast"].filter(Boolean);
     const example = this.painter.cardPicture(this.page.priceList.cardFor(land === ROAD ? "RPRP" : land.repeat(4)));
-    return Explainer.plate({ picture: example, box: "0 0 100 100", name: LAND_NAMES[land] }, [
-      ["Each tile", Explainer.points(Score.eachCard(land, size)) + bigger],
-      finished ? ["Closed", "✓"] : ["Gaps", `<b>${holes.size}</b>`],
-      civilisation && !finished && BRINGS[land] && ["Goods", Explainer.goodsIn(Civilisation.goodsOf(land, size).join(""))],
-      land === LABYRINTH && !finished && ["Lets out", Explainer.icon(CREATURES.beast.box, MINOTAUR, { says: "Minotaur" })],
+    const whenClosed = Explainer.whenClosed(land, civilisation ? size : 0);
+    const ring = Explainer.icon("0 0 100 100", Explainer.ringOf(example, "row"), { says: "closed" });
+    const hammer = Explainer.icon("-20 -22 42 42", HAMMER, { says: "build" });
+    const steps = Score.isBig(size) ? [BIG_LANDSCAPE] : [1, BIG_LANDSCAPE];
+    const perTile = steps.map((many) => `<span class="or">${Explainer.landIcon(land, many)}${EQUALS}${Explainer.points(Score.eachCard(land, many))}</span>`);
+    return Explainer.plate({ picture: finished ? Explainer.ringOf(example, "head") : example, box: "0 0 100 100", name: LAND_NAMES[land] }, [
+      !finished && ["Points", perTile.join(""), true],
+      !finished && whenClosed && ["Closed", ring + EQUALS + whenClosed, true],
       civilisation && land === ROAD && Civilisation.isTradeRoad(found) && Explainer.everyEvening(TRADE.alone),
-      civilisation && ["Build", Explainer.buildingsOn(land)],
-      ["Near", near.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { says: CREATURES[name].title })).join("")],
-      ["Tiles", Explainer.ownersOf(owners)],
+      civilisation && Explainer.buildingsOn(land) && ["Build", hammer + EQUALS + Explainer.buildingsOn(land), true],
+      ["Near", near.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { says: CREATURES[name].title })).join(""), true],
     ]);
+  }
+  // What comes when this land is closed: the goods, each as often as one gets it, and out of a labyrinth the Minotaur. Without Civilisation the size is 0, and there are no goods.
+  static whenClosed(land, size) {
+    const goods = size > 0 && BRINGS[land] ? Civilisation.goodsOf(land, size).map((good) => Explainer.good(good)) : [];
+    return goods.join("") + (land === LABYRINTH ? Explainer.icon(CREATURES.beast.box, MINOTAUR, { says: "Minotaur" }) : "");
   }
   // Every building and wonder that can stand on this land.
   static buildingsOn(land) {
@@ -11344,7 +11248,7 @@ class Explainer {
   }
   meadow() {
     const example = this.painter.cardPicture(this.page.priceList.cardFor(MEADOW.repeat(4)));
-    return Explainer.plate({ picture: example, box: "0 0 100 100", name: "Meadow" }, [["Each tile", "<b>0</b>"], ["A road across", Explainer.icon("-16 -16 32 32", COIN, { says: "1 coin" })]]);
+    return Explainer.plate({ picture: example, box: "0 0 100 100", name: "Meadow" }, Explainer.creatureRows("guard"));
   }
   // The landscape of this land on this card, or null. Where a card has two of them, the one that is nearer to the finger.
   landscapeAt(placed, land, [x, y]) {
@@ -11352,9 +11256,6 @@ class Explainer {
     const farFrom = (side) => { const [right, down] = quarterTurns([50, 0], side); return Math.hypot(x - right, y - down); };
     const part = leastBy(placed.card.partsOf(land), ({ sides }) => Math.min(...sides.map(farFrom)));
     return new Landscape(this.game.board, placed.row, placed.column, land, part);
-  }
-  static goodsIn(letters) {
-    return [...new Set(letters)].map((good) => `<b>${letters.split(good).length - 1}</b>${Explainer.good(good)}`).join(" ");
   }
   // Goods stand in a text as "{2 wood}", and a player sees the number and the picture. With ", named" the word stays beside it.
   static inSymbols(text) {
@@ -11368,17 +11269,11 @@ class Explainer {
   static symbolOf(good) {
     return `<svg class="given" viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[good]}</svg><span class="hidden"> ${GOODS[good]}</span>`;
   }
-  // The flags of everybody who has cards in it, with how many.
-  static ownersOf(owners) {
-    const players = [...new Set(owners)].filter((player) => player !== 0).toSorted();
-    const own = players.map((player) => `<span>${Banner.flag(player)}<b>${owners.filter((one) => one === player).length}</b></span>`);
-    return own.join(" ");
-  }
   // The tile in the hand: what each of its lands gives.
   ownCard() {
     const { hand } = this.game;
     const lands = [...new Set(hand.edges)].filter((land) => land !== MEADOW);
-    const rows = lands.length > 0 ? lands.map((land) => [LAND_NAMES[land], Explainer.points(POINTS_PER_CARD[land])]) : [["Meadow", "<b>0</b>"]];
+    const rows = lands.length > 0 ? lands.map((land) => [LAND_NAMES[land], Explainer.landIcon(land, 1) + EQUALS + Explainer.points(POINTS_PER_CARD[land]), true]) : [["Meadow", Explainer.landIcon(MEADOW, 1) + EQUALS + Explainer.pill("0"), true]];
     return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: "Your tile" }, rows);
   }
 }
@@ -11473,7 +11368,6 @@ class PriceList {
     const box = byId("prices");
     box.innerHTML = this.picture(player);
     box.style.rotate = `${this.view.turnOf(player)}deg`;
-    box.style.setProperty("--of", `var(--player${player})`);
     box.showModal();
   }
   close() {
@@ -11483,13 +11377,15 @@ class PriceList {
     const { game } = this.page;
     const mayBuild = game.mayAct && game.player === player;
     const lines = game.civilisation.pricesFor(player).map((price) => this.linePicture(price, mayBuild));
-    return `<div class="lines">${lines.join("")}</div><p>Build <b>before</b> you take a tile. You can build more than once, but give only <b>one gift</b> in a turn.</p>${this.upgradeRule()}`;
+    return `<div class="lines">${lines.join("")}</div>${this.morePicture()}`;
   }
-  // The line about upgrades: from their age on, until the last evening.
-  upgradeRule() {
+  // Below the lines, what counts for more than one of them: bronze in a gift or a wonder, and, from their age on until the last evening, an upgrade.
+  morePicture() {
     const { ages, eveningsLeft, upgradePays } = this.page.game.civilisation;
-    if (ages.age < UPGRADE.age || eveningsLeft === 0) return "";
-    return `<p class="upgrades"><svg viewBox="-15 -15 30 29" aria-hidden="true">${BIGGER}</svg> <b>Upgrade:</b> pay the same again for your building, and it gives <b>+${upgradePays}</b> ${SUNSET}<span class="hidden">every evening</span></p>`;
+    const canGrow = ages.age >= UPGRADE.age && eveningsLeft > 0;
+    const bronze = `<span><span class="hidden">bronze in a gift or a wonder</span><svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[INGOT]}</svg>${EQUALS}${Explainer.points(BRONZE_USED.points)}</span>`;
+    const upgrade = `<span class="upgrades"><span class="hidden">pay the same again for an upgrade</span><svg viewBox="-15 -15 30 29" aria-hidden="true">${BIGGER}</svg>${EQUALS}${Explainer.evening(upgradePays)}</span>`;
+    return `<p class="more">${bronze}${canGrow ? upgrade : ""}</p>`;
   }
   linePicture({ kind, land, goods, site, isReady, takesAny }, mayBuild) {
     const isGold = isReady && mayBuild;
@@ -11522,14 +11418,11 @@ class PriceList {
     if (!this.examples.has(edges)) this.examples.set(edges, new Card(edges));
     return this.examples.get(edges);
   }
-  // What it brings at once, and small below that what comes later.
+  // What it brings: at once, and every evening, or when the statue is finished.
   static pointsPicture(kind, { age, missing }) {
-    const later = missing > 0 ? `<small class="later"><svg viewBox="30 -3 40 42" aria-hidden="true">${Statue.headAt(age)}</svg>+${GIFT.later} later</small>` : "";
-    const more = `<small class="more">+${BRONZE_USED.points} with <svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[INGOT]}</svg><span class="hidden">bronze</span></small>`;
-    if (kind === "gift") return `<span class="brings">+${GIFT.now}${more}${later}</span>`;
-    const evening = `<small>+${everyOf(kind)} ${SUNSET}<span class="hidden">every evening</span></small>`;
-    if (kind in WONDERS) return `<span class="brings">+${pointsOf(kind)}${evening}${more}</span>`;
-    return `<span class="brings">+${pointsOf(kind)}${evening}</span>`;
+    const isGift = kind === "gift";
+    const later = missing > 0 ? Explainer.whenFinished(age) : "";
+    return `<span class="brings">${Explainer.points(isGift ? GIFT.now : pointsOf(kind))}${isGift ? later : Explainer.evening(everyOf(kind))}</span>`;
   }
 }
 
@@ -11562,12 +11455,11 @@ class Welcome {
   open() {
     const { game, view } = this.page;
     const { age, shares, first, isColossus } = game.civilisation.ages.opening;
-    const { name, what } = isColossus ? COLOSSUS_STANDS : AGES[age];
+    const { name } = isColossus ? COLOSSUS_STANDS : AGES[age];
     const box = byId("welcome");
-    box.querySelector("h2").innerHTML = `${isColossus ? name : `Welcome to the <b>${name}</b>`}<small>${what}</small>`;
+    box.querySelector("h2").innerHTML = `${isColossus ? name : `Welcome to the <b>${name}</b>`}`;
     box.querySelector(".newCards").innerHTML = isColossus ? `<svg viewBox="-10 -26 122 164" class="colossus" aria-hidden="true">${Statue.athena(game.civilisation.ages)}</svg>` : NEW_CARDS[age].cards.slice(0, 3).map((edges) => this.cardPicture(age, edges)).join("");
     box.querySelector(".can").innerHTML = Welcome.newsOf(isColossus ? "colossus" : age).map(([view, picture, text]) => `<div class="new"><svg viewBox="${view}" aria-hidden="true">${picture}</svg><p>${Explainer.inSymbols(text)}</p></div>`).join("");
-    box.querySelector(".here").hidden = isColossus;
     byId("enter").textContent = isColossus ? "Play on" : "Enter the age";
     box.querySelector(".gifts").innerHTML = shares.map((share) => this.sharePicture(share, share.player === first, age)).join("");
     this.page.sounds.play("age");
@@ -14400,9 +14292,12 @@ class Crown {
     const names = winners.map(name).join(" and ");
     const isMany = winners.length > 1 || (this.page.banner.rivalName && winners[0] === PERSON); // "You win"
     const title = `${names} ${isMany ? "win" : "wins"}!`;
-    const byPoints = totals.map((points, i) => ({ player: i + 1, points })).sort((a, b) => b.points - a.points);
+    // One winner has everything in the box with the wreath, and the table is for the others. It stands there only if there are any.
+    const alone = winners.length === 1 ? winners[0] : 0;
+    const byPoints = totals.map((points, i) => ({ player: i + 1, points })).filter(({ player }) => player !== alone).sort((a, b) => b.points - a.points);
     const rows = byPoints.map(({ player, points }) => `<tr><td>${name(player)}</td><td><b>${points}</b> points${Finale.storyOf(this.game.sinking, player)}</td></tr>`).join("");
-    return `<h2>${title}</h2><div class="crowned">${crowned}<span><b>${names}</b><br>${Math.max(...totals)} points</span></div><p>${Finale.endOf(this.game.sinking)}</p><table>${rows}</table>`;
+    const story = alone ? Finale.storyOf(this.game.sinking, alone) : "";
+    return `<h2 class="hidden">${title}</h2><div class="crowned">${crowned}<span><b>${names}</b><br>${Math.max(...totals)} points${story}</span></div><p>${Finale.endOf(this.game.sinking)}</p><table>${rows}</table>`;
   }
   openFor(box, player) {
     this.turn = this.page.view.turnOf(player);
@@ -15358,7 +15253,7 @@ function sinkAtOnce(players, rival) {
 }
 const chooser = document.createElement("dialog");
 chooser.id = "chooser";
-chooser.innerHTML = `<style>#chooser{width:min(92vw,420px);box-sizing:border-box;padding:22px;border:0;border-radius:18px;background:#f6ecca;color:#14233f;text-align:center;font:17px/1.4 Commissioner,system-ui,sans-serif}#chooser::backdrop{background:#0f2138cc}#chooser h2{margin:0 0 6px;font:700 27px/1.2 "GFS Didot",serif}#chooser p{margin:0 0 14px}#chooser button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:12px;background:#14233f;color:#fff;font-weight:650}@media(max-height:500px){#chooser{width:min(92vw,560px);padding:14px}#chooser .ends{display:grid;grid-template-columns:1fr 1fr;gap:8px}#chooser button{margin:0}}#chooser button[data-rival]{background:#ffc93c;color:#14233f}</style><h2>The last tile is laid</h2><p>This is only the end of a game. Who plays it?</p><div class="ends">${[2, 3, 4].map((n) => `<button data-n="${n}">${n} players</button>`).join("")}<button data-n="2" data-rival="Owl">Me and the Owl</button><button data-n="2" data-rival="Fox">Me and the Fox</button></div>`;
+chooser.innerHTML = `<style>#chooser{width:min(92vw,420px);box-sizing:border-box;padding:22px;border:3px solid #1d4f91;border-radius:22px;background:#fff8e2;color:#14233f;text-align:center;font:17px/1.4 Commissioner,system-ui,sans-serif}#chooser::backdrop{background:#0f2138cc}#chooser h2{margin:0 0 6px;font:700 27px/1.2 "GFS Didot",serif}#chooser p{margin:0 0 14px}#chooser button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:16px;background:#1d4f91;color:#fff;font-weight:650}@media(max-height:500px){#chooser{width:min(92vw,560px);padding:14px}#chooser .ends{display:grid;grid-template-columns:1fr 1fr;gap:8px}#chooser button{margin:0}}#chooser button[data-rival]{background:#ffb75e;color:#14233f}</style><h2>The last tile is laid</h2><p>This is only the end of a game. Who plays it?</p><div class="ends">${[2, 3, 4].map((n) => `<button data-n="${n}">${n} players</button>`).join("")}<button data-n="2" data-rival="Owl">Me and the Owl</button><button data-n="2" data-rival="Fox">Me and the Fox</button></div>`;
 document.body.append(chooser);
 chooser.addEventListener("cancel", (event) => event.preventDefault());
 chooser.addEventListener("click", ({ target }) => {

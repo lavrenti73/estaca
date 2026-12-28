@@ -210,7 +210,7 @@ test("D968: before the shot a plate names what falls, its cost and the points", 
   const { game } = islandOf(), page = pageWith(game), [{ home }] = game.civilisation.sites;
   game.board.put(new Card("CPPP"), home.row, home.column, 1);
   const says = page.explainer.target(home).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
-  assert.match(says, /Theatre.*Cost.*stone = \d/);
+  assert.match(says, /Theatre.*Cost.*stone = \+\d/);
 });
 
 test("D971: the same sunset stands for the evening in a popup, in the price list and on what pays, and the grey one where nothing comes", () => {
@@ -235,8 +235,8 @@ test("D972: in every plate the setting sun stands for the words of the row, and 
 test("D973: a plate says a price as a little sum, without a word that one sees, and without names below the symbols", () => {
   const row = Explainer.sum(Explainer.priceOf("theatre"), 6);
   const seen = Explainer.rows([row]).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<(span|dt) class="hidden">[\s\S]*?<\/\1>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-  assert.match(seen, /^:? ?\+ = 6$/);
-  assert.match(Explainer.anyThree(), /any 3/);
+  assert.match(seen, /^:? ?\+ = \+6$/);
+  assert.match(Explainer.anyThree(), /3 of/);
 });
 
 test("D974: Talos's boat is grey, and the closed lake lies in a golden ring", () => {
@@ -257,22 +257,13 @@ test("D975: a tap on a taverna plays the bouzouki once, and the lyre makes way",
   same([heard, ways], [["bouzouki"], [0]], "and the boar beside it is quiet");
 });
 
-test("D976: the plate of a statue shows the finished statue and the one of now, and no words for them", () => {
-  const page = pageWith(Game.for(2, null, true)), plate = page.explainer.statue();
-  assert.equal(plate.split('class="statue"').length - 1, 2);
-  assert.match(plate, /<dt class="hidden">When finished/);
-  assert.match(plate, /id="plateDone-goldAthena"/);
-  assert.match(plate, /url\(#plateDone-goldAthena/);
-  assert.doesNotMatch(plate, /url\(#(goldAthena|athena)/);
-  assert.match(plate, /<dt class="hidden">Still missing/);
-});
-
-test("D977: who was a monster has a second line with the picture and the name of that monster, and no word", () => {
+test("D977: who was a monster has a second line: the monster, what turned it back, and who it is now", () => {
   const page = pageWith(Game.for(2, null, true));
   for (const [who, monster] of [["princess", "The Minotaur"], ["nymph", "Scylla"], ["girl", "Medusa"], ["sleeper", "Talos"]]) {
     const plate = page.explainer.creature(who);
     assert.match(plate, /<dt class="hidden">Was/, who);
-    assert.match(plate, new RegExp(`<svg [^>]*>.*</svg></span><b class="name">${monster}</b>`, "s"), who);
+    assert.ok(plate.includes(`<span class="hidden"> ${monster}</span>`), who);
+    assert.match(plate, />\+<[\s\S]*>=</, who);
   }
 });
 

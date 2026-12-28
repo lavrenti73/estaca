@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts, readAloud } from "./load.mjs";
 
 const { Card, Civilisation, Game, Pile, Rival } = loadRules();
-const { Banner, Life, Painter, PriceList, ScourgeScene, Signs, Statue, View, controlsOf, pageWith, screen } = loadPage();
+const { Banner, Life, Painter, PriceList, ScourgeScene, Signs, Statue, View, controlsOf, pageWith, read, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const code = scripts.at(-1).code;
@@ -43,10 +43,10 @@ test("D387: four players with points of three digits fit in the shortest bar aro
   };
   const { long } = View.seatsFor({ width: 760, height: 600 }, 4)[0], digits = (font) => 3 * 0.6 * font;
   const own = size(".tight:not(.over) .player.mine > .flag", "width") + digits(size(".tight:not(.over) .player.mine b", "font-size")) + 25;
-  const other = size(".tight:not(.over) .player > .flag", "width") + size(".tight:not(.over) .player", "gap") + digits(size(".tight:not(.over) .player b", "font-size"));
-  const chest = 5 * size(".tight .token", "width") + 4 * size(".tight .purse", "gap"), gaps = 12 + 3 * 7 + 3 * size(".tight:not(.over) :is(.who, .others)", "gap");
-  const needed = own + 3 * other + chest + 2 * 50 + gaps;
-  assert.ok(needed <= long, `${needed} of ${long} pixels`);
+  const left = size(".tight:not(.over) .bar", "grid-template-columns");
+  const chest = 6 * size(".tight .token", "width") + 5 * size(".tight .purse", "gap");
+  assert.ok(own <= left, `${own} of ${left} pixels`);
+  assert.ok(left + chest + 2 * 50 + 12 + 3 * 7 <= long, `of ${long} pixels`);
 });
 
 test("D389: the four colours are the same in the bars, on the flags, on Athena and on the points", () => {
@@ -157,22 +157,28 @@ test("D438: everything that one taps for a gift lies inside the box of the statu
   }
 });
 
-test("D902: all goods lie on the plate of a gift, and the points stand outside it, however it is turned", () => {
-  for (const goods of [GOODS(1, 1, 1, 0), GOODS(1, 1, 1, 1), [{ W: 1, O: 1, L: 0, M: 1, B: 1 }, { W: 0, O: 0, L: 0, M: 0, B: 0 }], [{ W: 1, O: 1, L: 1, M: 1, B: 1 }, { W: 0, O: 0, L: 0, M: 0, B: 0 }]]) for (const turn of [0, 90, 180, 270]) {
+test("D902: all goods lie on the card of a gift, and the whole card lies inside the box of the statue, however it is turned", () => {
+  const [left, top, wide, high] = read("STATUE_BOX");
+  for (const goods of [GOODS(1, 1, 1, 0), GOODS(1, 1, 1, 1), GOODS(1, 1, 0, 1, 1), GOODS(1, 1, 1, 1, 1)]) for (const turn of [0, 90, 180, 270]) {
     const page = pageWith(gameWith({ goods }));
     page.view.turnOf = () => turn;
-    const picture = page.statue.pricePicture(1), round = Number(picture.match(/class="plate" r="([\d.]+)"/)[1]);
-    const middleY = Number(picture.match(/translate\(56,([\d.]+)\)/)[1]), signsY = Number(picture.match(/class="promise" transform="translate\(56,([\d.]+)\)/)[1]);
-    const spots = [...picture.matchAll(/class="offered[^>]*translate\((-?[\d.]+),(-?[\d.]+)\) scale\(([\d.]+)\)/g)].map(([, ...numbers]) => numbers.map(Number));
-    for (const [x, y, size] of spots) assert.ok(Math.hypot(x, y) + 21 * size <= round, `${spots.length} kinds: a good at ${x},${y} sticks out of the plate`);
-    for (const [i, [x, y, size]] of spots.entries()) for (const other of spots.slice(i + 1)) assert.ok(Math.hypot(x - other[0], y - other[1]) >= 42 * size, "two goods touch");
-    assert.ok(signsY - (turn % 180 === 0 ? 30 : 50) >= middleY + round, "the points cover the plate");
+    const picture = page.statue.pricePicture(1);
+    const [, halfWide, halfHigh] = picture.match(/class="plate" x="-([\d.]+)" y="-([\d.]+)"/).map(Number);
+    const [, x, y, turned] = picture.match(/translate\(([\d.]+),([\d.]+)\) rotate\((\d+)\)/).map(Number);
+    assert.equal(turned, turn);
+    const [right, down] = turn % 180 === 0 ? [halfWide, halfHigh + 16] : [halfHigh + 16, halfWide];
+    assert.ok(x - right >= left && x + right <= left + wide && y + down <= top + high, "Safari takes no tap outside the box");
+    const spots = [...picture.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)"><circle class="reach"[^>]*><g[^>]* transform="scale\(([\d.]+)\)/g)].map(([, ...numbers]) => numbers.map(Number));
+    assert.ok(spots.length >= 3);
+    for (const [spotX, spotY, size] of spots) assert.ok(Math.abs(spotX) + 16 * size <= halfWide && spotY + 16 * size <= halfHigh, `a good at ${spotX},${spotY} sticks out of the card`);
+    for (const [i, [spotX, , size]] of spots.entries()) if (i > 0) assert.ok(spotX - spots[i - 1][0] >= 30 * size, "two goods touch");
   }
 });
 
-test("D439: the offering takes a tap a little outside its round plate too", () => {
+test("D439: the offering takes a tap a little outside its card too", () => {
   const picture = pageWith(gameWith({ goods: GOODS(1, 1, 1, 0) })).statue.pricePicture(1);
-  assert.ok(Number(picture.match(/class="reach" r="(\d+)" fill="transparent"/)?.[1]) >= 62);
+  const [, around] = picture.match(/class="around" x="-([\d.]+)"/), [, card] = picture.match(/class="plate" x="-([\d.]+)"/);
+  assert.ok(Number(around) > Number(card));
 });
 
 test("D411: who has all four kinds sees three bright goods and a pale one, and who has three sees three", () => {

@@ -294,7 +294,7 @@ test("D569: a temple that has called her has no fires any more", () => {
   assert.equal(resting(), 1);
 });
 
-test("D570: the sign for building has a gold ring for every player, and a wonder has a star", () => {
+test("D570: the sign for building has a gold ring for every player, and a wonder has the same sign in gold", () => {
   assert.match(html, /\.glow \{ fill: none; stroke: #ffc93c;/);
   const { game, page } = withMinotaur(false);
   const signs = [1, 2].map((player) => {
@@ -308,5 +308,5 @@ test("D570: the sign for building has a gold ring for every player, and a wonder
   assert.match(signs[0], /class="toBuild"><rect class="glow"/);
   assert.doesNotMatch(signs[0], /polygon/);
   assert.equal(signs[0], signs[1]);
-  assert.match(Painter.wonderSign("oracle"), /polygon/);
+  assert.match(Painter.buildSign(["oracle"]), /class="toBuild"><rect class="glow"[^>]*><rect [^>]*fill="#ffd36b"/);
 });

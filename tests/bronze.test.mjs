@@ -76,16 +76,16 @@ test("D762: the plate of a wonder shows +17 with bronze and +12 when one keeps i
   assert.equal(numberOn(), "12");
 });
 
-test("D762: a tap on a wonder says the points that it brought", () => {
+test("D762: a tap on a wonder says what it pays every evening", () => {
   const range = siteOn("M"), game = gameWith(goods(1, 0, 0, 1, 1), { age: 3, missing: 3, sites: [range] });
   game.build(range, "oracle");
-  assert.match(new Explainer(pageWith(game)).house(range, range.wonder), />17</);
+  assert.match(new Explainer(pageWith(game)).house(range, range.wonder), /\+2</);
 });
 
-test("D763: the price list says +5 with bronze at the gift and at each wonder, and nowhere else", () => {
+test("D763: the price list says once, below its lines, that bronze brings +5", () => {
   const ages = { age: LAST, missing: 5 };
-  for (const kind of ["gift", "oracle", "stadium", "library"]) assert.match(PriceList.pointsPicture(kind, ages), /\+5 with [\s\S]*bronze/, kind);
-  for (const kind of ["theatre", "agora"]) assert.doesNotMatch(PriceList.pointsPicture(kind, ages), /bronze/, kind);
+  assert.match(readAloud(new PriceList(pageWith(gameWith(goods(1, 1, 1, 1, 1)))).morePicture()), /bronze[\s\S]*\+5/);
+  for (const kind of ["gift", "oracle", "stadium", "library", "theatre", "agora"]) assert.doesNotMatch(PriceList.pointsPicture(kind, ages), /bronze/, kind);
   assert.match(readAloud(html), /<b>Mountains<\/b> give <b>2 stones and 1 bronze<\/b>/);
   assert.match(html, /Then you get <b>5 points more<\/b>, every time/);
 });
@@ -170,12 +170,6 @@ test("D736: a tap on the plate changes what is kept, the plate stays open, and t
   same([Object.values(game.civilisation.goods[0]).reduce((sum, one) => sum + one), game.score.totals[0]], [2, 3]);
 });
 
-test("D737: below the plate stands +8 now with bronze, and +3 without", () => {
-  const ages = { age: LAST, missing: 5 };
-  assert.match(Statue.promise(0, ages, 5), />\+8</);
-  assert.match(Statue.promise(0, ages), />\+3</);
-});
-
 test("D738: 96 cards, 10 of them with a labyrinth", () => {
   const { cards } = new Pile(), count = (edges) => cards.filter((one) => one === edges).length;
   same([cards.length, ...["HPPP", "HPHP", "PRPR", "MPPP"].map(count)], [96, 8, 2, 5, 7]);
@@ -186,8 +180,8 @@ test("D740: a labyrinth that one holds, the price list and \"How to play\" speak
   game.board.put(new Card("HPPP"), 0, 1, 1);
   page.view.cardSize = 100;
   const says = () => page.explainer.land(game.board.at(0, 1), "H", [50, 10]).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
-  assert.match(says(), /Goods\W+2\s+bronze/);
-  assert.match(says(), /Lets out\W+Minotaur/);
+  assert.match(says(), /closed\W+bronze\s+bronze/);
+  assert.match(says(), /bronze\s+Minotaur/);
   game.civilisation = null;
   assert.doesNotMatch(says(), /bronze/);
   assert.match(readAloud(html), /Close a <b>labyrinth<\/b> and you get <b>2 bronze<\/b>/);

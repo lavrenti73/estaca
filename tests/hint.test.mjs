@@ -110,14 +110,14 @@ test("D467: who has a fish and may act throws it, and otherwise a tap on Scylla 
   }
 });
 
-test("D468: a wonder has a large plate with its name, its points and all goods in one row", () => {
+test("D468: a wonder has a large card with its points and all goods in one row", () => {
   for (const [goods, inRow] of [[[1, 1, 1, 0], 0], [[1, 1, 1, 1], 4]]) {
     const game = gameWith("medusa");
     game.civilisation.goods[0] = Object.fromEntries(Object.keys(game.civilisation.goods[0]).map((good, i) => [good, goods[i]]));
     const picture = pageWith(game).painter.wonderPicture("lighthouse");
-    same(texts({ markup: picture }), ["Lighthouse", "+12", "+2"]);
+    same(texts({ markup: picture }), ["+12", "+2"]);
     assert.match(picture, /class="choice wonder" data-kind="lighthouse"/);
-    const spots = [...picture.matchAll(/data-good=.*?translate\((-?\d+),(\d+)\)/g)];
+    const spots = [...picture.matchAll(/data-good=.*?translate\((-?[\d.]+),(\d+)\)/g)];
     assert.equal(spots.length, inRow);
     assert.ok(new Set(spots.map(([, , y]) => y)).size <= 1);
   }

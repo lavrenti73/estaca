@@ -110,16 +110,6 @@ test("D487: a building, a gift and a fish are paid first, and a payment that fai
   same([game.score.totals, game.civilisation.ages.stones], [[0, 0], []]);
 });
 
-test("D488: the plate of Athena shows as many stones as the rules give", () => {
-  const game = new Game(undefined, undefined, 2, null, true);
-  const { ages } = game.civilisation;
-  ages.addBuilding();
-  ages.addThanks();
-  assert.equal(ages.stones.length, 2);
-  const ways = new Map(Statue.waysToFinish({ ages, scourges: { out: "scylla", awaited: [] } }).map(({ way, number }) => [way, number]));
-  same([ways.get("missing"), ways.get("building")], [ages.missing, "+1"]);
-});
-
 test("D489: a card is laid somewhere, turned until it fits, and never for a coin", () => {
   const game = new Game(Object.assign(new Pile(), { cards: ["PPPR", "PPPR"] }), new Card("PPRP"));
   game.reveal();

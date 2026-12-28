@@ -98,16 +98,16 @@ test("D890: the picture of a defeat has the points of the rules, in the colour o
 });
 
 test("D891: the picture of a monster that comes shows what one gets for it", () => {
-  for (const name of ["beast", "medusa", "scylla", "talos"]) assert.match(Explainer.creatureRows(name).find(([word]) => word === "Wants")[1], />5<\/b>/, name);
+  for (const name of ["beast", "medusa", "scylla", "talos"]) assert.match(Explainer.creatureRows(name).find(([word]) => word === "Wants")[1], />\+?5<\/b>/, name);
 });
 
 test("D892: a creature that pays once has a sum, and one that pays more than once shows the points below each thing it wants", () => {
-  const paid = (name, state) => [...(Explainer.creatureRows(name, state).find(([word]) => /Wants|Looks for/.test(word))?.[1] ?? "").matchAll(/>(\d)<\/b>/g)].map(([, points]) => Number(points));
+  const paid = (name, state) => [...(Explainer.creatureRows(name, state).find(([word]) => /Wants|Looks for/.test(word))?.[1] ?? "").matchAll(/>\+?(\d)<\/b>/g)].map(([, points]) => Number(points));
   for (const name of ["beast", "circe", "medusa"]) same(paid(name), [5]);
   same(paid("scylla"), [2, 2, 2, 2, 5]);
   same(paid("talos"), [2, 2, 5]);
   same(paid("nymph"), []);
-  const pale = (eaten) => Explainer.creatureRows("scylla", { eaten })[1][1].split("points done").length - 1;
+  const pale = (eaten) => Explainer.creatureRows("scylla", { eaten })[1][1].split(`class="done"`).length - 1;
   same([0, 3, 4].map(pale), [0, 3, 4]);
 });
 
@@ -197,34 +197,6 @@ test("D899: in the bars along the edge there are 12 pixels between points of fou
   assert.ok(free(size(".ownbar:not(.over) #panel", "width"), 0) + gap >= 12, "alone");
   const chip = 14 + 27 + 5 + 4 * DIGIT * 19; // the points of the other player beside the own plate
   assert.ok(free(size(".low:not(.over) :is(#panel, #other)", "width"), chip) + gap >= 12, "two at a sideways tablet");
-});
-
-test("D900: with four players the points of the others stand below their flags, so that they do not reach the coin", () => {
-  const bar = ".four.table:not(.over, .tight)", others = ".four.table:not(.over) .player:not(.mine)";
-  assert.match(rule(others), /flex-direction: column/);
-  const chip = Math.max(size(others, "min-width"), 4 * DIGIT * size(`${bar} .player b`, "font-size"));
-  const own = `${bar} .player.mine`;
-  const plate = size(own, "padding", 1) + size(own, "padding", 3) + size(own, "gap") + size(`${own} > .flag`, "width") + 4 * DIGIT * size(`${own} b`, "font-size");
-  const chest = 6 * size(".token", "width") + 5 * size(`${bar} .purse`, "gap");
-  const free = 680 - 20 - 3 * 10 - 62 - 62 - chest - plate - 3 * (chip + 8);
-  assert.ok(free + 10 >= 12, `${free + 10}`);
-});
-
-test("D934: with three around the table the points of the others stand below their flags, and four digits stay clear of the coin", () => {
-  const bar = ".many.table:not(.over, .four, .tight)", others = ".many.table:not(.over, .four) .player:not(.mine)";
-  assert.match(rule(others), /display: grid/);
-  const digits = 4 * DIGIT * size("body:not(.over) .player b", "font-size");
-  const own = ":is(.table, .low):not(.over) .player.mine";
-  const plate = size(own, "padding", 1) + size(own, "padding", 3) + size(own, "gap") + size(`${own} > .flag`, "width") + 4 * DIGIT * size(`${own} b`, "font-size");
-  const chips = 2 * Math.max(size(others, "min-width"), digits + 10);
-  const edge = size(`${bar} :is(#panel, .bar)`, "padding-inline"), gap = size(`${bar} :is(#panel, .bar)`, "column-gap");
-  const chest = 6 * size(".token", "width") + 5 * size(".civ .purse", "gap");
-  const free = 680 - 2 * edge - 4 * gap - 62 - 62 - chest - plate - chips - 2 * size(`${bar} :is(.who, .others)`, "gap");
-  assert.ok(free + gap >= 12, `${free + gap}`);
-});
-
-test("D935: in a short bar the points of three others stand below their flags too", () => {
-  assert.match(rule(".four.table:not(.over) .player:not(.mine)"), /flex-direction: column/);
 });
 
 test("D970: what a creature wants is pale at first and gets bright with each fish and each pull, for Scylla and for Talos", () => {

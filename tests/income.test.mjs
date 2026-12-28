@@ -70,7 +70,7 @@ test("D944: in the evening each building and each wonder shows its number, and h
 test("D945: the price list, the plate of a long press and \"How to play\" say what each one pays", () => {
   for (const kind of KINDS) {
     const { game, site } = gameWith(kind), page = pageWith(game);
-    assert.match(words(PriceList.pointsPicture(kind, { age: 1, missing: 0 })), new RegExp(`\\+${EVERY[kind]} ?every evening`), kind);
+    assert.match(words(PriceList.pointsPicture(kind, { age: 1, missing: 0 })), new RegExp(`\\+${EVERY[kind]} ?in the evening`), kind);
     assert.match(words(page.explainer.house(site, site.building ?? site.wonder)), new RegExp(`Every evening.*\\+${EVERY[kind]}`), kind);
   }
   const rules = words(html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0]);
@@ -159,7 +159,7 @@ test("D946: while one aims, a tap on a building aims at the tile that carries it
   const element = { dataset: { row: String(house.row), column: String(house.column) } };
   controls.tapMap({ target: { closest: (selector) => (selector === ".target" ? element : null) } });
   same(page.aim.target, theirs.home);
-  assert.match(words(told), /Theatre.*Cost.*stone ?= ?\d/, "D968: the plate before the shot");
+  assert.match(words(told), /Theatre.*Cost.*stone ?= ?\+\d/, "D968: the plate before the shot");
   game.shoot(site, page.aim.target);
   game.suffer();
   assert.ok(!game.civilisation.sites.some(({ building }) => building?.kind === "theatre"), "the theatre falls");

@@ -20,7 +20,6 @@ function trayOf(game) {
 
 test("D591: the numbers in the bars are light, and the own plate has more room than its flag needs", () => {
   assert.match(rule("body:not(.over) :is(.player b, .token)"), /font-weight: 500/);
-  assert.match(rule("body:not(.over) .player > i:not(:empty)"), /font-weight: 500/);
   assert.match(rule(".tribute"), /font-weight: 500/);
   const own = ":is(.table, .low):not(.over) .player.mine";
   assert.match(rule(own), /height: 62px; padding: 0 17px 0 13px/);
