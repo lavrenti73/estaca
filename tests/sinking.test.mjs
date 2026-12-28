@@ -118,9 +118,10 @@ test("D957: the crown waits for the finale, and tells afterwards what each one s
   sinking.take(treasureOf(sinking));
   sinking.taken = sinking.most;
   sinking.take(treasureOf(sinking));
-  assert.match(Finale.storyOf(sinking, 2), /saved 5/);
-  assert.match(Finale.storyOf(sinking, 1), /lost 15/);
-  assert.match(Finale.endOf(sinking), /maelstrom/);
+  const aloud = (player) => Finale.storyOf(sinking, player).replace(/<[^>]*>/g, "");
+  assert.equal(aloud(2), "saved +5");
+  assert.equal(aloud(1), "lost 15");
+  assert.equal(Finale.endOf(sinking), "", "the ship in the maelstrom says it");
 });
 
 test("D969: until the finale is over nobody has won yet, and a map with too few things has none", () => {

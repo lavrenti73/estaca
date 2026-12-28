@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="66">
+<meta name="version" content="67">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -474,7 +474,7 @@
   :is(.medal, #sceneWords) h3 { z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; margin: -20px 0 0; padding: 2px 16px; border: 2px solid var(--aegean); border-radius: 18px; background: var(--paper); font-size: 19px; line-height: 1.2; white-space: nowrap; }
   .medal .disc { order: -1; } .medal h3 .flag { width: 26px; height: 26px; margin: 0 -9px 0 0; }
   #plate p { margin: 5px 0 0; }
-  :is(#plate h3, #crown td) .flag svg { width: 100%; height: 100%; vertical-align: baseline; }
+  #plate h3 .flag svg { width: 100%; height: 100%; vertical-align: baseline; }
   /* The name, and then rows: a word and its symbols. */
   .rows { display: grid; justify-items: center; gap: 6px; margin: 6px 0 0; }
   .rows > div, .medal .now { box-sizing: border-box; min-height: 48px; padding: 6px 18px; border: 2px solid var(--aegean); border-radius: 26px; background: var(--paper); } .rows > div { display: flex; align-items: center; }
@@ -577,7 +577,6 @@
   .new { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: center; margin: 12px 0; text-align: left; font-size: 17px; line-height: 1.35; }
   .new > svg { display: block; width: 54px; height: 54px; }
   .new > p { margin: 0; }
-  #crown td small { margin-left: 8px; } #crown td .flag { margin-right: 7px; } #crown .safe { color: #0b6b45; } #crown .lost { color: #b3261e; }
   @media (max-height: 500px) and (orientation: landscape) {
     #sinking .field, #sinking.around .field { inset: 54px 244px 0 0; }
     #sinking .crew { padding: 4px; } #sinking .crew > div { padding: 2px 8px; }
@@ -708,14 +707,29 @@
   /* The one button that goes on has the colours of the setting sun. */
   dialog :is(#enter, #playAgain, #end, #close, #update) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
   /* ---- The end: who gets the crown. */
-  #crown { width: max-content; min-width: min(330px, 92vw, 92vh); max-width: min(470px, 92vw, 92vh); max-height: 96vh; text-align: center; overflow: auto; transition: rotate .4s; }
-  #crown .turnIt { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; background: var(--sand); color: var(--dark); font-size: 26px; line-height: 1; }
-  #crown > div { padding-top: 40px; }
-  #crown > button:not(.turnIt) { min-height: 50px; padding: 6px 26px; font-size: 19px; } #crown #lookBack { background: none; color: var(--dark); text-decoration: underline; }
-  .crowned { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; padding: 8px 10px; border-radius: 16px; background: var(--sand); text-align: left; font-size: 17px; line-height: 1.25; } .crowned > svg { flex: none; width: 92px; height: 92px; } .crowned b { font-size: 20px; } .crowned .named .flag { display: none; }
-  #crown table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 17px; } #crown td { padding: 4px 6px; border-top: 1px solid #14233f22; text-align: right; } #crown td:first-child { text-align: left; } #crown td svg { height: 22px; width: 26px; vertical-align: -5px; }
-  @media (max-height: 760px) { #crown { padding: 14px 16px; } }
-  @media (max-width: 480px), (max-height: 560px) { .crowned > svg { width: 64px; height: 64px; } }
+  /* No window: medallions in front of the dark map. The large one is the setting sun with whoever won, the small ones are the others. */
+  #crown { width: max-content; max-width: min(560px, 96vw, 96vh); max-height: 96vh; padding: 8px 10px 12px; border: 0; background: none; text-align: center; overflow: auto; transition: rotate .4s; }
+  #crown > div { display: grid; justify-items: center; }
+  #crown .medal .disc { width: 236px; height: 236px; border-width: 7px; border-color: var(--own, var(--gold)); background: none; box-shadow: 0 6px 22px #0008; }
+  #crown .small .disc { width: 104px; height: 104px; border-width: 5px; background: linear-gradient(#fff8e2 68%, #f7e2b0 68%); box-shadow: 0 4px 12px #0007; }
+  #crown .disc svg { width: 100%; height: 100%; margin: 0; }
+  #crown .disc text { font: 700 58px Commissioner, system-ui, sans-serif; text-anchor: middle; fill: var(--dark); } #crown .small .disc text { font-size: 34px; }
+  #crown .medal h2 { z-index: 1; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 46px; max-width: 330px; margin: -28px 0 0; padding: 4px 22px; border: 2px solid var(--aegean); border-radius: 23px; background: var(--paper); font: 700 24px/1.15 Commissioner, system-ui, sans-serif; text-wrap: balance; }
+  #crown .medal .flag { display: none; } #crown h2 .head svg, #crown h3 .head svg { display: block; width: 34px; height: 34px; } #crown h3 .head svg { width: 26px; height: 26px; }
+  #crown .pill { margin-top: 7px; } #crown .safe { color: #0b6b45; } #crown .lost .number { text-decoration: line-through; opacity: .75; }
+  #crown .rest { display: flex; justify-content: center; gap: 18px; margin-top: 14px; } #crown .rest h3 { font-size: 17px; min-height: 32px; padding: 2px 13px; margin-top: -18px; }
+  #crown p { box-sizing: border-box; max-width: 340px; margin: 14px 0 0; padding: 7px 18px; border-radius: 20px; background: #14233fcc; color: #fff; text-wrap: balance; }
+  #crown > button:not(.turnIt) { min-height: 50px; margin: 16px 5px 0; padding: 6px 26px; font-size: 19px; } #crown #lookBack { border: 2px solid #fff9; border-radius: 25px; background: #14233fcc; }
+  #crown .turnIt { position: absolute; z-index: 2; right: calc(50% - 142px); top: 8px; width: 48px; height: 48px; min-height: 0; padding: 0; border: 2px solid var(--dark); border-radius: 50%; background: var(--paper); color: var(--dark); font-size: 26px; line-height: 1; } #crown .turnIt[hidden] { display: none; }
+  #crown:focus, #crown button:focus:not(:focus-visible) { outline: none; }
+  /* Meanwhile nothing says the same a second time. */
+  body:has(#crown[open]) :is(#panel, #other, #bars, #zoom) { visibility: hidden; }
+  /* A phone held sideways: the winner on the left, all else beside it. */
+  @media (max-height: 560px) and (orientation: landscape) {
+    #crown { max-width: 96vw; } #crown[open] { display: grid; grid-template-columns: auto auto; align-content: center; column-gap: 18px; }
+    #crown > div { display: contents; } #crown .won { grid-area: 1 / 1 / 5 / 2; align-self: center; } #crown .won .disc { width: 200px; height: 200px; } #crown :is(.rest, p) { grid-column: 2; align-self: center; justify-self: center; margin-top: 4px; }
+    #crown > button:not(.turnIt) { grid-column: 2; min-height: 44px; margin-top: 8px; } #crown .turnIt { right: auto; left: 8px; } #crown .small .disc { width: 84px; height: 84px; }
+  }
 </style>
 </head>
 <body>
@@ -802,7 +816,7 @@
 <div id="plate" role="status" hidden></div>
 <div id="tip" role="status" hidden></div>
 <div id="wrath" role="status" hidden></div>
-<dialog id="crown"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="lookBack">Look at the map</button><button id="playAgain">New game</button></dialog>
+<dialog id="crown" tabindex="-1"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="lookBack">Look at the map</button><button id="playAgain">New game</button></dialog>
 <dialog id="prices" aria-label="What each building costs"></dialog>
 <dialog id="rulebook">
   <h2>How to win points</h2>
@@ -3603,7 +3617,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 66, made: "28 Dec 2026, 19:31" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 67, made: "28 Dec 2026, 20:47" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -14410,11 +14424,15 @@ class Finale {
     if (!sinking) return "";
     const one = sinking.crew[player - 1];
     const worth = Sinking.worthOf(one);
-    return one.state === "safe" ? `<small class="safe">saved ${worth}</small>` : `<small class="lost">lost ${worth}</small>`;
+    if (worth === 0) return "";
+    const isSafe = one.state === "safe";
+    const ship = `<svg viewBox="-20 -22 40 36" aria-hidden="true">${SHIP_PICTURE}</svg>`;
+    const lost = `<svg viewBox="-50 -50 100 100" aria-hidden="true">${SPIRAL}<g style="filter:grayscale(1)">${at(0, 6, 1.7, SHIP_PICTURE)}</g></svg>`;
+    return `<b class="pill ${isSafe ? "safe" : "lost"}">${isSafe ? ship : lost}<span class="hidden">${isSafe ? "saved" : "lost"} </span><span class="number">${isSafe ? "+" : ""}${worth}</span></b>`;
   }
   static endOf(sinking) {
     if (!sinking) return "";
-    if (sinking.isBroken) return "The maelstrom took every ship that was still there.";
+    if (sinking.isBroken) return ""; // one sees it at the ships
     const spare = sinking.holds - sinking.taken;
     if (spare < SINKING.worth.building) return "One more building, and the island would have gone down!";
     if (spare < SINKING.worth.wonder) return "One more wonder, and the island would have gone down!";
@@ -14450,26 +14468,43 @@ class Crown {
     }
     page.draw();
     byId("crown").querySelector("div").innerHTML = this.words();
+    byId("crown").querySelector(".turnIt").hidden = Boolean(game.rival); // alone nobody sits on the other side
     this.openFor(byId("crown"), game.score.winners[0] || game.mover);
+    byId("crown").focus?.(); // else the browser marks its first button, as if one had to tap it
   }
   get mustWait() {
     const { page } = this;
     return dialogIsOpen() || page.waitsForAge || page.showsScene || page.rage.isOn || page.changing || page.signs.payday !== null;
   }
+  // The winner in the setting sun, and below it the others, the best first.
   words() {
-    const { winners, totals } = this.game.score;
-    const name = (player) => this.page.banner.named(`Player ${player}`);
-    const flags = winners.map((player, i) => `<g transform="translate(${-21 + (i - (winners.length - 1) / 2) * 22},-22) scale(2.200)">${emblem(player)}</g>`).join("");
-    const crowned = `<svg viewBox="-56 -56 112 112" aria-hidden="true">${WREATH}${flags}</svg>`;
-    const names = winners.map(name).join(" and ");
-    const isMany = winners.length > 1 || (this.page.banner.rivalName && winners[0] === PERSON); // "You win"
-    const title = `${names} ${isMany ? "win" : "wins"}!`;
-    // One winner has everything in the box with the wreath, and the table is for the others. It stands there only if there are any.
-    const alone = winners.length === 1 ? winners[0] : 0;
-    const byPoints = totals.map((points, i) => ({ player: i + 1, points })).filter(({ player }) => player !== alone).sort((a, b) => b.points - a.points);
-    const rows = byPoints.map(({ player, points }) => `<tr><td>${name(player)}</td><td><b>${points}</b> points${Finale.storyOf(this.game.sinking, player)}</td></tr>`).join("");
-    const story = alone ? Finale.storyOf(this.game.sinking, alone) : "";
-    return `<h2 class="hidden">${title}</h2><div class="crowned">${crowned}<span><b>${names}</b><br>${Math.max(...totals)} points${story}</span></div><p>${Finale.endOf(this.game.sinking)}</p><table>${rows}</table>`;
+    const { sinking, score: { winners, totals } } = this.game;
+    const names = winners.map((player) => this.nameOf(player)).join(" and ");
+    const isMany = winners.length > 1 || (this.game.rival && winners[0] === PERSON); // "You win"
+    const others = this.page.banner.everybody().filter((player) => !winners.includes(player)).sort((one, other) => totals[other - 1] - totals[one - 1]);
+    const stories = winners.map((player) => Finale.storyOf(sinking, player)).join(" ");
+    const small = others.map((player) => {
+      const picture = `<svg viewBox="0 0 94 94" aria-hidden="true">${at(28, 9, 1.9, emblem(player))}<text x="47" y="75">${totals[player - 1]}</text></svg>`;
+      return `<div class="medal small player${player}"><div class="disc">${picture}</div><h3>${this.nameOf(player)}${this.headOf(player)}<span class="hidden">, <b>${totals[player - 1]}</b> points</span></h3>${Finale.storyOf(sinking, player)}</div>`;
+    });
+    const whose = winners.length === 1 ? ` player${winners[0]}` : "";
+    const end = Finale.endOf(sinking);
+    return `<div class="medal won${whose}"><div class="disc">${Crown.sunPicture(winners, Math.max(...totals))}</div><h2>${names} ${isMany ? "win" : "wins"}!${winners.map((player) => this.headOf(player)).join("")}<span class="hidden"> <b>${Math.max(...totals)}</b> points</span></h2><span>${stories}</span></div>${small.length > 0 ? `<div class="rest">${small.join("")}</div>` : ""}${end ? `<p>${end}</p>` : ""}`;
+  }
+  nameOf(player) {
+    return Banner.nameOf(player, this.page.banner.rivalName);
+  }
+  headOf(player) {
+    const { rival } = this.game;
+    return rival && player !== PERSON ? `<span class="head">${headPicture(rival.name, this.game.score.winners.includes(player) ? "glad" : "calm", SMALL_HEADS)}</span>` : "";
+  }
+  // The sun sets behind the emblems of whoever won, in their wreath, and their points stand on it.
+  static sunPicture(winners, points) {
+    const size = 2.5 / Math.max(1, winners.length ** 0.6);
+    const emblems = winners.map((player, i) => at((i - winners.length / 2) * 21 * size + size / 2, -10 * size, size, emblem(player))).join("");
+    const rays = times(13, (i) => `<path d="M-7,-92L0,-150L7,-92z" transform="rotate(${15 * i - 90})"/>`).join("");
+    const waves = [48, 90, 132, 174].map((x) => [x, 189]).map(([x, y]) => `<path d="M${x - 9},${y}q4.500,-5 9,0t9,0" fill="none" stroke="#d9f5f5" stroke-width="2.200" stroke-linecap="round"/>`).join("");
+    return `<svg viewBox="0 0 222 222" aria-hidden="true"><defs><linearGradient id="lastEvening" x2="0" y2="1"><stop stop-color="#e8745a"/><stop offset=".55" stop-color="#ffb75e"/><stop offset="1" stop-color="#ffe3a6"/></linearGradient></defs><rect width="222" height="222" fill="url(#lastEvening)"/><g transform="translate(111,112)"><g fill="#ffe9b8" opacity=".55">${rays}</g><circle r="86" fill="#fff3cf"/></g><path d="M0,181H222V222H0z" fill="#2f7fae"/>${waves}<g transform="translate(111,76) scale(1.080)">${WREATH}${emblems}</g><text x="111" y="173">${points}</text></svg>`;
   }
   openFor(box, player) {
     this.turn = this.page.view.turnOf(player);

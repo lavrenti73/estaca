@@ -470,3 +470,21 @@ Not checked: how all this sounds. It was cut and placed by measuring, and nobody
 **For the validation:** R524: one rooster only, or the same crow again and again. R525: two bolts fall, and it thunders once.
 
 **Verdict of the student, 28 Dec, 20:21:** "accept".
+
+## Step 64, version 67
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N213 to N215, R526 to R528, D1019 to D1024. No new box and no new arrow |
+| Implementation | Design | `verify.mjs`: no gap. All 1340 tests pass. The six new tests were written after the first sketch in the code; each of them fails on the code from before its change |
+| Every points pill, measured in Chromium | R527 | On the map, in the evening, kept back, at the statue, in the picture of a monster and in flight, with 5, 10 and 18 points, two and four players, tablet and phone both ways. Before: cut off in flight and in the picture of a monster, and "+10" lay on the emblem. Now whole, and no number touches anything. On a phone a pill can start to fly from a building that lies outside the screen, as before |
+| Played in Chromium | R526, R528 | The sinking island to its end, three players on a tablet, against the Fox on a phone, against the Owl on a phone held sideways. "Look at the map" and "New game" work. A theatre, a wonder and gifts with real taps |
+
+Not checked: a real iPad, Safari, a whole game from its first tile, no code review.
+
+**For the validation**, after a game: did you see one of these?
+
+- R526: a hole in the middle of a round popup, or a good that is covered.
+- R527: a pill with a straight end, or a number on the emblem.
+- R528: the result or "New game" twice, words that stick together, or an empty part at the end of the game.
+- N213: it still looks empty. N214: a pill is cut off. N215: it could still be nicer.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="66">
+<meta name="version" content="67">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -468,14 +468,14 @@
   /* A popup is a medallion: the picture in a round frame, the name on its lower edge, and below it the pills, and each sum in a capsule of its own. */
   #plate { position: fixed; z-index: 5; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(376px, 94vw); color: var(--dark); filter: drop-shadow(0 4px 10px #0007); font-size: 16px; line-height: 1.35; pointer-events: none; }
   .medal { display: flex; flex-direction: column; align-items: center; }
-  .medal .disc { display: grid; place-items: center; box-sizing: border-box; width: 116px; height: 116px; border: 5px solid var(--own, var(--aegean)); border-radius: 50%; background: linear-gradient(#fff8e2 68%, #f7e2b0 68%); overflow: hidden; }
-  .medal .disc svg { width: 78px; height: 74px; } .medal .disc.whole svg { width: 100%; height: 100%; } .medal .disc.closed { border-color: var(--gold); border-width: 8px; }
+  .medal .disc { display: grid; place-items: center; box-sizing: border-box; width: 104px; height: 104px; border: 5px solid var(--own, var(--aegean)); border-radius: 50%; background: linear-gradient(#fff8e2 68%, #f7e2b0 68%); overflow: hidden; }
+  .medal .disc svg { width: 78px; height: 72px; margin-bottom: 8px; } .medal .disc.whole svg { width: 100%; height: 100%; margin: 0; } .medal .disc.closed { border-color: var(--gold); border-width: 8px; }
   .rows > .bare, .medal .now:has(button) { min-height: 0; padding: 0; border: 0; background: none; }
   #plate[hidden] { display: none; }
   :is(.medal, #sceneWords) h3 { z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; margin: -20px 0 0; padding: 2px 16px; border: 2px solid var(--aegean); border-radius: 18px; background: var(--paper); font-size: 19px; line-height: 1.2; white-space: nowrap; }
   .medal .disc { order: -1; } .medal h3 .flag { width: 26px; height: 26px; margin: 0 -9px 0 0; }
   #plate p { margin: 5px 0 0; }
-  :is(#plate h3, #crown td) .flag svg { width: 100%; height: 100%; vertical-align: baseline; }
+  #plate h3 .flag svg { width: 100%; height: 100%; vertical-align: baseline; }
   /* The name, and then rows: a word and its symbols. */
   .rows { display: grid; justify-items: center; gap: 6px; margin: 6px 0 0; }
   .rows > div, .medal .now { box-sizing: border-box; min-height: 48px; padding: 6px 18px; border: 2px solid var(--aegean); border-radius: 26px; background: var(--paper); } .rows > div { display: flex; align-items: center; }
@@ -578,7 +578,6 @@
   .new { display: grid; grid-template-columns: 54px 1fr; gap: 14px; align-items: center; margin: 12px 0; text-align: left; font-size: 17px; line-height: 1.35; }
   .new > svg { display: block; width: 54px; height: 54px; }
   .new > p { margin: 0; }
-  #crown td small { margin-left: 8px; } #crown td .flag { margin-right: 7px; } #crown .safe { color: #0b6b45; } #crown .lost { color: #b3261e; }
   @media (max-height: 500px) and (orientation: landscape) {
     #sinking .field, #sinking.around .field { inset: 54px 244px 0 0; }
     #sinking .crew { padding: 4px; } #sinking .crew > div { padding: 2px 8px; }
@@ -605,6 +604,8 @@
   #statue .thanks, #statue .mason, #statue .peeps { pointer-events: none; }
   .owl .wings { visibility: hidden; }
   .dusk { position: fixed; z-index: 2; width: 120px; height: 120px; margin: -60px 0 0 -60px; pointer-events: none; }
+  /* Room for the widest sign, with what falls above it: an svg cuts off what is outside. */
+  .flying.points { left: -60px; top: -60px; width: 120px; height: 120px; }
   .flyingOwl { left: -38px; top: -38px; width: 76px; height: 76px; }
   /* Who builds: one swings a hammer, and one walks with a stone. */
   .stroke { transform-origin: 1.5px -2.5px; animation: strike 1s ease-in infinite; }
@@ -707,14 +708,29 @@
   /* The one button that goes on has the colours of the setting sun. */
   dialog :is(#enter, #playAgain, #end, #close, #update) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
   /* ---- The end: who gets the crown. */
-  #crown { width: max-content; min-width: min(330px, 92vw, 92vh); max-width: min(470px, 92vw, 92vh); max-height: 96vh; text-align: center; overflow: auto; transition: rotate .4s; }
-  #crown .turnIt { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; background: var(--sand); color: var(--dark); font-size: 26px; line-height: 1; }
-  #crown > div { padding-top: 40px; }
-  #crown > button:not(.turnIt) { min-height: 50px; padding: 6px 26px; font-size: 19px; } #crown #lookBack { background: none; color: var(--dark); text-decoration: underline; }
-  .crowned { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 8px 0; padding: 8px 10px; border-radius: 16px; background: var(--sand); text-align: left; font-size: 17px; line-height: 1.25; } .crowned > svg { flex: none; width: 92px; height: 92px; } .crowned b { font-size: 20px; } .crowned .named .flag { display: none; }
-  #crown table { width: 100%; margin: 8px 0 12px; border-collapse: collapse; font-size: 17px; } #crown td { padding: 4px 6px; border-top: 1px solid #14233f22; text-align: right; } #crown td:first-child { text-align: left; } #crown td svg { height: 22px; width: 26px; vertical-align: -5px; }
-  @media (max-height: 760px) { #crown { padding: 14px 16px; } }
-  @media (max-width: 480px), (max-height: 560px) { .crowned > svg { width: 64px; height: 64px; } }
+  /* No window: medallions in front of the dark map. The large one is the setting sun with whoever won, the small ones are the others. */
+  #crown { width: max-content; max-width: min(560px, 96vw, 96vh); max-height: 96vh; padding: 8px 10px 12px; border: 0; background: none; text-align: center; overflow: auto; transition: rotate .4s; }
+  #crown > div { display: grid; justify-items: center; }
+  #crown .medal .disc { width: 236px; height: 236px; border-width: 7px; border-color: var(--own, var(--gold)); background: none; box-shadow: 0 6px 22px #0008; }
+  #crown .small .disc { width: 104px; height: 104px; border-width: 5px; background: linear-gradient(#fff8e2 68%, #f7e2b0 68%); box-shadow: 0 4px 12px #0007; }
+  #crown .disc svg { width: 100%; height: 100%; margin: 0; }
+  #crown .disc text { font: 700 58px Commissioner, system-ui, sans-serif; text-anchor: middle; fill: var(--dark); } #crown .small .disc text { font-size: 34px; }
+  #crown .medal h2 { z-index: 1; display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 46px; max-width: 330px; margin: -28px 0 0; padding: 4px 22px; border: 2px solid var(--aegean); border-radius: 23px; background: var(--paper); font: 700 24px/1.15 Commissioner, system-ui, sans-serif; text-wrap: balance; }
+  #crown .medal .flag { display: none; } #crown h2 .head svg, #crown h3 .head svg { display: block; width: 34px; height: 34px; } #crown h3 .head svg { width: 26px; height: 26px; }
+  #crown .pill { margin-top: 7px; } #crown .safe { color: #0b6b45; } #crown .lost .number { text-decoration: line-through; opacity: .75; }
+  #crown .rest { display: flex; justify-content: center; gap: 18px; margin-top: 14px; } #crown .rest h3 { font-size: 17px; min-height: 32px; padding: 2px 13px; margin-top: -18px; }
+  #crown p { box-sizing: border-box; max-width: 340px; margin: 14px 0 0; padding: 7px 18px; border-radius: 20px; background: #14233fcc; color: #fff; text-wrap: balance; }
+  #crown > button:not(.turnIt) { min-height: 50px; margin: 16px 5px 0; padding: 6px 26px; font-size: 19px; } #crown #lookBack { border: 2px solid #fff9; border-radius: 25px; background: #14233fcc; }
+  #crown .turnIt { position: absolute; z-index: 2; right: calc(50% - 142px); top: 8px; width: 48px; height: 48px; min-height: 0; padding: 0; border: 2px solid var(--dark); border-radius: 50%; background: var(--paper); color: var(--dark); font-size: 26px; line-height: 1; } #crown .turnIt[hidden] { display: none; }
+  #crown:focus, #crown button:focus:not(:focus-visible) { outline: none; }
+  /* Meanwhile nothing says the same a second time. */
+  body:has(#crown[open]) :is(#panel, #other, #bars, #zoom) { visibility: hidden; }
+  /* A phone held sideways: the winner on the left, all else beside it. */
+  @media (max-height: 560px) and (orientation: landscape) {
+    #crown { max-width: 96vw; } #crown[open] { display: grid; grid-template-columns: auto auto; align-content: center; column-gap: 18px; }
+    #crown > div { display: contents; } #crown .won { grid-area: 1 / 1 / 5 / 2; align-self: center; } #crown .won .disc { width: 200px; height: 200px; } #crown :is(.rest, p) { grid-column: 2; align-self: center; justify-self: center; margin-top: 4px; }
+    #crown > button:not(.turnIt) { grid-column: 2; min-height: 44px; margin-top: 8px; } #crown .turnIt { right: auto; left: 8px; } #crown .small .disc { width: 84px; height: 84px; }
+  }
 </style>
 </head>
 <body>
@@ -801,7 +817,7 @@
 <div id="plate" role="status" hidden></div>
 <div id="tip" role="status" hidden></div>
 <div id="wrath" role="status" hidden></div>
-<dialog id="crown"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="lookBack">Look at the map</button><button id="playAgain">New game</button></dialog>
+<dialog id="crown" tabindex="-1"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="lookBack">Look at the map</button><button id="playAgain">New game</button></dialog>
 <dialog id="prices" aria-label="What each building costs"></dialog>
 <dialog id="rulebook">
   <h2>How to win points</h2>
@@ -1983,11 +1999,15 @@ class Civilisation {
   hasOffering(player) {
     return Civilisation.kindsIn(this.goods[player - 1]) >= GIFT.kinds;
   }
+  // Which goods this player has at all.
+  kindsOf(player) {
+    return Object.keys(GOODS).filter((good) => this.goods[player - 1][good] > 0);
+  }
   // The three goods for a statue or a wonder: those that this player has most of, but if possible none that they keep.
   // Bronze goes first, because it brings more points wherever it is used.
   offeringOf(player, kept = null) {
     const own = this.goods[player - 1];
-    const there = Object.keys(GOODS).filter((good) => own[good] > 0);
+    const there = this.kindsOf(player);
     const last = (good) => Number((kept ?? "").includes(good));
     const first = (good) => Number(good === INGOT);
     return there.toSorted((one, other) => last(one) - last(other) || first(other) - first(one) || own[other] - own[one]).slice(0, GIFT.kinds);
@@ -3598,7 +3618,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 66, made: "28 Dec 2026, 19:31" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 67, made: "28 Dec 2026, 20:47" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3642,8 +3662,8 @@ const GLITTER = { each: 12, wide: 9 }; // stars of Circe on each card of her way
 const RUNS_ROUND = 7; // seconds: once round the stadium
 const RACE = { runs: 2.6, over: 4.6, start: 0.02, rounds: 1.24, behind: 0.05 }; // seconds, and the way in rounds: the first one is so much ahead of the next one
 const SAYS = 6.5; // seconds: how long the priestess speaks
-const WONDER_PLATE = { round: 100, half: 123, wide: 104, card: 82 }; // half of its size in hundredths of a card, and on cards of fewer pixels it is drawn larger
-const FAN = { apart: 168, away: 42, round: 68, half: 93, card: 62 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and half of one. "card" as above
+const WONDER_PLATE = { round: { 3: 76, 4: 80, 5: 84 }, pills: 77, card: 82 }; // in hundredths of a card: half of its width for so many goods, and half of the width of its pills. On cards of fewer pixels it is drawn larger
+const FAN = { apart: 156, away: 42, round: 60, half: 85, card: 62 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and half of one. "card" as above
 const HOUSE_TAKES = 32; // hundredths of a card: so far around a building a tap aims at it
 const FINGER = 46; // pixels: no building to choose from is smaller
 // The bridge and its guard, in hundredths of a card and in seconds.
@@ -5083,12 +5103,18 @@ function pillRow(pills) {
   const startOf = (i) => pills.slice(0, i).reduce((sum, { wide }) => sum + wide + PILL.apart, -all / 2);
   return pills.map(({ kind, wide, fill, inside }, i) => `<g class="pill ${kind}" transform="translate(${startOf(i) + wide / 2},0)"><rect x="${-wide / 2}" y="${-PILL.high / 2}" width="${wide}" height="${PILL.high}" rx="${PILL.high / 2}" fill="${fill}" stroke="${INK}" stroke-width="2"/>${inside}</g>`).join("");
 }
+// The capsule around the points on the map: a number with two digits gets a wider one, so that it touches neither the emblem nor the end.
+function signCapsule(points, look) {
+  const half = points > 9 ? 52 : 44;
+  return { left: -half, capsule: `<rect x="${-half}" y="-21" width="${2 * half}" height="42" rx="21" ${look} stroke-width="2.5"/>` };
+}
 // The points of one card, on the colour of the player: with the emblem, or with a star for the extra points.
 function pointsSign(player, points, y, isExtra = false) {
+  const { left, capsule } = signCapsule(points, `fill="var(--player${player})" stroke="#fff"`);
   const mark = isExtra
-    ? `<path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(-21,0)" fill="${GOLD}" stroke="#14233f"/>`
-    : `<g transform="translate(-34,-13) scale(1.300)">${emblem(player)}</g>`;
-  return `<g transform="translate(0,${y}) scale(${POINTS_SIZE})"><rect x="-44" y="-21" width="88" height="42" rx="21" fill="var(--player${player})" stroke="#fff" stroke-width="2.5"/>${mark}<text x="16" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
+    ? `<path d="M0,-13L3.8,-4.6L13,-3.8L6,2.4L8,11.4L0,6.6L-8,11.4L-6,2.4L-13,-3.8L-3.8,-4.6z" transform="translate(${left + 23},0)" fill="${GOLD}" stroke="#14233f"/>`
+    : `<g transform="translate(${left + 10},-13) scale(1.300)">${emblem(player)}</g>`;
+  return `<g transform="translate(0,${y}) scale(${POINTS_SIZE})">${capsule}${mark}<text x="16" y="10.5"${player === 3 ? "" : ` fill="#fff"`}>+${points}</text></g>`;
 }
 // The points of an evening: the setting sun stands above the sign, because it is the day that pays and not the last card.
 function eveningSign(player, points) {
@@ -5096,8 +5122,9 @@ function eveningSign(player, points) {
 }
 // Points that a scourge kept back in the evening: on grey stone and crossed out, and its head looks over the sign.
 function keptSign(player, points, by) {
+  const { left, capsule } = signCapsule(points, `fill="#dddcd7" stroke="${INK}"`);
   const face = SCOURGE_FACE[by].replace("<svg ", `<svg x="-14" y="-45" width="28" height="28" `);
-  return `<g class="keptBack" transform="scale(${POINTS_SIZE})"><circle cy="-29" r="17" fill="${INK}"/>${face}<rect x="-44" y="-21" width="88" height="42" rx="21" fill="#dddcd7" stroke="${INK}" stroke-width="2.5"/><g transform="translate(-34,-13) scale(1.300)">${emblem(player)}</g><text x="16" y="10.5">+${points}</text><path d="M-1,5L33,-5" stroke="#c22a1e" stroke-width="3.5" stroke-linecap="round"/></g>`;
+  return `<g class="keptBack" transform="scale(${POINTS_SIZE})"><circle cy="-29" r="17" fill="${INK}"/>${face}${capsule}<g transform="translate(${left + 10},-13) scale(1.300)">${emblem(player)}</g><text x="16" y="10.5">+${points}</text><path d="M${points > 9 ? "-10,7L42,-7" : "-1,5L33,-5"}" stroke="#c22a1e" stroke-width="3.5" stroke-linecap="round"/></g>`;
 }
 // ---------- The ferryman, with his boat, his water and his coins.
 const COIN =
@@ -5408,6 +5435,22 @@ const UPGRADED_PICTURE = {
   // four columns of gold with fires, golden steps, and a golden edge on the roof
   temple: `<ellipse cy="17" rx="52" ry="14" fill="${CIRCE_GROUND}" stroke="${CIRCE_DARK}" stroke-width="1.200"/><path d="M-40,17H40V21H-40zM-36,13H36V17H-36z" fill="#ffe9b0" stroke="#8f6212" stroke-width=".7"/>${GREAT_TEMPLE}<path d="M-33,-18L0,-35L33,-18" fill="none" stroke="#ffc93c" stroke-width="3" stroke-linejoin="round"/>${at(0, -36, 1, GOLDEN_STATUE)}${[-46, 46].map((x) => `<path d="M${x - 2.500},16V-10H${x + 2.500}V16z" fill="#ffd75e" stroke="#8f6212" stroke-width=".8"/><path d="M${x - 4.500},-10H${x + 4.500}V-13H${x - 4.500}zM${x - 4.500},16H${x + 4.500}V19H${x - 4.500}z" fill="#fff" stroke="#8f6212" stroke-width=".7"/><path d="M${x},-26Q${x + 7},-18 ${x},-13Q${x - 7},-18 ${x},-26z" fill="#ffd95a" stroke="#d9641e" stroke-width=".9"/>`).join("")}`,
 };
+// Where the drawing of each of them begins and ends: left, top, right, bottom. So it can fill a circle and stand in its middle.
+const EDGES_OF_BUILDING = {
+  theatre: [-34, -20, 36, 26],
+  agora: [-38, -29, 38, 22],
+  harbour: [-38, -26, 37, 22],
+  taverna: [-38, -30, 47, 26],
+  temple: [-47, -41, 47, 27],
+  catapult: [-39, -25, 37, 26],
+  lighthouse: [-28, -46, 32, 26],
+  oracle: [-34, -31, 35, 26],
+  stadium: [-32, -33, 35, 26],
+  library: [-37, -44, 37, 26],
+  altar: [-41, -31, 41, 26],
+};
+const EDGES_OF_UPGRADED = { theatre: [-47, -45, 48, 27], agora: [-46, -44, 46, 27], harbour: [-46, -30, 49, 31], taverna: [-47, -49, 48, 29], temple: [-52, -52, 52, 31] };
+const edgesOf = ({ kind, isUpgraded }) => (isUpgraded ? EDGES_OF_UPGRADED : EDGES_OF_BUILDING)[kind];
 const pictureOf = ({ kind, isUpgraded }) => (isUpgraded ? UPGRADED_PICTURE : BUILDING_PICTURE)[kind];
 const BIGGER = `<path d="M0,-13L12,1H5.500V12H-5.500V1H-12z" fill="#ffc93c" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/>`; // an arrow up: an upgrade
 const SIZE_ON_MAP = { theatre: 1, catapult: 0.65, agora: 0.78, harbour: 0.95, taverna: 0.95, temple: 0.86, lighthouse: 1.2, oracle: 1.2, stadium: 1.2 };
@@ -6402,14 +6445,15 @@ class Painter {
     const smallest = isWonder ? WONDER_PLATE.card : FAN.card;
     const size = Math.max(1, smallest / this.view.cardSize);
     const { x, y } = Painter.middleOf(openSite, kinds[0]);
-    const above = (isWonder ? WONDER_PLATE : FAN).half + FAN.away;
+    const plate = isWonder ? this.wonderPlate() : FAN;
+    const above = plate.half + FAN.away;
     const [right, down] = quarterTurns([50, 50 - above * size], remainder(turn / 90, 4));
-    const halves = isWonder ? [kinds.length * (WONDER_PLATE.wide + 5), WONDER_PLATE.half] : [((kinds.length - 1) / 2) * FAN.apart + 74, FAN.half];
+    const halves = isWonder ? [kinds.length * (plate.wide + 5), plate.half] : [((kinds.length - 1) / 2) * FAN.apart + 74, FAN.half];
     const [wide, high] = halves.map((half) => half * size);
     const half = turn % 180 === 0 ? [wide, high] : [high, wide];
     const place = this.view.inside({ x: x + right - 50, y: y + down - 50 }, ...half);
     const choices = isWonder
-      ? kinds.map((kind, i) => this.wonderPicture(kind, (2 * i - kinds.length + 1) * (WONDER_PLATE.wide + 5)))
+      ? kinds.map((kind, i) => this.wonderPicture(kind, (2 * i - kinds.length + 1) * (plate.wide + 5)))
       : kinds.map((kind, i) => this.choicePicture(kind, (i - (kinds.length - 1) / 2) * FAN.apart));
     return `<g transform="translate(${place.x},${place.y}) rotate(${turn}) scale(${size})">${choices.join("")}</g>`;
   }
@@ -6424,7 +6468,7 @@ class Painter {
     const { ages } = this.game.civilisation;
     const more = `${kind === CATAPULT ? `. Each shot costs ${Painter.inWords(WAR.cost)}` : ""}${ages.missing > 0 ? `. It gives ${Statue.nameAt(ages.age)} a stone` : ""}`;
     const label = `Build: ${kind}, for ${Painter.inWords(cost)}. ${points} points now, and ${every} every evening${more}`;
-    const picture = at(0, -2, 1.12, BUILDING_PICTURE[kind]) + Painter.costPicture(cost, 58);
+    const picture = Painter.fitted({ kind }, -9, 88, 66) + Painter.costPicture(cost, 50);
     return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN, [pointsPill(points), eveningPill(every)], picture)}</g>`;
   }
   // The building as it will be, its price, and what it brings more every evening.
@@ -6432,7 +6476,7 @@ class Painter {
     const { cost } = BUILDINGS[kind];
     const { upgradePays: pays, eveningsLeft: left } = this.game.civilisation;
     const label = `Upgrade the ${kind}, for ${Painter.inWords(cost)}. It gives ${pays} points more every evening, ${Explainer.count(left, "evening")} left`;
-    const picture = at(2, 4, 0.9, UPGRADED_PICTURE[kind]) + at(-58, 24, 0.9, BIGGER) + Painter.costPicture(cost, 58);
+    const picture = Painter.fitted({ kind, isUpgraded: true }, -11, 92, 74) + at(-57, 10, 0.9, BIGGER) + Painter.costPicture(cost, 50);
     return `<g class="choice upgrade" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN, [eveningPill(pays)], picture)}</g>`;
   }
   // A wonder is something special: a larger card with a gold frame.
@@ -6440,15 +6484,28 @@ class Painter {
     const { civilisation, player } = this.game;
     const points = pointsOf(kind) + Civilisation.bronzePoints(civilisation.offeringOf(player, this.page.kept));
     const label = `Build: ${kind}, for three different goods. ${points} points now, and ${everyOf(kind)} every evening`;
-    const picture = at(0, -10, 1.45, BUILDING_PICTURE[kind]) + this.offeringPicture(Painter.onWonder);
-    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(WONDER_PLATE, [pointsPill(points), eveningPill(everyOf(kind))], picture)}</g>`;
+    const plate = this.wonderPlate();
+    const picture = Painter.fitted({ kind }, 61 - plate.round, 104, 90) + this.offeringPicture(Painter.onWonder);
+    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(plate, [pointsPill(points), eveningPill(everyOf(kind))], picture)}</g>`;
+  }
+  // The circle of a wonder is only as large as the goods on its edge need.
+  wonderPlate() {
+    const { civilisation, player } = this.game;
+    const round = WONDER_PLATE.round[civilisation.kindsOf(player).length];
+    return { round, half: round + 24, wide: Math.max(round, WONDER_PLATE.pills) + 4 };
+  }
+  // A building as large as this room allows, with its middle at "y".
+  static fitted(built, y, wide, high) {
+    const [left, top, right, bottom] = edgesOf(built);
+    const size = Math.min(wide / (right - left), high / (bottom - top));
+    return at((-size * (left + right)) / 2, y - (size * (top + bottom)) / 2, size, pictureOf(built));
   }
   // The three goods for a statue or a wonder, in circles. Who has more kinds sees the others too, pale and with a dashed edge: they keep them.
   // A tap on any one changes that. "spotOf" says where the one of so many lies.
   offeringPicture(spotOf) {
     const { civilisation, player } = this.game;
     const offered = civilisation.offeringOf(player, this.page.kept);
-    const all = Object.keys(GOODS).filter((good) => civilisation.goods[player - 1][good] > 0);
+    const all = civilisation.kindsOf(player);
     return all
       .map((good, i) => {
         const isKept = !offered.includes(good);
@@ -6463,14 +6520,15 @@ class Painter {
   }
   // The goods of a wonder lie on its lower edge like a chain.
   static onWonder(i, count) {
-    const angle = (i - (count - 1) / 2) * 0.5;
-    return [Math.sin(angle), Math.cos(angle)].map((one) => Math.round(860 * one) / 10);
+    const far = WONDER_PLATE.round[count] - 12;
+    const angle = (i - (count - 1) / 2) * 2 * Math.asin(21 / far); // so two of them are always 42 apart
+    return [Math.sin(angle), Math.cos(angle)].map((one) => Math.round(10 * far * one) / 10);
   }
   // On the round plate of a gift: three on the lower edge, four two by two, or three above and two below.
   static onGift(i, count) {
-    if (count === 3) return [[-41, 26], [0, 40], [41, 26]][i];
-    if (count === 4) return [i % 2 === 0 ? -22 : 22, i < 2 ? 0 : 41];
-    return i < 3 ? [(i - 1) * 41, 3] : [(i - 3.5) * 42, 41];
+    if (count === 3) return [[-39, 8], [0, 28], [39, 8]][i];
+    if (count === 4) return [i % 2 === 0 ? -21 : 21, i < 2 ? -2 : 39];
+    return i < 3 ? [(i - 1) * 40, 3] : [(i - 3.5) * 42, 41];
   }
   static inWords(cost) {
     return [...cost].map((good) => GOODS[good]).join(", ");
@@ -9566,7 +9624,8 @@ const COLOSSUS_GOLD = `<g fill="#8f4f1e" stroke="#6b3a14" stroke-width="1">${COL
 const HEAD_OF_COLOSSUS = `<g fill="${GOLD}" stroke="#c78f22" stroke-width="1.200">${COLOSSUS.rays}</g><path d="M42,31V26Q38,14 49,13Q60,14 56,26V31z" fill="#e6a955" stroke="${INK}" stroke-width="1.800"/><path d="M45,22h3M51,22h3M46.500,27.500q2.700,2 5.500,0" fill="none" stroke="${INK}" stroke-width="2"/>`;
 const HARBOUR_ISLAND = `<path d="M-2,112H98L88,122L74,125L62,135L48,129L34,136L22,125L8,122z" fill="#8a5a3a" stroke="#5a3325"/><path d="M-4,107H100V114H-4z" fill="#4ea9ad" stroke="#1f7f86"/><path d="M-4,103H45V113H-1zM53,103H100V113H56z" fill="#efe2a6" stroke="#b98a52"/><path d="M44,109q2.500,-2 5,0t5,0" fill="none" stroke="#fff" stroke-width="1.300"/>`;
 // A white stone, as each building sends her one.
-const GIFT_CARD = { round: 65, half: 65, top: 139 }; // its size, and where its upper edge is: below the statue, inside STATUE_BOX
+// Where its upper edge is: below the statue, inside STATUE_BOX. And for so many goods: half of its size, and how high and how large the stones lie in it.
+const GIFT_CARD = { top: 139, 3: { round: 54, stones: [-14, 0.85] }, 4: { round: 59, stones: [-24, 0.8] }, 5: { round: 62, stones: [-20, 0.8] } };
 const WHITE_STONE = `<g class="block" transform="translate(-17,3.500) scale(1.300)" stroke="${INK}" stroke-linejoin="round"><path d="M0,-6H20V7H0z" fill="#f1efe6"/><path d="M0,-6L6,-12H26L20,-6z" fill="#fff"/><path d="M20,-6L26,-12V1L20,7z" fill="#c3c7cf"/></g>`;
 const HELMET = `<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/></g>`;
 // Her head, small, with the helmet and a face.
@@ -9784,10 +9843,11 @@ class Statue {
     const pills = [pointsPill(GIFT.now + Civilisation.bronzePoints(offered)), ...(missing > 0 ? [statuePill(GIFT.later, age)] : [])];
     const spots = civilisation.bronzeStones(offered) > 0 ? [[-36, -8], [-11, -8], [14, -8], [-24, -22], [1, -22]] : [[-24, -8], [1, -8], [-11, -22]];
     const stones = spots.map(([right, down]) => blockPicture(right, down)).join("");
-    const { round, top } = GIFT_CARD;
+    const { top } = GIFT_CARD;
+    const { round, stones: [high, size] } = GIFT_CARD[civilisation.kindsOf(player).length];
     const turn = this.view.turnOf(player);
     const goods = this.page.painter.offeringPicture(Painter.onGift);
-    const card = `<circle class="around" r="${round + 8}" fill="transparent"/><circle class="plate" r="${round}" fill="${PILL.paper}"/>${at(0, -27, 0.8, stones)}${goods}`;
+    const card = `<circle class="around" r="${round + 8}" fill="transparent"/><circle class="plate" r="${round}" fill="${PILL.paper}"/>${at(-2, high, size, stones)}${goods}`;
     // What it brings lies below the circle on the screen, and is turned like it.
     const reach = turn % 180 === 0 ? PILL.high / 2 : pillsWide(pills) / 2;
     return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,${top + round}) rotate(${turn})">${card}</g><g class="promise" transform="translate(56,${top + 2 * round + 6 + reach}) rotate(${turn})">${pillRow(pills)}</g>`;
@@ -10468,7 +10528,7 @@ class Scene {
   static prize(player, points, age) {
     const comes = softly(limit((age - 0.4) * 3));
     const size = comes * (1 + 0.04 * Math.sin(age * 5));
-    return `<g class="prize" transform="translate(-70,-72) scale(${size})"><circle r="37" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g class="points" transform="scale(${1.45})">${pointsSign(player, points, 0)}</g></g>`;
+    return `<g class="prize" transform="translate(-54,-72) scale(${size})"><circle r="37" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g class="points" transform="scale(${1.45})">${pointsSign(player, points, 0)}</g></g>`;
   }
   // Below the picture: the name of what happens, and the first time also what the creature takes, what it wants, and what one gets for that.
   static words({ kind, isShort }, state) {
@@ -11181,7 +11241,7 @@ class Explainer {
     const placed = game.board.at(square.row, square.column);
     const falls = game.civilisation.sites.filter((one) => builtAt(one) && isSameSquare(one.home, placed)).map(builtAt);
     const picture = falls.length > 0 ? pictureOf(falls[0]) : this.painter.cardPicture(placed.card);
-    const box = falls.length === 0 ? "0 0 100 100" : falls[0].isUpgraded ? "-52 -54 104 88" : "-44 -50 88 78";
+    const box = falls.length === 0 ? "0 0 100 100" : Explainer.lookOf(falls[0]).box;
     const name = falls.map(({ kind }) => Explainer.nameOf(kind)).join(" + ") || "A tile";
     return Explainer.plate({ picture, box, name, owner: Siege.ownerOf(game, placed) }, [Explainer.sum([Explainer.good(WAR.cost)], Siege.lootOf(game, placed))]);
   }
@@ -11246,13 +11306,14 @@ class Explainer {
     const isShut = kind === "harbour" && this.game.scourges.out === "scylla";
     const stop = pays ? null : ((ship && this.stopsShip(ship)) ?? (isShut ? "scylla" : "medusa"));
     const why = stop ? Explainer.icon(CREATURES[stop].box, CREATURES[stop].picture, { says: CREATURES[stop].title }) : "";
-    if (kind === "road") return Explainer.plate({ picture: DONKEY, box: "-20 -20 40 40", name: "Trade road" }, [["Every evening", each + why, true]]);
+    if (kind === "road") return Explainer.plate({ picture: DONKEY, box: "-17 -20 34 32", name: "Trade road" }, [["Every evening", each + why, true]]);
     const thing = ship ? { picture: SHIP_PICTURE, box: "-20 -22 40 36" } : Explainer.lookOf(builtAt(site));
     return Explainer.plate({ ...thing, name: Explainer.nameOf(kind), owner: owners[0] }, [["Every evening", each + why, true]]);
   }
   // The picture of a building or a wonder as it stands on the map, and the box around it.
   static lookOf({ kind, isUpgraded = false }) {
-    const box = isUpgraded ? "-52 -54 104 88" : kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
+    const [left, top, right, bottom] = edgesOf({ kind, isUpgraded });
+    const box = `${left - 1} ${top - 1} ${right - left + 2} ${bottom - top + 2}`;
     return { picture: pictureOf({ kind, isUpgraded }), box };
   }
   static nameOf(kind) {
@@ -11266,7 +11327,7 @@ class Explainer {
     const evening = (kind) => Explainer.evening(everyOf(kind));
     if (kinds.length === 1) {
       const [kind] = kinds;
-      const thing = { picture: BUILDING_PICTURE[kind], box: boxOf(kind), name: Explainer.nameOf(kind) };
+      const thing = { ...Explainer.lookOf({ kind }), name: Explainer.nameOf(kind) };
       return Explainer.plate(thing, [["Cost", this.priceOf(kind).join(PLUS), true], ["Brings", Explainer.points(pointsOf(kind)) + evening(kind), true], kind in WONDERS && Explainer.bronzeRow()]);
     }
     const rows = kinds.map((kind) => [Explainer.nameOf(kind), Explainer.icon(boxOf(kind), BUILDING_PICTURE[kind]) + this.priceOf(kind).join("") + Explainer.points(pointsOf(kind)) + evening(kind), true]);
@@ -12742,7 +12803,7 @@ class Flights {
       const [from, to] = [this.view.onScreen(x, y), Flights.middleOfBox(plate.getBoundingClientRect())];
       const turn = this.view.turnOf(one.player);
       const step = (spot, size, more) => ({ transform: `translate(${spot.x}px,${spot.y}px) scale(${size}) rotate(${turn}deg)`, ...more });
-      document.body.insertAdjacentHTML("beforeend", `<svg class="flying points" viewBox="-26 -26 52 52" aria-hidden="true">${pointsSign(one.player, one.points, 0)}</svg>`);
+      document.body.insertAdjacentHTML("beforeend", `<svg class="flying points" viewBox="-60 -60 120 120" aria-hidden="true">${pointsSign(one.player, one.points, 0)}</svg>`);
       const flying = document.body.lastElementChild;
       flying.animate([step(from, 1), step(to, 0.7, { opacity: 1, offset: 0.9 }), step(to, 0.4, { opacity: 0 })], { duration: PAYDAY.flies, easing: "ease-in-out", fill: "both" }).onfinish = () => flying.remove();
     }
@@ -12761,7 +12822,7 @@ class Flights {
       const place = ({ x, y }, scale) => `translate(${x}px,${y}px) scale(${scale}) rotate(${turn}deg)`;
       const land = () => signs.landPrize(prize);
       if (!canMove && !square) return land(); // the welcome names them
-      document.body.insertAdjacentHTML("beforeend", `<svg class="flying points prize" viewBox="-26 -26 52 52" aria-hidden="true">${pointsSign(player, points, 0)}${falls.map((one, n) => at(34 * (n - (falls.length - 1) / 2), -26, 0.42, pictureOf(one))).join("")}</svg>`);
+      document.body.insertAdjacentHTML("beforeend", `<svg class="flying points prize" viewBox="-60 -60 120 120" aria-hidden="true">${pointsSign(player, points, 0)}${falls.map((one, n) => at(34 * (n - (falls.length - 1) / 2), -26, 0.42, pictureOf(one))).join("")}</svg>`);
       const sign = document.body.lastElementChild;
       sign.style.transform = place(from, size);
       if (!canMove) {
@@ -14364,11 +14425,15 @@ class Finale {
     if (!sinking) return "";
     const one = sinking.crew[player - 1];
     const worth = Sinking.worthOf(one);
-    return one.state === "safe" ? `<small class="safe">saved ${worth}</small>` : `<small class="lost">lost ${worth}</small>`;
+    if (worth === 0) return "";
+    const isSafe = one.state === "safe";
+    const ship = `<svg viewBox="-20 -22 40 36" aria-hidden="true">${SHIP_PICTURE}</svg>`;
+    const lost = `<svg viewBox="-50 -50 100 100" aria-hidden="true">${SPIRAL}<g style="filter:grayscale(1)">${at(0, 6, 1.7, SHIP_PICTURE)}</g></svg>`;
+    return `<b class="pill ${isSafe ? "safe" : "lost"}">${isSafe ? ship : lost}<span class="hidden">${isSafe ? "saved" : "lost"} </span><span class="number">${isSafe ? "+" : ""}${worth}</span></b>`;
   }
   static endOf(sinking) {
     if (!sinking) return "";
-    if (sinking.isBroken) return "The maelstrom took every ship that was still there.";
+    if (sinking.isBroken) return ""; // one sees it at the ships
     const spare = sinking.holds - sinking.taken;
     if (spare < SINKING.worth.building) return "One more building, and the island would have gone down!";
     if (spare < SINKING.worth.wonder) return "One more wonder, and the island would have gone down!";
@@ -14404,26 +14469,43 @@ class Crown {
     }
     page.draw();
     byId("crown").querySelector("div").innerHTML = this.words();
+    byId("crown").querySelector(".turnIt").hidden = Boolean(game.rival); // alone nobody sits on the other side
     this.openFor(byId("crown"), game.score.winners[0] || game.mover);
+    byId("crown").focus?.(); // else the browser marks its first button, as if one had to tap it
   }
   get mustWait() {
     const { page } = this;
     return dialogIsOpen() || page.waitsForAge || page.showsScene || page.rage.isOn || page.changing || page.signs.payday !== null;
   }
+  // The winner in the setting sun, and below it the others, the best first.
   words() {
-    const { winners, totals } = this.game.score;
-    const name = (player) => this.page.banner.named(`Player ${player}`);
-    const flags = winners.map((player, i) => `<g transform="translate(${-21 + (i - (winners.length - 1) / 2) * 22},-22) scale(2.200)">${emblem(player)}</g>`).join("");
-    const crowned = `<svg viewBox="-56 -56 112 112" aria-hidden="true">${WREATH}${flags}</svg>`;
-    const names = winners.map(name).join(" and ");
-    const isMany = winners.length > 1 || (this.page.banner.rivalName && winners[0] === PERSON); // "You win"
-    const title = `${names} ${isMany ? "win" : "wins"}!`;
-    // One winner has everything in the box with the wreath, and the table is for the others. It stands there only if there are any.
-    const alone = winners.length === 1 ? winners[0] : 0;
-    const byPoints = totals.map((points, i) => ({ player: i + 1, points })).filter(({ player }) => player !== alone).sort((a, b) => b.points - a.points);
-    const rows = byPoints.map(({ player, points }) => `<tr><td>${name(player)}</td><td><b>${points}</b> points${Finale.storyOf(this.game.sinking, player)}</td></tr>`).join("");
-    const story = alone ? Finale.storyOf(this.game.sinking, alone) : "";
-    return `<h2 class="hidden">${title}</h2><div class="crowned">${crowned}<span><b>${names}</b><br>${Math.max(...totals)} points${story}</span></div><p>${Finale.endOf(this.game.sinking)}</p><table>${rows}</table>`;
+    const { sinking, score: { winners, totals } } = this.game;
+    const names = winners.map((player) => this.nameOf(player)).join(" and ");
+    const isMany = winners.length > 1 || (this.game.rival && winners[0] === PERSON); // "You win"
+    const others = this.page.banner.everybody().filter((player) => !winners.includes(player)).sort((one, other) => totals[other - 1] - totals[one - 1]);
+    const stories = winners.map((player) => Finale.storyOf(sinking, player)).join(" ");
+    const small = others.map((player) => {
+      const picture = `<svg viewBox="0 0 94 94" aria-hidden="true">${at(28, 9, 1.9, emblem(player))}<text x="47" y="75">${totals[player - 1]}</text></svg>`;
+      return `<div class="medal small player${player}"><div class="disc">${picture}</div><h3>${this.nameOf(player)}${this.headOf(player)}<span class="hidden">, <b>${totals[player - 1]}</b> points</span></h3>${Finale.storyOf(sinking, player)}</div>`;
+    });
+    const whose = winners.length === 1 ? ` player${winners[0]}` : "";
+    const end = Finale.endOf(sinking);
+    return `<div class="medal won${whose}"><div class="disc">${Crown.sunPicture(winners, Math.max(...totals))}</div><h2>${names} ${isMany ? "win" : "wins"}!${winners.map((player) => this.headOf(player)).join("")}<span class="hidden"> <b>${Math.max(...totals)}</b> points</span></h2><span>${stories}</span></div>${small.length > 0 ? `<div class="rest">${small.join("")}</div>` : ""}${end ? `<p>${end}</p>` : ""}`;
+  }
+  nameOf(player) {
+    return Banner.nameOf(player, this.page.banner.rivalName);
+  }
+  headOf(player) {
+    const { rival } = this.game;
+    return rival && player !== PERSON ? `<span class="head">${headPicture(rival.name, this.game.score.winners.includes(player) ? "glad" : "calm", SMALL_HEADS)}</span>` : "";
+  }
+  // The sun sets behind the emblems of whoever won, in their wreath, and their points stand on it.
+  static sunPicture(winners, points) {
+    const size = 2.5 / Math.max(1, winners.length ** 0.6);
+    const emblems = winners.map((player, i) => at((i - winners.length / 2) * 21 * size + size / 2, -10 * size, size, emblem(player))).join("");
+    const rays = times(13, (i) => `<path d="M-7,-92L0,-150L7,-92z" transform="rotate(${15 * i - 90})"/>`).join("");
+    const waves = [48, 90, 132, 174].map((x) => [x, 189]).map(([x, y]) => `<path d="M${x - 9},${y}q4.500,-5 9,0t9,0" fill="none" stroke="#d9f5f5" stroke-width="2.200" stroke-linecap="round"/>`).join("");
+    return `<svg viewBox="0 0 222 222" aria-hidden="true"><defs><linearGradient id="lastEvening" x2="0" y2="1"><stop stop-color="#e8745a"/><stop offset=".55" stop-color="#ffb75e"/><stop offset="1" stop-color="#ffe3a6"/></linearGradient></defs><rect width="222" height="222" fill="url(#lastEvening)"/><g transform="translate(111,112)"><g fill="#ffe9b8" opacity=".55">${rays}</g><circle r="86" fill="#fff3cf"/></g><path d="M0,181H222V222H0z" fill="#2f7fae"/>${waves}<g transform="translate(111,76) scale(1.080)">${WREATH}${emblems}</g><text x="111" y="173">${points}</text></svg>`;
   }
   openFor(box, player) {
     this.turn = this.page.view.turnOf(player);

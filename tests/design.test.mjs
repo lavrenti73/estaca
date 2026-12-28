@@ -173,7 +173,7 @@ test("D1005: the last window names the winner once, and its list has only the ot
   Object.defineProperty(game.score, "winners", { value: [2] });
   const shown = new Crown(page).words().replace(/<h2 class="hidden">[\s\S]*?<\/h2>/, "");
   assert.equal(shown.match(/Player 2/g).length, 1);
-  assert.deepEqual([...shown.matchAll(/<b>(\d+)<\/b> points/g)].map(([, points]) => points), ["66", "40"]);
+  assert.deepEqual([...shown.slice(shown.indexOf('class="rest"')).matchAll(/<b>(\d+)<\/b> points/g)].map(([, points]) => points), ["66", "40"]);
   assert.doesNotMatch(html, /Here are the new tiles/);
 });
 
@@ -291,4 +291,28 @@ test("D1022: a points pill is whole wherever it flies, and two digits have room 
   assert.match(rule(".flying.points"), /left: -60px; top: -60px; width: 120px; height: 120px/, "drawn as large as before");
   const [, x, grows] = read("Scene").prize(1, 10, 2.2).match(/translate\((-?\d+),-?\d+\) scale\(([\d.]+)\)/).map(Number);
   assert.ok(x - widest * 1.45 * Math.max(grows, 1.04) > -110, "inside the picture of the monster");
+});
+
+test("D1023: the game ends with medallions, not with a window: the winner in the setting sun, the others small, and nothing twice", () => {
+  const { page, game } = pageOf({ players: 3 });
+  game.score.totals = [71, 40, 71];
+  const shown = new Crown(page).words();
+  assert.match(shown, /class="medal won"[\s\S]*>71<\/text>[\s\S]*Player 1 and Player 3 win!/);
+  assert.equal(shown.split('class="medal small').length - 1, 1);
+  assert.match(shown, /class="medal small player2"[\s\S]*>40<\/text>/);
+  assert.doesNotMatch(shown, /<table|NaN|undefined/);
+  const crown = css.slice(css.indexOf("#crown {"), css.indexOf("}", css.indexOf("#crown {")));
+  assert.match(crown, /border: 0; background: none/);
+  assert.match(css, /body:has\(#crown\[open\]\) :is\(#panel, #other, #bars, #zoom\) \{ visibility: hidden; \}/);
+  assert.match(Crown.prototype.show.toString(), /turnIt"\)\.hidden = Boolean\(game\.rival\)/, "alone nobody sits on the other side");
+});
+
+test("D1024: what a player saved is a ship with a green number, what one lost a ship in the maelstrom with a crossed-out number", () => {
+  const Finale = read("Finale");
+  const crew = [{ state: "safe", aboard: [{ worth: 20 }] }, { state: "lost", aboard: [{ worth: 5 }] }, { state: "lost", aboard: [] }];
+  const [safe, lost, nothing] = [1, 2, 3].map((player) => Finale.storyOf({ crew }, player));
+  assert.match(safe, /class="pill safe"[\s\S]*class="number">\+20</);
+  assert.ok(lost.includes(read("SPIRAL")) && /class="pill lost"[\s\S]*class="number">5</.test(lost));
+  assert.match(css, /#crown \.lost \.number \{ text-decoration: line-through/);
+  assert.equal(nothing, "");
 });
