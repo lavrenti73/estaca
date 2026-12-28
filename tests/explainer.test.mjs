@@ -60,7 +60,7 @@ test("D518: a meadow, and nothing where no card lies", () => {
 test("D518: every building and every wonder has its name and its points from the rules", () => {
   const game = gameWith([["CPPP", 0, 1]]), points = { theatre: 6, agora: 3, harbour: 4, taverna: 3, temple: 6, lighthouse: 12, oracle: 12, stadium: 12 };
   for (const [kind, count] of Object.entries(points)) {
-    const words = plain(explainerOf(game).house({ land: "C", cards: new Set([game.board.at(0, 1)]) }, { kind, player: 2 }));
+    const words = plain(explainerOf(game).house({ land: "C", cards: new Set([game.board.at(0, 1)]), building: { kind, player: 2 } }, { kind, player: 2 }));
     assert.ok(words.includes(`${count} points`), words);
     assert.ok(words.toLowerCase().includes(kind), words);
   }

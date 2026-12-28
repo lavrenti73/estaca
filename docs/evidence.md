@@ -289,3 +289,31 @@ Not checked: a real iPad, Safari, the sounds by ear (the battle uses sounds of t
 - **The plate of the last turn** was looked at in six sizes, with all five goods, with none, and turned round.
 - Not checked: a real iPad, Safari, and the sounds by ear (the battle uses sounds of the game that exist). No code review.
 - **Validation:** the student accepted version 55 by card, about an hour after it was delivered (27 Dec, 22:58), without naming a "Fails if" or "Not met if".
+
+## Step 56, upgrades and balance: the proposal
+
+| Phase | Checked with | Result |
+|---|---|---|
+| Requirements | `verify.mjs requirements 56` | 6 needs, 12 requirements, no gap |
+| Architecture | `verify.mjs architecture 56` | No new box, no gap |
+| Design | `verify.mjs design 56` | D834 to D856, no gap |
+| Balance | simulated games | Tables in docs/design.md, step 56 |
+| Mock-up | Its buttons in Chromium on a tablet and a phone | No error on the page. By script: an upgrade costs its goods and gives no points at once, the evening pays 3 more, a second gift in a turn is refused, a hit ends the building, the finished Colossus takes nothing, and the statue, three monsters and all five kinds of buildings answer a poke |
+| "The Colossus stands!" in version 55 | Finished by a gift, a building, the Fox, and with less motion | The popup came each time. The student meant the missing plate |
+
+This was the state of the proposal. The student did not look at it again, and asked to build it with all feedback.
+
+## Step 56, version 56
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design, after going back | Phase before | `verify.mjs`: no gap for N172 to N179, R427 to R442, D834 to D864 |
+| Implementation | Design | `verify.mjs`: no gap. 34 new tests in `upgrades.test.mjs`. The first 23 were run against version 55, and 22 failed. The one that passed says something that did not change. The 76 older tests that broke said old numbers or old rules, or used stand-ins for the page without the new parts. All 1,237 tests pass now |
+| Broken on purpose | D844 | A tile belonged only to whoever laid it: the test "what stands on a tile decides whose it is" failed. Repaired |
+| Last tiles of games by script in Chromium | R427 to R442 | 16 games to the last popup, by clicks where a player clicks: 1180x820, 820x1180, 844x390 and 390x844, two to four players, normal, long, Mayhem, War, less motion, against the Owl and the Fox. Upgrades, shots, gifts and pokes happened. No error on the page |
+| Pokes | R436 | By script: every kind of thing was poked. Each had its sound and its plate, and moved unless it is a wonder, which has its own answer |
+| Balance | R432, R433, R437, R439 | Tables in docs/design.md, step 56 |
+
+Not checked: a real iPad, Safari, the sounds by ear, whether people play like the programs. No code review.
+
+**Validation:** the student accepted version 56 by card, about eight hours after it was delivered (28 Dec, 08:22), without naming a "Fails if" or "Not met if". Not reported yet: the choices that Claude made in the night, whether a held land stays smooth on the iPad, and whether the icon offered version 56 by itself.

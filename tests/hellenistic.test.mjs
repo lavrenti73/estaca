@@ -45,7 +45,7 @@ test("D682: the Hellenistic Age follows the Classical Age like the ages before i
   ages.raise(0, ages.missing - 3);
   game.give();
   same([ages.age, ages.isLast, ages.stones, game.coins], [LAST, true, [], [3, 3]]);
-  assert.equal(game.score.totals[0], 3 + 6);
+  assert.equal(game.score.totals[0], 3 + 4);
   assert.ok(game.pile.cards.some((edges) => edges !== "PPPP"), "its cards are in the pile");
 });
 
@@ -54,8 +54,9 @@ test("D683: the stones of each statue fit the length of the game and the number 
     const ages = new Ages(players, read("LENGTHS")[length]);
     return [0, 1, 2, 3].map(() => { const { missing } = ages; ages.raise(0, missing); return missing; });
   };
-  same(["normal", "long", "mayhem"].map((length) => needs(2, length)), [[5, 5, 4, 9], [8, 9, 7, 16], [13, 12, 9, 24]]);
-  same([needs(3, "normal"), needs(4, "normal")], [[3, 3, 3, 6], [3, 3, 2, 5]]);
+  same(["normal", "long", "mayhem"].map((length) => needs(2, length)), [[7, 9, 8, 11], [11, 14, 14, 20], [16, 20, 18, 32]]);
+  same([needs(3, "normal"), needs(4, "normal")], [[4, 5, 5, 8], [3, 4, 4, 6]]);
+  same([needs(3, "mayhem"), needs(4, "mayhem")], [[10, 13, 12, 22], [8, 10, 9, 17]]);
 });
 
 test("D539: Athena never needs fewer stones for the third age than for the second", () => {
@@ -63,34 +64,32 @@ test("D539: Athena never needs fewer stones for the third age than for the secon
   assert.ok(statue[1] >= statue[0]);
 });
 
-test("D558: she needs a few stones only, so that every age can come", () => {
-  assert.ok(new Ages(2).statue.slice(0, 3).every((count) => count <= 5));
+test("D558: she needs fewer than 10 stones, so that every age can come", () => {
+  assert.ok(new Ages(2).statue.slice(0, 3).every((count) => count < 10));
 });
 
-test("D684: the finished Colossus pays 6 points for each gift, the age stays, and later stones are lost", () => {
+test("D684: the finished Colossus pays 4 points for each gift, the age stays, and later stones are lost", () => {
   const game = lateGame({ goods: ALL }), { ages } = game.civilisation;
-  ages.raise(0, 3);
+  ages.raise(0, 5);
   ages.addGift(2);
   assert.equal(ages.isColossusFinished, false);
   game.give();
-  same([ages.age, ages.isColossusFinished, ages.missing, ages.stones.length], [LAST, true, 0, 9]);
-  same(game.score.totals, [3 + 6, 6]);
-  same(ages.opening, { age: LAST, shares: [{ player: 1, points: 6 }, { player: 2, points: 6 }], first: null, isColossus: true });
+  same([ages.age, ages.isColossusFinished, ages.missing, ages.stones.length], [LAST, true, 0, 11]);
+  same(game.score.totals, [3 + 4, 4]);
+  same(ages.opening, { age: LAST, shares: [{ player: 1, points: 4 }, { player: 2, points: 4 }], first: null, isColossus: true });
   const { left } = game.pile, { opening } = ages;
   ages.addBuilding();
-  same([ages.stones.length, ages.opening === opening, game.pile.left], [9, true, left]);
+  same([ages.stones.length, ages.opening === opening, game.pile.left], [11, true, left]);
 });
 
-test("D685: a gift brings 3 points until the last card, also when the Colossus is finished", () => {
+test("D685: once the Colossus is finished nobody can give any more, and nobody pays for it", () => {
   const game = lateGame({ goods: { W: 2, O: 2, L: 0, M: 2 } }), { ages } = game.civilisation;
-  ages.raise(0, ages.missing);
-  for (const points of [3, 6]) {
-    assert.equal(game.canGive, true);
-    game.give();
-    assert.equal(game.score.totals[0], points);
-  }
+  ages.raise(0, ages.missing - 1);
+  assert.equal(game.canGive, true);
+  ages.raise(0, 1);
   assert.equal(game.canGive, false);
-  same(ages.gifts, [0, 0]);
+  game.give();
+  same([game.score.totals[0], game.civilisation.goods[0], ages.gifts], [0, { W: 2, O: 2, L: 0, M: 2, B: 0 }, [0, 0]]);
 });
 
 // ---------- Wonders, cards and points
@@ -256,7 +255,7 @@ test("D694: they give what is too much, also when no wonder is left", () => {
   const game = lateGame({ rival: new Rival("Owl") }), { civilisation } = game;
   for (const kind of civilisation.wondersLeft) civilisation.sites.push({ ...siteOn("L", 9, 9, 1), wonder: { kind, player: 1 } });
   Object.assign(civilisation.goods[1], { W: 3, O: 3, L: 3, M: 3 });
-  civilisation.ages.raise(0, civilisation.ages.missing);
+  civilisation.ages.raise(0, civilisation.ages.missing - 1);
   const deed = game.rival.chooseDeed(civilisation, 2, 10);
   assert.ok(deed && !deed.site && !deed.isFish);
 });
@@ -283,7 +282,7 @@ test("D695: the Colossus grows in rows, and finished he is of bronze, with a tor
   assert.equal([...growing.matchAll(/class="stone"/g)].length, 3);
   assert.ok(!growing.includes('class="torch"') && growing.includes("goldAthena"));
   const finished = Statue.athena({ age: LAST, stones: Array(9).fill(0), missing: 0 }, true);
-  assert.ok(finished.includes('class="torch"') && finished.includes("bronzeColossus"));
+  assert.ok(finished.includes('class="torch"') && finished.includes('class="bends"'));
   assert.match(Statue.promise(0, { age: LAST, missing: 0 }), /\+3/);
   assert.doesNotMatch(Statue.promise(0, { age: LAST, missing: 0 }), /later/);
   assert.match(PriceList.pointsPicture("gift", { age: LAST, missing: 0 }), /^<span class="brings">\+3<small class="more">(?!.*later)/);

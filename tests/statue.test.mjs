@@ -45,6 +45,7 @@ function pokedBox(moving) {
     remove() { parts.splice(parts.indexOf(this), 1); },
   });
   const box = {
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 200 }),
     querySelectorAll: () => [], querySelector: () => element(""), get lastElementChild() { return parts.at(-1); },
     insertAdjacentHTML: (_, markup) => parts.push(element(markup)),
   };

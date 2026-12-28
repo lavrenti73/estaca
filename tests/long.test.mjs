@@ -61,8 +61,8 @@ test("D651: in a long game Athena needs more stones than in a normal one", () =>
     ages.raise(0, first);
     return [first, ages.missing];
   };
-  assert.deepEqual(needs(new Ages(2, lengths().long)), [8, 9]);
-  assert.deepEqual(needs(new Ages(2)), [5, 5]);
+  assert.deepEqual(needs(new Ages(2, lengths().long)), [11, 14]);
+  assert.deepEqual(needs(new Ages(2)), [7, 9]);
 });
 
 test("D652: closing a hole counts 2 points more, and making one that no hidden card fits 2 points less", () => {

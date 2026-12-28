@@ -194,6 +194,7 @@ test("D775: the catapult is smaller than a theatre, and as easy to tap as before
 
 test("D778: before one builds a catapult one sees that each shot costs a stone", () => {
   const page = pageWith({ civilisation: { ages: { missing: 0 } } });
+  page.openSite = { building: null };
   const plate = page.painter.choicePicture("catapult", 0);
   assert.ok(plate.includes(Painter.shotPicture()) && Painter.shotPicture().includes(read("GOOD_PICTURE").M));
   assert.match(plate, /Each shot costs stone/);
@@ -201,7 +202,7 @@ test("D778: before one builds a catapult one sees that each shot costs a stone",
 });
 
 test("D779: while one place is open, no other sign for building lies in the way", () => {
-  const site = { land: "C", cards: new Set([{ row: 0, column: 0, card: new Card("PPCP") }]) };
+  const site = { land: "C", building: null, cards: new Set([{ row: 0, column: 0, card: new Card("PPCP") }]) };
   const page = pageWith({ player: 1, rivalsTurn: false, sitesToBuild: [site], civilisation: { sites: [site], choicesFor: () => ["theatre"] } });
   Object.assign(page.view, { cardSize: 100, turnOf: () => 0 });
   assert.match(page.painter.hammersPicture(), /aria-label="Build here: theatre"/);
