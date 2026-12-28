@@ -332,3 +332,5 @@ Not checked: a real iPad, Safari, the sounds by ear, whether people play like th
 | Corners | R462 | 600 long games and 400 of Mayhem for each row. Table in docs/design.md, step 57 |
 
 Not checked: the sounds by ear (only their loudness was measured), a real iPad, Safari. No code review.
+
+**Validation:** the student accepted version 57 by card, about two minutes after it was delivered (28 Dec, 09:16), without naming a "Fails if" or "Not met if". Not reported yet: the choices that Claude made, how the recordings sound, whether a held land stays smooth on the iPad, and whether the icon offered version 57 by itself.
