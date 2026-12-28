@@ -455,3 +455,16 @@ Not checked: a real iPad, Safari, a game to its end, a god's scene in a real gam
 - R522: a text that explains what a god does.
 - R523: you tap a city, and it stays still or silent.
 - N206: "too big… ugly". N207: you miss seeing what you could use.
+
+## Step 63, version 66
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N211, N212, R524, R525, D1017, D1018. No new box and no new arrow |
+| Implementation | Design | `verify.mjs`: no gap. The tests of D1017 and D1018 failed first, and all 1330 tests pass |
+| Tried in Chromium | R524, R525 | A poked city plays three crows, and a second poke meanwhile adds none. All four gods, each with two tiles: Zeus is heard twice, 0.97 seconds apart, Enceladus knocks at 0.56 and 0.94 seconds, and each name comes and goes with its scene. No error |
+| Broken on purpose | D1018 | Zeus thundered once for two bolts: D1018 failed. Repaired |
+
+Not checked: how all this sounds. It was cut and placed by measuring, and nobody here can hear it. Also no real iPad, no Safari, no game to its end, no code review.
+
+**For the validation:** R524: one rooster only, or the same crow again and again. R525: two bolts fall, and it thunders once.

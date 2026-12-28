@@ -359,6 +359,20 @@ test("D677: each of the four, and the shot, has a recording of its own, and the 
   assert.deepEqual(plain(read("BLOWS")), [1000, 2050, 3100]);
 });
 
+test("D1018: one hears every blow of a god when it lands: two bolts thunder twice, each fist knocks, and the hammer has its three blows in its recording", () => {
+  const Rage = read("Rage"), SOUND = read("SOUND"), BOLTS = read("BOLTS");
+  const heard = (kind, count, canMove = true) => plain(Rage.soundsOf({ kind, tiles: Array(count).fill({}) }, canMove));
+  assert.deepEqual([1, 2].map((count) => heard("bolt", count)), [[["bolt", 0]], [["bolts", 0]]]);
+  const [first, second] = SOUND.bolts.parts;
+  assert.equal(SOUND.bolts.tape, "bolt");
+  assert.ok(Math.abs(second.at - first.at - (BOLTS[1] - BOLTS[0]) / 1000) < 0.001, "the second thunder comes with the second bolt");
+  assert.ok(first.fades > BOLTS[0] / 1000 + 0.5 && first.fades < BOLTS[1] / 1000, "the first one makes way just before");
+  assert.deepEqual(heard("quake", 2), [["quake", 0], ["fist", 0.56], ["fist", 0.94]]);
+  assert.deepEqual([heard("wave", 2), heard("fire", 2)], [[["wave", 0]], [["fire", 0]]]);
+  assert.deepEqual([heard("bolt", 2, false), heard("quake", 2, false), heard("shot", 1, false)], [[["bolt", 0]], [["quake", 0]], [["hit", 0]]], "without motion there is one blow");
+  assert.deepEqual(heard("shot", 1), [["shot", 0], ["hit", 2.65]]);
+});
+
 test("D678: \"How to play\" explains Mayhem and names the habit of each god", () => {
   const text = html.match(/<h2>Mayhem<\/h2>[\s\S]*?<\/div><!-- the end of Mayhem -->/)[0].replace(/<[^>]+>/g, "").replaceAll("&nbsp;", " ");
   for (const word of ["Enceladus", "longest", "Poseidon", "lake", "Hephaestus", "grove", "Zeus", "leads", "never more than 2"]) assert.ok(text.includes(word), word);
