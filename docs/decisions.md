@@ -328,3 +328,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Design, step 56 | The note about the enlarged page looks again by itself (R442, D863, D864) | Only when Safari says something | Claude, the student was asleep | It stood in the screenshot although the page was not enlarged |
 | Implementation, step 56 | Version 56 is built as designed. No code review | Code review first | Student | "Accept version 56", by card, 28 Dec, 08:22. No reason given |
 | Validation, step 56 | Accept version 56 | Change something | Student | "Accept version 56", by card, 28 Dec, 08:22. No reason given |
+| Requirements, Architecture and Design, step 57 | Not signed off. The Odyssey is on ice | Build the island as in the mock-up; build it, but easier | Student | "Not yet, I want changes", by card, and "Let's put odessey on ice for now", 28 Dec, 08:40. What should change was not said |
