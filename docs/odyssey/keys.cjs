@@ -1,0 +1,7 @@
+const { chromium } = require("playwright");(async()=>{const b=await chromium.launch();const c=await b.newContext({viewport:{width:1180,height:820},reducedMotion:"reduce"});const p=await c.newPage();p.on("pageerror",e=>console.log("ERR",e.message));await p.goto("file:///tmp/ody/w/mock.html");
+await p.locator("#odyssey").focus();await p.keyboard.press("Enter");await p.keyboard.press("Enter");const st=()=>p.evaluate(()=>[page.game.hand?.edges,page.game.ship?.edges,page.game.pile.left,byId("ship").disabled,byId("advice").textContent].join(" / "));
+console.log(await st());await p.keyboard.press("Enter");console.log(await st());await p.keyboard.press("s");console.log(await st());await p.keyboard.press("s");console.log(await st());
+await p.locator("#goal").click();await p.locator("#options summary").click();await p.locator("#help").click();console.log((await p.locator("#rulebook").innerText()).slice(0,160));await p.keyboard.press("Escape");
+// back to a game with the Owl: nothing of the island stays
+await p.evaluate(()=>demoTo("lose"));await p.waitForSelector("#home[open]");await p.locator("#otherGame").click();await p.waitForSelector("#players[open]");await p.locator('[data-rival=Owl]').click();await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>[document.body.className,byId("goal").hidden,getComputedStyle(byId("ship")).display,byId("battleRules").hidden,page.game.pile.left].join(" / ")));await p.screenshot({path:"owl.png"});await b.close()})()

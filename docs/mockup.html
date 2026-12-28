@@ -5,7 +5,7 @@
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
 <meta name="version" content="56">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="A mock-up for a tile-laying game set in Greece. It shows upgrades for buildings, one gift for Athena in a turn, and monsters that move when somebody pokes them.">
+<meta name="claude:search" content="A mock-up for a tile-laying game set in Greece. It shows the first island of the Odyssey, the Labyrinth: one player saves three princesses before the tiles are gone.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -678,6 +678,51 @@
   @media (max-width: 480px), (max-height: 560px) { :is(#sails, #crown) h2 { font-size: 23px; } :is(#sails, #crown) p { font-size: 15px; margin: 5px 0; } #sails .picture { max-height: 22vh; } #sails > button:not(.turnIt) { position: sticky; bottom: 0; } .crowned > svg { width: 64px; height: 64px; } }
   #rulebook:has(#civRules[hidden]) .withGoods { display: none; }
   @media (max-height: 480px) { #sails .picture { display: none; } #sails { width: min(620px, 92vw); } .sinks { grid-template-columns: repeat(5, 1fr); } }
+  /* ---- The Odyssey: the goal above the map, the advice below it, and the ship beside the hand. */
+  .island #other, body:not(.island) #ship { display: none !important; }
+  #goal { position: absolute; z-index: 1; left: 50%; top: 6px; translate: -50% 0; display: flex; align-items: center; gap: 7px; height: 56px; padding: 4px 14px 4px 8px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: #fff; font: 600 20px Commissioner, system-ui, sans-serif; cursor: pointer; }
+  #goal[hidden], #advice[hidden] { display: none; }
+  #goal svg, .faces svg { display: block; width: 44px; height: 44px; border-radius: 50%; background: #f6d3df; border: 2px solid var(--gold); overflow: hidden; }
+  :is(#goal, .faces) svg.lost { background: #8b98a8; border-color: #ffffff55; border-style: dashed; filter: grayscale(1) brightness(.62) contrast(.7); }
+  #goal i { width: 1px; height: 34px; margin: 0 4px; background: #ffffff40; }
+  #goal .left { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  #goal .left svg { width: 32px; height: 32px; border: 0; border-radius: 4px; }
+  #goal .left + .left { margin-left: 5px; }
+  body:not(.still) #goal svg.saved { animation: pays .5s ease-out; }
+  #advice { position: absolute; z-index: 1; left: 50%; top: 68px; translate: -50% 0; width: max-content; max-width: min(430px, 92vw); padding: 8px 16px; border-radius: 16px; background: #fff8e2; color: var(--dark); font: 600 16px/1.3 Commissioner, system-ui, sans-serif; text-align: center; text-wrap: balance; box-shadow: 0 3px 14px #0006; pointer-events: none; }
+  #ship { position: relative; grid-area: ship; width: 62px; height: 62px; padding: 0; border: 0; border-radius: 10px; background: #ffffff14; }
+  #ship .hull { position: absolute; left: 7px; bottom: 2px; width: 48px; height: 44px; }
+  #ship .load { position: absolute; left: 14px; top: 1px; width: 38px; height: 38px; border-radius: 3px; overflow: hidden; }
+  #ship.full .hull { left: 3px; width: 56px; height: 50px; }
+  #ship:disabled .hull { opacity: .55; }
+  #ship:focus-visible { outline: 3px solid var(--gold); }
+  #ship.helps { box-shadow: 0 0 0 2px var(--gold); animation: glow 1.6s ease-in-out infinite; }
+  .still #ship.helps { animation: none; }
+  .over #ship { display: none; }
+  .island.low:not(.over) #panel { grid-template: "who purse ship hand pile menu" 1fr / 1fr max-content 62px 62px 62px 44px; }
+  body.island:not(.over, .table, .low, .beside) #panel { grid-template: "who who who who menu" 42px "hand pile ship purse purse" 1fr / 66px 66px 66px 1fr 40px; }
+  body.island:not(.over, .table, .low, .beside) #panel .who { grid-column: 1 / 5; }
+  .island.beside:not(.over) #panel { width: 190px; grid-template: "who menu" 44px "hand pile" 76px "ship purse" 64px / 1fr 1fr; }
+  .island.beside:not(.over) #panel .who { display: flex; }
+  .island.beside #goal { left: calc(50% - 100px); }
+  .island.beside #advice { left: calc(50% - 100px); max-width: min(430px, 100vw - 230px); }
+  .island.beside #ship { justify-self: center; } .island.beside #panel .purse svg { width: 24px; height: 24px; margin: 0; }
+  @media (max-height: 480px) { .island #goal { height: 46px; top: 4px; } .island #goal svg { width: 34px; height: 34px; } .island #goal .left svg { width: 28px; height: 28px; } .island #advice { top: 54px; font-size: 15px; padding: 6px 14px; } }
+  .faces { display: flex; justify-content: center; gap: 12px; margin: 12px 0; } .faces svg { width: 76px; height: 76px; border-width: 3px; }
+  .faces svg.lost { border-color: #14233f66; }
+  :is(#shore, #home) { width: min(440px, 92vw); max-width: none; max-height: 96vh; overflow: auto; text-align: center; }
+  :is(#shore, #home) h2 { font-size: 30px; } :is(#shore, #home) p { font-size: 17px; line-height: 1.35; } #shore .odyssey { margin: 0 0 2px; font-size: 15px; letter-spacing: .04em; color: #7a5a14; }
+  #shore .aim { font-size: 20px; } #shore ol { display: grid; gap: 8px; margin: 12px 0 16px; padding: 0; list-style: none; text-align: left; }
+  #shore li { display: grid; grid-template-columns: 60px 1fr; gap: 14px; align-items: center; padding: 6px 12px 6px 8px; border-radius: 12px; background: #f6ecca; font-size: 17px; line-height: 1.3; } #shore li svg { display: block; width: 56px; height: 56px; justify-self: center; }
+  :is(#shore, #home) button { min-height: 52px; padding: 6px 28px; font-size: 20px; }
+  :is(#shore, #home) button.quiet { min-height: 44px; margin-top: 8px; padding: 6px 14px; background: none; color: var(--dark); font-size: 16px; text-decoration: underline; }
+  #home > button { display: block; width: 100%; } #home .row { display: flex; justify-content: center; gap: 12px; }
+  .laurels { display: flex; justify-content: center; gap: 8px; } .laurels svg { width: 56px; height: 56px; padding: 5px; box-sizing: border-box; border-radius: 50%; background: #f6ecca; } .laurels .none { filter: grayscale(1); opacity: .25; }
+  .best { font-weight: 600; color: #7a5a14; }
+  #islandRules li { margin: 6px 0; }
+  #rivals { grid-template-columns: 1fr 1fr 1.15fr; } #rivals button { font-size: 17px; white-space: nowrap; } #rivals small { white-space: normal; } #odyssey .head svg { overflow: visible; }
+  @media (max-width: 480px) { #rivals { gap: 7px; } #rivals button { padding: 8px 2px; font-size: 15.5px; } #rivals small { font-size: 12.5px; } }
+  @media (max-height: 480px) { :is(#shore, #home) { width: min(640px, 94vw); padding: 10px 18px; } :is(#shore, #home) h2 { font-size: 22px; } :is(#shore, #home) p { margin: 4px 0; font-size: 15px; } #shore .odyssey { display: none; } #shore .aim { font-size: 17px; } .faces { margin: 6px 0; } .faces svg { width: 46px; height: 46px; } #shore ol { grid-template-columns: 1fr 1fr 1fr; margin: 6px 0; } #shore li { grid-template-columns: 1fr; gap: 2px; text-align: center; font-size: 14px; padding: 6px; } #shore li svg { width: 40px; height: 40px; } :is(#shore, #home) button { min-height: 44px; font-size: 17px; } #rivals button { grid-template-columns: 32px 1fr; column-gap: 6px; align-items: center; padding: 3px 6px; font-size: 15px; } #rivals .head { grid-row: 1; width: 32px; height: 32px; } #rivals small { display: none; } }
 </style>
 </head>
 <body>
@@ -703,12 +748,15 @@
     <div class="purse"></div>
     <div id="theirs"><svg viewBox="0 0 100 100"></svg></div>
   </div>
+  <button id="goal" hidden></button>
+  <div id="advice" role="status" hidden></div>
   <div id="bars" aria-hidden="true"></div>
   <aside id="panel">
     <div class="who"></div>
     <p id="message" aria-live="polite" tabindex="-1"><span></span><small></small></p>
     <button id="hand" aria-label="Your tile: turn it"><svg viewBox="0 0 100 100" aria-hidden="true"></svg></button>
     <button id="pile"><svg viewBox="0 0 100 100" aria-hidden="true"></svg><span></span></button>
+    <button id="ship"></button>
     <button id="again" hidden>New game</button>
     <button id="purse" class="purse"></button>
     <details id="options">
@@ -746,6 +794,7 @@
   <div id="rivals">
     <button data-rival="Owl"><span class="head"></span>The Owl<small>A relaxed game</small></button>
     <button data-rival="Fox"><span class="head"></span>The Fox<small>Clever, thinks ahead</small></button>
+    <button id="odyssey"><span class="head"></span>The Odyssey<small>Save the princesses</small></button>
   </div>
 </dialog>
 <dialog id="sure">
@@ -769,13 +818,25 @@
 <dialog id="sails"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="toShips">To the ships!</button></dialog>
 <div id="battle" hidden></div>
 <dialog id="crown"><button class="turnIt" aria-label="Turn this to the next player">&#x21BB;</button><div></div><button id="lookBack">Look at the map</button><button id="playAgain">New game</button></dialog>
+<dialog id="shore"><div></div><button id="goAshore">Go ashore!</button><br><button class="quiet" id="goBack">Another game</button></dialog>
+<dialog id="home"><div></div><button id="sailAgain">Play again</button><div class="row"><button class="quiet" id="lookBackHome">Look at the map</button><button class="quiet" id="otherGame">Another game</button></div></dialog>
 <dialog id="prices" aria-label="What each building costs"></dialog>
 <dialog id="rulebook">
+  <div id="islandRules" hidden>
+    <h2>The Labyrinth</h2>
+    <p>You play alone. <b>Save 3 princesses</b> before the 24 tiles are gone. Then you win at once.</p>
+    <p>Close a <b>labyrinth</b>, and the <b>Minotaur</b> gets out. Lay a <b>temple</b>, and <b>Circe</b> finds him. He becomes a <b>princess</b>. Then the next labyrinth can let out a new one.</p>
+    <p><b>One tile</b> can wait on your <b>ship</b>. Tap the ship, and you get the next tile. Tap it again, and your tile and the one on the ship change places.</p>
+    <p>Above the map you see how many <b>labyrinth tiles</b> and <b>temples</b> still come. Tap there for a piece of advice.</p>
+    <p>The more tiles are left at the end, the more <b>laurels</b> you win. Everything else works as in every game.</p>
+  </div>
+  <div id="battleRules">
   <h2>The Last Battle</h2>
   <p>12 tiles before the end, the <b>Persian fleet</b> comes. We sink it <b>together</b>. The plate with the ship shows how many are left.</p>
   <p>Close a land now, and <b>each of its tiles sinks 1 ship</b>.<span class="withGoods"> Your <b>ships</b> sink 1 each, and the finished <b>Colossus</b> sinks 5.</span></p>
   <p class="withGoods">After the last tile, everybody has <b>one more turn</b>. Build, and then <b>throw your goods</b> at the fleet: each good sinks <b>1 ship</b>, and {bronze} sinks <b>2</b>. You get <b>2 points</b> for each ship that they can sink, also when the fleet is gone already.</p>
   <p>Are all ships sunk? Then we <b>win together</b>, and the player with the most points gets the <b>crown</b>. The player who sank the most ships is the <b>Saviour of Greece</b>. If one ship gets through, <b>nobody wins</b>.</p>
+  </div>
   <h2>How to win points</h2>
   <p>Lay tiles and build one land together. Is a road, a city or a lake <b>closed all around</b>? Then every player gets points for <b>their own tiles</b> in it.</p>
   <table>
@@ -1040,6 +1101,15 @@ LENGTHS.mayhem = {
   early: 112,
   more: Object.fromEntries(Object.entries(LENGTHS.long.more).map(([edges, count]) => [edges, 2 * count])),
   isMayhem: true,
+};
+// The Odyssey: played alone and without a rival, from island to island. Each island has a pile of its own and one goal.
+const ISLANDS = {
+  labyrinth: {
+    start: "HRPR",
+    days: 1,
+    princesses: 3, // so many must be saved before the last tile
+    pile: { HPPP: 6, PPRP: 3, PRPR: 2, PPRR: 2, RRRP: 1, CPPP: 1, LPPP: 2, OPPP: 2, MPPP: 2, LPLP: 1, OPOP: 1, MPMP: 1 },
+  },
 };
 const WRATH = { calm: 16, apart: [7, 17] }; // cards: nothing happens before so many, and then so many lie between two catastrophes
 const QUAKE_LONG = 3; // tiles in the crack
@@ -3021,6 +3091,47 @@ class Game {
     this.coinTaken = false; // for the card in the hand
     this.persians = new Persians(Persians.countFor(length, players, withCivilisation), players);
     this.isClosed = false; // no more tiles come
+    this.island = null; // on the Odyssey: where we are
+    this.ship = null; // and the tile that waits on the ship
+  }
+  // Does one person play alone, against the computer or on an island?
+  get isAlone() {
+    return this.rival !== null || this.island !== null;
+  }
+  static onIsland(island) {
+    const pile = new Pile();
+    pile.cards = Object.entries(island.pile).flatMap(([edges, count]) => Array(count).fill(edges));
+    shuffle(pile.cards, Math.random);
+    const game = new Game(pile, new Card(island.start), 1);
+    return Object.assign(game, { island, days: island.days });
+  }
+  get princessesSaved() {
+    return this.board.minotaur.princesses.length;
+  }
+  get hasReachedGoal() {
+    return this.island !== null && this.princessesSaved >= this.island.princesses;
+  }
+  // The kinds of tiles that can still come, also the one on the ship.
+  get kindsToCome() {
+    return this.ship ? [...this.pile.cards, this.ship.edges] : this.pile.cards;
+  }
+  // One tile can wait on the ship. The tile in the hand goes there, and the one from the ship, or the next one from the pile, comes into the hand.
+  get pileFits() {
+    return this.pile.has((card) => this.board.fitsSomewhere(card));
+  }
+  get canUseShip() {
+    if (!this.island || this.over) return false;
+    const fitsNow = (card) => this.board.fitsSomewhere(card);
+    if (this.ship) return this.hand !== null || fitsNow(this.ship);
+    return this.hand !== null && this.pileFits;
+  }
+  useShip() {
+    if (!this.canUseShip) return;
+    const { hand, ship } = this;
+    this.ship = hand;
+    this.hand = ship ?? this.pile.next((card) => this.board.fitsSomewhere(card));
+    this.coinTaken = false;
+    this.chosen = null;
   }
   static for(players, rival, withCivilisation, length = LENGTHS.normal, withWar = false) {
     const pile = new Pile(length);
@@ -3101,7 +3212,7 @@ class Game {
     this.choose(move.row, move.column);
   }
   get isPileOut() {
-    return this.hand === null && (this.isClosed || !this.pile.has((card) => this.board.fitsSomewhere(card)));
+    return this.hand === null && (this.isClosed || !this.kindsToCome.some((edges) => this.board.fitsSomewhere(new Card(edges))));
   }
   // The last tile is laid, and now everybody has one more turn to build or to throw goods at the fleet.
   get isLastRound() {
@@ -3274,6 +3385,7 @@ class Game {
     this.suffer();
     if (this.hand || this.isPileOut) return;
     const isFirst = this.firstNewCard === this.player;
+    if (!this.pile.has((card) => this.board.fitsSomewhere(card))) return void this.useShip(); // the last one waits on the ship
     this.hand = this.pile.next((card) => this.board.fitsSomewhere(card), isFirst);
     if (isFirst) this.firstNewCard = null;
   }
@@ -3307,7 +3419,7 @@ class Game {
     this.newest = crossing ? { row, column, crossing } : { row, column };
     this.score.add(finished, this.player);
     minotaur.staysInside = Boolean(this.scourges?.out);
-    minotaur.turnIsOver(this.board, this.board.at(row, column), finished, this.pile.cards);
+    minotaur.turnIsOver(this.board, this.board.at(row, column), finished, this.kindsToCome);
     const { reward } = minotaur.story;
     if (reward) this.score.reward(reward.player);
     if (this.civilisation) {
@@ -3319,7 +3431,7 @@ class Game {
       this.score.loseToScylla(this.civilisation.unfed);
     }
     this.laid++;
-    this.persians.cardLaid(finished, this.player, this.pile.left);
+    if (!this.island) this.persians.cardLaid(finished, this.player, this.pile.left); // no fleet comes to an island
     this.blow = this.wrath?.cardLaid(this) ?? null;
     this.coinTaken = false;
     this.hand = null;
@@ -3330,8 +3442,9 @@ class Game {
   }
   // After the last tile, and after what the gods break then. Without the extension the battle comes at once. With it no new age begins any more.
   closePile() {
-    if (this.isClosed || this.blow || !this.isPileOut) return;
+    if (this.isClosed || this.blow || !(this.isPileOut || this.hasReachedGoal)) return;
     this.isClosed = true;
+    if (this.island) return;
     if (this.civilisation) this.civilisation.ages.isClosed = true;
     else this.persians.fight(this);
   }
@@ -5240,6 +5353,7 @@ const pillars = (from, count, step, top, high) =>
 // They are as large as they stand on the map, and the others are drawn a little larger there: see SIZE_ON_MAP.
 // Scylla is near: the ship lies still, and its sail is down.
 const SHIP_AT_REST = `<path d="M-1,-19V2" stroke="#5a3325" stroke-width="1.600"/><path d="M-10,-3.500Q-1,-1 8,-3.500L8,-.5Q-1,2 -10,-.5z" fill="#fff6e4" stroke="#5a3325" stroke-width=".8"/><path d="M-16,0Q-8,5 11,2L15,-5Q16,10 8,10H-9Q-15,9 -16,0z" fill="#8a4f2c" stroke="#4b2a20"/><circle cx="9.500" cy="5" r="1.800" fill="#fff"/>`;
+const SHIP_LOADED = `<path d="M-16,0Q-8,5 11,2L15,-5Q16,10 8,10H-9Q-15,9 -16,0z" fill="#c58f4e" stroke="#5a3325" stroke-width="1.200"/>`; // without a sail, for a tile on it
 const SHIP_PICTURE = `<path d="M-1,-19V2" stroke="#5a3325" stroke-width="1.600"/><path d="M-10,-17H9L7,-3H-11z" fill="#fff6e4" stroke="#5a3325"/><path d="M-10.500,-12H8.300L7.600,-7.500H-10.800z" fill="#d5513f"/><path d="M-16,0Q-8,5 11,2L15,-5Q16,10 8,10H-9Q-15,9 -16,0z" fill="#8a4f2c" stroke="#4b2a20"/><circle cx="9.500" cy="5" r="1.800" fill="#fff"/>`;
 // A hall with columns, and a temple that has grown: the great one has gold and fires.
 const hall = (x, y, wide, high, count) => `<path d="M${x},${y}h${wide}v${high}h${-wide}z" fill="#6f8c93"/>${pillars(x + 1, count, (wide - 5.4) / (count - 1), y, high)}<path d="M${x - 2},${y + high}h${wide + 4}v3h${-wide - 4}z" fill="#fff" stroke="#7d6a55" stroke-width=".7"/><path d="M${x - 2},${y}l4,-8h${wide - 4}l4,8z" fill="#d5513f" stroke="#8a2a20" stroke-width=".8"/>`;
@@ -6620,7 +6734,7 @@ class View {
   // Is it on, on a screen of this size? Two players at a tablet sit face to face, until somebody chooses.
   wishOn(size) {
     if (this.game.players > 2) return this.wishes.many;
-    if (this.game.rival !== null) return false;
+    if (this.game.isAlone) return false;
     return this.wishes.two ?? (this.isTouch && View.hasRoomForTable(size));
   }
   layOut() {
@@ -6629,7 +6743,7 @@ class View {
     const many = players > 2;
     // Not innerWidth: in Safari it changes when the page is enlarged.
     const { clientWidth: width, clientHeight: height } = document.documentElement;
-    const alone = this.game.rival !== null;
+    const alone = this.game.isAlone;
     const wish = this.wishOn({ width, height });
     const layout = View.layoutFor({ width, height }, wish, players, alone);
     this.beside = layout === "beside";
@@ -6684,7 +6798,7 @@ class View {
     this.stopGlide();
     this.keepsClear = false;
     this.fitWholeMap(smallest);
-    if (!this.alone || this.game.over) return;
+    if (!this.alone || this.game.over || this.game.island) return; // the plate of the goal has its own room
     const plate = byId("other").getBoundingClientRect();
     if (!View.liesBelow(plate, this.game.board.cards, this, this.freePart())) return;
     this.keepsClear = true;
@@ -6705,7 +6819,7 @@ class View {
     const { newest, board } = this.game;
     const { x, y, columns, rows } = this.wholeMap();
     const { width, height } = this.room(this.coveredByButtons());
-    const keepsSize = this.faceToFace || this.game.rival !== null;
+    const keepsSize = this.faceToFace || this.game.isAlone;
     const spare = keepsSize && smallest > 0 ? SPARE_SQUARES : 0;
     const biggest = keepsSize ? BIGGEST_CARD_TO_KEEP : BIGGEST_CARD;
     const size = Math.min(biggest, width / (columns + spare), height / (rows + spare));
@@ -6734,6 +6848,12 @@ class View {
   }
   // The part of the screen that no panel covers. Face to face it is the same on the turn of either player.
   freePart() {
+    const free = this.besidePanels();
+    if (!this.game.island) return free;
+    const goal = byId("goal").offsetHeight + 12;
+    return { ...free, top: free.top + goal, height: free.height - goal };
+  }
+  besidePanels() {
     const { width, height } = byId("map").getBoundingClientRect();
     const panel = byId("panel");
     if (this.table) return View.tableMiddle({ width, height }, this.game.players);
@@ -6873,7 +6993,7 @@ class View {
     const need = { x: (left + right + 1) * 50, y: (top + bottom + 1) * 50, columns: right - left + 1.6, rows: bottom - top + 1.6 };
     const now = { middle: this.middle, cardSize: this.cardSize };
     const room = this.room(this.coveredByButtons());
-    this.glideTo(this.game.rival ? View.slide(now, need, room) : View.calmView(now, need, room));
+    this.glideTo(this.game.isAlone ? View.slide(now, need, room) : View.calmView(now, need, room));
   }
   bringIntoView(square) {
     if (!this.isOutside(square)) return;
@@ -9045,11 +9165,13 @@ class Banner {
     return player === PERSON ? "You" : rivalName;
   }
   get rivalName() {
-    const { rival } = this.game;
+    const { rival, island } = this.game;
+    if (island) return "Nobody"; // so who plays is "You"
     return rival ? `The ${rival.name}` : null;
   }
   // The sentence about the flags in "How to play" names everybody who plays.
   writeWhose() {
+    if (this.game.island) return void (byId("whose").textContent = "Every tile that you lay carries your flag.");
     const names = this.everybody().map((player) => `Player ${player}`);
     const last = names.pop();
     byId("whose").innerHTML = Banner.withFlags(
@@ -9223,12 +9345,13 @@ class Banner {
   drawTray() {
     this.drawPurse();
     const { pile, hand, over, rivalsTurn, places, coinPlaces } = this.game;
-    byId("pile").disabled = hand !== null || over || rivalsTurn || this.game.isLastRound;
+    byId("pile").disabled = hand !== null || over || rivalsTurn || this.game.isLastRound || (this.game.ship !== null && !this.game.pileFits);
     byId("pile").firstElementChild.innerHTML = pile.left > 0 ? CARD_FROM_BELOW : EMPTY_PLACE;
     byId("pile").lastElementChild.textContent = pile.left || "";
     byId("pile").setAttribute("aria-label", `Take a tile, ${pile.left} left`);
     byId("pile").hidden = over;
     byId("again").hidden = !over;
+    byId("again").textContent = this.game.island ? "Play again" : "New game";
     const { own, theirs } = this.shownCards;
     byId("hand").firstElementChild.innerHTML = own ? this.painter.cardPicture(own) : EMPTY_PLACE;
     byId("theirs").classList.toggle("shown", theirs !== null);
@@ -9302,6 +9425,7 @@ class Banner {
     return `This closes: ${finished.map(({ land }) => LAND_NAME[land].toLowerCase()).join(", ")}. ${each.join(", ")}.`;
   }
   ending() {
+    if (this.game.island) return this.page.voyage.ending();
     return `${this.whyOver()} ${this.result()}`;
   }
   whyOver() {
@@ -10175,6 +10299,7 @@ class Scene {
     if (!this.playing) {
       this.stop();
       this.page.signs.showAfterScene(this.reward);
+      this.page.voyage.draw();
       this.reward = null;
       return;
     }
@@ -12628,6 +12753,7 @@ class Page {
     this.rage = new Rage(this);
     this.update = new Update();
     this.armada = new Armada(this);
+    this.voyage = new Voyage(this);
     this.poke = new Poke(this);
   }
   start(game) {
@@ -12651,9 +12777,11 @@ class Page {
     this.statue.begin();
     this.welcome.forget();
     this.armada.begin();
+    this.voyage.begin();
     byId("civRules").hidden = !game.civilisation;
     byId("mayhemRules").hidden = !game.wrath;
     byId("warRules").hidden = !game.siege;
+    byId("battleRules").hidden = game.island !== null;
     byId("moreCoins").hidden = !game.civilisation;
     byId("templeStages").hidden = !game.civilisation;
     document.body.classList.toggle("civ", game.civilisation !== null);
@@ -12698,7 +12826,7 @@ class Page {
   }
   afterCard() {
     this.welcomeNewAge();
-    if (this.game.rival) this.view.showAround(this.game.newest);
+    if (this.game.isAlone) this.view.showAround(this.game.newest);
     else if (this.view.faceToFace) this.view.makeRoom();
     else this.view.showWholeMap(SMALLEST_CARD);
   }
@@ -12746,6 +12874,7 @@ class Page {
     this.celebrated = newest;
     this.wonders.draw();
     this.armada.draw();
+    this.voyage.draw();
     this.life.moveEverybody();
     this.maze.look();
     this.maze.draw();
@@ -12960,6 +13089,181 @@ const MISSILES = {
 };
 const SPLASH = `<ellipse cy="12" rx="30" ry="8" fill="none" stroke="#fff" stroke-width="3"/><path d="M-24,8L-34,-4M-9,6L-12,-9M9,6L12,-9M24,8L34,-4" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>`;
 const SHIELD_AND_HELMET = `<circle cx="0" cy="10" r="33" fill="#c9742a" stroke="#6b3a14" stroke-width="3"/><circle cx="0" cy="10" r="24" fill="none" stroke="${GOLD}" stroke-width="3"/><g transform="translate(0,10) scale(1.350)">FLAG</g><path d="M-26,-22Q-30,-52 0,-54Q32,-52 28,-22L18,-26Q14,-36 0,-36Q-14,-36 -17,-26z" fill="${GOLD}" stroke="#a8741a" stroke-width="2"/><path d="M-30,-40Q-22,-66 6,-64Q30,-62 36,-34Q24,-54 2,-54Q-18,-54 -30,-40z" fill="#b3261e" stroke="#5d120e" stroke-width="1.500"/>`;
+
+// The Odyssey: what one sees only on an island. The plate of the goal above the map, one piece of advice when it is needed for the first time,
+// the ship with the tile that waits on it, the picture before the start, and the one at the end.
+const FACE_BOX = { princess: "-13 -25 26 26", beast: "-19 -27 38 38" };
+const LAUREL = `<path d="M-4,17Q-19,8 -13,-13M4,17Q19,8 13,-13" fill="none" stroke="#5d7a2e" stroke-width="1.6"/>${[[-14, -10, -20], [-16, -2, -5], [-15, 6, 20], [-10, 13, 45]]
+  .flatMap(([x, y, turn]) => [-1, 1].map((side) => `<ellipse cx="${-side * x}" cy="${y}" rx="3.200" ry="6.200" transform="rotate(${-side * turn} ${-side * x} ${y})" fill="#8fae3f" stroke="#47601f" stroke-width=".8"/>`)).join("")}`;
+const LAURELS = [0, 2, 4]; // so many tiles must be left for the first, the second and the third laurel
+const HOMECOMING = { waits: 2600 }; // milliseconds: first one sees what the last tile did
+const ADVICE = {
+  take: "Tap the pile to take a tile.",
+  lay: "Tap your tile to turn it. Then tap a light square.",
+  again: "Tap the same square again to lay your tile.",
+  close: "Close the labyrinth all around. Then the Minotaur gets out!",
+  keepTemple: "A temple works best when he is out. Tap the ship to keep it!",
+  find: "Nobody can lay a tile next to him. Now find a temple!",
+  temple: "Lay the temple now, not far from him. Circe comes out of it!",
+  shipTemple: "Your temple waits on the ship. Tap the ship, and lay it now!",
+  walks: "Circe walks 2 tiles in a turn, and he walks 1. She finds him soon.",
+  keepLabyrinth: "Do not close a labyrinth now: a new Minotaur comes only when this one is saved.",
+  next: "Saved! Now close the next labyrinth.",
+};
+class Voyage {
+  constructor(page) {
+    this.page = page;
+    this.told = new Set(); // the advice that one has seen since the page was opened
+    this.best = null; // the best voyage since then
+    this.readTaps();
+  }
+  get game() {
+    return this.page.game;
+  }
+  begin() {
+    this.now = null;
+    this.isAsked = false;
+    this.isHome = false;
+    for (const id of ["shore", "home"]) if (byId(id).open) byId(id).close();
+    document.body.classList.toggle("island", this.game.island !== null);
+    byId("goal").hidden = byId("advice").hidden = true;
+    byId("islandRules").hidden = !this.game.island;
+  }
+  readTaps() {
+    byId("goal").onclick = () => {
+      this.isAsked = !this.isAsked;
+      this.advise();
+    };
+    byId("lookBackHome").onclick = () => byId("home").close();
+  }
+  draw() {
+    const { game } = this;
+    if (!game.island) return;
+    this.drawGoal();
+    this.drawShip();
+    this.advise();
+    if (game.over && !this.isHome) this.comeHome();
+  }
+  // ---- The goal: a face for every princess, and how many tiles can still help.
+  static face(isSaved) {
+    return `<svg class="${isSaved ? "saved" : "lost"}" viewBox="${FACE_BOX.princess}" aria-hidden="true">${PRINCESS}</svg>`;
+  }
+  faces() {
+    return times(this.game.island.princesses, (i) => Voyage.face(i < this.game.princessesSaved)).join("");
+  }
+  toCome(helps) {
+    return this.game.kindsToCome.filter((edges) => helps(new Card(edges))).length;
+  }
+  drawGoal() {
+    const { game } = this;
+    const { painter } = this.page;
+    const left = (picture, helps, name) => `<span class="left" aria-label="${this.toCome(helps)} ${name} to come"><svg viewBox="0 0 100 100" aria-hidden="true">${picture}</svg>${this.toCome(helps)}</span>`;
+    const half = painter.cardPicture(new Card("HPPP"));
+    const maze = `<g transform="translate(0,50)">${half}</g><g transform="translate(100,50) rotate(180)">${half}</g>`; // two tiles that close one
+    const isOut = game.board.minotaur.place !== null;
+    byId("goal").hidden = false;
+    byId("goal").classList.toggle("out", isOut);
+    byId("goal").setAttribute("aria-label", `${game.princessesSaved} of ${game.island.princesses} princesses are saved. What next?`);
+    byId("goal").innerHTML = `${this.faces()}<i></i>${left(maze, ({ edges }) => edges.includes(LABYRINTH), "labyrinth tiles")}${left(painter.cardPicture(new Card(Voyage.templeTile(game.island))), (card) => card.hasTemple, "temples")}`;
+  }
+  static templeTile({ pile }) {
+    return Object.keys(pile).find((edges) => new Card(edges).hasTemple);
+  }
+  drawShip() {
+    const { ship, canUseShip, hand } = this.game;
+    const button = byId("ship");
+    const deck = ship ? `<svg class="load" viewBox="0 0 100 100">${this.page.painter.cardPicture(ship)}</svg>` : "";
+    button.innerHTML = `${deck}<svg class="hull" viewBox="-19 -21 38 34" aria-hidden="true">${ship ? SHIP_LOADED : SHIP_PICTURE}</svg>`;
+    button.disabled = !canUseShip;
+    button.classList.toggle("full", ship !== null);
+    button.setAttribute("aria-label", !ship ? "Put your tile on the ship, and take the next one" : hand ? "Change your tile for the one on the ship" : "Take the tile from the ship");
+  }
+  // ---- One piece of advice at a time, each only once. A tap on the goal shows it again.
+  adviceNow() {
+    const { hand, ship, chosen, laid, board, princessesSaved, canUseShip } = this.game;
+    const { place, circe } = board.minotaur;
+    const isLabyrinth = hand?.edges.includes(LABYRINTH);
+    if (laid === 0) return !hand ? "take" : chosen ? "again" : "lay";
+    if (place && !circe) return hand?.hasTemple ? "temple" : ship?.hasTemple ? "shipTemple" : "find";
+    if (circe) return isLabyrinth ? "keepLabyrinth" : "walks";
+    if (hand?.hasTemple && !ship && canUseShip) return "keepTemple";
+    return princessesSaved > 0 ? "next" : "close";
+  }
+  advise() {
+    const { game } = this;
+    const box = byId("advice");
+    const key = game.over ? null : this.adviceNow();
+    if (key !== this.now) {
+      if (this.now && !this.page.showsScene) this.told.add(this.now);
+      this.now = key;
+      this.isAsked = false;
+    }
+    const isShown = key !== null && !this.page.showsScene && (this.isAsked || !this.told.has(key)); // a scene has words of its own
+    box.hidden = !isShown;
+    if (isShown && box.textContent !== ADVICE[key]) box.textContent = ADVICE[key];
+    byId("ship").classList.toggle("helps", isShown && ["keepTemple", "shipTemple"].includes(key) && game.canUseShip);
+  }
+  // ---- Before the start: what one does here, in three pictures.
+  landing() {
+    const { island } = this;
+    const { painter } = this.page;
+    const tiles = Object.values(island.pile).reduce((sum, count) => sum + count);
+    const step = (picture, text) => `<li>${picture}<span>${text}</span></li>`;
+    const tile = (edges) => `<svg viewBox="0 0 100 100" aria-hidden="true">${painter.cardPicture(new Card(edges))}</svg>`;
+    const one = (viewBox, picture) => `<svg viewBox="${viewBox}" aria-hidden="true">${picture}</svg>`;
+    byId("shore").querySelector("div").innerHTML = `<p class="odyssey">The Odyssey</p><h2>The Labyrinth</h2>
+      <div class="faces">${times(island.princesses, () => Voyage.face(true)).join("")}</div>
+      <p class="aim"><b>Save ${island.princesses} princesses</b> before the <b>${tiles} tiles</b> are gone.</p>
+      <ol>${step(one("-24 -34 48 58", MINOTAUR), "Close a <b>labyrinth</b>. The <b>Minotaur</b> gets out!")}
+      ${step(tile(Voyage.templeTile(island)), "Lay a <b>temple</b>. <b>Circe</b> finds him, and he becomes a <b>princess</b>.")}
+      ${step(one("-19 -21 38 34", SHIP_PICTURE), "<b>One tile</b> can wait on your <b>ship</b>.")}</ol>`;
+  }
+  askToLand(island) {
+    this.island = island;
+    this.landing();
+    byId("shore").showModal();
+  }
+  // ---- The end.
+  get laurels() {
+    const { game } = this;
+    return game.hasReachedGoal ? LAURELS.filter((least) => game.kindsToCome.length >= least).length : 0;
+  }
+  // Why it was not enough: the next thing that was missing.
+  whatWasMissing() {
+    const { place, circe } = this.game.board.minotaur;
+    if (circe) return "Circe was already on her way to the Minotaur.";
+    if (place) return "The Minotaur was out, but no temple came in time.";
+    const holes = Landscape.open(this.game.board).filter(({ land }) => land === LABYRINTH).map((land) => land.holes.size);
+    if (holes.length === 0) return "You needed one more labyrinth.";
+    const least = Math.min(...holes);
+    return `The next labyrinth had only <b>${least} ${least === 1 ? "gap" : "gaps"}</b> left.`;
+  }
+  async comeHome() {
+    this.isHome = true;
+    if (!(await this.page.armada.whenCalm(this.page.moving ? HOMECOMING.waits : 0))) return;
+    const { game, laurels } = this;
+    const { princesses } = game.island;
+    const saved = game.princessesSaved;
+    const left = game.hasReachedGoal ? game.kindsToCome.length : 0;
+    const isBest = this.best !== null && saved * 100 + left > this.best.saved * 100 + this.best.left;
+    const before = this.best;
+    if (!before || isBest) this.best = { saved, left };
+    const title = game.hasReachedGoal ? ["", "Just in time!", "Well done, Odysseus!", "What a hero!"][laurels] : ["Nobody is saved yet", "One is saved", "So close!"][saved] ?? "So close!";
+    const tiles = (count) => `${count} ${count === 1 ? "tile" : "tiles"} left`;
+    const told = game.hasReachedGoal
+      ? `<div class="laurels" aria-label="${laurels} of 3 laurels">${LAURELS.map((least, i) => `<svg class="${i < laurels ? "" : "none"}" viewBox="-21 -21 42 42" aria-hidden="true">${LAUREL}</svg>`).join("")}</div>
+        <p>All ${princesses} princesses are saved, ${left === 0 ? "with your <b>last tile</b>" : `with <b>${tiles(left)}</b>`}.${laurels < 3 ? ` Next laurel: <b>${LAURELS[laurels]} tiles</b> left.` : ""}</p>`
+      : `<p><b>${saved} of ${princesses}</b> princesses are saved, and the tiles are gone.</p><p>${this.whatWasMissing()}</p>`;
+    const record = isBest ? `<p class="best">Your best voyage so far!</p>` : before ? `<p class="best">Your best: ${before.saved} saved${before.saved === princesses ? `, ${tiles(before.left)}` : ""}</p>` : "";
+    byId("home").querySelector("div").innerHTML = `<h2>${title}</h2><div class="faces">${this.faces()}</div>${told}${record}`;
+    byId("home").showModal();
+    byId("sailAgain").focus();
+  }
+  ending() {
+    const { princessesSaved, island, hasReachedGoal } = this.game;
+    return hasReachedGoal ? `All ${island.princesses} princesses are saved!` : `${princessesSaved} of ${island.princesses} princesses are saved.`;
+  }
+}
 
 // Shows the Persian fleet: behind the map, on its plate, in the last round, in the battle, and who is crowned after it.
 class Armada {
@@ -13753,6 +14057,7 @@ class Controls {
     this.readSounds();
     this.readUpdate();
     this.readBattle();
+    this.readVoyage();
   }
   readChests() {
     byId("purse").onclick = ({ target }) => this.tapPurse(target);
@@ -13766,7 +14071,7 @@ class Controls {
     byId("options").addEventListener("toggle", () => this.showSoundState());
     byId("version").innerHTML = `Version ${VERSION.step}<br>${VERSION.made}`;
     byId("new").onclick = () => this.leaveGame();
-    byId("again").onclick = () => this.leaveGame();
+    byId("again").onclick = () => (this.page.game.island ? this.landOn(this.page.game.island) : this.leaveGame());
     byId("end").onclick = () => this.endGame();
     byId("keep").onclick = () => byId("sure").close();
     byId("face").onchange = () => this.page.setFaceToFace(byId("face").checked);
@@ -13872,6 +14177,28 @@ class Controls {
     };
     for (const id of ["sails", "crown"]) byId(id).querySelector(".turnIt").onclick = () => armada.turnOn(byId(id));
   }
+  // The Odyssey: the way to the island, the ship, and once more.
+  readVoyage() {
+    const { voyage } = this.page;
+    byId("odyssey").firstElementChild.innerHTML = `<svg viewBox="-19 -21 38 34" aria-hidden="true">${SHIP_PICTURE}</svg>`;
+    byId("odyssey").onclick = () => voyage.askToLand(ISLANDS.labyrinth);
+    byId("goAshore").onclick = () => this.landOn(voyage.island);
+    byId("goBack").onclick = () => byId("shore").close();
+    byId("sailAgain").onclick = () => this.landOn(this.page.game.island);
+    byId("otherGame").onclick = () => this.endGame();
+    byId("ship").onclick = () => this.useShip();
+  }
+  landOn(island) {
+    if (byId("players").open) byId("players").close();
+    this.page.start(Game.onIsland(island));
+    this.page.sounds.play("start");
+    byId("pile").focus();
+  }
+  useShip() {
+    const { game } = this.page;
+    this.play(() => game.useShip());
+    this.page.sounds.play("take");
+  }
   readStatue() {
     const { page } = this;
     byId("statue").onclick = (event) => this.tapStatue(event);
@@ -13896,7 +14223,7 @@ class Controls {
       button.insertAdjacentHTML("beforeend", times(players, (i) => Banner.flag(i + 1)).join(""));
       button.onclick = () => this.newGame(players);
     }
-    for (const button of document.querySelectorAll("#rivals button")) {
+    for (const button of document.querySelectorAll("#rivals [data-rival]")) {
       const { rival } = button.dataset;
       button.firstElementChild.innerHTML = headPicture(rival);
       button.onclick = () => this.newGame(2, new Rival(rival), LENGTHS[document.querySelector("#length :checked").value]);
@@ -14243,6 +14570,7 @@ class Controls {
   // First the old world falls, and no tap and no key counts meanwhile. Then a new land lies there, and the question who plays.
   async endGame() {
     byId("sure").close();
+    byId("home").close();
     const main = document.querySelector("main");
     main.inert = true;
     try {
@@ -14491,6 +14819,7 @@ class Controls {
       ...arrows,
       r: () => this.turn(),
       R: () => this.turn(),
+      s: () => !byId("ship").disabled && this.useShip(),
       "+": larger,
       "=": larger,
       "-": smaller,
@@ -14543,127 +14872,88 @@ page.sky.hangUp();
 page.start(new Game());
 const controls = new Controls(page);
 controls.askWhoPlays();
-// ---------- Only in the mock-up: the upgrades and one gift in a turn, one button for each.
+// ---------- Only in the mock-up: a few moments of the island, played by a simple player.
 {
   const css = document.createElement("style");
-  css.textContent = `#demo { position: fixed; z-index: 6; right: 0; bottom: 90px; width: 196px; padding: 6px 8px 8px; border-radius: 12px 0 0 12px; background: #fff8e2; color: #14233f; box-shadow: 0 4px 18px #0008; font-size: 13px; text-align: left; line-height: 1.25; }
-  #demo button { width: 100%; min-height: 30px; margin-top: 4px; padding: 2px 9px; border: 0; border-radius: 8px; background: #7a1f5c; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }
-  #demo #title { background: none; color: inherit; margin: 0; font-weight: 700; } #demo:not(.open) { width: auto; } #demo:not(.open) > :not(#title) { display: none; } #demo p { margin: 6px 0 0; }
-  #demo:not(.open) { bottom: 45%; }
-  .table #demo { right: 84px; border-radius: 12px; }`;
+  css.textContent = `#demo { position: fixed; z-index: 6; left: 0; bottom: 96px; width: 190px; padding: 6px 8px 8px; border-radius: 0 12px 12px 0; background: #fff8e2; color: #14233f; box-shadow: 0 4px 18px #0008; font-size: 13px; text-align: left; }
+  #demo button { width: 100%; min-height: 32px; margin-top: 4px; padding: 2px 9px; border: 0; border-radius: 8px; background: #7a1f5c; color: #fff; font-weight: 600; font-size: 13px; text-align: left; }
+  #demo #title { background: none; color: inherit; margin: 0; font-weight: 700; } #demo:not(.open) { width: auto; bottom: 42%; } #demo:not(.open) > :not(#title) { display: none; }`;
   document.head.append(css);
   const demo = document.createElement("div");
   demo.id = "demo";
-  demo.innerHTML = `<button id="title">Mock-up 56</button><button data-demo="up">1 Upgrade a building</button><button data-demo="evening">2 The evening pays</button><button data-demo="five">3 All five, bigger</button><button data-demo="war">4 War: it is a target</button><button data-demo="gift">5 One gift in a turn</button><button data-demo="prices">6 The price list</button><button data-demo="statue">7 The Colossus stands</button><button data-demo="poke">8 Poke the monsters</button><button data-demo="fox">9 Go on against the Fox</button><button data-demo="play">10 A whole new game</button><p id="todo">Tap a number.</p>`;
-  const isSmall = () => innerWidth < 760 || innerHeight < 500;
-  demo.classList.toggle("open", !isSmall());
-  const follow = () => (byId("players").open ? byId("players") : document.querySelector("main")).append(demo);
-  new MutationObserver(follow).observe(byId("players"), { attributes: true, attributeFilter: ["open"] });
-  follow();
+  demo.innerHTML = `<button id="title">Mock-up</button><button data-demo="ship">1 A tile on the ship</button><button data-demo="out">2 The Minotaur is out</button><button data-demo="circe">3 Circe is coming</button><button data-demo="win">4 The end: we win</button><button data-demo="lose">5 The end: almost</button>`;
+  document.querySelector("main").append(demo);
   demo.querySelector("#title").onclick = () => demo.classList.toggle("open");
-  const say = (text) => (demo.querySelector("#todo").textContent = text);
   page.update.ask = () => {}; // no website
-  const owl = new Rival("Owl");
-  owl.sharpness = () => 0.6;
-  // Owls play for everybody. "saves" is a group that thinks of the battle.
-  const step = (g, saves) => {
-    const deeds = () => (saves && g.persians.areSeen ? null : g.mayAct && !g.isLastRound ? owl.chooseDeed(g.civilisation, g.player, g.pile.left) : null);
-    if (g.civilisation) for (let deed = deeds(), n = 0; deed && n < 9; deed = deeds(), n++) g.act(deed);
-    const place = g.siege && g.mayAct && g.civilisation.sites.find((site) => g.civilisation.buildingsFor(site, g.player).includes("catapult")); // the Owl builds none by itself
-    if (place) g.build(place, "catapult");
-    g.reveal();
+  // ---- the simple player
+  const H = "H";
+  const enders = [...Card.inEachTurn("HPPP"), ...Card.inEachTurn("HPHP")];
+  const isTemple = (card) => card?.hasTemple;
+  const worth = (g, card, row, column) => {
+    const { board } = g;
+    const { minotaur } = board;
+    let value = 0;
+    board.put(card, row, column, 1);
+    if (card.edges.includes(H)) {
+      const land = new Landscape(board, row, column, H);
+      value += land.finished ? (minotaur.place ? -60 : 100) : -8 * (land.holes.size - 1);
+    }
+    for (const land of Landscape.open(board).filter((one) => one.land === H))
+      for (const hole of land.holes.values()) if (!enders.some((one) => board.matches(one, hole.row, hole.column))) value -= 25;
+    if (minotaur.place && isTemple(card) && !minotaur.circe) value += 40 - 3 * (Math.abs(row - minotaur.place.row) + Math.abs(column - minotaur.place.column));
+    board.remove(row, column);
+    return value;
+  };
+  const keeps = (card, g) => (!card ? 0 : isTemple(card) ? (!g.board.minotaur.place || g.board.minotaur.circe ? 34 : 0) : card.edges.includes(H) ? (g.board.minotaur.place ? 14 : 3) : 0);
+  const options = (g, card, other) => Card.inEachTurn(card.edges).flatMap((one) => g.board.places(one).map(({ row, column }) => ({ row, column, turns: one.turns, value: worth(g, one, row, column) + keeps(other, g) + Math.random() })));
+  const best = (list) => list.reduce((a, b) => (b.value > a.value ? b : a));
+  const moveFor = (window.demoMove = (g) => {
+    if (!g.ship && keeps(g.hand, g) > 5 && g.canUseShip) return { stows: true };
+    const own = options(g, g.hand, g.ship);
+    const swapped = g.ship ? options(g, g.ship, g.hand).map((one) => ({ ...one, swaps: true })) : [];
+    return own.length + swapped.length === 0 ? null : best([...own, ...swapped]);
+  });
+  const step = (g) => {
+    if (!g.hand) g.reveal();
     if (!g.hand) return false;
-    const move = owl.chooseMove(g.viewForRival);
-    g.prepare(move);
-    g.choose(move.row, move.column);
-    g.choose(move.row, move.column);
+    const move = moveFor(g);
+    if (!move) return false;
+    if (move.stows || move.swaps) g.useShip();
+    if (move.stows) return true;
+    for (let i = 0; i < move.turns; i++) g.turn();
+    g.place(move.row, move.column);
     return true;
   };
-  // Games until one fits: "until" says where it stops, "fits" whether it is a good example.
-  const world = ({ players = 2, rival = null, goods = true, saves = true, war = false, tries = 80, until, fits = () => true }) => {
-    for (let i = 0; i < tries; i++) {
-      const g = Game.for(players, rival, goods, LENGTHS.normal, war);
-      while (!until(g) && step(g, saves));
+  // Games until one fits: "until" says where it stops, before its last step if "again".
+  const find = (until, fits) => {
+    for (let i = 0; i < 400; i++) {
+      const g = Game.onIsland(ISLANDS.labyrinth);
+      while (!until(g) && step(g));
       if (until(g) && fits(g)) return g;
     }
-    throw new Error("The mock-up found no such game");
+    throw new Error("no game found");
   };
-  const show = (g, words, isAnnounced = true) => {
-    document.querySelectorAll("dialog[open]").forEach((one) => one.close());
-    page.armada.announce = isAnnounced ? () => (page.armada.isAnnounced = true) : Armada.prototype.announce;
+  const before = (g) => !g.over && g.princessesSaved;
+  window.demoTo = (kind) => {
+    for (const id of ["shore", "home", "players"]) if (byId(id).open) byId(id).close();
+    const stops = {
+      ship: [(g) => g.ship && !g.hand && g.laid > 3, (g) => g.ship.hasTemple && !g.board.minotaur.place && before(g) === 0],
+      out: [(g) => g.board.minotaur.story.isOut, (g) => before(g) === 0 && g.ship?.hasTemple && !g.board.minotaur.circe],
+      circe: [(g) => g.board.minotaur.story.isMagic, (g) => before(g) === 0 && !g.board.minotaur.story.hasMet],
+      win: [(g) => g.over, (g) => g.hasReachedGoal && g.kindsToCome.length >= 2],
+      lose: [(g) => g.over, (g) => g.princessesSaved === 2],
+    };
+    const g = find(...stops[kind]);
+    if (kind === "circe") for (const key of Object.keys(ADVICE)) if (key !== "walks") page.voyage.told.add(key);
     page.start(g);
-    page.scene.stop();
-    page.opening = g.civilisation?.ages.opening ?? null;
-    page.scene.seen = { minotaur: g.board.minotaur.story, scourges: g.scourges?.story };
-    byId("all").click();
-    page.sky.hour = 0.78;
-    page.sky.showSky();
     page.draw();
-    say(words);
-    if (g.rivalsTurn) controls.playRival();
+    page.view.showWholeMap(SMALLEST_CARD);
   };
-  // Everybody makes buildings bigger as soon as they can.
-  const upgradeAll = (g) => { for (let n = 0; n < 9; n++) { const site = g.mayAct && g.civilisation.sites.find((one) => g.civilisation.canUpgrade(one, g.player)); if (!site) return; g.build(site, site.building.kind); } };
-  const mine = (g) => g.civilisation.sites.filter((site) => g.civilisation.canUpgrade(site, g.player));
-  const upgraded = (g) => g.civilisation.sites.filter(({ building, isBroken }) => building?.isUpgraded && !isBroken);
-  const calm = (g) => !g.hand && !g.blow && !g.isLastRound && !g.persians.areSeen;
-  // Like world, but the players upgrade, and in War they build catapults.
-  const rich = ({ players = 2, length = LENGTHS.normal, war = false, tries = 200, until }) => {
-    for (let i = 0; i < tries; i++) {
-      const g = Game.for(players, null, true, length, war);
-      while (!g.isLastRound) {
-        if (calm(g) && until(g)) return g;
-        upgradeAll(g);
-        if (!step(g, false)) break;
-      }
-    }
-    throw new Error("The mock-up found no such game");
-  };
-  const lookAt = (site) => { page.view.zoom(1.5); page.view.bringIntoView(site.home); page.draw(); };
-  let monster = null;
-  const shows = {
-    up: () => {
-      const g = rich({ until: (g) => g.civilisation.eveningsLeft >= 3 && mine(g).length > 0 && g.scourges.out === null });
-      const [site] = mine(g);
-      show(g, "The gold arrow: here you can upgrade. The plate shows the price, and what each evening brings. Tap the plate!");
-      setTimeout(() => { lookAt(site); controls.openFan({ dataset: { site: g.civilisation.sites.indexOf(site) } }); }, 900);
-    },
-    evening: () => {
-      const g = rich({ until: (g) => upgraded(g).length > 1 && g.civilisation.cardsToEvening === 1 && g.scourges.out === null });
-      show(g, "Take a tile and lay it: then evening comes, and the big buildings pay.");
-    },
-    five: () => {
-      const g = rich({ length: LENGTHS.long, until: (g) => g.scourges.out === null && new Set(g.civilisation.sites.filter((s) => s.building && !s.isBroken).map(({ building }) => building.kind)).size === 5 });
-      for (const { building } of g.civilisation.sites) if (building) building.isUpgraded = true;
-      show(g, "Only for the picture: every building of a long game has its upgrade. Zoom in, and poke them!");
-    },
-    war: () => {
-      const inDanger = (g) => g.readyCatapults.find((site) => Siege.targetsOf(g, site).some((tile) => g.civilisation.sites.some(({ home, building }) => building?.isUpgraded && building.kind !== "theatre" && isSameSquare(home, tile))));
-      const g = rich({ war: true, tries: 400, until: (g) => Boolean(inDanger(g)) });
-      const site = inDanger(g);
-      show(g, "War: everything of the other player is a target now, on every land. Tap one, and tap it again.");
-      setTimeout(() => controls.openAim({ dataset: { site: g.civilisation.sites.indexOf(site) } }), 900);
-    },
-    gift: () => {
-      const g = rich({ until: (g) => { const own = Object.values(g.civilisation.goods[g.player - 1]); return g.canGive && g.sitesToBuild.length === 0 && g.civilisation.ages.missing > 4 && own.filter((count) => count > 1).length >= 3; } });
-      show(g, "You have goods for two gifts. Give one to the statue: the second has to wait for your next turn.");
-    },
-    prices: () => { const g = rich({ until: (g) => mine(g).length > 0 }); show(g, "The price list has one new line."); setTimeout(() => page.priceList.open(g.player), 700); },
-    statue: () => {
-      const g = rich({ until: (g) => g.civilisation.ages.isColossusFinished && g.civilisation.hasOffering(g.player) });
-      show(g, "He is finished and takes no more gifts. Hold your finger on him, or tap him: he explains himself. Athena does it too, in buttons 1 and 5.");
-    },
-    poke: () => {
-      const next = { scylla: "medusa", medusa: "talos", talos: "scylla" };
-      monster = next[monster] ?? "scylla";
-      const g = rich({ until: (g) => g.scourges.out === monster });
-      show(g, `Tap ${{ scylla: "Scylla in the lake", medusa: "Medusa", talos: "Talos" }[monster]}. For the next monster, press 8 again.`);
-      setTimeout(() => { page.scene.stop(); page.view.zoom(1.4); page.view.bringIntoView(g.scourges.place); page.draw(); }, 900);
-    },
-    fox: () => show(world({ rival: new Rival("Fox"), until: (g) => g.civilisation.ages.age === 3 && !g.hand && !g.rivalsTurn && g.player === PERSON }), "The real rules, from the Classical Age to the end, against the Fox."),
-    play: () => { say("A whole new game against the Fox, with all new numbers."); show(Game.for(2, new Rival("Fox"), true, LENGTHS.normal, false), "A whole new game against the Fox, with all new numbers."); },
-  };
-  for (const button of demo.querySelectorAll("[data-demo]")) button.onclick = () => { if (isSmall()) demo.classList.remove("open"); shows[button.dataset.demo](); };
+  for (const button of demo.querySelectorAll("[data-demo]"))
+    button.onclick = () => {
+      demo.classList.remove("open");
+      window.demoTo(button.dataset.demo);
+    };
 }
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));

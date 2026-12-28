@@ -831,6 +831,27 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D862 | Page | The last popup lists for each player the ships from D861, the points, and small below them how many points the thrown goods paid. The Colossus has a line. One sentence says that the ships are shared out, if they are. (It changes D826.) | R441 | Test |
 | D863 | Page | The note goes when the browser says that the page is small, or when one sees its whole width. | R442 | Test |
 | D864 | Controls | While the page counts as enlarged, it looks every half second whether it still is. | R442 | Test |
+| D865 | Controls | "The Odyssey" stands beside the Owl and the Fox in "Who plays?". A tap opens the picture of the island, "Go ashore!" starts it, and "Another game" goes back. | R443 | Test |
+| D866 | Controls | A tap on the ship, or the key S, uses the ship. The button is off when nothing can be changed. | R447, R453 | Test |
+| D867 | Controls | "Play again" starts a new pile of the same island at once, without the falling world and without "Who plays?". | R452 | Test |
+| D868 | Game | An island has one player, no rival, no Civilisation, Wrath, Siege or fleet, and one day. | R443, R446, R454 | Test |
+| D869 | Game | The first tile of the Labyrinth is half a labyrinth with a road across (HRPR). | R446 | Test |
+| D870 | Game | The game ends as soon as the third princess is saved, or when no tile fits any more, also not the one on the ship. | R444 | Test |
+| D871 | Game | The ship is empty: the tile of the hand goes there and the next one that fits comes into the hand. It is full: the two change places. No tile is ever lost. | R447 | Test |
+| D872 | Game | The ship is full and the hand is empty: a tap takes the tile back. When nothing in the pile fits, the pile gives the tile of the ship. | R447 | Test |
+| D873 | Game | A simple plan wins 58 of 100 simulated games, no plan 19, and somebody who sees the pile about 91. The numbers are below. | R448 | By eye: docs/odyssey/sim.mjs |
+| D874 | Pile | 24 tiles: 6 with an end of a labyrinth, 3 with a temple, and 15 others with 2 grove, 1 grove across, 2 mountains, 1 across, 2 lake, 1 across, 1 city and 5 roads. | R446, R448 | Test |
+| D875 | Minotaur | He, Circe and the princesses act as in every game. Tiles on the ship count as tiles that still come. | R446 | Test |
+| D876 | Page | The picture before the start: three princesses, the goal in one sentence, and three lines with a picture: labyrinth, temple, ship. | R445 | By eye |
+| D877 | Page | The plate of the goal stands in the middle at the top: three faces, grey with a dashed edge until they are saved, and the numbers of labyrinth tiles and temples to come. The pile shows the tiles left, as always. | R449 | Test |
+| D878 | Page | The advice stands below the goal as one short sentence. It goes when the moment is over, and does not come again by itself. While the round picture of the Minotaur or Circe is open, it waits. | R450 | Test |
+| D879 | Page | Eleven sentences: take, lay, lay again, close the labyrinth, keep the temple, find a temple, lay the temple, take it from the ship, how Circe walks, keep the labyrinth open, and the next one. When a temple belongs on the ship or comes from it, the ship glows. | R450 | Test |
+| D880 | Page | The end after a win: "Just in time!", "Well done, Odysseus!" or "What a hero!" with 1, 2 or 3 laurels for 0, 2 and 4 tiles left, and what the next laurel needs. | R451 | Test |
+| D881 | Page | The end after a loss: the faces, "2 of 3 princesses are saved", and what was missing, for example "The next labyrinth had only 1 gap left". | R451 | Test |
+| D882 | Page | The best voyage since the game was opened stands below it. It is forgotten when the page closes. | R451, R454 | Test |
+| D883 | Page | On the button "Play again" lies the focus, and it is the widest thing in the popup. It comes 2.6 seconds after the last tile, or after the picture of Circe. | R452 | By eye |
+| D884 | Page | The map keeps its size and glides, as against the Owl and the Fox. The goal has its own room above the map, so no square stays below it. The ship stands beside the hand. | R453 | By eye |
+| D885 | Page | "How to play" says the rules of the island in place of the Last Battle, and only there. | R443 | Test |
 | D731 | Civilisation | Bronze counts as one of the 3 different goods for a gift and for a wonder. No building asks for it. | R371 | Test |
 | D732 | Ages | A gift with bronze raises 5 stones for the Colossus. For Athena, and when he is finished, bronze brings no more stones than another good. | R372 | Test |
 | D733 | Score | The giver of such a gift gets 8 points at once: 3 and the 5 of D761. | R386 | Test |
@@ -1553,3 +1574,23 @@ The rows for War with three and four were played before gifts to the finished Co
 **Do goods beyond the last ship still pay?** Yes, as before. Nobody can know before their throw what the others will throw. If only the first 46 paid, whoever throws last would get nothing for the same goods, and that is chance.
 
 **The note "The page is too big".** In the screenshot the popup has its normal size, 470 of 1180 pixels, but the note is drawn as for a page at 145%. So the page was small again, and the game did not hear it from Safari. While it counted as enlarged, one finger did not move the map either. A real iPad has not tried the repair.
+
+## Step 57: the first island of the Odyssey
+
+This is a proposal. The mock-up plays it with the real rules, and `index.html` has not changed.
+
+**Why three princesses.** One Minotaur and Circe once is too easy: players without a plan managed it in 97 to 100 of 100 simulated games. With three, one after the other, 24 tiles are just enough.
+
+**Why the ship.** Without it, luck decided: with a pile of 30 tiles looking ahead hardly beat a simple plan (43 and 36 of 100). With one tile that may wait, every tile is a question: is this temple for now or for later? Shall I keep my last labyrinth tile until he is out?
+
+| Player in the simulation | All three saved | Two | One | Games |
+|---|---|---|---|---|
+| Without a plan, never uses the ship | 19% | 67% | 15% | 1,000 |
+| With a simple plan: keeps a temple until he is out, and a labyrinth tile while he is out | 58% | 38% | 4% | 1,000 |
+| Knows the order of the pile | 91% | | | 22 (version 55) |
+
+So about 1 game in 10 cannot be won by anybody, by chance. The last row rests on few games. A program is not a child: whether 19 and 58 are the right numbers for real players, only playing shows.
+
+**What makes a win better.** Tiles left. In 406 simulated wins, 62 of 100 got two laurels or more, and 27 of 100 all three. Points are counted as always, but they do not decide: they go up nearly by themselves with every princess (about 18, 31 and 36 to 40 points for one, two and three), so they would only say the same thing twice.
+
+**What was checked in the mock-up.** Ten whole games in Chromium at 1180x820, 820x1180, 390x844 and 844x390, about 80 taps each: four completely by taps, six where the script chose the few squares outside the screen. The keyboard, less motion, and a game against the Owl after the island: no error, nothing cut off. As against the Owl, a marked square is sometimes outside the screen, and "All" shows it. Not checked: a real iPad, Safari, the sounds by ear.

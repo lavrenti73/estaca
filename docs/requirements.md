@@ -193,6 +193,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N177 | "all those monsters and collosus should move when poked!" and "In general everything should have a pop up and some animation & sound when poked" | (not asked yet) |
 | N178 | "I think the catapult should be to destroy anything that belongs to another play, outside the city of the catapult" | (not asked yet) |
 | N179 | "I don’t understand the numbers", about the popup after the Last Battle | (not asked yet) |
+| N180 | ":)" to a review that asks for a solo mode without an opponent, "The Odyssey", with the Labyrinth as one goal, and then "Odyssey.. i already have 2 adversiaries" (27 Dec) | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -643,6 +644,18 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R440 | 56 | A hit gives the points of the tile, on whatever land, and of the building or wonder on it. Everybody keeps their points. A wonder that fell can be built again, by anybody. The hole can be filled as before. | N178 | Somebody loses points by a hit, or a wonder that fell is lost for the rest of the game. |
 | R441 | 56 | The numbers in the last popup fit together: the ships of everybody are together exactly the fleet, the Colossus has a line of his own when he helped, and one reads how many of the points came from the goods that one threw. | N179 | Somebody adds the ships up and gets another number than the fleet, or cannot say where the last points came from. |
 | R442 | 56 | The note "The page is too big" goes as soon as one sees the whole page again. (It adds to R46.) | N7 | The note stands there, and nothing is enlarged. |
+| R443 | 57 | In "Who plays?", beside the Owl and the Fox, one can choose the Odyssey. It opens the first island, the Labyrinth. One person plays, and nobody else has a turn. | N180 | A child looks for it and does not find it, or somebody else plays a tile. |
+| R444 | 57 | The goal: save 3 princesses before the 24 tiles of the island are gone. As soon as the third one is saved, one has won and the game ends. | N180 | The third princess is saved and the game goes on, or one wins with two. |
+| R445 | 57 | Before the start one picture says the goal and the three things one does: close a labyrinth, lay a temple, use the ship. | N180 | Somebody starts and cannot say what the goal is. |
+| R446 | 57 | The rules are those of every game: laying, turning, coins, points, the Minotaur, Circe and the temples. The exceptions, all of them: its own small pile of 24 tiles, a first tile with a piece of labyrinth, no Persians, no Civilisation, Mayhem or War, and one new rule, the ship. | N180 | A rule works in another way than in a game with two, and this list does not say it. |
+| R447 | 57 | One tile may wait on the ship. A tap puts the tile of the hand there and gives the next one, and with a tile on the ship the two change places. It costs nothing. | N180 | Two tiles wait, a tile is lost, or one cannot get it back. |
+| R448 | 57 | Losing comes from choices more often than from luck: in simulated games a player with a plan wins at least 2.5 times as often as one without, and at least 9 of 10 games can be won by somebody who knows the order of the pile. | N180 | A player without a plan wins as often as one with a plan. |
+| R449 | 57 | During the whole game one sees above the map how many princesses are saved, how many tiles are left, and how many labyrinth tiles and temples still come. | N180 | Somebody asks how many are missing, or waits for a tile that cannot come any more. |
+| R450 | 57 | The game explains itself while one plays: one short sentence at the moment when it helps for the first time, and never again by itself. A tap on the goal shows it again. | N180 | A sentence stands there all the time, or somebody does not know what to do next. |
+| R451 | 57 | At the end one reads how many are saved. After a win: how many tiles were left, with 1, 2 or 3 laurels (0, 2 and 4 tiles). After a loss: what was missing. One also reads the best voyage since the game was opened. | N180 | After a loss somebody does not know why, or two wins of different quality look the same. |
+| R452 | 57 | "Play again" is the first thing under the finger at the end, and one tap later a new island lies there. | N180 | It takes a second question or a second tap. |
+| R453 | 57 | The bars stay as calm as in the other games, the map keeps its size when one plays alone, and it all works on an iPad and on a phone, upright and sideways, with touch and with keys. | N180 | The goal or the advice covers a marked square that one cannot get free, or something is cut off. |
+| R454 | 57 | Nothing of the voyage is saved, and there is only this one island. It is a trial: do we want to play again right after losing? | N180 | The step grows by other islands before this question is answered. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
