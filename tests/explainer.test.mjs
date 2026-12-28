@@ -29,16 +29,13 @@ const wordsAt = (game, x, y, { land, inFront } = {}) => {
 
 test("D518: an open land says how many cards and gaps it has, whose they are, and what closing it brings", () => {
   const words = wordsAt(gameWith([["PCCP", 0, 1], ["PPPC", 0, 2, 2]]), 150, 50, { land: "C" });
-  for (const part of ["City", "2 tiles", "1 gap", "2 points", "theatre"]) assert.ok(words.includes(part), `${part}: ${words}`);
-  assert.equal(words.match(/1 tile\b/g).length, 2, "one tile of each player");
+  assert.match(words, /City Each tile: \+2 from 4 tiles \+6 Gaps: 1 Build: theatre library Tiles: 1 1/, "one tile of each player");
 });
 
 test("D518: a closed land says that it is closed and what it paid, and a big one paid three times as much (D549)", () => {
-  const small = wordsAt(gameWith([["PLPP", 0, 1], ["PPPL", 0, 2]]), 150, 50, { land: "L" });
-  assert.match(small, /Closed/);
-  assert.match(small, /2 points/);
+  assert.match(wordsAt(gameWith([["PLPP", 0, 1], ["PPPL", 0, 2]]), 150, 50, { land: "L" }), /Each tile: \+2 Closed: ✓/);
   const row = [["PLPP", 0, 1], ["PLPL", 0, 2], ["PLPL", 0, 3], ["PLPL", 0, 4], ["PPPL", 0, 5]];
-  assert.match(wordsAt(gameWith(row), 350, 50, { land: "L" }), /6 points/);
+  assert.match(wordsAt(gameWith(row), 350, 50, { land: "L" }), /Each tile: \+6 Closed: ✓/);
 });
 
 test("D518: without the extension it says nothing of goods and buildings", () => {
@@ -49,7 +46,7 @@ test("D518: without the extension it says nothing of goods and buildings", () =>
 test("D518: two roads on one card: it speaks of the one that is nearer", () => {
   const game = gameWith([["RRRP", 0, 1], ["PPPR", 0, 2]]);
   assert.match(wordsAt(game, 195, 50, { land: "R" }), /Closed/);
-  assert.match(wordsAt(game, 150, 4, { land: "R" }), /1 gap/);
+  assert.match(wordsAt(game, 150, 4, { land: "R" }), /Gaps: 1/);
 });
 
 test("D518: a meadow, and nothing where no card lies", () => {
@@ -57,40 +54,40 @@ test("D518: a meadow, and nothing where no card lies", () => {
   assert.equal(wordsAt(gameWith(), 950, 50), null);
 });
 
-test("D518: every building and every wonder has its name and its points from the rules", () => {
+test("D518, D960: every building and every wonder has its name, its cost, its points now and its points every evening", () => {
   const game = gameWith([["CPPP", 0, 1]]), points = { theatre: 6, agora: 3, harbour: 4, taverna: 3, temple: 6, lighthouse: 12, oracle: 12, stadium: 12 };
   for (const [kind, count] of Object.entries(points)) {
     const words = plain(explainerOf(game).house({ land: "C", cards: new Set([game.board.at(0, 1)]), building: { kind, player: 2 } }, { kind, player: 2 }));
-    assert.ok(words.includes(`${count} points`), words);
-    assert.ok(words.toLowerCase().includes(kind), words);
+    assert.match(words.toLowerCase(), new RegExp(`${kind} cost: .+ now: \\+${count} every evening: \\+[12]`));
   }
 });
 
-test("D518: a building comes before the land below it, and says when it is stone", () => {
+test("D518: a building comes before the land below it, and shows Medusa when it is stone", () => {
   const game = gameWith([["LLLL", 0, 1]]), { sites } = game.civilisation;
   sites.push({ land: "L", cards: new Set([game.board.at(0, 1)]), owners: [1], building: null, wonder: { kind: "lighthouse", player: 1 } });
   const middle = [150, 34];
   assert.match(wordsAt(game, ...middle, { land: "L" }), /Lighthouse/);
-  assert.doesNotMatch(wordsAt(game, ...middle, { land: "L" }), /stone/);
+  assert.doesNotMatch(wordsAt(game, ...middle, { land: "L" }), /Medusa/);
   Object.assign(game.scourges, { out: "medusa", place: { row: 0, column: 0 } });
-  assert.match(wordsAt(game, ...middle, { land: "L" }), /stone/);
+  assert.match(wordsAt(game, ...middle, { land: "L" }), /Every evening: .*Medusa/);
 });
 
-test("D518: every creature has its words, and Medusa's say what is grey and what helps", () => {
+test("D518, D960: every creature has its name, what it takes, what it wants and the reward", () => {
   const game = gameWith([], { out: "medusa", place: { row: 0, column: 0 } });
-  const medusa = wordsAt(game, 50, 50, { inFront: ".medusa" });
-  for (const part of ["Medusa", "grey", "Close a lake", "anywhere", "5 points"]) assert.ok(medusa.includes(part), medusa);
-  for (const [name, part] of [["scylla", "5 fish"], ["nymph", "Scylla"], ["girl", "Medusa"], ["beast", "Minotaur"], ["circe", "Circe"], ["princess", "princess"], ["guard", "1 coin"], ["balloon", "balloon"]])
-    assert.ok(wordsAt(game, 50, 50, { inFront: `.${name}` }).includes(part), name);
+  const says = (name) => wordsAt(game, 50, 50, { inFront: `.${name}` });
+  assert.match(says("medusa"), /Medusa Takes: all near her Wants: a closed lake Reward: \+5/);
+  assert.match(says("scylla"), /Scylla Takes: .*2.* Wants: (fish ?){5} ?Reward: (\+2 ){4}\+5/);
+  assert.match(says("beast"), /The Minotaur Takes: 8 squares Wants: a temple .*Reward: \+5/);
+  for (const [name, part] of [["nymph", "Was: Scylla"], ["girl", "Was: Medusa"], ["circe", "Looks for: Minotaur"], ["princess", "Was: The Minotaur"], ["guard", "Cost: 1 coin"], ["balloon", "Cost: 1 coin"]])
+    assert.ok(says(name).includes(part), says(name));
 });
 
-test("D518: the own card says what each of its lands gives, and whether it can free everybody", () => {
-  const game = gameWith([["PLPP", 0, 1]], { out: "medusa", place: { row: 0, column: 0 } });
+test("D518: the own card says what each of its lands gives", () => {
+  const game = gameWith([["PLPP", 0, 1]]);
   const say = (edges) => { game.hand = new Card(edges); return plain(explainerOf(game).ownCard()); };
-  const words = say("PPPL");
-  for (const part of ["Lake: 2 points for each tile", "turn", "Medusa"]) assert.ok(words.includes(part), words);
-  assert.doesNotMatch(say("CPPP"), /Medusa/);
-  assert.match(say("PPPP"), /Meadow/);
+  assert.match(say("PPPL"), /Your tile Lake: \+2/);
+  assert.match(say("CPPP"), /Your tile City: \+2/);
+  assert.match(say("PPPP"), /Your tile Meadow: 0/);
 });
 
 test("D519: the plate stands above the finger, on the side of the player, and never leaves the screen", () => {
@@ -214,7 +211,7 @@ test("D530: the map gets a new picture at most about 30 times a second, and time
 test("D531: a treasury, a ship and Circe's temple are explained where they stand, however the card is turned", () => {
   const { Painter } = loadPage();
   const turned = (edges, turns) => { const card = new Card(edges, Pile.whatStandsOn(edges)); for (let i = 0; i < turns; i++) card.turn(); return card; };
-  const cases = [["PRCR", /Treasury.*got 1 oil/], ["PLPP", /Ship.*every evening/], ["RPPP", /Circe's temple/]];
+  const cases = [["PRCR", /Treasury Gave: oil/], ["PLPP", /Ship.*Every evening: \+1/], ["RPPP", /Circe's temple/]];
   for (const [edges, expected] of cases)
     for (const turns of [0, 1, 2, 3]) {
       const game = gameWith(), card = turned(edges, turns);
@@ -235,13 +232,13 @@ function middleOnCard(card, Painter) {
   return [50 + right, 50 + down];
 }
 
-test("D531: a gold star or a hammer says what one can build there", () => {
+test("D531: a gold star or a hammer shows what one can build there, its cost and its points", () => {
   const game = gameWith([["PLPP", 0, 1], ["PPPL", 0, 2]]), { civilisation } = game;
   for (const land of Landscape.all(game.board)) if (land.finished) civilisation.addLand(land);
   const target = { closest: (selector) => (selector === ".site" ? { dataset: { site: "0" } } : null) };
   const says = (kinds) => { civilisation.choicesFor = () => kinds; return plain(explainerOf(game).wordsFor(target, { x: 176, y: 50 }, "L")); };
-  assert.match(says(["lighthouse"]), /You can build a lighthouse.*12 points.*3 different goods.*Tap it to build/);
-  assert.match(says(["harbour"]), /You can build here.*harbour.*wood \+ fish.*4 points/i);
+  assert.match(says(["lighthouse"]), /Lighthouse Cost: 3 of .*Now: \+12 bronze \+17 Every evening: \+2/);
+  assert.match(says(["harbour"]), /Harbour Cost: wood fish Now: \+4 Every evening: \+1/);
 });
 
 // ---------- Step 42: the number above Circe's temple.
@@ -252,13 +249,13 @@ function templeThat(state) {
 }
 const TEMPLE = { row: 1, column: 1 };
 
-test("D643: the plate of the temple says what the number means, for one card and for more", () => {
-  for (const [turnsOut, expected] of [[0, /number 3 .*After 3 more tiles, Circe comes/], [1, /number 2 .*After 2 more tiles, Circe/], [2, /number 1 .*After 1 more tile, Circe/]]) {
+test("D643: the plate of the temple says after how many tiles Circe comes, and the reward", () => {
+  for (const [turnsOut, expected] of [[0, /Circe comes: 3 tiles/], [1, /Circe comes: 2 tiles/], [2, /Circe comes: 1 tile /]]) {
     const words = wordsAt(templeThat({ helper: TEMPLE, turnsOut }), 150, 150);
     assert.match(words, expected);
-    assert.match(words, /gets 5 points/);
-    assert.match(words, /new temple.*at once/);
+    assert.match(words, /Reward: \+5/);
   }
+  assert.match(html.replace(/<[^>]*>/g, ""), /number above/, "How to play explains the number");
 });
 
 test("D643: a finger on the number itself opens the same plate, and beside it the land below", () => {
@@ -271,15 +268,15 @@ test("D643: a finger on the number itself opens the same plate, and beside it th
   assert.match(wordsAt(game, x, y), /Meadow/);
 });
 
-test("D644: without a number the plate says whether the temple still waits, calls her now, or has called her", () => {
-  assert.match(wordsAt(templeThat({ place: null }), 150, 150), /comes after 3 turns.*great temple/);
-  assert.match(wordsAt(templeThat({ circe: { row: 0, column: 1 }, temple: { ...TEMPLE, player: 2 }, called: ["1,1"] }), 150, 150), /came out of this temple.*gets 5 points/);
-  assert.match(wordsAt(templeThat({ place: null, called: ["1,1"] }), 150, 150), /called Circe already/);
+test("D644: without a number the plate shows whether she is on her way or came already", () => {
+  assert.doesNotMatch(wordsAt(templeThat({ place: null }), 150, 150), /Circe comes|Circe:/);
+  assert.match(wordsAt(templeThat({ circe: { row: 0, column: 1 }, temple: { ...TEMPLE, player: 2 }, called: ["1,1"] }), 150, 150), /Circe: is on her way/);
+  assert.match(wordsAt(templeThat({ place: null, called: ["1,1"] }), 150, 150), /Circe: came ✓/);
 });
 
-test("D645: the plate of the Minotaur says in how many turns she comes, only while a temple counts", () => {
+test("D645: the plate of the Minotaur says after how many tiles she comes, only while a temple counts", () => {
   const says = (state) => wordsAt(templeThat(state), 50, 50, { inFront: ".beast" });
-  assert.match(says({ helper: TEMPLE, turnsOut: 1 }), /Circe comes in 2 turns/);
-  assert.match(says({ helper: TEMPLE, turnsOut: 2 }), /Circe comes in 1 turn,/);
-  assert.doesNotMatch(says({ helper: null }), /Circe comes in \d/);
+  assert.match(says({ helper: TEMPLE, turnsOut: 1 }), /Circe comes: 2 tiles/);
+  assert.match(says({ helper: TEMPLE, turnsOut: 2 }), /Circe comes: 1 tile /);
+  assert.doesNotMatch(says({ helper: null }), /Circe comes/);
 });

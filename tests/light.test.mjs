@@ -57,11 +57,12 @@ test("D791: every gap of an open land glows, with a line where the land goes in,
   assert.equal(glows(closed.light.picture(landAt(closed, 0, 1, "C"))), 0);
 });
 
-test("D792: each tile of the land shows the flag of its owner, turned to the player, and the first tile has none", () => {
+test("D792: each tile of the land shows the emblem of its owner, turned to the player, and the first tile has none", () => {
   const page = pageOf(OPEN_CITY);
   page.view.turnOf = () => 180;
+  const colour = (picture) => picture.match(/stroke="([^"]+)" stroke-width="2"/)[1];
   const [first, second] = [...landAt(page, 0, 1, "C").cards].toSorted((a, b) => a.column - b.column).map((placed) => page.light.ownerPicture(placed));
-  assert.notEqual(first.match(/stroke="([^"]+)" stroke-width="4"/)[1], second.match(/stroke="([^"]+)" stroke-width="4"/)[1]);
+  assert.notEqual(colour(first), colour(second));
   assert.match(first, /rotate\(180\)/);
   assert.equal(page.light.ownerPicture({ row: 0, column: 0, player: 0 }), "");
 });
@@ -157,13 +158,10 @@ test("D803: at most a quarter of the tiles have a city, in every length of the g
   }
 });
 
-test("D804: the words of a land show the goods as pictures, with their names only for a screen reader", () => {
-  const page = pageOf([["PPOP", 0, 1]]), { explainer } = page;
-  const says = explainer.land(page.game.board.at(0, 1), "O", [50, 90]);
-  assert.match(says, /gets <b><span class="good">2<svg class="given"[\s\S]*?<\/svg><span class="hidden"> wood<\/span><\/span> <span class="good">1<svg class="given"/);
-  assert.doesNotMatch(words(says.replace(/<span class="hidden">[^<]*<\/span>/g, "")), /\b(wood|oil)\b/);
-  assert.match(words(says), /gets 2 wood 1 oil/);
-  assert.match(says, /<b>taverna<\/b> \(<span class="good"><svg class="given"[\s\S]*?<\/svg><span class="hidden"> wood<\/span>\+<svg/);
+test("D804: the plate of a land shows the goods as pictures", () => {
+  const page = pageOf([["PPOP", 0, 1]]), says = page.explainer.land(page.game.board.at(0, 1), "O", [50, 90]);
+  assert.match(words(says), /Goods.*2.*wood.*1.*oil/);
+  assert.ok(says.includes(read("GOOD_PICTURE").W) && says.includes(read("GOOD_PICTURE").O));
 });
 
 test("D805: in every popup a price or a payment is a number and a symbol, and a screen reader hears the name", () => {
@@ -172,15 +170,14 @@ test("D805: in every popup a price or a payment is a number and a symbol, and a 
   assert.match(inSymbols("{no stone}"), /^<span class="good">no <svg/);
   assert.match(inSymbols("{2 stones, named}"), /<span class="hidden"> stone<\/span><span aria-hidden="true"> stones<\/span>/, "the word stays beside its picture");
   assert.equal(inSymbols("no goods here"), "no goods here");
-  assert.match(Explainer.plate("", "0 0 1 1", "Scylla", "{5 fish}"), /class="given"/);
-  assert.match(read("AGES")[2].can, /for \{wood\} and \{oil\}[\s\S]*\{5 fish\}/);
-  assert.match(scripts.at(-1).code, /querySelector\("\.can"\)\.innerHTML = Explainer\.inSymbols\(can\)/);
-  assert.match(read("Scene").picture("scylla", 4), /She needs 5<\/text><g[\s\S]*>\. Each one brings points!<\/text>/);
+  assert.match(scripts.at(-1).code, /Explainer\.inSymbols\(text\)/, "the welcome");
 });
 
 test("D805: a price or a payment is a word nowhere, only where one learns the goods, and stone that nobody pays stays a word", () => {
-  const texts = [html.match(/<div id="civRules"[\s\S]*?<!-- the end/)[0], html.match(/<div id="warRules"[\s\S]*?<\/div>/)[0], JSON.stringify(read("AGES"))];
-  for (const text of texts) assert.doesNotMatch(text.replace(/\{[\w, ]+\}/g, ""), /(\d|no|\+|gives|with|never) (<b>)?(wood|oil|fish|stone|bronze)\b/i);
+  const { Welcome } = loadPage();
+  const welcomes = [2, 3, 4, "colossus"].flatMap((age) => Welcome.newsOf(age).map(([, , text]) => text)).join(" ");
+  const texts = [html.match(/<div id="civRules"[\s\S]*?<!-- the end/)[0], html.match(/<div id="warRules"[\s\S]*?<\/div>/)[0], welcomes];
+  for (const text of texts) assert.doesNotMatch(text.replace(/\{[\w, ]+\}/g, ""), /(\d|no|\+|gives|with|never) (<b>)?(wood|oil|fish|stone|bronze)\b(?!<\/b> she)/i);
   for (const good of Object.values(read("GOODS"))) assert.equal([...texts[0].matchAll(new RegExp(`\\{\\d ${good}s?, named\\}`, "g"))].length, 1, good);
-  assert.match(read("CREATURES").medusa.does, /is <b>stone<\/b>/);
+  assert.match(html, /grey<\/b> around her is <b>stone<\/b>/);
 });

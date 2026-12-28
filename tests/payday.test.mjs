@@ -72,6 +72,7 @@ test("D614: her plate shows who waits for how many points, and nothing when nobo
 function sceneOf() {
   const looks = new Set(), thing = () => ({ style: {}, setAttribute() {}, toggleAttribute() {} });
   screen.elements.scene = Object.assign(thing(), { classList: { toggle: (name, isOn) => looks[isOn ? "add" : "delete"](name) } });
+  screen.elements.sceneWords = Object.assign(thing(), { offsetHeight: 80, classList: { toggle() {} } });
   screen.elements.closeScene = thing();
   screen.elements.map = { getBoundingClientRect: () => ({ left: 0, top: 0 }) };
   const view = { freePart: () => ({ left: 0, top: 0, width: 900, height: 700 }), turnOf: () => 0, onScreen: () => ({ x: 10, y: 10 }) };
@@ -223,11 +224,11 @@ test("D622: a tap on a sun opens its plate, and nothing on the card below it", (
   assert.match(wordsOf(page.explainer.wordsFor(target, { x: 0, y: 0 })), /^Ship/, "holding it says the same");
 });
 
-test("D623: the plate says who gets how much, or why nobody gets anything now", () => {
+test("D623: the plate says who gets how much every evening, or who stops it", () => {
   const says = (number, more) => wordsOf(pageWith(townGame(more)).explainer.payer(number));
-  assert.match(says(0), /^Trade road It gives points every evening : ?.*\+1.*\+1/);
-  assert.match(says(1, { out: "scylla", place: { row: 9, column: 9 } }), /Scylla is hungry\. No ship brings points\. It gives nothing this evening\. Later again: .*\+1/);
-  assert.match(says(0, { out: "medusa", place: HERE }), /It is stone , because Medusa is near\./);
+  assert.match(says(0), /^Trade road Every evening.*\+1.*\+1/);
+  assert.match(says(1, { out: "scylla", place: { row: 9, column: 9 } }), /\+1.*Scylla/);
+  assert.match(says(0, { out: "medusa", place: HERE }), /Medusa/);
 });
 
 // ---------- Scylla eats
@@ -248,10 +249,9 @@ test("D625: the harp comes only after the bubbles", () => {
 // ---------- Princess Medusa, and stars
 
 test("D626: Medusa becomes a friendly princess with a crown, everywhere", () => {
-  const [CREATURES, SCENES, PICTURE, GOLD] = ["CREATURES", "SCENES", "SCOURGE_PICTURE", "GOLD"].map(read);
+  const [CREATURES, PICTURE, GOLD] = ["CREATURES", "SCOURGE_PICTURE", "GOLD"].map(read);
   assert.equal(CREATURES.girl.title, "Princess Medusa");
   assert.notEqual(CREATURES.girl.title, CREATURES.princess.title);
-  assert.equal(SCENES.girl.does, "Now she is a friendly princess.");
   assert.match(html, /Then she is a friendly <b>princess<\/b>/);
   assert.ok(PICTURE.girl.includes(`z" fill="${GOLD}" stroke`), "her crown");
   assert.doesNotMatch(html, /friendly girl|The girl"|<b>girl<\/b>/);

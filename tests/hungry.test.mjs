@@ -1,11 +1,11 @@
 // The evening while Scylla is hungry: who loses points, and how one sees it before.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules, readAloud } from "./load.mjs";
+import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Pile, Rival, Scourges } = loadRules();
-const { Flights, controlsOf, pageWith, read } = loadPage();
-const [AGES, CREATURES, SCENES] = ["AGES", "CREATURES", "SCENES"].map(read);
+const { Flights, Welcome, controlsOf, pageWith, read } = loadPage();
+
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 
@@ -130,7 +130,7 @@ test("D588: a player loses points if they had a turn, or still have one before t
   same([1, 2, 3, 4].map((player) => game.willLose(player)), [false, true, false, true]);
 });
 
-test("D584: her head and −2 stand at everybody who will lose, also at whoever has the turn, and at nobody who fed her", () => {
+test("D584: her head stands at everybody as long as she is there, and −2 only at who will lose", () => {
   const game = gameWith({ players: 4, evening: 6, fish: 1 });
   same(whoHasOne(game), [1, 2, 3, 4]);
   for (const sign of signs(game)) {
@@ -138,13 +138,14 @@ test("D584: her head and −2 stand at everybody who will lose, also at whoever 
     assert.equal(wordsOf(sign), "−2");
   }
   game.feed();
-  same(whoHasOne(game), [2, 3, 4]);
+  same(whoHasOne(game), [1, 2, 3, 4]);
+  same(signs(game).map(wordsOf), ["", "−2", "−2", "−2"]);
 });
 
-test("D584: no sign without Scylla, after the last evening, without the extension, or after the game", () => {
+test("D584: no sign without Scylla, without the extension, or after the game, and no −2 after the last evening", () => {
   same(whoHasOne(gameWith({ out: null })), []);
   same(whoHasOne(gameWith({ out: "medusa" })), []);
-  same(whoHasOne(gameWith({ evening: 0 })), []);
+  same(signs(gameWith({ evening: 0 })).map(wordsOf), ["", ""]);
   same(whoHasOne(new Game()), []);
   const over = gameWith();
   Object.defineProperty(over, "over", { value: true });
@@ -161,23 +162,29 @@ test("D585: in the evening the sign shows what a player lost, and it goes after 
   same([1, 2].map((player) => wordsOf(page.banner.tribute(player))), ["", "−1"]);
   same([sounds, later[0].wait, drawn], [["scylla"], 4000, 1]);
   later[0].act();
-  same([page.banner.tribute(2), drawn], ["", 2]);
+  same([wordsOf(page.banner.tribute(2)), drawn], ["", 2]);
 });
 
-test("D589: a tap on the sign says what the player can do now", () => {
+test("D962: a tap on the sign opens her five fish, and a button or one short reason why not", () => {
   const words = (game, player) => wordsOf(pageWith(game).explainer.tribute(player));
   const game = gameWith({ fish: 1 });
-  assert.match(words(game, 1), /^Scylla is hungry Give her 1 fish today, or you lose 2 points this evening\. Give her a fish$/);
+  assert.match(words(game, 1), /^Scylla Takes : −2 in the evening Wants : fish fish fish fish fish Reward : \+2 \+2 \+2 \+2 \+5 Give her a fish$/);
   assert.match(pageWith(game).explainer.tribute(1), /<button data-feeds>/);
-  assert.match(words(game, 2), /You have fish ?\. Give it in your turn, before you take a tile\.$/);
-  assert.match(words(gameWith(), 1), /You have no fish ?\. Close a lake to get some\.$/);
-  game.reveal();
-  assert.doesNotMatch(pageWith(game).explainer.tribute(1), /<button/, "the card is taken");
+  assert.match(words(game, 2), /Wait for your turn\.$/);
+  assert.match(words(gameWith(), 1), /You have no fish\.$/);
+  game.feed();
+  scourgesOf(game).isFed = true;
+  game.civilisation.goods[0].L = 1;
+  assert.match(words(game, 1), /One fish a turn\.$/);
+  const other = gameWith({ fish: 1 });
+  other.reveal();
+  assert.match(words(other, 1), /First lay your tile\.$/);
+  assert.doesNotMatch(pageWith(other).explainer.tribute(1), /<button/, "the card is taken");
 });
 
-test("D589: at the Fox it says what the Fox will lose, without a button", () => {
+test("D962: at the Fox there is no button", () => {
   const text = pageWith(gameWith({ fish: 1, rival: new Rival("Fox") })).explainer.tribute(2);
-  assert.match(wordsOf(text), /The Fox gave her no fish today\. Without fish ?, the Fox loses 2 points this evening\.$/);
+  assert.match(wordsOf(text), /The Fox plays by itself\.$/);
   assert.doesNotMatch(text, /<button/);
 });
 
@@ -190,13 +197,27 @@ function pageToTap(game) {
   return { page, shown, controls: controlsOf(page) };
 }
 
-test("D589: a tap on the plate with the sign opens the words above it, turned to that player, and elsewhere it opens nothing", () => {
-  const { shown, controls } = pageToTap(gameWith({ fish: 1 }));
+test("D963: a tap on the plate opens the words above it, turned to that player, also when the bar was drawn again below the finger", (t) => {
+  const { page, shown, controls } = pageToTap(gameWith({ fish: 1 }));
   const plate = { dataset: { player: "2" }, getBoundingClientRect: () => ({ left: 100, top: 20, width: 80, height: 40 }) };
-  controls.tapTribute({ closest: (selector) => (selector === ".player:has(> .tribute)" ? plate : null) });
+  page.flights.plateOf = (player) => (player === 2 ? plate : null);
+  const document = read("document");
+  t.after(() => delete document.elementFromPoint);
+  const isPlate = (selector) => (selector === ".player:has(> .tribute)" ? plate : null);
+  document.elementFromPoint = (x) => (x < 200 ? { closest: isPlate } : { closest: () => null });
+  const press = (from, to) => {
+    Object.assign(controls, { pressed: { x: from, y: 40 }, pressedPlate: from < 200 ? 2 : null });
+    controls.releasePlate({ clientX: to, clientY: 40 });
+  };
+  press(140, 140); // the finger goes, whatever lies there now
   same([shown.length, shown[0].x, shown[0].y, shown[0].reader], [1, 140, 40, 2]);
-  controls.tapTribute({ closest: () => null });
-  assert.equal(shown.length, 1);
+  press(400, 400);
+  press(140, 400);
+  assert.equal(shown.length, 1, "elsewhere it opens nothing");
+  controls.tapTribute({ detail: 0, target: { closest: isPlate } });
+  assert.equal(shown.length, 2, "the keyboard");
+  controls.tapTribute({ detail: 1, target: { closest: isPlate } });
+  assert.equal(shown.length, 2, "the click after a finger opens it only once");
 });
 
 test("D589: the button gives her one fish and closes the words", () => {
@@ -227,9 +248,7 @@ test("D590: after the fish a puff stands where the sign was seen, and without mo
   }
 });
 
-test("D587: her plate, her scene, the welcome and the rules say what the evening costs", () => {
-  assert.match(readAloud(CREATURES.scylla.does), /no fish today\? Then you <b>lose 2 points<\/b> this evening/);
-  assert.match(plain(SCENES.scylla).does, /Feed her every day, or lose 2 points!/);
-  assert.match(JSON.stringify(AGES), /Give her one every day, or you <b>lose 2 points<\/b> in the evening/);
+test("D587: the welcome and the rules say what the evening costs", () => {
+  assert.match(JSON.stringify(Welcome.newsOf(2)), /Give her a fish <b>every day<\/b>/);
   assert.match(html, /Did you give her none\? Then you <b>lose 2 points<\/b>\./);
 });

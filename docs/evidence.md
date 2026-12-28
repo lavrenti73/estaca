@@ -394,3 +394,18 @@ Found on the way: a computer as third or fourth player counted its own points wr
 Not checked: a real iPad, Safari, no code review, long games of three and four people in the simulation.
 
 **Validation:** the student accepted version 61 by card, about half an hour after it was delivered (28 Dec, 15:32), without naming a "Fails if" or "Not met if". Not reported yet: the choices that Claude made on the income and on the length of the game, and how the aiming feels on the iPad.
+
+## Step 62, version 62
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N196 to N201, R488 to R500, D948 to D969. One new box: Sinking |
+| Implementation | Design | `verify.mjs`: no gap. New tests in `sinking.test.mjs`, written after the code. About 70 old tests spoke of flags on poles and of sentences in popups, and check the new form now. The tests of Eris went with her |
+| Found by the new tests | R496 | A tap on a treasury or an elephant would have opened nothing: its plate had an error. Repaired |
+| The finale to its end, by script in Chromium | R490 to R493 | Tablet, phone upright and sideways, two to four players, the Owl, the Fox, without "Civilisation" and with little motion. With keys alone the arrows did nothing after the first button: found and repaired |
+| The finale, simulated, 1,500 games for each number of players | R491 | The first round never broke the island. In 36 to 52% of the games the maelstrom took somebody. 4 to 5 rounds. The players were programs, not people |
+| Popups, looked at in Chromium | R496, R498 | 37 plates, all creatures and all welcomes on a tablet, a phone and a sideways phone: no text on a drawing, and no welcome needs scrolling |
+| Feeding Scylla, by touch in Chromium | R499 | Each tap on the points answered, for both players, also while the bar was drawn anew under the finger |
+| Broken on purpose | D953, D955, D966 | The secret below the sure part, the maelstrom takes points of the game too, and the small temple as large as before: each time the right test failed. Repaired |
+
+Not checked: a real iPad, Safari, the sounds by ear, no code review, and whether people find the end exciting.

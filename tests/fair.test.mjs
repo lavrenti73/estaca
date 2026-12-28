@@ -99,14 +99,8 @@ test("D819: what the gods break brings nobody points", () => {
   same(game.score.totals, before);
 });
 
-test("D820: a sign below the rings shows what a target brings, and the plate says who got it", () => {
+test("D820: a sign below the rings shows what a target brings", () => {
   assert.match(Painter.lootSign(17), />\+17<\/text>/);
-  const { game } = warWith(SMALL);
-  const page = pageWith(game);
-  const shown = [];
-  page.explainer.show = (text) => shown.push(text);
-  const text = Rage.prototype.tell.toString();
-  assert.match(text, /loot/);
   assert.match(html, /The number stands on every target/);
 });
 
@@ -120,12 +114,13 @@ const shipPage = ({ out = null, fed = true, isStone = false, isWrecked = false }
   return { page: pageWith(game), ship };
 };
 
-test("D828: the plate of a ship says that it sails, or why it rests: Scylla, Talos or stone", () => {
+test("D828: the plate of a ship says what it brings every evening, and who stops it: Scylla, Talos or Medusa", () => {
   const plate = (how) => { const { page, ship } = shipPage(how); return words(page.explainer.ship(ship)); };
-  assert.match(plate(), /It sails, and brings \d points? this evening\./);
-  assert.match(plate({ fed: false }), /Scylla is hungry\. No ship brings points\. It brings nothing this evening\./);
-  assert.match(plate({ out: "talos", isWrecked: true }), /Talos hit this ship\. It sails again when he sleeps\. It brings nothing/);
-  assert.match(plate({ out: "medusa", isStone: true }), /It is stone, because Medusa is near\. It brings nothing/);
+  assert.doesNotMatch(plate(), /Scylla|Talos|Medusa/);
+  assert.match(plate(), /Every evening.*\+\d/);
+  assert.match(plate({ fed: false }), /Scylla/);
+  assert.match(plate({ out: "talos", isWrecked: true }), /Talos/);
+  assert.match(plate({ out: "medusa", isStone: true }), /Medusa/);
 });
 
 test("D828: a finger finds a ship within 22 pixels, also on a small map", () => {
@@ -143,7 +138,7 @@ test("D828: a finger finds a ship within 22 pixels, also on a small map", () => 
 
 test("D829: no gold runs out of Talos any more, and he sleeps in green", () => {
   assert.doesNotMatch(html, /gold runs into the sea/);
-  assert.match(html, /Talos sleeps\. All ships sail again\./);
+  assert.match(html, /Then he sleeps, and all ships sail again\./);
   assert.match(read("SLEEPER_PICTURE"), /#63a08d/);
 });
 
@@ -161,8 +156,3 @@ test("D827: the goods of two players rise in two lines", () => {
   assert.match(text, /riseOf\(one, i, line\)/);
 });
 
-test('D815, D816: the plate of an open land says who gets the goods and when they double', () => {
-  const small = words(Explainer.harvest({ land: "O", size: 3 }));
-  assert.match(small, /The player who closes it gets .*The player with the most tiles gets the same\. With 4 tiles or more it gives double\./);
-  assert.doesNotMatch(words(Explainer.harvest({ land: "O", size: 4 })), /With 4 tiles/);
-});

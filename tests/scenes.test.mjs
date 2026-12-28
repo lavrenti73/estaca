@@ -1,11 +1,10 @@
 // Step 36: Circe's temple, and the scenes that show and explain the Minotaur, Circe, Scylla and Medusa.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { html, loadPage, loadRules, readAloud } from "./load.mjs";
+import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game } = loadRules();
-const { Page, Painter, Scene, controlsOf, pageWith, read, screen } = loadPage();
-const [AGES, CREATURES] = ["AGES", "CREATURES"].map(read);
+const { Explainer, Page, Painter, Scene, controlsOf, pageWith, read, screen } = loadPage();
 const KINDS = ["out", "comes", "meets", "scylla", "nymph", "medusa", "girl"];
 const HERE = { row: 0, column: 0 };
 const FIRST = 12; // seconds
@@ -15,8 +14,9 @@ const LATER = 4;
 function withStories(minotaur = {}, scourges = {}) {
   const element = { style: {}, hidden: true, classList: { toggle() {} }, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
   screen.elements.scene = element;
+  screen.elements.sceneWords = { ...element, offsetHeight: 180, innerHTML: "", style: {} };
   screen.elements.closeScene = { style: {}, hidden: true, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
-  const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, turned: { scylla: HERE, medusa: HERE }, place: HERE } };
+  const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, eaten: 0, pulled: 0, turned: { scylla: HERE, medusa: HERE }, place: HERE } };
   const closed = [], flown = []; // when the last scene has closed, and whose points fly
   const page = { game, waitsForAge: false, signs: { showAfterScene: () => closed.push("closed"), prizesFrom: ({ kind }) => [kind] }, flights: { flyPrizes: ([kind]) => { flown.push(kind); return 0; } } };
   const scene = new Scene(page);
@@ -158,10 +158,8 @@ test("D594: the Owl and the Fox wait until the scene is over", async () => {
 
 test("D599: no text about Scylla sounds as if she needed a fish in every turn", () => {
   assert.doesNotMatch(html, /fish(<\/b>)?,? (one )?each turn/);
-  for (const text of [html.match(/But <b>Scylla<\/b> wakes up in a lake\. She is hungry![^\n]*/)[0], JSON.stringify(AGES), CREATURES.scylla.now]) {
-    assert.match(readAloud(text), /needs <b>5 fish<\/b>, and everybody can help/);
-  }
-  assert.match(readAloud(CREATURES.scylla.now), /You can give her 1 fish in a turn/);
+  assert.match(html, /She needs <b>\{5 fish\}<\/b>, and everybody can help/);
+  assert.match(html, /You can give her <b>\{1 fish\} in a turn<\/b>/);
 });
 
 test("D596: the (x) closes the picture in half a second, and then the next one comes", () => {
@@ -188,8 +186,8 @@ test("D596: the (x) stands at the upper right corner of the picture, turned with
     scene.draw({ kind: "out", square: HERE, player: 1, age: 3, isShort: false });
     const { style, hidden } = screen.elements.closeScene;
     assert.equal(hidden, false);
-    const [, right, up] = style.cssText.match(/rotate\(\d+deg\) translate\(([-\d.]+)px,([-\d.]+)px\)/).map(Number);
-    assert.ok(right > 150 && up < -200);
+    const [, right, up] = style.cssText.match(/rotate\(\d+deg\) scale\(1\) translate\(([-\d.]+)px,([-\d.]+)px\)/).map(Number);
+    assert.ok(right > 120 && up < -200, `${right} ${up}`);
     assert.match(style.cssText, new RegExp(`rotate\\(${turn}deg\\)`));
   }
   scene.draw({ kind: "out", square: HERE, player: 1, age: -1, isShort: false });
@@ -206,7 +204,9 @@ test("D562: on every screen the picture lies inside the map, turned to whoever l
     scene.draw({ kind: "comes", square: HERE, player: 2, age: 3, isShort: false });
     const wide = Number(element.style.cssText.match(/width:([\d.]+)px/)[1]);
     assert.ok(wide <= 460 && wide <= width);
-    assert.ok((wide * 276) / 220 <= height, `${width} x ${height}`);
+    const { transform } = screen.elements.sceneWords.style;
+    const top = Number(transform.match(/translate\(0px,([-\d.]+)px\)/)[1]);
+    assert.ok(top + 180 <= height / 2, `the plate below it too: ${width} x ${height}`);
     assert.match(element.style.cssText, /rotate\(180deg\) scale\(1\)/);
   }
 });
@@ -224,16 +224,17 @@ test("D562: without moving things the picture stands still", () => {
   assert.equal(new Set(pictures).size, 1);
 });
 
-test("D565: the first scene says what the creature does and what helps, the short one only who it is", () => {
-  const texts = (picture) => [...picture.matchAll(/<text[^>]*>([^<]*)</g)].map(([, text]) => text);
-  const isDefeat = (kind) => ["meets", "nymph", "girl"].includes(kind); // these have the points too
+test("D961: the first scene has the rows of the creature below its name, and the short one only the name", () => {
+  const rows = (kind, isShort = false) => [...Scene.words({ kind, isShort }, {}).matchAll(/<dt>([^<]*)/g)].map(([, word]) => word);
+  assert.deepEqual(rows("scylla"), ["Takes", "Wants", "Reward"]);
+  assert.deepEqual(rows("medusa"), ["Takes", "Wants", "Reward"]);
+  assert.deepEqual(rows("out"), ["Takes", "Wants", "Reward"]);
+  assert.deepEqual(rows("comes"), ["Looks for", "Reward"]);
   for (const kind of KINDS) {
-    assert.equal(texts(Scene.picture(kind, 4)).length, (kind === "scylla" ? 4 : 3) + (isDefeat(kind) ? 1 : 0));
-    assert.equal(texts(Scene.picture(kind, 4, true)).length, isDefeat(kind) ? 2 : 1, "also in the short one one sees the points");
+    assert.deepEqual(rows(kind, true), []);
+    assert.doesNotMatch(Scene.picture(kind, 4), /<text[^>]*>[^<]*[a-z]{3}/, "no words run into the picture");
   }
-  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She needs 5 \. Each one brings points!/);
-  assert.match(texts(Scene.picture("medusa", 4)).join(" "), /Close a lake/);
-  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple to call Circe: 5 points!/);
+  for (const kind of ["meets", "nymph", "girl"]) assert.deepEqual(rows(kind), [], "the points stand in the picture");
 });
 
 // The Minotaur stands on the first card, and Circe perhaps on the second one, where her temple is.
@@ -261,7 +262,7 @@ test("D563: a card with a temple calls Circe while the Minotaur is out and she i
   assert.equal(other.page.painter.callsCirce, false, "she is there already");
 });
 
-test("D564: a violet light stands above the temple that called her, and only as long as she looks for him", () => {
+test("D564: a golden light stands above the temple that called her, and only as long as she looks for him", () => {
   const lights = (hasCirce) => {
     const { page } = withMinotaur(hasCirce);
     page.life.startCast();
@@ -271,7 +272,7 @@ test("D564: a violet light stands above the temple that called her, and only as 
   assert.equal(lights(false), 0);
 });
 
-test("D569: the scene of the Minotaur says that a waiting temple will help, and a number above it counts the turns", () => {
+test("D569: the scene of the Minotaur says when a waiting temple will help, and a number above it counts the turns", () => {
   const { game, page } = withMinotaur(false);
   const { minotaur } = game.board;
   const picture = () => {
@@ -281,11 +282,8 @@ test("D569: the scene of the Minotaur says that a waiting temple will help, and 
   assert.doesNotMatch(picture(), /class="countdown"/);
   Object.assign(minotaur, { helper: { row: 0, column: 1 }, turnsOut: 1 });
   assert.match(picture(), /class="countdown".*>2</);
-  const told = withStories({ isOut: true, beast: [HERE] });
-  told.game.board.minotaur.helper = { row: 0, column: 1 };
-  told.scene.listen(told.game);
-  assert.match(told.scene.playing.helps, /in 3 turns/);
-  assert.match(Scene.picture("out", 4, false, told.scene.playing.helps), /in 3 turns/);
+  assert.match(Scene.words({ kind: "out", isShort: false }, { turnsToCirce: 3 }), /Circe comes.*3 tiles/);
+  assert.doesNotMatch(Scene.words({ kind: "out", isShort: false }, {}), /Circe comes/);
 });
 
 test("D569: a temple that has called her has no fires any more", () => {

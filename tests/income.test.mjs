@@ -71,7 +71,7 @@ test("D945: the price list, the plate of a long press and \"How to play\" say wh
   for (const kind of KINDS) {
     const { game, site } = gameWith(kind), page = pageWith(game);
     assert.match(words(PriceList.pointsPicture(kind, { age: 1, missing: 0 })), new RegExp(`\\+${EVERY[kind]} ?every evening`), kind);
-    assert.match(words(page.explainer.house(site, site.building ?? site.wonder)), new RegExp(`and ${EVERY[kind]} every evening`), kind);
+    assert.match(words(page.explainer.house(site, site.building ?? site.wonder)), new RegExp(`Every evening.*\\+${EVERY[kind]}`), kind);
   }
   const rules = words(html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0]);
   for (const line of [/6 points, and 1 every evening/, /3 points, and 2 every evening/, /12 points, and 2 every evening/, /15 points each, and 2 every evening/]) assert.match(rules, line);
@@ -103,6 +103,8 @@ test("D937: at the end a popup crowns the winner and lists the points of everybo
 test("D938: the popup comes once, waits for everything else, and not into a new game", async () => {
   const page = pageWith(Game.for(2, null)), crown = new Crown(page);
   page.moving = false;
+  page.finale.play = async () => {};
+  page.view.showWholeMap = page.draw = () => {};
   let opened = 0;
   crown.openFor = () => opened++;
   Object.defineProperty(page.game, "over", { value: true });
@@ -147,13 +149,17 @@ test("D946: while one aims, a tap on a building aims at the tile that carries it
   page.aim = { site, target: null };
   const houses = aimedAt(page.painter.siegePicture(), "house");
   same(houses.map(({ row, column }) => ({ row, column })), [theirs.home]);
+  let told = "";
   const controls = controlsOf(page), [house] = houses;
   page.draw = () => {};
   controls.focusOn = () => {};
+  page.view.onScreen = () => ({ x: 0, y: 0 });
+  page.explainer.show = (plate) => { told = plate; };
   Object.defineProperty(controls, "mayPlay", { value: true });
   const element = { dataset: { row: String(house.row), column: String(house.column) } };
   controls.tapMap({ target: { closest: (selector) => (selector === ".target" ? element : null) } });
   same(page.aim.target, theirs.home);
+  assert.match(words(told), /Theatre.*Cost.*Now.*\+\d/, "D968: the plate before the shot");
   game.shoot(site, page.aim.target);
   game.suffer();
   assert.ok(!game.civilisation.sites.some(({ building }) => building?.kind === "theatre"), "the theatre falls");

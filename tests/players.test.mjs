@@ -99,11 +99,10 @@ test("D138: with four players the map is as high as with two face to face", () =
   assert.equal(View.tableMiddle({ width: 1180, height: 690 }, 4).height, 690 - 2 * 88);
 });
 
-test("D142: four flags with four shapes and four colours", () => {
+test("D142: four emblems with four shapes and four colours", () => {
   const flags = [1, 2, 3, 4].map((player) => Banner.flag(player));
-  const cloths = flags.map((flag) => flag.match(/<path d="([^"]+)" fill="([^"]+)"/));
-  assert.equal(new Set(cloths.map(([, shape]) => shape)).size, 4);
-  same(cloths.map(([, , color]) => color), ["#d62f1f", "#1f5fd0", "#f7b500", "#00915a"]);
+  assert.equal(new Set(flags.map((flag) => flag.match(/<path d="([^"]+)"/)[1])).size, 4);
+  same(flags.map((flag) => flag.match(/<circle[^>]*? fill="([^"]+)"/)[1]), ["#d62f1f", "#1f5fd0", "#f7b500", "#00915a"]);
   assert.match(Banner.withFlags("Player 4, reveal a card."), /#00915a/);
 });
 

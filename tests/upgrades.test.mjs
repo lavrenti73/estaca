@@ -178,22 +178,22 @@ test("D855: the statue shines until the one gift of this turn is given", () => {
   assert.equal(statue.shines, false);
 });
 
-test("D854: the finished Colossus does not shine, and his welcome says what he is good for", () => {
+test("D854: the finished Colossus does not shine, and How to play says that he needs no more gifts", () => {
   const finished = gameOn(pair("C", 0, 0), { age: LAST }), { ages } = finished.civilisation;
   ages.raise(0, ages.missing);
   assert.equal(pageOf(finished).statue.shines, false);
-  assert.match(words(read("COLOSSUS_STANDS").can), /no more gifts/);
+  assert.match(words(html), /When he stands, he needs no more gifts\./);
 });
 
-test("D850: whoever holds the statue reads what is missing, the gift, that there is one in a turn, and what the finished one is good for", () => {
+test("D850: whoever holds the statue reads the cost of a gift, what it gives now and later, and how many stones are missing", () => {
   const says = (age, isFinished) => {
     const game = gameOn(pair("C", 0, 0), { age }), { ages } = game.civilisation;
     if (isFinished) ages.raise(0, ages.missing);
     return words(pageOf(game).explainer.statue());
   };
-  for (const one of [/Athena/, /7 stones to go/, /3 different goods/, /\+3 now and \+4/, /One gift in a turn/, /Archaic Age begins/]) assert.match(says(1), one);
-  for (const one of [/The Colossus/, /11 stones to go/, /with bronze/]) assert.match(says(LAST), one);
-  assert.match(says(LAST, true), /no more gifts/);
+  for (const one of [/Athena/, /Cost.*3 of/, /Now.*\+3/, /When finished.*\+4/, /Still missing.*7 stones/]) assert.match(says(1), one);
+  for (const one of [/The Colossus/, /11 stones/, /bronze/]) assert.match(says(LAST), one);
+  assert.match(says(LAST, true), /Finished.*✓/);
 });
 
 // ---------- What one sees of an upgrade
@@ -209,18 +209,18 @@ test("D847: a gold arrow stands where one can upgrade, and the plate shows the p
   assert.ok(plate.includes("+1"));
 });
 
-test("D849: the words of a held building say what an upgrade costs and gives, and then what it gives", () => {
+test("D849: the plate of a held building shows its upgrade with the cost and the points, and then the higher number", () => {
   const { game, site } = gameWith("C", "theatre"), { explainer } = pageOf(game), says = () => words(explainer.house(site, site.building));
-  assert.match(says(), /Upgrade: pay .* again, and it gives 3 more every evening\. \d evenings left\./);
-  assert.doesNotMatch(says(), /catapult/);
+  assert.match(says(), /Upgrade.*\+3/);
+  const before = says();
   game.build(site, "theatre");
-  assert.match(says(), /The upgrade gives 3 more every evening\./);
-  const war = gameWith("C", "theatre", { hasWar: true });
-  assert.match(words(pageOf(war.game).explainer.house(war.site, war.site.building)), /A catapult can hit it/);
+  assert.doesNotMatch(says(), /Upgrade/);
+  assert.match(says(), /Every evening.*\+4/);
+  assert.notEqual(before, says());
 });
 
 test("D856: the welcome, the price list and How to play say the new rules", () => {
-  assert.match(words(read("AGES")[3].can), /upgrade|bigger/i);
+  assert.match(words(loadPage().Welcome.newsOf(3).map(([, , text]) => text).join(" ")), /upgrade/i);
   const game = gameOn(pair("C", 0, 0));
   assert.match(words(pageOf(game).priceList.picture(1)), /Upgrade: pay the same again for your building, and it gives \+3/);
   const rules = words(html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0]);
@@ -290,19 +290,6 @@ test("D858: a wonder that fell can be built again, by anybody, for 12 points", (
   Object.assign(civilisation.goods[0], { ...NOTHING, W: 1, O: 1, L: 1 });
   game.build(other, "lighthouse");
   assert.equal(game.score.totals[0] - before, 12);
-});
-
-test("D859: the plate after a hit has the flag of whoever lost the thing, also when it stood on an own tile", () => {
-  const box = { classList: { toggle() {} }, style: {} };
-  screen.elements = { wrath: box };
-  const said = Object.assign(Object.create(Rage.prototype), { placePlate() {}, hides: null });
-  said.tell({ kind: "shot", tiles: [{ player: 1 }], by: 1, of: 2, loot: 4 }, [{ building: { kind: "harbour", player: 2 }, wonder: null }]);
-  clearTimeout(said.hides);
-  screen.elements = {};
-  assert.match(box.innerHTML, /shoots at a tile of/);
-  const flags = [...box.innerHTML.matchAll(/<svg class="[^"]*flag[\s\S]*?<\/svg>|aria-label="Player (\d)"/g)];
-  assert.ok(box.innerHTML.split("shoots at a tile of")[1].includes(read("Banner").flag(2)), String(flags.length));
-  assert.match(words(box.innerHTML), /Lost: harbour/);
 });
 
 // ---------- Pokes
@@ -391,4 +378,9 @@ test("D863: the note about an enlarged page goes as soon as one sees the whole p
 test("D864: while the page counts as enlarged, it looks every half second whether it still is", () => {
   assert.equal(read("LOOKS_AGAIN"), 500);
   assert.match(html, /setInterval\(\(\) => \{ if \(this\.page\.view\.enlarged\) look\(\); \}, LOOKS_AGAIN\)/);
+});
+
+test("D859: How to play says what a catapult can hit, and what its owner gets", () => {
+  const rules = words(html.match(/<div id="warRules"[\s\S]*?<\/div>/)[0]);
+  for (const one of [/You can hit everything of the other players/, /never a tile of the city that you shoot from/, /Then you get its points too/]) assert.match(rules, one);
 });

@@ -70,11 +70,10 @@ test("D275: How to play has a line for the labyrinth, the Minotaur and Circe, wi
   }
 });
 
-test("D552: no text of the game says double any more, and all say how often a card counts in a big landscape", () => {
+test("D552: no text of the game says double any more, and it says how often a card counts in a big landscape", () => {
   const text = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
-  assert.match(text, /each tile counts three times!/);
+  assert.match(text, /4 tiles or more\. Then each tile counts three times!/);
   assert.equal(Score.eachCard("R", 5) / Score.eachCard("R", 1), 3);
-  assert.match(html, /tiles or more, each tile counts three times\./);
   assert.doesNotMatch(html, /counts? (<b>)?double/);
 });
 
