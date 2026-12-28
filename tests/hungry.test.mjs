@@ -192,7 +192,7 @@ test("D962: at the Fox there is no button", () => {
 function pageToTap(game) {
   const page = pageWith(game), shown = [];
   Object.assign(page, { draw() {}, changing: false, moving: false, opening: game.civilisation.ages.opening });
-  page.explainer.show = (words, x, y, reader) => shown.push({ words: wordsOf(words), x, y, reader });
+  page.explainer.show = (words, x, y, { reader }) => shown.push({ words: wordsOf(words), x, y, reader });
   page.explainer.hide = () => shown.push("hidden");
   return { page, shown, controls: controlsOf(page) };
 }

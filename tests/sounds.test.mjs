@@ -606,6 +606,33 @@ function touched() {
   return { page, played, heard, tap: () => page.life.touch(target, 0, 0) };
 }
 
+test("D1016: a touched city hums, and all its houses hop once, one tile after the other from the finger on, but none of stone", () => {
+  const { page } = goatsOn(mapOf("PCPP", [0, 1, "PCPC"], [0, 2, "PPPC"], [0, 4, "PCPP"])), heard = [];
+  page.sounds = { play() {}, once: (name) => heard.push(name) };
+  page.view.onMap = () => ({ x: 90, y: 50 });
+  const { cards } = page.game.board;
+  const houses = cards.map(() => ({ highest: 0, getAttribute: () => null, setAttribute(name, value) { const high = -Number(value.match(/,(-?[\d.e-]+)\)/)[1]); if (high > 1 && !this.from) this.from = page.life.touched.age; this.highest = Math.max(this.highest, high); }, removeAttribute() { this.isStill = true; } }));
+  page.life.housesOn = (placed) => [houses[cards.indexOf(placed)]];
+  const isGrey = page.painter.isGrey;
+  const tap = () => page.life.touch({ closest: (selector) => (selector === ".card" ? {} : { dataset: { land: "C" }, querySelectorAll: () => [] }) }, 0, 0);
+  const play = () => { for (let i = 0; i < 40; i++) { page.life.touched.age += 0.05; page.life.shakeThings(); } page.life.calmDown(); };
+  tap();
+  same(heard, ["city"]);
+  play();
+  assert.ok(houses.slice(0, 3).every(({ highest, isStill }) => highest > 5 && isStill));
+  assert.ok(houses[0].from < houses[1].from && houses[1].from < houses[2].from);
+  assert.equal(houses[3].highest, 0, "another city stays still");
+  for (const house of houses) house.highest = 0;
+  page.painter.isGrey = (placed) => placed === cards[1];
+  tap();
+  play();
+  same(houses.map(({ highest }) => highest > 0), [true, false, true, false]);
+  page.painter.isGrey = isGrey;
+  heard.length = 0;
+  page.life.touch({ closest: (selector) => (selector === ".card" ? {} : { dataset: { land: "C" } }) }, 0, 0, true);
+  same(heard, [], "its theatre has answered already");
+});
+
 test("D507: a touch rings the bells once, and again only after 3 seconds", () => {
   const { page, played, tap } = touched();
   tap();

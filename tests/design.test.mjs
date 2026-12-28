@@ -20,7 +20,7 @@ function pageOf({ players = 2, age = 1, goods = { W: 3, O: 3, L: 3, M: 3, B: 3 }
 }
 
 test("D988: one pill for every number on the map: cream now, the sunset for every evening, the head of the statue for later", () => {
-  const row = Painter.offerCard(80, 80, [pointsPill(6), eveningPill(1)], "");
+  const row = Painter.offerCard({ round: 68, half: 93 }, [pointsPill(6), eveningPill(1)], "");
   assert.match(row, new RegExp(`class="pill now"[^>]*><rect [^>]*height="32" rx="16" fill="#fff8e2"[\\s\\S]*\\+6<`));
   assert.match(row, /class="pill evening"[^>]*><rect [^>]*height="32" rx="16" fill="#ffb75e"[\s\S]*\+1</);
   assert.ok(row.includes(read("SETTING_SUN")));
@@ -46,7 +46,7 @@ test("D990: a building, an upgrade and a wonder are the same card, without a nam
   const [house, wonder] = [page.painter.choicePicture("theatre", 0), page.painter.wonderPicture("oracle", 0)];
   const upgrade = page.painter.upgradePicture("theatre", 0);
   for (const card of [house, wonder, upgrade]) {
-    assert.match(card, /<rect class="plate"[^>]*rx="20" fill="#fff8e2"/);
+    assert.match(card, /<circle class="plate" r="\d+" fill="#fff8e2"/);
     assert.match(card, /class="pill evening"/);
     assert.doesNotMatch(card, /<text[^>]*>[A-Za-z]/, "no word");
     assert.doesNotMatch(card, /<circle r="\d+" fill="#fff"/, "no ring round a good");
@@ -76,13 +76,13 @@ test("D992: a target shows its points in a pill, and nothing when it brings noth
 test("D993: the gift is the same card, with its points now and later", () => {
   const { page } = pageOf({ goods: { W: 1, O: 1, L: 1, M: 0, B: 0 } });
   const gift = page.statue.pricePicture(1);
-  assert.match(gift, /<rect class="plate"[^>]*rx="20"[\s\S]*class="pill now"[\s\S]*\+3<[\s\S]*class="pill finished"[\s\S]*\+4</);
+  assert.match(gift, /<circle class="plate"[\s\S]*class="promise"[\s\S]*class="pill now"[\s\S]*\+3<[\s\S]*class="pill finished"[\s\S]*\+4</);
 });
 
 test("D994: the popup of the statue has her head, her name and one line", () => {
   const { page } = pageOf(), popup = page.explainer.statue();
-  assert.equal(popup.split("<dt").length - 1, 1);
-  assert.equal(words(popup), "Athena A gift : 3 of wood oil fish stone bronze = +3 +4 when the statue is finished");
+  assert.equal(popup.split("<dt").length - 1, 2);
+  assert.equal(words(popup), "Athena A gift : any 3 wood oil fish stone bronze Brings : +3 +4 when the statue is finished");
   assert.equal(popup.split('class="pill').length - 1, 2);
   assert.doesNotMatch(words(popup), /missing|building|Scylla/);
   const said = [];
@@ -159,7 +159,7 @@ test("D1003: the sky is blue by night and by day, and gold and rose at sunset", 
 });
 
 test("D1004: every window is the same paper, and one button has the colours of the sunset", () => {
-  for (const selector of ["dialog", "#menu", "#sceneWords", "#plate", "#wrath"]) {
+  for (const selector of ["dialog", "#menu", "#sinking .card > div"]) {
     const line = css.split("\n").find((one) => one.trim().startsWith(`${selector} {`) && one.includes("background"));
     for (const part of ["border: 3px solid var(--aegean)", "border-radius: var(--round)", "background: var(--paper)"]) assert.ok(line.includes(part), `${selector}: ${part}`);
   }
@@ -175,4 +175,76 @@ test("D1005: the last window names the winner once, and its list has only the ot
   assert.equal(shown.match(/Player 2/g).length, 1);
   assert.deepEqual([...shown.matchAll(/<b>(\d+)<\/b> points/g)].map(([, points]) => points), ["66", "40"]);
   assert.doesNotMatch(html, /Here are the new tiles/);
+});
+
+// ---------- Version 65: every box has the right size
+
+test("D1007: a popup is a medallion and only as large as what is in it: the picture in a circle, the name on its edge, and below it pills and sums", () => {
+  const { page } = pageOf(), popup = page.explainer.meadow();
+  assert.match(popup, /^<div class="medal"><h3>Meadow<\/h3><div class="disc whole">/);
+  assert.match(rule("#plate"), /width: max-content/);
+  assert.doesNotMatch(rule("#plate"), /background|border:/, "no box around it");
+  assert.match(rule(".medal .disc"), /border-radius: 50%/);
+  assert.match(rule(".medal"), /align-items: center/);
+  assert.doesNotMatch(rule("#sceneWords"), /background|border:/);
+  assert.match(rule("#crown"), /width: max-content/);
+  assert.doesNotMatch(html, /words\.style\.width/);
+});
+
+test("D1008: pills stand below the medallion without a capsule, and a building shows itself, not a second sun", () => {
+  const { page, game } = pageOf();
+  const site = { land: "C", cards: new Set([game.board.at(0, 0)]), building: { kind: "theatre", player: 1 } };
+  Object.defineProperty(game.civilisation, "payers", { value: [{ kind: "theatre", site, owners: [1], points: 1, pays: true }] });
+  const plate = page.explainer.payer(0);
+  assert.match(plate, /class="medal player1"/, "the ring has the colour of its owner");
+  assert.match(plate, /<div class="bare">/);
+  assert.equal(plate.split(read("SETTING_SUN")).length - 1, 1);
+  assert.ok(plate.includes(read("BUILDING_PICTURE").theatre));
+});
+
+test("D1009: a popup stands close to its thing and never on it, on every side of the table", () => {
+  const screenSize = { width: 1180, height: 820 }, size = { wide: 260, high: 90 };
+  for (const turn of [0, 90, 180, 270])
+    for (const [x, y, half] of [[82, 150, [82, 156]], [600, 400, [40, 40]], [60, 60, [50, 50]], [1140, 780, [40, 40]], [600, 790, [350, 30]]]) {
+      const place = Explainer.placeFor({ x, y, half }, size, turn, screenSize), [wide, high] = turn % 180 === 0 ? [130, 45] : [45, 130];
+      const [right, down] = [Math.abs(place.x - x) - wide - half[0], Math.abs(place.y - y) - high - half[1]];
+      assert.ok(right >= 11 || down >= 11, `on it: ${x},${y} ${turn}`);
+      assert.ok(Math.max(right, down) <= 34, `far from it: ${x},${y} ${turn}`);
+      assert.ok(place.x - wide >= 8 && place.x + wide <= 1172 && place.y - high >= 8 && place.y + high <= 812);
+    }
+});
+
+test("D1010: Scylla's popup has the form of all others, and her button the fish of the chest", () => {
+  const { page, game } = pageOf({ age: 2 });
+  game.scourges.out = "scylla";
+  Object.defineProperty(page.explainer, "whyNoFish", { value: () => null });
+  const plate = page.explainer.tribute(1);
+  assert.doesNotMatch(plate, /class="large"/);
+  assert.ok(plate.slice(plate.indexOf("<button")).includes(read("GOOD_PICTURE").L));
+});
+
+test("D1011: a sign to build is only as wide as its pictures, with the same room at both ends", () => {
+  assert.ok(Painter.widthOfSign(["theatre"]) <= 100);
+  assert.ok(Painter.widthOfSign(["theatre", "catapult"]) <= 150);
+});
+
+test("D1012: a gift and a wonder show the goods that one has in circles: three to give, and what one keeps pale with a dashed edge", () => {
+  const looks = (goods) => {
+    const { page } = pageOf({ goods });
+    return [page.statue.pricePicture(1), page.painter.wonderPicture("lighthouse")].map((picture) => [picture.split('class="reach"').length - 1, picture.split("stroke-dasharray").length - 1, picture.split("data-good=").length - 1]);
+  };
+  assert.deepEqual(looks({ W: 3, O: 1, L: 1, M: 0, B: 0 }), [[3, 0, 0], [3, 0, 0]], "nothing to choose");
+  assert.deepEqual(looks({ W: 3, O: 1, L: 1, M: 1, B: 0 }), [[4, 1, 4], [4, 1, 4]], "a tap changes it");
+  assert.deepEqual(looks({ W: 3, O: 1, L: 1, M: 1, B: 1 }), [[5, 2, 5], [5, 2, 5]]);
+});
+
+test("D1013: \"any 3\" in the popup of the statue, with the goods that one has bright and the others pale", () => {
+  const { page, game } = pageOf({ goods: { W: 2, O: 0, L: 0, M: 0, B: 0 } });
+  const goods = page.explainer.statue().match(/class="any">[\s\S]*?<\/dd>/)[0];
+  assert.match(words(page.explainer.statue()), /any 3/);
+  assert.equal(goods.split("sign pale").length - 1, 4);
+  game.rival = {};
+  game.player = 2;
+  game.civilisation.goods[1].O = 1;
+  assert.equal(page.explainer.statue().split("sign pale").length - 1, 4, "alone, always the person's own goods");
 });

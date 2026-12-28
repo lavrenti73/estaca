@@ -233,10 +233,11 @@ test("D972: in every plate the setting sun stands for the words of the row, and 
 });
 
 test("D973: a plate says a price as a little sum, without a word that one sees, and without names below the symbols", () => {
-  const row = Explainer.sum(Explainer.priceOf("theatre"), 6);
+  const { explainer } = pageWith(Game.for(2, null, true));
+  const row = Explainer.sum(explainer.priceOf("theatre"), 6);
   const seen = Explainer.rows([row]).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<(span|dt) class="hidden">[\s\S]*?<\/\1>/g, "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   assert.match(seen, /^:? ?\+ = \+6$/);
-  assert.match(Explainer.anyThree(), /3 of/);
+  assert.match(explainer.anyThree(), /any 3/);
 });
 
 test("D974: Talos's boat is grey, and the closed lake lies in a golden ring", () => {

@@ -157,31 +157,35 @@ test("D438: everything that one taps for a gift lies inside the box of the statu
   }
 });
 
-test("D902: all goods lie on the card of a gift, and the whole card lies inside the box of the statue, however it is turned", () => {
+test("D902: the goods of a gift touch neither each other nor the stones nor the pills, and one can tap them inside the box of the statue", () => {
   const [left, top, wide, high] = read("STATUE_BOX");
   for (const goods of [GOODS(1, 1, 1, 0), GOODS(1, 1, 1, 1), GOODS(1, 1, 0, 1, 1), GOODS(1, 1, 1, 1, 1)]) for (const turn of [0, 90, 180, 270]) {
     const page = pageWith(gameWith({ goods }));
     page.view.turnOf = () => turn;
     const picture = page.statue.pricePicture(1);
-    const [, halfWide, halfHigh] = picture.match(/class="plate" x="-([\d.]+)" y="-([\d.]+)"/).map(Number);
-    const [, x, y, turned] = picture.match(/translate\(([\d.]+),([\d.]+)\) rotate\((\d+)\)/).map(Number);
+    const [, round] = picture.match(/class="plate" r="([\d.]+)"/).map(Number);
+    const [, x, y, turned] = picture.match(/class="gift"[^>]*translate\(([\d.]+),([\d.]+)\) rotate\((\d+)\)/).map(Number);
     assert.equal(turned, turn);
-    const [right, down] = turn % 180 === 0 ? [halfWide, halfHigh + 16] : [halfHigh + 16, halfWide];
-    assert.ok(x - right >= left && x + right <= left + wide && y + down <= top + high, "Safari takes no tap outside the box");
-    const spots = [...picture.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)"><circle class="reach"[^>]*><g[^>]* transform="scale\(([\d.]+)\)/g)].map(([, ...numbers]) => numbers.map(Number));
+    assert.ok(x - round >= left && x + round <= left + wide && y + round <= top + high, "Safari takes no tap outside the box");
+    const spots = [...picture.matchAll(/translate\((-?[\d.]+),(-?[\d.]+)\)"><circle class="reach"/g)].map(([, ...numbers]) => numbers.map(Number));
     assert.ok(spots.length >= 3);
-    for (const [spotX, spotY, size] of spots) assert.ok(Math.abs(spotX) + 16 * size <= halfWide && spotY + 16 * size <= halfHigh, `a good at ${spotX},${spotY} sticks out of the card`);
-    for (const [i, [spotX, , size]] of spots.entries()) if (i > 0) assert.ok(spotX - spots[i - 1][0] >= 30 * size, "two goods touch");
+    for (const [i, [spotX, spotY]] of spots.entries()) {
+      assert.ok(Math.hypot(spotX, spotY) + 19 <= round + 5, "at most a little over the edge");
+      for (const [otherX, otherY] of spots.slice(0, i)) assert.ok(Math.hypot(spotX - otherX, spotY - otherY) >= 38, "two goods touch");
+    }
+    const [, pillsX, pillsY] = picture.match(/class="promise" transform="translate\(([\d.]+),([\d.]+)\)/).map(Number);
+    assert.equal(pillsX, x);
+    assert.ok(pillsY - (turn % 180 === 0 ? 16 : 60) >= y + round + 5, "the pills lie below the circle");
   }
 });
 
-test("D439: the offering takes a tap a little outside its card too", () => {
+test("D439: the offering takes a tap a little outside its circle too", () => {
   const picture = pageWith(gameWith({ goods: GOODS(1, 1, 1, 0) })).statue.pricePicture(1);
-  const [, around] = picture.match(/class="around" x="-([\d.]+)"/), [, card] = picture.match(/class="plate" x="-([\d.]+)"/);
-  assert.ok(Number(around) > Number(card));
+  const [, around] = picture.match(/class="around" r="([\d.]+)"/), [, circle] = picture.match(/class="plate" r="([\d.]+)"/);
+  assert.ok(Number(around) > Number(circle));
 });
 
-test("D411: who has all four kinds sees three bright goods and a pale one, and who has three sees three", () => {
+test("D411: who has four kinds can change the choice with a tap, and who has three has nothing to choose", () => {
   const price = (goods) => pageWith(gameWith({ goods })).statue.pricePicture(1);
   const kept = (picture) => [...picture.matchAll(/class="offered( kept)?" data-good="(\w)"/g)].map(([, isKept, good]) => good + (isKept ? "-" : ""));
   same(kept(price(GOODS(2, 1, 3, 2))), ["W", "O-", "L", "M"]);
@@ -189,9 +193,9 @@ test("D411: who has all four kinds sees three bright goods and a pale one, and w
   assert.equal(price(GOODS(0, 1, 3, 2)).match(/class="offered/g)?.length ?? 0, 0);
 });
 
-test("D411: the price list says \"3 of\" and shows all four", () => {
+test("D411: the price list says \"any 3\" and shows all four", () => {
   const picture = pageWith(gameWith()).priceList.picture(1), gift = picture.slice(picture.indexOf(`data-kind="gift"`));
-  assert.match(gift, /3 of/);
+  assert.match(gift, /any 3/);
   for (const good of ["wood", "oil", "fish", "stone"]) assert.ok(gift.includes(good), good);
 });
 

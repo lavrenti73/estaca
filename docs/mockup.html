@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="64">
+<meta name="version" content="65">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -274,8 +274,8 @@
   .puff { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
   .puff span { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #f4f1e6; }
   /* The plate that explains takes no touch, but its button does. */
-  #plate button { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 6px 0 0; padding: 0 22px 0 16px; border: 2px solid var(--dark); border-radius: 23px; background: var(--sunset); color: var(--dark); font: inherit; font-weight: 700; pointer-events: auto; cursor: pointer; }
-  #plate button svg { width: 30px; height: 20px; }
+  #plate button { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 0 auto; padding: 0 22px 0 16px; border: 2px solid var(--dark); border-radius: 23px; background: var(--sunset); color: var(--dark); font: inherit; font-weight: 700; pointer-events: auto; cursor: pointer; }
+  #plate button svg { width: 30px; height: 30px; }
   /* The evening pays: for a moment a plate shows the setting sun and the points of the day in place of its flag and its total. */
   .payday { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; }
   .payday svg, #panel .payday svg { flex: none; display: block; width: 24px; height: 24px; }
@@ -421,7 +421,6 @@
   .glow { fill: none; stroke: #ffc93c; stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
   .site:focus-visible .glow { stroke-width: 9; }
   .toBuild { transform: scale(var(--sign, 1)); }
-  #wrath p svg { width: 22px; height: 22px; vertical-align: -5px; }
   .siege, .target { cursor: pointer; pointer-events: auto; } :is(.siege, .target):focus { outline: none; } .glow.aims { stroke: #ff5a45; } .siege:focus-visible .glow { stroke-width: 9; }
   .rings { animation: aims 1.3s ease-in-out infinite; } @keyframes aims { 50% { transform: scale(.84); } } .still .rings { animation: none; }
   svg .plate { stroke: var(--dark); stroke-width: 3; }
@@ -441,9 +440,9 @@
   #scene { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 6px 18px #0009); }
   /* A moment later a tap anywhere on it closes it. Until then a tap still reaches the map, for which it was meant. */
   #scene.ready > * { pointer-events: auto; cursor: pointer; }
-  #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; padding: 10px 16px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); box-shadow: 0 6px 18px #0007; pointer-events: none; }
+  #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; width: max-content; color: var(--dark); filter: drop-shadow(0 4px 10px #0007); pointer-events: none; }
   #scene, #closeScene { transform-origin: 0 0; }
-  #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { margin: 0; font-size: 22px; text-align: center; }
+  #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { width: max-content; margin: 0 auto; font-size: 22px; }
   #scene[hidden], #sceneWords[hidden], #closeScene[hidden] { display: none; }
   /* Large enough for a finger: 48 to tap, of which one sees 36. */
   #closeScene { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -466,17 +465,21 @@
   .still :is(.flame, .ray, .sways, .snaps) { animation: none; }
   @media (prefers-reduced-motion: reduce) { .flame, .ray, .sways, .snaps { animation: none; } }
   /* ---------- What is under the finger: the plate after a long press. It takes no touch itself. */
-  #plate { position: fixed; z-index: 5; left: 0; top: 0; width: min(370px, 94vw); padding: 16px 18px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); box-shadow: 0 6px 22px #0008; font-size: 16px; line-height: 1.35; pointer-events: none; }
+  /* A popup is a medallion: the picture in a round frame, the name on its lower edge, and below it the pills, and each sum in a capsule of its own. */
+  #plate { position: fixed; z-index: 5; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(376px, 94vw); color: var(--dark); filter: drop-shadow(0 4px 10px #0007); font-size: 16px; line-height: 1.35; pointer-events: none; }
+  .medal { display: flex; flex-direction: column; align-items: center; }
+  .medal .disc { display: grid; place-items: center; box-sizing: border-box; width: 116px; height: 116px; border: 5px solid var(--own, var(--aegean)); border-radius: 50%; background: linear-gradient(#fff8e2 68%, #f7e2b0 68%); overflow: hidden; }
+  .medal .disc svg { width: 78px; height: 74px; } .medal .disc.whole svg { width: 100%; height: 100%; } .medal .disc.closed { border-color: var(--gold); border-width: 8px; }
+  .rows > .bare, .medal .now:has(button) { min-height: 0; padding: 0; border: 0; background: none; }
   #plate[hidden] { display: none; }
-  #plate h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 4px; font-size: 20px; }
-  #plate h3 svg { flex: none; width: 54px; height: 54px; }
+  :is(.medal, #sceneWords) h3 { z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; margin: -20px 0 0; padding: 2px 16px; border: 2px solid var(--aegean); border-radius: 18px; background: var(--paper); font-size: 19px; line-height: 1.2; white-space: nowrap; }
+  .medal .disc { order: -1; } .medal h3 .flag { width: 26px; height: 26px; margin: 0 -9px 0 0; }
   #plate p { margin: 5px 0 0; }
   :is(#plate h3, #crown td) .flag svg { width: 100%; height: 100%; vertical-align: baseline; }
-  #plate h3 .flag { width: 26px; height: 26px; margin-left: 8px; vertical-align: -5px; }
-  #plate h3.large { flex-direction: column; gap: 2px; } #plate h3.large svg { width: 104px; height: 84px; }
   /* The name, and then rows: a word and its symbols. */
-  .rows { margin: 6px 0 0; } .rows > div { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-top: 1px solid #1d4f9126; }
-  .rows dt { flex: none; width: 74px; font-size: 15px; line-height: 1.15; } .rows dd { flex: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; margin: 0; font-size: 20px; line-height: 1; }
+  .rows { display: grid; justify-items: center; gap: 6px; margin: 6px 0 0; }
+  .rows > div, .medal .now { box-sizing: border-box; min-height: 48px; padding: 6px 18px; border: 2px solid var(--aegean); border-radius: 26px; background: var(--paper); } .rows > div { display: flex; align-items: center; }
+  .rows dd { flex: 1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 9px; margin: 0; font-size: 20px; line-height: 1; }
   .rows dd > svg { width: 34px; height: 34px; } .rows .mark { font-size: 18px; opacity: .75; } .rows dd > small { font-size: 14px; }
   .rows dt.hidden + dd .sign svg { width: 36px; height: 36px; } .rows dt.hidden + dd .any .sign svg { width: 24px; height: 24px; } .rows .gone svg { filter: grayscale(1); opacity: .6; }
   .rows .steps { display: flex; gap: 8px; } .rows .step { display: grid; justify-items: center; gap: 3px; font-size: 17px; }
@@ -489,7 +492,7 @@
   .rows .done { opacity: .45; } .rows .none { filter: grayscale(1); text-decoration: line-through; } .rows .none .pill { text-decoration: line-through; }
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
   .good { white-space: nowrap; font-weight: 700; }
-  #plate .now { padding-top: 6px; border-top: 1px solid #14233f33; }
+  .medal .now { display: grid; align-content: center; margin-top: 6px; text-align: center; text-wrap: balance; }
   .offered { cursor: pointer; pointer-events: auto; }
   .offered:focus { outline: none; }
   .offered:focus-visible .reach { stroke: var(--dark); stroke-width: 3; }
@@ -512,8 +515,8 @@
   #prices .part { position: relative; flex: none; display: block; box-sizing: border-box; width: 42px; height: 42px; }
   #prices .part svg { width: 30px; height: 30px; margin: 4px; }
   #prices .part.none svg { opacity: .3; }
-  #prices .any .cost .part { width: 23px; height: 26px; }
-  #prices .any .cost .part svg { width: 24px; height: 24px; margin: 1px 0; }
+  #prices .any .cost .part { width: 20px; height: 26px; }
+  #prices .any .cost .part svg { width: 21px; height: 24px; margin: 1px 0; }
   #prices .part.land { width: 40px; height: 40px; }
   #prices .part.land svg { width: 40px; height: 40px; margin: 0; border-radius: 8px; overflow: hidden; }
   #prices .brings { display: flex; gap: 6px; }
@@ -589,7 +592,7 @@
   /* The three ages: the statue that everybody builds, and the welcome to a new age. */
   /* Its box also holds the offering below her, because Safari takes no tap outside the box of a picture. The box itself lets taps through to the map. */
   #statue { position: absolute; z-index: 1; width: 164px; height: 312px; margin: -2px 0 0 -12px; overflow: visible; pointer-events: none; }
-  #statue .offer, #statue .gift { pointer-events: auto; cursor: pointer; }
+  #statue .offer, #statue .gift, #statue .promise { pointer-events: auto; cursor: pointer; }
   #statue .halo { fill: none; stroke: none; }
   #statue .offer .halo { fill: #fff8e222; stroke: var(--gold); stroke-width: 4; animation: call 1.4s ease-in-out infinite; }
   #statue .offer:focus, #statue .gift:focus { outline: none; }
@@ -654,8 +657,10 @@
   #players .alone { margin: 16px 0 0; font-size: 19px; font-weight: 600; }
   :is(#civLabel, #mayhemLabel, #warLabel) { display: flex; gap: 12px; align-items: center; min-height: 60px; margin-top: 12px; padding: 6px 18px; border-radius: 16px; background: var(--sand); text-align: left; font-size: 19px; cursor: pointer; }
   #civ, #mayhem, #war { color-scheme: light; }
-  #wrath { position: fixed; z-index: 5; left: 50%; top: max(92px, 13%); translate: -50% 0; display: flex; gap: 12px; align-items: center; width: max-content; max-width: min(430px, 90vw); padding: 10px 18px 10px 12px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); box-shadow: 0 4px 18px #0007; pointer-events: none; }
-  #wrath.low { top: auto; bottom: max(100px, 16%); } #wrath.aside { left: max(160px, 18%); top: 50%; translate: -50% -50%; } #wrath.aside.right { left: min(100% - 160px, 82%); } #wrath[hidden] { display: none; } #wrath svg { width: 62px; height: 62px; flex: none; } #wrath b { display: block; font-size: 21px; } #wrath p { margin: 2px 0 0; font-size: 16px; line-height: 1.25; }
+  /* Only the name of a god, written over the scene without a box. */
+  #wrath { position: fixed; z-index: 5; left: 50%; top: max(92px, 13%); translate: -50% 0; width: max-content; max-width: 90vw; color: #fff; font-family: "GFS Didot", Georgia, serif; font-size: clamp(30px, 5vw, 54px); line-height: 1.1; text-align: center; text-wrap: balance; text-shadow: 0 2px 0 var(--dark), 0 0 6px var(--dark), 0 0 18px var(--dark), 0 0 34px var(--dark); pointer-events: none; animation: named .5s ease-out; }
+  @keyframes named { from { opacity: 0; } } .still #wrath { animation: none; }
+  #wrath.low { top: auto; bottom: max(100px, 16%); } #wrath.aside { left: max(160px, 18%); top: 50%; translate: -50% -50%; } #wrath.aside.right { left: min(100% - 160px, 82%); } #wrath[hidden] { display: none; }
   :is(#civLabel, #mayhemLabel, #warLabel) small { display: block; font-size: 14px; }
   #length { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; border: 2px solid var(--aegean); border-radius: 16px; overflow: hidden; }
   #length label { position: relative; cursor: pointer; }
@@ -702,7 +707,7 @@
   /* The one button that goes on has the colours of the setting sun. */
   dialog :is(#enter, #playAgain, #end, #close, #update) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
   /* ---- The end: who gets the crown. */
-  #crown { width: min(470px, 92vw, 92vh); max-width: none; max-height: 96vh; text-align: center; overflow: auto; transition: rotate .4s; }
+  #crown { width: max-content; min-width: min(330px, 92vw, 92vh); max-width: min(470px, 92vw, 92vh); max-height: 96vh; text-align: center; overflow: auto; transition: rotate .4s; }
   #crown .turnIt { position: absolute; right: 10px; top: 10px; width: 46px; height: 46px; min-height: 0; padding: 0; border-radius: 50%; background: var(--sand); color: var(--dark); font-size: 26px; line-height: 1; }
   #crown > div { padding-top: 40px; }
   #crown > button:not(.turnIt) { min-height: 50px; padding: 6px 26px; font-size: 19px; } #crown #lookBack { background: none; color: var(--dark); text-decoration: underline; }
@@ -845,7 +850,7 @@
   <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>{5 fish}</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last {fish}. You can give her <b>{1 fish} in a turn</b>. Close a lake to get more {fish}.</span></p>
   <p><b>Every evening</b> Scylla looks who gave her {1 fish} that day. Did you give her none? Then you <b>lose 2 points</b>. Her head stands at your points as long as she is there. Do you see <b>−2</b> beside it? Then she still waits for your {fish}. <b>Tap your points</b>: there you can give it. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
   <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>{5 fish}</b> she is a friendly <b>nymph</b> again.</span></p>
-  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>, and <b>2 every evening</b>. There is only one of each. Tap it, and it moves. If you can build a wonder in a place, you cannot build anything else there. <b>6 new tiles</b> come into the pile, and each has a treasury with a big <b>chest of gold</b>. It gives you 1 good, the one you have least of, but never {bronze}.</p>
+  <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>, and <b>2 every evening</b>. There is only one of each. Tap it, and it moves. If you can build a wonder in a place, you cannot build anything else there. <b>6 new tiles</b> come into the pile, and each has a <b>treasure</b>, an open chest of gold. It gives you 1 good, the one you have least of, but never {bronze}.</p>
   <p class="civRule"><svg viewBox="-52 -54 104 88" data-picture="upgraded"></svg><span><b>Upgrades:</b> from the Classical Age on you can make each of your buildings bigger, <b>once</b>. Tap the <b>gold arrow</b> on it and pay its price again. Then it gives <b>3 points more every evening</b>, or 2 in a long game. So do it <b>early</b>! After the last evening it is too late. Wonders and catapults have no upgrade. Is the building stone, or is its land open? Then the upgrade waits too.</span></p>
   <p class="civRule"><svg viewBox="-33 -33 66 66" data-picture="closedLake"></svg><span>A <b>golden ring</b> means: <b>closed all around</b>. So this is a closed lake.</span></p>
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey tile gives nothing, and nobody builds there. You can still lay tiles. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. She walks on after every tile. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
@@ -3492,6 +3497,8 @@ const TEMPLE_SIZE = 0.66; // of the small one: the great temple is larger, and t
 const PERSON_SIZE = 1.05; // the same for everybody: in cities, on roads and in celebrations
 const CELEBRATION_TIME = 3.6;
 const TOUCH_TIME = 2.8;
+// The houses of a touched city, in seconds and hundredths of a card: how long one hop takes and how high it is, how much later the next tile hops and the next house on it, and when the last one begins.
+const HOUSE_HOPS = { lasts: 0.5, high: 9, tile: 0.3, house: 0.12, last: 1.4 };
 // The lighthouse, in seconds and hundredths of a card: how long it shines, where its lamp is above its middle, and how near a finger must be to its tower.
 const SHINES = 4.5;
 const LAMP = 46;
@@ -3584,14 +3591,13 @@ const COIN_FALLS = 1500; // milliseconds
 // The extension: how long a good flies to its owner, and how long a building grows, in milliseconds.
 const GOOD_FLIES = 2400;
 const GOODS_SEEN = 800; // alone: so long the own chest stays after the goods have landed in it
-const CHEST_BELOW = 8; // the gold of a treasury, below its middle
 const GOODS_APART = 26; // hundredths of a card between two goods from one land
 const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + MOUNTAINS }; // the lands where a good rises
 // A new building, in milliseconds: when its scaffold begins to go and the points come, and when the scaffold is gone.
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 64, made: "28 Dec 2026, 18:33" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 65, made: "28 Dec 2026, 19:05" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3600,6 +3606,7 @@ const STONE_LOOKS = 250; // so often it looks whether the way to her is free
 const STONE_TIME = { rises: 800, isGone: 400, appears: 400, isLifted: 1000 };
 const STONE_RISES = 46; // pixels: above the building
 const HOIST = { x: 48, top: 3, foot: 86, above: 13 }; // in the picture of Athena: its rope, where the stone appears, and how far above its row it stops
+const STATUE_HIGH = 154; // how much of STATUE_BOX the statue and her island fill
 const STATUE_BOX = [-26, -18, 164, 312]; // the part of the picture of Athena that one sees, as in the page above
 const STONE_FALLS = 900; // milliseconds, as all of these
 const MASON_TIME = 5000; // also of the plate that says how to finish her
@@ -3626,7 +3633,7 @@ const PUFF = { clouds: 8, far: 17, time: 900 }; // how many small clouds, how fa
 const TURNS_OVER = 420; // milliseconds: how long a card that was taken needs to turn over
 const SEEN_ROUND = 200; // hundredths of a card: whoever is farther outside the screen is not drawn until the map comes nearer
 const CHANGE_WAITS = 80; // milliseconds between two looks whether the bars stand still again
-const HOLD = { time: 450, moves: 8, stays: 9000, away: 34 }; // milliseconds and pixels: a touch that stays opens the plate, how far the finger may tremble, how long one can read, and how far the plate stands from the finger
+const HOLD = { time: 450, moves: 8, stays: 9000, away: 34, gap: 12, turnsAway: 60 }; // milliseconds and pixels: a touch that stays opens the plate, how far the finger may tremble, how long one can read, how far the plate stands from the finger and from a thing, and how much it rather moves than goes to another side
 const LIGHT = { fades: 320, besideIt: "#b4b4b4", edge: "#fff3c4", flag: 100 }; // milliseconds, how dark the rest of its own cards is (white is as dark as everything else), the light along its border, and pixels for a flag
 const TIP = { times: 3, stays: 3500 }; // how often a tap says that one can hold, and for how many milliseconds
 const HELD_KEY = "estaca-held";
@@ -3634,8 +3641,8 @@ const GLITTER = { each: 12, wide: 9 }; // stars of Circe on each card of her way
 const RUNS_ROUND = 7; // seconds: once round the stadium
 const RACE = { runs: 2.6, over: 4.6, start: 0.02, rounds: 1.24, behind: 0.05 }; // seconds, and the way in rounds: the first one is so much ahead of the next one
 const SAYS = 6.5; // seconds: how long the priestess speaks
-const WONDER_PLATE = { wide: 105, high: 105, card: 82 }; // half of its size in hundredths of a card, and on cards of fewer pixels it is drawn larger
-const FAN = { apart: 172, high: 122, plate: 80, card: 62 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and half of one. "card" as above
+const WONDER_PLATE = { round: 100, half: 123, wide: 104, card: 82 }; // half of its size in hundredths of a card, and on cards of fewer pixels it is drawn larger
+const FAN = { apart: 168, away: 42, round: 68, half: 93, card: 62 }; // the buildings to choose from, in hundredths of a card: between two of them, above the place, and half of one. "card" as above
 const HOUSE_TAKES = 32; // hundredths of a card: so far around a building a tap aims at it
 const FINGER = 46; // pixels: no building to choose from is smaller
 // The bridge and its guard, in hundredths of a card and in seconds.
@@ -5069,8 +5076,9 @@ const numberInPill = (x, words) => `<text x="${x}" y="7" text-anchor="middle" fo
 const pointsPill = (points) => ({ kind: "now", wide: points > 9 ? 66 : 54, fill: PILL.paper, inside: numberInPill(0, `+${points}`) });
 const eveningPill = (points) => ({ kind: "evening", wide: 80, fill: PILL.evening, inside: at(-18, 0, 1.05, SETTING_SUN) + numberInPill(16, `+${points}`) });
 const statuePill = (points, age) => ({ kind: "finished", wide: 80, fill: PILL.paper, inside: `<g transform="translate(-18,0) scale(.62) translate(-50,-18)">${Statue.headAt(age)}</g>${numberInPill(16, `+${points}`)}` });
+const pillsWide = (pills) => pills.reduce((sum, { wide }) => sum + wide, PILL.apart * (pills.length - 1));
 function pillRow(pills) {
-  const all = pills.reduce((sum, { wide }) => sum + wide, PILL.apart * (pills.length - 1));
+  const all = pillsWide(pills);
   const startOf = (i) => pills.slice(0, i).reduce((sum, { wide }) => sum + wide + PILL.apart, -all / 2);
   return pills.map(({ kind, wide, fill, inside }, i) => `<g class="pill ${kind}" transform="translate(${startOf(i) + wide / 2},0)"><rect x="${-wide / 2}" y="${-PILL.high / 2}" width="${wide}" height="${PILL.high}" rx="${PILL.high / 2}" fill="${fill}" stroke="${INK}" stroke-width="2"/>${inside}</g>`).join("");
 }
@@ -5403,12 +5411,13 @@ const pictureOf = ({ kind, isUpgraded }) => (isUpgraded ? UPGRADED_PICTURE : BUI
 const BIGGER = `<path d="M0,-13L12,1H5.500V12H-5.500V1H-12z" fill="#ffc93c" stroke="${INK}" stroke-width="2.200" stroke-linejoin="round"/>`; // an arrow up: an upgrade
 const SIZE_ON_MAP = { theatre: 1, catapult: 0.65, agora: 0.78, harbour: 0.95, taverna: 0.95, temple: 0.86, lighthouse: 1.2, oracle: 1.2, stadium: 1.2 };
 const LARGER_ON_MAP = { agora: 0.9, temple: 1 }; // the upgraded ones that are not already larger by what is new on them
-// A big open chest full of gold. It stands before the treasury, so that nobody takes that one for a temple.
+// A big open chest full of gold: the treasure of a new tile. No house stands behind it.
 const CHEST_OF_GOLD =
   `<ellipse cy="13" rx="24" ry="4.500" fill="#3a2418" opacity=".35"/><path d="M-20,-7L-17,-18Q0,-24 17,-18L20,-7z" fill="#8a4f2c" stroke="#4b2a20" stroke-width="1.600"/><path d="M-15,-8L-13,-15Q0,-19 13,-15L15,-8z" fill="#4b2a20"/>` +
   `<path d="M-18,-3Q-14,-12 -7,-11Q0,-17 7,-11Q14,-12 18,-3z" fill="${GOLD}" stroke="#c78f22" stroke-width="1.400"/><g fill="#ffe38a" stroke="#c78f22"><circle cx="-8" cy="-6.500" r="3.200"/><circle cx="1" cy="-10" r="3.200"/><circle cx="9" cy="-6" r="3.200"/></g>` +
   `<path d="M-20,-4H20L18,13H-18z" fill="#a8622f" stroke="#4b2a20" stroke-width="1.600"/><path d="M-20,-4H20V0H-20z" fill="${GOLD}" stroke="#c78f22"/><path d="M-13,0L-12,13M13,0L12,13" stroke="${GOLD}" stroke-width="3"/><path d="M-4,-1H4V6Q0,9 -4,6z" fill="${GOLD}" stroke="#8a5a2b"/><path d="M0,2V5" stroke="#4b2a20" stroke-width="1.600"/>`;
-const TREASURY_PICTURE = `<g transform="translate(9,-12) scale(.78)"><path d="M-20,12H20V19H-20z" fill="#fff" stroke="#7d6a55"/><path d="M-16,-10H16V12H-16z" fill="#6f8c93"/>${pillars(-17, 2, 5, -10, 22)}${pillars(8.6, 2, 5, -10, 22)}<path d="M-20,-10L0,-24L20,-10z" fill="#d5513f" stroke="#8a2a20"/><path d="M-6,3H6V12H-6z" fill="#8a4f2c" stroke="#4b2a20"/><path d="M-6,3Q0,-4 6,3z" fill="#ffc93c" stroke="#c78f22"/></g>${at(-4, 11, 1.12, CHEST_OF_GOLD)}`;
+const TREASURE_PICTURE = at(0, 4, 1.3, CHEST_OF_GOLD); // in the box TREASURE_BOX
+const TREASURE_BOX = "-32 -29 64 58";
 const DONKEY = `<ellipse cy="9" rx="11" ry="2" fill="#3a2418" opacity=".3"/><g class="leg"><path d="M-6,1V8M5,1V8" stroke="#5b5560" stroke-width="2"/></g><g class="leg"><path d="M-4,1V8M7,1V8" stroke="#7d7683" stroke-width="2"/></g><path d="M-9,-6Q0,-3 7,-6L11,-13L14.500,-12L16,-8L12,-6.500L9,1.500H-8Q-11,-1 -9,-6z" fill="#8f8895" stroke="#4b4650" stroke-width=".8"/><path d="M10.500,-12L9,-18L12.500,-13z" fill="#5b5560"/><path d="M-9.500,-5q-4,3 -2.500,7" fill="none" stroke="#4b4650" stroke-width="1.300"/>
   <path d="M-5,-7Q-1,-9 3,-7V-2H-5z" fill="${RED}"/><path d="M-4,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500zM1,-6h3.600q1.800,4 -.6,7.500h-2.400q-2.400,-3.500 -.6,-7.500z" fill="#c9582f" stroke="#5a2a18" stroke-width=".7"/><g class="arms"></g><g class="tool"></g>`;
 // The sun that sets in the evening before the points of the day come.
@@ -5429,6 +5438,7 @@ const SETTING_SUN =
   `<circle r="10" fill="none" stroke="#8a3a2a" stroke-width=".9"/>`;
 // A small tile with a road that goes over another one: what a coin pays for.
 const CROSSING = `<rect x="-14" y="-14" width="28" height="28" rx="3" fill="#ece0a2"/>${stroke(INK, 8, "M0,-14V14")}${stroke("#fff", 5, "M0,-14V14")}${stroke(INK, 11, "M-14,0H14")}${stroke("#fff", 7, "M-14,0H14")}<rect x="-14" y="-14" width="28" height="28" rx="3" fill="none" stroke="${INK}" stroke-width="2"/>`;
+const PLUS = `<span class="mark">+</span>`;
 const EQUALS = `<span class="mark">=</span>`; // in a popup
 const GROUND_OF = { [CITY]: "#f6d9c2", [LAKE]: "#7fcdc9", [GROVE]: "#a9b663", [MOUNTAINS]: "#d99a63", [ROAD]: "#fdf3da", [LABYRINTH]: "#b0713f", [MEADOW]: "#cfd49a" };
 const SUNSET = `<svg viewBox="-10.500 -10.500 21 21" aria-hidden="true">${SETTING_SUN}</svg>`;
@@ -5479,7 +5489,7 @@ const GIANTS_ON_WALL = times(4, (i) => [-1, 1].map((way) => `<path d="M${way * (
 BUILDING_PICTURE.altar = `${GROUND}<path d="M-41,18H41V22H-41z" fill="#fff" stroke="#8d8370" stroke-width=".8"/><path d="M-39,2H39V18H-39z" fill="#2f6f8a" stroke="#1d4657" stroke-width="1"/>${GIANTS_ON_WALL}<path d="M-18,22L-13,1H13L18,22z" fill="#fff8e8" stroke="#8d8370" stroke-width=".9"/><path d="M-14,5H14M-15,9H15M-16,13.500H16M-17,18H17" stroke="#b7ab92" stroke-width="1"/><path d="M-37,-16H-13V1H-37zM13,-16H37V1H13z" fill="#6f8c93"/>${pillars(-38, 5, 5.900, -16, 17)}${pillars(11, 5, 5.900, -16, 17)}<path d="M-41,-20H-11V-16H-41zM11,-20H41V-16H11z" fill="#fff" stroke="#8d8370" stroke-width=".7"/><path d="M-41,-20L-37,-25H-15L-11,-20zM11,-20L15,-25H37L41,-20z" fill="#d5513f" stroke="#8a2a20" stroke-width=".8"/><path d="M-8,-9H8L9,-6V1H-9V-6z" fill="#e9dfcb" stroke="#7d6a55" stroke-width="1"/><g class="byItself"><path d="M-6,-9Q-10,-20 -2,-27Q-2,-21 2,-19Q3,-25 1,-30Q10,-22 6,-9z" fill="#e2742b"/><path d="M-3,-9Q-5,-16 0,-20Q5,-15 3,-9z" fill="#ffe38a"/></g>`;
 Object.assign(SIZE_ON_MAP, { library: 1.2, altar: 1.2 });
 // The sign where somebody can build: a hammer, and beside it a small picture of each building that they can pay for here.
-const BUILD_SIGN = { high: 62, hammer: 54, each: 58, smallest: 36, largest: 1.6, sizes: { theatre: 0.62, catapult: 0.54, agora: 0.56, harbour: 0.58, taverna: 0.5, temple: 0.46, lighthouse: 0.62, oracle: 0.62, stadium: 0.6, library: 0.58, altar: 0.54 } }; // "smallest" is its height in pixels
+const BUILD_SIGN = { high: 50, hammer: 38, each: 50, end: 8, smallest: 36, largest: 1.6, sizes: { theatre: 0.62, catapult: 0.54, agora: 0.56, harbour: 0.58, taverna: 0.5, temple: 0.46, lighthouse: 0.62, oracle: 0.62, stadium: 0.6, library: 0.58, altar: 0.54 } }; // "smallest" is its height in pixels
 const HAMMER = `<path d="M-9,15L5,-5" stroke="#8a5a3a" stroke-width="5" stroke-linecap="round"/><path d="M-5,-12L3,-18L17,-6L10,3z" fill="#8fa2ab" stroke="#14233f" stroke-width="1.500" stroke-linejoin="round"/>`;
 
 // Draws the pictures of the earth, the cards and the marked squares. It gives them back as text and puts nothing on the screen itself.
@@ -5806,7 +5816,7 @@ class Painter {
   // What stands on a card of a new age: a ship at its lake, or a treasury or an elephant in its meadow.
   static newThingPicture(card) {
     if (card.hasShip) return at(...Painter.quayOf(card), 1.35, SHIP_PICTURE);
-    if (card.hasTreasury) return at(...quarterTurns([50, 24], card.edges.indexOf(MEADOW)), 0.8, `<g class="stands">${TREASURY_PICTURE}</g>`);
+    if (card.hasTreasury) return at(...quarterTurns([50, 24], card.edges.indexOf(MEADOW)), 0.8, `<g class="stands">${TREASURE_PICTURE}</g>`);
     if (card.hasElephant) return at(...quarterTurns([50, 30], card.edges.indexOf(MEADOW)), 0.78, `<g class="stands">${ELEPHANT}</g>`);
     return "";
   }
@@ -6210,7 +6220,7 @@ class Painter {
     }
   }
   static widthOfSign(kinds) {
-    return BUILD_SIGN.hammer + BUILD_SIGN.each * kinds.length + 16;
+    return BUILD_SIGN.hammer + BUILD_SIGN.each * kinds.length + BUILD_SIGN.end;
   }
   // It grows when the map is small, so that one can always read it: see View.look.
   // A wonder has the same sign, all in gold.
@@ -6219,7 +6229,7 @@ class Painter {
     const wide = Painter.widthOfSign(kinds);
     const pictures = kinds.map((kind, i) => at(hammer + each * (i + 0.5) - wide / 2, 2, sizes[kind] * (isUpgrade ? 0.86 : 1), pictureOf({ kind, isUpgraded: isUpgrade })));
     const box = `x="${-wide / 2}" y="${-high / 2}" width="${wide}" height="${high}" rx="${high / 2}"`;
-    return `<g class="toBuild"><rect class="glow" ${box}/><rect ${box} fill="${kinds[0] in WONDERS ? "#ffd36b" : PILL.paper}"/>${isUpgrade ? at(hammer / 2 + 6 - wide / 2, 0, 1.15, BIGGER) : at(hammer / 2 + 6 - wide / 2, 2, 0.8, HAMMER)}${pictures.join("")}</g>`;
+    return `<g class="toBuild"><rect class="glow" ${box}/><rect ${box} fill="${kinds[0] in WONDERS ? "#ffd36b" : PILL.paper}"/>${isUpgrade ? at(22 - wide / 2, 0, 0.9, BIGGER) : at(19 - wide / 2, 1.5, 0.8, HAMMER)}${pictures.join("")}</g>`;
   }
   // When the computer plays, only the place that it has chosen.
   sitesThatShine() {
@@ -6391,9 +6401,9 @@ class Painter {
     const smallest = isWonder ? WONDER_PLATE.card : FAN.card;
     const size = Math.max(1, smallest / this.view.cardSize);
     const { x, y } = Painter.middleOf(openSite, kinds[0]);
-    const above = isWonder ? WONDER_PLATE.high + FAN.high - FAN.plate : FAN.high;
+    const above = (isWonder ? WONDER_PLATE : FAN).half + FAN.away;
     const [right, down] = quarterTurns([50, 50 - above * size], remainder(turn / 90, 4));
-    const halves = isWonder ? [kinds.length * (WONDER_PLATE.wide + 5), WONDER_PLATE.high + 20] : [((kinds.length - 1) / 2) * FAN.apart + FAN.plate + 3, FAN.plate + 20];
+    const halves = isWonder ? [kinds.length * (WONDER_PLATE.wide + 5), WONDER_PLATE.half] : [((kinds.length - 1) / 2) * FAN.apart + 74, FAN.half];
     const [wide, high] = halves.map((half) => half * size);
     const half = turn % 180 === 0 ? [wide, high] : [high, wide];
     const place = this.view.inside({ x: x + right - 50, y: y + down - 50 }, ...half);
@@ -6402,9 +6412,10 @@ class Painter {
       : kinds.map((kind, i) => this.choicePicture(kind, (i - (kinds.length - 1) / 2) * FAN.apart));
     return `<g transform="translate(${place.x},${place.y}) rotate(${turn}) scale(${size})">${choices.join("")}</g>`;
   }
-  // Everything that one can choose is the same card: above its edge what it brings, then its picture, and below that what it costs.
-  static offerCard(wide, high, pills, picture) {
-    return `<rect class="plate" x="${-wide}" y="${-high}" width="${2 * wide}" height="${2 * high}" rx="20" fill="${PILL.paper}"/>${picture}${at(0, -high, 1, pillRow(pills))}`;
+  // Everything that one can choose is the same medallion: the picture in a circle, on its lower edge what it costs, and below that what it brings.
+  // "half" is half of the height of all this, so that its middle lies at 0.
+  static offerCard({ round, half }, pills, picture) {
+    return at(0, round - half + 1, 1, `<circle class="plate" r="${round}" fill="${PILL.paper}"/>${picture}${at(0, 2 * half - round - PILL.high / 2 - 2, 1, pillRow(pills))}`);
   }
   choicePicture(kind, x) {
     if (this.page.openSite.building) return this.upgradePicture(kind, x);
@@ -6412,48 +6423,59 @@ class Painter {
     const { ages } = this.game.civilisation;
     const more = `${kind === CATAPULT ? `. Each shot costs ${Painter.inWords(WAR.cost)}` : ""}${ages.missing > 0 ? `. It gives ${Statue.nameAt(ages.age)} a stone` : ""}`;
     const label = `Build: ${kind}, for ${Painter.inWords(cost)}. ${points} points now, and ${every} every evening${more}`;
-    const picture = at(0, -6, 1.12, BUILDING_PICTURE[kind]) + Painter.costPicture(cost, 52);
-    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN.plate, FAN.plate, [pointsPill(points), eveningPill(every)], picture)}</g>`;
+    const picture = at(0, -2, 1.12, BUILDING_PICTURE[kind]) + Painter.costPicture(cost, 58);
+    return `<g class="choice" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN, [pointsPill(points), eveningPill(every)], picture)}</g>`;
   }
   // The building as it will be, its price, and what it brings more every evening.
   upgradePicture(kind, x) {
     const { cost } = BUILDINGS[kind];
     const { upgradePays: pays, eveningsLeft: left } = this.game.civilisation;
     const label = `Upgrade the ${kind}, for ${Painter.inWords(cost)}. It gives ${pays} points more every evening, ${Explainer.count(left, "evening")} left`;
-    const picture = at(8, -4, 0.95, UPGRADED_PICTURE[kind]) + at(-60, -34, 1, BIGGER) + Painter.costPicture(cost, 52);
-    return `<g class="choice upgrade" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN.plate, FAN.plate, [eveningPill(pays)], picture)}</g>`;
+    const picture = at(2, 4, 0.9, UPGRADED_PICTURE[kind]) + at(-58, 24, 0.9, BIGGER) + Painter.costPicture(cost, 58);
+    return `<g class="choice upgrade" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(FAN, [eveningPill(pays)], picture)}</g>`;
   }
   // A wonder is something special: a larger card with a gold frame.
   wonderPicture(kind, x = 0) {
-    const { wide, high } = WONDER_PLATE;
     const { civilisation, player } = this.game;
     const points = pointsOf(kind) + Civilisation.bronzePoints(civilisation.offeringOf(player, this.page.kept));
     const label = `Build: ${kind}, for three different goods. ${points} points now, and ${everyOf(kind)} every evening`;
-    const picture = at(0, 2, 1.5, BUILDING_PICTURE[kind]) + this.offeringPicture(74);
-    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(wide, high, [pointsPill(points), eveningPill(everyOf(kind))], picture)}</g>`;
+    const picture = at(0, -10, 1.45, BUILDING_PICTURE[kind]) + this.offeringPicture(Painter.onWonder);
+    return `<g class="choice wonder" data-kind="${kind}" role="button" tabindex="0" aria-label="${label}" transform="translate(${x},0)">${Painter.offerCard(WONDER_PLATE, [pointsPill(points), eveningPill(everyOf(kind))], picture)}</g>`;
   }
-  // The three goods for a statue or a wonder. Who has more kinds sees the others too, paler: they keep them, and a tap on any one changes that.
-  // "wide" is the room that they have, and "size" how large they are.
-  offeringPicture(y, wide = 190, size = 1.05) {
+  // The three goods for a statue or a wonder, in circles. Who has more kinds sees the others too, pale and with a dashed edge: they keep them.
+  // A tap on any one changes that. "spotOf" says where the one of so many lies.
+  offeringPicture(spotOf) {
     const { civilisation, player } = this.game;
     const offered = civilisation.offeringOf(player, this.page.kept);
     const all = Object.keys(GOODS).filter((good) => civilisation.goods[player - 1][good] > 0);
-    const apart = Math.min(46, wide / all.length);
     return all
       .map((good, i) => {
         const isKept = !offered.includes(good);
-        const look = isKept ? ` opacity=".3"` : "";
         const label = isKept ? `You keep ${GOODS[good]}. Give it` : `Keep ${GOODS[good]}`;
         const button = all.length > offered.length ? ` class="offered${isKept ? " kept" : ""}" data-good="${good}" role="button" tabindex="0" aria-label="${label}"` : "";
-        return `<g${button} transform="translate(${(i - (all.length - 1) / 2) * apart},${y})"><circle class="reach" r="${apart / 2}" fill="transparent"/><g${look} transform="scale(${size})">${GOOD_PICTURE[good]}</g></g>`;
+        return `<g${button} transform="translate(${spotOf(i, all.length)})"><circle class="reach" r="21" fill="transparent"/>${Painter.goodInCircle(good, isKept)}</g>`;
       })
       .join("");
+  }
+  static goodInCircle(good, isKept = false) {
+    return `<circle r="19" fill="#fffdf4" stroke="${INK}" stroke-width="1.5"${isKept ? ` stroke-dasharray="4 4"` : ""}/><g${isKept ? ` opacity=".38"` : ""} transform="scale(.9)">${GOOD_PICTURE[good]}</g>`;
+  }
+  // The goods of a wonder lie on its lower edge like a chain.
+  static onWonder(i, count) {
+    const angle = (i - (count - 1) / 2) * 0.5;
+    return [Math.sin(angle), Math.cos(angle)].map((one) => Math.round(860 * one) / 10);
+  }
+  // On the round plate of a gift: three on the lower edge, four two by two, or three above and two below.
+  static onGift(i, count) {
+    if (count === 3) return [[-41, 26], [0, 40], [41, 26]][i];
+    if (count === 4) return [i % 2 === 0 ? -22 : 22, i < 2 ? 0 : 41];
+    return i < 3 ? [(i - 1) * 41, 3] : [(i - 3.5) * 42, 41];
   }
   static inWords(cost) {
     return [...cost].map((good) => GOODS[good]).join(", ");
   }
   static costPicture(cost, y) {
-    return [...cost].map((good, i) => at((i - (cost.length - 1) / 2) * 46, y, 1.15, GOOD_PICTURE[good])).join("");
+    return [...cost].map((good, i) => at((i - (cost.length - 1) / 2) * 44, y, 1, Painter.goodInCircle(good))).join("");
   }
   // What the evening pays: a gold line around each trade road, one number for each card, one at each building and wonder, and one above each ship.
   eveningPicture(paid) {
@@ -7866,7 +7888,8 @@ class Life {
         this.starts.set(one.home, LEAP_TIME - this.time - CELEBRATION_TIME);
   }
   // Somebody touched a placed card. This is only for fun: it changes no rule, no turn and no place of the map.
-  touch(target, clientX, clientY) {
+  // "hasAnswered" means that a building there has made its sound already.
+  touch(target, clientX, clientY, hasAnswered = false) {
     if (!this.page.moving) return;
     const { x, y } = this.view.onMap(clientX, clientY);
     if (this.page.wonders.tap(x, y) || this.lightUp(x, y) || !target.closest(".card")) return;
@@ -7883,12 +7906,14 @@ class Life {
       age: 0,
       fallen: new Set(),
       things: "OM".includes(land) ? [...ground.querySelectorAll(".thing")] : [],
+      hops: land === CITY ? this.hopsFrom(placed, x, y) : [],
     };
     const concerned = this.living.filter((one) => one.land === land && one.cards.has(placed) && !one.isStone);
     if (land === LAKE) concerned.forEach((dolphin) => this.leapNow(dolphin));
     if (concerned.some(({ kind }) => kind === "goat")) this.ringBells();
     if (land === GROVE && concerned.length > 0) this.page.sounds.once("boar");
     if (land === MOUNTAINS) this.page.sounds.once("avalanche");
+    if (land === CITY && !hasAnswered) this.page.sounds.once("city");
     if (land === ROAD) concerned.forEach((walker) => this.fleeFrom(walker, x, y));
     if (concerned.some(({ flees }) => flees)) return; // dust only where nobody walks
     this.effects.push({ draw: TOUCHED[land], spots: [[x, y]], age: 0, lasts: TOUCH_TIME, byTouch: true });
@@ -7946,13 +7971,29 @@ class Life {
     if (walker.flees === 1) walker.far = remainder(-walker.far, walker.route.at(-1).far);
     walker.flees = 0;
   }
+  housesOn(placed) {
+    return [...(byId("land").querySelectorAll(".card")[this.game.board.cards.indexOf(placed)]?.querySelectorAll(`[data-land="${CITY}"] .thing`) ?? [])];
+  }
+  // The houses of the whole city, and when each of them hops: like a wave that begins at the finger.
+  hopsFrom(placed, x, y) {
+    const city = this.page.explainer.landscapeAt(placed, CITY, [x - placed.column * 100, y - placed.row * 100]);
+    const awake = [...city.cards].filter((one) => !this.painter.isGrey(one));
+    return awake.flatMap((one) => {
+      const tiles = Math.hypot(one.column - placed.column, one.row - placed.row);
+      return this.housesOn(one).map((thing, i) => ({ thing, waits: Math.min(HOUSE_HOPS.last, tiles * HOUSE_HOPS.tile + i * HOUSE_HOPS.house) }));
+    });
+  }
   shakeThings() {
-    const { age, things } = this.touched;
+    const { age, things, hops = [] } = this.touched;
+    for (const { thing, waits } of hops) {
+      const part = limit((age - waits) / HOUSE_HOPS.lasts);
+      setPlace(thing, `translate(0,${(-4 * HOUSE_HOPS.high * part * (1 - part)).toFixed(1)})`);
+    }
     const strength = 1.3 * limit((1.5 - age) * 2);
     things.forEach((thing, i) => setPlace(thing, `translate(${strength * Math.sin(age * 38 + i)},0)`));
   }
   calmDown() {
-    for (const thing of this.touched?.things ?? []) thing.removeAttribute("transform");
+    for (const thing of [...(this.touched?.things ?? []), ...(this.touched?.hops ?? []).map((hop) => hop.thing)]) thing.removeAttribute("transform");
     this.touched = null;
     this.effects = this.effects.filter(({ byTouch }) => !byTouch);
     for (const one of this.living) if (one.flees) this.turnBack(one);
@@ -9522,7 +9563,7 @@ const COLOSSUS_GOLD = `<g fill="#8f4f1e" stroke="#6b3a14" stroke-width="1">${COL
 const HEAD_OF_COLOSSUS = `<g fill="${GOLD}" stroke="#c78f22" stroke-width="1.200">${COLOSSUS.rays}</g><path d="M42,31V26Q38,14 49,13Q60,14 56,26V31z" fill="#e6a955" stroke="${INK}" stroke-width="1.800"/><path d="M45,22h3M51,22h3M46.500,27.500q2.700,2 5.500,0" fill="none" stroke="${INK}" stroke-width="2"/>`;
 const HARBOUR_ISLAND = `<path d="M-2,112H98L88,122L74,125L62,135L48,129L34,136L22,125L8,122z" fill="#8a5a3a" stroke="#5a3325"/><path d="M-4,107H100V114H-4z" fill="#4ea9ad" stroke="#1f7f86"/><path d="M-4,103H45V113H-1zM53,103H100V113H56z" fill="#efe2a6" stroke="#b98a52"/><path d="M44,109q2.500,-2 5,0t5,0" fill="none" stroke="#fff" stroke-width="1.300"/>`;
 // A white stone, as each building sends her one.
-const GIFT_CARD = { wide: 78, high: 56, y: 214 }; // half of its size, and where its middle is: below the statue, inside STATUE_BOX, however it is turned
+const GIFT_CARD = { round: 65, half: 65, top: 139 }; // its size, and where its upper edge is: below the statue, inside STATUE_BOX
 const WHITE_STONE = `<g class="block" transform="translate(-17,3.500) scale(1.300)" stroke="${INK}" stroke-linejoin="round"><path d="M0,-6H20V7H0z" fill="#f1efe6"/><path d="M0,-6L6,-12H26L20,-6z" fill="#fff"/><path d="M20,-6L26,-12V1L20,7z" fill="#c3c7cf"/></g>`;
 const HELMET = `<g fill="${GOLD}" stroke="#c78f22" stroke-width=".9"><path d="M37,24Q34,8 48,6Q62,8 59,24L55,17H41z"/><path d="M33,17Q34,0 50,0Q66,1 67,22L61,19Q60,7 49,7Q39,7 33,17z" fill="#d5513f" stroke="#8a2a20"/></g>`;
 // Her head, small, with the helmet and a face.
@@ -9736,12 +9777,17 @@ class Statue {
   pricePicture(player) {
     const { civilisation } = this.page.game;
     const offered = civilisation.offeringOf(player, this.page.kept);
-    const { wide, high, y } = GIFT_CARD;
     const { age, missing } = civilisation.ages;
     const pills = [pointsPill(GIFT.now + Civilisation.bronzePoints(offered)), ...(missing > 0 ? [statuePill(GIFT.later, age)] : [])];
     const spots = civilisation.bronzeStones(offered) > 0 ? [[-36, -8], [-11, -8], [14, -8], [-24, -22], [1, -22]] : [[-24, -8], [1, -8], [-11, -22]];
     const stones = spots.map(([right, down]) => blockPicture(right, down)).join("");
-    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,${y}) rotate(${this.view.turnOf(player)})"><rect class="around" x="${-wide - 4}" y="${-high - 20}" width="${2 * wide + 8}" height="${2 * high + 24}" fill="transparent"/>${Painter.offerCard(wide, high, pills, stones + this.page.painter.offeringPicture(30, 146, 0.95))}</g>`;
+    const { round, top } = GIFT_CARD;
+    const turn = this.view.turnOf(player);
+    const goods = this.page.painter.offeringPicture(Painter.onGift);
+    const card = `<circle class="around" r="${round + 8}" fill="transparent"/><circle class="plate" r="${round}" fill="${PILL.paper}"/>${at(0, -27, 0.8, stones)}${goods}`;
+    // What it brings lies below the circle on the screen, and is turned like it.
+    const reach = turn % 180 === 0 ? PILL.high / 2 : pillsWide(pills) / 2;
+    return `<g class="gift" role="button" tabindex="0" aria-label="Give three different goods" transform="translate(56,${top + round}) rotate(${turn})">${card}</g><g class="promise" transform="translate(56,${top + 2 * round + 6 + reach}) rotate(${turn})">${pillRow(pills)}</g>`;
   }
   // The last stones fall into their place, once she is drawn again.
   grow(count) {
@@ -9774,8 +9820,7 @@ class Statue {
     this.isPoked = true;
     const { isLast } = this.page.game.civilisation.ages;
     this.page.sounds.play(isLast ? "colossus" : "owl");
-    const { left, top, width, height } = this.box.getBoundingClientRect();
-    const explain = () => this.page.explainer.show(this.page.explainer.statue(), left + width / 2, top + height / 2);
+    const explain = () => this.page.explainer.showStatue();
     if (!this.page.canMove) {
       this.isPoked = false;
       return explain();
@@ -9916,7 +9961,7 @@ class Poke {
   }
   shipThing(ship) {
     const { game, explainer } = this.page;
-    return { name: "ship", body: byId("map").querySelector(`[data-ship="${game.civilisation.ships.findIndex((one) => one.site === ship.site && isSameSquare(one, ship))}"] .stands`), words: () => explainer.ship(ship) };
+    return { name: "ship", ship, body: byId("map").querySelector(`[data-ship="${game.civilisation.ships.findIndex((one) => one.site === ship.site && isSameSquare(one, ship))}"] .stands`), words: () => explainer.ship(ship) };
   }
   // What moves of a building: nothing while it is stone.
   bodyOf(site) {
@@ -9929,8 +9974,8 @@ class Poke {
     const { x, y } = page.view.onMap(clientX, clientY);
     const thing = this.thingAt(x, y);
     if (!thing) return false;
-    const { name, body, words, site } = thing;
-    const tell = () => page.explainer.show(words(), clientX, clientY);
+    const { name, body, words, site, ship } = thing;
+    const tell = () => (site ?? ship ? page.explainer.showOnMap(words(), page.explainer.spotOf({ site, ship })) : page.explainer.show(words(), clientX, clientY));
     if (name in WONDERS) this.tellLater(name, page.wonders.alive.includes(site), tell);
     else this.answer(name, body, tell);
     return true;
@@ -10197,8 +10242,8 @@ class ScourgeScene {
   }
   // The same plate as after a long press, above her head.
   explain(name, { x, y }) {
-    const spot = this.view.onScreen(x, y);
-    this.page.explainer.show(this.page.explainer.creature(name), spot.x, spot.y);
+    const { explainer } = this.page;
+    explainer.showOnMap(explainer.creature(name), { x, y, half: [40, 44] });
   }
   // It goes on when the map is drawn again, and ends when she is turned back.
   showHint() {
@@ -10396,7 +10441,7 @@ class Scene {
       const { eaten = 0, pulled = 0 } = this.page.game.scourges ?? {};
       const { helper, turnsToCirce = 0 } = this.page.game.board.minotaur;
       words.innerHTML = Scene.words(playing, { eaten, pulled, turnsToCirce: helper ? turnsToCirce : 0 });
-      words.style.width = `${most}px`;
+      words.style.maxWidth = `${most}px`;
       Object.assign(playing, { across, down, high: words.offsetHeight });
     }
     const { high } = playing;
@@ -10809,16 +10854,16 @@ class Explainer {
   // Opens the plate for what lies there. The answer says whether there is something.
   open(target, clientX, clientY) {
     if (target.closest("#hand") && this.game.hand) {
-      this.show(this.ownCard(), clientX, clientY);
+      this.showBeside(byId("hand"), this.ownCard());
       return true;
     }
     if (target.closest("#statue") && this.game.civilisation) {
-      this.show(this.statue(), clientX, clientY);
+      this.showStatue();
       return true;
     }
     const bar = target.closest(".player:has(> .tribute)");
     if (bar) {
-      this.show(this.tribute(Number(bar.dataset.player)), clientX, clientY, Number(bar.dataset.player));
+      this.showBeside(bar, this.tribute(Number(bar.dataset.player)), Number(bar.dataset.player));
       return true;
     }
     if (!byId("map").contains(target)) return false;
@@ -10826,20 +10871,43 @@ class Explainer {
     const words = this.wordsFor(target, this.view.onMap(clientX, clientY), under?.dataset.land);
     if (!words) return false;
     const held = this.landHeld(target, this.view.onMap(clientX, clientY), under?.dataset.land);
-    this.show(words, clientX, clientY, this.game.player, held);
+    this.show(words, clientX, clientY, { held });
     if (held) this.page.light.show(held);
     return true;
   }
-  show(words, x, y, reader = this.game.player, held = null) {
+  // "half" is half of the width and of the height of the thing around x and y, which the plate never covers.
+  show(words, x, y, { reader = this.game.player, held = null, half = [0, 0] } = {}) {
     const plate = byId("plate");
     const turn = this.view.turnOf(reader);
     plate.innerHTML = words;
     plate.hidden = false;
     const [size, screen] = [{ wide: plate.offsetWidth, high: plate.offsetHeight }, { width: innerWidth, height: innerHeight }];
-    const spot = held ? Explainer.placeBeside({ x, y }, size, turn, screen, this.boxesOf(held)) : Explainer.placeFor({ x, y }, size, turn, screen);
+    const spot = held ? Explainer.placeBeside({ x, y }, size, turn, screen, this.boxesOf(held)) : Explainer.placeFor({ x, y, half }, size, turn, screen);
     plate.style.transform = `translate(${spot.x}px,${spot.y}px) translate(-50%,-50%) rotate(${turn}deg)`;
     clearTimeout(this.goes);
     this.goes = setTimeout(() => this.hide(), HOLD.stays);
+  }
+  // Shows the words beside something on the page.
+  showBeside(element, words, reader) {
+    const { left, top, width, height } = element.getBoundingClientRect();
+    this.show(words, left + width / 2, top + height / 2, { reader, half: [width / 2, height / 2] });
+  }
+  // The box of the statue also holds the gift below her, which does not count here.
+  showStatue() {
+    const { left, top, width } = byId("statue").getBoundingClientRect();
+    const box = { left, top, width, height: (width * STATUE_HIGH) / STATUE_BOX[2] };
+    this.showBeside({ getBoundingClientRect: () => box }, this.statue());
+  }
+  // The same beside something on the map: its middle there, and half of its size in hundredths of a tile.
+  showOnMap(words, { x, y, half }, reader) {
+    const spot = this.view.onScreen(x, y);
+    this.show(words, spot.x, spot.y, { reader, half: half.map((one) => (one * this.view.cardSize) / 100) });
+  }
+  // Where a building, a wonder or a ship stands on the map.
+  spotOf({ site, ship }) {
+    if (ship) return { ...this.painter.shipSpot(ship), half: [26, 34] };
+    const { x, y } = Painter.middleOf(site, builtAt(site).kind);
+    return { x, y: y - 10, half: [42, 42] };
   }
   hide() {
     clearTimeout(this.goes);
@@ -10881,7 +10949,11 @@ class Explainer {
     const shared = (from, to, start, size) => Math.max(0, Math.min(to, start + size) - Math.max(from, start));
     const costOf = ({ x, y }) =>
       all.reduce((sum, box) => sum + box.weight * shared(x - halfWide, x + halfWide, box.x, box.size) * shared(y - halfHigh, y + halfHigh, box.y, box.size), 0) + 12 * Math.hypot(x - finger.x, y - finger.y);
-    return leastBy(steps(halfWide, width).flatMap((x) => steps(halfHigh, height).map((y) => ({ x, y }))), costOf);
+    // It also tries every place that touches a tile or the finger, so that it stands as close as it can.
+    const edges = (half, whole, axis) => all.flatMap((box) => [box[axis] - half - 8, box[axis] + box.size + half + 8]).concat(finger[axis]).map((one) => limit(one, half + 8, Math.max(half + 8, whole - half - 8)));
+    const tries = (half, whole, axis) => [...new Set([...steps(half, whole), ...edges(half, whole, axis)])];
+    const rows = tries(halfHigh, height, "y");
+    return leastBy(tries(halfWide, width, "x").flatMap((x) => rows.map((y) => ({ x, y }))), costOf);
   }
   // A word after a tap, beside the finger.
   showTip(words, x, y) {
@@ -10898,17 +10970,21 @@ class Explainer {
     clearTimeout(this.tipGoes);
     byId("tip").hidden = true;
   }
-  // The middle of the plate: above the finger, as the player sees it, or below it where no room is, and always whole on the screen.
-  static placeFor({ x, y }, { wide, high }, turn, { width, height }) {
-    const [right, down] = quarterTurns([50, 49], remainder(turn / 90, 4)).map((one) => Math.round(one - 50)); // away from the player
+  // The middle of the plate: close to the thing and never on it. Above it, as the player sees it, else below, at the right or at the left,
+  // wherever it fits on the screen and has to move least.
+  static placeFor({ x, y, half = [0, 0] }, { wide, high }, turn, { width, height }) {
     const [halfWide, halfHigh] = turn % 180 === 0 ? [wide / 2, high / 2] : [high / 2, wide / 2];
-    const far = high / 2 + HOLD.away;
-    const isInside = (at, half, all) => at - half >= 8 && at + half <= all - 8;
-    const above = { x: x + right * far, y: y + down * far };
-    const fits = right === 0 ? isInside(above.y, halfHigh, height) : isInside(above.x, halfWide, width);
-    const spot = fits ? above : { x: x - right * far, y: y - down * far };
+    const [farX, farY] = half.map((one) => Math.max(HOLD.away, one + HOLD.gap));
     const keep = (at, half, all) => limit(at, half + 8, Math.max(half + 8, all - half - 8));
-    return { x: keep(spot.x, halfWide, width), y: keep(spot.y, halfHigh, height) };
+    const spots = [[0, -1], [0, 1], [1, 0], [-1, 0]].map(([right, down], i) => {
+      const [toX, toY] = quarterTurns([50 + right, 50 + down], remainder(turn / 90, 4)).map((one) => Math.round(one - 50));
+      const ideal = { x: x + toX * (farX + halfWide), y: y + toY * (farY + halfHigh) };
+      const spot = { x: keep(ideal.x, halfWide, width), y: keep(ideal.y, halfHigh, height) };
+      const moved = [Math.abs(spot.x - ideal.x), Math.abs(spot.y - ideal.y)];
+      const isOnThing = moved[toX === 0 ? 1 : 0] > 0;
+      return { spot, cost: moved[0] + moved[1] + HOLD.turnsAway * i + (isOnThing ? 9999 : 0) };
+    });
+    return leastBy(spots, ({ cost }) => cost).spot;
   }
 
   // What lies nearest to the eye comes first: a creature, a building, and then the land of the card. null: there is nothing.
@@ -10934,22 +11010,34 @@ class Explainer {
     const spot = [x - placed.column * 100, y - placed.row * 100];
     return this.special(placed, spot) ?? this.land(placed, land, spot);
   }
-  // Every plate has the same form: the name, a few rows of symbols, and at most one answer to the question why something does not work now.
+  // Every plate has the same form: a medallion with the name, a few rows of symbols, and at most one answer to the question why something does not work now.
   // A row is a word and its symbols. In a "silent" one the symbols say it all, and only a screen reader says the word.
   // A row without symbols is left out. The rules themselves stand in "How to play".
-  static plate({ picture, box, name, owner = 0, isLarge = false }, rows, answer = "") {
+  static plate({ picture, box, name, owner = 0, isClosed = false }, rows, answer = "") {
     const whose = owner ? Banner.flag(owner) : "";
-    return `<h3${isLarge ? ` class="large"` : ""}><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span>${name}${whose}</span></h3>${Explainer.rows(rows)}${answer ? `<p class="now">${answer}</p>` : ""}`;
+    const isWhole = box === "0 0 100 100"; // a tile fills the whole circle
+    const looks = `${isWhole ? " whole" : ""}${isClosed ? " closed" : ""}`;
+    const words = [
+      `<h3>${name}${whose}</h3>`,
+      `<div class="disc${looks}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg></div>`,
+      Explainer.rows(rows),
+      answer ? `<div class="now">${answer}</div>` : "",
+    ];
+    return `<div class="medal${owner ? ` player${owner}` : ""}">${words.join("")}</div>`;
+  }
+  // Pills need no capsule around them.
+  static isBare([word, symbols]) {
+    return ["Every evening", "Brings"].includes(word) && !symbols.includes('class="sign');
   }
   static rows(rows) {
     const seen = rows.filter((row) => row && row[1]);
-    const lines = seen.map(([word, symbols, isSilent]) => `<div><dt${isSilent ? ` class="hidden"` : ""}>${word}<span class="hidden">:</span></dt><dd>${symbols}</dd></div>`);
+    const lines = seen.map(([word, symbols, isSilent]) => `<div${Explainer.isBare([word, symbols]) ? ` class="bare"` : ""}><dt${isSilent ? ` class="hidden"` : ""}>${word}<span class="hidden">:</span></dt><dd>${symbols}</dd></div>`);
     return lines.length > 0 ? `<dl class="rows">${lines.join("")}</dl>` : "";
   }
   // A little sum: what one gives, and after "=" what one gets, points or a building. "also" is what comes on top.
   static sum(parts, result, word = "Cost", also = "") {
     const gets = typeof result === "number" ? Explainer.points(result) : result;
-    return [word, `${parts.join(`<span class="mark">+</span>`)}${EQUALS}${gets}${also}`, true];
+    return [word, `${parts.join(PLUS)}${EQUALS}${gets}${also}`, true];
   }
   // A picture in a row. It has no name below it: only a screen reader says "says".
   static icon(box, picture, { says = "", isPale = false, isGone = false } = {}) {
@@ -10988,11 +11076,14 @@ class Explainer {
     return `<clipPath id="ring-${name}"><circle cx="50" cy="50" r="41"/></clipPath><g clip-path="url(#ring-${name})">${picture}</g><circle cx="50" cy="50" r="43" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="50" cy="50" r="43" fill="none" stroke="${GOLD}" stroke-width="8"/>`;
   }
   // The parts of a price.
-  static priceOf(kind) {
-    return kind in WONDERS ? [Explainer.anyThree()] : [...BUILDINGS[kind].cost].map((good) => Explainer.good(good));
+  priceOf(kind) {
+    return kind in WONDERS ? [this.anyThree()] : [...BUILDINGS[kind].cost].map((good) => Explainer.good(good));
   }
-  static anyThree() {
-    return `<small>${GIFT.kinds} of</small><span class="any">${Object.keys(GOODS).map((good) => Explainer.icon("-16 -16 32 32", GOOD_PICTURE[good], { says: GOODS[good] })).join("")}</span>`;
+  // "any 3", and all five goods: what the player at turn has is bright, and the rest is pale. Alone it is always the person.
+  anyThree() {
+    const { game } = this;
+    const own = game.civilisation.goods[(game.rival ? PERSON : game.player) - 1];
+    return `<small>any ${GIFT.kinds}</small><span class="any">${Object.keys(GOODS).map((good) => Explainer.good(good, own[good] === 0)).join("")}</span>`;
   }
   // What bronze among the three goods brings on top.
   static bronzeRow() {
@@ -11003,7 +11094,7 @@ class Explainer {
     const { age, isLast, missing } = this.game.civilisation.ages;
     const thing = { picture: Statue.headAt(age), box: "22 -4 56 46", name: isLast ? "The Colossus" : "Athena" };
     if (missing === 0) return Explainer.plate(thing, [["Finished", "✓", true]]);
-    return Explainer.plate(thing, [Explainer.sum([Explainer.anyThree()], GIFT.now, "A gift", Explainer.whenFinished(age))]);
+    return Explainer.plate(thing, [["A gift", this.anyThree(), true], ["Brings", Explainer.points(GIFT.now) + Explainer.whenFinished(age), true]]);
   }
   // The points of a gift when the statue is finished, beside its head.
   static whenFinished(age) {
@@ -11065,7 +11156,6 @@ class Explainer {
   }
   house(site, { kind, player, isUpgraded }) {
     const { civilisation } = this.game;
-    const box = kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
     const each = everyOf(kind) + (isUpgraded ? civilisation.upgradePays : 0);
     const canGrow = kind in UPGRADED_PICTURE && !isUpgraded && civilisation.canGrow(site, player);
     const rows = [
@@ -11075,11 +11165,11 @@ class Explainer {
       kind === CATAPULT && Explainer.sum([Explainer.good(WAR.cost)], Explainer.icon("-36 -36 72 72", RINGS, { says: "a hit" }), "A shot"),
     ];
     const answer = kind === CATAPULT ? this.whyNoShot(site, player) : site.isBroken ? "Close its land again." : "";
-    return Explainer.plate({ picture: pictureOf({ kind, isUpgraded }), box: isUpgraded ? "-52 -54 104 88" : box, name: Explainer.nameOf(kind), owner: player }, rows, answer);
+    return Explainer.plate({ ...Explainer.lookOf({ kind, isUpgraded }), name: Explainer.nameOf(kind), owner: player }, rows, answer);
   }
   // The gold arrow, the same price again, and what more it brings every evening.
   upgradeRow(kind) {
-    const [, sum] = Explainer.sum(Explainer.priceOf(kind), Explainer.evening(this.game.civilisation.upgradePays));
+    const [, sum] = Explainer.sum(this.priceOf(kind), Explainer.evening(this.game.civilisation.upgradePays));
     return ["Upgrade", Explainer.icon("-15 -15 30 29", BIGGER, { says: "upgrade" }) + sum, true];
   }
   // What a catapult aims at: what falls, what the shot costs, and what it brings.
@@ -11112,8 +11202,8 @@ class Explainer {
     const rows = Explainer.creatureRows("scylla", { eaten });
     if (lost > 0) rows[0] = Explainer.everyEvening(-lost);
     const why = this.whyNoFish(player);
-    const button = `<button data-feeds><svg viewBox="-13 -9 27 18" aria-hidden="true"><path d="${ONE_FISH}" fill="#8fd0e4"/></svg>Give her a fish</button>`;
-    return Explainer.plate({ picture, box, name: title, isLarge: true }, rows, why ?? button);
+    const button = `<button data-feeds><svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[FISH]}</svg>Give her a fish</button>`;
+    return Explainer.plate({ picture, box, name: title }, rows, why ?? button);
   }
   // Why this player cannot give her a fish now, or null when they can.
   whyNoFish(player) {
@@ -11148,13 +11238,19 @@ class Explainer {
   }
   // A small sun on the map: what it pays every evening and to whom, and what keeps that back now.
   payer(number) {
-    const { kind, ship, owners, points, pays } = this.game.civilisation.payers[number];
+    const { kind, site, ship, owners, points, pays } = this.game.civilisation.payers[number];
     const each = owners.map((player) => `<span class="evening${pays ? "" : " none"}">${owners.length > 1 || kind === "road" ? Banner.flag(player) : ""}${Explainer.evening(points)}</span>`).join("");
     const isShut = kind === "harbour" && this.game.scourges.out === "scylla";
     const stop = pays ? null : ((ship && this.stopsShip(ship)) ?? (isShut ? "scylla" : "medusa"));
     const why = stop ? Explainer.icon(CREATURES[stop].box, CREATURES[stop].picture, { says: CREATURES[stop].title }) : "";
-    const thing = kind === "road" ? { picture: DONKEY, box: "-20 -20 40 40", name: "Trade road" } : { picture: paySun(pays), box: "-13 -13 26 26", name: Explainer.nameOf(kind), owner: owners.length === 1 ? owners[0] : 0 };
-    return Explainer.plate(thing, [["Every evening", each + why, true]]);
+    if (kind === "road") return Explainer.plate({ picture: DONKEY, box: "-20 -20 40 40", name: "Trade road" }, [["Every evening", each + why, true]]);
+    const thing = ship ? { picture: SHIP_PICTURE, box: "-20 -22 40 36" } : Explainer.lookOf(builtAt(site));
+    return Explainer.plate({ ...thing, name: Explainer.nameOf(kind), owner: owners[0] }, [["Every evening", each + why, true]]);
+  }
+  // The picture of a building or a wonder as it stands on the map, and the box around it.
+  static lookOf({ kind, isUpgraded = false }) {
+    const box = isUpgraded ? "-52 -54 104 88" : kind in WONDERS ? "-44 -50 88 78" : "-44 -38 88 66";
+    return { picture: pictureOf({ kind, isUpgraded }), box };
   }
   static nameOf(kind) {
     return kind === "temple" ? "Great temple" : kind[0].toUpperCase() + kind.slice(1);
@@ -11168,9 +11264,9 @@ class Explainer {
     if (kinds.length === 1) {
       const [kind] = kinds;
       const thing = { picture: BUILDING_PICTURE[kind], box: boxOf(kind), name: Explainer.nameOf(kind) };
-      return Explainer.plate(thing, [Explainer.sum(Explainer.priceOf(kind), pointsOf(kind), "Cost", evening(kind)), kind in WONDERS && Explainer.bronzeRow()]);
+      return Explainer.plate(thing, [["Cost", this.priceOf(kind).join(PLUS), true], ["Brings", Explainer.points(pointsOf(kind)) + evening(kind), true], kind in WONDERS && Explainer.bronzeRow()]);
     }
-    const rows = kinds.map((kind) => [Explainer.nameOf(kind), Explainer.icon(boxOf(kind), BUILDING_PICTURE[kind]) + Explainer.priceOf(kind).join("") + Explainer.points(pointsOf(kind)) + evening(kind), true]);
+    const rows = kinds.map((kind) => [Explainer.nameOf(kind), Explainer.icon(boxOf(kind), BUILDING_PICTURE[kind]) + this.priceOf(kind).join("") + Explainer.points(pointsOf(kind)) + evening(kind), true]);
     return Explainer.plate({ picture: HAMMER, box: "-20 -22 42 42", name: "Build here" }, rows);
   }
   // A village, a small temple, a treasury or a ship on this card, if the finger is there.
@@ -11181,7 +11277,7 @@ class Explainer {
     if (card.hasVillage && isNear(Painter.squareOf(card.edges))) return Explainer.plate({ ...whole, name: "Village" }, [this.canBecome("agora")]);
     if (card.canGrowTemple && isNear(quarterTurns([50, TEMPLE_AT], card.edges.indexOf(ROAD)), 34)) return this.temple(placed);
     if (card.hasTreasury && isNear(quarterTurns([50, 26], card.edges.indexOf(MEADOW)), 26))
-      return Explainer.plate({ picture: TREASURY_PICTURE, box: "-26 -28 52 56", name: "Treasury", owner: player }, [this.giftOf(placed)]);
+      return Explainer.plate({ picture: TREASURE_PICTURE, box: TREASURE_BOX, name: "Treasure", owner: player }, [this.giftOf(placed)]);
     if (card.hasElephant && isNear(quarterTurns([50, 30], card.edges.indexOf(MEADOW)), 24))
       return Explainer.plate({ picture: ELEPHANT, box: "-24 -34 56 56", name: "Elephant", owner: player }, [this.giftOf(placed)]);
     if (card.hasShip && isNear(Painter.quayOf(card), 26)) return this.ship(placed);
@@ -11190,7 +11286,7 @@ class Explainer {
   // The row of a building that can stand here: its price "=" its picture.
   canBecome(kind) {
     if (!this.game.civilisation) return null;
-    return Explainer.sum(Explainer.priceOf(kind), Explainer.icon("-44 -38 88 66", BUILDING_PICTURE[kind], { says: kind }), "Build");
+    return Explainer.sum(this.priceOf(kind), Explainer.icon("-44 -38 88 66", BUILDING_PICTURE[kind], { says: kind }), "Build");
   }
   // Which goods this card gave.
   giftOf({ row, column }) {
@@ -11228,7 +11324,7 @@ class Explainer {
     const hammer = Explainer.icon("-20 -22 42 42", HAMMER, { says: "build" });
     const steps = Score.isBig(size) ? [BIG_LANDSCAPE] : [1, BIG_LANDSCAPE];
     const perTile = steps.map((many) => `<span class="or">${Explainer.landIcon(land, many)}${EQUALS}${Explainer.points(Score.eachCard(land, many))}</span>`);
-    return Explainer.plate({ picture: finished ? Explainer.ringOf(example, "head") : example, box: "0 0 100 100", name: LAND_NAMES[land] }, [
+    return Explainer.plate({ picture: example, box: "0 0 100 100", name: LAND_NAMES[land], isClosed: finished }, [
       !finished && ["Points", perTile.join(""), true],
       !finished && whenClosed && ["Closed", ring + EQUALS + whenClosed, true],
       civilisation && land === ROAD && Civilisation.isTradeRoad(found) && Explainer.everyEvening(TRADE.alone),
@@ -11396,7 +11492,7 @@ class PriceList {
     const { ages } = this.page.game.civilisation;
     const name = kind === "gift" ? `A gift for ${Statue.nameAt(ages.age)}` : kind;
     return `<button class="price${isGold ? " ready" : ""}${takesAny ? " any" : ""}" data-kind="${kind}"${isGold ? "" : ` tabindex="-1"`}><span class="hidden">${name}.</span>${this.thingPicture(kind)}
-      <span class="cost">${takesAny ? `<b>${GIFT.kinds} of</b>` : ""}${costs.join("")}</span><span>${place}</span>${PriceList.pointsPicture(kind, ages)}</button>`;
+      <span class="cost">${takesAny ? `<b>any ${GIFT.kinds}</b>` : ""}${costs.join("")}</span><span>${place}</span>${PriceList.pointsPicture(kind, ages)}</button>`;
   }
   thingPicture(kind) {
     const isGift = kind === "gift";
@@ -11482,7 +11578,7 @@ class Welcome {
         coins,
         ["-44 -54 88 82", BUILDING_PICTURE.lighthouse, "Build a <b>wonder</b> for 3 different goods."],
         ["-52 -54 104 88", UPGRADED_PICTURE.theatre, "<b>Upgrade</b> a building. It gives more points <b>every evening</b>."],
-        ["-26 -28 52 56", TREASURY_PICTURE, "Every new tile has a <b>treasury</b>. Lay it, and you get a good."],
+        [TREASURE_BOX, TREASURE_PICTURE, "Every new tile has a <b>treasure</b>. Lay it, and you get a good."],
         [medusa.box, medusa.picture, "But <b>Medusa</b> wakes up in the mountains. <b>Close a lake</b> to stop her!"],
       ],
       4: [
@@ -12603,12 +12699,10 @@ class Flights {
     const inLine = (one) => brought.filter(({ player }) => player === one.player).indexOf(one);
     brought.forEach((one) => this.fly(one.good, one.player, this.riseOf(one, inLine(one), lines.indexOf(one.player)), this.page.banner.placeInChest(one.player, one.good)));
   }
-  // Where a good comes from on its card: from its land, or out of the chest of the treasury, or from the elephant.
+  // Where a good comes from on its card: from its land, or out of the chest of a treasure, or from the elephant.
   static sourceOf({ good, from }, { edges }) {
     const side = Math.max(0, [...edges].findIndex((edge) => (from ? MEADOW : BROUGHT_BY[good]).includes(edge)));
-    if (!from) return quarterTurns([50, 24], side);
-    const [x, y] = quarterTurns([50, 24], side);
-    return [x, y + CHEST_BELOW];
+    return quarterTurns([50, 24], side);
   }
   // Where a good rises, in pixels of the screen.
   riseOf(one, i, line) {
@@ -12804,7 +12898,7 @@ class Flights {
 
 // Draws the game on the screen. It puts the map together from what its helpers make, and it has the clock that moves them.
 // Shows a catastrophe: the god comes, large, and the tiles break at the moment of the blow. A plate says who it was and why here.
-const RAGE = { waits: 900, points: 2200, glide: 450, tells: 1500, plate: 6000 }; // milliseconds
+const RAGE = { waits: 900, points: 2200, glide: 450, name: 3000 }; // milliseconds
 const BLOWS = [1000, 2050, 3100]; // when the hammer of Hephaestus lands: his sound has its blows there too
 const BOLTS = [780, 1750]; // when the lightning of Zeus hits; the first one is where the thunder begins
 const EMBER = "#ff7a1a";
@@ -12841,11 +12935,11 @@ const SMITH_HAMMER = `<path d="M0,26V-66" stroke="#4a2c18" stroke-width="15" str
 const FLAME = `<path d="M0,30C-24,28 -26,6 -14,-10C-13,0 -8,2 -6,-4C-8,-20 0,-32 6,-40C6,-24 24,-14 22,8C21,22 12,30 0,30z" fill="#ff7a1a"/><path d="M0,30C-13,28 -14,14 -6,4C-4,10 0,8 2,-8C8,2 14,8 12,18C11,26 6,30 0,30z" fill="#ffd34d"/>`;
 const STAR = `<path d="M0,-46L9,-14L42,-24L18,0L42,24L9,14L0,46L-9,14L-42,24L-18,0L-42,-24L-9,-14z" fill="#fff3b0"/>`;
 const WRATHS = {
-  quake: { title: "Earthquake!", why: "Enceladus, the giant below the earth, wakes up. The longest line breaks.", sign: at(6, -6, 0.5, `<g transform="translate(-34,22)">${GIANT}</g>`), scene: "fists", lasts: 4500 },
-  wave: { title: "Tsunami!", why: "Poseidon comes out of the largest open lake. A closed lake is calm.", sign: at(0, 0, 0.85, POSEIDON_HEAD), scene: "trident", lasts: 5000 },
-  fire: { title: "Fire!", why: "Hephaestus takes his hammer to the largest open olive grove, and it melts. A closed grove is safe.", sign: at(0, 0, 0.8, HEPHAESTUS), scene: "hammer", lasts: 5400 },
-  bolt: { title: "The wrath of Zeus!", why: "He strikes the largest land of the player who leads.", sign: at(0, 0, 0.9, ZEUS_HEAD), scene: "throws", lasts: 4200 },
-  shot: { scene: "volley", lasts: SHOT.lasts }, // no plate: its points fly to the plate of the shooter
+  quake: { name: "The wrath of Enceladus", scene: "fists", lasts: 4500 },
+  wave: { name: "The wrath of Poseidon", scene: "trident", lasts: 5000 },
+  fire: { name: "The wrath of Hephaestus", scene: "hammer", lasts: 5400 },
+  bolt: { name: "The wrath of Zeus", scene: "throws", lasts: 4200 },
+  shot: { scene: "volley", lasts: SHOT.lasts }, // no name: its points fly to the plate of the shooter
 }; // "lasts" is the length of the scene in milliseconds
 class Rage {
   constructor(page) {
@@ -12855,9 +12949,8 @@ class Rage {
   stop() {
     this.isOn = false;
     clearTimeout(this.tells);
-    clearTimeout(this.hides);
     this.layer?.remove();
-    byId("wrath").hidden = true;
+    this.hideName();
   }
   // Gives whether the same game goes on.
   async play() {
@@ -12885,15 +12978,22 @@ class Rage {
       page.sounds.play(blow.kind === "shot" && !canMove ? "hit" : blow.kind);
       if (!canMove) {
         if (isShot) page.flights.flyPrizes(prizes);
-        else this.tell(blow, lost);
+        else {
+          this.tell(blow);
+          this.tells = setTimeout(() => this.hideName(), RAGE.name);
+        }
         return true;
       }
       this.layer = this.addLayer(picture);
       this.start(this.layer);
       if (isShot) page.sounds.play("hit", SHOT.lands / 1000);
-      this.tells = setTimeout(() => (isShot ? page.flights.flyPrizes(prizes) : this.tell(blow, lost)), isShot ? SHOT.points : RAGE.tells);
+      if (isShot) this.tells = setTimeout(() => page.flights.flyPrizes(prizes), SHOT.points);
+      else this.tell(blow);
       await after(lasts);
-      if (goesOn()) this.layer.remove();
+      if (goesOn()) {
+        this.layer.remove();
+        this.hideName();
+      }
       return goesOn();
     } finally {
       if (game === page.game) this.isOn = false;
@@ -12921,25 +13021,18 @@ class Rage {
     });
     return `${rockPicture(Painter.rockLine(game.board, placed)) + painter.cardPicture(placed.card, (land) => painter.cornersOf(placed, land))}<g transform="translate(${-100 * placed.column},${-100 * placed.row})">${own.join("")}</g>`;
   }
-  // Says what was lost, such as " Lost: agora, 2 × taverna."
-  static lostText(lost) {
-    const names = lost.map(({ building, wonder }) => (building ?? wonder).kind);
-    const parts = [...new Set(names)].map((name) => {
-      const count = names.filter((one) => one === name).length;
-      return count > 1 ? `${count} × ${name}` : name;
-    });
-    return parts.length > 0 ? ` Lost: ${parts.join(", ")}.` : "";
+  // Only the name of the god. What happens one sees.
+  tell({ kind, tiles }) {
+    const name = byId("wrath");
+    name.textContent = WRATHS[kind].name;
+    name.hidden = false;
+    this.placeName(tiles);
   }
-  tell({ kind, tiles }, lost) {
-    const { title, why, sign } = WRATHS[kind];
-    byId("wrath").innerHTML = `<svg viewBox="-60 -60 120 120" aria-hidden="true">${sign}</svg><div><b>${title}</b><p>${why}</p><p><strong>${tiles.length} ${tiles.length === 1 ? "tile falls" : "tiles fall"}.${Rage.lostText(lost)}</strong></p></div>`;
-    byId("wrath").hidden = false;
-    this.placePlate(tiles);
-    clearTimeout(this.hides);
-    this.hides = setTimeout(() => { byId("wrath").hidden = true; }, RAGE.plate);
+  hideName() {
+    byId("wrath").hidden = true;
   }
-  // The plate faces whoever laid the last card, on the half of the map where nothing falls. For a player at the side it stands upright there.
-  placePlate(tiles) {
+  // The name faces whoever laid the last card, on the half of the map where nothing falls. For a player at the side it stands upright there.
+  placeName(tiles) {
     const { view, game } = this.page;
     const { left, top, width, height } = view.freePart();
     const spots = tiles.map(middleOf).map(({ x, y }) => view.onScreen(x, y));
@@ -13930,7 +14023,7 @@ class Finale {
     this.next = requestAnimationFrame((time) => this.frame(time));
   }
   static thing({ kind, isUpgraded }) {
-    const found = { treasury: () => at(0, 0, 0.95, TREASURY_PICTURE), elephant: () => at(0, 0, 0.9, ELEPHANT), ship: () => at(0, 6, 1.5, SHIP_PICTURE) }[kind];
+    const found = { treasury: () => at(0, 0, 0.95, TREASURE_PICTURE), elephant: () => at(0, 0, 0.9, ELEPHANT), ship: () => at(0, 6, 1.5, SHIP_PICTURE) }[kind];
     return found ? found() : at(0, 0, Painter.sizeOnMap(kind, isUpgraded) ?? 1, pictureOf({ kind, isUpgraded }));
   }
   // On the map, where one sees it in the game too.
@@ -14659,8 +14752,7 @@ class Controls {
     if (changing) return void setTimeout(() => this.explainTribute(player), CHANGE_WAITS);
     const plate = flights.plateOf(player);
     if (!plate) return;
-    const { left, top, width, height } = plate.getBoundingClientRect();
-    explainer.show(explainer.tribute(player), left + width / 2, top + height / 2, player);
+    explainer.showBeside(plate, explainer.tribute(player), player);
   }
   feedFromPlate(target) {
     if (!target.closest("[data-feeds]")) return;
@@ -14709,7 +14801,7 @@ class Controls {
     const { page } = this;
     if (this.closeAim() || this.closeFan()) return undefined;
     if (target.closest(".offered")) return this.keep(target.closest(".offered"));
-    if (target.closest(".gift")) return this.give();
+    if (target.closest(".gift") ?? target.closest(".promise")) return this.give(); // the circle or the pills below it
     if (target.closest(".poke")) return page.statue.poke();
     if (this.closePrice() || !this.mayPlay || !target.closest(".offer")) return undefined;
     page.statue.isAsked = true;
@@ -14793,9 +14885,7 @@ class Controls {
     if (page.aim.target && isSameSquare(page.aim.target, square)) return this.shoot();
     page.aim.target = square;
     page.draw();
-    const { x, y } = middleOf(square);
-    const spot = page.view.onScreen(x, y);
-    page.explainer.show(page.explainer.target(square), spot.x, spot.y - page.view.cardSize / 2, page.game.player);
+    page.explainer.showOnMap(page.explainer.target(square), { ...middleOf(square), half: [50, 50] });
     this.focusOn(".target.chosen");
     return undefined;
   }
@@ -15120,7 +15210,7 @@ class Controls {
       if (element) return answer(element);
     }
     if (target === byId("map") && this.tapSky(clientX, clientY)) return undefined;
-    if (page.game && page.poke.tap(clientX, clientY)) return page.life.touch(target, clientX, clientY); // and the land below answers as always
+    if (page.game && page.poke.tap(clientX, clientY)) return page.life.touch(target, clientX, clientY, true); // and the land below answers as always
     if (page.maze.tap(target, clientX, clientY)) return undefined;
     this.tellAboutHolding(target, clientX, clientY);
     return page.life.touch(target, clientX, clientY);
@@ -15161,8 +15251,9 @@ class Controls {
   // The sun on something that pays: its plate says how much and to whom. The building or the ship below it moves.
   tapSun(payer, x, y) {
     const { game, explainer, poke } = this.page;
-    explainer.show(explainer.payer(payer), x, y);
     const { site, ship } = game.civilisation.payers[payer];
+    if (site ?? ship) explainer.showOnMap(explainer.payer(payer), explainer.spotOf({ site, ship }));
+    else explainer.show(explainer.payer(payer), x, y);
     if (ship) poke.answer("ship", poke.shipThing(ship).body, null);
     else if (site?.building) poke.answer(site.building.kind, poke.bodyOf(site), null);
   }

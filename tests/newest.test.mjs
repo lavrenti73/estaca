@@ -168,7 +168,7 @@ test("D772: the sign for building shows a hammer and each building that one can 
 test("D773: the sign is at least 36 pixels high, but never more than 1.6 times its size", () => {
   const sizeOf = (cardSize) => Object.getOwnPropertyDescriptor(View.prototype, "signSize").get.call({ cardSize });
   assert.equal(sizeOf(150), 1);
-  assert.ok(Math.abs(sizeOf(45) * 0.45 * 62 - 36) < 0.01);
+  assert.ok(Math.abs(sizeOf(45) * 0.45 * 50 - 36) < 0.01);
   assert.equal(sizeOf(20), 1.6);
 });
 

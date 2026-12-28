@@ -197,12 +197,12 @@ test("D621: after the last evening there are no suns", () => {
 });
 
 test("D622: a tap on a sun opens its plate, and nothing on the card below it", () => {
-  const { page, explainer } = { page: pageWith(townGame()), explainer: { payer: (number) => `sun ${number}`, show: (...all) => shown.push(all) } }, shown = [], touched = [];
+  const { page, explainer } = { page: pageWith(townGame()), explainer: { payer: (number) => `sun ${number}`, spotOf: () => ({ x: 7, y: 8 }), showOnMap: (...all) => shown.push(all) } }, shown = [], touched = [];
   const sun = { dataset: { payer: "1" } }, target = { closest: (selector) => (selector === ".pays" ? sun : null) };
   const controls = controlsOf({ game: page.game, explainer, maze: { tap: () => touched.push("maze") }, life: { touch: () => touched.push("card") } });
   Object.assign(controls, { closePrice: () => false, closeFish: () => false });
   controls.tapMap({ target, clientX: 40, clientY: 60 });
-  same([shown, touched], [[["sun 1", 40, 60]], []]);
+  same([shown, touched], [[["sun 1", { x: 7, y: 8 }]], []]);
   assert.match(wordsOf(page.explainer.wordsFor(target, { x: 0, y: 0 })), /^Ship/, "holding it says the same");
 });
 

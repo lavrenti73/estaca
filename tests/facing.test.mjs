@@ -90,12 +90,11 @@ function plateFor(mover, column, row) {
   const page = pageOf(afterCardOf(mover));
   Object.assign(page.view, { freePart: () => ({ left: 0, top: 0, width: 1000, height: 800 }), onScreen: (x, y) => ({ x, y }) });
   const rage = new Rage(page);
-  rage.tell({ kind: "fire", tiles: [{ row, column }] }, []);
-  clearTimeout(rage.hides);
+  rage.tell({ kind: "fire", tiles: [{ row, column }] });
   screen.elements = {};
   return [plate.style.rotate, ...on];
 }
-test("D709: the plate of a god faces whoever laid the last card, and never hides the tiles that fall", () => {
+test("D709: the name of a god faces whoever laid the last card, and never hides the tiles that fall", () => {
   assert.deepEqual(plateFor(1, 5, 1), ["0deg", "low"]);
   assert.deepEqual(plateFor(1, 5, 6), ["0deg"]);
   assert.deepEqual(plateFor(3, 5, 1), ["180deg", "low"]);

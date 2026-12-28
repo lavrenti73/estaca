@@ -434,3 +434,24 @@ Not checked: a real iPad, Safari, a game to its end, no code review, and whether
 - R513, R515: you missed the points of the others, or a picture or a number touches a border.
 - R514, R516, R517: a colour that is not Greek, "All" missing when a tile is out of sight, or a window that says something twice.
 - N203: "a child can't guess it or has forgotten it after one game". N204, N205: it is not warm, or still cramped.
+
+## Step 63, version 65
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N206 to N210, R518 to R523, D1007 to D1016. No new box and no new arrow |
+| Implementation | Design | `verify.mjs`: no gap. All 1328 tests pass. The tests of the popups were written together with the code; that of the poked city (D1016) failed first |
+| Looked at in Chromium | R518 to R523 | All popups, the choices, the wonder and the gift on a tablet and a phone, some on a phone held sideways; the choices turned to the other three sides of the table; the name of a god's wrath on both. Found and repaired: a price list with "any 3" lay over the picture of the land, and the circles of two buildings stood too close |
+| Real taps in Chromium | R520, R523 | A theatre and a wonder built, goods swapped at the wonder and at the gift, a gift given, a poke at Athena, a poke at a city. Then 31 tiles against the Fox without an error. Found and repaired: a tap on the pills below the gift did nothing |
+| Broken on purpose | D1016 | The houses hopped all at once: D1016 failed. Repaired |
+
+Not checked: a real iPad, Safari, a game to its end, a god's scene in a real game, no code review.
+
+**For the validation**, after a game: did you see one of these?
+
+- R518, R519: a popup that is not round, too large, or lies on the thing it explains. Near the top of the screen the pills of a wonder can still lie on a part of its lake.
+- R520: you cannot see or choose which three goods you give.
+- R521: a treasure with a house behind it.
+- R522: a text that explains what a god does.
+- R523: you tap a city, and it stays still or silent.
+- N206: "too big… ugly". N207: you miss seeing what you could use.

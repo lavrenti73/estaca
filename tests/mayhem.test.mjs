@@ -336,16 +336,17 @@ test("D671: nobody lays a card while the tiles fall", () => {
   screen.elements = {};
 });
 
-test("D676: the plate names who it was, the number of tiles and what is lost", () => {
-  const game = gameOn([["PPPP", 0, 0]]);
-  const { page, rage } = rageOf(game);
+test("D1015: when a god strikes one reads only the name, in the same form for all four, and it goes with the scene", () => {
+  const { page, rage } = rageOf(gameOn([["PPPP", 0, 0]]));
   page.view.onScreen = () => ({ x: 0, y: 0 });
-  const tell = (...args) => { rage.tell(...args); clearTimeout(rage.hides); return screen.elements.wrath.innerHTML; };
-  const text = tell({ kind: "fire", tiles: [{ row: 0, column: 0 }, { row: 0, column: 1 }] }, [{ building: { kind: "taverna" } }, { building: { kind: "taverna" } }]);
-  assert.match(text, /Hephaestus/);
-  assert.match(text, /2 tiles fall\. Lost: 2 × taverna\./);
-  assert.match(tell({ kind: "bolt", tiles: [{ row: 0, column: 0 }] }, []), /Zeus[\s\S]*1 tile falls\.</);
-  assert.equal(read("RAGE").plate, 6000);
+  const name = screen.elements.wrath;
+  const said = ["quake", "wave", "fire", "bolt"].map((kind) => { rage.tell({ kind, tiles: [{ row: 0, column: 0 }] }); return name.textContent; });
+  assert.deepEqual(said, ["Enceladus", "Poseidon", "Hephaestus", "Zeus"].map((god) => `The wrath of ${god}`));
+  assert.equal(name.hidden, false);
+  rage.hideName();
+  assert.equal(name.hidden, true);
+  const line = html.split("\n").find((one) => one.startsWith("  #wrath {"));
+  assert.doesNotMatch(line, /background|border/, "no box");
   screen.elements = {};
 });
 

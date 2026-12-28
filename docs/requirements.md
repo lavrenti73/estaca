@@ -217,6 +217,11 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N203 | "maybe you can do a 'cleanification' phase?... simple, not repetition, same symbols to represent the same messages throughout (symbols can be easily learnt, ambiguity not), minimalism, symmetry" | "if a child can't guess it or has forgotten it after one game - no" |
 | N204 | "the game should feel warm like greece", "cozy at times", "a lot of blue.. greece is shades of blue", "beautiful colours of the setting sun", "yes.. players have strong colours" | (not asked yet) |
 | N205 | "More space / padding in those pills and badges.. please… part of the redesign.. less cramped" | (not asked yet) |
+| N206 | "Bah… too big… ugly! All the boxes need to be right size" | (not asked yet) |
+| N207 | "I can't chose anymore for Athena… any 3. It was nicer when we saw what we could use?" and "Didn't we say “any 3”?" | (not asked yet) |
+| N208 | "Only the treasure, no structure" | (not asked yet) |
+| N209 | "we just need a name “wrath of zeus” … no pop up… we can see what happens.. no need to explain" | (not asked yet) |
+| N210 | "we still need an animation for the city when poked? and a sound?" | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -712,5 +717,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R515 | 63 | Pills, badges, signs and bars have room around what they hold. | N205 | A picture or a number touches a border or its neighbour. |
 | R516 | 63 | The button "All" is there only when something lies outside the screen. | N203 | It is there although one sees the whole map, or it is missing when a tile is out of sight. |
 | R517 | 63 | All windows are the same paper with the same line, say nothing twice, and have one button that stands out. | N203, N204 | A window names the winner twice, or two buttons call equally loudly. |
+| R518 | 63 | Every box is as large as what is in it, with everything around its middle. | N206 | A popup is half empty, or stands to one side. |
+| R519 | 63 | A popup stands close to its thing and does not cover it. | N206 | Somebody taps a stadium, and the popup hides it or stands far away. |
+| R520 | 63 | Where any three goods are asked, one sees all five: what one has, what one gives, and what is missing. | N207 | Somebody does not know which goods go. |
+| R521 | 63 | The treasure of a new tile is only its chest. (It replaces the house of R232 and R273.) | N208 | A house stands behind the chest. |
+| R522 | 63 | When a god strikes, one reads only the name, "The wrath of Zeus", without a box. (It replaces the words of R342 and R345.) | N209 | A text explains what one sees happen. |
+| R523 | 63 | A tap on a city makes the whole city move and makes a sound, also when nothing is built there. | N210 | One taps a city, and its houses stay still, or one hears nothing. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

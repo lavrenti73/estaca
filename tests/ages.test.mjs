@@ -587,6 +587,8 @@ test("D346: Enter does the same as a tap", () => {
   assert.equal(page.statue.isAsked, true);
   press(thing(".gift"));
   same(said, ["give"]);
+  controls.tapStatue({ target: thing(".promise") });
+  same(said, ["give", "give"], "the pills below the circle give too");
 });
 
 test("D359: when Athena does not shine a tap is only a joke, and changes nothing in the game", () => {

@@ -34,7 +34,7 @@ test("D995: an open land says what each tile gives, small and big, and what one 
 
 test("D995: a closed land stands in a golden ring, and says no points any more", () => {
   const game = gameWith([["PLPP", 0, 1], ["PPPL", 0, 2]]), says = explainerOf(game).land(game.board.at(0, 1), "L", [50, 50]);
-  assert.match(says, /url\(#ring-head\)/);
+  assert.match(says, /class="disc whole closed"/);
   assert.doesNotMatch(plain(says), /each tile/);
   const row = [["PLPP", 0, 1], ["PLPL", 0, 2], ["PLPL", 0, 3], ["PLPL", 0, 4]];
   const open = wordsAt(gameWith(row), 350, 50, { land: "L" });
@@ -215,7 +215,7 @@ test("D530: the map gets a new picture at most about 30 times a second, and time
 test("D531: a treasury, a ship and Circe's temple are explained where they stand, however the card is turned", () => {
   const { Painter } = loadPage();
   const turned = (edges, turns) => { const card = new Card(edges, Pile.whatStandsOn(edges)); for (let i = 0; i < turns; i++) card.turn(); return card; };
-  const cases = [["PRCR", /Treasury Gave: oil/], ["PLPP", /Ship.*Every evening: \+1/], ["RPPP", /Circe's temple/]];
+  const cases = [["PRCR", /Treasure Gave: oil/], ["PLPP", /Ship.*Every evening: \+1/], ["RPPP", /Circe's temple/]];
   for (const [edges, expected] of cases)
     for (const turns of [0, 1, 2, 3]) {
       const game = gameWith(), card = turned(edges, turns);
@@ -241,8 +241,8 @@ test("D531: a gold star or a hammer shows what one can build there, its cost and
   for (const land of Landscape.all(game.board)) if (land.finished) civilisation.addLand(land);
   const target = { closest: (selector) => (selector === ".site" ? { dataset: { site: "0" } } : null) };
   const says = (kinds) => { civilisation.choicesFor = () => kinds; return plain(explainerOf(game).wordsFor(target, { x: 176, y: 50 }, "L")); };
-  assert.match(says(["lighthouse"]), /Lighthouse Cost: 3 of .*= \+12 \+2 in the evening With bronze: bronze = \+5/);
-  assert.match(says(["harbour"]), /Harbour Cost: wood \+ fish = \+4 \+1 in the evening/);
+  assert.match(says(["lighthouse"]), /Lighthouse Cost: any 3 .* Brings: \+12 \+2 in the evening With bronze: bronze = \+5/);
+  assert.match(says(["harbour"]), /Harbour Cost: wood \+ fish Brings: \+4 \+1 in the evening/);
 });
 
 // ---------- Step 42: the number above Circe's temple.
