@@ -468,3 +468,5 @@ Not checked: a real iPad, Safari, a game to its end, a god's scene in a real gam
 Not checked: how all this sounds. It was cut and placed by measuring, and nobody here can hear it. Also no real iPad, no Safari, no game to its end, no code review.
 
 **For the validation:** R524: one rooster only, or the same crow again and again. R525: two bolts fall, and it thunders once.
+
+**Verdict of the student, 28 Dec, 20:21:** "accept".
