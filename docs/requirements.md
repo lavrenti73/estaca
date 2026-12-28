@@ -198,6 +198,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N183 | "The boar could make noise when poke. The avalanche as well." and "poking athena shouldn't make a build sound.... but somethign else" and "same for the colossus ... better sound when being poked" | (not asked yet) |
 | N184 | "Not nice", about the coin that touches the points in the bar, and "it is not just the golden frame.. also without the frame, the coin is inside." | (not asked yet) |
 | N185 | "yes" to a second corner tile for each land in long games and Mayhem, so that more holes can be closed | (not asked yet) |
+| N186 | "let's see if we can compose some background music? simple, light... behind the cicadas". "yes" to music that the game makes up itself, never exactly the same, calmer at night and silent during the Last Battle | (not asked yet) |
+| N187 | "sounds scary haha", and "yes" to that recording for the moment when the Persian fleet comes into sight | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -657,5 +659,10 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R460 | 57 | A poke at the Colossus sounds like metal that creaks, and then like a gong, finished or not. Talos stamps twice, and one hears each foot when it comes down. | N183 | He sounds like a building site, or the foot and its sound come at different moments. |
 | R461 | 57 | In every bar the goods stand clearly apart from the points, with and without the golden frame, for one to four players, on phones and tablets, also with points of three and four digits. (It adds to R46.) | N184 | The coin or its frame touches a plate or a number. |
 | R462 | 57 | A long game and Mayhem have two corner tiles of each land (city, lake, grove, mountains), a normal game still one. The number of tiles stays the same, and the map does not look diagonal. | N185 | One sees stairs of land across the map as before step 18, or a normal game has changed. |
+| R463 | 58 | Behind the cicadas a lyre plays now and then: a few notes, and then a long silence. The game makes them up by rules, from the high and the low note of the student and in the five tones of the song of the game. Two phrases in a row are never the same. (It changes R252. Draft: the mood is not chosen yet.) | N186 | Somebody hums the same tune after ten minutes and is tired of it, or the music is heard before the cicadas. |
+| R464 | 58 | At night the music is slower, lower and softer, with longer silences. | N186 | With closed eyes one cannot say whether it is noon or night. |
+| R465 | 58 | A box "Music" of its own in the menu "⋯": music off, and all other sounds stay. The device remembers it. (Draft, proposed by Claude.) | N186 | Somebody who wants no music has to lose the cicadas too. |
+| R466 | 58 | When the Persian fleet comes into sight, the music falls silent, for a moment there are only the cicadas, then the scary strings swell, and the sails appear when they are loudest. No music plays from then until the battle is over. | N187, N186 | The strings begin over the music, the sails come at another moment, or the lyre plays during the battle. |
+| R467 | 58 | While a song of the game plays, the lyre waits. The music stays smooth on the iPad, also late in a long game. | N186, N77 | Two pieces of music sound at the same time, or the sound stutters. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

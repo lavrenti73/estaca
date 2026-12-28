@@ -341,3 +341,5 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Design, step 57 | With four players the points of the others stand below their flags | Smaller numbers; a longer bar | Claude, the student had not seen it | The bar of a tablet cannot get longer, and smaller numbers are hard to read across a table |
 | Implementation, step 57 | Version 57 is built as designed. No code review | Code review first | Student | "Accept, merge it", by card, 28 Dec, 09:16. No reason given |
 | Validation, step 57 | Accept version 57 | Change something | Student | "Accept, merge it", by card, 28 Dec, 09:16. No reason given |
+| Requirements, step 58 | The game makes up its music itself, by rules (it changes the choice of step 32 to have none) | A recorded piece that repeats | Student | "yes" to "it never repeats exactly. It can get calmer at night and silent during the Last Battle", 28 Dec |
+| Requirements, step 58 | The scary recording is for the moment when the fleet comes into sight | Use it as the low note of the music | Student | "sounds scary haha" and "yes", 28 Dec |
