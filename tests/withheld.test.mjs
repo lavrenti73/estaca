@@ -47,7 +47,7 @@ test("D632: Medusa keeps the pay of what is stone, also the second point of a ro
 
 test("D632: Scylla keeps the pay of the ships, and paid and withheld together are always the whole day", () => {
   const { civilisation } = eveningGame({ out: "scylla", place: FAR });
-  same([sumFor(civilisation.payToday()), civilisation.withheldToday()], [[2, 2], [{ player: 2, points: 1, by: "scylla" }]]);
+  same([sumFor(civilisation.payToday()), civilisation.withheldToday()], [[2, 2], [{ player: 2, row: 5, column: 5, points: 1, isShip: true, by: "scylla" }]]);
 });
 
 test("D632: the evening keeps the list, and the next card forgets it", () => {

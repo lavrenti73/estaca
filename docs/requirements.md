@@ -201,6 +201,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N186 | "let's see if we can compose some background music? simple, light... behind the cicadas". "yes" to music that the game makes up itself, never exactly the same, calmer at night and silent during the Last Battle. After listening: "all the sounds are perfect.. can we keep the 3 tunes.. and just play them randomly? (mid level)" | (not asked yet) |
 | N187 | "sounds scary haha", "yes" to that recording for the moment when the Persian fleet comes into sight, and "the fleet sound is great too" | (not asked yet) |
 | N188 | "Can we lower the points a bit.. it covers the goods?", with a screenshot of the plate for a gift to Athena | (not asked yet) |
+| N189 | "Why do I receive -4 on Medusa and fox only -1?", and "Ha yes perfect !" to the idea that each thing she stopped shows its own crossed-out number | "Why do I receive -4": the question comes again |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -666,5 +667,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R466 | 58 | When the Persian fleet comes into sight, the music falls silent, for a moment there are only the cicadas, then the scary strings swell, and the sails appear when they are loudest. No music plays from then until the battle is over. | N187, N186 | The strings begin over the music, the sails come at another moment, or the lyre plays during the battle. |
 | R467 | 58 | While a song of the game plays, the lyre waits. The music stays smooth on the iPad, also late in a long game. | N186, N77 | Two pieces of music sound at the same time, or the sound stutters. |
 | R468 | 58 | On the plate of a gift, for Athena and for the Colossus, one sees all goods whole, and the signs with the points stand below them, for three, four and five kinds, for every player and on small screens. | N188 | A sign with points covers a good, or a good sticks out of the plate. |
+| R469 | 59 | When Medusa, Scylla or Talos keeps points back in the evening, each thing that did not pay shows on the map its own crossed-out number, with the flag of its owner and the head of the monster. For each player these numbers together are what the monster kept back. They stand there from the sunset until the minus in the plate goes, also when the next tile is laid. No points change. The 2 points for no fish stay at the plate only. (It adds to R325.) | N189, N123 | A minus from a monster stands in a plate and no place on the map explains it, the numbers do not add up to it, or they are too small to read or cover each other. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
