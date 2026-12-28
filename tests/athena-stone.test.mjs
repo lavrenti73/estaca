@@ -24,6 +24,7 @@ const build = ({ page, ages }) => page.doDeed(() => ages.addBuilding(), page.sta
 test("D604: the plate of a building shows a white stone with +1, and not when the last statue is finished", () => {
   for (const [age, isShown] of [[1, true], [2, true], [3, true], [4, false]]) {
     const { page } = pageIn({ age });
+    page.openSite = { building: null };
     const plate = page.painter.choicePicture("theatre", 0);
     assert.equal(plate.includes(`class="forAthena"`), isShown);
     assert.equal(/aria-label="[^"]*It gives Athena a stone"/.test(plate), isShown);

@@ -61,12 +61,12 @@ test("D399: each building costs its two goods", () => {
   }
 });
 
-test("D399: where a building stands comes no wonder, and where a wonder stands no building", () => {
+test("D399, D834: where a building stands comes no wonder but its own upgrade, and where a wonder stands no building", () => {
   const civ = civWith([9, 9, 9, 9], { lands: "LLO", age: 3 }), [first, second, grove] = civ.sites;
   same([civ.choicesFor(first, 1), civ.choicesFor(grove, 1)], [["lighthouse"], ["stadium"]]);
   civ.build(first, "harbour", 1);
   civ.build(second, "lighthouse", 1);
-  same([civ.choicesFor(first, 1), civ.choicesFor(second, 1)], [[], []]);
+  same([civ.choicesFor(first, 1), civ.choicesFor(second, 1)], [["harbour"], []]);
 });
 
 test("D400: the points at once", () => {
@@ -137,7 +137,7 @@ test("D409: the game hands on which good is kept", () => {
   same(game.civilisation.goods[0], goodsFrom([0, 0, 1, 0]));
 });
 
-test("D410: whatever the goods are, a gift is 3 stones, 3 points now and 6 when the age begins", () => {
+test("D410: whatever the goods are, a gift is 3 stones, 3 points now and 4 when the age begins", () => {
   for (const goods of [[1, 1, 1, 0], [0, 1, 1, 1]]) {
     const game = new Game(undefined, undefined, 2, null, true), { ages } = game.civilisation;
     ages.statue = [5, 11, 4, 9];
@@ -145,7 +145,7 @@ test("D410: whatever the goods are, a gift is 3 stones, 3 points now and 6 when 
     game.give();
     same([ages.stones, game.score.totals], [[1, 1, 1], [3, 0]]);
     for (let i = 0; i < 4; i++) ages.addBuilding();
-    same(ages.opening.shares, [{ player: 1, points: 6 }]);
+    same(ages.opening.shares, [{ player: 1, points: 4 }]);
   }
 });
 

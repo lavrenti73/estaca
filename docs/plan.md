@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Steps 1, 4 to 51 and 53 to 55 are accepted (version 55). Step 2 is planned and not asked for yet.
+**Now:** No step is open. Steps 1, 4 to 51 and 53 to 56 are accepted (version 56). Step 2 is planned and not asked for yet. The Odyssey is next: it waited for step 56.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -60,6 +60,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 53 | Play the same game, as smooth as before, with much less work for the device, and see the rest of a scene when you come back to it | accepted |
 | 54 | Hold a finger on a land and see the whole land light up, with its gaps and the flags of its owners. Read "tiles" instead of "cards" everywhere. Meet a new monster only after its age was announced. Begin with wood and stone, on a map with fewer cities | accepted |
 | 55 | Fight the Persian fleet together at the end of every game, win as a group and crown one player. Get the goods of a land that you built and somebody else closed, and double from 4 tiles on. Get points for a hit with the catapult | accepted |
+| 56 | Make each building bigger once, so that it pays more every evening until the game ends or a catapult hits it. Give one gift in a turn, and fight for the Colossus until the last tiles. Hold the statue to read about it, and poke everything on the map. In "War", hit everything that belongs to another player | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

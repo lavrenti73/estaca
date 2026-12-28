@@ -1,4 +1,4 @@
-// War: catapults that break city cards of other players (step 50).
+// War: catapults that break what belongs to other players (steps 50 and 56).
 import test from "node:test";
 import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts, readAloud } from "./load.mjs";
@@ -33,7 +33,7 @@ const theirs = (row, column, player = 2) => ["PPCP", row, column, player];
 test("D742: War is a third switch, off at first. It brings Civilisation with it, and goes with it", () => {
   const box = html.match(/<label id="warLabel">[\s\S]*?<\/label>/)[0];
   assert.match(box, /<input type="checkbox" id="war">/);
-  assert.match(box, /Catapults that break cities/);
+  assert.match(box, /Catapults that break tiles/);
   assert.ok(html.indexOf('id="mayhemLabel"') < html.indexOf(box) && html.indexOf(box) < html.indexOf("Or play alone"));
   const code = scripts.at(-1).code;
   const handlers = code.match(/byId\("civ"\)\.onchange = [\s\S]*?byId\("war"\)\.onchange = [\s\S]*?\n    };/)[0];
@@ -113,10 +113,10 @@ test("D746: a catapult reaches 5 cards from the nearest card of its city, also a
   same(targets(game, site), ["-5,0", "0,5", "6,-5", "6,0", "6,5"]);
 });
 
-test("D747: only city cards of others are targets, also in a shared city", () => {
+test("D747, D844: tiles of others are targets on every land, also in a shared city, and own tiles and those of nobody are not", () => {
   const shared = [["PCPP", 3, 0, 1], ["PPPC", 3, 1, 2]];
   const { game, site } = warOn([...shared, ["PPLP", 4, 4, 2], theirs(2, 3, 1), theirs(2, 4, 0), theirs(1, 3)]);
-  same(targets(game, site), ["1,3", "3,1"]);
+  same(targets(game, site), ["1,3", "3,1", "4,4"]);
 });
 
 test("D747: the city that one shoots from is never a target, no matter who laid its cards", () => {
@@ -305,12 +305,12 @@ test("D776: the plate of a catapult says what it does, whose it is, and why it c
 
 test("D777: without a stone and without a target, it names the stone first", () => {
   const { game, site } = warOn([], { goods: { M: 0 } });
-  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /A city up to 5 tiles away: not now[\s\S]*no stone/);
+  assert.match(words(pageOf(game).page.explainer.house(site, site.building)), /Something of theirs up to 5 tiles away: not now[\s\S]*no stone/);
 });
 
 test("D756: How to play has a part about War, which one sees only in a game with War", () => {
   const part = words(readAloud(html).match(/<div id="warRules" hidden>[\s\S]*?<\/div>/)[0]);
-  for (const one of [/begins with 1 wood and 1 bronze, and no stone/, /bronze \+ wood/, /3 points/, /1 stone/, /once in a turn/, /5 tiles/, /never the city that you shoot from/, /keeps all points/, /peaceful/]) assert.match(part, one);
+  for (const one of [/begins with 1 wood and 1 bronze, and no stone/, /bronze \+ wood/, /3 points/, /1 stone/, /once in a turn/, /5 tiles/, /never a tile of the city that you shoot from/, /every tile that they laid/, /every building and wonder/, /can be built again, by anybody/, /keeps all points/, /peaceful/]) assert.match(part, one);
   assert.match(scripts.at(-1).code, /byId\("warRules"\)\.hidden = !game\.siege/);
 });
 

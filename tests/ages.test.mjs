@@ -10,7 +10,7 @@ const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const pileOf = (...cards) => Object.assign(new Pile(), { cards });
 // Ages with round numbers that a test can count with: 5, 11, 4 and then 9 stones, for every number of players. The numbers of the real game are tested in hellenistic.test.mjs.
 const COUNTED = [5, 11, 4, 9];
-const agesWith = (players = 2) => new Ages(players, { statue: COUNTED.map((count) => (count * players) / 2), early: 56 });
+const agesWith = (players = 2) => new Ages(players, { statue: [COUNTED, COUNTED, COUNTED], early: 56 });
 const times = (count, make) => Array.from({ length: count }, (_, i) => make(i));
 
 function chanceFrom(seed) {
@@ -59,7 +59,7 @@ test("D449: with 5 and 11 stones, two gifts and a building open the second age, 
   const ages = agesWith(2), given = [];
   ages.addBuilding();
   for (let count = 1; ages.age < 3; count++) { const { age } = ages; ages.addGift(1); if (ages.age > age) given.push([count, ages.opening.shares[0].points]); }
-  same(given, [[2, 12], [6, 24]]);
+  same(given, [[2, 8], [6, 16]]);
 });
 
 test("D312: a building adds a white stone, and a gift three in the colour of the giver", () => {
@@ -75,16 +75,16 @@ test("D312: a wonder adds no stone", () => {
   same([game.civilisation.sites[0].wonder.kind, game.civilisation.ages.stones, game.civilisation.ages.age], ["lighthouse", [], 3]);
 });
 
-test("D313: when the age begins, each gift for it brings 6 points", () => {
+test("D313: when the age begins, each gift for it brings 4 points", () => {
   const ages = agesWith(3);
   ages.addBuilding();
   ages.addGift(1);
   assert.equal(ages.opening, null);
   ages.addGift(3);
-  same(ages.opening.shares, [{ player: 1, points: 6 }, { player: 3, points: 6 }]);
+  same(ages.opening.shares, [{ player: 1, points: 4 }, { player: 3, points: 4 }]);
   for (const giver of [1, 1, 2, 2]) ages.addGift(giver);
   for (let i = 0; i < 3; i++) ages.addBuilding();
-  same(ages.opening.shares, [{ player: 1, points: 12 }, { player: 2, points: 12 }]);
+  same(ages.opening.shares, [{ player: 1, points: 8 }, { player: 2, points: 8 }]);
 });
 
 test("D314: it names whoever gave most, and nobody when two gave the same or nobody gave", () => {
@@ -100,7 +100,7 @@ test("D314: for the next age the gifts are counted again from 0", () => {
   for (const giver of [1, 1]) ages.addGift(giver);
   same(ages.gifts, [0, 0]);
   for (const giver of [2, 1, 2, 2]) ages.addGift(giver);
-  same(ages.opening, { age: 3, shares: [{ player: 1, points: 6 }, { player: 2, points: 18 }], first: 2, isColossus: false });
+  same(ages.opening, { age: 3, shares: [{ player: 1, points: 4 }, { player: 2, points: 12 }], first: 2, isColossus: false });
 });
 
 // ---------- Civilisation
@@ -164,7 +164,7 @@ test("D320: a wonder needs a place without a building, and comes once in a game"
   const [site] = civilisation.sites, other = { ...site };
   civilisation.sites.push(other);
   civilisation.build(site, "harbour", 1);
-  same([civilisation.choicesFor(site, 1), civilisation.choicesFor(other, 1)], [[], ["lighthouse"]]);
+  same([civilisation.choicesFor(site, 1), civilisation.choicesFor(other, 1)], [["harbour"], ["lighthouse"]]);
   civilisation.build(other, "lighthouse", 1);
   civilisation.sites.push({ ...site, building: null });
   same([civilisation.wondersLeft, civilisation.choicesFor(other, 1), civilisation.choicesFor(civilisation.sites.at(-1), 1)], [["oracle", "stadium"], [], ["harbour"]]);
@@ -424,11 +424,11 @@ test("D555: a new card with a road shows a city too, never a lake, a grove or mo
   same(withRoad.map(({ edges }) => edges).sort(), ["PRCR", "RPCP"]);
 });
 
-test("D331: a gift brings 3 points at once, and 6 more before anybody reveals the next card", () => {
+test("D331: a gift brings 3 points at once, and 4 more before anybody reveals the next card", () => {
   const game = gameWithLand("C", ALL);
   game.give();
   same(game.score.totals, [3, 0]);
-  same(gameThatOpens([2]).score.totals, [9, 6]);
+  same(gameThatOpens([2]).score.totals, [7, 4]);
 });
 
 test("D332: ships and agoras are paid in the evening, together with the trade roads", () => {
@@ -556,7 +556,7 @@ test("D341: while the welcome is coming or open the game waits, also the Owl and
 test("D345: \"How to play\" explains Athena, gifts, ships and wonders with the numbers of the rules", () => {
   const part = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");
   const game = gameThatOpens([]);
-  const [now, later] = [3, 6];
+  const [now, later] = [3, 4];
   same(game.score.totals, [now + later, 0]);
   for (const text of ["any 3 different goods", "she gets 3 stones", `You get ${now} points`, `gives you ${later} points more`, "gives her 1 white stone", "its owner 1 point every evening", "A wonder gives 12 points", "a lake for a lighthouse", "mountains for an oracle", "a grove for a stadium"]) assert.ok(part.includes(text), text);
 });
@@ -608,7 +608,7 @@ test("D347: the round arrow turns the welcome to the next player, and \"Enter th
   const thanked = [], page = { game: gameThatOpens([]), statue: { thank: (shares) => thanked.push(...shares) }, draw() {} };
   const welcome = Object.assign(new Welcome(page), { isComing: true });
   welcome.enter();
-  same([box.open, welcome.isComing, thanked], [false, false, [{ player: 1, points: 6 }]]);
+  same([box.open, welcome.isComing, thanked], [false, false, [{ player: 1, points: 4 }]]);
   screen.elements = {};
 });
 
