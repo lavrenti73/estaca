@@ -98,14 +98,18 @@ test("D890: the picture of a defeat has the points of the rules, in the colour o
 });
 
 test("D891: the picture of a monster that comes shows what one gets for it", () => {
-  for (const name of ["beast", "medusa", "scylla", "talos"]) assert.equal(Explainer.creatureRows(name).at(-1)[0], "Reward", name);
+  const last = (name) => Explainer.creatureRows(name).at(-1)[0];
+  same(["beast", "medusa", "scylla", "talos"].map(last), ["Reward", "Reward", "Last", "Last"]);
 });
 
-test("D892: the plate of a monster has its points in the row Reward, and those that are gone are pale", () => {
-  const paid = (name, state) => (Explainer.creatureRows(name, state).find(([title]) => title === "Reward")?.[1].match(/<[^>]*>\+\d/g) ?? []).map((one) => (/done/.test(one) ? -1 : 1) * one.at(-1));
-  same(["beast", "circe", "medusa", "scylla", "talos"].map((name) => paid(name)), [[5], [5], [5], [2, 2, 2, 2, 5], [2, 2, 5]]);
-  same([paid("scylla", { eaten: 2 }), paid("talos", { pulled: 1 })], [[-2, -2, 2, 2, 5], [-2, 2, 5]]);
+test("D892: a creature that pays once has the row Reward, and one that pays more than once the rows Each and Last", () => {
+  const paid = (name, state) => Explainer.creatureRows(name, state).filter(([word]) => /Reward|Each|Last/.test(word)).map(([word, value]) => [word, Number(value.match(/\+(\d)/)[1])]);
+  for (const name of ["beast", "circe", "medusa"]) same(paid(name), [["Reward", 5]]);
+  for (const name of ["scylla", "talos"]) same(paid(name), [["Each", 2], ["Last", 5]]);
   same(paid("nymph"), []);
+  const each = (state) => Explainer.creatureRows("scylla", state).find(([word]) => word === "Each")[1];
+  assert.doesNotMatch(each({ eaten: 3 }), /done/);
+  assert.match(each({ eaten: 4 }), /done/, "only the last one is left");
 });
 
 // ---------- Pokes

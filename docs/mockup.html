@@ -3592,7 +3592,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 62, made: "28 Dec 2026, 16:37" }; // the number stands also at the top of the file
+const VERSION = { step: 62, made: "28 Dec 2026, 16:44" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -11006,13 +11006,15 @@ class Explainer {
   // What a creature takes, what it wants, and what one gets for that. The same rows stand below its picture when it comes.
   static creatureRows(name, { eaten = 0, pulled = 0, turnsToCirce = 0 } = {}) {
     const { icon, points } = Explainer;
-    const steps = ({ each, last }, count, done) => times(count, (i) => points(i === count - 1 ? last : each, i < done)).join(" ");
+    // Where one gets points more than once: for each time, and more for the last one, which ends it.
+    const steps = ({ each, last }, picture, isNearlyDone) => [["Each", picture + points(each, isNearlyDone)], ["Last", picture + points(last)]];
+    const plug = (more) => icon("-9 -9 18 18", PLUG_PICTURE, { says: "pull", ...more });
     const coin = icon("-16 -16 32 32", COIN, { word: "1 coin" });
     const was = (one) => [["Was", icon(CREATURES[one].box, CREATURES[one].picture, { word: CREATURES[one].title })]];
     return {
-      scylla: () => [["Takes", Explainer.evening(-HUNGRY_EVENING)], ["Wants", Explainer.fishFor(eaten)], ["Reward", steps(HUNGER, HUNGER.fish, eaten)]],
+      scylla: () => [["Takes", Explainer.evening(-HUNGRY_EVENING)], ["Wants", Explainer.fishFor(eaten)], ...steps(HUNGER, icon("-16 -16 32 32", GOOD_PICTURE[FISH], { says: "fish" }), eaten >= HUNGER.fish - 1)],
       medusa: () => [["Takes", icon("-32 -32 64 64", GREY_AROUND, { word: "all near her" })], ["Wants", icon("-28 -20 56 40", CLOSED_LAKE, { word: "a closed lake" })], ["Reward", points(MIRROR_POINTS)]],
-      talos: () => [["Takes", icon("-20 -22 40 36", SHIP_AT_REST, { word: "ships" })], ["Wants", times(PLUG.pulls, (i) => icon("-9 -9 18 18", PLUG_PICTURE, { isPale: i < pulled, says: "pull" })).join("")], ["Reward", steps(PLUG, PLUG.pulls, pulled)]],
+      talos: () => [["Takes", icon("-20 -22 40 36", SHIP_AT_REST, { word: "ships" })], ["Wants", times(PLUG.pulls, (i) => plug({ isPale: i < pulled })).join("")], ...steps(PLUG, plug(), pulled >= PLUG.pulls - 1)],
       beast: () => [["Takes", icon("-32 -32 64 64", BLOCKED_AROUND, { word: "8 squares" })], ["Wants", icon("-36 -52 72 80", CIRCES_HOME, { word: "a temple" })], ["Circe comes", turnsToCirce > 0 && `<b>${Explainer.count(turnsToCirce, "tile")}</b>`], ["Reward", points(REWARD)]],
       circe: () => [["Looks for", icon(CREATURES.beast.box, MINOTAUR, { word: "Minotaur" })], ["Reward", points(REWARD)]],
       nymph: () => was("scylla"),

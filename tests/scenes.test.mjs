@@ -226,7 +226,7 @@ test("D562: without moving things the picture stands still", () => {
 
 test("D961: the first scene has the rows of the creature below its name, and the short one only the name", () => {
   const rows = (kind, isShort = false) => [...Scene.words({ kind, isShort }, {}).matchAll(/<dt>([^<]*)/g)].map(([, word]) => word);
-  assert.deepEqual(rows("scylla"), ["Takes", "Wants", "Reward"]);
+  assert.deepEqual(rows("scylla"), ["Takes", "Wants", "Each", "Last"]);
   assert.deepEqual(rows("medusa"), ["Takes", "Wants", "Reward"]);
   assert.deepEqual(rows("out"), ["Takes", "Wants", "Reward"]);
   assert.deepEqual(rows("comes"), ["Looks for", "Reward"]);
