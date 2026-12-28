@@ -449,18 +449,18 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D980: the stadium is one of 45 recordings, which have at most 1250 KB together", () => {
+test("D980: the stadium is one of 45 recordings, which have at most 1200 KB together", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   assert.match(code, /^  stadium: "/m);
   assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 45);
-  assert.ok(code.length < 1_250_000);
+  assert.ok(code.length < 1_200_000);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 1250 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 1200 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
   assert.equal(tapes.length, 45);
-  assert.ok(code.length < 1_250_000, `${code.length} signs`);
+  assert.ok(code.length < 1_200_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);

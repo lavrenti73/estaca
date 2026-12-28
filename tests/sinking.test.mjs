@@ -303,5 +303,5 @@ test("D979: a race plays the crowd once, and its loudest cheer comes with the fi
   page.wonders.startRace();
   page.wonders.startRace();
   same(heard, [["stadium"]]);
-  assert.equal(read("RACE").runs, 6.4, "the recording is cut for this length");
+  assert.equal(read("RACE").runs, 2.6, "the recording is cut for this length");
 });

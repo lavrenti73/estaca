@@ -522,7 +522,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D518 | Page | The class Explainer finds what lies there, in this order: own card, creature, building, land, meadow. It asks the rules for all numbers and has none of its own. | R262 | Test |
 | D519 | Page | The plate stands above the finger, or below it where no room is, turned to the player at turn. It goes with the next touch, or after 9 seconds. | R262 | Test |
 | D520 | Page | A tap on Medusa makes her snakes snap and opens the same plate. Scylla keeps her plate in pictures on a tap, and has one in words when held. | R263 | Test |
-| D521 | Page | One runner goes round the stadium in 7 seconds. After a tap three run two rounds in about 6 seconds, chance decides who wins, and the winner jumps with a wreath, with petals and a crowd that cheers (D979). | R264, R265 | Test |
+| D521 | Page | One runner goes round the stadium in 7 seconds. After a tap three run a little more than one round in 2.6 seconds, chance decides who wins, and the winner jumps with a wreath, with petals and a crowd that cheers (D979). | R264, R265 | Test |
 | D522 | Page | Six puffs rise from the oracle. After a tap they are 16 and golden, the priestess rises, and one of her sentences stands above her for 6.5 seconds, never the same twice in a row. | R264, R265 | Test |
 | D523 | Page | The fire of the lighthouse flickers. A touch still lights the beams of D460. | R264, R265 | By eye |
 | D524 | Page | Wonders of stone, or with "Animals move" off, stand still. The plate of a held wonder comes also then. | R264, R262 | Test |
@@ -1618,8 +1618,8 @@ The rows for War with three and four were played before gifts to the finished Co
 | D976 | Page | In the plate of a statue the picture of the finished statue stands before the points that come when it is finished, and the statue as it is now before the number of stones that are missing. | R496 | Test |
 | D977 | Page | The popup of a princess, the nymph and the sleeping Talos has two lines, each with a picture and a name: who it is now, and below which monster it was. The word "Was" is only for a screen reader. | R496 | Test |
 | D978 | Page | The outer wall of a labyrinth has only right angles and lies on the walls of its rooms. At each side of its tile is a hall 6 rooms wide and 3 deep, and between two halls that face each other a way 2 rooms wide. A labyrinth of two end tiles is a square. (It changes the round wall of D251.) | R502 | Test |
-| D979 | Page | A race in the stadium has its own sound, a recording of the student: the crowd murmurs, and cheers after 6.4 seconds, when the first runner comes in. It ends softly after 9.2 seconds. (It takes the place of the sound of a city at the finish.) | R503 | Test |
-| D980 | Page | The recordings may have 1250 KB, not 1150. One is new: the stadium, so there are 45. (It changes D914.) | R252 | Test |
+| D979 | Page | A race in the stadium has its own sound, a recording of the student: the crowd rises at once and roars after 2.6 seconds, when the first runner comes in. It ends softly after 4.6 seconds. (It takes the place of the sound of a city at the finish.) | R503 | Test |
+| D980 | Page | The recordings may have 1200 KB, not 1150. One is new: the stadium, so there are 45. (It changes D914.) | R252 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
