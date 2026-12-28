@@ -1606,7 +1606,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D964 | Page | 2.9 seconds after a shot the points fly from the tile to the bar of whoever shot, with a small picture of the building that fell. No popup. (`SHOT.points`) | R497 | Test |
 | D965 | Page | Each welcome has two to five paragraphs of at most 22 words, each beside its own picture. On a sideways phone they stand in two columns. | R498 | Test |
 | D966 | Page | Circe's small temple is drawn at 0.66 (before 1.1), the great one at 0.86, and upgraded at 1. No upgraded building is smaller than before. (`TEMPLE_SIZE`, `SIZE_ON_MAP`, `LARGER_ON_MAP`) | R500 | Test |
-| D967 | Page | The harbour: an arm of a stone quay around calm water, a wooden jetty and a white house with a red roof. Upgraded it has a second arm, a second house and a light. | R500 | By eye |
+| D967 | Page | The harbour: a stone quay with a white house with a red roof, and a wooden jetty over calm water. Upgraded it is larger, and has a second house and a light on a stone of its own. | R500 | By eye |
 | D968 | Page | While one aims, the first tap on a target opens a plate above it: the name of what falls, and the sum: one stone = the points. The second tap shoots. | R496 | Test |
 | D969 | Game | After the last tile and its evening the game makes one finale, if there are things enough. Until that is over, nobody has won yet. | R490 | Test |
 | D970 | Page | The row "Wants" of Scylla and of Talos counts: five fish and three pulls, pale at first, and one more is bright after each fish and each pull. | R496 | Test |
