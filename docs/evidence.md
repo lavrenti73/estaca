@@ -370,7 +370,7 @@ Not checked: a real iPad, Safari, and Talos on the screen, who uses the same sig
 | Phase | Verified against | Result |
 |---|---|---|
 | Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N190, R470 to R479, D919 to D933. One new box: Eris |
-| Implementation | Design | `verify.mjs`: no gap. 27 new tests in `eris.test.mjs`, which failed first. One stand-in of an older test was changed. All 1317 tests pass |
+| Implementation | Design | `verify.mjs`: no gap. 24 new tests in `eris.test.mjs`, which failed first. One stand-in of an older test was changed. All 1317 tests pass |
 | Broken on purpose | D924 | Eris stole more points than the leader had: the test of D924 failed. Repaired |
 | Simulated games, 60 to 80 of each kind, played by programs | N190 | When people take the apples that they can take, Eris is first in 18 to 30% of the games, and in 26 to 36% in Mayhem. When they take only half of them, in 32 to 51%. The fleet is stopped in 75 to 86% of the games |
 | In Chromium | R470 to R479 | Two and three people with Eris on a tablet, a phone upright and sideways, with all switches, with less motion, a theft, the last turn, and both ends: no error on the page |

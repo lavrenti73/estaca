@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 60, Eris, is in implementation: Requirements, Architecture and Design were signed off on 28 Dec. Steps 1, 4 to 51 and 53 to 59 are accepted. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
+**Now:** Step 60, Eris, is built (version 60) and waits for the student to play it. Requirements, Architecture and Design were signed off on 28 Dec. Steps 1, 4 to 51 and 53 to 59 are accepted. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
