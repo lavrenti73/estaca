@@ -744,7 +744,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D774 | Page | Signs that would lie on each other move apart, each the same way, only as far as needed. | R392 | Test |
 | D775 | Page | The catapult stands at 65% of its size, about three quarters of a theatre. The part of the map that answers a tap stays 84 by 84 hundredths of a card. | R393 | Test |
 | D776 | Page | Its popup has three small pictures: a stone, a target up to 5 cards away, and "before your card, once a turn". What is there now is green with a tick, the rest is pale. (Changed by D997 in step 63.) | R394 | Test |
-| D777 | Page | One line below says why it cannot shoot, the missing stone before the missing target. | R394 | Test |
+| D777 | Page | One line below says why it cannot shoot, the missing stone before the missing target. (Changed by D1025 in step 64.) | R394 | Test |
 | D778 | Page | Below the catapult that one can build stands a target with "1" and a stone. (Changed by D990 in step 63.) | R394 | Test |
 | D779 | Page | While a player looks at what they can build at one place, the other signs for building are gone. They come back when it closes. | R392 | Test |
 | D780 | Page | The map is three sheets, one on the other: below, the edge of the earth, its water and who falls; then the cards; on top, everything that stands or moves on them. The browser keeps each sheet as a picture of its own, so a step of a person does not make it paint the cards again. The sheet of the cards is written only when a card has changed. | R395, R397 | Test |
@@ -1601,7 +1601,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D959 | Page | No building, no labyrinth, no creature and no dress has a violet colour. | R495 | Test |
 | D960 | Page | A plate has a picture, a name with the emblem of the owner, and rows of symbols, for a land with a word on the left. A row without anything is not there. A price is a sum (D973). | R496 | Test |
 | D961 | Page | Below the large picture of a creature stand its name and the same rows as on its plate, on a plate of their own, so nothing lies on the drawing. | R496, R498 | Test |
-| D962 | Page | Every player's plate shows Scylla's head while she is there. The answer to a tap is the button, or one of: "She is gone.", "The Fox plays by itself.", "You have no fish.", "Wait for your turn.", "One fish a turn.", "First lay your tile.", "Wait a moment." | R499 | Test |
+| D962 | Page | Every player's plate shows Scylla's head while she is there. The answer to a tap is the button, or one of: "She is gone.", "The Fox plays by itself.", "Wait for your turn.", "One fish a turn.", "First lay your tile.", "Wait a moment." | R499 | Test |
 | D963 | Controls | The tap on the points counts when the finger leaves them, wherever the bar has been drawn anew meanwhile. | R499 | Test |
 | D964 | Page | 2.9 seconds after a shot the points fly from the tile to the bar of whoever shot, with a small picture of the building that fell. No popup. (`SHOT.points`) | R497 | Test |
 | D965 | Page | Each welcome has two to five paragraphs of at most 22 words, each beside its own picture. On a sideways phone they stand in two columns. | R498 | Test |
@@ -1664,6 +1664,8 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1022 | Page | A points pill with two digits is 104 wide instead of 88. The drawing in which a pill flies to its player is 120 by 120 instead of 52 by 52, and the badge in the picture of a defeated monster stands 16 further to the right, so that nothing is cut off. | R527 | Test |
 | D1023 | Page | The game ends with medallions in front of the dark map, without a window. The large one, 236 pixels, is the setting sun: the emblem of the winner in the wreath, and the points. Its name says "You win!". The others are small ones of 104 pixels in one row, the best first. The bars and "All" are hidden meanwhile, and come back with "Look at the map". The button that turns it is only there when several people play. On a phone held sideways the others stand beside the winner. Whoever wins together shares one sun, with a golden ring. (It changes D1005.) | R528 | Test |
 | D1024 | Page | What somebody saved is a pill with a ship and a green number. What the maelstrom took is a pill with a grey ship in a whirl and a crossed-out number. When the island did not break, one line still says how much it would have held. (It changes D957.) | R528 | Test |
+| D1025 | Page | In the popup of a catapult the stone before "=" is pale, as the goods one lacks at the statue, when its owner has no stone. No line stands below then, also when nothing is near enough. A screen reader says "stone, missing". (It changes D777.) | R529 | Test |
+| D1026 | Page | Without a fish, the button "Give her a fish" in Scylla's popup is there, but pale and not to be tapped. A pale fish in the row above cannot say it, because there it means a fish that she has not had yet. (It changes D962.) | R529 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

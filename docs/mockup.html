@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="67">
+<meta name="version" content="68">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -276,6 +276,7 @@
   /* The plate that explains takes no touch, but its button does. */
   #plate button { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 0 auto; padding: 0 22px 0 16px; border: 2px solid var(--dark); border-radius: 23px; background: var(--sunset); color: var(--dark); font: inherit; font-weight: 700; pointer-events: auto; cursor: pointer; }
   #plate button svg { width: 30px; height: 30px; }
+  #plate button:disabled { pointer-events: none; border-color: #14233f55; background: var(--paper); color: #14233f80; cursor: default; } #plate button:disabled svg { opacity: .3; }
   /* The evening pays: for a moment a plate shows the setting sun and the points of the day in place of its flag and its total. */
   .payday { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; }
   .payday svg, #panel .payday svg { flex: none; display: block; width: 24px; height: 24px; }
@@ -3618,7 +3619,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 67, made: "28 Dec 2026, 20:47" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 68, made: "28 Dec 2026, 21:17" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -11109,6 +11110,10 @@ class Explainer {
   static good(letter, isPale = false) {
     return Explainer.icon("-16 -16 32 32", GOOD_PICTURE[letter], { says: GOODS[letter], isPale });
   }
+  // A good that somebody needs now. When it is missing it is pale, and no sentence says so.
+  static needed(letter, isMissing) {
+    return Explainer.icon("-16 -16 32 32", GOOD_PICTURE[letter], { says: `${GOODS[letter]}${isMissing ? ", missing" : ""}`, isPale: isMissing });
+  }
   // Every number that one can win or lose stands in a pill, as on the map: on cream what comes now.
   static pill(words, looks = "") {
     return `<b class="pill${looks ? ` ${looks}` : ""}">${words}</b>`;
@@ -11225,7 +11230,7 @@ class Explainer {
       Explainer.everyEvening(each, this.stopsAt(site, kind)),
       canGrow && this.upgradeRow(kind),
       kind === "temple" && this.callOfTemple([...site.cards][0]),
-      kind === CATAPULT && Explainer.sum([Explainer.good(WAR.cost)], Explainer.icon("-36 -36 72 72", RINGS, { says: "a hit" }), "A shot"),
+      kind === CATAPULT && Explainer.sum([Explainer.needed(WAR.cost, !civilisation.canPay(WAR.cost, player))], Explainer.icon("-36 -36 72 72", RINGS, { says: "a hit" }), "A shot"),
     ];
     const answer = kind === CATAPULT ? this.whyNoShot(site, player) : site.isBroken ? "Close its land again." : "";
     return Explainer.plate({ ...Explainer.lookOf({ kind, isUpgraded }), name: Explainer.nameOf(kind), owner: player }, rows, answer);
@@ -11245,19 +11250,19 @@ class Explainer {
     const name = falls.map(({ kind }) => Explainer.nameOf(kind)).join(" + ") || "A tile";
     return Explainer.plate({ picture, box, name, owner: Siege.ownerOf(game, placed) }, [Explainer.sum([Explainer.good(WAR.cost)], Siege.lootOf(game, placed))]);
   }
-  // Can this catapult shoot, and if not, why?
+  // Can this catapult shoot, and if not, why? A missing stone needs no words: it is pale in the row above.
   whyNoShot(site, player) {
     const { game } = this;
     const { civilisation, siege } = game;
     if (site.isBroken) return "Close its city again.";
     if (game.scourges.turnsToStone(site)) return "It is stone now.";
-    if (!civilisation.canPay(WAR.cost, player)) return "No stone.";
+    if (!civilisation.canPay(WAR.cost, player)) return "";
     if (Siege.targetsOf(game, site).length === 0) return "Nothing is near enough.";
     if (player !== game.player) return "Wait for the turn of its owner.";
     if (siege.hasShot) return "One shot a turn.";
     return game.hand ? "First lay your tile." : "";
   }
-  // Scylla's head at the points of this player. Whoever can feed her now has a button, and the others read why not.
+  // Scylla's head at the points of this player. Whoever can feed her now has a button, which is pale without a fish. The others read why not.
   tribute(player) {
     const { eaten } = this.game.scourges;
     const { title, picture, box } = CREATURES.scylla;
@@ -11265,15 +11270,16 @@ class Explainer {
     const rows = Explainer.creatureRows("scylla", { eaten });
     if (lost > 0) rows[0] = Explainer.everyEvening(-lost);
     const why = this.whyNoFish(player);
-    const button = `<button data-feeds><svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[FISH]}</svg>Give her a fish</button>`;
+    const hasFish = this.game.civilisation.goods[player - 1][FISH] > 0;
+    const button = `<button ${hasFish ? "data-feeds" : "disabled"}><svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[FISH]}</svg>Give her a fish${hasFish ? "" : `<span class="hidden">, missing</span>`}</button>`;
     return Explainer.plate({ picture, box, name: title }, rows, why ?? button);
   }
-  // Why this player cannot give her a fish now, or null when they can.
+  // Why this player cannot give her a fish now, or null when they can, or when only the fish is missing.
   whyNoFish(player) {
     const { game } = this;
     if (game.scourges.out !== "scylla") return "She is gone.";
     if (game.rival && player === COMPUTER) return `The ${game.rival.name} plays by itself.`;
-    if (game.civilisation.goods[player - 1][FISH] === 0) return "You have no fish.";
+    if (game.civilisation.goods[player - 1][FISH] === 0) return null;
     if (player !== game.player) return "Wait for your turn.";
     if (game.scourges.isFed) return "One fish a turn.";
     if (game.hand) return "First lay your tile.";
