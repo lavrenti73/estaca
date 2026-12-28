@@ -695,7 +695,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R501 | 62 | A tap on a taverna plays a short piece on a bouzouki. | N202 | Somebody taps a taverna and hears no bouzouki, or hears it twice at once. |
 | R502 | 62 | All walls of a labyrinth on the map stand at right angles, also the outer one. | N199 | Somebody sees a round or slanting wall. |
 | R503 | 62 | A tap on a stadium lets one hear its crowd, which cheers when the first runner comes in. | N202 | The race is silent, or the crowd cheers before or long after the finish. |
-| R504 | 62 | The sinking of the island begins with the scary strings that announced the Persian fleet until step 61, and no lyre plays while it sinks. | N202 | The island begins to sink without the strings, or the lyre plays over them. |
+| R504 | 62 | The sinking of the island begins with the scary strings that announced the Persian fleet until step 61, and no other music plays while it sinks. | N202 | The island begins to sink without the strings, or the lyre plays over them. |
 | R505 | 62 | Scary music plays while the island sinks, and it grows with the danger. | N202 | The nice lyre plays while the island sinks, or the music tells more about the end than the sea does. |
 | R506 | 62 | One can leave the island with a tap on one's own ship. | N202 | Somebody wants to leave and does not find how. |
 | R507 | 62 | Who has the turn on the sinking island goes, takes or passes, and has less time from turn to turn: at the end 2 seconds. Whoever does not decide in time passes, and a tile falls all the same. | N202 | Somebody can think as long as they like, or passing is a safe trick. |

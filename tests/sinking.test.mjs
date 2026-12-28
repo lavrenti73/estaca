@@ -420,3 +420,13 @@ test("D986: the ring runs with the pictures and only for somebody who can choose
   calm.finale.startClock();
   assert.equal(calm.finale.timeLeft, null);
 });
+
+test("D981: a song that still plays fades when the island begins to sink, and only once", () => {
+  const Speaker = read("Speaker"), Musician = read("Musician"), log = [];
+  const speaker = new Speaker(), context = { currentTime: 10 };
+  Object.assign(speaker, { context, tune: { context, stop: (at) => log.push(["stop", at]) }, tuneOut: { gain: { setTargetAtTime: (...how) => log.push(how) } } });
+  const musician = new Musician(speaker, () => false);
+  musician.scare(() => 0);
+  musician.scare(() => 0);
+  same(log, [[0, 10, 0.15], ["stop", 10.6]]);
+});

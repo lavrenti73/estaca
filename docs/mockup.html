@@ -3609,7 +3609,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { step: 62, made: "28 Dec 2026, 17:43" }; // the number stands also at the top of the file
+const VERSION = { step: 62, made: "28 Dec 2026, 17:48" }; // the number stands also at the top of the file
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -11697,6 +11697,7 @@ class Speaker {
     this.runs = null; // done when the sound runs
     this.lastLook = null; // when somebody touched the game, and how far the sound was then
     this.tune = null; // the piece of the song that began last
+    this.tuneOut = null; // its loudness
     this.songs = {}; // of the insects that one can hear: their source and their loudness
     this.strengths = {}; // how loud each of them is now, from 0 to 1
     this.overAt = new Map(); // for each sound that was played: when it is over
@@ -11927,6 +11928,15 @@ class Speaker {
   beginTune(context, tape, out, at) {
     if (this.tune?.context === context) this.tune.stop();
     this.tune = Speaker.replay(context, tape, out, at, 0);
+    this.tuneOut = out;
+  }
+  // A song that still plays, or that waits for its turn, fades.
+  silenceTune(seconds) {
+    const { tune, tuneOut, context } = this;
+    this.tune = null;
+    if (!tune || tune.context !== context) return;
+    tuneOut.gain.setTargetAtTime(0, context.currentTime, seconds / 4);
+    tune.stop(context.currentTime + seconds);
   }
   static replay(context, tape, out, at, higher) {
     const source = Speaker.sourceOf(context, tape, out);
@@ -12106,8 +12116,8 @@ const MOODS = {
   tune: { beat: 0.62, pause: [4, 7] },
   wind: { beat: 0.34, pause: [3, 6] },
 };
-// For the sinking island: it begins after so many seconds, when the strings are over. Then, from no danger to the greatest: seconds of a beat, loudness, the low tones of a phrase, and from which danger on high strings tremble.
-const DREAD = { first: 4, beat: [0.95, 0.45], loud: [1.7, 2.9], bass: [[50, 50, 51, 50], [50, 50, 51, 49], [50, 51, 53, 51]], trembles: [0.2, 0.55] };
+// For the sinking island: every other music fades in so many seconds, and the drum begins when the strings are over. Then, from no danger to the greatest: seconds of a beat, loudness, the low tones of a phrase, and from which danger on high strings tremble.
+const DREAD = { fades: 0.6, first: 4, beat: [0.95, 0.45], loud: [1.7, 2.9], bass: [[50, 50, 51, 50], [50, 50, 51, 49], [50, 51, 53, 51]], trembles: [0.2, 0.55] };
 const AT_NIGHT = { beat: 1.35, pause: 1.3, loud: 0.75 }; // slower, with longer pauses, and softer
 const TUNE_RHYTHMS = [[1.5, 0.5, 1, 1, 2], [1, 0.5, 0.5, 1, 1, 2], [2, 1, 1, 2], [1, 1, 1.5, 0.5, 2]];
 const DROP_RHYTHMS = [[1, 2], [1, 1, 2], [2, 1, 2], [1, 1, 2, 2]];
@@ -12277,7 +12287,8 @@ class Musician {
   // From the first quake until the island is gone.
   scare(danger) {
     this.danger = danger;
-    this.stop(MUSIC.fades);
+    this.speaker.silenceTune?.(DREAD.fades);
+    this.stop(DREAD.fades);
     this.waitFor(DREAD.first);
   }
   comeBack() {
@@ -15343,8 +15354,7 @@ function sinkAtOnce(players, rival) {
   game.score.totals = POINTS_BEFORE.slice(0, players);
   game.pile.cards = [];
   game.hand = null;
-  page.settle();
-  game.closePile();
+  game.closePile(); // before the page looks: otherwise it takes the game for finished and plays the last song
   page.settle();
 }
 const chooser = document.createElement("dialog");
