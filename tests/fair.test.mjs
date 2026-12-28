@@ -143,7 +143,7 @@ test("D828: a finger finds a ship within 22 pixels, also on a small map", () => 
 
 test("D829: no gold runs out of Talos any more, and he sleeps in green", () => {
   assert.doesNotMatch(html, /gold runs into the sea/);
-  assert.match(html, /His golden fire goes out\. Talos sleeps\./);
+  assert.match(html, /Talos sleeps\. All ships sail again\./);
   assert.match(read("SLEEPER_PICTURE"), /#63a08d/);
 });
 

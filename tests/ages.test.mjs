@@ -608,7 +608,7 @@ test("D347: the round arrow turns the welcome to the next player, and \"Enter th
   const thanked = [], page = { game: gameThatOpens([]), statue: { thank: (shares) => thanked.push(...shares) }, draw() {} };
   const welcome = Object.assign(new Welcome(page), { isComing: true });
   welcome.enter();
-  same([box.open, welcome.isComing, thanked], [false, false, [{ player: 1, points: 4 }]]);
+  same([box.open, welcome.isComing, thanked], [false, false, []], "the points for the gifts have flown before (D889)");
   screen.elements = {};
 });
 

@@ -193,6 +193,11 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N177 | "all those monsters and collosus should move when poked!" and "In general everything should have a pop up and some animation & sound when poked" | (not asked yet) |
 | N178 | "I think the catapult should be to destroy anything that belongs to another play, outside the city of the catapult" | (not asked yet) |
 | N179 | "I don’t understand the numbers", about the popup after the Last Battle | (not asked yet) |
+| N181 | "The points should fly to the players when Athena / colossus is done" | (not asked yet) |
+| N182 | "It is not clear how many points we get when a monster is defeated" | (not asked yet) |
+| N183 | "The boar could make noise when poke. The avalanche as well." and "poking athena shouldn't make a build sound.... but somethign else" and "same for the colossus ... better sound when being poked" | (not asked yet) |
+| N184 | "Not nice", about the coin that touches the points in the bar, and "it is not just the golden frame.. also without the frame, the coin is inside." | (not asked yet) |
+| N185 | "yes" to a second corner tile for each land in long games and Mayhem, so that more holes can be closed | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -644,5 +649,13 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R441 | 56 | The numbers in the last popup fit together: the ships of everybody are together exactly the fleet, the Colossus has a line of his own when he helped, and one reads how many of the points came from the goods that one threw. | N179 | Somebody adds the ships up and gets another number than the fleet, or cannot say where the last points came from. |
 | R442 | 56 | The note "The page is too big" goes as soon as one sees the whole page again. (It adds to R46.) | N7 | The note stands there, and nothing is enlarged. |
 | R293 | 36 | One sees when a card can call her, and from which temple she came. | N97, N32 | Somebody lays a temple while he is out and is surprised that she comes, or cannot find the temple that called her. |
+| R455 | 57 | When Athena or the Colossus is finished, one sees the statue finished and shining. Then the points for each gift fly from there to the plate of the player who gave it, and the total goes up when they land. After that the welcome opens. (It changes R347: the points do not stand below her afterwards any more.) | N181 | The welcome covers the points, the total goes up before they arrive, or somebody cannot say who got points for gifts. |
+| R456 | 57 | Whoever looks at a monster reads how many points it brings: in its picture when it comes, and on its plate after a tap. For Scylla and Talos each fish and each pull has its own number, and those that are gone are pale. | N182 | A monster is out, and nobody can say what one gets for it. |
+| R457 | 57 | When a monster is defeated, its picture shows the points large, with the flag of whoever gets them, every time and not only the first time. When the picture has closed, the points stand on the map where the monster was, and fly to the plate. This holds for the Minotaur, Scylla, Medusa and Talos. | N182 | A total goes up and nobody saw why, or the number stands behind the picture. |
+| R458 | 57 | A boar grunts and a mountain rumbles when somebody pokes them, and an elephant trumpets. They never do it by themselves. The bells of the goats stay. | N183 | Somebody pokes a boar and hears nothing, or the mountains rumble without a poke. |
+| R459 | 57 | A poke at Athena calls her owl, and is never the sound of building. While she is being built, a small Athena looks out from behind the statue and waves, on the other side than the stonemason. The hammer belongs to real gifts and stones. | N183 | One pokes Athena and thinks that something was built. |
+| R460 | 57 | A poke at the Colossus sounds like metal that creaks, and then like a gong, finished or not. Talos stamps twice, and one hears each foot when it comes down. | N183 | He sounds like a building site, or the foot and its sound come at different moments. |
+| R461 | 57 | In every bar the goods stand clearly apart from the points, with and without the golden frame, for one to four players, on phones and tablets, also with points of three and four digits. (It adds to R46.) | N184 | The coin or its frame touches a plate or a number. |
+| R462 | 57 | A long game and Mayhem have two corner tiles of each land (city, lake, grove, mountains), a normal game still one. The number of tiles stays the same, and the map does not look diagonal. | N185 | One sees stairs of land across the map as before step 18, or a normal game has changed. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
