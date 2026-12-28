@@ -392,3 +392,5 @@ Found on the way: a computer as third or fourth player counted its own points wr
 | Aiming, by script in Chromium | R486, R487 | Tablet and phone: a tap on a theatre, a harbour, a taverna and an oracle chose the tile that carries each. A second tap shot, and the theatre fell |
 
 Not checked: a real iPad, Safari, no code review, long games of three and four people in the simulation.
+
+**Validation:** the student accepted version 61 by card, about half an hour after it was delivered (28 Dec, 15:32), without naming a "Fails if" or "Not met if". Not reported yet: the choices that Claude made on the income and on the length of the game, and how the aiming feels on the iPad.
