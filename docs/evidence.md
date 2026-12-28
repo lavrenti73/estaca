@@ -349,3 +349,5 @@ Not checked: the sounds by ear (only their loudness was measured), a real iPad, 
 | Menu | R465 | It fits on 390x700, 844x390, 667x375 and 640x360. Before, it was cut off on a phone held sideways, also in version 57 |
 
 The student heard the three moods, the loudness and the strings on the page to listen to: "all the sounds are perfect", "the fleet sound is great too". Not checked: how the music feels in a whole game, a real iPad with this version, Safari. No code review.
+
+**Validation:** the student accepted version 58 by card, about six minutes after it was delivered (28 Dec, 09:43), without naming a "Fails if" or "Not met if". Not reported yet: whether the music is still pleasant after 20 minutes, and whether the game stays smooth on the iPad while it plays.
