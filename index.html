@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="69">
+<meta name="version" content="70">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -442,7 +442,7 @@
   #scene.ready > * { pointer-events: auto; cursor: pointer; }
   #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; width: max-content; color: var(--dark); filter: drop-shadow(0 4px 10px #0007); pointer-events: none; }
   #scene, #closeScene { transform-origin: 0 0; }
-  #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { width: max-content; margin: 0 auto; font-size: 22px; }
+  #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { width: max-content; font-size: 22px; }
   #scene[hidden], #sceneWords[hidden], #closeScene[hidden] { display: none; }
   /* Large enough for a finger: 48 to tap, of which one sees 36. */
   #closeScene { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; }
@@ -473,7 +473,7 @@
   .rows > .bare, .medal .now:has(button) { min-height: 0; padding: 0; border: 0; background: none; }
   #plate[hidden] { display: none; }
   :is(.medal, #sceneWords) h3 { z-index: 1; display: flex; justify-content: center; align-items: center; gap: 8px; box-sizing: border-box; min-height: 36px; margin: -20px 0 0; padding: 2px 16px; border: 2px solid var(--aegean); border-radius: 18px; background: var(--paper); font-size: 19px; line-height: 1.2; white-space: nowrap; }
-  .medal .disc { order: -1; } .medal h3 .flag { width: 26px; height: 26px; margin: 0 -9px 0 0; }
+  #sceneWords h3 { margin-inline: auto; } .medal .disc { order: -1; } .medal h3 .flag { width: 26px; height: 26px; margin: 0 -9px 0 0; }
   #plate p { margin: 5px 0 0; }
   #plate h3 .flag svg { width: 100%; height: 100%; vertical-align: baseline; }
   /* The name, and then rows: a word and its symbols. */
@@ -3619,7 +3619,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 69, made: "28 Dec 2026, 21:37" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 70, made: "28 Dec 2026, 22:09" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -5313,7 +5313,6 @@ const LAND_NAMES = { C: "City", L: "Lake", O: "Olive grove", M: "Mountains", R: 
 // The signs in the rows of a creature: the grey squares around Medusa, those that the Minotaur closes, and the lake that is a mirror.
 const squaresAround = (fill, stroke) => times(9, (i) => (i === 4 ? "" : `<rect x="${-30 + 20 * (i % 3) + 1}" y="${-30 + 20 * Math.floor(i / 3) + 1}" width="18" height="18" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1.500"/>`)).join("");
 const GREY_AROUND = `${squaresAround("#b9bab6", "#77787a")}${at(0, 6, 0.42, SCOURGE_PICTURE.medusa)}`;
-const BLOCKED_AROUND = `${squaresAround("#f0b7a8", "#b3261e")}${at(0, 5, 0.42, MINOTAUR)}`;
 // The golden ring means "closed all around".
 const CLOSED_LAKE = `<circle r="29" fill="#ecdfa0"/><circle r="28" fill="none" stroke="${INK}" stroke-width="8"/><circle r="28" fill="none" stroke="#ffc93c" stroke-width="5.500"/><path d="M17.8,0.0L20.5,2.5L18.9,4.8L19.2,7.5L15.5,8.6L14.2,10.5L10.3,10.2L9.1,12.1L6.2,11.7L4.9,14.2L2.3,13.8L0.0,15.9L-2.4,14.5L-5.2,15.3L-7.0,13.1L-10.0,13.4L-11.3,11.2L-14.9,11.1L-15.7,8.7L-18.8,7.4L-17.7,4.5L-18.9,2.3L-16.0,0.0L-16.3,-2.0L-13.6,-3.4L-14.6,-5.7L-12.9,-7.2L-14.0,-10.4L-11.8,-11.7L-11.1,-14.8L-7.8,-14.7L-5.6,-16.5L-2.5,-15.0L-0.0,-16.1L2.4,-14.3L5.2,-15.4L7.1,-13.3L10.1,-13.5L10.8,-10.7L13.2,-9.9L12.7,-7.0L15.1,-5.9L14.7,-3.7L17.9,-2.2z" fill="#7fcdc9" stroke="#1f6f73" stroke-width="2.600" stroke-linejoin="round"/><path d="M17.8,0.0L20.5,2.5L18.9,4.8L19.2,7.5L15.5,8.6L14.2,10.5L10.3,10.2L9.1,12.1L6.2,11.7L4.9,14.2L2.3,13.8L0.0,15.9L-2.4,14.5L-5.2,15.3L-7.0,13.1L-10.0,13.4L-11.3,11.2L-14.9,11.1L-15.7,8.7L-18.8,7.4L-17.7,4.5L-18.9,2.3L-16.0,0.0L-16.3,-2.0L-13.6,-3.4L-14.6,-5.7L-12.9,-7.2L-14.0,-10.4L-11.8,-11.7L-11.1,-14.8L-7.8,-14.7L-5.6,-16.5L-2.5,-15.0L-0.0,-16.1L2.4,-14.3L5.2,-15.4L7.1,-13.3L10.1,-13.5L10.8,-10.7L13.2,-9.9L12.7,-7.0L15.1,-5.9L14.7,-3.7L17.9,-2.2z" transform="scale(.8)" fill="none" stroke="#fff" stroke-width="1.800" opacity=".85"/><path d="M-8,-3q3,-3 6,0t6,0M-3,5q3,-3 6,0t6,0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`;
 const CREATURES = {
@@ -9508,7 +9507,7 @@ class Banner {
     byId("pile").lastElementChild.textContent = pile.left || "";
     byId("pile").setAttribute("aria-label", `Take a tile, ${pile.left} left`);
     byId("pile").hidden = over;
-    byId("again").hidden = !over;
+    byId("again").hidden = !this.page.crown?.isOpen; // before that the island sinks, or the last points are counted
     const { own, theirs } = this.shownCards;
     byId("hand").firstElementChild.innerHTML = own ? this.painter.cardPicture(own) : EMPTY_PLACE;
     byId("theirs").classList.toggle("shown", theirs !== null);
@@ -10365,9 +10364,9 @@ class ScourgeScene {
 // The scene: a round picture in the middle of the map, for a few seconds. Times are in seconds.
 // "who" is the creature whose rows of symbols stand below the picture. "waits" is counted from the card. "still" is the moment that one sees when nothing may move.
 const SCENES = {
-  out: { waits: 2.7, still: 3, title: "The Minotaur is out!", who: "beast" },
-  comes: { waits: 0.5, still: 3, title: "Circe is coming!", who: "circe" },
-  meets: { waits: 1.2, still: 4, title: "Circe found him!" },
+  out: { waits: 2.7, still: 3, title: "The Minotaur", who: "beast" },
+  comes: { waits: 0.5, still: 3, title: "Circe", who: "circe" },
+  meets: { waits: 1.2, still: 4, title: "The princess" },
   scylla: { waits: 1.2, still: 3, title: "Scylla is hungry!", who: "scylla" },
   nymph: { waits: 1.2, still: 4, title: "Scylla is full!" },
   medusa: { waits: 1.2, still: 4, title: "Medusa is here!", who: "medusa" },
@@ -10375,6 +10374,7 @@ const SCENES = {
   talos: { waits: 2.8, still: 1.9, title: "Talos is coming!", who: "talos" },
   sleeper: { waits: 1.2, still: 5, title: "The plug is out!" },
 };
+const CALM_SCENES = ["out", "comes", "meets"]; // the Minotaur, Circe and the princess: one figure on paper that moves once, as in a popup
 const DEFEATED = { meets: REWARD, nymph: HUNGER.last, girl: MIRROR_POINTS, sleeper: PLUG.last }; // the scenes in which a monster is defeated, and the points
 const SCENE = { tapFrom: 0.6, lasts: 12, opens: 0.35, closes: 0.45 };
 const SHORT_SCENE = { lasts: 4, from: 0.5, pace: 1.2 }; // from the second time in a game on: only the name below it, and faster
@@ -10506,8 +10506,7 @@ class Scene {
     const most = Math.min(SCENE_SIZE.words, SCENE_SIZE.part * across + 40);
     if (playing.across !== across || playing.down !== down) {
       const { eaten = 0, pulled = 0 } = this.page.game.scourges ?? {};
-      const { helper, turnsToCirce = 0 } = this.page.game.board.minotaur;
-      words.innerHTML = Scene.words(playing, { eaten, pulled, turnsToCirce: helper ? turnsToCirce : 0 });
+      words.innerHTML = Scene.words(playing, { eaten, pulled });
       words.style.maxWidth = `${most}px`;
       Object.assign(playing, { across, down, high: words.offsetHeight });
     }
@@ -10519,6 +10518,7 @@ class Scene {
     return isShort ? SHORT_SCENE.from + age * SHORT_SCENE.pace : age;
   }
   static picture(kind, age, isShort = false, player = PERSON) {
+    if (CALM_SCENES.includes(kind)) return Scene.calmPicture(kind, age, isShort, player);
     const isWater = ["scylla", "nymph", "talos"].includes(kind);
     const ground = isWater
       ? `<path d="M-110,28H110V110H-110z" fill="#3f9fa6"/>${times(9, (i) => at(-90 + ((i * 47) % 180) + 5 * Math.sin(age * 2 + i), 38 + 7 * i, 1.7, RIPPLE)).join("")}`
@@ -10527,6 +10527,12 @@ class Scene {
       <circle r="104" fill="${GOLD}" stroke="#8f6212" stroke-width="2"/><g clip-path="url(#round)"><rect x="-100" y="-100" width="200" height="200" fill="url(#dusk)"/>${Scene.stars(age)}${ground}${Scene[kind](age)}</g>
       <circle r="100" fill="none" stroke="#fff3d6" stroke-width="2"/>
       ${kind in DEFEATED ? Scene.prize(player, DEFEATED[kind], age - (isShort ? SHORT_SCENE.from : 0)) : ""}`;
+  }
+  // The form of a popup, only larger.
+  static calmPicture(kind, age, isShort, player) {
+    const points = kind in DEFEATED ? `<g class="prize" transform="translate(-62,-74) scale(${softly(limit((age - (isShort ? SHORT_SCENE.from : 0) - 0.4) * 3))})"><g class="points" transform="scale(1.45)">${pointsSign(player, DEFEATED[kind], 0)}</g></g>` : "";
+    return `<defs><clipPath id="round"><circle r="100"/></clipPath></defs><g clip-path="url(#round)"><rect x="-100" y="-100" width="200" height="200" fill="#fff8e2"/><rect x="-100" y="42" width="200" height="60" fill="#f7e2b0"/>${Scene[kind](age)}</g>
+      <circle r="100" fill="none" stroke="#1d4f91" stroke-width="7"/>${points}`;
   }
   // Whose points, and how many: large, from the beginning of the scene to its end.
   static prize(player, points, age) {
@@ -10542,42 +10548,24 @@ class Scene {
   static stars(age) {
     return times(16, (i) => sparkle(-92 + 184 * luck(i + 0.3), -92 + 100 * luck(i * 3 + 0.7), 0.5 + 0.7 * luck(i), "#fff", 0.35 + 0.35 * Math.sin(age * 3 + i))).join("");
   }
-  // He leaps out of the gate of the labyrinth in a cloud of dust, and roars.
+  // He comes nearer, and then he stands there.
   static out(age) {
-    const leap = limit((age - 0.5) / 0.7);
-    const roars = age > 1.2 && age < 2.6;
-    const shakes = roars ? 4 * Math.sin(age * 38) : 0;
-    const wall = `<path d="M-84,58V-32H84V58H28V2H-28V58z" fill="#d3a04f" stroke="#5a2a18" stroke-width="3"/><path d="M-84,-14H84M-84,6H-28M28,6H84M-84,26H-28M28,26H84M-84,44H-28M28,44H84M-56,-32V-14M0,-32V-14M56,-32V-14M-66,-14V6M66,-14V6M-46,6V26M46,6V26M-66,26V44M66,26V44" stroke="#9c6a28" stroke-width="1.800"/><path d="M-84,-32H84V-24H-84z" fill="#9c2a1c"/><path d="M-28,58V2H28V58z" fill="#3a130d" stroke="#9c2a1c" stroke-width="4"/>${at(-64, -40, 1.1, HORNS)}${at(64, -40, 1.1, HORNS)}`;
-    return `${wall}<g transform="translate(0,${blend(26, 30, leap) - 34 * Math.sin(Math.PI * leap)}) rotate(${shakes}) scale(${blend(0.7, 2.7, softly(leap))})" opacity="${limit(age * 3)}">${MINOTAUR}</g>
-      ${at(0, 66, 2, smoke(0, 0, age - 0.9, ["#f3f0e8", "#cfc9bb", "#fff"], 1.3))}${roars ? times(3, (i) => `<path d="M${-34 - i * 11},${-34 - i * 5}q-8,14 0,28M${34 + i * 11},${-34 - i * 5}q8,14 0,28" fill="none" stroke="#ffe38a" stroke-width="3.500" stroke-linecap="round" opacity="${limit(0.5 + 0.5 * Math.sin(age * 14 - i * 1.4))}"/>`).join("") : ""}`;
+    return Scene.nearer(MINOTAUR, age, 2.8, 22);
   }
-  // She steps out of the light of her temple, grows, and lifts her wand.
   static comes(age) {
-    const light = limit((age - 0.3) * 2);
-    const out = softly(limit((age - 0.8) / 0.9));
-    const x = 0;
-    const y = blend(28, 50, out);
-    const lifts = age > 1.8 ? 2.5 * Math.sin((age - 1.8) * 5) : 0;
-    return `<g transform="translate(0,14) scale(2.050)"><g opacity="${light}">${CIRCES_LIGHT}</g>${CIRCES_HOME}</g>
-      ${smoke(x, y + 4, age - 0.75, ["#ffe38a", "#fff", "#ffc24a"], 1.8)}
-      <g transform="translate(${x},${y - 2}) rotate(${lifts}) scale(${blend(0.5, 2.7, out)})" opacity="${limit((age - 0.8) * 4)}">${CIRCE}</g>
-      ${burst(x + 35, y - 57, age - 1.9, [GOLD, "#fff"], 46, true)}${burst(x + 35, y - 57, age - 2.7, ["#ffc24a", "#fff"], 46, true)}`;
+    return Scene.nearer(CIRCE, age, 3.9, 27);
   }
-  // Rays go from her wand to him, golden smoke hides him, and the princess turns round with stars.
+  static nearer(figure, age, size, y) {
+    const part = softly(limit((age - 0.4) / 1.2));
+    return `<g transform="translate(0,${y}) scale(${size * blend(0.55, 1, part)})" opacity="${limit(age * 3)}">${figure}</g>`;
+  }
+  // He turns round once, and is a princess.
   static meets(age) {
-    const comes = softly(limit(age / 0.9));
-    const spell = limit((age - 1) * 3) * limit((2.1 - age) * 3);
-    const gone = limit((age - 1.8) * 4);
-    const glad = age - 2.3;
-    const hops = glad > 0 && glad < 1.8 ? 9 * Math.abs(Math.sin(glad * 6)) * limit(1.8 - glad) : 0;
-    const turns = glad > 0 && glad < 1 ? Math.cos(glad * 2 * Math.PI) || 0.1 : 1;
-    const shakes = spell > 0 ? 4 * Math.sin(age * 40) : 0;
-    const rays = times(5, (i) => `<path d="M-22,-8Q8,${-34 + i * 14} 38,${-18 + i * 13}" fill="none" stroke="${["#ffe38a", "#fff", "#ffc24a"][i % 3]}" stroke-width="${3 + 1.5 * Math.sin(age * 25 + i * 2)}" stroke-linecap="round" opacity="${spell}"/>`).join("");
-    return `<g transform="translate(${blend(-120, -46, comes)},36) scale(2.300)">${CIRCE}</g>
-      <g transform="translate(48,32) rotate(${shakes}) scale(${-2.35},2.35)" opacity="${1 - gone}">${MINOTAUR}</g>${rays}${burst(-16, -17, age - 1, [GOLD, "#fff"], 34, true)}
-      <g transform="translate(48,${36 - hops}) scale(${2.5 * turns},2.5)" opacity="${limit((age - 2.1) * 3)}">${PRINCESS}</g>
-      <g transform="translate(48,14) scale(2)">${smoke(0, 6, age - 1.7, ["#f6b6c9", "#fff", "#ffc24a", "#ffe38a"], 1.1)}</g>
-      <g transform="translate(48,-28) scale(1.7)">${joyStars(0, 0, glad)}</g>`;
+    const part = softly(limit((age - 0.9) / 1.4));
+    const isPrincess = part >= 0.5;
+    const wide = Math.max(0.04, Math.abs(Math.cos(Math.PI * part)));
+    const [figure, size, y] = isPrincess ? [PRINCESS, 3.9, 27] : [MINOTAUR, 2.8, 22];
+    return `<g transform="translate(0,${y}) scale(${size * wide},${size})">${figure}</g>`;
   }
 
   // A ship sails happily, she comes out of the water, and it stops.
@@ -11175,7 +11163,7 @@ class Explainer {
     return `${number} ${one}${number === 1 ? "" : "s"}`;
   }
   // What a creature takes, and then a sum: what it wants, and the points for that. The same rows stand below its picture when it comes.
-  static creatureRows(name, { eaten = 0, pulled = 0, turnsToCirce = 0 } = {}) {
+  static creatureRows(name, { eaten = 0, pulled = 0 } = {}) {
     const { icon, sum } = Explainer;
     const takes = (box, picture, says, isGone = false) => ["Takes", icon(box, picture, { says, isGone }), true];
     const head = (one) => icon(CREATURES[one].box, CREATURES[one].picture, { says: CREATURES[one].title });
@@ -11189,7 +11177,7 @@ class Explainer {
       scylla: () => [Explainer.everyEvening(-HUNGRY_EVENING), Explainer.steps(HUNGER.fish, eaten, HUNGER, ["-16 -16 32 32", GOOD_PICTURE[FISH], "fish"])],
       medusa: () => [takes("-32 -32 64 64", GREY_AROUND, "all near her"), sum([lake], MIRROR_POINTS, "Wants")],
       talos: () => [takes("-20 -22 40 36", SHIP_AT_REST, "ships", true), Explainer.steps(PLUG.pulls, pulled, PLUG, ["-9 -9 18 18", PLUG_PICTURE, "pull"])],
-      beast: () => [takes("-32 -32 64 64", BLOCKED_AROUND, "8 squares"), sum([icon("-36 -52 72 80", CIRCES_HOME, { says: "a temple" })], REWARD, "Wants"), Explainer.circeRow(turnsToCirce)],
+      beast: () => [sum([icon("-36 -52 72 80", CIRCES_HOME, { says: "a temple" })], REWARD, "Wants")],
       circe: () => [sum([minotaur], REWARD, "Looks for")],
       nymph: () => was("scylla", many(HUNGER.fish, Explainer.good(FISH))),
       girl: () => was("medusa", lake),
@@ -11213,10 +11201,9 @@ class Explainer {
     return turns > 0 && ["Circe comes", `${Explainer.icon(CREATURES.circe.box, CREATURES.circe.picture)}<small>in ${Explainer.count(turns, "tile")}</small>`, true];
   }
   creature(name) {
-    const { helper, turnsToCirce } = this.game.board.minotaur;
     const { eaten, pulled } = this.game.scourges ?? {};
     const { title, picture, box } = CREATURES[name];
-    return Explainer.plate({ name: title, picture, box }, Explainer.creatureRows(name, { eaten, pulled, turnsToCirce: helper ? turnsToCirce : 0 }));
+    return Explainer.plate({ name: title, picture, box }, Explainer.creatureRows(name, { eaten, pulled }));
   }
   // What keeps back the points of this place now.
   stopsAt(site, kind) {
@@ -11371,7 +11358,7 @@ class Explainer {
     const site = this.game.civilisation?.sites.find(({ land, cards, building }) => building && land === GROWING && isOnCards(cards, { row, column }));
     if (site) return this.house(site, site.building);
     const { card, player } = this.game.board.at(row, column);
-    const rows = [this.callOfTemple({ row, column }), Explainer.creatureRows("circe")[0], this.canBecome("temple")];
+    const rows = [this.callOfTemple({ row, column }) ?? this.canBecome("temple") ?? Explainer.creatureRows("circe")[0]];
     return Explainer.plate({ picture: this.painter.cardPicture(card), box: "0 0 100 100", name: "Circe's temple", owner: player }, rows);
   }
   // What this temple does for her now. null: it waits for the Minotaur, or another one calls.
@@ -14464,6 +14451,7 @@ class Crown {
   }
   begin() {
     this.isShown = false;
+    this.isOpen = false; // has one seen who won?
     if (byId("crown").open) byId("crown").close();
   }
   get game() {
@@ -14483,6 +14471,7 @@ class Crown {
       if (!(await page.finale.play())) return;
       page.view.showWholeMap(SMALLEST_CARD);
     }
+    this.isOpen = true;
     page.draw();
     byId("crown").querySelector("div").innerHTML = this.words();
     byId("crown").querySelector(".turnIt").hidden = Boolean(game.rival); // alone nobody sits on the other side

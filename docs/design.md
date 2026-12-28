@@ -1668,6 +1668,10 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1026 | Page | Without a fish, the button "Give her a fish" in Scylla's popup is there, but pale and not to be tapped. A pale fish in the row above cannot say it, because there it means a fish that she has not had yet. (It changes D962.) | R529 | Test |
 | D1027 | Page | The burner begins with the tap and lasts 2.4 seconds. The twinkle comes after 3.4 seconds, when the balloon is a star. More taps on the way do nothing, and the way back is silent. | R530 | Test |
 | D1028 | Page | The burner is the student's recording, cut: its strong start (from 3.12 to 4.05 seconds) goes over in a quarter of a second into its soft end (from 0.55 to 2.3), a little louder, so the pause between them is gone. The twinkle is four high notes of the lyre: A, D, E, A. There are 48 recordings now, still within 1250 KB. (It changes D980.) | R530 | Test |
+| D1029 | Page | The pictures in which the Minotaur comes, Circe comes, and he becomes the princess have the form of a popup, only larger: one figure on paper, with a blue ring. He and Circe come nearer in 1.2 seconds, and then stand still. The Minotaur turns round once in 1.4 seconds and is the princess; the points stand beside her in a plain pill. No wall, dust, temple, sparks, rays, stars or night sky. (It changes D560, D266 and D627.) | R531 | Test |
+| D1030 | Page | Below them stand only "The Minotaur", "Circe" and "The princess", and one line: a temple = +5, the Minotaur = +5, nothing. The popup after a tap has the same line. That he blocks 8 squares stands in "How to play", and after how many tiles Circe comes at her temple. (It changes D569, D645 and D961.) | R531 | Test |
+| D1031 | Page | The popup of Circe's temple has one line: what the temple does for her now, or else what it costs to make it great. (It changes D643.) | R531 | Test |
+| D1032 | Page | "New game" in the bar is hidden from the last tile until the end with the winner is there. | R532 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

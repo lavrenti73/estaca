@@ -242,7 +242,7 @@ test("D626: Medusa becomes a friendly princess with a crown, everywhere", () => 
 test("D627: five stars rise when a creature is transformed, in the pictures and on the map, and no heart", () => {
   const joy = read("joyStars"), stars = (picture) => picture.split('class="joy"').length - 1;
   same([-0.1, 0.4, 1.5, 1.7].map((age) => stars(joy(0, 0, age))), [0, 5, 5, 0]);
-  for (const kind of ["meets", "nymph", "girl"]) {
+  for (const kind of ["nymph", "girl"]) { // the princess has none since D1029
     const most = Math.max(...Array.from({ length: 120 }, (_, i) => stars(Scene.picture(kind, i / 10))));
     assert.equal(most, 5, kind);
   }

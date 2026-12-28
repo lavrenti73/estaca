@@ -228,7 +228,7 @@ test("D961: the first scene has the rows of the creature below its name, and the
   const rows = (kind, isShort = false) => [...Scene.words({ kind, isShort }, {}).matchAll(/<dt[^>]*>([^<]*)/g)].map(([, word]) => word);
   assert.deepEqual(rows("scylla"), ["Every evening", "Wants"]);
   assert.deepEqual(rows("medusa"), ["Takes", "Wants"]);
-  assert.deepEqual(rows("out"), ["Takes", "Wants"]);
+  assert.deepEqual(rows("out"), ["Wants"]);
   assert.deepEqual(rows("comes"), ["Looks for"]);
   for (const kind of KINDS) {
     assert.deepEqual(rows(kind, true), []);
@@ -272,7 +272,7 @@ test("D564: a golden light stands above the temple that called her, and only as 
   assert.equal(lights(false), 0);
 });
 
-test("D569: the scene of the Minotaur says when a waiting temple will help, and a number above it counts the turns", () => {
+test("D569: a number above a waiting temple counts the turns, and the scene of the Minotaur does not repeat it", () => {
   const { game, page } = withMinotaur(false);
   const { minotaur } = game.board;
   const picture = () => {
@@ -282,7 +282,6 @@ test("D569: the scene of the Minotaur says when a waiting temple will help, and 
   assert.doesNotMatch(picture(), /class="countdown"/);
   Object.assign(minotaur, { helper: { row: 0, column: 1 }, turnsOut: 1 });
   assert.match(picture(), /class="countdown".*>2</);
-  assert.match(Scene.words({ kind: "out", isShort: false }, { turnsToCirce: 3 }), /Circe comes.*3 tiles/);
   assert.doesNotMatch(Scene.words({ kind: "out", isShort: false }, {}), /Circe comes/);
 });
 
@@ -309,4 +308,28 @@ test("D570: the sign for building has a gold ring for every player, and a wonder
   assert.doesNotMatch(signs[0], /polygon/);
   assert.equal(signs[0], signs[1]);
   assert.match(Painter.buildSign(["oracle"]), /class="toBuild"><rect class="glow"[^>]*><rect [^>]*fill="#ffd36b"/);
+});
+
+test("D1029: the Minotaur, Circe and the princess come alone on paper, and move once: no wall, smoke, sparks, rays or night sky", () => {
+  const FIGURES = read("CREATURES");
+  const seen = (kind, age) => Scene.picture(kind, age).replace(/<g class="prize".*/s, "");
+  const has = (picture, name) => picture.includes(FIGURES[name].picture);
+  for (const kind of ["out", "comes", "meets"]) {
+    for (const age of [0.5, 1.2, 1.9, 3, 8]) {
+      const picture = seen(kind, age);
+      assert.equal(["beast", "circe", "princess"].filter((name) => has(picture, name)).length, 1, `${kind} ${age}`);
+      assert.doesNotMatch(picture, /url\(#dusk\)|class="ray"/);
+    }
+    assert.equal(seen(kind, 3), seen(kind, 8), "it stands still after that");
+    assert.notEqual(seen(kind, 0.8), seen(kind, 3));
+  }
+  assert.ok(has(seen("meets", 1), "beast") && has(seen("meets", 3), "princess"));
+});
+
+test("D1030: below each of the three pictures stand the name and at most one line of symbols", () => {
+  for (const [kind, name, lines] of [["out", "The Minotaur", 1], ["comes", "Circe", 1], ["meets", "The princess", 0]]) {
+    const words = Scene.words({ kind, isShort: false }, {});
+    assert.ok(words.startsWith(`<h3>${name}</h3>`), words);
+    assert.equal(words.match(/<dt/g)?.length ?? 0, lines);
+  }
 });

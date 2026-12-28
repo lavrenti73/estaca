@@ -81,7 +81,7 @@ test("D518, D960: every creature has its name, what it takes, what it wants and 
   const says = (name) => wordsAt(game, 50, 50, { inFront: `.${name}` });
   assert.match(says("medusa"), /Medusa Takes: all near her Wants: a closed lake = \+5/);
   assert.match(says("scylla"), /Scylla Every evening: −2 in the evening Wants: (fish ?2 ){4}fish ?5/);
-  assert.match(says("beast"), /The Minotaur Takes: 8 squares Wants: a temple = \+5/);
+  assert.match(says("beast"), /^\s*The Minotaur Wants: a temple = \+5/);
   for (const [name, part] of [["nymph", "Was: Scylla + fish"], ["girl", "Was: Medusa + a closed lake"], ["circe", "Looks for: the Minotaur = +5"], ["princess", "Was: The Minotaur + Circe"], ["guard", "Cost: 1 coin = a road across"], ["balloon", "Cost: 1 coin = a road across"]])
     assert.ok(says(name).includes(part), says(name));
 });
@@ -253,11 +253,11 @@ function templeThat(state) {
 }
 const TEMPLE = { row: 1, column: 1 };
 
-test("D643: the plate of the temple says after how many tiles Circe comes, and the reward", () => {
+test("D643: the plate of the temple says after how many tiles Circe comes, and nothing else (D1031)", () => {
   for (const [turnsOut, expected] of [[0, /Circe comes: in 3 tiles/], [1, /Circe comes: in 2 tiles/], [2, /Circe comes: in 1 tile /]]) {
     const words = wordsAt(templeThat({ helper: TEMPLE, turnsOut }), 150, 150);
     assert.match(words, expected);
-    assert.match(words, /the Minotaur = \+5/);
+    assert.doesNotMatch(words, /=/);
   }
   assert.match(html.replace(/<[^>]*>/g, ""), /number above/, "How to play explains the number");
 });
@@ -278,9 +278,14 @@ test("D644: without a number the plate shows whether she is on her way or came a
   assert.match(wordsAt(templeThat({ place: null, called: ["1,1"] }), 150, 150), /Circe: ✓/);
 });
 
-test("D645: the plate of the Minotaur says after how many tiles she comes, only while a temple counts", () => {
+test("D645: the plate of the Minotaur leaves the number to the temple (D1030)", () => {
   const says = (state) => wordsAt(templeThat(state), 50, 50, { inFront: ".beast" });
-  assert.match(says({ helper: TEMPLE, turnsOut: 1 }), /Circe comes: in 2 tiles/);
-  assert.match(says({ helper: TEMPLE, turnsOut: 2 }), /Circe comes: in 1 tile /);
-  assert.doesNotMatch(says({ helper: null }), /Circe comes/);
+  for (const state of [{ helper: TEMPLE, turnsOut: 1 }, { helper: null }]) assert.match(says(state), /^\s*The Minotaur Wants: a temple = \+5\s*$/);
+});
+
+test("D1031: Circe's temple has at most one line below its name", () => {
+  const states = [{ helper: TEMPLE, turnsOut: 1 }, { place: null }, { place: null, called: ["1,1"] }, { circe: { row: 0, column: 1 }, temple: { ...TEMPLE, player: 2 }, called: ["1,1"] }];
+  for (const state of states) {
+    assert.equal(explainerOf(templeThat(state)).temple(TEMPLE).match(/<dt/g).length, 1);
+  }
 });
