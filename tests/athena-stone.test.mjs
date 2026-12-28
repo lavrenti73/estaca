@@ -56,7 +56,7 @@ test("D606: the stone that finishes her starts the new age only when it has land
   statue.land();
   same([statue.shown, calls], [{ age: 1, stones: [1, 1, 2, 0], missing: 1 }, []]);
   statue.land();
-  same([statue.shown.age, statue.shown.stones, calls], [2, [], ["welcome"]]);
+  same([statue.shown, calls], [{ age: 1, stones: [], missing: 0 }, ["welcome"]], "until somebody enters the age one sees her finished");
 });
 
 test("D606: without a flight she grows and the age begins as before", () => {

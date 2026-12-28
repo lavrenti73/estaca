@@ -495,7 +495,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D491 | Page | A sound starts together with its picture: the coin when it falls, the bell when the small sun sets, the hammers when the scaffold stands. | R248 | By eye and ear |
 | D492 | Page | A game begins, a new age begins and the game ends with three pieces of one song, see D546. | R248, R281 | By eye and ear |
 | D493 | Page | The cicadas follow the hour of the sky (`HOURS`, noon is 0.5): silent until 0.22, then up along half a sine wave to noon and down to silence at 0.80. The hour moves with each card, so the loudness glides to its new value in about 4 seconds. At noon they are at 4 of 10. From 0.88 to 0.12 the owl calls every 10 to 25 seconds. All recordings but the cicadas are each time up to 4% higher or lower. | R249 | Test |
-| D494 | Page | The 37 recordings stand as text in a script of their own, before that of the page: about 950 KB. Each is mono, starts at once and is at most 4 seconds long, the hammer of Hephaestus 5, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
+| D494 | Page | (Since step 57 there are 41: D901.) The recordings stand as text in a script of their own, before that of the page: about 950 KB. Each is mono, starts at once and is at most 4 seconds long, the hammer of Hephaestus 5, the three pieces of the song at most 8. Only the cicadas (8.86 seconds) and the crickets (9.18 seconds) are longer, and they repeat: the end is blended into the beginning, and a little of the song stands before and after it, so that the pause that MP3 adds is never heard. | R249, R252 | Test |
 | D495 | Controls | The box "Sounds" stands in the menu below "Animals move". It is on until somebody switches it off, and the device remembers it, inside "try". | R250 | Test |
 | D496 | Page | Switched off, everything is silent at once, also a sound that has begun. | R250 | Test |
 | D497 | Controls | The first touch or key makes the sound ready, and every later one wakes it if the device has stopped it. When the game is out of sight, it is silent. A sound that comes more than a second late is left out, the song of D492 only after 4 seconds. | R251 | Test |
@@ -1553,3 +1553,55 @@ The rows for War with three and four were played before gifts to the finished Co
 **Do goods beyond the last ship still pay?** Yes, as before. Nobody can know before their throw what the others will throw. If only the first 46 paid, whoever throws last would get nothing for the same goods, and that is chance.
 
 **The note "The page is too big".** In the screenshot the popup has its normal size, 470 of 1180 pixels, but the note is drawn as for a page at 145%. So the page was small again, and the game did not hear it from Safari. While it counted as enlarged, one finger did not move the map either. A real iPad has not tried the repair.
+
+## Step 57: points that one sees, and pokes that one hears
+
+**What was wrong.** One turn that finished Athena changed the totals at once, and 1.3 seconds later the welcome covered everything. At a defeat the "+5" stood on the map for 3 seconds, but the large picture opened after 1.2 seconds and lay on top of it, for Scylla, Medusa and Talos. So the number was there, and nobody could see it.
+
+**How many points a monster brings.** No number has changed: the temple for the Minotaur 5, a fish 2 and the last one 5, a lake that closes for Medusa 5, a pull 2 and the last one 5.
+
+| Id | Component | Behaviour | Serves | Checked by |
+|---|---|---|---|---|
+| D886 | Page | Points for a statue or a monster count in the rules at once. The plates do not count them until they have landed: then the total goes up, the plate jumps a little, and a coin clinks. (It changes D608.) | R455, R457 | Test |
+| D887 | Page | Each gift flies alone, so one sees how often somebody gave. Players take turns. A flight lasts 0.9 seconds in a bow, the next one leaves 0.26 seconds later, and with many gifts all have left after one second. | R455 | Test |
+| D888 | Page | The finished statue shines for 0.9 seconds, with the sound of a harp, before the first points leave. The welcome opens 0.7 seconds after the last ones have landed. Until somebody enters the age she stands there finished. (It changes D606 and D347.) | R455 | Test |
+| D890 | Page | In the picture of a defeat a golden badge at the upper left has the flag and the points, from the first moment to the last, also in the short picture. | R457 | Test |
+| D891 | Page | The sentences in the pictures name the points: "Close a lake to stop her: 5 points!" | R456, R457 | Test |
+| D892 | Page | The plate after a tap has the points beside the name, as small golden fields. | R456 | Test |
+| D893 | Page | When the picture closes, by itself or with (x), its points stand for 1.1 seconds where the monster was, or at the nearest place that no bar covers, and then fly. The next picture waits for them. | R457 | By eye |
+| D894 | Page | With "Animals move" off or less motion nothing flies: the points of a monster stand on the map for 3 seconds, those for gifts count at once, and the welcome names them. | R455, R457 | By eye |
+| D895 | Page | Sounds of a poke: a boar grunts twice (1.2 seconds), mountains rumble for 3 seconds, an elephant trumpets. A sound ends before it begins anew. | R458 | Test |
+| D896 | Page | A poke at Athena: her owl calls, finished or not. While she is being built, a small Athena with helmet and spear steps out at the left, waves for 5 seconds and hides again. | R459 | Test |
+| D897 | Page | A poke at the Colossus: metal creaks from the first moment, and after 0.8 seconds, when he has bent down, a gong sounds. He takes 2.9 seconds now, not 2. Talos: the recording of one stomp comes twice, at 0.48 and 1.2 seconds, when his feet come down. The second one is 8% deeper and quieter. | R460 | Test |
+| D898 | Pile | CCPP, LLPP, OOPP and MMPP come twice in a long game and in Mayhem. Each takes the place of a tile where the same land goes straight on (CPCP, LPLP, OPOP, MPMP). So there are still 144 and 192 tiles. | R462 | Test |
+| D899 | Page | The bar at the edge is 620 pixels long for one player and 704 for two (it was 594 and 672), the plate of the Owl and the Fox 404 (384). The own plate has 6 pixels less inside. | R461 | Test |
+| D900 | Page | With four players around the table the points of the others stand below their flags, like the numbers of the goods below their pictures. | R461 | Test |
+| D901 | Page | The recordings may have 1050 KB, not 1000. Five are new, and the voice of Talos that a program had made is gone. | R458, R460 | Test |
+
+**How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
+
+| Bar | Points | Version 56 | Now |
+|---|---|---|---|
+| Alone, tablet | 305 | -0.7 | 16 |
+| Alone, tablet | 1234 | -11 | 10 |
+| Two, face to face, tablet sideways | 305 | -3 | 35 |
+| Two, face to face, tablet sideways | 1234 | -20 | 18 |
+| Four, around the table | 305 | -11 | 66 |
+| Four, around the table | 1234 | -40 | 47 |
+
+On phones and with three players nothing overlapped, and nothing changed there.
+
+**A second corner.** 600 simulated long games of two Owls and 400 of Mayhem for each row. "Diagonal" is 0 when every land of 4 tiles or more is level or upright, and 1 when all lie at 45 degrees.
+
+| Tiles | Diagonal | Holes at the end | Lands closed | Stairs of 3 corners or more |
+|---|---|---|---|---|
+| Long, as before | 0.16 | 14.2 | 40.1 | in 0 of 100 games |
+| Long, corner for a straight tile | 0.19 | 13.7 | 40.1 | in 0 of 100 |
+| Long, four tiles more (148) | 0.19 | 14.5 | 40.1 | in 0 of 100 |
+| Long, corner for an end of a land | not measured | 14.1 | 39.0 | not measured |
+| Mayhem, as before | 0.12 | 17.0 | 46.4 | in 0 of 100 |
+| Mayhem, corner for a straight tile | 0.17 | 16.9 | 46.3 | in 0 of 100 |
+
+So the lands lie a little more diagonally, about as much as in a normal game (0.17), and there are no stairs. The gain is small too: half a hole less in a long game, and nothing that one could measure in Mayhem. 8 of 144 tiles are such corners, 6 of 100. In step 18 the student found 16 of 84 (19 of 100) too many and 5 of 84 (6 of 100) "much much better".
+
+Not chosen: four tiles more. Evenings, ships and stones all follow the number of tiles, and one would have to balance them anew.

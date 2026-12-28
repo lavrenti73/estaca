@@ -317,3 +317,18 @@ This was the state of the proposal. The student did not look at it again, and as
 Not checked: a real iPad, Safari, the sounds by ear, whether people play like the programs. No code review.
 
 **Validation:** the student accepted version 56 by card, about eight hours after it was delivered (28 Dec, 08:22), without naming a "Fails if" or "Not met if". Not reported yet: the choices that Claude made in the night, whether a held land stays smooth on the iPad, and whether the icon offered version 56 by itself.
+
+## Step 57, version 57
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N181 to N185, R455 to R462, D886 to D901 |
+| Implementation | Design | `verify.mjs`: no gap. 20 new tests in `prizes.test.mjs`. The tests were written after the code this time, because the step began as a mock-up. About 30 older tests said old numbers, old words or an old order, or used stand-ins without the new parts, and were changed. All 1,261 tests pass |
+| Broken on purpose | D886 | The plates counted the points at once: "points that still fly are not in the total" failed. Repaired |
+| Moments by script in Chromium | R455, R457 | Athena and the Colossus finished by a gift, and the Minotaur, Scylla, Medusa and Talos defeated: each time the plate showed the old total until the points landed, then the new one, and the welcome opened after that. Two of them also with less motion |
+| Last tiles of whole games by script | All | Four players, three in Mayhem with War, against the Fox on a phone in a long game, against the Owl with less motion: all four reached the last popup, with no error on the page |
+| Pokes by script | R458 to R460 | Boar, mountains, elephant, Athena and the Colossus called for the right sound |
+| Coin and points | R461 | Measured with 13 sizes of screen, one to four players, points of one to four digits. Table in docs/design.md, step 57 |
+| Corners | R462 | 600 long games and 400 of Mayhem for each row. Table in docs/design.md, step 57 |
+
+Not checked: the sounds by ear (only their loudness was measured), a real iPad, Safari. No code review.

@@ -346,7 +346,7 @@ test("D498: the game goes on when listening fails", () => {
 test("D490, D546: every sound can be played, and each comes from a recording", async () => {
   const log = studio(), speaker = await ready();
   const sounds = new Sounds(speaker);
-  const all = ["take", "turn", "lay", "coin", "lake", "mountains", "grove", "city", "bigcity", "road", "labyrinth", "bell", "owl", "build", "gift", "oracle", "age", "minotaur", "scylla", "medusa", "calmed", "start", "end", "cannon", "splat", "wings", "falling", "sea", "bronze"];
+  const all = ["take", "turn", "lay", "coin", "lake", "mountains", "grove", "city", "bigcity", "road", "labyrinth", "bell", "owl", "build", "gift", "oracle", "age", "minotaur", "scylla", "medusa", "calmed", "start", "end", "cannon", "splat", "wings", "falling", "sea", "cling", "glory", "boar", "avalanche", "elephant", "colossus", "stomps"];
   for (const name of all) {
     const before = log.started.length;
     sounds.play(name);
@@ -396,7 +396,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 37]);
+  same([log.contexts.length, log.decoded], [0, 41]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -406,12 +406,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [37, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [41, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 37, "who has switched them off needs none");
+  assert.equal(log.decoded, 41, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -448,11 +448,11 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 1000 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 1050 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 37);
-  assert.ok(code.length < 1_000_000, `${code.length} signs`);
+  assert.equal(tapes.length, 41);
+  assert.ok(code.length < 1_050_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);
@@ -589,13 +589,13 @@ test("D506: the points and the rules do not know the goats", () => {
 // A finger on finished mountains.
 function touched() {
   const { page } = goatsOn(mapOf("PMPP", [0, 1, "PPPM"]));
-  const played = [];
-  page.sounds = { play: (name) => played.push(name) };
+  const played = [], heard = []; // "heard" is what any mountains say, also open ones
+  page.sounds = { play: (name) => played.push(name), once: (name) => heard.push(name) };
   page.view.onMap = () => ({ x: 70, y: 50 });
   const ground = { dataset: { land: "M" }, querySelectorAll: () => [] };
   const target = { closest: (selector) => (selector === ".card" ? {} : selector === "[data-land]" ? ground : null) };
   page.life.living = page.life.whoLives().animals;
-  return { page, played, tap: () => page.life.touch(target, 0, 0) };
+  return { page, played, heard, tap: () => page.life.touch(target, 0, 0) };
 }
 
 test("D507: a touch rings the bells once, and again only after 3 seconds", () => {

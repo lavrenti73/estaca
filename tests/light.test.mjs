@@ -175,7 +175,7 @@ test("D805: in every popup a price or a payment is a number and a symbol, and a 
   assert.match(Explainer.plate("", "0 0 1 1", "Scylla", "{5 fish}"), /class="given"/);
   assert.match(read("AGES")[2].can, /for \{wood\} and \{oil\}[\s\S]*\{5 fish\}/);
   assert.match(scripts.at(-1).code, /querySelector\("\.can"\)\.innerHTML = Explainer\.inSymbols\(can\)/);
-  assert.match(read("Scene").picture("scylla", 4), /She needs 5<\/text><g[\s\S]*>\. Everybody can help!<\/text>/);
+  assert.match(read("Scene").picture("scylla", 4), /She needs 5<\/text><g[\s\S]*>\. Each one brings points!<\/text>/);
 });
 
 test("D805: a price or a payment is a word nowhere, only where one learns the goods, and stone that nobody pays stays a word", () => {

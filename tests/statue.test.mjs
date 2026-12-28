@@ -41,29 +41,30 @@ test("D458: Scylla is on the plate in her age, until she is a nymph again", () =
 function pokedBox(moving) {
   const parts = [];
   const element = (markup) => ({
-    markup, style: {}, querySelector: () => element(""), animate: () => ({ finished: new Promise((done) => { element.end = done; }) }),
+    markup, style: {}, querySelector: () => element(""), animate: () => ({ finished: new Promise((done) => element.ends.push(done)) }),
     remove() { parts.splice(parts.indexOf(this), 1); },
   });
+  element.ends = [];
   const box = {
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 100, height: 200 }),
-    querySelectorAll: () => [], querySelector: () => element(""), get lastElementChild() { return parts.at(-1); },
-    insertAdjacentHTML: (_, markup) => parts.push(element(markup)),
+    querySelectorAll: () => [], querySelector: () => element(""), get lastElementChild() { return parts.at(-1); }, get firstElementChild() { return parts[0]; },
+    insertAdjacentHTML: (where, markup) => (where === "afterbegin" ? parts.unshift(element(markup)) : parts.push(element(markup))),
   };
   screen.elements.statue = box;
   const page = pageWith(gameIn(1));
   page.moving = moving;
   page.statue.poke();
-  return { page, parts, end: () => element.end() };
+  return { page, parts, ends: () => element.ends.forEach((done) => done()) };
 }
 const settled = () => new Promise((done) => setTimeout(done, 5));
 
 test("D459: the plate comes and goes together with the stonemason", async () => {
-  const { page, parts, end } = pokedBox(true);
-  assert.equal(parts.length, 1);
-  assert.match(parts[0].markup, /class="mason"[\s\S]*class="how"|class="how"[\s\S]*class="mason"/);
+  const { page, parts, ends } = pokedBox(true);
+  assert.equal(parts.length, 2, "and the small Athena (D896)");
+  assert.match(parts[1].markup, /class="mason"[\s\S]*class="how"|class="how"[\s\S]*class="mason"/);
   page.statue.poke();
-  assert.equal(parts.length, 1, "a second poke does nothing");
-  end();
+  assert.equal(parts.length, 2, "a second poke does nothing");
+  ends();
   await settled();
   assert.equal(parts.length, 0);
   assert.match(code, /const MASON_TIME = 5000;/);

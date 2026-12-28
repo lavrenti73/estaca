@@ -22,7 +22,7 @@ function beforeTheAge(name) {
   page.opening = civilisation.ages.opening;
   page.statue.grow = () => {};
   page.statue.thank = () => {};
-  page.welcome.open = () => {};
+  page.welcome.comeSoon = () => { page.welcome.isComing = true; };
   page.draws = 0;
   page.draw = () => page.draws++;
   screen.elements.welcome = { open: false };
@@ -35,7 +35,6 @@ for (const name of Object.keys(AGE_OF))
     const { game, page, civilisation, scourges, finishAthena } = beforeTheAge(name);
     const before = Sounds.snapshot(game);
     finishAthena();
-    clearTimeout(page.welcome.timer);
     assert.equal(page.waitsForAge, true);
     assert.equal(civilisation.ages.age, AGE_OF[name]);
     assert.equal(scourges.out, null, "no monster on the map, no hungry sign");
@@ -53,7 +52,6 @@ for (const name of Object.keys(AGE_OF))
     alone.game.finishDeed(() => alone.civilisation.ages.addGift(1)); // the rules without a page
     const { game, page, scourges, finishAthena } = beforeTheAge(name);
     finishAthena();
-    clearTimeout(page.welcome.timer);
     const before = Sounds.snapshot(game);
     page.scene.listen(game);
     assert.equal(page.scene.playing, null, "the popup did not even begin to wait");

@@ -68,7 +68,11 @@ test("D658: Mayhem has 192 cards, twelve days, and Athena needs 16, 20 and 18 st
   const count = (pile) => pile.cards.reduce((all, edges) => ({ ...all, [edges]: (all[edges] ?? 0) + 1 }), {});
   const [normal, long, mayhem] = [new Pile(), new Pile(read("LENGTHS").long), new Pile(length())].map(count);
   assert.equal(new Pile(length()).left, 192);
-  for (const edges of Object.keys(mayhem)) assert.equal(mayhem[edges], (normal[edges] ?? 0) + 2 * ((long[edges] ?? 0) - (normal[edges] ?? 0)), edges);
+  const [corners, straight] = [["CCPP", "LLPP", "OOPP", "MMPP"], ["CPCP", "LPLP", "OPOP", "MPMP"]]; // these have one more of each, see D898
+  for (const edges of Object.keys(mayhem)) {
+    const more = corners.includes(edges) || straight.includes(edges) ? 1 : 2 * ((long[edges] ?? 0) - (normal[edges] ?? 0));
+    assert.equal(mayhem[edges], (normal[edges] ?? 0) + more, edges);
+  }
   const game = Game.for(2, null, true, length());
   assert.equal(game.days, 12);
   assert.equal(game.civilisation.evenings.length, 12);

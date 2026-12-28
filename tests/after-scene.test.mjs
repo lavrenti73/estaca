@@ -24,6 +24,7 @@ function pageOf(story = {}) {
   signs.later = (name, wait) => later.push([name, Math.round(wait / 100) * 100]);
   signs.letSunSet = () => shown.push({ name: "sun" });
   page.placedAt = performance.now();
+  signs.begin();
   const goOn = (seconds) => {
     for (let i = 0; i < seconds * 20 && scene.playing; i++) scene.grow(0.05);
   };
@@ -34,27 +35,27 @@ const EVENING = (game, losses = []) => {
   game.score.lastLosses = losses;
 };
 
-test("D608: the 5 points for the temple come when the picture has closed, also when the next card was laid in between", () => {
+test("D608: the 5 points for the temple leave when the picture has closed, also when the next card was laid in between", () => {
   for (const nextCard of [false, true]) {
-    const { scene, signs, game, shown, names, goOn } = pageOf({ hasMet: true, circe: [HERE], reward: { ...HERE, player: 2 } });
+    const { page, scene, signs, game, goOn } = pageOf();
+    const flown = [];
+    page.flights.flyPrizes = (prizes) => { flown.push(...prizes); return 0; };
+    game.board.minotaur.story = { hasMet: true, circe: [HERE], reward: { ...HERE, player: 2 } };
+    signs.notePrizes();
     scene.listen(game);
     goOn(5);
     if (nextCard) {
       game.board.minotaur.story = {};
+      signs.notePrizes();
       scene.listen(game);
     }
-    signs.showReward();
-    same(names(), []);
+    same(flown, []);
+    assert.equal(signs.comingTo(2), 5, "the plate does not count them yet");
     scene.close();
     goOn(0.6);
-    same(names(), ["reward"]);
-    assert.match(shown[0].picture, /\+5</);
-    assert.ok(shown[0].left > 2900 && shown[0].isNew);
-    signs.showReward(); // the map was drawn anew
-    assert.ok(shown[1].left > 2900 && !shown[1].isNew);
+    same(flown, [{ player: 2, points: 5, square: HERE }]);
     signs.begin();
-    signs.showReward();
-    assert.equal(shown.length, 2, "a new game forgets them");
+    assert.equal(signs.comingTo(2), 0, "a new game forgets them");
   }
 });
 
@@ -69,7 +70,7 @@ test("D609: the evening waits until the last picture has closed", () => {
   assert.equal(scene.playing.kind, "medusa");
   same([names(), later], [[], []]);
   goOn(14);
-  same(names(), ["reward", "sun"]);
+  same(names(), ["sun"]);
   same(later, [["payday flies", 2100], ["payday", 2900], ["evening", 1200]]);
 });
 

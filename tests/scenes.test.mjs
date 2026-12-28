@@ -17,8 +17,8 @@ function withStories(minotaur = {}, scourges = {}) {
   screen.elements.scene = element;
   screen.elements.closeScene = { style: {}, hidden: true, setAttribute() { this.hidden = true; }, toggleAttribute(_, isOn) { this.hidden = isOn; } };
   const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, turned: { scylla: HERE, medusa: HERE }, place: HERE } };
-  const rewards = [];
-  const page = { game, waitsForAge: false, signs: { showAfterScene: (reward) => rewards.push(reward) } };
+  const closed = [], flown = []; // when the last scene has closed, and whose points fly
+  const page = { game, waitsForAge: false, signs: { showAfterScene: () => closed.push("closed"), prizesFrom: ({ kind }) => [kind] }, flights: { flyPrizes: ([kind]) => { flown.push(kind); return 0; } } };
   const scene = new Scene(page);
   scene.draw = () => {};
   scene.begin();
@@ -26,7 +26,7 @@ function withStories(minotaur = {}, scourges = {}) {
     for (let i = 0; i < seconds * 20 && scene.playing; i++) scene.grow(0.05);
   };
   const kinds = () => [scene.playing, ...scene.waiting].filter(Boolean).map(({ kind }) => kind);
-  return { game, page, scene, goOn, kinds, element, rewards };
+  return { game, page, scene, goOn, kinds, element, closed, flown };
 }
 
 test("D560: each of the seven scenes has a picture at every moment, and all of them are different", () => {
@@ -91,14 +91,13 @@ test("D561: a scene waits until everybody has read the welcome to a new age", ()
 });
 
 test("D598: the points for the temple come when the scene has closed", () => {
-  const reward = { ...HERE, player: 2 };
-  const { scene, game, goOn, rewards } = withStories({ hasMet: true, circe: [HERE], reward });
+  const { scene, game, goOn, flown, closed } = withStories({ hasMet: true, circe: [HERE], reward: { ...HERE, player: 2 } });
   scene.listen(game);
   goOn(5);
-  assert.deepEqual(rewards, [], "not while one sees it");
+  assert.deepEqual(flown, [], "not while one sees it");
   scene.close();
   goOn(0.6);
-  assert.deepEqual(rewards, [reward], "at once after the (x)");
+  assert.deepEqual([flown, closed], [["meets"], ["closed"]], "at once after the (x)");
 });
 
 test("D562: a scene is told once, and a gift does not end it", () => {
@@ -227,13 +226,14 @@ test("D562: without moving things the picture stands still", () => {
 
 test("D565: the first scene says what the creature does and what helps, the short one only who it is", () => {
   const texts = (picture) => [...picture.matchAll(/<text[^>]*>([^<]*)</g)].map(([, text]) => text);
+  const isDefeat = (kind) => ["meets", "nymph", "girl"].includes(kind); // these have the points too
   for (const kind of KINDS) {
-    assert.equal(texts(Scene.picture(kind, 4)).length, kind === "scylla" ? 4 : 3);
-    assert.equal(texts(Scene.picture(kind, 4, true)).length, 1);
+    assert.equal(texts(Scene.picture(kind, 4)).length, (kind === "scylla" ? 4 : 3) + (isDefeat(kind) ? 1 : 0));
+    assert.equal(texts(Scene.picture(kind, 4, true)).length, isDefeat(kind) ? 2 : 1, "also in the short one one sees the points");
   }
-  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She needs 5 \. Everybody can help!/);
+  assert.match(texts(Scene.picture("scylla", 4)).join(" "), /lose 2 points! She needs 5 \. Each one brings points!/);
   assert.match(texts(Scene.picture("medusa", 4)).join(" "), /Close a lake/);
-  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple tile to call Circe/);
+  assert.match(texts(Scene.picture("out", 4)).join(" "), /Lay a temple to call Circe: 5 points!/);
 });
 
 // The Minotaur stands on the first card, and Circe perhaps on the second one, where her temple is.

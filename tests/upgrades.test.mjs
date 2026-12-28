@@ -348,10 +348,10 @@ test("D851: with less motion, or as stone, nothing moves, and the plate comes at
   assert.equal(pokes(game).page.poke.bodyOf(game.civilisation.sites[0]), null);
 });
 
-test("D851: each creature moves for its own time, the Colossus for 2 seconds, and Talos shakes the map twice", () => {
+test("D851: each creature moves for its own time, the Colossus for 2.9 seconds, and Talos shakes the map twice", () => {
   const POKED = read("POKED");
   same(["scylla", "medusa", "talos", "nymph", "girl", "sleeper"].map((name) => POKED[name].lasts), [1700, 1500, 1500, 1100, 1100, 1600]);
-  same([read("STATUE_BENDS"), read("STAMP").at.length, read("STAMP").strength], [2000, 2, 3]);
+  same([read("STATUE_BENDS"), read("STAMP").at.length, read("STAMP").strength], [2900, 2, 3]);
 });
 
 test("D853: a tap on a building finds it, plays its sound and lets the land below answer too", () => {
@@ -370,7 +370,7 @@ test("D853: a tap on a building finds it, plays its sound and lets the land belo
 
 test("D860: ships, small temples, treasuries and elephants have a sound and a move, and a wonder tells its words after its own answer", () => {
   const POKED = read("POKED"), TELLS = read("WONDER_TELLS");
-  same(["ship", "treasury", "elephant", "smallTemple"].map((name) => POKED[name].sound), ["bell", "coin", "talos", "calmed"]);
+  same(["ship", "treasury", "elephant", "smallTemple"].map((name) => POKED[name].sound), ["bell", "coin", "elephant", "calmed"]);
   for (const name of ["ship", "treasury", "elephant", "smallTemple"]) assert.ok(POKED[name].lasts >= 800 && POKED[name].lasts <= 1500 && POKED[name].steps.length > 2, name);
   same(Object.keys(TELLS).sort(), Object.keys(read("WONDERS")).sort());
   same([TELLS.lighthouse, TELLS.stadium, TELLS.altar], [1800, 1800, 1800]);

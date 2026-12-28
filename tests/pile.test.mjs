@@ -23,7 +23,7 @@ test("D591: the numbers in the bars are light, and the own plate has more room t
   assert.match(rule("body:not(.over) .player > i:not(:empty)"), /font-weight: 500/);
   assert.match(rule(".tribute"), /font-weight: 500/);
   const own = ":is(.table, .low):not(.over) .player.mine";
-  assert.match(rule(own), /height: 62px; padding: 0 20px 0 16px/);
+  assert.match(rule(own), /height: 62px; padding: 0 17px 0 13px/);
   assert.match(rule(`${own} > .flag`), /width: 32px; height: 32px/);
 });
 
