@@ -326,3 +326,5 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Back from Validation of step 55, in step 56 | The ships in the last popup add up to the fleet, with a line for the Colossus (N179, R441, D861, D862) | Leave the ships out; show strengths with another word | Claude, the student was asleep | "I don’t understand the numbers.., good night", 28 Dec, 00:01, with a screenshot |
 | Design, step 56 | Goods beyond the last ship still pay 2 points for each ship that they could sink | Pay only until the fleet is gone | Claude, the student was asleep | Else whoever throws last gets nothing for the same goods |
 | Design, step 56 | The note about the enlarged page looks again by itself (R442, D863, D864) | Only when Safari says something | Claude, the student was asleep | It stood in the screenshot although the page was not enlarged |
+| Implementation, step 56 | Version 56 is built as designed. No code review | Code review first | Student | "Accept version 56", by card, 28 Dec, 08:22. No reason given |
+| Validation, step 56 | Accept version 56 | Change something | Student | "Accept version 56", by card, 28 Dec, 08:22. No reason given |

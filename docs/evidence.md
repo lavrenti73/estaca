@@ -316,4 +316,4 @@ This was the state of the proposal. The student did not look at it again, and as
 
 Not checked: a real iPad, Safari, the sounds by ear, whether people play like the programs. No code review.
 
-**Validation:** waits for the student. The needs N172 to N179 and their "Not met if" are for the student to judge.
+**Validation:** the student accepted version 56 by card, about eight hours after it was delivered (28 Dec, 08:22), without naming a "Fails if" or "Not met if". Not reported yet: the choices that Claude made in the night, whether a held land stays smooth on the iPad, and whether the icon offered version 56 by itself.
