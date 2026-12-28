@@ -497,3 +497,5 @@ Not checked: a real iPad, Safari, a whole game from its first tile, no code revi
 **Version 70:** R531: does more than one thing move, or stand more than one line below the name? R532: did "New game" flash before the sinking island? The tests of D1029 to D1032 fail on version 69. All 1348 tests pass, and `verify.mjs` finds no gap. In Chromium, on a tablet with two and three players and against the Fox, and on a phone: in version 69 the button was there for 1.5 seconds before the island sank, now never, and nothing old flashes between the sinking and the winner. Not checked: a real Minotaur in a whole game, a real iPad.
 
 **Version 71:** Claude had read "too much going on" as the pictures; the student meant the information below. The code of the nine pictures is again exactly that of version 69 (compared). R531: do two capsules stand below a picture, or is one of the five different? All 1349 tests pass. `verify.mjs`: no gap. The capsules of all five were measured in Chromium on four screens, from 320 pixels wide: each fits, in the picture and in the popup. Not checked: a real iPad.
+
+**Verdict of the student, 28 Dec, 22:21:** "accept and good night".
