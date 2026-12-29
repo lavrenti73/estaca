@@ -170,9 +170,9 @@ test("D736: a tap on the plate changes what is kept, the plate stays open, and t
   same([Object.values(game.civilisation.goods[0]).reduce((sum, one) => sum + one), game.score.totals[0]], [2, 3]);
 });
 
-test("D738: 96 cards, 10 of them with a labyrinth", () => {
+test("D738: 96 cards, 8 of them with a labyrinth (D1078)", () => {
   const { cards } = new Pile(), count = (edges) => cards.filter((one) => one === edges).length;
-  same([cards.length, ...["HPPP", "HPHP", "PRPR", "MPPP"].map(count)], [96, 8, 2, 5, 7]);
+  same([cards.length, ...["HPPP", "HPHP", "PRPR", "MPPP"].map(count)], [96, 8, 0, 2, 10]);
 });
 
 test("D740: a labyrinth that one holds, the price list and \"How to play\" speak of bronze", () => {

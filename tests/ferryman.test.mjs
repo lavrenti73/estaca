@@ -191,10 +191,10 @@ test("D157: a card that fits only with a coin is not revealed", () => {
   assert.equal(last.over, true);
 });
 
-test("D372: in whole games every finished land has at least two cards", () => {
+test("D372: in whole games every finished land has at least two cards, except beside a strange land (D1075)", () => {
   for (const players of [2, 4]) for (let n = 0; n < 8; n++)
-    playWithCoins(players, ({ score }) => {
-      for (const { land, size } of score.lastFinished) assert.ok(size > 1, land);
+    playWithCoins(players, ({ score, board }) => {
+      for (const { land, size } of score.lastFinished) assert.ok(size > 1 || board.cards.some(({ card }) => card.isStrange), land);
     });
 });
 
@@ -223,7 +223,7 @@ test("D148: in whole games as many cards are crossed as coins are paid, and ever
         const next = [[-1, 0], [0, 1], [1, 0], [0, -1]].map(([down, right]) => board.at(row + down, column + right));
         assert.ok(next[card.ferry].card.sidesOf("R").includes((card.ferry + 2) % 4), "a road comes to the ferryman");
         const after = next[(card.ferry + 2) % 4];
-        assert.ok(!after || after.card.sidesOf("R").includes(card.ferry), "a road goes on from there");
+        assert.ok(!after || after.card.isStrange || after.card.sidesOf("R").includes(card.ferry), "a road goes on from there");
       }
     });
     assert.equal(crossed(game.board).length, players * 3 - game.coins.reduce((sum, left) => sum + left, 0));

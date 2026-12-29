@@ -443,3 +443,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Design, step 68 | A poked creature only plays, without a popup (R563, D1087) | Name and trick after each tap | Student, 29 Dec, 17:03 | "it is fun just interact with them" |
 | Design, step 68 | 8 strange tiles in a normal game, 12 in a long one | 4, 6 or 12 | Student, 29 Dec, to Claude's proposal | "perfect" |
 | Design, step 68 | What each trick is worth, points instead of goods without "Civilisation" (D1080), more stones for the statues (D1082) | | Claude | (small choices, open to change) |
+| Back from Implementation, step 68 | Gods and catapults spare the strange lands (R568, D1091), because "How to play" says that all creatures are safe, and the 2 extra points stand on the tile (R569, D1092) | A god can break them | Claude | (small choices, open to change) |

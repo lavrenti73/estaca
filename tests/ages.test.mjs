@@ -522,7 +522,7 @@ test("D315, D316: whole games with the ages end, and the statue counts every dee
     }
     const { goods, ages } = game.civilisation;
     assert.ok(goods.every((own) => Object.values(own).every((count) => count >= 0)));
-    assert.ok(ages.stones.length < 13 && [1, 2, 3, 4].includes(ages.age));
+    assert.ok(ages.stones.length <= Math.max(...ages.statue) && [1, 2, 3, 4].includes(ages.age));
     assert.equal(game.board.cards.length - 1 + game.pile.left, 96);
   }
 });

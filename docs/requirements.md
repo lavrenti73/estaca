@@ -796,5 +796,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R565 | 68 | Each creature has the student's recording: when it comes, and when somebody pokes it. | N238 | It comes in silence, or the Hydra sounds like the Harpies. |
 | R566 | 68 | The Owl and the Fox use a strange land gladly for a hole that no other tile fills. | N237 | They waste it where any tile would fit, and the bad hole stays. |
 | R567 | 68 | "How to play" says what a strange land is and what each of the four gives. | N236 | Somebody draws the first one and does not know where it may lie. |
+| R568 | 68 | No god and no catapult breaks a strange land. | N236 | A creature disappears together with its land. |
+| R569 | 68 | Whoever closes lands with a strange land sees what that gives: the 2 extra points for each land stand on the tile. | N236 | The score goes up and nobody sees why. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -57,11 +57,11 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D47 | Page | If the device asks for less motion, nothing fades or glides. | R25 | By eye |
 | D48 | Page | The banner is on the side of the player whose turn it is, and on the side of player 1 at the end. | R23 | Test |
 | D49 | Page | The message, which only a screen reader gets during a game, always starts with what to do. | R23, R91 | By eye |
-| D50 | Pile | No card of the pile has only one land on all its edges (until step 35 each land had one). | R26 | Test |
+| D50 | Pile | No card of the pile has only one land on all its edges (until step 35 each land had one). (Except the strange lands: D1073.) | R26 | Test |
 | D51 | Card | An edge can also be meadow, or a road across the meadow. Meadow fits only beside meadow, and a road only beside a road. | R27, R28 | Test |
 | D52 | Landscape | The meadow is never a landscape: it is never finished and never counted. | R27 | Test |
 | D53 | Landscape | A road goes from card to card through its road edges, and is finished when none of them is open. On a card with one road edge it ends there, at a city, a lake, a grove, a mountain or a small round building. | R29 | Test |
-| D54 | Landscape | A finished landscape always has at least two cards, also with coins (D372). | R35 | Test |
+| D54 | Landscape | A finished landscape always has at least two cards, also with coins (D372). (Except beside a strange land: D1075.) | R35 | Test |
 | D55 | Score | A finished road gives 1 point for each own card, with double points (three times since D549) from five cards and 2 extra for the last card. | R29 | Test |
 | D56 | Page | The cards look as in the mock-up. Every land has its own shapes: houses, ripples, trees or peaks. | R32 | By eye |
 | D57 | Page | A land crosses the edge of a card between 14 and 86 of 100, and a road crosses it at 50. So every border meets the border of the next card. | R36 | Test |
@@ -132,8 +132,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D124 | Page | Face to face, the bar on the side of player 2 names player 2 first, and the bar on the side of player 1 names player 1 first. | R67 | By eye |
 | D125 | Page | In every sentence the flag stands before "Player 1" or "Player 2" and never on another line than the name. A screen reader hears only the name. | R68 | Test |
 | D126 | Page | Beside the map the two players stand one above the other, because two names with flags do not fit side by side. On a narrow phone the gain sits on the corner of the name. | R66 | By eye |
-| D127 | Pile | For every two lands beside each other or opposite each other on a hole, a card of the pile fits, but not between a road and a lake, a grove or mountains (D554). There a coin helps. | R69 | Test |
-| D128 | Pile | Of the 216 ways in which three sides of a hole can look, a card of the pile fits at least 65 (83 before step 10, 118 until step 34, 110 in step 35). The two cards for the holes of the first picture went in step 34. | R69 | Test |
+| D127 | Pile | For every two lands beside each other or opposite each other on a hole, a card of the pile fits, but not between a road and a lake, a grove or mountains (D554). There a coin helps. (Since step 68 mountains share a card only with water: D1078. A strange land helps there.) | R69 | Test |
+| D128 | Pile | Of the 216 ways in which three sides of a hole can look, a card of the pile fits at least 65 (83 before step 10, 118 until step 34, 110 in step 35). The two cards for the holes of the first picture went in step 34. (At least 55 since step 68, and all 216 with a strange land.) | R69 | Test |
 | D129 | Controls | No text on the page can be selected, and a long press opens no menu of the browser. | R71 | By eye |
 | D130 | Page | A road that ends in the meadow ends at a round temple a little behind the middle of the card, 60 of 100 from where it comes in (81 until step 35). No card of the pile has a land beside such a road any more, so there is room (D559). | R72 | Test |
 | D131 | Page | The foot of every house, tree and peak is in its own land or on the meadow, never in another land, and no other land covers it. | R72 | Test |
@@ -207,22 +207,22 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D203 | Score | The T gives its owner 1 point for each of its roads that is finished, with the extras as always. One card can finish three roads at once. | R108 | Test |
 | D204 | Page | The three roads end at a round paved square, 16 of 100 around a well with a red roof. It stands 4 of 100 away from the side without a road, so that no lake, wall, tree or peak touches the well. | R109 | By eye |
 | D205 | Page | People on a road of a T turn back at the square. | R109 | Test |
-| D206 | Pile | Cards with a land on three sides: CCCM, CCCO, LLLC, LLLM, OOOL, MMMO 1, CCCR 2 (D553, D554). CCCP went in step 54. | R110 | Test |
+| D206 | Pile | Cards with a land on three sides: CCCM, CCCO, LLLC, LLLM, OOOL, MMMO 1, CCCR 2 (D553, D554). CCCP went in step 54. (CCCM and MMMO went in step 68.) | R110 | Test |
 | D207 | Page | On a card with a land on three sides the border goes in one bow around the meadow. | R110 | By eye |
-| D208 | Pile | Each of the four lands has cards from side to side with meadow on the other two: CPCP, LPLP, OPOP and MPMP, 3 each (2, 3, 4 and 4 since step 54, D803). | R111 | Test |
+| D208 | Pile | Each of the four lands has cards from side to side with meadow on the other two: CPCP, LPLP, OPOP and MPMP, 3 each (2, 3, 4 and 4 since step 54, D803). (MPMP 6 since step 68.) | R111 | Test |
 | D209 | Landscape | The two sides of such a card belong to one landscape, also when a road crosses it. | R111, R112 | Test |
 | D210 | Page | A land from side to side is narrow in the middle, so one sees what a road would cross. | R111 | By eye |
 | D211 | Board | A coin lets a road cross such a card from one meadow side to the other, if no card lies on the far side yet. | R112 | Test |
 | D212 | Card | A crossing has a balloon if the card has no road and has mountains on both sides of its way. Otherwise a card without a road has the boat. | R113 | Test |
 | D213 | Page | The balloon is red, white and gold, with a basket and a shadow on the mountains. It waits 3 s and flies 6.5 s, like the boat, and people ride in the basket. No water is dug, and the peaks stay, except where it lands. | R113 | By eye |
 | D214 | Pile | The pile has 96 cards, so that 2, 3 and 4 players get the same number. See "The 96 cards". | R114 | Test |
-| D215 | Pile | At least 70 of the 216 holes with three sides have a card that fits (140 until step 33, 130 in step 34, 120 in step 35). The hole with city at the top, mountains at the left and meadow at the bottom has none any more. | R115 | Test |
+| D215 | Pile | At least 70 of the 216 holes with three sides have a card that fits (140 until step 33, 130 in step 34, 120 in step 35). The hole with city at the top, mountains at the left and meadow at the bottom has none any more. (At least 60 since step 68, and all 216 with a strange land.) | R115 | Test |
 | D216 | Page | "What scores?" has one short paragraph with a picture for the balloon and one for the market. | R116 | By eye |
 | D217 | Page | A tapped balloon needs 3.4 s to rise, at most 2.6 cards high, while it shrinks to a tenth. It is a star for 2.6 s, and floats back in 4 s to where it was. A tap in between does nothing, nor does one when nothing moves. | R117 | Test |
 | D218 | Page | While a balloon is in space its time stands still. Who rides stays in it and flies along, and nobody gets on or off. | R117 | Test |
 | D219 | Controls | A tap on a balloon goes to it, but a marked square in front of it gets the tap first. | R117 | Test |
 | D220 | Pile | Four cards have a land on just two sides that touch, one of each kind (5 until step 33, none until step 37, D611). 14 have one land on two opposite sides, 9 on three sides, and none on all four (D553). | R118 | Test |
-| D221 | Pile | At least 70 of the 216 holes with three sides have a card (150 until step 33, 130 in step 34, 120 in step 35). | R119 | Test |
+| D221 | Pile | At least 70 of the 216 holes with three sides have a card (150 until step 33, 130 in step 34, 120 in step 35). (At least 60 without the strange lands since step 68, all 216 with them.) | R119 | Test |
 | D222 | Page | A road that comes to a land on the other three sides ends at its shore, wall or edge, and the land lies above the end of the road. | R120 | By eye |
 | D223 | Page | Beside a land that goes from side to side, another land reaches only 29 of 100 into the card (34 elsewhere), so that no cape touches a house or a tree there. | R72 | Test |
 | D224 | Page | One game has six days. Every sixth of the pile is one day. | R125 | Test |
@@ -250,7 +250,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D246 | Page | The last card of the computer has a blue line around it until the next card is revealed. | R129 | By eye |
 | D247 | Page | In the bar stands the flag and then the head of the Owl or the Fox, instead of "Player 2". It looks up while it thinks and smiles when it got points. Player 1 is "You". At the end the bar says "You win" or "The Fox wins". | R130 | Test |
 | D248 | Page | The icon for the home screen is a picture of 180 by 180 pixels inside the page, with no clear parts. The page gives its name, "Estaca", and asks for the full screen. | R131 | Test |
-| D249 | Pile | 96 cards: 88 without a labyrinth and 8 with one (H): HPPP 6 and HPHP 2. | R132, R194 | Test |
+| D249 | Pile | 96 cards: 88 without a labyrinth and 8 with one (H): HPPP 6 and HPHP 2. (8 of 96 since step 68, HPPP only: D1078.) | R132, R194 | Test |
 | D250 | Board | A labyrinth is a land like the others: it fits only beside a labyrinth. | R132 | Test |
 | D251 | Page | Every card with a labyrinth has its own maze of 8 by 8 rooms, where every room can be reached. The gates in the sides are always rooms 3 and 6, so the ways of two cards meet. Ochre floor, dark red walls, the horns of a bull on a red pillar. | R132 | Test |
 | D252 | Page | With 96 cards midnight comes after every 16 cards. | R132 | Test |
@@ -373,7 +373,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D369 | Page | Without movement she stands in the labyrinth, his eyes are open, and a tap does nothing. In a finished labyrinth lies only the thread. | R184 | Test |
 | D370 | Page | The newest labyrinth is the one with the card that was laid last. A new card in it changes nothing for her, unless her room is gone. His eyes are there unless a Minotaur is out: from the start, and again when the last one is a princess. | R185, R195 | Test |
 | D371 | Board | A road can cross a card for a coin only if both the side where it comes and the opposite side are meadow, and no card lies beyond. It holds for boat, balloon and bridge, and both ways round. | R186 | Test |
-| D372 | Landscape | A coin finishes only roads, and whatever the new card finishes by itself. Every finished land has at least two cards. | R186 | Test |
+| D372 | Landscape | A coin finishes only roads, and whatever the new card finishes by itself. Every finished land has at least two cards. (Except beside a strange land: D1075.) | R186 | Test |
 | D373 | Page | "What scores?" says that there must be meadow on both sides of the way, and that the ferryman never goes where a land touches the road. It also tells of the eyes in the labyrinth. | R186 | By eye |
 | D374 | Rival | The Owl and the Fox find their crossings with Board, as a person does. In simulated games each of them pays at least one coin in most games. | R187 | Test |
 | D375 | Civilisation | For each player it says for every building, for a gift and from the Classical Age on for every wonder that is left: the price, which goods are there, whether they have a place for it, and whether they can do it now. | R189 | Test |
@@ -386,7 +386,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D382 | Page | At the feet of Athena stands how many stones are missing until the next age. When she is finished it is gone. | R192 | Test |
 | D383 | Page | Sizes on the map, compared with the drawing: theatre 1, agora 0.78, harbour 0.95, taverna 0.95, great temple 1, wonders 1.2. Nothing is wider than its card. | R193 | Test |
 | D384 | Minotaur | Once he is a princess, the next finished labyrinth lets a new one out, with a new way and no goal. Circe can come again. The princesses are kept in the order in which they came. | R195 | Test |
-| D385 | Pile | Every card with a labyrinth has it on one side or on two opposite sides. | R194 | Test |
+| D385 | Pile | Every card with a labyrinth has it on one side or on two opposite sides. (Only on one side since step 68: D1078.) | R194 | Test |
 | D386 | Page | Every princess has her own picture and gets her own taps. Only the newest one comes out of the smoke. | R195, R142 | Test |
 | D387 | Page | The own plate: flag 42 and points of 31 pixels on the strong colour of the player. The others: flag 27, points 19, no box. The chest: five pictures of 33 pixels, each with its number below. Card and pile 62. Nothing overlaps with four players and points up to 999, on every layout and in the shortest bar. With four players around a table the sizes are 38 and 28, and 24 and 17; in bars shorter than 650 they are 28 and 22, and 20 and 16. | R196 | Test |
 | D388 | Page | On a phone all plates stand in one row, and below them card, pile and chest. Beside the map the plates stand two by two. | R196 | By eye |
@@ -533,13 +533,13 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D529 | Page | When a sound is over, nothing of it stays connected. The cicadas and the crickets play only while one can hear them, and the loudness of each changes in 40 steps, at most 80 times a day instead of twice a second. The sound asks the device for a middle reserve ("balanced"). | R267 | Test |
 | D530 | Page | The map gets about 30 new pictures a second and not 60, and what sways by itself takes its steps with them. This leaves the device time for the sound. Moving and zooming the map stay as smooth as before. | R267 | Test |
 | D531 | Page | Treasuries, ships, and the hammers and gold stars where one can build have plates of their own. Circe's temple is found where it stands, at the end of its road, however the card is turned. (It adds to D518.) (Changed by D997 in step 63.) | R262, R268 | Test |
-| D532 | Pile | The pile gets RRCP, RRPC, RRLP, RRPL, RROP, RRPO, RRMP and RRPM, three more PPRR, one more LPLP and one more OPOP. Out go both HRHR, two each of CRPR, LRPR, ORPR and MRPR, and CRLR, ORMR and CROR. (It changes D208 and D249. Three of the bends went in step 34 and one came, so 13 of the 96 cards bend. Since step 36 it is 9: PPRR 7, RRCP and RRPC.) | R269, R270, R271 | Test |
+| D532 | Pile | The pile gets RRCP, RRPC, RRLP, RRPL, RROP, RRPO, RRMP and RRPM, three more PPRR, one more LPLP and one more OPOP. Out go both HRHR, two each of CRPR, LRPR, ORPR and MRPR, and CRLR, ORMR and CROR. (It changes D208 and D249. Three of the bends went in step 34 and one came, so 13 of the 96 cards bend. Since step 36 it is 9: PPRR 7, RRCP and RRPC.) (4 bends since step 68.) | R269, R270, R271 | Test |
 | D533 | Card | The boat needs a lake or a grove on both sides of its way. A card with a road of its own has the bridge, and every other card the balloon. So no water runs through a labyrinth, and all its rooms stay. (It changes D502 and D360.) | R271 | Test |
 | D534 | Scourges | After each card Medusa goes one card towards the nearest land with a building or with room for one, where she has not been yet. A land where she stands counts as visited. When there is no other left, she begins anew. (It changes D426.) | R272 | Test |
 | D535 | Page | The chest of a treasury is 1.12 times its drawing instead of 0.95, and stands in front of the house, which is 0.78 times its drawing and a little to the right. Replaced by D1014 in step 63. | R273 | By eye |
 | D536 | Page | The summary page is made by a script that reads the pictures, numbers, prices, texts and sounds out of index.html. It is an artifact of its own and no part of the game. | R274 | By eye |
 | D537 | Pile | Out go CLCO, LOLM, OMOC, MCML, CLLP, OLLP, CCRR, OORR, MMRR, HCPO and HLPM. In come CPPP, LPPP, OPPP, MPPP, one more each of CPCP, LPLP, OPOP and MPMP, two more HPPP and one more RRRP. LRMR becomes LRRM: the same lake, mountains and road, but the road bends. Without it no card fits a corner with mountains and then a lake (R69). The crowded ones stay away, and D553 and D554 have the numbers of today. (It changes D208, D220, D221, D249 and D532.) | R275 | Test |
-| D538 | Pile | Only the four corners of D611 have a land on just two sides that touch (none until step 37), except a road. 15 have one land on two opposite sides, 8 on three sides and none on all four. At least 70 of the 216 holes with three sides have a card. | R275 | Test |
+| D538 | Pile | Only the four corners of D611 have a land on just two sides that touch (none until step 37), except a road. 15 have one land on two opposite sides, 8 on three sides and none on all four. At least 70 of the 216 holes with three sides have a card. (15, 6 and 0 since step 68, and 60 of the holes.) | R275 | Test |
 | D539 | Ages | Athena never needs fewer stones for the Classical Age than for the Archaic one, and more in a long game (since step 54 both are 5 in a normal game). (5 and 11 until step 46; the numbers are in D683.) | R276 | Test |
 | D540 | Game | Each player has 3 coins at the start and again 3 when an age begins. | R277 | Test |
 | D541 | Page | The Speaker asks the browser to be treated like a film (`navigator.audioSession.type = "playback"`, Safari from iOS 17) and gives that back when it falls silent. Out of sight it closes its sound, and in sight it begins a new one, because Safari does not always bring an old one back. If a touch finds that the sound has not moved for 1.5 seconds (`STUCK`), it also begins a new one. A sound that failed is tried again at the next touch. (It changes D497.) | R278 | Test |
@@ -554,12 +554,12 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D550 | Card | A crossing without an own road has the balloon if a city, mountains or a labyrinth lie on both sides of the way. Every other one has the boat. (It changes D502 and D533.) | R285 | Test |
 | D551 | Page | On each side with open meadow an arm runs out of the ferryman's water, 45 of 100 far, gets narrow and ends in reeds. On two such sides it looks like an S. It never runs towards a land or to the corner with the flag, and never leaves the card. Beside a lake his water runs into it. | R285 | Test |
 | D552 | Page | "What scores?" and the plate of an open land say "three times". The small print of the bar gives the points of a card, already times three. | R284 | Test |
-| D553 | Pile | One thing only, 70 cards (68 until step 54): CPPP 3, LPPP 6, OPPP 8, MPPP 7, CPCP 2, LPLP 3, OPOP and MPMP 4, HPPP 8, HPHP 2, CCPP, LLPP, OOPP and MMPP 1, PRPR 5, PPRR 5, RRRP 5, PPRP 4. (With D554 it replaces D548 and the numbers of D538.) | R286, R287 | Test |
-| D554 | Pile | Two or more, 26 cards: a city with a road CPRP 4, CCCR 2, RRCP and RRPC 1; two lands face to face CPLP 1, OPLP, MPCP, CPOP and LPMP 2, OPMP 3, with a way for a coin between them; a large land beside another CCCM, CCCO, LLLC, LLLM, OOOL and MMMO 1. Each two sides that meet at a corner still have a card, but not a road beside a lake, a grove or mountains. | R286, R287 | Test |
+| D553 | Pile | One thing only, 70 cards (68 until step 54): CPPP 3, LPPP 6, OPPP 8, MPPP 7, CPCP 2, LPLP 3, OPOP and MPMP 4, HPPP 8, HPHP 2, CCPP, LLPP, OOPP and MMPP 1, PRPR 5, PPRR 5, RRRP 5, PPRP 4. (With D554 it replaces D548 and the numbers of D538.) (Step 68 changes it: "The 96 cards".) | R286, R287 | Test |
+| D554 | Pile | Two or more, 26 cards: a city with a road CPRP 4, CCCR 2, RRCP and RRPC 1; two lands face to face CPLP 1, OPLP, MPCP, CPOP and LPMP 2, OPMP 3, with a way for a coin between them; a large land beside another CCCM, CCCO, LLLC, LLLM, OOOL and MMMO 1. Each two sides that meet at a corner still have a card, but not a road beside a lake, a grove or mountains. (Step 68 changes it: "The 96 cards".) | R286, R287 | Test |
 | D555 | Pile | The new cards of the Archaic Age are LPOP, OPPL, OOLO, PLPP, PLPL and PLLL, those of the Classical Age RPCP, PPOP, PMPM, PRCR, POPO and PPMP. Only a card with a city has a road. (It changes D448.) | R288 | Test |
 | D556 | Civilisation | A finished road is a trade road if one of its cards shows a city, and it also has a second card with a city, a village, a grove, a lake or mountains. A card that it crosses for a coin counts. (It changes D287.) | R289 | Test |
 | D557 | Page | "What scores?" and the plate of a road say the rule of D556, and that a land crossed for a coin counts. | R289 | By eye |
-| D558 | Ages | Athena needs only a few stones, so that every age can come in a game. (5 and 11 until step 46, D683.) | R290 | Test |
+| D558 | Ages | Athena needs only a few stones, so that every age can come in a game. (5 and 11 until step 46, D683.) (At most 12 since step 68: D1082.) | R290 | Test |
 | D559 | Page | Circe's temple is of white marble: a golden dome, a gold star, white columns, a lit door and two golden fires. The great temple has a golden roof with the same star. The sizes stand in D966. | R291, R495 | By eye |
 | D560 | Page | Seven scenes in a round picture that opens out of the square where it happens: the Minotaur leaps out of the labyrinth and roars, Circe steps out of her temple, she turns him into the princess, Scylla rises and a ship stops, three fish make her a nymph, Medusa turns houses and trees to stone, and a lake makes her a girl again and the colours come back. | R292 | Test |
 | D561 | Page | A scene takes 6.5 seconds. From the second time in a game on it takes 2, goes faster and has only its name, without the sentences and the small picture of what helps. It begins 0.5 to 2.7 seconds after the card. Two in one turn follow each other. They wait until everybody has read the welcome to a new age. The 5 points for the temple come when the scene has closed. (It adds to D266.) | R292, R294 | Test |
@@ -609,7 +609,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D608 | Page | The points for the temple stand on the map for 3 seconds after the last scene has closed, also when the next card was laid during the scene. | R307 | Test |
 | D609 | Page | While a scene is there or about to come, the evening waits: its sun, the points of the day and what Scylla takes come when the last scene has closed. An evening that waited stays also when the next card is laid. | R302, R307 | Test |
 | D610 | Page | A creature counts as explained when its scene has begun, not when it is only waiting. | R307 | Test |
-| D611 | Pile | The pile holds CCPP, LLPP, OOPP and MMPP once each, PRPR 6 instead of 8 times and PPRR 5 instead of 7 times. | R314 | Test |
+| D611 | Pile | The pile holds CCPP, LLPP, OOPP and MMPP once each, PRPR 6 instead of 8 times and PPRR 5 instead of 7 times. (PRPR and PPRR 2 each since step 68.) | R314 | Test |
 | D612 | Page | Below the plate of a gift stand two signs of 100 by 28, turned to the player: "+3 now" dark, "+6 later" gold with the head of the finished Athena. They cover neither her nor the goods. Replaced by D993 in step 63. | R315 | By eye |
 | D613 | Page | The price list shows "+6 later" for a gift in the same gold, with the same head. (Changed by D998 in step 63.) | R315 | Test |
 | D614 | Page | The plate that comes when somebody pokes Athena has one golden line: the flag of each player who gave, and 6 points for each gift. Without gifts the line is not there. Replaced by D994 in step 63. | R315 | By eye |
@@ -645,7 +645,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D646 | Page | The level of this swell is 0.2 instead of 0.6. It still takes 4 seconds, and stays more than twice as loud as the cicadas at noon. | R329 | Test |
 | D647 | Controls | "Who plays?" has two buttons in one frame above "Or play alone": "Normal, 96 cards" and "Long, 144 cards". Normal is chosen at first. They count for every game (since step 61). | R330 | Test |
 | D648 | Game | A game knows its length, normal or long, and gives it to the pile, to the days and to Athena. | R330 | Test |
-| D649 | Pile | In a long game the 48 cards of the table "The 48 extra cards" are shuffled into the pile from the beginning. | R330, R331 | Test |
+| D649 | Pile | In a long game the 48 cards of the table "The 48 extra cards" are shuffled into the pile from the beginning. (Since step 68 they are 11 roads, 24 with one land, 9 fillers and 4 strange lands.) | R330, R331 | Test |
 | D650 | Civilisation | A long game has nine evenings, one after every 16 cards as before. The sky passes nine days too. | R332 | Test |
 | D651 | Ages | In a long game she needs more stones than in a normal one. (6 and 13 until step 46; the numbers are in D683.) | R332 | Test |
 | D652 | Rival | It never overlooks a hole. A move that closes one counts 2 points more, and 2 points less for each hole that it makes and that no hidden card fits. It knows the kinds of card that are left, not their order. | R333 | Test |
@@ -679,7 +679,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D680 | Rival | The Owl and the Fox know this way too, and pay one coin for it. | R346 | Test |
 | D681 | Page | The square is gold like every square for a coin. "How to play" says that one coin joins two roads that face each other. | R346 | Test |
 | D682 | Ages | There are four ages. When Athena has the stones of the third age, the Hellenistic Age begins like the ages before it. | R347 | Test |
-| D683 | Ages | It knows the stones for each length: normal 5, 5, 4 and 9, long 8, 9, 7 and 16 (the first ones were 3, 5 and 9 until step 54). The last number is the Colossus. With three players it takes two thirds of each number and with four players half, rounded. | R348, R349, R410 | Test |
+| D683 | Ages | It knows the stones for each length: normal 5, 5, 4 and 9, long 8, 9, 7 and 16 (the first ones were 3, 5 and 9 until step 54). The last number is the Colossus. With three players it takes two thirds of each number and with four players half, rounded. (Step 68 changes the numbers: D1082.) | R348, R349, R410 | Test |
 | D684 | Ages | When the Colossus has all his stones he is finished: each gift for him pays 6 points, the age stays, and later stones are lost. | R349 | Test |
 | D685 | Civilisation | Whoever has 3 different goods can give them for 3 points until the last card, also when the statue is finished. | R350 | Test |
 | D686 | Civilisation | A wonder has a land, an age and points: lighthouse, oracle and stadium from the third age for 12 points, the Library (city) and the altar (mountains) from the fourth for 15. Nobody has to wait until the statue is finished. | R351, R352 | Test |
@@ -769,7 +769,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D799 | Scourges | Who has just woken can step back: it is not out, stands nowhere, and the story does not tell of it. The page lets it do so when an age begins, before it draws. What else the same turn has told is shown at once. | R408 | Test |
 | D800 | Page | When somebody enters the age, the monster comes in, on the place that the rules gave it, and the map is drawn once: smoke and sound at once, the popup 1.2 seconds later, for Talos 2.6. | R408 | Test |
 | D801 | Civilisation | Each chest holds 1 wood and 1 stone at the start, with "War" 1 wood and 1 bronze. | R409 | Test |
-| D803 | Pile | Seven tiles change: 2 CPPP, 1 CPCP, 2 CPRP, 1 CPLP and 1 CCCP go. 2 OPPP, 2 MPPP, 1 OPOP, 1 MPMP and 1 OPMP come. Of the 48 extra tiles 2 CPPP and 1 CPRP go, and 1 OPPP and 2 MPPP come, twice for Mayhem. With "Civilisation" 24 of 96, 35 of 144 and 46 of 192 tiles have a city (31, 45 and 59 before). | R411 | Test |
+| D803 | Pile | Seven tiles change: 2 CPPP, 1 CPCP, 2 CPRP, 1 CPLP and 1 CCCP go. 2 OPPP, 2 MPPP, 1 OPOP, 1 MPMP and 1 OPMP come. Of the 48 extra tiles 2 CPPP and 1 CPRP go, and 1 OPPP and 2 MPPP come, twice for Mayhem. With "Civilisation" 24 of 96, 35 of 144 and 46 of 192 tiles have a city (31, 45 and 59 before). (21 of 96 and 30 of 144 tiles have a city since step 68.) | R411 | Test |
 | D804 | Page | A good in the words of a land is its number and its picture, 26 pixels large. A price is the pictures with a plus. A screen reader still says the names. The words of a village, a temple, a treasury and an elephant use the same pictures. (Changed by D995 in step 63.) | R412 | Test |
 | D805 | Page | A good that somebody pays or gets is a number and its picture, 26 pixels large: in the welcome to an age, in the plates of Scylla, the catapult and the wonders, in Scylla's scene, and in "How to play". There the first lines name each good once. A screen reader says the names. | R413 | Test |
 | D815 | Civilisation | The goods of a finished land go to whoever closed it, and also to the one player with the most tiles in it. With as many tiles as another nobody has the most. | R421 | Test |
@@ -788,7 +788,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D837 | Game | An upgrade gives no points at once. | R428 | Test |
 | D838 | Civilisation | After one gift nobody can give again until the next tile lies. | R431 | Test |
 | D839 | Game | The next player can give again. | R431 | Test |
-| D840 | Ages | The stones for the three ages of Athena and for the Colossus. Normal game: 7, 9, 8, 11 for two players, 4, 5, 5, 8 for three, 3, 4, 4, 6 for four. Long game: 11, 14, 14, 20, then 7, 9, 8, 15, then 6, 7, 7, 11. (It changes D683.) | R432, R433 | Test |
+| D840 | Ages | The stones for the three ages of Athena and for the Colossus. Normal game: 7, 9, 8, 11 for two players, 4, 5, 5, 8 for three, 3, 4, 4, 6 for four. Long game: 11, 14, 14, 20, then 7, 9, 8, 15, then 6, 7, 7, 11. (It changes D683.) (Step 68 changes the numbers: D1082.) | R432, R433 | Test |
 | D841 | Ages | A gift brings 4 points when the statue is finished, not 6. (It changes D449 and D705.) | R432 | Test |
 | D842 | Ages | A finished Colossus counts no more gifts and no more stones. | R434 | Test |
 | D843 | Civilisation | When he stands, nobody can give, and the price list has no gift. (It changes D684.) | R434 | Test |
@@ -817,7 +817,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D735 | Civilisation | With 5 kinds a player keeps 2. A tap on a good that would go keeps it, and the one kept longest goes instead. A tap on a pale good gives it, and keeps the one that they have least of. | R373 | Test |
 | D736 | Controls | A tap on any of the goods on the plate changes the choice, and the plate stays open. | R373 | Test |
 | D737 | Page | The plate of a gift shows 5 stones as soon as bronze is in it for the Colossus. With five kinds it is larger: three goods above, two below. Replaced by D993 in step 63. | R372, R373 | By eye |
-| D738 | Pile | 96 cards, 10 with a labyrinth: HPPP 8, HPHP 2. PRPR 5 and MPPP 5. | R374 | Test |
+| D738 | Pile | 96 cards, 10 with a labyrinth: HPPP 8, HPHP 2. PRPR 5 and MPPP 5. (Step 68 changes it: D1078.) | R374 | Test |
 | D739 | Page | Bronze is three ingots, in the chest after the stone. The chest is narrower on a phone (up to 415, 385 and 340 pixels) and beside the map. The bars for two and for one alone are 672 and 594 pixels wide, and the plate of the Owl or the Fox 384. | R375 | By eye |
 | D740 | Page | A labyrinth that one holds, "How to play", the price list and the welcome to the Hellenistic Age speak of bronze. | R370, R372 | Test |
 | D741 | Rival | The Owl and the Fox use bronze by the same rules. The Fox counts a bronze as a good and its 5 points when it closes a labyrinth or mountains. | R371 | Test |
@@ -951,20 +951,22 @@ So before this step more than half of the games with Medusa never showed anythin
 
 Each letter is one edge, clockwise from the top: C city, L lake, O olive grove, M mountain, P meadow, R road, H labyrinth. The starting card is CRPR.
 
-One thing only, 70 cards:
+Strange lands, 8 cards: XXXX (X fits beside everything, step 68).
 
-- Roads: PRPR 5, PPRR 5, a village RRRP 5, a temple PPRP 4.
-- One land that ends: CPPP 3, LPPP 6, OPPP 8, MPPP 7, HPPP 8.
-- Side to side: CPCP 2, LPLP 3, OPOP and MPMP 4 each, HPHP 2.
+One thing only, 67 cards:
+
+- Roads: PRPR 2, PPRR 2, a village RRRP 3, a temple PPRP 4.
+- One land that ends: CPPP 3, LPPP 6, OPPP 10, MPPP 10, HPPP 8.
+- Side to side: CPCP 2, LPLP 3, OPOP 4, MPMP 6.
 - Two sides that touch: CCPP, LLPP, OOPP and MMPP 1 each (step 38).
 
-Two things, 26 cards:
+Two things, 21 cards:
 
 - A city with a road: CPRP 4, CCCR 2, RRCP 1, RRPC 1.
-- Two lands face to face: CPLP 1, OPLP, MPCP, CPOP and LPMP 2 each, OPMP 3.
-- A large land beside another, one each: CCCM, CCCO, LLLC, LLLM, OOOL, MMMO.
+- Two lands face to face: CPLP 1, OPLP and CPOP 2 each, LPMP 4.
+- A large land beside another, one each: CCCO, LLLC, LLLM, OOOL.
 
-City, lake, grove and mountains have 33, 26, 30 and 29 edges in the pile, the labyrinth has 12 and roads have 50. The starting card is CRPR, and no card in the pile is like it.
+City, lake and grove have 28 edges each in the pile, mountains 29, the labyrinth 8 and roads 31. The starting card is CRPR, and no card in the pile is like it.
 
 ### Step 36: structures that stand alone
 
@@ -1557,7 +1559,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D898 | Pile | CCPP, LLPP, OOPP and MMPP come twice in a long game. Each takes the place of a tile where the same land goes straight on (CPCP, LPLP, OPOP, MPMP). So there are still 144 tiles. | R462 | Test |
 | D899 | Page | The bar at the edge is 620 pixels long for one player and 704 for two (it was 594 and 672), the plate of the Owl and the Fox 404 (384). The own plate has 6 pixels less inside. | R461 | Test |
 | D900 | Page | With four players around the table the points of the others stand below their flags, like the numbers of the goods below their pictures. Replaced by D999 in step 63. | R461 | By eye |
-| D901 | Page | The recordings may have 1050 KB, not 1000. Five are new, and the voice of Talos that a program had made is gone. | R458, R460 | Test |
+| D901 | Page | The recordings may have 1050 KB, not 1000. Five are new, and the voice of Talos that a program had made is gone. (1450 KB since step 68: D1089.) | R458, R460 | Test |
 | D902 | Page | Four kinds of goods get the same larger plate as five (65, not 54), two by two, 0.9 as large, so that all of them lie on it. The points stand below the plate. (Changed by D993 in step 63.) | R468 | Test |
 | D903 | Page | The music has the five tones of the song of the game (D, E, G, A, C), from a low D to a high E. All of them come from the high note of the student, played higher or lower. The class Composer makes the phrases up, and knows no sound and no page. | R463 | Test |
 | D904 | Page | Three moods. "Single notes": two to four notes that come to rest on D or A. "A small tune": a question and an answer that ends on D. It stays for three rounds, a little different each time, and then a new one comes. "Wind in the strings": one or two open chords, string by string. No phrase comes twice in a row. | R463 | Test |
@@ -1728,8 +1730,10 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1086 | Page | The creatures change their picture ten times a second (`STOP_MOTION`), and nothing else does. They stay at home about 5 seconds, walk 2.8 to a tile next to it, rest 2.6 and go on (`ROAMS`), never to a building, a monster or another strange land. The dragon stays. When animals stand still, they do too. | R562 | Test |
 | D1087 | Page | A tap on a creature answers with movement (`HABITS`) and no popup. The Hydra gets one head more each time, up to 9, and has 5 again after 20 seconds. | R563 | Test |
 | D1088 | Page | A tap on a strange land beside its creature, or a long press, opens its medallion: picture, name, and what it gave. A strange land in the hand says what it would bring. | R564 | Test |
-| D1089 | Page | Four recordings: when the creature comes, 1.5 seconds after the tile, and at once when it is poked. All recordings together stay below 1,400 KB of text. | R565 | Test |
+| D1089 | Page | Four recordings: when the creature comes, 1.5 seconds after the tile, and at once when it is poked. All recordings together stay below 1,450 KB of text. | R565 | Test |
 | D1090 | Page | "How to play" has the part "Strange lands", with each creature and its trick in symbols, for a game with goods and for one without. | R567 | Test |
+| D1091 | Wrath | It spares strange lands, like small temples. Catapults cannot aim at them either. | R568 | Test |
+| D1092 | Score | Whoever lays a strange land gets the usual 2 extra for each land that it finishes, and that number stands on the strange land. | R569 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

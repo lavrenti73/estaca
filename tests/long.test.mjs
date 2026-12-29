@@ -41,12 +41,13 @@ test("D648: the chosen length counts for every number of players, alone or toget
   document.querySelector = querySelector;
 });
 
-test("D649: the 48 extra cards are 15 roads, 21 with one land and 12 fillers, and no temple is among them", () => {
+test("D649: the 48 extra cards are 11 roads, 24 with one land, 9 fillers and 4 strange lands, and no temple is among them", () => {
   const cards = Object.entries(lengths().long.more).flatMap(([edges, count]) => Array(count).fill(edges));
   const roads = cards.filter((edges) => edges.includes("R")), others = cards.filter((edges) => !edges.includes("R"));
-  assert.deepEqual([roads.length, others.filter((edges) => things(edges) === 1).length, others.filter((edges) => things(edges) === 2).length], [15, 21, 12]);
+  assert.deepEqual([roads.length, others.filter((edges) => things(edges) === 1 && edges !== "XXXX").length, others.filter((edges) => things(edges) === 2).length], [11, 24, 9]);
+  assert.equal(cards.filter((edges) => edges === "XXXX").length, 4);
   assert.ok(roads.every((edges) => !/[LOMH]/.test(edges)), "a road shares a card only with a city");
-  assert.ok(others.filter((edges) => things(edges) === 2).every((edges) => edges.includes("PP")), "the two lands of a filler touch");
+  assert.ok(others.filter((edges) => things(edges) === 2).every((edges) => edges.includes("PP") || edges === "LPMP"), "the two lands of a filler touch");
   const temples = (pile) => pile.cards.filter((edges) => new Card(edges).hasTemple).length;
   assert.equal(temples(new Pile(lengths().long)), temples(new Pile()));
   assert.equal(temples(longGame().pile), 1, "with ages one temple is there from the beginning");
@@ -65,8 +66,8 @@ test("D651: in a long game Athena needs more stones than in a normal one", () =>
     ages.raise(0, first);
     return [first, ages.missing];
   };
-  assert.deepEqual(needs(new Ages(2, lengths().long)), [11, 14]);
-  assert.deepEqual(needs(new Ages(2)), [7, 9]);
+  assert.deepEqual(needs(new Ages(2, lengths().long)), [14, 20]);
+  assert.deepEqual(needs(new Ages(2)), [9, 12]);
 });
 
 test("D652: closing a hole counts 2 points more, and making one that no hidden card fits 2 points less", () => {

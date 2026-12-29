@@ -142,8 +142,8 @@ test("D839: the next player can give again", () => {
 
 test("D840: the stones of each statue, by players and by length", () => {
   const needs = (length, players) => plain(new Ages(players, read("LENGTHS")[length]).statue);
-  same([2, 3, 4].map((players) => needs("normal", players)), [[7, 9, 8, 11], [4, 5, 5, 8], [3, 4, 4, 6]]);
-  same([2, 3, 4].map((players) => needs("long", players)), [[11, 14, 14, 20], [7, 9, 8, 15], [6, 7, 7, 11]]);
+  same([2, 3, 4].map((players) => needs("normal", players)), [[9, 12, 10, 14], [5, 8, 7, 10], [3, 5, 6, 8]]);
+  same([2, 3, 4].map((players) => needs("long", players)), [[14, 20, 18, 26], [9, 13, 11, 19], [6, 10, 10, 15]]);
 });
 
 test("D841: a gift brings 4 points when the statue is finished", () => {
@@ -341,7 +341,7 @@ test("D853: a tap on a building finds it, plays its sound and lets the land belo
   same(heard, ["city"]);
   assert.match(told[0], /theatre/i);
   assert.equal(page.poke.tap(x + 900, y + 900), false, "nothing stands there");
-  const controls = Object.assign(controlsOf({ game, poke: { tap: () => true }, maze: { tap: () => false }, explainer: { hide() {} }, life: { touch: () => touched.push("land") } }), { closePrice: () => false, closeFish: () => false });
+  const controls = Object.assign(controlsOf({ game, poke: { tap: () => true }, strangers: { tap: () => false }, maze: { tap: () => false }, explainer: { hide() {} }, life: { touch: () => touched.push("land") } }), { closePrice: () => false, closeFish: () => false });
   controls.tapMap({ target: { closest: () => null, dataset: {} }, clientX: 1, clientY: 1 });
   same(touched, ["land"]);
 });
