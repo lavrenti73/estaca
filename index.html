@@ -67,7 +67,7 @@
   #under, #walks, #flags, #beasts, #built { pointer-events: none; }
   /* The map has two sides: the sheets below it exist twice. "away" is the side that nobody sees. */
   .sheet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform, opacity; } #land.sheet, #map.sheet { pointer-events: auto; }
-  .sheet .lifted { visibility: hidden; } .sheet-land :is(.flame, .snaps) { animation: none; } .sheet.away { visibility: hidden; }
+  .sheet .lifted { visibility: hidden; } .sheet-land :is(.flame, .snaps) { animation: none; } .sheet.away { visibility: hidden; } body:not(.turning) :is(.sheet.away, #edge, #underside) { display: none; }
   #cave { position: absolute; inset: 0; opacity: 0; pointer-events: none; will-change: opacity; background: radial-gradient(120% 60% at 50% 108%, #7a2f12 0, #3a1d12 32%, #0000 70%), linear-gradient(#0b1011, #141c1d 45%, #1f2523); }
   #cave svg { position: absolute; left: 0; top: 0; width: 100%; height: 34%; }
   #edge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -15273,7 +15273,7 @@ class MapTurn {
     setPicture(byId("underside"), this.undersidePicture(game.board, gate));
     if (!(await this.turnTo(1, side, MapTurn.mirrored(whole, gate)))) return;
     document.body.classList.add("hades");
-    byId("underside").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, delay: 250, fill: "backwards", easing: "ease-in-out" });
+    byId("underside").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 950, delay: 150, fill: "backwards", easing: "ease-in-out" });
     byId("underside").style.opacity = 0;
     byId("under").animate([{ opacity: 0 }, { opacity: 1 }], 900);
     this.goOn();
