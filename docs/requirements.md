@@ -256,6 +256,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N242 | "if someone places the entry to hades, the map rotates and we can place laberynthian titles - and we go back until all of them are placed", "it is about building structures: they bring just points - nothing else", "at least 10 [rounds] for 2 playrs" | (not asked) |
 | N243 | "maybe it is a colab game and we need to chase the ghosts together?", "the more we get, the more points we get?" | (not asked) |
 | N245 | "maybe that is the game... it is a chance game.. whoever placed the winner wins?", "it's like the daily income", "the daily fight :)", "it happens whenever it happens during the day and they go home and get better for the next day:)", "all the mini monsters can fight..", and on the Harpies: "sometimes they are stuttering, while the rest behaves well" | (not asked) |
+| N246 | "can we just remove some of the eagles? maybe not all mountains need one.. only the bigger ones (3+ tiles)" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -837,5 +838,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R602 | 73 | All monsters of the strange lands can fight: the Hydra, the skeletons, the Harpies and the dragon, who stays at home and is visited there. | N245 | One of them never fights although a rival is there. |
 | R603 | 73 | The Harpies fly equally smoothly everywhere, and no monster turns round on arriving because another one took its place. | N245 | The Harpies stutter while everything else moves well. |
 | R604 | 73 | A fight on a full map is as smooth as the scenes of version 85. | N245, N244 | The map gets slow during a fight. |
+| R605 | 73 | A buzzard circles only over mountains of 3 tiles or more, finished or not. This replaces the buzzard over every mountain range of R30. | N246 | A bird circles over mountains of one or two tiles, or none over larger ones. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

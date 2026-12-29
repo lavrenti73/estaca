@@ -655,3 +655,19 @@ Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code revie
 **Version 85**, after the student had played 84: the island began to turn more than 4 seconds after the gate was laid, because it waited for points and popups. Now it takes 1.0 second, measured in Chromium. When the gate closes a land, its points appear after the way back. Cerberus has two recordings of his own; which of the two files is the growl was measured, not heard.
 
 **The student's verdict on steps 71 and 72:** "Accept version 85", by card, 29 December, 22:02. Which "Fails if" and "Not met if" the student looked at, how the two recordings sound, and how smooth it is on the Mac and the iPad, was not said.
+
+## Step 73, version 86: the daily fight, calm Harpies, fewer buzzards
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design, Implementation | Phase before | `verify.mjs`: no gap for N245, N246, R597 to R605, D1117 to D1128. No new box |
+| Implementation | Design | 1509 tests, 20 more than before. In the last run one failed: D659 (step 45). It fails by chance, in 5 of 40 runs on version 85 and in 7 of 40 on version 86, and was not changed here. All others pass. The new ones failed on version 85, except one that only forbids something. Three things were broken on purpose: a buzzard from 2 tiles on, no way home after a fight, 60 to 40 instead of half and half. A test failed each time |
+| R597, R598, R602 | | Nine whole games in Chromium, with the fight coming by itself: 2 to 3 fights in the last three days of each, all six pairs seen, never two on a day. No error |
+| R599 | | All 12 endings looked at as sheets of pictures. The first seven seconds are the same, picture by picture |
+| R601 | | All nine wounds looked at on their tiles |
+| R603 | | In Chromium each picture of a resting Harpy stayed 300 ms in version 85, and 100 ms now, as in flight. Short rests in 240 simulated minutes: 97 before, 21 now |
+| R604 | | Work for one picture in WebKitGTK, Safari's engine, on the same late map (calculating and painting together). Twelve monsters on one spot, close: 21 ms in version 85, 24 ms in version 86. The whole map: 40 and 40 ms. A fight: 39 and 41 ms. Differences of 2 ms also appear between two runs of the same version |
+| | | 24 whole games with gods who break tiles, also below a fight: nobody is lost, no error |
+
+Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review.
+

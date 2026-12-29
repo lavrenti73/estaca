@@ -67,7 +67,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D57 | Page | A land crosses the edge of a card between 14 and 86 of 100, and a road crosses it at 50. So every border meets the border of the next card. | R36 | Test |
 | D58 | Page | The border between is jagged, water the most and city walls the least. Every card has its own line and keeps it when it is turned or placed. | R36 | Test |
 | D59 | Page | A corner where four cards meet is filled only if all cards there have the same land. Otherwise it is meadow. | R36 | By eye |
-| D60 | Page | A card with one land has its own large animal. Every other city, lake and grove has a smaller one, on the card with the most of that land. One buzzard circles over each mountain range, always at full size and with a light outline. | R30 | By eye |
+| D60 | Page | A card with one land has its own large animal. Every other city, lake and grove has a smaller one, on the card with the most of that land. One buzzard circles over each mountain range of 3 tiles or more (D1128), always at full size and with a light outline. | R30 | By eye |
 | D61 | Page | One person walks for every two cards of a road, at most four on a road. They go from card to card to the end and back. All people have the same size: in every city, on every road, and in a celebration. | R30 | By eye |
 | D62 | Page | When a landscape is finished, each of its cards celebrates as in the mock-up. The next player can go on at once, and that ends it. | R34 | By eye |
 | D63 | Page | A thin, half see-through gold line goes around the new card and around what it finished. It shows for 1 second and then fades in 0.4 seconds. It does not come back for the same card. | R34 | By eye |
@@ -1744,7 +1744,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1100 | Page | The Hydra, the skeletons and the Harpies rest 8 to 13 seconds, then walk 2 to 5 tiles over the map, 2.8 seconds for each, and one time in four they go home (`ROAMS`). They may pass a building, a monster or a strange land, but choose none of them to rest on. The dragon stays with his fleece. | R573 | Test |
 | D1101 | Page | The skeletons never enter a lake. The Hydra swims: in a lake one sees only what is above the water. The Harpies fly over everything. | R573 | Test |
 | D1102 | Page | When a god breaks the tile below a creature, it is at home again. When he breaks its way, it looks for another one. | R573 | Test |
-| D1103 | Page | The first two meet after 25 seconds at the earliest, then there are 40 to 80 seconds between two scenes, and never two at once. They meet where few buildings hide them, at most 12 tiles of walking in all, and give up after 45 seconds. The two scenes take turns if both are possible. With less motion nobody meets. | R574 | Test |
+| D1103 | Page | The first two meet after 25 seconds at the earliest, then there are 40 to 80 seconds between two scenes, and never two at once. They meet where few buildings hide them, at most 12 tiles of walking in all, and give up after 45 seconds. The two scenes take turns if both are out: they wait up to 40 seconds for the other one. With less motion nobody meets. | R574 | Test |
 | D1104 | Page | The Hydra's scene, 11.8 seconds: one skeleton steps forward, she sniffs at him, he cuts off a head. While he cheers, two grow. He looks at the heads, at his sword, at the heads, drops it, and all run to the next tile. Afterwards she keeps one more head for 20 seconds, 9 at most. | R575 | Test |
 | D1105 | Page | The stolen skull, 12.2 seconds: a Harpy dives, takes the skull and flies a round. Its owner stumbles after her with his arms out and knocks two others over. She lets it fall, it lands the wrong way round, he turns it, and shakes his sword at her. | R576 | Test |
 | D1106 | Page | A scene changes no points and no goods and opens nothing. A tap on who plays only makes the sound. The scene uses the recordings of its creatures, and only when one can see it. | R577 | Test |
@@ -1771,6 +1771,18 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1114 | Sinking | Beside the weight that the island can lose there is a second secret: the round after which it breaks in any case, drawn anew in each game (`SINKING.rounds`). It breaks when everybody still there has had as many turns. By the student's wish the numbers stand only in the code. | R594 | Test |
 | D1115 | Sinking | The Owl and the Fox grow more afraid with each late round, by another measure in each game (`SINKING.nerve`). They do not know the secret. The sea and the drum grow wilder with the rounds too. | R594, R595 | Test |
 | D1116 | Page | The tunes of the lyre are one and a half times as loud (`TUNES_LOUDER`). The drum of the sinking island, the cicadas and everything else stay. | R596 | Test |
+| D1117 | Game | The hour of the game comes from the tiles that are laid, never from the clock. Each day has one secret moment between a quarter and two thirds of the day (`FIGHT.hours`), drawn anew. The fight can begin from then until the late afternoon. Two rivals who cannot reach each other by then do not fight that day. There is none in the underworld or after the end. | R597 | Test |
+| D1118 | Game | When the two stand face to face, chance decides, half and half, and the player who laid the tile of the winner gets 5 points (`FIGHT.points`). | R598 | Test |
+| D1119 | Page | Only monsters of different players fight. Each of the six pairs that can meet has the same chance: Hydra and skeletons, Harpies and skeletons, Harpies and Hydra, skeletons and dragon, Hydra and dragon, Harpies and dragon. The dragon stays at home, and the other one comes to him. | R597, R602 | Test |
+| D1120 | Page | Each pair has two endings, a film of 12 to 15 seconds each. Until about the seventh second both are the same, picture by picture. Heads grow and they run, or they cut faster. She drops the skull, or they pull her down. The necks get into a knot, or a Harpy is bitten and spat out. The fleece is carried away, or a roar turns them into heaps of bones. The dragon is sung to sleep, or his breath lays her necks flat. A bitten nose, or a Harpy full of soot. | R599, R602 | Test |
+| D1121 | Page | The round emblem of its player hangs over each of the two during such a fight, and only then. When all have seen who won, the winner's emblem grows, the other falls down, and a second later the 5 points fly from there to the bar. Until then the bar does not show them. | R600 | Test |
+| D1122 | Page | Afterwards both go home and rest until the next morning. The loser looks hurt until then: fewer heads, a knot or flat necks, soot or a plaster, skulls the wrong way round, a red nose, a bare oak or a deep sleep. In a scene without points nobody is hurt for longer than before. | R601 | Test |
+| D1123 | Page | The Harpies get ten pictures a second at rest too, because they fly on. The others need only a third, because they stand still. Each creature counts its pictures from its own turn, so none is left out or shown twice. | R603 | Test |
+| D1124 | Page | A tile to which somebody is on the way is taken for everybody else. One may pass there. | R603 | Test |
+| D1125 | Page | When something is built on the tile where a creature rests, it leaves after a second. | R603 | Test |
+| D1126 | Page | Nobody is called away on the way to a tile of its own: only who rests is called to a scene or a fight. | R603 | Test |
+| D1127 | Page | A fight likes open meadows. The signs of what one can build turn pale while they are in front of it, and one can still tap them. | R600 | By eye |
+| D1128 | Page | A buzzard circles over mountains from 3 tiles on (`BUZZARD_FROM`), finished or not. The buzzards that celebrate finished mountains stay, and a tap still sends the snow down. | R604, R605 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1881,3 +1893,18 @@ Two to four Owls, 200 games for each line. "Calm" is the mix in the game.
 | 4 | 8 | 15.1 | 6.1 to 6.5 | 53 to 56 |
 
 A wilder mix leaves most structures open (5.9 to 9.9 closed, 3.6 to 5.4 shades). One with more ends has almost no structure of 4 tiles or more. The two numbers in a cell: Owls that do not look at the shades, and Owls that like them.
+
+## Step 73: how often they fight, simulated
+
+40 games each, played by Owls. "Changes the winner" is the share of games that somebody else would have won without the fights.
+
+| Points | With Civilisation | Without |
+|---|---|---|
+| 3 | 3 of 100 | 15 of 100 |
+| **5** | 3 to 5 of 100 | 15 of 100 |
+| 8 | 5 to 8 of 100 | 28 of 100 |
+| 10 | 8 to 10 of 100 | 30 of 100 |
+
+A game has 4 to 5 fights, a long one 8. The first comes on about the third day, when two rivals are out.
+
+**The calmer Harpies**, 12 late maps of 20 minutes each: very short rests fell from 97 to 21, and nearly all that are left come right after a scene, when somebody stands where there is no room.

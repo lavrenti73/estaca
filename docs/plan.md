@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 73, the daily fight of the monsters, is in Requirements. The mock-up shows three fights with two endings each, and Harpies that no longer stutter. It waits for the student: is this what you want? Version 85 is the game on main.
+**Now:** Step 73, the daily fight of the monsters, is built as version 86 and is in Validation. The student plays it and says "accept" or what to change. Version 85 is the game on main.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -77,7 +77,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 70 | Watch the new monsters walk over the whole map and meet: a skeleton cuts a head off the Hydra, and a Harpy steals a skull | accepted |
 | 71 | Lay the gate of Hades, see the island turn over like a coin, build labyrinths and fields of Asphodel below, and chase the shades together | accepted |
 | 72 | Play on smoothly when all monsters come together, see a skeleton fall into the water, and reach the end of the sinking island sooner | accepted |
-| 73 | See two monsters of different players fight once a day, at a surprise moment, with 5 points for whoever laid the winner | requirements |
+| 73 | See two monsters of different players fight once a day, at a surprise moment, with 5 points for whoever laid the winner | validation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

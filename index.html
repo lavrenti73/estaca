@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="85">
+<meta name="version" content="86">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -897,6 +897,7 @@
   <p><svg viewBox="-24 -34 46 58" data-strange="teeth"></svg><span>Out of the dragon's teeth climb the <b>skeletons</b>: one for <b>each tile around</b>, corners too, and <b>1 point</b> for each. Then they march over the map. Lay a tile with <b>water</b> right beside them, and one falls in: <b>4 points</b> for you! Each band falls for it <b>once</b>.</span></p>
   <p><svg viewBox="-38 -36 76 64" data-strange="harpies"></svg><span>The <b>Harpies</b> <span class="withGoods"><b>steal 1 good</b> for you. They take it from the other player with the <b>most points</b> who has any. They never take bronze</span><span class="noGoods">bring you <b>2 points</b></span>.</span></p>
   <p><svg viewBox="-46 -40 98 66" data-strange="fleece"></svg><span>The <b>Golden Fleece</b> gives you <b>5 points</b>. Its dragon never leaves it. Let him sleep, or tap him!</span></p>
+  <p><b>Once a day</b>, when nobody expects it, <b>two monsters of different players fight</b>. Their emblems hang above them. <b>Chance</b> decides who wins. The player who laid the winner gets <b>5 points</b>. Then both go home, and in the morning they are well again.</p>
   <p><svg viewBox="-46 -56 96 86" data-strange="hades"></svg><span>Lay the <b>gate of Hades</b>, and the island turns over. Below, everybody lays tiles until none are left. Labyrinths and fields bring points to those who build them. Close one with a <b>shade</b> on its tiles, and you catch it: the first brings <b>1 point</b>, the second <b>2</b>, the third <b>3</b>, to every player. Then the island turns back.</span></p>
   <p>These creatures are in nobody's way, and nobody can break their lands.</p>
   </div>
@@ -971,6 +972,9 @@ const BIG_LANDSCAPE = 4; // from this many cards, every card counts so many time
 const BIG_COUNTS = 3;
 const BIG_BRINGS = 2; // and it gives its goods so many times
 const LAST_CARD_EXTRA = 2;
+// The daily fight between two monsters of different players. "hours" is the part of a day in which the surprise comes, and at "morning" everybody is well again.
+// Two who are farther apart than "together" tiles do not meet, and they look for each other for as many seconds as their "patience".
+const FIGHT = { points: 5, hours: [0.27, 0.62], ends: 0.74, morning: 0.2, together: 40, patience: 100 };
 const SPLASH = 4; // points for whoever lays water beside the skeletons while they are out: one of them falls in
 const COINS = 3; // for the ferryman and for bridges: each player, for the whole game
 const CIRCE_STEPS = { alone: 2, withTemple: 3 }; // cards she walks in a turn, and with a great temple on the map. The Minotaur walks one
@@ -3311,6 +3315,8 @@ class Game {
     this.hand = null; // the revealed card
     this.chosen = null; // the square where the card is shown, but not yet placed
     this.newest = { row: 0, column: 0 };
+    this.hour = 0; // how many days have passed, by the tiles that are laid
+    this.fight = { day: -1, from: 0, isOver: true }; // the fight of this day, and from which hour on it can begin
     this.splashed = new Set(); // the fields of dragon's teeth, by their square, whose skeletons have fallen for the water: once a game each
     this.tricks = new Map(); // by its square: what each strange land did, and for whom
     this.coins = Array(players).fill(COINS);
@@ -3614,6 +3620,7 @@ class Game {
       this.score.loseToScylla(this.civilisation.unfed);
     }
     this.laid++;
+    this.passTime();
     this.blow = this.wrath?.cardLaid(this) ?? null;
     this.coinTaken = false;
     this.hand = null;
@@ -3660,6 +3667,26 @@ class Game {
     this.splashed.add(key);
     this.score.give(laid.player, SPLASH);
     return { player: laid.player, points: SPLASH, square: { row: laid.row, column: laid.column } };
+  }
+  // The hour never goes back, also when new tiles come into the pile.
+  passTime(chance = Math.random) {
+    this.hour = Math.max(this.hour, (this.days * this.laid) / (this.laid + this.pile.left));
+    const day = Math.floor(this.hour);
+    if (day !== this.fight.day) this.fight = { day, from: day + FIGHT.hours[0] + (FIGHT.hours[1] - FIGHT.hours[0]) * chance(), isOver: false };
+  }
+  get isFightDue() {
+    return !this.over && !this.isUnderworld && !this.fight.isOver && this.hour >= this.fight.from && this.hour % 1 < FIGHT.ends;
+  }
+  // How many mornings there have been.
+  get mornings() {
+    return Math.floor(this.hour + 1 - FIGHT.morning);
+  }
+  // Two monsters stand face to face, and here is whose they are. Chance decides, half and half. Gives which of the two wins.
+  decideFight(players, chance = Math.random) {
+    const wins = chance() < 0.5 ? 0 : 1;
+    this.fight.isOver = true;
+    this.score.give(players[wins], FIGHT.points);
+    return wins;
   }
   // After the last tile, and after what the gods break then: a game that is over never begins again.
   closePile() {
@@ -3991,7 +4018,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 85, made: "29 Dec 2026, 21:57" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 86, made: "29 Dec 2026, 22:33" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -4536,6 +4563,7 @@ const DOLPHIN =
   `<circle cx="11" cy="-1" r="1.1" fill="#17323f"/>`;
 const WINGS =
   "M0,-7C5,-9 11,-10 17,-8L28,-1L26,2L29,3.5L25,5L26,8C18,4 9,5 4,6L6,14L2,13L0,15L-2,13L-6,14L-4,6C-9,5 -18,4 -26,8L-25,5L-29,3.5L-26,2L-28,-1L-17,-8C-11,-10 -5,-9 0,-7z";
+const BUZZARD_FROM = 3; // tiles: over smaller mountains no buzzard circles
 const BUZZARD =
   `<path d="${WINGS}" fill="#5a3422" stroke="#fff8e2" stroke-width="1.8" stroke-linejoin="round"/>` +
   fill("#c99a63", "M8,-6C13,-7 17,-5 22,-1C17,-1 12,0 7,2zM-8,-6C-13,-7 -17,-5 -22,-1C-17,-1 -12,0 -7,2z") +
@@ -7780,11 +7808,12 @@ class Life {
     this.living = living.map((one, i) => ({ ...one, element: elements[i] }));
   }
   // Each card with one land has its own animal. A landscape without such a card has a smaller one.
-  // Only the buzzard is always large, and alone over its mountains.
+  // Only the buzzard is always large, and alone over its mountains, and small mountains have none.
   animalsIn({ land, cards }) {
     const placed = [...cards];
     const sides = ({ card }) => card.edges.split(land).length - 1;
     const full = placed.filter((one) => sides(one) === 4);
+    if (land === MOUNTAINS && cards.size < BUZZARD_FROM) return [];
     if (full.length > 0 && land !== MOUNTAINS) return full.map((one) => this.animal(land, cards, one, [0, 0], 1));
     const home = leastBy(placed, (one) => -sides(one));
     const [x, y] = this.homeOn(home, land, sides(home));
@@ -13682,6 +13711,8 @@ const pebbles = (seed, colors, count = 26) => times(count, (i) => {
 const groundOf = (seed, color, rim) => `<path d="${strangeRim(seed)}" fill="${color}" stroke="${rim}" stroke-width="2.200" stroke-linejoin="round"/>`;
 const reeds = (x, y, size = 1) => at(x, y, size, `${stroke("#53682f", 1.300, "M-5,0Q-6,-8 -8,-13M-2,0Q-2,-10 -1,-17M2,0Q3,-8 6,-14M5,0Q8,-5 11,-8")}<g fill="#6b3f1f"><rect x="-2.300" y="-21" width="2.600" height="6.500" rx="1.300"/><rect x="5" y="-18" width="2.600" height="6" rx="1.300" transform="rotate(14 6 -15)"/><rect x="-10" y="-17" width="2.500" height="5.500" rx="1.200" transform="rotate(-14 -8.500 -14)"/></g>`);
 const deadTree = (x, y, size = 1) => at(x, y, size, `${dot(1, 1, 9, 2, "#0c1a18", 0.4)}${stroke("#2d2119", 4.200, "M0,0Q-2,-10 1,-19")}${stroke("#2d2119", 2.400, "M0,-11Q-8,-15 -10,-23M1,-17Q8,-20 9,-29M1,-19Q-1,-25 -4,-30M-7,-17L-14,-18M6,-21L13,-23")}${stroke("#5a4634", 1, "M-1,-2Q-2,-9 0,-15")}`);
+const GOLDEN_SKIN = "M36,36q3,-6 9,-4q5,-5 10,0q7,-2 9,4l5,4l-5,2q2,7 -1,11l1,5l-5,-2q-4,6 -9,2q-5,4 -9,-2l-5,2l1,-5q-3,-4 -1,-11l-5,-2z";
+const goldenFleece = `<g transform="translate(-50,-46)"><path d="${GOLDEN_SKIN}" fill="#ffc93c" stroke="#a8741a" stroke-width="1.300" stroke-linejoin="round"/>${stroke("#fff0a8", 1.200, "M42,38q3,-3 5,0t5,0t5,0M41,44q3,-3 5,0t5,0t5,0t4,0M43,50q3,-3 5,0t5,0t4,0")}</g>`;
 const STRANGE_TILES = {
   // A cave between two old columns, and embers far below.
   hades: () => `${groundOf(41, "#6d675c", "#2b2926")}<path d="M12,62Q8,14 50,8Q92,14 88,62L84,88H16z" fill="#4b4740" stroke="#24211e" stroke-width="1.800"/>
@@ -13707,7 +13738,7 @@ const STRANGE_TILES = {
   // Golden light, dark trees all around, and the fleece on its oak.
   fleece: () => `${groundOf(31, "#e9b949", "#9c6a1c")}<circle cx="50" cy="50" r="35" fill="#ffd966" opacity=".75"/><circle cx="50" cy="48" r="24" fill="#fff0a8" opacity=".85"/>${times(12, (i) => { const turn = (i / 12) * 2 * Math.PI; return stroke("#fff6cf", 1.500, `M${(50 + 25 * Math.cos(turn)).toFixed(1)},${(48 + 25 * Math.sin(turn)).toFixed(1)}L${(50 + 33 * Math.cos(turn)).toFixed(1)},${(48 + 33 * Math.sin(turn)).toFixed(1)}`); }).join("")}
     ${[[17, 25], [83, 25], [14, 54], [86, 55], [20, 84], [80, 84]].map(([x, y]) => at(x, y, 0.95, `${dot(1, 1, 7, 2, "#5a3a10", 0.35)}<path d="M-1.500,0V-6H1.500V0z" fill="#5a3325"/><path d="M0,-25Q8,-14 6,-5H-6Q-8,-14 0,-25z" fill="#3f6b3a" stroke="#22402a" stroke-width="1"/><path d="M0,-22Q-5,-13 -4,-7" fill="none" stroke="#7fa25a" stroke-width="1.200"/>`)).join("")}
-    ${stroke("#5a3325", 6, "M50,72Q47,58 50,46")}${stroke("#5a3325", 3.200, "M50,52Q38,44 33,35M50,50Q62,43 68,34")}<path d="M36,36q3,-6 9,-4q5,-5 10,0q7,-2 9,4l5,4l-5,2q2,7 -1,11l1,5l-5,-2q-4,6 -9,2q-5,4 -9,-2l-5,2l1,-5q-3,-4 -1,-11l-5,-2z" fill="#ffc93c" stroke="#a8741a" stroke-width="1.300" stroke-linejoin="round"/>${stroke("#fff0a8", 1.200, "M42,38q3,-3 5,0t5,0t5,0M41,44q3,-3 5,0t5,0t5,0t4,0M43,50q3,-3 5,0t5,0t4,0")}${pebbles(31, ["#f6d98a", "#c08a2c", "#8f9a4a"])}`,
+    ${stroke("#5a3325", 6, "M50,72Q47,58 50,46")}${stroke("#5a3325", 3.200, "M50,52Q38,44 33,35M50,50Q62,43 68,34")}${at(50, 46, 1, goldenFleece)}${pebbles(31, ["#f6d98a", "#c08a2c", "#8f9a4a"])}`,
 };
 // ---------- The creatures: clay figures, drawn anew ten times a second. "n" is the number of the picture, and nothing moves between two of them.
 const CLAY = { dark: "#33502c", usual: "#7c9f4f", light: "#b3c978", belly: "#dcd795", crest: "#d9653b" };
@@ -13753,7 +13784,7 @@ const SKULL = `<path d="M-6,-3Q-7,-11 0,-11Q7,-11 6,-3L3,2H-3z" fill="${BONE.lig
 const SWORD = `<path d="M-1.600,0L0,-21L2.200,0z" fill="#c4d0d8" stroke="#3c4650" stroke-width="1"/>${stroke("#6b4a1e", 2.200, "M-4,0H4")}`;
 const SHIELD = `<circle r="8.500" fill="#b8722c" stroke="#5b2a18" stroke-width="1.400"/><circle r="4.200" fill="none" stroke="#ffd98a" stroke-width="1.300"/><circle r="1.200" fill="#ffd98a"/>`;
 // "walks": he marches. "up": how far he has climbed out of the earth. "falls": from 0, whole, to 1, a heap of bones. "strikes": his sword comes down.
-function skeletonPicture(n, { who = 0, walks = false, up = 1, falls = 0, strikes = false, facing = 1 } = {}) {
+function skeletonPicture(n, { who = 0, walks = false, up = 1, falls = 0, strikes = false, facing = 1, isMixed = false } = {}) {
   const beat = n + who * 3;
   const step = walks ? [-1, 0, 1, 0][beat % 4] : 0;
   const nod = shiver(n, who * 5) * 6;
@@ -13764,7 +13795,7 @@ function skeletonPicture(n, { who = 0, walks = false, up = 1, falls = 0, strikes
     [-2, 6, 9 * step, bones("M0,0L-3,6L-2,13")],
     [6, -5, waves, `${bones("M0,0L5,-2L8,-8", 2.3)}${at(8, -9, 1, SWORD)}`],
     [0, 0, nod, bones("M0,-7V6M-4,-4Q0,-2 4,-4M-4.500,-.5Q0,1.500 4.500,-.5M-3,6H3", 2.2)],
-    [0, -9, nod * 2 + (walks ? 4 * step : 0), SKULL],
+    [0, -9, nod * 2 + (walks ? 4 * step : 0), isMixed ? SKULL_BACK : SKULL],
     [-6, -4, 6 * step, `${bones("M0,0L-3,5", 2.3)}${at(-4, 6, 0.95, SHIELD)}`],
   ];
   const lies = (i) => [(luck(who * 7 + i * 3.1) - 0.5) * 30, 15 + 4 * luck(who * 3 + i * 5.3), (luck(who + i * 9.7) - 0.5) * 300];
@@ -14089,6 +14120,301 @@ function theftPicture(time, n, { count, bumps, from, to }) {
   const things = time >= THEFT.grabs && time < THEFT.twists[1] && { x: rankAt(0).x + 7, y: rankAt(0).y + 13, size: RANK_SIZE, picture: `<g transform="translate(-20,2) scale(1,.5)">${SHIELD}</g><g transform="rotate(82)">${SWORD}</g>` };
   return inDepth([things, shadow(thief), shadow(other), ...band, { ...he, size: RANK_SIZE, picture: actorPicture(n, 0, pose) }, falling, flyer(other, 1, other.x > 0 ? -1 : 1, false), flyer(thief, 0, thief.x < before.x ? -1 : 1, time > 1.4 && time < 3 || time > 7.6 && time < 9, carried)]);
 }
+// ---------- The daily fight. Once a day two creatures of different players fight, and chance says who wins. Until "splits" both endings look the same.
+// Each film is a function of the time in seconds. "wins" is 0 when the first of "who" wins, and 1 for the other. At "decides" everybody sees who has won.
+const pulse = (time, from, to) => Math.sin(Math.PI * between(time, from, to));
+const onWay = (a, b, part) => ({ x: blend(a.x, b.x, part), y: blend(a.y, b.y, part) });
+const starAt = (x, y, size, color = "#ffe14d") => at(+x.toFixed(1), +y.toFixed(1), +size.toFixed(2), `<path d="M0,-8L2,-2.500L8,-2L3.300,1.800L5,7.500L0,4.200L-5,7.500L-3.300,1.800L-8,-2L-2,-2.500z" fill="${color}" stroke="#14233f" stroke-width="1.200" stroke-linejoin="round"/>`);
+const dizzy = (x, y, n) => times(3, (i) => { const turn = n * 0.7 + i * 2.1; return starAt(x + 11 * Math.cos(turn), y + 3.500 * Math.sin(turn), 0.42); }).join("");
+const feather = (x, y, turn, size = 1) => at(+x.toFixed(1), +y.toFixed(1), size, `<g transform="rotate(${turn.toFixed(0)})"><path d="M0,-8Q5,-2 1,8Q-5,2 0,-8z" fill="#a9784f" stroke="#33211a" stroke-width="1"/><path d="M0,-6L.5,10" stroke="#33211a" stroke-width=".8"/></g>`);
+// Feathers burst out of one spot and sail down.
+const feathers = (x, y, age, count = 9) => (age <= 0 || age > 2.6 ? "" : times(count, (i) => {
+  const wide = 62 * (luck(i * 3.7) - 0.5), high = 26 + 26 * luck(i * 5.9), up = Math.min(1, age / 0.35);
+  return `<g opacity="${limit((2.6 - age) * 2).toFixed(2)}">${feather(x + wide * Math.sqrt(age / 1.4) + 4 * Math.sin(age * 5 + i), y - high * Math.sin((up * Math.PI) / 2) + 24 * Math.max(0, age - 0.35), 40 * Math.sin(age * 4 + i * 2), 0.75)}</g>`;
+}).join(""));
+const smokeRing = (x, y, r, color, line = "#5b4630") => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${color}" stroke="${line}" stroke-width="1.200"/>`;
+// A cloud in which somebody fights: one sees only what sticks out of it.
+function brawl(x, y, n, size) {
+  if (size <= 0) return "";
+  const out = times(6, (i) => { const turn = i * 1.05 + Math.floor(n / 2) * 0.9; return `<g transform="translate(${(30 * Math.cos(turn)).toFixed(1)},${(17 * Math.sin(turn)).toFixed(1)}) rotate(${((turn * 180) / Math.PI + 90).toFixed(0)})">${[SWORD, bones("M0,6V-9M0,-9l-3,-3M0,-9l3,-3", 2.3), feather(0, -6, 0, 1), at(0, -8, 0.8, skullPicture(1)), SWORD, feather(0, -6, 20, 1)][i]}</g>`; }).join("");
+  const puffs = times(11, (i) => { const turn = i * 0.571; return smokeRing(25 * Math.cos(turn) + 2 * shiver(n, i), 13 * Math.sin(turn) + 2 * shiver(n, i + 20), 12 + 3 * luck(i + n), i % 2 ? "#efe2c4" : "#fbf3df", "#a08a64"); }).join("");
+  return at(x, y, +size.toFixed(2), `${out}${puffs}<ellipse rx="28" ry="15" fill="#fbf3df"/>${starAt(-14 + 28 * luck(n), -10 + 18 * luck(n + 3), 0.9)}${starAt(-16 + 30 * luck(n + 5), -8 + 14 * luck(n + 8), 0.65, "#fff")}`);
+}
+// A Harpy black with soot. Only her eyes are bright.
+const SOOT = [["#7b5236", "#2b2826"], ["#c99a6a", "#4a4643"], ["#a9784f", "#353130"], ["#e7c39a", "#4b4542"], ["#33403c", "#1c1a19"], ["#e0a83a", "#6a6058"]];
+const inSoot = (picture) => SOOT.reduce((all, [usual, black]) => all.replaceAll(usual, black), picture);
+const brightEyes = (n) => (n % 9 < 2 ? stroke("#fff", 1.300, "M-4.200,-12.700h3.400M.8,-12.700h3.400") : `<circle cx="-2.500" cy="-12.800" r="2.100" fill="#fff"/><circle cx="2.500" cy="-12.800" r="2.100" fill="#fff"/><circle cx="-2.300" cy="-12.600" r=".9" fill="#14233f"/><circle cx="2.700" cy="-12.600" r=".9" fill="#14233f"/>`);
+const crossedEyes = stroke("#14233f", 1.200, "M-4,-14.500l3,3M-1,-14.500l-3,3M1,-14.500l3,3M4,-14.500l-3,3");
+
+// ---- The Hydra and the skeletons. He cuts off a head and two grow. Either they run, as always, or they all cut, faster than she can grow.
+const ROUT = { splits: 8.2, rush: [8.7, 9.3], chops: 9.3, every: 0.2, decides: 11.6, goesBack: [13.3, 14.2], lasts: 14.4 };
+const LOST_HEADS = 4; // so many she is without until the next morning
+function routPicture(time, n, about) {
+  if (time < ROUT.splits) return hackPicture(time, n, about);
+  const { side, count, heads, inWater } = about;
+  const back = between(time, ...ROUT.goesBack);
+  const all = heads + 1, chopped = limit((time - ROUT.chops) / ROUT.every, 0, all - 1); // the one in the middle stays
+  const necks = [[[34, -40], 5, -14], [[48, -22], 0, 12]].map(([goal, late, tilt], i) => {
+    const gone = limit(chopped - i);
+    return gone >= 1 && time > ROUT.chops + 1.6 ? "" : bowingNeck(n, { goal: gone > 0 ? [goal[0] - 16, goal[1] + 14] : goal, reach: 1, grown: gone > 0 ? blend(0.6, 0.2, between(time, ROUT.chops + i * ROUT.every, ROUT.chops + 1.6)) : 1.05, opens: 1, tilt, late, hasHead: gone <= 0 });
+  }).join("");
+  const left = Math.max(1, heads - Math.max(0, chopped - 2)), afraid = between(time, ROUT.chops + 1.4, ROUT.decides);
+  const body = hydraPicture(n, { walks: !inWater, stands: true, rears: 0.9 * (1 - between(time, 8.4, 9.4)), heads: left, facing: afraid === 1 && time < 12.6 && n % 8 < 4 ? 1 : -1, without: left > 3 ? 3 : -1 });
+  const shrinks = afraid * (1 - back);
+  const hydra = { x: -9 * shrinks + (afraid > 0 && time < ROUT.goesBack[0] ? 1.2 * (n % 2) : 0), y: 13, size: 0.86 - 0.07 * shrinks, picture: body + (chopped < all - 1 || time < ROUT.chops + 1.6 ? necks : "") };
+  // Head after head flies through the air.
+  const flying = times(all - 1, (i) => {
+    const age = time - ROUT.chops - i * ROUT.every, part = limit(age / 0.8);
+    if (age <= 0 || age > 2.4) return null;
+    const way = i % 3 === 0 ? -1 : 1, far = 40 + 46 * luck(i * 2.9);
+    return { x: 20 + way * far * part, y: -34 + 58 * part - 70 * Math.sin(Math.PI * part) + 5 * (i % 3), size: 0.8 * limit((2.4 - age) * 2.5), picture: `<g transform="rotate(${part < 1 ? Math.round(part * 6) * 65 : 170 + 9 * (n % 2)})">${hydraHead(part < 1 ? 1 : n % 2)}</g>` };
+  });
+  const spots = [[52, 15], [62, -8], [41, 27], [74, 26], [58, 34], [84, 2], [90, 20], [72, -20]];
+  const rushes = between(time, ...ROUT.rush), cuts = time > ROUT.rush[1] - 0.1 && time < ROUT.chops + (all - 1) * ROUT.every, cheers = time > ROUT.decides - 0.3 && back === 0;
+  const band = times(count, (who) => {
+    const { x, y } = rankAt(who), seat = { x: 100 + side * x, y }, before = who === 0 ? { x: 66, y: 15 } : { x: 125 + side * x * 0.7, y };
+    const near = onWay(before, { x: spots[who][0], y: spots[who][1] }, rushes), place = onWay(near, seat, back);
+    const isRunning = (rushes > 0 && rushes < 1) || (back > 0 && back < 1);
+    const pose = isRunning ? { stride: 2.5, jaw: 1, arm: back > 0 ? 0 : -70 } : cuts ? { arm: (n + who) % 3 === 0 ? 80 : (n + who) % 3 === 1 ? 20 : -75, jaw: 1, hop: 4 * ((n + who) % 3 === 2) } : cheers ? { arm: (n + who) % 4 < 2 ? -55 : -5, hop: 7 * ((n + who) % 3 === 0), jaw: (n + who) % 2 } : { arm: time < ROUT.rush[0] ? -70 : 10 };
+    return { ...place, size: RANK_SIZE, picture: actorPicture(n, who, { ...pose, facing: back > 0 ? 1 : -1 }) };
+  });
+  return `<g transform="scale(${side},1)">${inDepth([hydra, ...band, ...flying])}</g>`;
+}
+
+// ---- The Harpies and the skeletons. She steals a skull and flies a round. Either she lets it fall, as always, or he gets hold of her feet, and all pull.
+const PULL = { splits: 8, grips: 8.25, tugs: [9.2, 9.7, 10.2], falls: 10.5, brawls: [10.45, 11.9], decides: 12, leaves: [13.6, 15], lasts: 15.2 };
+function pullPicture(time, n, about) {
+  if (time < PULL.splits) return theftPicture(time, n, about);
+  const { count, from, to } = about;
+  const grips = between(time, PULL.splits, PULL.grips), tugs = PULL.tugs.reduce((sum, start) => sum + between(time, start, start + 0.18), 0);
+  const flaps = between(time, PULL.grips, 9) * (1 - tugs / 3), leaves = between(time, ...PULL.leaves);
+  const isDown = time >= PULL.falls, isBrawl = time >= PULL.brawls[0] && time < PULL.brawls[1];
+  const lies = { x: 22, y: 8 };
+  const thief = leaves > 0 ? { x: blend(lies.x, to[0].x, leaves) + 6 * Math.sin(time * 9) * (1 - leaves), y: blend(lies.y, to[0].y, leaves) }
+    : isDown ? lies : { x: 7 * Math.sin(n * 1.1) * grips * (1 - tugs / 3), y: -43 - 22 * flaps + 38 * (tugs / 3) - (tugs % 1 === 0 ? 3 * (n % 2) : 0) };
+  const flees = between(time, PULL.brawls[0], 11.4), other = { x: blend(blend(-66, -96, flees), to[1].x, leaves) + 8 * Math.sin(n * 0.13), y: blend(blend(-78, -98, flees), to[1].y, leaves) + 5 * Math.cos(n * 0.17) };
+  const flyer = ({ x, y }, who, { facing, screams, more = "", turn = 0 }) => ({ x, y: 200 + who, picture: at(0, +(y - 200 - who).toFixed(1), HARPY_SIZE, `${more}<g transform="rotate(${turn.toFixed(0)})">${harpyPicture(n, { who, screams, facing })}</g>`) });
+  const carried = `<g transform="translate(0,27) rotate(${12 * Math.sin(n * 0.9)}) scale(.9)">${skullPicture(n % 4 < 2 ? 1 : 0.2)}</g>`;
+  const home = rankAt(0), hangs = { x: thief.x * 0.7, y: Math.min(home.y, thief.y + 31) };
+  const he = isDown ? home : onWay(home, hangs, grips);
+  // One after the other takes hold of the one before, and they pull all at the same moment.
+  const pulls = [null, [-7, 15], [9, 16], [-20, 12], [22, 13], [-32, 18], [34, 19], [2, 25]];
+  const band = times(count, (who) => {
+    if (who === 0) return null;
+    const ring = { x: RING[who][0], y: RING[who][1] }, near = { x: pulls[who][0], y: pulls[who][1] }, seat = rankAt(who);
+    const comes = between(time, PULL.grips + 0.1 * who, PULL.grips + 0.45 + 0.1 * who), back = between(time, 12, 12.7);
+    const place = onWay(onWay(ring, near, comes), seat, back), isTugging = PULL.tugs.some((start) => time >= start && time < start + 0.25);
+    const pose = time > PULL.decides && back === 1 && leaves < 1 ? { arm: (n + who) % 4 < 2 ? -50 : 0, hop: 6 * ((n + who) % 3 === 0), jaw: (n + who) % 2, facing: place.x > 20 ? -1 : 1 }
+      : (comes > 0 && comes < 1) || (back > 0 && back < 1) ? { stride: 2, facing: near.x > ring.x ? 1 : -1 }
+      : comes === 1 && !isDown ? { isArmed: false, reach: near.x < 0 ? -62 : -70, facing: near.x < 0 ? 1 : -1, tilt: isTugging ? -16 : 0, jaw: isTugging ? 1 : 0.2 } : {};
+    return { x: place.x, y: place.y + (isTugging ? 4 : 0), size: RANK_SIZE, picture: actorPicture(n, who, pose) };
+  });
+  const hero = time >= PULL.brawls[1] ? { arm: time < 13.4 && n % 4 < 2 ? -50 : 0, hop: time < 13.4 ? 7 * (n % 3 === 0) : 0, jaw: time < 13.4 ? n % 2 : 0 } : { skull: "none", isArmed: false, reach: isDown ? 0 : -84 };
+  const plucked = isDown && leaves === 0 && !isBrawl && { x: lies.x, y: 40, picture: at(0, lies.y - 40, HARPY_SIZE, `<g transform="rotate(14)">${harpyPicture(2, { screams: false })}<ellipse cy="-12" rx="5" ry="3.500" fill="#e7c39a"/>${crossedEyes}</g>${dizzy(-4, -27, n)}`) };
+  const things = !isBrawl && time < PULL.brawls[1] && { x: home.x + 7, y: home.y + 13, size: RANK_SIZE, picture: `<g transform="translate(-20,2) scale(1,.5)">${SHIELD}</g><g transform="rotate(82)">${SWORD}</g>` };
+  const cloud = brawl(6, 6, n, isBrawl ? 1.05 * between(time, PULL.brawls[0], 10.65) * (1 - between(time, 11.65, 11.9)) : 0);
+  const shadow = ({ x }) => ({ x, y: 14, picture: dot(0, 0, 10, 2.4, "#33211a", 0.28) });
+  const seen = isBrawl && time > 10.7 && time < 11.7 ? band.map((one, who) => (who > 2 ? one : null)) : band;
+  return `${inDepth([things, shadow(thief), shadow(other), ...seen, !(isBrawl && time < 11.7) && { ...he, size: RANK_SIZE, picture: actorPicture(n, 0, hero) }, plucked, flyer(other, 1, { facing: other.x > 0 ? -1 : 1, screams: time > PULL.grips && time < 11 }), !isDown || leaves > 0 ? flyer(thief, 0, { facing: leaves > 0 && to[0].x < lies.x ? -1 : 1, screams: leaves === 0, more: leaves > 0 ? "" : carried, turn: leaves > 0 ? 9 * Math.sin(time * 9) : 10 * Math.sin(n * 1.3) * grips }) : null])}${cloud}${feathers(6, 0, time - PULL.brawls[0], 8)}${feathers(12, 0, time - 11.5, 6)}`;
+}
+
+// ---- The Harpies and the dragon. She screams into his ear, and he wakes up. Either he breathes at her, or she pecks him on the nose.
+const soreNose = (n, wakes, big = 1) => { const [x, y] = [-39 - 4 * wakes, -5 - 21 * wakes + 0.9 * Math.sin((n / 10) * 1.6)]; return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(2.5 + 2.5 * big).toFixed(1)}" fill="#ff4b3a" stroke="#5a1f1a" stroke-width="1.200"/><circle cx="${(x - 1.2).toFixed(1)}" cy="${(y - 1.4).toFixed(1)}" r="1.200" fill="#ffd0c4"/>`; };
+// After a fight a Harpy has lost feathers, and wears a plaster.
+const pluckedHarpy = (picture) => `<g>${picture}<ellipse cx="1" cy="4" rx="4.200" ry="5" fill="#f0b9a0" stroke="#33211a" stroke-width=".8"/><path d="M-1,2l1,1M2,5l1,1M0,6l1,1" stroke="#a8604a" stroke-width=".8" stroke-linecap="round"/><g transform="translate(4,-17) rotate(-35)"><rect x="-4.500" y="-1.600" width="9" height="3.200" rx="1.500" fill="#fff" stroke="#33211a" stroke-width=".7"/><rect x="-1.600" y="-4.500" width="3.200" height="9" rx="1.500" fill="#fff" stroke="#33211a" stroke-width=".7"/></g></g>`;
+const sootyHarpy = (n, picture) => `${inSoot(picture)}${stroke("#1c1a19", 1.600, "M-5,-20l-4,-6M-1.500,-21l-1,-7M2,-21l2,-7M5,-20l5,-5")}${brightEyes(n)}`;
+const WAKE = { screams: [2.7, 3.7], opens: 3.9, rises: [4.4, 5], splits: 6.5, puffs: [7.1, 8.1], pecks: [6.9, 7.35, 7.8], leaves: [11, 12.6], lasts: 12.8, decides: [9, 9] };
+function wakePicture(time, n, { from, to, wins }) {
+  const smokes = wins === 1, isSplit = time >= WAKE.splits;
+  const over = { x: -14, y: -66 }, ear = { x: -67, y: 12 }, front = { x: -80, y: -8 }, watcher = { x: 44, y: -70 };
+  const leaves = between(time, ...WAKE.leaves), pecks = isSplit && !smokes ? Math.max(...WAKE.pecks.map((start) => pulse(time, start - 0.2, start + 0.2))) : 0;
+  const sinks = isSplit && smokes ? between(time, 9.6, 10) * (1 - between(time, 10.6, 11)) : 0;
+  const cheers = isSplit && !smokes && time > 8.6 && leaves < 1;
+  let thief = time < 1.5 ? onWay(from[0], over, between(time, 0, 1.5)) : time < 2.4 ? onWay(over, ear, between(time, 1.5, 2.4)) : onWay(ear, front, between(time, 4.3, 5));
+  if (pecks > 0) thief = onWay(front, { x: -55, y: -4 }, pecks);
+  if (sinks > 0) thief = { x: front.x, y: blend(front.y, 16, sinks) };
+  if (cheers) { const turn = (time - 8.6) * 3.4; thief = onWay(front, { x: -46 - 26 * Math.cos(turn), y: -48 + 14 * Math.sin(turn) }, between(time, 8.6, 9.2)); }
+  thief = onWay(thief, to[0], leaves);
+  const drunk = isSplit && smokes && leaves > 0 ? 7 * Math.sin(time * 10) * (1 - leaves) : 0;
+  const other = onWay(onWay(from[1], watcher, between(time, 0, 1.6)), to[1], leaves);
+  // His head: he sleeps, opens an eye, looks at her, and then takes a deep breath, or holds his nose under his own neck.
+  const rises = 0.3 * between(time, WAKE.opens, WAKE.opens + 0.2) + 0.7 * between(time, ...WAKE.rises);
+  const hides = isSplit && !smokes ? between(time, 7.9, 8.5) : 0, rests = isSplit && smokes ? between(time, 10.2, 11) : 0;
+  const wakes = Math.round(limit(rises - hides - rests + (pecks > 0.7 ? -0.2 : 0)) * 10) / 10;
+  const breathesIn = isSplit && smokes ? pulse(time, WAKE.splits, WAKE.puffs[0] + 0.2) : 0;
+  const trembles = hides > 0 && time < 12 ? 1.3 * (n % 2) : 0;
+  const sore = isSplit && !smokes && time > WAKE.pecks[0] ? soreNose(n, wakes, between(time, WAKE.pecks[0], WAKE.pecks[2])) : "";
+  const tears = hides === 1 ? times(2, (i) => { const part = ((n * 0.09 + i / 2) % 1); return `<path transform="translate(${(-20 - 7 * part * (i ? -1 : 1)).toFixed(1)},${(-8 - 9 * Math.sin(Math.PI * part) + 9 * part).toFixed(1)})" d="M0,-3Q3,1 0,3Q-3,1 0,-3z" fill="#9fe0f2" stroke="#2d6f8a" stroke-width=".8"/>`; }).join("") : "";
+  const dragon = { x: 6 * breathesIn + trembles, y: 23, size: 0.95 + 0.05 * breathesIn, picture: dragonPicture(n, { wakes }) + sore + tears };
+  const isBlack = isSplit && smokes && time > WAKE.puffs[1] - 0.3;
+  const screams = (time > WAKE.screams[0] && time < WAKE.screams[1]) || (cheers && n % 10 < 5) || (smokes && time > 7 && time < 8);
+  const hops = time > 2.4 && time < 4.2 && !screams ? 3 * (n % 2) : screams && time < 5 ? 2 * (n % 2) : 0;
+  const drawn = harpyPicture(n, { screams, facing: 1 });
+  const thiefPicture = isBlack ? `<g transform="rotate(${(drunk * 2).toFixed(0)})">${sootyHarpy(n, drawn)}</g>` : drawn;
+  // The cloud goes from his nose to her, grows, and clears.
+  const cloudy = isSplit && smokes ? between(time, ...WAKE.puffs) : 0, clears = between(time, 8.4, 9.3);
+  const cloud = cloudy > 0 && clears < 1 ? `<g opacity="${(1 - clears).toFixed(2)}">${times(13, (i) => {
+    const part = limit(cloudy * 1.7 - i * 0.055);
+    return part <= 0 ? "" : smokeRing(blend(-47, -80 + 46 * (luck(i * 2.3) - 0.5), part), blend(2, -10 + 40 * (luck(i * 4.1) - 0.5) - 14 * clears, part) + shiver(n, i) * 2, blend(3, 12 + 5 * luck(i * 1.7), part), ["#6b6560", "#8a827b", "#4f4a46"][i % 3], "#33302d");
+  }).join("")}</g>` : "";
+  const coughs = isBlack && time < 11 ? times(2, (i) => { const part = (n * 0.12 + i / 2) % 1; return `<circle cx="${(thief.x + 6 + 12 * part).toFixed(1)}" cy="${(thief.y - 12 - 8 * part).toFixed(1)}" r="${(1.5 + 3 * part).toFixed(1)}" fill="#6b6560" opacity="${(1 - part).toFixed(2)}"/>`; }).join("") : "";
+  const hit = pecks > 0.75 ? starAt(-45, -5, 1.5) + starAt(-36, -17, 0.8, "#fff") : "";
+  const cries = time > WAKE.screams[0] && time < WAKE.screams[1] ? stroke("#14233f", 1.500, times(3, (i) => `M${-52 + 6 * i},${-8 - 3 * i}q5,${7 + 2 * i} 0,${14 + 5 * i}`).join(""), `opacity="${n % 2 ? 0.8 : 0.35}"`) : "";
+  const shadow = ({ x }) => ({ x, y: 34, picture: dot(0, 0, 10, 2.4, "#33211a", 0.28) });
+  const flyer = ({ x, y }, who, picture) => ({ x, y: 200 + who, picture: at(0, +(y - 200 - who).toFixed(1), HARPY_SIZE * 1.1, picture) });
+  return `${inDepth([shadow(thief), shadow(other), dragon, flyer(other, 1, harpyPicture(n, { who: 1, screams: cheers && n % 8 < 4, facing: -1 })), flyer({ x: thief.x + drunk, y: thief.y - hops }, 0, thiefPicture)])}${cries}${hit}${cloud}${coughs}`;
+}
+
+// ---- The Harpies and the Hydra. They fly round her, and she snaps at them. Either they fly so fast that her necks get into a knot, or one of her heads is faster.
+const KNOT = { splits: 6.6, snaps: [2.6, 3.9, 5.2], spins: [6.6, 9.2], bites: 7.9, spits: 9, decides: 9.4, leaves: [11.2, 12.8], lasts: 13 };
+// Her necks in a knot, in her own measure. It stays until the morning.
+const hydraKnot = (n) => { const lean = 1.5 * Math.sin(n * 0.3); return `<g transform="translate(${lean.toFixed(1)},-25)">${[["M-12,5Q-2,-13 11,3", 9.6, 7.2], ["M-12,-5Q3,11 13,-6", 9.6, 7.2], ["M-9,9Q0,-2 9,9", 8.6, 6.2]].map(([way, dark, usual]) => `${stroke(CLAY.dark, dark, way)}${stroke(CLAY.usual, usual, way)}${stroke(CLAY.light, 1.700, way, 'stroke-dasharray="1.500 4.500"')}`).join("")}</g>`; };
+function knotPicture(time, n, { from, to, wins, heads, inWater }) {
+  const isSplit = time >= KNOT.splits, isKnot = isSplit && wins === 0, isBite = isSplit && wins === 1;
+  const comes = between(time, 0, 1.6), leaves = between(time, ...KNOT.leaves), quick = isKnot ? between(time, ...KNOT.spins) : 0;
+  const snaps = Math.max(...KNOT.snaps.map((start) => pulse(time, start - 0.35, start + 0.45)));
+  // The two are always opposite each other. "turn" grows faster and faster when they tie the knot.
+  const spun = isKnot ? limit(time - KNOT.splits, 0, KNOT.decides - KNOT.splits) : 0, turn = -Math.PI / 2 + time * 1.1 + 1.9 * spun * spun;
+  const flies = (who, wide = 60) => ({ x: wide * Math.cos(turn + who * Math.PI), y: -52 + 17 * Math.sin(turn + who * Math.PI) - (who === 0 ? 14 * snaps : 0) });
+  const seat = (who) => onWay(onWay(from[who], flies(who), comes), to[who], leaves);
+  let thief = seat(0);
+  const other = seat(1), jaws = { x: 44, y: -34 };
+  const dives = isBite ? between(time, 7, KNOT.bites) : 0, isIn = isBite && time >= KNOT.bites && time < KNOT.spits, isOut = isBite && time >= KNOT.spits;
+  const flung = between(time, KNOT.spits, KNOT.spits + 0.7), lies = { x: 88, y: 6 };
+  if (dives > 0) thief = onWay(flies(0), jaws, dives * dives);
+  if (isOut) thief = onWay(onWay({ x: jaws.x, y: jaws.y }, lies, flung), to[0], leaves);
+  if (isOut && flung < 1) thief.y -= 26 * Math.sin(Math.PI * flung);
+  // Her head on the right snaps, and in the other ending it bites, chews and spits.
+  const bites = isBite ? between(time, 7.2, KNOT.bites) * (1 - between(time, KNOT.spits + 0.2, 10)) : 0;
+  const chews = isIn ? 3 * (n % 2) : 0, near = thief.x > 0 ? thief : other;
+  const goal = bites > 0 ? [jaws.x / 0.86, (jaws.y - 13 + chews) / 0.86] : [near.x * 0.72, -44 - 8 * snaps];
+  const isTied = isKnot && time >= KNOT.spins[1], swirls = quick > 0 && !isTied;
+  const neck = isTied ? "" : bowingNeck(n, { goal: swirls ? [26 * Math.cos(turn), -52 + 8 * Math.sin(turn)] : goal, reach: Math.max(bites, swirls ? 1 : 0.35 + 0.65 * snaps) * comes, opens: isIn ? n % 2 : snaps > 0.3 || (bites > 0 && !isOut) ? 1 : 0, tilt: -20 });
+  const lean = swirls ? 12 * quick * Math.sin(turn) : isTied ? 4 * Math.sin(n * 0.5) : 0;
+  const body = hydraPicture(n, { walks: !inWater, stands: true, rears: isTied ? 0 : Math.max(0.35 * comes * (1 - leaves), quick), heads, facing: -1, without: isTied ? -1 : 3 });
+  const hydra = { x: 0, y: 13, size: 0.86, picture: `<g transform="skewX(${lean.toFixed(1)})">${body}${neck}${isTied ? hydraKnot(n) + dizzy(0, -72, n) : ""}</g>` };
+  const cheers = time > KNOT.decides && leaves === 0, drunk = isOut && leaves > 0 ? 7 * Math.sin(time * 10) * (1 - leaves) : 0;
+  const flyer = ({ x, y }, who, picture) => ({ x, y: 200 + who, picture: at(0, +(y - 200 - who).toFixed(1), HARPY_SIZE, picture) });
+  const shadow = ({ x }) => ({ x, y: 30, picture: dot(0, 0, 10, 2.4, "#33211a", 0.28) });
+  const drawn = harpyPicture(n, { screams: !isOut && (snaps > 0.3 || swirls || (cheers && n % 10 < 5)), facing: thief.x > 0 ? -1 : 1 });
+  const thiefPicture = isOut ? `<g transform="rotate(${(leaves > 0 ? drunk * 2 : 70 * flung - 55).toFixed(0)})">${pluckedHarpy(leaves > 0 ? harpyPicture(n) : harpyPicture(2))}</g>${leaves === 0 && flung === 1 ? dizzy(0, -27, n) : ""}` : drawn;
+  return `${inDepth([shadow(thief), shadow(other), hydra, flyer(other, 1, harpyPicture(n, { who: 1, screams: swirls || (cheers && wins === 0 && n % 8 < 4) || (isIn && n % 4 < 2), facing: other.x > 0 ? -1 : 1 })), !isIn && flyer({ x: thief.x + drunk, y: thief.y }, 0, thiefPicture)])}${isBite ? feathers(jaws.x + 8, jaws.y, time - KNOT.bites, 9) + feathers(jaws.x + 14, jaws.y + 6, time - KNOT.spits, 5) : ""}`;
+}
+
+// ---- The skeletons and the dragon. One of them creeps to the fleece, a twig cracks, and the dragon opens one eye. Either he sleeps on, and they carry it away, or he roars, and they fall to pieces.
+const SNEAK = { creeps: [2, 4.2], cracks: 4.3, goesOn: [5.3, 6.4], splits: 6.9, decides: 9.4, leaves: [11.8, 13.4], lasts: 13.6 };
+// The bare oak, over the fleece on the tile, in the measure of the dragon.
+const bareOak = `<g transform="translate(0,-28) scale(1.050) translate(-50,-46)"><path d="${GOLDEN_SKIN}" fill="#fff0a8" stroke="#fff0a8" stroke-width="3"/>${stroke("#5a3325", 6, "M50,62Q48,56 50,46")}${stroke("#5a3325", 3.200, "M50,52Q38,44 33,35M50,50Q62,43 68,34M50,48Q49,40 52,33")}</g>`;
+const snores = (n, x, y) => times(3, (i) => { const part = (n * 0.045 + i / 3) % 1, size = 0.5 + 0.6 * part; return `<path transform="translate(${(x - 16 * part + 3 * Math.sin(part * 7)).toFixed(1)},${(y - 26 * part).toFixed(1)}) scale(${size.toFixed(2)})" d="M-4,-5H4L-4,5H4" fill="none" stroke="#14233f" stroke-width="2.600" stroke-linejoin="round" stroke-linecap="round" opacity="${(1 - part * part).toFixed(2)}"/>`; }).join("");
+// The breath of a roar, out of his mouth to the left.
+const roarLines = (n, x, y, power) => (power <= 0 ? "" : stroke("#14233f", 2, times(4, (i) => { const far = 12 + 13 * i + 5 * (n % 2); return `M${x - far},${y - 9 - 4 * i}q-8,${9 + 4 * i} 0,${18 + 8 * i}`; }).join(""), `opacity="${(0.75 * power).toFixed(2)}"`));
+function sneakPicture(time, n, { count, from, wins }) {
+  const isSplit = time >= SNEAK.splits, steals = isSplit && wins === 0, roars = isSplit && wins === 1;
+  const comes = between(time, 0, 1.8), leaves = between(time, ...SNEAK.leaves);
+  const freezes = time > SNEAK.cracks && time < SNEAK.goesOn[0];
+  const peeps = pulse(time, SNEAK.cracks, SNEAK.goesOn[0] + 0.1) > 0.2 ? 0.3 : 0, wakes = roars ? Math.round(10 * Math.max(0.3 * between(time, 6.9, 7), between(time, 7.2, 7.7)) * (1 - between(time, 10.2, 11))) / 10 : steals ? 0.3 * Number(time > 11.2) : peeps;
+  const roar = roars ? between(time, 7.7, 7.9) * (1 - between(time, 8.9, 9.2)) : 0;
+  const seat = (who) => { const { x, y } = rankAt(who); return onWay({ x: from.x + x, y: from.y + y }, { x: -92 + 0.8 * x, y: 12 + y }, comes * (1 - leaves)); };
+  // He goes on tiptoe behind the dragon to the oak, and back with the fleece over his head.
+  const oak = { x: -20, y: -8 }, middle = { x: -48, y: -22 };
+  const goes = 0.6 * between(time, ...SNEAK.creeps) + 0.4 * between(time, ...SNEAK.goesOn), back = steals ? between(time, 7.7, 9.2) : 0;
+  const path = (part) => (part < 0.5 ? onWay(seat(0), middle, part * 2) : onWay(middle, oak, part * 2 - 1));
+  const he = path(goes * (1 - back) * (roars ? 1 - between(time, 11.2, 11.8) : 1)), hasFleece = steals && time > 7.3;
+  const falls = (who) => (roars ? limit((time - 7.9 - 0.09 * who) / 0.3) * (1 - between(time, 10.6 + 0.07 * who, 11.1 + 0.07 * who)) : 0);
+  const cheers = steals && time > SNEAK.decides && leaves === 0, isMoving = (comes > 0 && comes < 1) || (leaves > 0 && leaves < 1);
+  const band = times(count, (who) => {
+    const place = who === 0 ? he : seat(who), mixed = roars && time > 9.8 && who % 2 === 0;
+    const creeps = who === 0 && ((time > SNEAK.creeps[0] && time < SNEAK.creeps[1]) || (time > SNEAK.goesOn[0] && time < SNEAK.goesOn[1]) || (back > 0 && back < 1));
+    const pose = freezes ? { arm: 60, jaw: who === 0 ? 1 : 0.4 }
+      : isMoving ? { stride: 1.2 }
+      : cheers ? { hop: 7 * ((n + who) % 3 === 0), arm: (n + who) % 4 < 2 ? -50 : 0, jaw: (n + who) % 2 }
+      : creeps ? { stride: 1.6, tilt: 8 }
+      : roar > 0 ? { jaw: 1, tilt: -16 }
+      : who > 0 && time < SNEAK.splits ? { tilt: (n + who * 5) % 17 < 6 ? -10 : 4 } : {};
+    const carries = who === 0 && hasFleece, reaches = who === 0 && time > 6.3 && time < 11.2 && (steals || time < 7.9);
+    const picture = actorPicture(n, who, { ...pose, ...(reaches && { reach: carries ? -75 : -45 }), isArmed: who > 0, skull: mixed ? "back" : "front", falls: falls(who), facing: leaves > 0 || (who === 0 && back > 0 && back < 1) ? Math.sign(from.x + 92) * leaves || -1 : 1 });
+    return { ...place, size: RANK_SIZE, picture: picture + (carries ? at(2, -31 - (n % 2), 1.050, goldenFleece) : "") };
+  });
+  const dragon = { x: 0, y: 23, size: 0.95, picture: dragonPicture(n, { wakes }) + (wakes < 0.3 ? snores(n, -30, -16) : "") };
+  const twig = freezes && time < SNEAK.cracks + 0.6 ? starAt(he.x + 4, he.y + 13, 0.9, "#fff") : "";
+  return `${hasFleece ? `<g transform="translate(0,23) scale(.95)">${bareOak}</g>` : ""}${inDepth([dragon, ...band])}${twig}${roarLines(n, -46, 0, roar)}`;
+}
+
+// ---- The Hydra and the dragon. One of her heads bumps his nose, and they stare at each other. Either all heads sing him to sleep, or he roars until they lie flat.
+const HISS = { bumps: [2.6, 3.1, 3.6], opens: 3.8, rises: [4.3, 4.9], splits: 6.6, sings: [6.8, 9], roars: [7.2, 9], decides: 9.3, leaves: [11.2, 12.8], lasts: 13 };
+function hissPicture(time, n, { from, heads, wins }) {
+  const isSplit = time >= HISS.splits, sings = isSplit && wins === 0, roars = isSplit && wins === 1;
+  const comes = between(time, 0, 1.8), leaves = between(time, ...HISS.leaves), isMoving = (comes > 0 && comes < 1) || (leaves > 0 && leaves < 1);
+  const bumps = Math.max(...HISS.bumps.map((start) => pulse(time, start - 0.2, start + 0.2)));
+  const song = sings ? between(time, ...HISS.sings) : 0, power = roars ? between(time, HISS.roars[0], 7.5) * (1 - between(time, 8.8, HISS.roars[1])) : 0;
+  const flat = roars ? between(time, HISS.roars[0], 7.6) : 0;
+  const rises = 0.3 * between(time, HISS.opens, HISS.opens + 0.2) + 0.7 * between(time, ...HISS.rises);
+  const nods = song > 0 && song < 1 ? 0.12 * Math.sin(time * 6) : 0;
+  const wakes = Math.round(10 * limit(rises - song - (roars ? between(time, 10, 10.8) : 0) + nods * (1 - song))) / 10;
+  const place = onWay({ x: from.x, y: from.y + 13 }, { x: -92, y: 15 }, comes * (1 - leaves));
+  const stares = between(time, 4.9, 5.6) * (1 - flat), sway = song > 0 && time < HISS.decides ? 13 * Math.sin(time * 5) : 0;
+  const goal = [44 + 7 * bumps + 3 * stares, 2 - 24 * Math.max(between(time, 4.3, 5), 0)];
+  const facing = leaves > 0 && from.x < -92 ? 1 : -1;
+  const isActing = !isMoving && flat < 0.5;
+  const body = hydraPicture(n, { walks: true, stands: !isMoving, rears: 0.7 * stares, heads, facing, without: isActing ? 3 : -1 });
+  const neck = isActing ? bowingNeck(n, { goal, reach: between(time, 1.8, 2.4), opens: Number(stares > 0.5 && n % 6 < 3), tilt: 8 }) : "";
+  // The storm of his breath lays all her necks back, and afterwards they stay low.
+  const storm = power > 0 ? 3 * (n % 2) : 0, low = blend(1, 0.72, flat);
+  const hydra = { ...place, size: 0.86, picture: `<g transform="translate(${(-7 * power).toFixed(1)},${(16 * (1 - low)).toFixed(1)}) skewX(${(sway + 34 * power + storm).toFixed(1)}) scale(1,${low.toFixed(2)})">${body}${neck}</g>${flat === 1 && time > HISS.decides ? dizzy(-4, -52, n) : ""}` };
+  const dragon = { x: 4 * stares + (roars ? 6 * pulse(time, HISS.splits, HISS.roars[0] + 0.2) : 0), y: 23, size: 0.95, picture: dragonPicture(n, { wakes }) + (song === 1 ? snores(n, -30, -16) : "") };
+  const hiss = song > 0 && time < HISS.decides ? times(3, (i) => { const part = (n * 0.08 + i / 3) % 1; return `<path transform="translate(${(-62 + 26 * part).toFixed(1)},${(-46 + 20 * part - 8 * i).toFixed(1)})" d="M-5,0q3,-5 6,0t6,0" fill="none" stroke="#14233f" stroke-width="1.800" stroke-linecap="round" opacity="${Math.sin(Math.PI * part).toFixed(2)}"/>`; }).join("") : "";
+  const hit = bumps > 0.75 ? starAt(-44, 14, 1.1) : "";
+  return `${inDepth([dragon, hydra])}${hit}${hiss}${roarLines(n, -46, 0, power)}`;
+}
+
+// Who fights whom. "wins" has the two endings: first when the first one wins. "hurts" is how the loser looks until the morning. "heads" says where the emblems hang, over the head of each: seen from the spot of the scene, at any time.
+const FIGHTS = {
+  hydraTeeth: {
+    who: ["hydra", "teeth"], like: "hack",
+    heads: (time, { side }) => [{ x: -4 * side, y: -66 }, { x: 108 * side, y: -56 }],
+    wins: [{ ...HACK, decides: 9.2, hurts: "mixed", picture: hackPicture }, { ...ROUT, hurts: "cut", sounds: [[HACK.chop + 0.1, "teeth"], [HACK.grows[0], "hydra"], [ROUT.rush[0], "teeth"], [10.6, "hydra"], [ROUT.decides, "teeth"]], picture: routPicture }],
+  },
+  harpiesTeeth: {
+    who: ["harpies", "teeth"], like: "theft",
+    heads: (time, { from, to }) => { const { x, y } = thiefAt(Math.min(time, 8), from[0], to[0]); return [{ x, y: blend(y - 32, -104, between(time, 8, 8.4)) }, { x: -72, y: -14 }]; },
+    wins: [{ ...THEFT, decides: 9, hurts: "mixed", picture: theftPicture }, { ...PULL, hurts: "plucked", sounds: [[1.3, "harpies"], [4.4, "teeth"], [PULL.grips, "harpies"], [PULL.brawls[0], "teeth"], [PULL.decides, "teeth"]], picture: pullPicture }],
+  },
+  harpiesHydra: {
+    who: ["harpies", "hydra"], like: "knot",
+    heads: () => [{ x: 0, y: -112 }, { x: 66, y: 4 }],
+    wins: [{ ...KNOT, hurts: "knotted", sounds: [[KNOT.snaps[0], "hydra"], [KNOT.snaps[1], "harpies"], [KNOT.spins[0], "harpies"], [KNOT.spins[1], "hydra"]], picture: knotPicture }, { ...KNOT, hurts: "plucked", sounds: [[KNOT.snaps[0], "hydra"], [KNOT.snaps[1], "harpies"], [KNOT.bites - 0.2, "hydra"], [KNOT.spits, "harpies"]], picture: knotPicture }],
+  },
+  teethDragon: {
+    who: ["teeth", "fleece"], like: "sneak",
+    heads: () => [{ x: -96, y: -48 }, { x: 36, y: -18 }],
+    wins: [{ ...SNEAK, hurts: "robbed", sounds: [[1, "teeth"], [SNEAK.decides, "teeth"]], picture: sneakPicture }, { ...SNEAK, hurts: "mixed", sounds: [[1, "teeth"], [7.5, "fleece"], [8, "teeth"]], picture: sneakPicture }],
+  },
+  hydraDragon: {
+    who: ["hydra", "fleece"], like: "hiss",
+    heads: () => [{ x: -92, y: -66 }, { x: 36, y: -18 }],
+    wins: [{ ...HISS, hurts: "asleep", sounds: [[2, "hydra"], [HISS.rises[0], "fleece"], [HISS.sings[0], "hydra"]], picture: hissPicture }, { ...HISS, hurts: "flat", sounds: [[2, "hydra"], [HISS.rises[0], "fleece"], [HISS.roars[0], "fleece"]], picture: hissPicture }],
+  },
+  harpiesDragon: {
+    who: ["harpies", "fleece"], like: "wake",
+    heads: () => [{ x: -84, y: -52 }, { x: 34, y: -18 }],
+    wins: [{ ...WAKE, decides: 9, hurts: "nose", sounds: [[WAKE.screams[0], "harpies"], [WAKE.rises[0], "fleece"], [WAKE.pecks[0], "harpies"], [8.2, "fleece"]], picture: wakePicture }, { ...WAKE, decides: 9, hurts: "sooty", sounds: [[WAKE.screams[0], "harpies"], [WAKE.rises[0], "fleece"], [WAKE.puffs[0], "fleece"], [9.4, "harpies"]], picture: wakePicture }],
+  },
+};
+// The emblems over the heads: they jump up when it begins. At the end that of the winner grows, and the other one falls down. Then the winner's flies away with the points.
+const EMBLEM_LEAVES = 1; // seconds after everybody has seen who won
+function fightEmblems(time, { heads }, about, decides) {
+  const spots = heads(Math.min(time, decides), about);
+  return about.players.map((player, i) => {
+    const { x, y } = spots[i], comes = between(time, 0.1 + 0.2 * i, 0.5 + 0.2 * i), since = time - decides;
+    if (comes === 0) return "";
+    const isWinner = i === about.wins, size = 1.5 * comes * (1 + 0.35 * pulse(time, 0.4 + 0.2 * i, 0.9 + 0.2 * i));
+    const badge = (more = "") => `${more}<circle r="12.500" fill="#fff8e2" stroke="${INK}" stroke-width="1.200"/><g transform="translate(-10,-10)">${emblem(player)}</g>`;
+    if (since < 0) return at(+x.toFixed(1), +(y + 1.5 * Math.sin(time * 3 + i * 2)).toFixed(1), +size.toFixed(2), badge());
+    if (isWinner) return since > EMBLEM_LEAVES ? "" : at(+x.toFixed(1), +y.toFixed(1), +(1.5 + 0.8 * between(since, 0, 0.4)).toFixed(2), badge(`<g transform="rotate(${Math.round(since * 60)})">${times(8, (ray) => `<path transform="rotate(${ray * 45})" d="M-3,-13L0,-21L3,-13z" fill="${GOLD}" stroke="${INK}" stroke-width=".8"/>`).join("")}</g>`));
+    const falls = between(since, 0.2, 1);
+    return falls === 1 ? "" : `<g opacity="${(1 - falls * falls).toFixed(2)}">${at(+x.toFixed(1), +(y + 46 * falls * falls).toFixed(1), 1.5 - 0.5 * falls, `<g transform="rotate(${(70 * falls).toFixed(0)})">${badge()}</g>`)}</g>`;
+  }).join("");
+}
 // Moves the creatures of the strange lands, as in the old films with clay figures. It decides nothing, and nobody has to walk around them.
 class Strangers {
   constructor(page) {
@@ -14118,12 +14444,26 @@ class Strangers {
     for (const one of this.all.values()) {
       if (!this.cardOn(one.at) || (one.to && !this.cardOn(one.to))) Object.assign(one, { at: one.home, to: null, path: [], since: this.time });
       if (!one.path.every((square) => this.cardOn(square))) one.path = [];
+      if (this.isCrowdedOut(one)) one.rest = 1;
     }
+    this.heal();
     this.meetings.look();
     this.lookForWater();
   }
+  // Whoever has fought stays at home until the next morning.
+  heal() {
+    const { mornings } = this.page.game;
+    for (const one of this.all.values()) if (one.tired && mornings > one.tired) Object.assign(one, { tired: 0, hurt: null, regrows: Number(one.hurt === "cut"), healed: this.time });
+  }
+  ownerOf({ home }) {
+    return this.page.game.board.at(home.row, home.column).player;
+  }
+  // Something was built on the tile where it rests.
+  isCrowdedOut(one) {
+    return HABITS[one.kind].roams && !one.isWet && !one.to && !one.goal && one.path.length === 0 && !isSameSquare(one.at, one.home) && this.isFull(one, one.at);
+  }
   creature(kind, count, home, rose) {
-    return { kind, count, extra: 0, home, at: home, to: null, path: [], goal: null, turn: this.all.size % 3, since: this.time, rest: ROAMS.rests[0], rose, poked: -99, facing: 1 };
+    return { kind, count, extra: 0, tired: 0, hurt: null, regrows: 0, healed: -99, home, at: home, to: null, path: [], goal: null, turn: this.all.size % 3, since: this.time, rest: ROAMS.rests[0], rose, poked: -99, facing: 1 };
   }
   // The quest: somebody has just laid water beside skeletons that are out. "goal" keeps them there until the scene.
   lookForWater() {
@@ -14168,7 +14508,7 @@ class Strangers {
     for (const way of ways.values())
       for (const side of ALL_SIDES) {
         const next = this.page.game.board.beside(way.square, side);
-        if (!next || ways.has(squareKey(next.row, next.column)) || !this.canGo(kind, way.square, side, next) || (goesRound && this.isTaken(one, next))) continue;
+        if (!next || ways.has(squareKey(next.row, next.column)) || !this.canGo(kind, way.square, side, next) || (goesRound && this.isInTheWay(one, next))) continue;
         ways.set(squareKey(next.row, next.column), { square: { row: next.row, column: next.column }, far: way.far + 1, before: way });
       }
     return ways;
@@ -14199,8 +14539,12 @@ class Strangers {
   static isClose(one, other) {
     return Math.max(Math.abs(one.row - other.row), Math.abs(one.column - other.column)) < 2;
   }
-  static goalOf({ goal, to, at: here }) {
-    return goal ?? to ?? here;
+  // Where somebody will be in the end. Nobody else chooses this tile, so nobody has to turn round on arriving.
+  static goalOf({ goal, path, to, at: here }) {
+    return goal ?? path.at(-1) ?? to ?? here;
+  }
+  isInTheWay(one, square) {
+    return [...this.all.values()].some((other) => other !== one && isSameSquare(other.goal ?? other.to ?? other.at, square));
   }
   isTaken(one, square) {
     return [...this.all.values()].some((other) => other !== one && isSameSquare(Strangers.goalOf(other), square));
@@ -14239,7 +14583,7 @@ class Strangers {
   }
   takeStep(one) {
     const [next] = one.path;
-    if (one.kind !== "harpies" && this.isTaken(one, next) && this.time - one.since < 4) return; // somebody stands there: wait a little
+    if (one.kind !== "harpies" && this.isInTheWay(one, next) && this.time - one.since < 4) return; // somebody stands there: wait a little
     one.path.shift();
     Object.assign(one, { to: next, since: this.time });
     if (next.column !== one.at.column) one.facing = next.column > one.at.column ? 1 : -1;
@@ -14250,6 +14594,7 @@ class Strangers {
     const home = ways.find(({ square, far }) => far > 0 && isSameSquare(square, one.home));
     const calm = ways.filter(({ square, far }) => far >= ROAMS.far[0] && far <= ROAMS.far[1] && this.isCalm(one, square));
     one.since = this.time;
+    if (one.tired) return this.send(one, home);
     this.send(one, (Math.random() < ROAMS.goesHome && home) || calm[Math.floor(Math.random() * calm.length)] || home);
   }
   // In a lake one sees of the Hydra what is above the water, as at home.
@@ -14262,20 +14607,21 @@ class Strangers {
     return this.time - one.poked;
   }
   // In the middle of a tile, and on the way in steps like those of a figure that somebody moves by hand.
-  spotOf({ kind, at: from, to, since }) {
-    const part = to ? limit((Math.floor(this.time * STOP_MOTION) / STOP_MOTION - since) / ROAMS.walks) : 0;
+  spotOf(creature) {
+    const { kind, at: from, to, since } = creature;
+    const part = to ? limit((Strangers.numberAt(creature, this.time) / STOP_MOTION - since) / ROAMS.walks) : 0;
     const [one, other] = [middleOf(from), middleOf(to ?? from)];
     const low = { hydra: 13, teeth: 4, harpies: 0, fleece: 23, hades: 21 }[kind];
     return { x: blend(one.x, other.x, part), y: blend(one.y, other.y, part) + low };
   }
   // The number of the picture, and how far the answer to a poke is, from 0 to 1, or 0 when nobody pokes.
   pictureOf(one) {
-    const n = Math.max(0, Math.floor(this.time * STOP_MOTION));
+    const n = Math.max(0, Strangers.numberAt(one, this.time));
     const poked = Math.floor(this.pokedFor(one) * STOP_MOTION) / STOP_MOTION / HABITS[one.kind].pokes;
     const poke = this.page.moving && poked < 1 ? poked : 0;
     const rose = this.page.canMove ? this.time - one.rose - 1.4 : 99;
     const walks = one.to !== null || !isSameSquare(one.at, one.home);
-    const still = one.to || !walks ? n : n - (n % 3); // away from home they rest in slower pictures
+    const still = one.to || !walks || one.kind === "harpies" ? n : n - (n % 3); // away from home they rest in slower pictures, but whoever flies never rests
     const picture = { hydra: this.hydra, teeth: this.skeletons, harpies: this.harpies, fleece: this.dragon, hades: this.cerberus }[one.kind].call(this, one, { n: still, poke, rose, walks });
     return picture && `<g transform="scale(${HABITS[one.kind].size})">${picture}</g>`;
   }
@@ -14283,8 +14629,10 @@ class Strangers {
   hydra(one, { n, poke, rose, walks }) {
     const old = this.pokedFor(one) > HEADS_STAY ? one.extra * (1 - limit(this.pokedFor(one) - HEADS_STAY)) : one.extra;
     const more = poke > 0 && one.extra > 0 ? old - 1 + limit((poke - 0.5) * 2) : old;
-    const heads = rose < 2.3 ? limit(rose / 0.45, 0, 5) : 5 + more;
-    return heads > 0 ? hydraPicture(n, { walks: walks && !this.swims(one), rears: poke > 0 ? Math.sin(Math.PI * poke) * 0.6 : 0, cut: poke, heads, facing: -one.facing }) : ""; // her tail comes last
+    const heads = rose < 2.3 ? limit(rose / 0.45, 0, 5) : 5 + more - (one.hurt === "cut" ? LOST_HEADS : LOST_HEADS * one.regrows * (1 - limit((this.time - one.healed) / 2)));
+    if (heads <= 0) return "";
+    const picture = hydraPicture(n, { walks: walks && !this.swims(one), rears: poke > 0 ? Math.sin(Math.PI * poke) * 0.6 : 0, cut: poke, heads, facing: -one.facing }); // her tail comes last
+    return one.hurt === "knotted" ? picture + hydraKnot(n) : one.hurt === "flat" ? `<g transform="translate(0,5) scale(1,.72)">${picture}</g>` : picture;
   }
   // They climb out of the earth. A poke lets them fall to pieces, and they put themselves together again.
   skeletons(one, { n, poke, rose, walks }) {
@@ -14292,8 +14640,11 @@ class Strangers {
     return ranksOf(one.isWet ? one.who + 1 : one.count, (who) => {
       if (one.isWet && who !== one.who) return "";
       const up = limit((rose - who * 0.25) / 0.7);
-      return up > 0 ? skeletonPicture(n, { who, up: one.isWet ? limit((rose - 0.3) / 0.7) : up, walks: one.to !== null, falls: limit(falls * 1.15 - who * 0.02), strikes: rose > 2.6 && rose < 3.6, facing: walks ? one.facing : who % 2 ? 1 : -1 }) : "";
+      return up > 0 ? skeletonPicture(n, { who, up: one.isWet ? limit((rose - 0.3) / 0.7) : up, walks: one.to !== null, falls: limit(falls * 1.15 - who * 0.02), strikes: rose > 2.6 && rose < 3.6, facing: walks ? one.facing : who % 2 ? 1 : -1, isMixed: one.hurt === "mixed" && who % 2 === 0 }) : "";
     });
+  }
+  static hurtHarpy({ hurt }, n, picture) {
+    return hurt === "sooty" ? sootyHarpy(n, picture) : hurt === "plucked" ? pluckedHarpy(picture) : picture;
   }
   // Two of them fly around their rock. A poke makes the nearer one dive at you, and scream.
   harpies(one, { n, poke, rose }) {
@@ -14305,13 +14656,15 @@ class Strangers {
       const near = who === 0 ? dive : 0;
       const [x, y] = [blend(wide, 0, near), blend(high, 8, near)];
       const size = blend(0.3, 0.78 + 0.1 * Math.sin(turn), out) + 0.85 * near;
-      return `${dot(x, 34 - 0.2 * y, 13 * size, 3 * size, "#33211a", 0.28)}${at(Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(size * 100) / 100, harpyPicture(n, { who, screams: near > 0.2 || rose < 1.6, facing: Math.sin(turn) > 0 ? -1 : 1 }))}`;
+      const picture = harpyPicture(n, { who, screams: near > 0.2 || rose < 1.6, facing: Math.sin(turn) > 0 ? -1 : 1 });
+      return `${dot(x, 34 - 0.2 * y, 13 * size, 3 * size, "#33211a", 0.28)}${at(Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(size * 100) / 100, who === 0 ? Strangers.hurtHarpy(one, n, picture) : picture)}`;
     }).join("");
   }
   // He never leaves the fleece. He sleeps, and a poke wakes him up.
   dragon(one, { n, poke, rose }) {
     const wakes = Math.max(limit(4 * poke) * limit(4 * (1 - poke)), limit(3 * (rose - 0.8)) * limit(3.2 - rose));
-    return rose > 0 ? dragonPicture(n, { wakes: Math.round(wakes * 5) / 5, up: limit(rose * 1.6) }) : "";
+    const awake = Math.round(wakes * 5) / 5;
+    return rose > 0 ? (one.hurt === "robbed" ? bareOak : "") + dragonPicture(n, { wakes: awake, up: limit(rose * 1.6) }) + (one.hurt === "nose" ? soreNose(n, awake) : one.hurt === "asleep" && awake === 0 ? snores(n, -30, -16) : "") : "";
   }
   // He never leaves the gate. A poke makes his heads bark, one after the other.
   cerberus(one, { n, poke }) {
@@ -14398,7 +14751,9 @@ const MEETINGS = {
   theft: { ...THEFT, who: ["harpies", "teeth"], picture: theftPicture },
 };
 const AT_THE_WATER = { ...DUNK, picture: dunkPicture }; // not by chance: only when somebody lays water beside them
-const filmOf = (kind) => MEETINGS[kind] ?? AT_THE_WATER;
+const filmOf = ({ kind, fight }) => (fight ? FIGHTS[fight.kind].wins[fight.wins] : filmFor(kind));
+const filmFor = (kind) => MEETINGS[kind] ?? AT_THE_WATER;
+const shuffled = (all) => all.map((one) => [Math.random(), one]).sort(([a], [b]) => a - b).map(([, one]) => one);
 // Brings two of the creatures together now and then, and lets them play a scene. It changes nothing in the game: no points, no popup, and nobody waits for it.
 // "date": two are on their way to each other. "scene": they play. There is never more than one of both.
 class Meetings {
@@ -14412,6 +14767,8 @@ class Meetings {
     this.last = null; // the kind of the last scene
     this.waiting = null; // the skeletons who have seen the water, while another scene ends
     this.next = ROAMS.firstMeeting;
+    this.due = this.next; // since when they look for a scene
+    this.nextFight = 0;
   }
   isActing(one) {
     return this.scene?.cast.includes(one) ?? false;
@@ -14426,26 +14783,69 @@ class Meetings {
   step() {
     if (this.scene) this.play();
     else if (this.date) this.wait();
-    else if (this.strangers.page.canMove && this.strangers.time >= this.next) this.arrange();
+    else if (!this.strangers.page.canMove) return;
+    else if (this.strangers.page.game.isFightDue && this.strangers.time >= this.nextFight) this.arrangeFight();
+    else if (this.strangers.time >= this.next) this.arrange();
   }
   // ---------- Who meets, and where
   // Not the same scene twice, if another one is possible.
   arrange() {
-    const kinds = Object.keys(MEETINGS).sort((a, b) => (a === this.last) - (b === this.last) || Math.random() - 0.5);
+    const { all, time } = this.strangers, isOut = (kind) => MEETINGS[kind].who.every((name) => [...all.values()].some((one) => one.kind === name && !one.isWet));
+    const kinds = Object.keys(MEETINGS).filter(isOut).sort((a, b) => (a === this.last) - (b === this.last) || Math.random() - 0.5);
+    const isPatient = kinds.length > 1 && time - this.due < ROAMS.pause[0]; // the other scene may be possible soon
     for (const kind of kinds) {
+      if (kind === this.last && isPatient) continue;
       const date = this.placeFor(kind);
       if (date) return this.call(date);
     }
-    this.next = this.strangers.time + ROAMS.pause[0];
+    this.next = time + 5;
     return undefined;
+  }
+  // The daily fight: each pair of rivals that can reach each other has the same chance.
+  arrangeFight() {
+    const { strangers } = this, { all, time } = strangers;
+    const ready = [...all.values()].filter((one) => !one.isWet && one.count > 0 && one.path.length === 0 && !one.tired && time - one.rose > 6);
+    const pairs = Object.entries(FIGHTS).flatMap(([kind, { who }]) => ready.filter((one) => one.kind === who[0]).flatMap((guest) => ready.filter((other) => other.kind === who[1] && this.areRivals(guest, other)).map((other) => ({ kind, cast: [guest, other] }))));
+    for (const { kind, cast } of shuffled(pairs)) {
+      const date = this.stageFor(kind, cast, FIGHT.together);
+      if (date) return this.call({ ...date, fight: { kind } });
+    }
+    this.nextFight = time + 4;
+    return undefined;
+  }
+  // A fight is for everybody to see, so it likes meadows, and keeps away from the signs of what one can build.
+  stageFor(kind, cast, most) {
+    const { game } = this.strangers.page, { civilisation } = game;
+    const signs = new Set(civilisation ? times(game.players, (i) => civilisation.placesFor(i + 1)).flat() : []);
+    const squares = [...signs].map((site) => Painter.homeOf(site));
+    const hidden = ({ places }) => 4 * squares.filter((square) => places.slice(0, 2).some((place) => Strangers.isClose(place.square, square))).length + places.slice(0, 2).reduce((sum, { square }) => sum + 2 * Math.max(0, 5 - this.strangers.cardOn(square).edges.split(MEADOW).length), 0);
+    return this.bestOf(this.placesFor(FIGHTS[kind].like, ...cast), most, hidden);
+  }
+  areRivals(one, other) {
+    const players = [one, other].map((each) => this.strangers.ownerOf(each));
+    return players[0] !== players[1] && !players.includes(0);
+  }
+  placesFor(like, guest, other) {
+    if (["wake", "sneak", "hiss"].includes(like)) return this.placesToVisit(like, guest, other);
+    return like === "hack" ? this.placesToHack(guest, other) : this.placesToSteal(guest, other).map((date) => ({ ...date, kind: like }));
+  }
+  // The others go to the grove, because the dragon never leaves it. Whoever has feet needs the tile on its left too, to stand there in front of his nose.
+  placesToVisit(like, guest, dragon) {
+    const { strangers } = this, theirs = strangers.waysFrom(guest), { board } = strangers.page.game;
+    if (guest.kind !== "harpies" && !board.beside(dragon.home, 3)) return [];
+    return Minotaur.neighbours(board, dragon.home).filter((square) => !strangers.isFull(guest, square)).map(({ row, column }) => theirs.get(squareKey(row, column))).filter(Boolean)
+      .map((near) => ({ kind: like, cast: [guest, dragon], places: [{ one: guest, ...near }, { one: dragon, square: dragon.home }], far: near.far + (guest.kind === "harpies" || near.square.column < dragon.home.column ? 0 : 3) }));
+  }
+  bestOf(found, most, hidden = () => 0) {
+    const near = found.filter(({ far }) => far <= most);
+    return near.length > 0 ? leastBy(near, (date) => date.far + this.clutterAt(date.places[1].square) + hidden(date)) : null;
   }
   // The best place where these two can meet soon, or null. "places" says who goes where, and by which way.
   placeFor(kind, most = ROAMS.together) {
     const { all, time } = this.strangers;
-    const [guests, bands] = MEETINGS[kind].who.map((name) => [...all.values()].filter((one) => one.kind === name && !one.isWet && one.count > 0 && time - one.rose > 6));
-    const found = guests.flatMap((guest) => bands.flatMap((band) => (kind === "hack" ? this.placesToHack(guest, band) : this.placesToSteal(guest, band))));
-    const near = found.filter(({ far }) => far <= most);
-    return near.length > 0 ? leastBy(near, ({ far, places }) => far + this.clutterAt(places[1].square)) : null;
+    const [guests, bands] = MEETINGS[kind].who.map((name) => [...all.values()].filter((one) => one.kind === name && !one.isWet && !one.tired && one.path.length === 0 && one.count > 0 && time - one.rose > 6));
+    const found = guests.flatMap((guest) => bands.flatMap((band) => this.placesFor(kind, guest, band)));
+    return this.bestOf(found, most);
   }
   // How badly one would see a scene on this tile: buildings beside it stand in the way, with their suns, and so do the teeth in their field.
   clutterAt(square) {
@@ -14501,19 +14901,21 @@ class Meetings {
     const { strangers, date } = this;
     const isThere = (one) => !one.to && isSameSquare(one.at, one.goal);
     for (const one of date.cast) if (!one.to && one.path.length === 0 && !isThere(one)) strangers.send(one, strangers.waysFrom(one).get(squareKey(one.goal.row, one.goal.column)));
-    if (strangers.time - date.since > ROAMS.patience) this.part();
+    if (strangers.time - date.since > (date.fight ? FIGHT.patience : ROAMS.patience)) this.part();
     else if (date.cast.every((one) => isThere(one) && strangers.pokedFor(one) > 4)) this.open();
   }
   // It is over, or it never began: both go their own ways again.
   part() {
     const { strangers } = this;
     const { time } = strangers;
-    const { cast, prize } = this.scene ?? this.date;
+    const { cast, prize } = this.scene ?? this.date, hasFought = Boolean(this.scene?.fight);
     if (prize) this.pay(prize); // also when it was called off
-    for (const one of cast) Object.assign(one, { goal: null, path: [], since: time, rest: strangers.restOf(one) });
+    for (const one of cast) Object.assign(one, { goal: null, path: [], since: time, rest: hasFought ? 1 : strangers.restOf(one), ...(hasFought && { tired: strangers.page.game.mornings }) });
+    if (hasFought) this.showThrough(false);
     this.scene = null;
     this.date = null;
     this.next = time + Strangers.anyBetween(ROAMS.pause);
+    this.due = this.next;
     const { waiting } = this;
     this.waiting = null;
     if (waiting?.places.every(({ square }) => strangers.cardOn(square))) this.call(waiting);
@@ -14528,19 +14930,36 @@ class Meetings {
   // ---------- The scene
   open() {
     const { strangers, date } = this;
-    const { kind, cast, places, side, prize } = date;
+    const { kind, cast, places, side, fight } = date;
+    let { prize } = date;
     const [guest, band = guest] = cast;
     const start = Math.ceil(strangers.time * STOP_MOTION) / STOP_MOTION;
     const spot = middleOf(kind === "hack" ? guest.at : band.at);
     const about = { count: band.count };
+    if (fight) {
+      about.players = cast.map((one) => strangers.ownerOf(one));
+      about.wins = fight.wins = strangers.page.game.decideFight(about.players);
+    }
     if (kind === "hack") {
       const to = middleOf(places[2].square);
-      Object.assign(about, { side, heads: 5 + (strangers.pokedFor(guest) > HEADS_STAY ? 0 : guest.extra), inWater: strangers.swims(guest), flee: { x: (to.x - spot.x) * side, y: to.y - spot.y } });
+      Object.assign(about, { side, heads: Meetings.headsOf(strangers, guest), inWater: strangers.swims(guest), flee: { x: (to.x - spot.x) * side, y: to.y - spot.y } });
     } else if (kind === "dunk") Object.assign(about, { water: Meetings.waterFrom(strangers.cardOn(places[1].square), spot, middleOf(places[1].square)) });
-    else Object.assign(about, { bumps: bumpsOf(band.count), from: Meetings.roundOf(guest, start, spot), to: Meetings.roundOf(guest, start + THEFT.lasts, spot) });
-    this.scene = { kind, cast, places, prize, flee: places[2]?.square, spot, start, heard: 0, about };
+    else if (["sneak", "hiss"].includes(kind)) Object.assign(about, { count: guest.count, heads: Meetings.headsOf(strangers, guest), from: { x: middleOf(guest.at).x - spot.x, y: middleOf(guest.at).y - spot.y } });
+    else Object.assign(about, { bumps: kind === "theft" ? bumpsOf(band.count) : [], heads: Meetings.headsOf(strangers, band), inWater: strangers.swims(band), from: Meetings.roundOf(guest, start, spot), to: Meetings.roundOf(guest, start + filmOf(date).lasts, spot) });
+    if (fight) prize = this.promise(fight, about, spot);
+    this.scene = { kind, cast, places, prize, fight, flee: places[2]?.square, spot, start, heard: 0, about };
     this.date = null;
     if (kind in MEETINGS) this.last = kind;
+  }
+  // The points of the winner count already, and fly at the end from where the emblem hangs.
+  promise({ kind, wins }, about, spot) {
+    const { signs } = this.strangers.page, { x, y } = FIGHTS[kind].heads(FIGHTS[kind].wins[wins].decides, about)[wins];
+    const prize = { player: about.players[wins], points: FIGHT.points, square: { row: (spot.y + y - 50) / 100, column: (spot.x + x - 50) / 100 } };
+    signs.coming.push(prize);
+    return prize;
+  }
+  static headsOf(strangers, one) {
+    return 5 + (strangers.pokedFor(one) > HEADS_STAY ? 0 : one.extra);
   }
   // Where the water of this tile is deep, seen from the spot: near the sides that are lake, or in the middle when they lie opposite.
   static waterFrom({ edges }, spot, middle) {
@@ -14552,27 +14971,38 @@ class Meetings {
   static roundOf(one, time, spot) {
     const { x, y } = middleOf(one.at);
     return [0, 1].map((who) => {
-      const round = harpyRound(Math.floor(time * STOP_MOTION), who, one);
+      const round = harpyRound(Strangers.numberAt(one, time), who, one);
       return { x: x - spot.x + HABITS.harpies.size * round.x, y: y - spot.y + HABITS.harpies.size * round.y };
     });
   }
   play() {
     const { page, time } = this.strangers;
-    const { kind, start, spot, heard, prize } = this.scene;
-    const { sounds, lasts } = filmOf(kind);
-    if (prize && time - start >= DUNK.falls[1]) this.pay(prize);
+    const { start, spot, heard, prize } = this.scene;
+    const { sounds, lasts, decides } = filmOf(this.scene);
+    if (prize && time - start >= (this.scene.fight ? decides + EMBLEM_LEAVES : DUNK.falls[1])) this.pay(prize);
     if (heard < sounds.length && time - start >= sounds[heard][0]) {
       this.scene.heard++;
       if (page.view.isNearScreen(spot.x, spot.y)) page.sounds.once(sounds[heard][1]);
     }
+    if (this.scene.fight) this.showThrough();
     if (time - start >= lasts) this.close();
+  }
+  // The signs of what one can build turn pale while they are in front of a fight. One can still tap them.
+  showThrough(isOn = true) {
+    const { game } = this.strangers.page, squares = isOn ? this.scene.places.slice(0, 2).map(({ square }) => square) : [];
+    for (const sign of byId("map").querySelectorAll?.(".site") ?? []) {
+      const home = Painter.homeOf(game.civilisation.sites[sign.dataset.site]);
+      setStyle(sign, "opacity", squares.some((square) => Strangers.isClose(square, home)) ? "0.25" : "");
+    }
   }
   // The new head stays for a while, and the skeletons are where they ran to.
   close() {
     const { strangers } = this;
-    const { kind, cast: [guest, band], flee, about } = this.scene;
+    const { kind, cast: [guest, band], flee, about, fight } = this.scene;
     if (kind === "dunk") strangers.climbOut(guest);
-    if (kind === "hack") {
+    if (fight) this.scene.cast[1 - fight.wins].hurt = FIGHTS[fight.kind].wins[fight.wins].hurts;
+    if (guest.hurt === "cut") guest.extra = 0;
+    else if (kind === "hack") {
       Object.assign(guest, { extra: Math.min(MOST_HEADS, about.heads + 1) - 5, poked: strangers.time - HABITS.hydra.pokes - 1 });
       Object.assign(band, { at: flee, facing: about.side });
     }
@@ -14582,13 +15012,14 @@ class Meetings {
   get sheet() {
     const { kind, about } = this.scene;
     if (kind === "dunk") return [Math.min(-90, about.water.x - 50), Math.min(-90, about.water.y - 95), 180 + Math.max(0, Math.abs(about.water.x) - 40), 170 + Math.max(0, Math.abs(about.water.y) - 20)];
-    if (kind === "theft") return [-180, -185, 360, 340];
+    if (kind !== "hack") return [-180, -185, 360, 340];
     return about.side === 1 ? [-90, -175, 350, 350] : [-260, -175, 350, 350];
   }
   get picture() {
-    const { kind, start, about } = this.scene;
+    const { start, about, fight } = this.scene, film = filmOf(this.scene);
     const n = Math.floor(this.strangers.time * STOP_MOTION);
-    return filmOf(kind).picture(limit(n / STOP_MOTION - start, 0, filmOf(kind).lasts), n, about);
+    const time = limit(n / STOP_MOTION - start, 0, film.lasts);
+    return film.picture(time, n, about) + (fight ? fightEmblems(time, FIGHTS[fight.kind], about, film.decides) : "");
   }
 }
 
