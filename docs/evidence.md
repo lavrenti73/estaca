@@ -651,3 +651,5 @@ Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code revie
 Work for one picture in WebKitGTK, Safari's engine, on one late map (calculating and painting together): 12 monsters on one spot 40 ms in version 83, 30 ms in version 84, 32 ms with 8 shades between them. Below, with 23 tiles laid: 16 ms.
 
 Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review.
+
+**Version 85**, after the student had played 84: the island began to turn more than 4 seconds after the gate was laid, because it waited for points and popups. Now it takes 1.0 second, measured in Chromium. When the gate closes a land, its points appear after the way back. Cerberus has two recordings of his own; which of the two files is the growl was measured, not heard.

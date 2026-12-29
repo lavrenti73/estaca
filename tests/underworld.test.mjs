@@ -123,20 +123,38 @@ test("D1306: who stands on a tile of a structure that closes is caught: 1, 2, 3.
   game.catchShades([{ cards: new Set([{ row: 9, column: 9 }]) }]);
   same([game.score.totals, Underworld.pointsFor(8)], [[6, 6, 6], 36]);
 });
-test("D1307: the map turns when the gate or the last tile below was laid, once, and never at the first tap of the next tile", () => {
+// Controls with a page that only writes down what is asked of it.
+function controlsWith(game) {
+  const told = [], page = { game, afterCard: () => told.push("news"), flights: { keepOwnChest() {} }, draw: async () => told.push("draw"), turn: { go: () => told.push("turn") } };
+  const controls = Object.assign(Object.create(Controls.prototype), { page, placeForFocus: () => ({ focus() {} }), playRival: () => told.push("rival") });
+  return { controls, told };
+}
+test("D1307: the map turns at once when the gate lies, and what the gate has brought is shown after the way back", async () => {
   const game = Game.for(2, null, true);
-  assert.ok(!Controls.turnsMap(game));
   game.pile.gateAt = game.pile.cards.length;
   game.reveal();
   assert.equal(game.hand.holds, HADES);
-  const [{ row, column }] = game.places;
-  game.choose(row, column);
-  assert.ok(!Controls.turnsMap(game));
-  game.choose(row, column);
-  assert.ok(Controls.turnsMap(game));
+  const [{ row, column }] = game.places, { controls, told } = controlsWith(game);
+  await controls.choose(row, column);
+  same(told, ["draw"]); // the first tap only shows it there
+  await controls.choose(row, column);
+  same(told, ["draw", "turn"]);
+  await controls.showMove(game);
+  same(told, ["draw", "turn", "news", "draw"]);
+});
+test("D1307: the map turns back after the last tile below, once its points were shown", async () => {
+  const game = new Underworld(2);
+  game.pile.cards.length = 1;
   game.reveal();
-  assert.ok(!Controls.turnsMap(game), "the next tile is in the hand");
-  assert.ok(Controls.turnsMap(playAll(new Underworld(2))));
+  while (game.places.length === 0) game.turn();
+  const [{ row, column }] = game.places, { controls, told } = controlsWith(game);
+  await controls.choose(row, column);
+  await controls.choose(row, column);
+  same(told, ["draw", "news", "draw", "turn"]);
+});
+test("D1310: Cerberus has two recordings of his own, one for a poke and one for the moment when the underworld opens", () => {
+  same([read("SOUND").hades.tape, read("SOUND").growl.tape], ["bark", "growl"]);
+  for (const name of ["bark", "growl"]) assert.match(html, new RegExp(`^  ${name}: "[A-Za-z0-9+/=]{10000,30000}"`, "m"));
 });
 test("D1307: while the map turns nobody can play, and the Owl and the Fox wait", () => {
   const page = pageWith(Game.for(2, null, true));
@@ -173,7 +191,7 @@ test("D1309: when a god breaks the tile below a shade, it floats back to the gat
   shades.look();
   same(shades.all[0].square, { row: 0, column: 0 });
 });
-test("D1310: no recording was added, and the words say tiles and name what is below", () => {
+test("D1310: the words say tiles and name what is below", () => {
   assert.match(html, /<b>gate of Hades<\/b>/);
   assert.ok(read("SOUND").hades && read("STRANGERS").hades.name === "Cerberus");
 });

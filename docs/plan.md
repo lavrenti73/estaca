@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Version 84 is built and waits for the student: steps 71 and 72 together (N242 to N244, R579 to R596). Step 71: the gate of Hades turns the island over, below are labyrinths, fields and shades. Step 72: a faster crowd, room for every monster, the splash quest, a shorter end of the island and a louder lyre. The student wants to test and accept both at once. Nothing is merged before that.
+**Now:** Version 85 is built and waits for the student: steps 71 and 72 together (N242 to N244, R579 to R596). Step 71: the gate of Hades turns the island over, below are labyrinths, fields and shades. Step 72: a faster crowd, room for every monster, the splash quest, a shorter end of the island and a louder lyre. The student wants to test and accept both at once. Nothing is merged before that.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
