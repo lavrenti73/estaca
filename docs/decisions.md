@@ -436,3 +436,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Back from Design, step 66 | The rock has the student's two recordings (R553, D1070), and Talos' metal steps are heard on the map (R554, D1071) | The old stone, and silence | Student, 29 Dec, 12:50 to 12:53, who made the recordings; the cut and the loudness: Claude | "we need better sounds for the crushing stone", "when he travels we can reuse the metallic stumping?" |
 | Validation, step 66 | Accepted as version 79 | "Change something first" | Student, by card, 29 Dec, 15:05 | (none given) |
 | Requirements and Design, step 67 | A tap on a lake or a river splashes (R555, D1072), with a sound that the game has already | A new recording | Student, 29 Dec, 13:51 and 15:03; which one (the fish at Scylla) and how loud: Claude | "add the exisitng sound" |
+| Validation, step 67 | Accepted as version 80 | "Change the splash" | Student, by card, 29 Dec, 15:14 | (none given) |
