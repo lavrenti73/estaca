@@ -10809,7 +10809,7 @@ class Wonders {
   wakeFire() {
     if (this.flare !== null && this.now - this.flare < FLARES) return;
     this.flare = this.now;
-    this.page.sounds.play("fire");
+    this.page.sounds.play("flames");
   }
   speak(kind = "oracle") {
     if (this.saying && this.now - this.saying.start < SAYS) return;
@@ -11741,6 +11741,7 @@ class Welcome {
 // ---------- What one hears.
 // "tape" is a recording and "level" its loudness. "isFuller" is for the tiles: stronger low tones, and loud and soft pressed together.
 const BOLTS = [780, 1750]; // when the lightning of Zeus hits; the first one is where the thunder begins
+const BLOWS = [1000, 2050, 3100]; // when the hammer of Hephaestus lands
 const FISTS = { first: 560, next: 380 }; // when the fists of Enceladus knock at a tile, in milliseconds
 // One rooster crows, and the others answer: when, in seconds, how much higher or lower, in half tones, and how loud.
 const ROOSTERS = [{ at: 0, pitch: 0, loud: 1 }, { at: 0.7, pitch: -3, loud: 0.55 }, { at: 1.4, pitch: 2, loud: 0.75 }, { at: 1.9, pitch: -1.5, loud: 0.4 }, { at: 2.4, pitch: 4, loud: 0.3 }];
@@ -11750,7 +11751,9 @@ const SOUND = {
   hit: { tape: "hit", level: 0.95 }, // the stone hits a card
   quake: { tape: "quake", level: 0.8 },
   wave: { tape: "wave", level: 0.8 },
-  fire: { tape: "fire", level: 0.8 },
+  // His recording has all three blows, so it begins when the first one lands. The second one is heard once more, because it is soft and the fire already roars.
+  fire: { tape: "fire", level: 0.8, parts: [{ at: BLOWS[0] / 1000 }, { at: BLOWS[1] / 1000, lasts: 0.4 }] },
+  flames: { tape: "fire", level: 0.8 }, // the altar, and Hephaestus when nothing moves
   bolt: { tape: "bolt", level: 0.8 },
   bolts: { tape: "bolt", level: 0.8, parts: [{ at: 0, fades: BOLTS[1] / 1000 - 0.07 }, { at: (BOLTS[1] - BOLTS[0]) / 1000 }] }, // the first thunder makes way for the second
   fist: { tape: "hit", level: 0.7 }, // Enceladus knocks at a tile
@@ -11794,7 +11797,7 @@ const SOUND = {
   avalanche: { tape: "avalanche", level: 0.9 },
   elephant: { tape: "trumpet", level: 0.33 },
   colossus: { tape: "colossus", level: 0.5 }, // he creaks while he bends down, and then a gong sounds
-  stomps: { tape: "stomps", level: 0.55 }, // Talos: his feet come down 0.48 and 1.2 seconds after the poke, like STAMP When a game begins the device is busy, so the first one may come later.
+  stomps: { tape: "stomps", level: 0.55, parts: [{ at: STAMP.at[0] / 1000 }] }, // Talos: his feet come down 0.48 and 1.2 seconds after the poke, like STAMP. When a game begins the device is busy, so the first one may come later.
   bouzouki: { tape: "bouzouki", level: 0.42, isSong: true }, // at the taverna, and the lyre waits
   dread: { tape: "dread", level: 0.6 }, // scary strings: the island begins to sink
   stadium: { tape: "stadium", level: 0.5 }, // the crowd rises to a roar in 2.6 seconds: exactly when the first runner comes in (RACE.runs)
@@ -11841,6 +11844,7 @@ class Speaker {
     return reader.decodeAudioData(bytes.buffer);
   }
   // Safari keeps the silence that MP3 puts before a recording, up to 0.1 seconds. So a sound begins where one hears something.
+  // A longer silence, which belongs to the picture, is left out too: such a sound says in "parts" when it begins.
   static silenceBefore(tape) {
     const data = tape.getChannelData(0);
     const first = data.findIndex((one) => Math.abs(one) > 0.01);
@@ -12068,11 +12072,15 @@ class Speaker {
     source.start(at, Speaker.silenceBefore(tape));
     return source;
   }
-  // One of several times that a recording is heard. "from" is when the first one begins.
-  static playPart(context, tape, out, from, { at, pitch = 0, fades }) {
+  // One of several times that a recording is heard, or one that must begin at its moment. "from" is when the first one begins, and "lasts" how much one hears of it.
+  static playPart(context, tape, out, from, { at, pitch = 0, fades, lasts }) {
     const source = Speaker.replay(context, tape, out, from + at, pitch === 0 ? 0 : HIGHER / 2);
     source.playbackRate.value *= 2 ** (pitch / 12);
     if (fades) out.gain.setTargetAtTime(out.gain.value * 0.3, from + fades, 0.03);
+    if (lasts) {
+      out.gain.setTargetAtTime(0, from + at + lasts - 0.12, 0.03); // it does not break off
+      source.stop(from + at + lasts);
+    }
   }
   static swell(context, tape, out, at, level) {
     const source = Speaker.goRound(context, tape, out, INSECTS.cicadas, at);
@@ -13041,7 +13049,6 @@ class Flights {
 // Draws the game on the screen. It puts the map together from what its helpers make, and it has the clock that moves them.
 // Shows a catastrophe: the god comes, large, and the tiles break at the moment of the blow. A plate says who it was and why here.
 const RAGE = { waits: 900, points: 2200, glide: 450, name: 3000 }; // milliseconds
-const BLOWS = [1000, 2050, 3100]; // when the hammer of Hephaestus lands: his sound has its blows there too
 const EMBER = "#ff7a1a";
 const GLOW = "#ffd34d";
 const BOLT_PATH = "M4,-190L-20,-128L2,-122L-26,-62L0,-58L-12,0L26,-76L4,-80L34,-138L12,-142L30,-190z";
@@ -13142,7 +13149,7 @@ class Rage {
   // What one hears of a blow, and after how many seconds. Every tile that is struck has its own sound at that moment.
   // The hammer has its three blows in its recording, and Poseidon strikes once for all tiles.
   static soundsOf({ kind, tiles }, canMove) {
-    if (!canMove) return [[kind === "shot" ? "hit" : kind, 0]];
+    if (!canMove) return [[{ shot: "hit", fire: "flames" }[kind] ?? kind, 0]];
     if (kind === "bolt" && tiles.length > 1) return [["bolts", 0]];
     if (kind === "quake") return [[kind, 0], ...Rage.fistsFor(tiles).map((at) => ["fist", at / 1000])];
     if (kind === "shot") return [[kind, 0], ["hit", SHOT.lands / 1000]];

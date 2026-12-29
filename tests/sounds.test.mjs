@@ -118,6 +118,23 @@ test("D1045: Circe has a recording of her own, which begins when her wand sparkl
   assert.match(scripts.find(({ attributes }) => /id="recordings"/.test(attributes)).code, /^  circe: "[A-Za-z0-9+/=]{10000,25000}"/m);
 });
 
+test("D1046: one hears each hammer blow of Hephaestus when it lands, although the silence before a recording is left out", async () => {
+  const { fire } = read("SOUND"), blows = plain(read("BLOWS")), log = studio(), speaker = await ready();
+  assert.equal(fire.tape, "fire");
+  // His recording has blows at 1.01, 2.05 and 3.12 seconds. It begins with the first one, and the second one is heard again over the fire.
+  same(fire.parts.map(({ at }) => at * 1000), blows.slice(0, 2));
+  assert.ok(Math.abs(2.05 - 1.01 - (blows[1] - blows[0]) / 1000) < 0.03 && Math.abs(3.12 - 1.01 - (blows[2] - blows[0]) / 1000) < 0.03);
+  await speaker.play(fire);
+  same(log.started.map(({ at }) => at), [1, 2.05]);
+  same(log.stopped, [2.05 + fire.parts[1].lasts], "only the blow, not the whole recording again");
+});
+
+test("D1047: the feet of Talos are heard when they come down", async () => {
+  const { stomps } = read("SOUND"), log = studio(), speaker = await ready();
+  await speaker.play(stomps);
+  same(log.started.map(({ at }) => at * 1000), [read("STAMP").at[0]]);
+});
+
 test("D1034: the map itself is silent about who comes and who is turned back, so that nothing is heard twice", () => {
   const before = Sounds.snapshot(gameWith(["PPPP"], "PPPP", true));
   same(names(Sounds.heardBetween(before, { ...before, out: "talos", beast: true, turned: 1, princesses: 1 })), []);
@@ -178,7 +195,7 @@ test("D493: the owl waits 10 to 25 seconds, calls again and again, and stops at 
 // ---------- How it is played. A stand-in for the sound of the browser: it only writes down what happens.
 
 function studio({ fails = false, state = "suspended" } = {}) {
-  const log = { contexts: [], started: [], gliding: [], offline: 0, decoded: 0, freed: 0 };
+  const log = { contexts: [], started: [], stopped: [], gliding: [], offline: 0, decoded: 0, freed: 0 };
   const value = (name) => ({
     value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {},
     setTargetAtTime: (goal, _, calm) => log.gliding.push({ name, goal, calm }),
@@ -196,7 +213,7 @@ function studio({ fails = false, state = "suspended" } = {}) {
     createConvolver() { return this.node(); }
     createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBufferSource() {
-      const source = this.node({ playbackRate: value("speed"), stop() {} });
+      const source = this.node({ playbackRate: value("speed"), stop: (at) => log.stopped.push(at) });
       source.start = (at, from) => { if (this === log.contexts.at(-1)) log.started.push({ at, from, source, context: this }); };
       return source;
     }
