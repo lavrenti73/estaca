@@ -1559,7 +1559,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D898 | Pile | CCPP, LLPP, OOPP and MMPP come twice in a long game. Each takes the place of a tile where the same land goes straight on (CPCP, LPLP, OPOP, MPMP). So there are still 144 tiles. | R462 | Test |
 | D899 | Page | The bar at the edge is 620 pixels long for one player and 704 for two (it was 594 and 672), the plate of the Owl and the Fox 404 (384). The own plate has 6 pixels less inside. | R461 | Test |
 | D900 | Page | With four players around the table the points of the others stand below their flags, like the numbers of the goods below their pictures. Replaced by D999 in step 63. | R461 | By eye |
-| D901 | Page | The recordings may have 1050 KB, not 1000. Five are new, and the voice of Talos that a program had made is gone. (1450 KB since step 68: D1089.) | R458, R460 | Test |
+| D901 | Page | The recordings may have 1050 KB, not 1000. Five are new, and the voice of Talos that a program had made is gone. (1450 KB since step 68: D1089. 1500 KB since step 71.) | R458, R460 | Test |
 | D902 | Page | Four kinds of goods get the same larger plate as five (65, not 54), two by two, 0.9 as large, so that all of them lie on it. The points stand below the plate. (Changed by D993 in step 63.) | R468 | Test |
 | D903 | Page | The music has the five tones of the song of the game (D, E, G, A, C), from a low D to a high E. All of them come from the high note of the student, played higher or lower. The class Composer makes the phrases up, and knows no sound and no page. | R463 | Test |
 | D904 | Page | Three moods. "Single notes": two to four notes that come to rest on D or A. "A small tune": a question and an answer that ends on D. It stays for three rounds, a little different each time, and then a new one comes. "Wind in the strings": one or two open chords, string by string. No phrase comes twice in a row. | R463 | Test |
@@ -1750,6 +1750,27 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1106 | Page | A scene changes no points and no goods and opens nothing. A tap on who plays only makes the sound. The scene uses the recordings of its creatures, and only when one can see it. | R577 | Test |
 | D1107 | Page | A scene ends at once when a god breaks one of its tiles, and with a new game. Two who are on their way turn round when something is built at their place. | R574, R577 | Test |
 | D1108 | Page | More roads are paid with longer rests, because who rests away from home needs a third of the pictures. When one creature passes another, only their order changes, and no picture is written again. | R578 | By eye |
+| D1301 | Pile | One gate of Hades hides in the pile of every game. It takes the place of one tile, of the kind of which there are most, and comes after a quarter of the tiles, and before 45 in 100 of them are laid: tile 25 to 44 of 96. A new age never takes it away. | R579 | Test |
+| D1302 | Board | The gate fits beside every tile, not only into a hole. It brings nothing by itself. | R579 | Test |
+| D1313 | Rival | The Owl and the Fox lay the gate into a hole, or where it touches the fewest tiles. | R579 | Test |
+| D1303 | Underworld | 12 tiles for each of two players, 10 for each of three, 8 for each of four. The mix has many short ends, so that 11 to 15 structures close. Whoever sits after the one who laid the gate begins. When all lie, it is done and the map can turn back. | R581, R584 | Test |
+| D1304 | Underworld | A labyrinth brings 3 points a tile and a field of Asphodel 2, with the usual rules for the last tile and for big ones. No goods, no coins, no Minotaur, no evening. | R582 | Test |
+| D1305 | Underworld | On a new open field a shade wakes, up to 8. After every tile each free one goes one tile further, through every wall, and back only if there is no other way. Never two on one tile, and never to the gate. | R583 | Test |
+| D1306 | Underworld | A structure that closes catches the shades on its tiles. The first brings 1 point to every player, the second 2, the eighth 8. The Owl and the Fox like to catch them too. | R583 | Test |
+| D1307 | Controls | The map begins to turn about one second after the gate was laid. All that this tile brings, such as points, goods, an evening, a new age or a scene, is shown after the way back. After the last tile below its points are shown first, and then the map turns back. While it turns nobody can play. The game above waits and goes on with the next player. A new game always begins above. | R580, R584 | Test |
+| D1308 | Page | The turn: the view shows the whole island, the hanging rock fades, and the island turns around its upright middle in 3 seconds, with an edge of grass, earth and rock. Below it is the same outline like in a mirror, with the gate in the same place. Only finished pictures move meanwhile. Whoever wants less motion sees it change without a turn. | R580 | Test |
+| D1309 | Page | The chests below show what waits above. Shades that are free slip through the gate and wander over the map, one tile every 7 to 14 seconds. They change nothing. If a god breaks the tile below one, it goes back to the gate. | R584, R585 | Test |
+| D1310 | Page | Cerberus, in stop-motion, barks with one head after the other. A shade dissolves with a sigh and gathers a little further on. Charon holds out his hand for a coin. No popup. Cerberus has two recordings of the student: he growls when the underworld opens, and barks when he is poked. Each is played three times at three pitches, one for each head. The sigh is a string of the lyre. | R586 | By eye |
+| D1311 | Page | Shades that were caught dance in a ring in the middle of their structure for 3.4 seconds, and then their points fly to every player. | R583, R586 | By eye |
+| D1312 | Page | A pale line runs around the tiles of every open structure with a free shade on it. | R587 | By eye |
+| D1109 | Page | Each creature of the strange lands, and a scene, is a small sheet of its own between the buildings and the map (`CREATURE_SHEET`). A new picture paints one creature only. Before, all of them lay on the sheet of the map, and each ship, sign or neighbour that moved painted the whole crowd again. Ten pictures a second for a creature and 30 for the map stay. | R590 | Test |
+| D1110 | Page | A creature rests only on a calm tile: half meadow or more, no city, no labyrinth, for the skeletons no water, and nothing that stands there already (building, ship, chest, elephant, temple, village, ferryman, balloon, bridge, or a figure such as the Minotaur, Circe, a princess or the nymph). Not on the 8 tiles around the Hydra, and never two on one tile. It goes round the others where it can. This replaces the resting places of D1100. A scene does not play on a tile with something of its own either. | R591 | Test |
+| D1111 | Page | When there is no calm tile 2 to 5 tiles away, the creature goes home and rests there. | R591 | Test |
+| D1112 | Game | A tile with a lake right beside skeletons that are out gives its player 4 points (`SPLASH`), once for each band in a game. Not when they are at home, when animals do not move, or with the last tile. The Owl and the Fox can have this luck too, but do not look for it. The field of dragon's teeth shows it in its little sum, until it has happened. | R592 | Test |
+| D1113 | Page | The scene, 10.4 seconds: the last of the band goes to the water, leans over, sways and falls. A splash, and the points fly. The others jump, look at each other and laugh. His skull bobs on the water, looks around and sinks. Then he climbs out at home and stays there, and the band is one fewer. A scene that plays already comes to its end first. The sounds are those of the skeletons and of a tapped lake. | R592, R593 | Test |
+| D1114 | Sinking | Beside the weight that the island can lose there is a second secret: the round after which it breaks in any case, drawn anew in each game (`SINKING.rounds`). It breaks when everybody still there has had as many turns. By the student's wish the numbers stand only in the code. | R594 | Test |
+| D1115 | Sinking | The Owl and the Fox grow more afraid with each late round, by another measure in each game (`SINKING.nerve`). They do not know the secret. The sea and the drum grow wilder with the rounds too. | R594, R595 | Test |
+| D1116 | Page | The tunes of the lyre are one and a half times as loud (`TUNES_LOUDER`). The drum of the sinking island, the cicadas and everything else stay. | R596 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1848,3 +1869,15 @@ With four players 8 of them bring the holes from 9.4 to 4.6. In the long game 12
 **Counted again with the finished version 81**, 440 games for two: 4.7 holes instead of 9.8, all 8 strange lands laid, 0.5% of the games leave one. 60 games for four: 4.2 holes. Single games, each to its end: without "Civilisation", with Mayhem, with War, and long games for two and four. No strange land was broken.
 
 Not simulated in numbers: a game without "Civilisation", War and Mayhem (6 games each only), and people instead of Owls.
+
+## Step 71: the tiles of the underworld, simulated
+
+Two to four Owls, 200 games for each line. "Calm" is the mix in the game.
+
+| Players | Tiles each | Structures closed | Shades caught, of 8 | Points each |
+|---|---|---|---|---|
+| 2 | 12 | 11.4 | 5.6 to 6.1 | 68 to 70 |
+| 3 | 10 | 13.2 to 13.5 | 6.0 to 6.4 | 60 to 63 |
+| 4 | 8 | 15.1 | 6.1 to 6.5 | 53 to 56 |
+
+A wilder mix leaves most structures open (5.9 to 9.9 closed, 3.6 to 5.4 shades). One with more ends has almost no structure of 4 tiles or more. The two numbers in a cell: Owls that do not look at the shades, and Owls that like them.

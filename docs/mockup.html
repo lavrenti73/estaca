@@ -5,7 +5,7 @@
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
 <meta name="version" content="83">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="Mock-up for a tile-laying game set in Greece: stop-motion monsters roam over the whole map and meet. A skeleton cuts a head off the Hydra, and a Harpy steals a skull. Two buttons call them together.">
+<meta name="claude:search" content="Mock-up for a tile-laying game set in Greece: the gate of Hades turns the island over like a coin. Below, players lay labyrinths and fields of Asphodel, chase shades together, and then the map turns back.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
@@ -16570,28 +16570,958 @@ class Controls {
   }
 }
 
+// The rules of the underworld, for the simulation and the mock-up. They stand on those of index.html and never touch the page.
+const ASPHODEL = "A";
+POINTS_PER_CARD[ASPHODEL] = 2; // a labyrinth gives 3, as above
+const HADES = "hades"; // the strange land that turns the map over. Unlike the others it fits beside every tile, not only into a hole
+const UNDER = {
+  tiles: { 2: 12, 3: 10, 4: 8 }, // for each player
+  shades: 8, // as many wake, one on each new field
+};
+// Below, labyrinths and fields are real lands with corners and crossings. "P" is bare rock.
+// The first 24 tiles are for two players. For three come "six" more, and for four also "two".
+const UNDER_MIX = {
+  base: { HPPP: 4, HHPP: 2, HPHP: 1, HHHP: 1, APPP: 4, AAPP: 2, APAP: 1, AAAP: 1, HPAP: 3, HAPP: 2, HPPA: 2, AAPH: 1 },
+  six: { HPPP: 2, APPP: 2, HHPP: 1, AAPP: 1 },
+  two: { HPAP: 1, HAPP: 1 },
+};
+class Underworld extends Game {
+  constructor(players, rival = null, chance = Math.random, mix = UNDER_MIX) {
+    const pile = new Pile();
+    const parts = [mix.base, players > 2 ? mix.six : {}, players > 3 ? mix.two : {}];
+    pile.cards = parts.flatMap(Object.entries).flatMap(([edges, count]) => Array(count).fill(edges));
+    pile.strange = [];
+    shuffle(pile.cards, chance);
+    super(pile, new Card(STRANGE, HADES), players, rival);
+    this.board.minotaur.turnIsOver = () => {}; // no Minotaur gets out down here
+    this.chance = chance;
+    this.all = pile.cards.length;
+    this.shades = []; // { id, at, from, caught }: from where the last step came, and which one it was when it was caught
+    this.catches = []; // of the last tile
+    this.coins = Array(players).fill(0); // the ferryman has no work here: no roads
+  }
+  get isUnderworld() {
+    return true;
+  }
+  // The gate waits for all tiles, and then the map turns back.
+  get isDone() {
+    return this.isPileOut;
+  }
+  get over() {
+    return false;
+  }
+  closePile() {}
+  get free() {
+    return this.shades.filter(({ caught }) => !caught);
+  }
+  get caught() {
+    return this.shades.length - this.free.length;
+  }
+  // The first shade brings 1 point, the second 2, and so on: to every player.
+  static pointsFor(caught) {
+    return (caught * (caught + 1)) / 2;
+  }
+  place(row, column) {
+    const before = this.hand;
+    super.place(row, column);
+    if (this.hand === before) return; // it did not fit
+    const finished = Landscape.finishedAt(this.board, row, column);
+    this.catchShades(finished);
+    this.stepShades();
+    this.wakeShade(this.board.at(row, column));
+  }
+  // Who stands on a tile of a land that closes is caught.
+  catchShades(finished) {
+    const inside = this.free.filter(({ at }) => finished.some(({ cards }) => isOnCards(cards, at)));
+    this.catches = inside.map((shade) => {
+      shade.caught = this.caught + 1;
+      return { shade, points: shade.caught };
+    });
+    for (const { points } of this.catches) this.score.addExtras(times(this.players, (i) => ({ player: i + 1, points })));
+  }
+  // Can a shade go there? Not to Cerberus, not where everything is closed, and not where another one stands.
+  isOpenFor(placed) {
+    if (!placed || placed.card.isStrange || this.free.some(({ at }) => isSameSquare(at, placed))) return false;
+    const found = [];
+    Landscape.addFrom(this.board, placed, found);
+    return found.some(({ finished }) => !finished);
+  }
+  // One tile further after each tile that is laid, through every wall. It does not turn back if it can go on.
+  stepShades() {
+    for (const shade of this.free) {
+      const ways = ALL_SIDES.map((side) => this.board.beside(shade.at, side)).filter((placed) => this.isOpenFor(placed));
+      const on = ways.filter((placed) => !shade.from || !isSameSquare(placed, shade.from));
+      const [next] = [on, ways].filter((list) => list.length > 0).map((list) => list[Math.floor(this.chance() * list.length)]);
+      shade.from = next ? shade.at : null;
+      if (next) shade.at = { row: next.row, column: next.column };
+    }
+  }
+  wakeShade(placed) {
+    if (this.shades.length >= UNDER.shades || !placed.card.edges.includes(ASPHODEL) || !this.isOpenFor(placed)) return;
+    this.shades.push({ id: this.shades.length, at: { row: placed.row, column: placed.column }, from: null, caught: 0 });
+  }
+}
+// The Owl and the Fox below: own points, what may come, and the shades, because those are for everybody.
+class RivalBelow extends Rival {
+  constructor(name, chance = Math.random, likesShades = 1) {
+    super(name, chance);
+    this.likesShades = likesShades;
+  }
+  chooseMove(view) {
+    return this.think(view).next().value;
+  }
+  *think({ board, edges, player, coins, game }) {
+    const table = { board: board.copy(), coins: [...coins], player, me: player, left: [] };
+    const moves = Rival.movesFor(table.board, edges, false);
+    const free = game.free.map(({ at }) => at), next = game.caught + 1;
+    const hopes = ({ row, column }) => {
+      const found = [];
+      Landscape.addFrom(table.board, table.board.at(row, column), found);
+      const open = found.filter(({ finished }) => !finished).reduce((sum, { land, size, owners, holes }) => sum + (OWL.open * owners.filter((one) => one === player).length * Score.eachCard(land, size)) / holes.size, 0);
+      const closed = Landscape.finishedAt(table.board, row, column);
+      const caught = free.filter((at) => closed.some(({ cards }) => isOnCards(cards, at))).length;
+      return open + this.likesShades * caught * (next + (caught - 1) / 2);
+    };
+    const luck = this.name === "Fox" ? 2 : OWL.luck;
+    return Rival.rank(table, moves, (points, move) => points[player - 1] + hopes(move) + luck * this.chance())[0].move;
+  }
+}
+Object.defineProperty(Underworld.prototype, "viewForRival", { get() {
+  return { board: this.board, edges: this.hand.edges, player: this.player, coins: this.coins, kinds: this.pile.kinds, civilisation: null, game: this };
+} });
+// ---------- How the underworld looks. Bare rock, labyrinths of bone, pale fields, and no violet anywhere.
+const isBelow = () => Boolean(page.game?.isUnderworld);
+const SLATE = { ground: "#66635b", dark: "#3b3a36", light: "#8b877b", edge: "#26282a" };
+const FLOWER = (size, x, y) => at(x, y, size, `${stroke("#55685a", 1.3, "M0,8Q1,0 0,-6M0,6Q-5,3 -7,-3M0,6Q5,3 7,-2")}<g fill="#fffef6" stroke="#8d8068" stroke-width=".6">${times(6, (i) => `<ellipse cx="0" cy="-4.200" rx="1.700" ry="4.200" transform="translate(0,-8) rotate(${60 * i + 10})"/>`).join("")}</g><circle cx="0" cy="-8" r="1.500" fill="#e2a33a"/>`);
+const ASPHODEL_FLOWER = FLOWER(1, 0, 0);
+const ASPHODEL_CLUMP = FLOWER(0.85, -5, 1) + FLOWER(1, 4, -1) + FLOWER(0.7, 0, 5);
+LAND[ASPHODEL] = {
+  color: "#a9b8a2",
+  border: [["#e3e9d8", 4.4], ["#5f7263", 1.8]],
+  things: [[ASPHODEL_CLUMP, 1.15], [ASPHODEL_FLOWER, 1.1], ...times(5, () => [ASPHODEL_FLOWER, 1])],
+  scene: [[ASPHODEL_CLUMP, 1.2, 50, 52], [ASPHODEL_CLUMP, 1, 18, 28], [ASPHODEL_CLUMP, 1, 82, 30], [ASPHODEL_FLOWER, 1, 50, 20], [ASPHODEL_CLUMP, 1, 20, 80], [ASPHODEL_CLUMP, 1, 80, 82]],
+};
+LAND_NAME[ASPHODEL] = LAND_NAMES[ASPHODEL] = "Field of Asphodel";
+JAGGED_LAND[ASPHODEL] = 0.5;
+GROUND_OF[ASPHODEL] = "#c4d0bc";
+LAND_SOUND[ASPHODEL] = "glory"; // a stand-in
+const petals = (x, y, age, lasts, reach) => times(9, (i) => {
+  const part = limit(age / lasts), turn = i * 0.7 + part * 2.4;
+  return `<ellipse cx="${(x + reach * part * Math.cos(turn)).toFixed(1)}" cy="${(y - 26 * part + 0.5 * reach * part * Math.sin(turn)).toFixed(1)}" rx="2.200" ry="4" transform="rotate(${(turn * 80).toFixed(0)} ${(x + reach * part * Math.cos(turn)).toFixed(1)} ${(y - 26 * part + 0.5 * reach * part * Math.sin(turn)).toFixed(1)})" fill="#fffef6" stroke="#8d8068" stroke-width=".5" opacity="${limit((1 - part) * 2)}"/>`;
+}).join("");
+CELEBRATION[ASPHODEL] = (x, y, age) => petals(x, y, age, 2.6, 34);
+TOUCHED[ASPHODEL] = (x, y, age) => petals(x, y, age, 1.1, 22);
+{ // the same names, but below one sees something else
+  const [grass, mazeAbove, landH] = [TOUCHED[MEADOW], Painter.mazePicture, LAND[LABYRINTH]];
+  TOUCHED[MEADOW] = (x, y, age) => (isBelow() ? times(5, (i) => dot(x + (i - 2) * (4 + 9 * age), y - 9 * age * luck(i + 2) + 14 * age * age, 2 + 2 * age, 2 + 2 * age, i % 2 ? SLATE.light : SLATE.dark, limit(1.1 - age))).join("") : grass(x, y, age));
+  const landBelow = { ...landH, color: "#4a3229", border: [["#1e1613", 5.4, RIGHT_ANGLES], ["#e2d3b2", 2.6, RIGHT_ANGLES]], things: [], scene: [] };
+  Object.defineProperty(LAND, LABYRINTH, { enumerable: true, get: () => (isBelow() ? landBelow : landH) });
+  Painter.mazePicture = (doors, turns) => {
+    if (!isBelow()) return mazeAbove(doors, turns);
+    const walls = Painter.wallsOf(doors).map(([x, y, right, down]) => `M${x},${y}l${right},${down}`).join("");
+    const drawn = (color, width) => `<g transform="rotate(${(turns % 4) * 90} 50 50)">${stroke(color, width, walls, RIGHT_ANGLES)}</g>`;
+    return `<g transform="translate(1,1.8)">${drawn("#1e1613", 3.6)}</g>${drawn("#d9c8a4", 2.5)}`;
+  };
+}
+// Bare rock: a few cracks and stones, and small stalagmites where nothing else grows.
+function rockGround(card, seed) {
+  const bare = ALL_SIDES.filter((side) => card.edges[side] === MEADOW);
+  const cracks = times(3, (i) => { const [x, y] = [12 + 76 * luck(seed + i), 12 + 76 * luck(seed + i + 0.4)]; return `M${x.toFixed(1)},${y.toFixed(1)}l${(9 * luck(seed + i * 3)).toFixed(1)},6l-5,5l6,5`; }).join("");
+  const stones = times(9, (i) => dot((6 + 88 * luck(seed + i * 1.9)).toFixed(1), (6 + 88 * luck(seed + i * 2.7)).toFixed(1), 1.5 + 2 * luck(seed + i), 1 + 1.4 * luck(seed + i), i % 2 ? SLATE.light : SLATE.dark, 0.7)).join("");
+  const cone = `<path d="M-6,3L-1.500,-15L1,-17L6,3Q0,6 -6,3z" fill="${SLATE.light}" stroke="${SLATE.edge}" stroke-width="1"/><path d="M1,-17L6,3Q3,5 0,4z" fill="${SLATE.dark}" opacity=".6"/>`;
+  const cones = bare.map((side) => { const [x, y] = quarterTurns([28 + 44 * luck(seed + side * 5), 17], side); return at(x, y + 5, 0.75 + 0.3 * luck(seed + side), cone) + at(x + 8, y + 8, 0.45, cone); }).join("");
+  return stroke(SLATE.dark, 1.2, cracks) + stones + cones;
+}
+{
+  const { cardPicture, newId, earthPicture, strangePicture } = Painter.prototype;
+  Painter.prototype.strangePicture = function (...what) { return isBelow() ? strangePicture.apply(this, what).replace(`fill="${SAND}"`, `fill="${SLATE.ground}"`) : strangePicture.apply(this, what); };
+  Painter.prototype.newId = function () { return (isBelow() ? "u" : "") + newId.call(this); };
+  Painter.prototype.cardPicture = function (card, cornersOf = () => undefined, isOnMap = false) {
+    if (!isBelow() || card.isStrange) return cardPicture.call(this, card, cornersOf, isOnMap);
+    const id = this.newId();
+    const lands = Object.keys(LAND).filter((land) => card.edges.includes(land));
+    return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${SLATE.ground}"/>${rockGround(card, this.seedOf(card))}${this.landPictures(card, lands, cornersOf)}</g>
+      <rect width="100" height="100" fill="none" stroke="#14181a" stroke-opacity=".45" stroke-width="1"/>`;
+  };
+  // The Styx flows around all tiles, where the sea is above.
+  Painter.prototype.earthPicture = function () {
+    if (!isBelow()) return earthPicture.call(this);
+    const { cards } = this.game.board;
+    const around = (far, color) => cards.map(({ row, column }) => `<rect x="${column * 100 - far}" y="${row * 100 - far}" width="${100 + 2 * far}" height="${100 + 2 * far}" rx="${far}" fill="${color}"/>`).join("");
+    const lines = [[13, "22 40", "#79b4ad"], [26, "34 58", "#4f938f"], [36, "16 66", "#8cc4ba"]].map(([far, dash, color]) => shoreOf(this.game.board, far).map((loop) => stroke(color, 2, `${pathOf(loop)}Z`, `class="stream" stroke-dasharray="${dash}" opacity=".75"`)).join("")).join("");
+    return `${MIST}<g pointer-events="none">${around(50, "#101a1b")}${around(45, "#133f45")}${around(20, "#1b545a")}${lines}${around(4, SLATE.edge)}<g id="fallers"></g></g>`;
+  };
+}
+// The line around all tiles, so far away from them: one loop for each edge of the map. A loop goes with the tiles on its right hand.
+function shoreOf(board, far) {
+  const next = new Map(), key = (point) => point.join();
+  for (const placed of board.cards) {
+    const { row, column } = placed;
+    const corners = [[column, row], [column + 1, row], [column + 1, row + 1], [column, row + 1]];
+    for (const side of ALL_SIDES) {
+      if (board.beside(placed, side)) continue;
+      const [from, to] = [corners[side], corners[(side + 1) % 4]];
+      next.set(key(from), [...(next.get(key(from)) ?? []), { from, to, side }]);
+    }
+  }
+  const loops = [];
+  while (next.size > 0) {
+    const loop = [];
+    let [[one]] = next.values();
+    while (one) {
+      const list = next.get(key(one.from));
+      list.splice(list.indexOf(one), 1);
+      if (list.length === 0) next.delete(key(one.from));
+      loop.push(one);
+      const ways = next.get(key(one.to)) ?? [];
+      one = ways.find(({ side }) => side === (loop.at(-1).side + 1) % 4) ?? ways[0];
+    }
+    const out = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+    loops.push(loop.flatMap((edge, i) => {
+      const before = loop.at(i - 1);
+      const [x, y] = edge.from.map((one) => one * 100);
+      if (before.side === edge.side) return [[x + far * out[edge.side][0], y + far * out[edge.side][1]]];
+      const isOuter = edge.side === (before.side + 1) % 4;
+      const [a, b] = [out[before.side], out[edge.side]];
+      const corner = (one, other) => [x + far * (one * a[0] + other * b[0]), y + far * (one * a[1] + other * b[1])];
+      return isOuter ? [corner(1, 0.3), corner(0.75, 0.75), corner(0.3, 1)] : [corner(1, 1)];
+    }));
+  }
+  return loops.filter((loop) => far < 40 || loop.length > 4);
+}
+// ---------- Cerberus, a clay figure like the other monsters: one body, three heads, and a snake for a tail.
+const FUR = { dark: "#1f1c1b", usual: "#5c5049", light: "#8a7a6c", belly: "#a99a86", ember: "#ffb52e" };
+const COLLAR = (way) => `${stroke("#6b4a12", 6, way, FLAT_ENDS)}${stroke(GOLD, 4, way, `${FLAT_ENDS} stroke-dasharray="3 1.200"`)}`;
+const hornEar = (x, y, turn) => `<path transform="translate(${x},${y}) rotate(${turn})" d="M-4,2L-1,-10L4,1z" fill="${FUR.usual}" stroke="${FUR.dark}" stroke-width="1.300" stroke-linejoin="round"/><path transform="translate(${x},${y}) rotate(${turn})" d="M-1.800,1L-.8,-6L1.800,.5z" fill="#8f4a34"/>`;
+// The head in the middle looks at you, the others look to the side. "opens" goes from 0 to 1.
+const frontHead = (opens) => `${hornEar(-8, -9, -24)}${hornEar(8, -9, 24)}<path d="M-6,4Q-4,${9 + 7 * opens} 0,${9 + 8 * opens}Q4,${9 + 7 * opens} 6,4z" fill="#7a1f16" stroke="${FUR.dark}" stroke-width="1.300"/>${opens > 0.2 ? `<path d="M-3,${7 + 7 * opens}Q0,${3 + 5 * opens} 3,${7 + 7 * opens}z" fill="#d9705c"/>` : ""}
+  <path d="M-10,-7Q-9,-14 0,-14Q9,-14 10,-7Q11,-1 7,3Q7,8 0,8Q-7,8 -7,3Q-11,-1 -10,-7z" fill="${FUR.usual}" stroke="${FUR.dark}" stroke-width="1.500"/><path d="M-5,1Q0,-4 5,1Q6,7 0,7Q-6,7 -5,1z" fill="${FUR.light}"/><path d="M-3,0Q0,-2 3,0L0,3.500z" fill="${FUR.dark}"/>
+  <path d="M-4.500,6.500l1.200,4l1.300,-3.500zM4.500,6.500l-1.200,4l-1.300,-3.500z" fill="#fff6dc" stroke="${FUR.dark}" stroke-width=".5"/>${[-4.6, 4.6].map((x) => `<ellipse cx="${x}" cy="-5.500" rx="2.700" ry="2.200" fill="${FUR.ember}" stroke="${FUR.dark}" stroke-width="1"/><circle cx="${x * 0.94}" cy="-5.300" r="1" fill="${FUR.dark}"/><path d="M${x * 0.35},-7L${x * 1.75},-9.500" stroke="${FUR.dark}" stroke-width="1.800" stroke-linecap="round"/>`).join("")}`;
+const sideHead = (opens) => `${hornEar(-5, -9, -18)}<path d="M-3,2L15,${3 + 9 * opens}L13,${6 + 10 * opens}L1,${8 + 3 * opens}z" fill="#7a1f16" stroke="${FUR.dark}" stroke-width="1.300" stroke-linejoin="round"/><path d="M0,5L15,${4.5 + 9 * opens}L13,${7 + 10 * opens}L0,${9 + 3 * opens}z" fill="${FUR.light}" stroke="${FUR.dark}" stroke-width="1"/>
+  <path d="M-9,4Q-12,-10 0,-11Q6,-11 9,-6L19,-4Q21,-1 18,2L8,4L-1,7z" fill="${FUR.usual}" stroke="${FUR.dark}" stroke-width="1.500" stroke-linejoin="round"/><path d="M9,-3L18,-2L17,1L8,3z" fill="${FUR.light}"/><circle cx="18.500" cy="-2.500" r="2" fill="${FUR.dark}"/><path d="M15.500,1.500l-1,4l-1.500,-3.500zM11,2.500l-1,3.500l-1.500,-3z" fill="#fff6dc" stroke="${FUR.dark}" stroke-width=".5"/>
+  <ellipse cx="4" cy="-5" rx="2.700" ry="2.200" fill="${FUR.ember}" stroke="${FUR.dark}" stroke-width="1"/><circle cx="4.900" cy="-4.900" r="1" fill="${FUR.dark}"/><path d="M1,-8.500L7.500,-7" stroke="${FUR.dark}" stroke-width="1.700" stroke-linecap="round"/>`;
+// "barks" says which head barks now, 0 to 2, or -1.
+function cerberusPicture(n, { barks = -1 } = {}) {
+  const wag = Math.sin(n * (barks >= 0 ? 1.4 : 0.45));
+  const tail = `M19,8Q31,8 33,${(-2 + 2 * wag).toFixed(1)}Q34,${(-14 + 3 * wag).toFixed(1)} ${(41 + 3 * wag).toFixed(1)},${(-17 + 2 * wag).toFixed(1)}`;
+  const snake = `${stroke(FUR.dark, 8, tail)}${stroke("#6f8045", 5.4, tail)}${stroke("#c0c777", 1.6, tail, 'stroke-dasharray="1.500 4"')}<g transform="translate(${(41 + 3 * wag).toFixed(1)},${(-17 + 2 * wag).toFixed(1)}) rotate(${(-14 + 10 * wag).toFixed(0)})">${n % 9 < 3 ? stroke("#b3261e", 1, "M7,0L12,0L15,-2M12,0L15,2") : ""}<path d="M-3,-4Q6,-5 9,0Q5,4 -3,4z" fill="#6f8045" stroke="${FUR.dark}" stroke-width="1.200"/><circle cx="3.500" cy="-1.500" r="1.200" fill="${FUR.ember}"/></g>`;
+  const haunch = [-1, 1].map((side) => `<ellipse cx="${19 * side}" cy="10" rx="9" ry="10.500" fill="${FUR.usual}" stroke="${FUR.dark}" stroke-width="1.500"/><path d="M${15 * side - 6},21q6,-5 13,0q-6,3 -13,0z" fill="${FUR.light}" stroke="${FUR.dark}" stroke-width="1"/>`).join("");
+  const body = `<path d="M-19,15Q-23,-6 -13,-15Q0,-22 13,-15Q23,-6 19,15Q0,23 -19,15z" fill="${FUR.usual}" stroke="${FUR.dark}" stroke-width="1.600"/><path d="M-9,16Q-12,-2 0,-9Q12,-2 9,16Q0,20 -9,16z" fill="${FUR.belly}"/>${stroke(FUR.light, 1.1, "M-4,0l2,3l2,-3l2,3l2,-3M-5,7l2,3l3,-3l3,3l2,-3")}${thumb(-15 + shiver(n, 31), 0, 3.5, FUR.light)}${thumb(15, -3 + shiver(n, 32), 3, FUR.light)}`;
+  const legs = [-10, 10].map((x) => `<path d="M${x - 5},4L${x - 4.5},19Q${x},24 ${x + 5.5},19L${x + 5},4z" fill="${FUR.usual}" stroke="${FUR.dark}" stroke-width="1.500"/><path d="M${x - 6},20q6,-5 12.500,0q-1,4 -6,4q-6,0 -6.500,-4z" fill="${FUR.light}" stroke="${FUR.dark}" stroke-width="1.200"/>${stroke("#fff6dc", 1.3, `M${x - 3},23v1.200M${x + 0.5},23.500v1.200M${x + 4},23v1.200`)}`).join("");
+  const heads = [[-1, -13, -25, -26], [1, 13, 25, -26], [0, 0, 0, -36]].map(([side, fromX, toX, toY]) => {
+    const i = { "-1": 0, 0: 1, 1: 2 }[side];
+    const isBarking = barks === i;
+    const opens = isBarking ? [1, 0.35, 1, 0.6][n % 4] : n % 41 > 37 && i === 1 ? 0.7 : 0.12; // now and then he yawns
+    const sway = 1.6 * Math.sin(n * 0.22 + i * 2);
+    const [x, y] = [toX + sway + (isBarking ? 5 * side : 0) + shiver(n, 40 + i), toY + 1.2 * Math.cos(n * 0.3 + i) + (isBarking ? [-3, 1][n % 2] : 0)];
+    const neck = `M${fromX},-9Q${(fromX * 1.25).toFixed(1)},-18 ${x.toFixed(1)},${(y + 3).toFixed(1)}`;
+    const middle = [blend(fromX, x, 0.55), blend(-9, y + 3, 0.6)];
+    const turn = side === 0 ? 90 : 90 - 38 * side;
+    return `${stroke(FUR.dark, 15.5, neck)}${stroke(FUR.usual, 12.6, neck)}<g transform="translate(${middle.map((one) => one.toFixed(1))}) rotate(${turn - 90})">${COLLAR("M-7.500,0H7.500")}</g><g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${(shiver(n, 44 + i) * 5 + (isBarking ? -8 * side : 0)).toFixed(1)}) scale(${side < 0 ? -1.05 : 1.05},1.050)">${side === 0 ? frontHead(opens) : sideHead(opens)}</g>`;
+  });
+  return `<g transform="translate(${(shiver(n, 50) * 0.6).toFixed(2)},0)">${dot(2, 22, 32, 4.5, "#0a0806", 0.45)}${snake}${haunch}${body}${heads.join("")}${legs}</g>`;
+}
+// The gate: a cave between two old columns, and embers far below.
+STRANGE_TILES[HADES] = () => `${groundOf(41, "#6d675c", "#2b2926")}<path d="M12,62Q8,14 50,8Q92,14 88,62L84,88H16z" fill="#4b4740" stroke="#24211e" stroke-width="1.800"/>
+  <path d="M25,76V42Q26,20 50,20Q74,20 75,42V76z" fill="#140d0a" stroke="#24211e" stroke-width="1.500"/><ellipse cx="50" cy="62" rx="20" ry="22" fill="#5e1f0d"/><ellipse cx="50" cy="67" rx="14" ry="16" fill="#a83e14"/><ellipse cx="50" cy="71" rx="8" ry="10" fill="#f0912f"/>
+  ${[[70, 25, 50], [76, 21, 58], [82, 17, 66], [88, 13, 74]].map(([y, x, wide], i) => `<rect x="${x}" y="${y}" width="${wide}" height="7" fill="${["#5a5348", "#6c6457", "#7f7667", "#938977"][i]}" stroke="#24211e" stroke-width="1"/>`).join("")}
+  ${[14, 78].map((x) => `<path d="M${x},84V27H${x + 8}V84z" fill="#d8cdb4" stroke="#4a4236" stroke-width="1.200"/>${stroke("#a59878", 1, `M${x + 2.6},30V82M${x + 5.4},30V82`)}<path d="M${x - 3},27H${x + 11}V22H${x - 3}zM${x - 3},84H${x + 11}V90H${x - 3}z" fill="#efe6cf" stroke="#4a4236" stroke-width="1.200"/>`).join("")}
+  <path d="M10,22L50,5L90,22z" fill="#d8cdb4" stroke="#4a4236" stroke-width="1.400" stroke-linejoin="round"/><g transform="translate(50,17.500) scale(.8)">${SKULL}</g>${pebbles(41, ["#8b8272", "#5a5348", "#a89d88"], 18)}`;
+STRANGERS[HADES] = { name: "Cerberus", land: "The gate of Hades", box: "-46 -56 96 86", face: cerberusPicture, still: (n = 4) => at(49, 71, 0.8, cerberusPicture(n)) };
+HABITS[HADES] = { size: 0.8, roams: false, pokes: 2.4 };
+SOUND[HADES] = { tape: "dragon", level: 0.5 }; // a stand-in, until he has a recording of his own
+{
+  const { spotOf, pictureOf, look } = Strangers.prototype;
+  Strangers.prototype.spotOf = function (one) { return one.kind === HADES ? { x: middleOf(one.at).x - 1, y: middleOf(one.at).y + 21 } : spotOf.call(this, one); };
+  Strangers.prototype.pictureOf = function (one) {
+    if (one.kind !== HADES) return pictureOf.call(this, one);
+    const { x, y } = this.spotOf(one);
+    const poked = this.pokedFor(one) / HABITS[HADES].pokes;
+    const barks = this.page.moving && poked < 1 ? Math.floor(poked * 3) : -1; // one head after the other
+    return `<g transform="translate(${x},${y}) scale(${HABITS[HADES].size})">${cerberusPicture(Math.floor(this.time * STOP_MOTION), { barks })}</g>`;
+  };
+}
+// ---------- The shades: pale, a little transparent, each with something it wore when it lived.
+const SHADE_WEARS = [
+  "", // a laurel wreath, a veil, a helmet, long hair
+  `<path d="M-7,-16Q-9,-9 -7,-5M7,-16Q9,-9 7,-5" fill="none" stroke="#a8b8b0" stroke-width="2.600" stroke-linecap="round"/><path d="M-7,-17Q0,-20 7,-17" fill="none" stroke="#f0c65a" stroke-width="1.800"/>`,
+  `<path d="M-8,-11Q-9,-22 0,-22Q9,-22 8,-11L5,-12Q4,-17 0,-17Q-4,-17 -5,-12z" fill="#b9c4bd" stroke="#5f7a78" stroke-width="1"/><path d="M-3,-22Q0,-30 7,-26Q5,-23 2,-21z" fill="#d98a6a" stroke="#5f7a78" stroke-width=".8"/>`,
+  `<g fill="#9fb58c" stroke="#5f7a78" stroke-width=".6">${times(7, (i) => `<ellipse cx="${(8 * Math.cos(Math.PI * (1.08 + i * 0.14))).toFixed(1)}" cy="${(-13 + 8 * Math.sin(Math.PI * (1.08 + i * 0.14))).toFixed(1)}" rx="2.300" ry="1.300" transform="rotate(${-70 + 23 * i} ${(8 * Math.cos(Math.PI * (1.08 + i * 0.14))).toFixed(1)} ${(-13 + 8 * Math.sin(Math.PI * (1.08 + i * 0.14))).toFixed(1)})"/>`).join("")}</g>`,
+];
+const shadePicture = (who = 0) => `<path d="M0,-21C8,-21 10,-14 9,-7C15,-3 14,6 11,11Q9,15 7,12Q7,22 3,17Q0,26 -4,17Q-8,21 -7,12Q-10,15 -12,10C-14,4 -14,-3 -9,-7C-10,-14 -8,-21 0,-21z" fill="#eef5f0" fill-opacity=".86" stroke="#4d6b6a" stroke-opacity=".75" stroke-width="1.300" stroke-linejoin="round"/>
+  <path d="M-7,-3Q-12,2 -9,8M7,-3Q12,2 9,8M-2,2Q-3,9 -4,14M3,1Q3,8 3,13" fill="none" stroke="#a9c1ba" stroke-width="1.200" stroke-linecap="round"/><ellipse cx="0" cy="-11.500" rx="5.600" ry="6.200" fill="#cfded7"/><ellipse cx="-2.200" cy="-12" rx="1.300" ry="2" fill="#26393b"/><ellipse cx="2.400" cy="-12" rx="1.300" ry="2" fill="#26393b"/><ellipse cx=".1" cy="-7.700" rx="1.100" ry="1.500" fill="#26393b"/>${SHADE_WEARS[who % SHADE_WEARS.length]}`;
+// Charon and his boat. He looks to the right.
+const CHARON = `${dot(0, 12, 27, 4, "#06181b", 0.5)}<path d="M-26,0Q-24,11 -12,12H12Q25,11 29,-4Q20,3 0,3Q-18,3 -26,0z" fill="#4d3522" stroke="#150f0a" stroke-width="1.500"/>${stroke("#8a6a45", 1.2, "M-22,4Q0,9 24,2M-17,8Q0,12 18,7")}<path d="M29,-4Q32,-11 27,-13" fill="none" stroke="#4d3522" stroke-width="3" stroke-linecap="round"/><path d="M27,-13V-8" stroke="#150f0a" stroke-width="1"/><circle cx="27" cy="-5" r="6" fill="#ffb52e" opacity=".3"/><rect x="24.500" y="-8" width="5" height="6" rx="1.500" fill="#ffd36b" stroke="#150f0a" stroke-width="1"/>
+  <g class="oar">${stroke("#150f0a", 3.2, "M-12,-26L-19,14")}${stroke("#a8865a", 1.8, "M-12,-26L-19,14")}</g><path d="M-9,4Q-12,-13 -5,-22Q-1,-28 4,-22Q9,-13 7,4z" fill="#33413f" stroke="#0e1413" stroke-width="1.400"/><path d="M-4,-19Q-1,-25 3,-20Q5,-14 1,-12Q-4,-13 -4,-19z" fill="#0e1413"/><circle cx="-1.200" cy="-17.500" r="1" fill="#ffb52e"/><circle cx="2" cy="-17.500" r="1" fill="#ffb52e"/><path d="M-1,-12Q0,-4 3,-12" fill="#d8d3c2" stroke="#0e1413" stroke-width=".6"/><g class="asks" opacity="0">${stroke("#33413f", 4, "M5,-9L16,-12")}<path d="M15,-15q6,0 6,3q-3,2 -6,1z" fill="#d9cdb0" stroke="#0e1413" stroke-width=".8"/></g>`;
+// ---------- Words. Names and symbols, as in every other popup.
+{
+  const { strange, ownStrange, meadow } = Explainer.prototype;
+  const { whenClosed } = Explainer;
+  const shade = (says = "a shade") => Explainer.icon("-17 -28 34 54", shadePicture(1), { says });
+  const turnsOver = () => Explainer.icon("-20 -20 40 40", `<g fill="none" stroke="${INK}" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"><path d="M-12,-4A13,9 0 0 1 12,-6M12,-13V-5H4M12,4A13,9 0 0 1 -12,6M-12,13V5H-4"/></g>`, { says: "the map turns over" });
+  const labyrinth = () => Explainer.icon("0 0 100 100", `<rect width="100" height="100" rx="14" fill="#4a3229"/><path d="M8,8H92V92H8zM8,34H38V58M62,8V40H92M62,58V92M34,76H62M80,58V76" fill="none" stroke="#e2d3b2" stroke-width="7"/>`, { says: "each tile of a labyrinth" }) + EQUALS + Explainer.points(POINTS_PER_CARD[LABYRINTH]);
+  const field = () => Explainer.icon("-17 -24 34 34", ASPHODEL_CLUMP, { says: "each tile of a field" }) + EQUALS + Explainer.points(POINTS_PER_CARD[ASPHODEL]);
+  const everybody = (game) => times(game.players, (i) => Banner.flag(i + 1)).join("");
+  Explainer.prototype.strange = function (placed) {
+    if (placed.card.holds !== HADES) return strange.call(this, placed);
+    return Explainer.plate({ picture: cerberusPicture(4), box: STRANGERS[HADES].box, name: "Cerberus", owner: placed.player }, []);
+  };
+  Explainer.prototype.ownStrange = function (hand) {
+    if (hand.holds !== HADES) return ownStrange.call(this, hand);
+    return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: STRANGERS[HADES].land }, [["Brings", turnsOver(), true]]);
+  };
+  Explainer.prototype.meadow = function () { return isBelow() ? Explainer.plate({ picture: this.painter.cardPicture(this.page.priceList.cardFor(MEADOW.repeat(4))), box: "0 0 100 100", name: "Bare rock" }, []) : meadow.call(this); };
+  Explainer.whenClosed = (land, size) => (isBelow() ? shade("the shades inside are caught") : whenClosed(land, size));
+  // When everybody has arrived below: what brings points there.
+  Explainer.prototype.underworld = function () {
+    const { game } = this;
+    const grows = [1, 2, 3].map((many) => Explainer.points(many)).join("");
+    return Explainer.plate({ picture: at(50, 62, 1, cerberusPicture(4)), box: "0 0 100 100", name: "The Underworld" }, [
+      ["Labyrinth", labyrinth(), true],
+      ["Field of Asphodel", field(), true],
+      ["Shades", `${shade()}${EQUALS}${grows}…`, true],
+      ["Points of the shades go to everybody", everybody(game), true],
+    ]);
+  };
+}
+// ---------- The shades and Charon on the map. The rules (Underworld) say on which tile each shade is. Here they glide, dance, dissolve and gather again.
+const SHADE = { glides: 1.7, waits: 0.35, rises: 0.9, pokes: 2.2, dances: 3.4, leaves: 1.5, rests: [7, 14], finger: 30 }; // seconds
+const SHADE_SPOTS = [[-19, -10], [20, 12], [-16, 20], [18, -16], [0, 4], [-26, 4], [26, 0], [4, 24]]; // where each one floats on its tile
+class Shades {
+  constructor(page) {
+    this.page = page;
+    this.time = 0;
+    this.all = [];
+    this.boat = null;
+    this.haunts = false; // above they wander by themselves
+  }
+  static spotOn(square, id) {
+    const { x, y } = middleOf(square), [right, down] = SHADE_SPOTS[id % SHADE_SPOTS.length];
+    return { x: x + right, y: y + down };
+  }
+  add(id, square, wait = 0, from = null) {
+    const spot = Shades.spotOn(square, id);
+    const one = { id, square, from: from ?? { x: spot.x, y: spot.y + 14 }, to: spot, since: this.time + wait, lasts: from ? SHADE.glides : SHADE.rises, born: this.time + wait, poked: -99, shift: [0, 0], next: this.time + wait + blend(...SHADE.rests, Math.random()), dance: null, leaves: null };
+    this.all.push(one);
+    return one;
+  }
+  // After every tile below: who was caught, who went on, and who is new.
+  follow(game) {
+    if (!game.isUnderworld || game.catches === this.known) return;
+    this.known = game.catches;
+    const { page } = this;
+    const caught = game.catches.map(({ shade, points }) => ({ one: this.all.find(({ id }) => id === shade.id), points })).filter(({ one }) => one);
+    if (caught.length > 0) this.dance(caught, game);
+    for (const { id, at: square, caught: isCaught } of game.shades) {
+      const one = this.all.find((shade) => shade.id === id);
+      if (!one && !isCaught) this.add(id, { ...square }, page.canMove ? 0.8 : -9);
+      else if (one && !one.dance && !isSameSquare(one.square, square)) this.send(one, { ...square }, SHADE.waits);
+    }
+  }
+  send(one, square, wait = 0) {
+    Object.assign(one, { from: this.placeOf(one), to: Shades.spotOn(square, one.id), square, since: this.time + wait, lasts: SHADE.glides });
+  }
+  // They come together where the land closes, dance in a ring, and become points for everybody.
+  dance(caught, game) {
+    const { page } = this, { signs, flights } = page;
+    const finished = Landscape.finishedAt(game.board, game.newest.row, game.newest.column);
+    const land = finished.find(({ cards }) => isOnCards(cards, caught[0].one.square)) ?? finished[0];
+    const middle = Painter.centreOf(land);
+    const points = caught.reduce((sum, one) => sum + one.points, 0);
+    const square = { row: Math.floor(middle.y / 100), column: Math.floor(middle.x / 100) };
+    const prizes = times(game.players, (i) => ({ player: i + 1, points, square }));
+    signs.coming.push(...prizes);
+    caught.forEach(({ one }, i) => { one.dance = { middle, i, count: caught.length, from: this.placeOf(one), since: this.time }; });
+    if (page.canMove) this.sigh([62, 64, 67, 69].slice(0, 2 + Math.min(2, caught.length)), 0.28);
+    setTimeout(() => { if (page.shades === this) flights.flyPrizes(prizes); }, page.canMove ? (SHADE.dances - 0.5) * 1000 : 0);
+  }
+  // The structures that would catch a shade if they were finished now: a pale light along the edge of their tiles.
+  showTraps(game) {
+    if (!game.isUnderworld) return;
+    const tiles = new Map();
+    for (const { at: square } of game.free) {
+      const found = [];
+      Landscape.addFrom(game.board, game.board.at(square.row, square.column), found);
+      for (const { cards, finished } of found) if (!finished) cards.forEach((placed) => tiles.set(`${placed.row},${placed.column}`, placed));
+    }
+    const edges = [...tiles.values()].map((placed) => {
+      const ends = ALL_SIDES.filter((side) => { const next = game.board.beside(placed, side); return !next || !tiles.has(`${next.row},${next.column}`); });
+      const way = ends.map((side) => ["M4,4H96", "M96,4V96", "M96,96H4", "M4,96V4"][side]).join("");
+      return onSquare(placed, `<rect width="100" height="100" fill="#dff3e6" opacity=".1"/>${stroke("#dff3e6", 7, way, 'opacity=".22"')}${stroke("#eafff2", 2, way, 'opacity=".8"')}`);
+    });
+    byId("shades").insertAdjacentHTML("beforebegin", `<g id="traps" pointer-events="none">${edges.join("")}</g>`);
+  }
+  // A soft falling sound from the low string of the lyre: a stand-in for a sigh.
+  sigh(pitches = [62, 57], apart = 0.32) {
+    const { sounds } = this.page;
+    if (sounds.isOn) sounds.speaker.playNotes(pitches.map((pitch, i) => ({ at: i * apart, pitch, loud: 5, isBreath: true }))).catch(Speaker.tell);
+  }
+  placeOf(one) {
+    const part = softly(limit((this.time - one.since) / one.lasts));
+    const arc = Math.hypot(one.to.x - one.from.x, one.to.y - one.from.y) > 40 ? -10 * Math.sin(Math.PI * part) : 0;
+    return { x: blend(one.from.x, one.to.x, part) + one.shift[0], y: blend(one.from.y, one.to.y, part) + one.shift[1] + arc };
+  }
+  step(seconds) {
+    this.time += seconds;
+    if (this.haunts) for (const one of this.all) if (this.time > one.next) this.wander(one);
+    this.all = this.all.filter((one) => !(one.dance && this.time - one.dance.since > SHADE.dances) && !(one.leaves && this.time - one.leaves > SHADE.leaves));
+    this.boat?.step(seconds);
+    this.draw();
+  }
+  wander(one) {
+    const { board } = this.page.game;
+    const ways = ALL_SIDES.map((side) => board.beside(one.square, side)).filter((placed) => placed && !this.all.some((other) => isSameSquare(other.square, placed)));
+    const goal = ways[Math.floor(Math.random() * ways.length)];
+    one.next = this.time + SHADE.glides + blend(...SHADE.rests, Math.random());
+    if (goal) this.send(one, { row: goal.row, column: goal.column });
+  }
+  // How one shade looks now: its place, its size and how much one sees of it.
+  lookOf(one) {
+    const { time } = this;
+    let { x, y } = this.placeOf(one);
+    let seen = limit((time - one.born) / 0.8), size = 0.92, lean = 4 * Math.sin(time * 0.9 + one.id * 1.7);
+    if (one.dance) {
+      const { middle, i, count, from, since } = one.dance, age = time - since;
+      const comes = softly(limit(age / 0.8)), round = count === 1 ? 9 : 17 + 2.5 * count, goes = limit((age - SHADE.dances + 0.8) / 0.8);
+      const turn = (i / count) * 2 * Math.PI + 1.9 * age;
+      x = blend(from.x, middle.x + round * Math.cos(turn), comes);
+      y = blend(from.y, middle.y + 0.62 * round * Math.sin(turn), comes) - 9 * Math.abs(Math.sin(age * 5)) * comes - 26 * goes;
+      seen = 1 - goes;
+      lean = 14 * Math.sin(age * 5);
+    } else if (one.leaves) {
+      const part = softly(limit((time - one.leaves) / SHADE.leaves));
+      size *= 1 - 0.75 * part;
+      seen = limit((1 - part) * 3);
+    } else {
+      const poked = time - one.poked;
+      if (poked < SHADE.pokes) { // it dissolves, and gathers again a little further on
+        const gone = poked < 0.5 ? poked / 0.5 : 1 - limit((poked - 1.1) / 1);
+        if (poked >= 0.5 && one.jumps) { one.shift = one.jumps; one.jumps = null; ({ x, y } = this.placeOf(one)); }
+        seen *= 1 - gone;
+        size *= 1 + 0.45 * gone;
+      }
+      y += 3.5 * Math.sin(time * 1.3 + one.id * 2.1);
+      x += 2 * Math.sin(time * 0.8 + one.id);
+    }
+    return { x, y, seen, size, lean };
+  }
+  // Every shade keeps its drawing. Only its place changes, so it glides with each picture of the map.
+  draw() {
+    const layer = byId("shades");
+    if (!layer) return;
+    for (const one of this.all) {
+      if (!one.element) {
+        one.element = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        one.element.innerHTML = shadePicture(one.id);
+      }
+      if (one.element.parentNode !== layer) layer.append(one.element);
+      const { x, y, seen, size, lean } = this.lookOf(one);
+      setAttr(one.element, "transform", `translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${lean.toFixed(1)}) scale(${size.toFixed(2)})`);
+      setAttr(one.element, "opacity", seen.toFixed(2));
+    }
+    this.boat?.draw(layer);
+    const here = new Set([...this.all.map(({ element }) => element), this.boat?.element]);
+    for (const element of [...layer.children]) if (!here.has(element) && !element.classList.contains("wisps")) element.remove();
+    this.drawWisps(layer);
+  }
+  drawWisps(layer) {
+    let wisps = layer.querySelector(".wisps");
+    if (!wisps) {
+      layer.insertAdjacentHTML("beforeend", `<g class="wisps"></g>`);
+      wisps = layer.lastElementChild;
+    }
+    const puffs = this.all.filter(({ poked, away }) => away && this.time - poked < 1.3).flatMap(({ poked, away }) => {
+      const part = (this.time - poked) / 1.3;
+      return times(7, (i) => dot((away.x + 26 * part * Math.cos(i * 0.9)).toFixed(1), (away.y - 6 - 16 * part + 12 * part * Math.sin(i * 0.9)).toFixed(1), (4.5 * (1 - 0.5 * part)).toFixed(1), (5.5 * (1 - 0.5 * part)).toFixed(1), "#eef5f0", (0.7 * (1 - part)).toFixed(2)));
+    });
+    setPicture(wisps, puffs.join(""));
+  }
+  // The answer says whether something was there.
+  tap(clientX, clientY) {
+    const spot = this.page.view.onMap(clientX, clientY);
+    const near = this.all.filter((one) => !one.dance && !one.leaves).map((one) => ({ one, look: this.lookOf(one) })).map(({ one, look }) => ({ one, look, far: Math.hypot(look.x - spot.x, look.y - 4 - spot.y) }));
+    const nearest = near.length > 0 && leastBy(near, ({ far }) => far);
+    if (nearest && nearest.far < SHADE.finger) {
+      this.poke(nearest.one, nearest.look);
+      return true;
+    }
+    return this.boat?.tap(spot) ?? false;
+  }
+  poke(one, { x, y }) {
+    if (this.time - one.poked < SHADE.pokes) return;
+    this.sigh();
+    if (!this.page.canMove) return;
+    const [right, down] = SHADE_SPOTS[(one.id + 1 + Math.floor(Math.random() * 6)) % SHADE_SPOTS.length], [ownRight, ownDown] = SHADE_SPOTS[one.id % SHADE_SPOTS.length];
+    Object.assign(one, { poked: this.time, away: { x, y }, jumps: [right - ownRight, down - ownDown] });
+  }
+  // The last tile lies: whoever is free slips up through the gate.
+  async leave(square) {
+    const free = this.all.filter(({ dance }) => !dance);
+    if (free.length === 0) return 0;
+    this.sigh([57, 60, 64, 69], 0.3);
+    const { x, y } = middleOf(square);
+    free.forEach((one, i) => Object.assign(one, { from: this.placeOf(one), to: { x, y: y + 4 }, shift: [0, 0], since: this.time + 0.2 * i, lasts: SHADE.leaves, leaves: this.time + 0.2 * i + 0.6 }));
+    await after((SHADE.leaves + 0.6 + 0.2 * free.length) * 1000);
+    return free.length;
+  }
+  // Above: they come out of the gate one after the other, and stay for the rest of the game. They do nothing.
+  haunt(count, square) {
+    this.haunts = true;
+    const { x, y } = middleOf(square);
+    times(count, (i) => {
+      const one = this.add(i, square, 0.5 + 0.45 * i, { x, y: y + 8 });
+      one.next = one.born + 1.2 + 0.5 * i; // nobody stays at the gate
+    });
+  }
+}
+// Charon rows round and round on the Styx. When a tile is laid, his way changes and he goes on from where he is.
+class Charon {
+  constructor(page) {
+    Object.assign(this, { page, far: 0, place: null, facing: 1, asked: -99, time: 0, element: null, count: 0 });
+  }
+  look() {
+    const { board } = this.page.game;
+    if (board.cards.length === this.count) return;
+    this.count = board.cards.length;
+    const [loop] = shoreOf(board, 25).toSorted((one, other) => other.length - one.length);
+    let far = 0;
+    this.way = [...loop, loop[0]].map(([x, y], i, all) => { if (i > 0) far += Math.hypot(x - all[i - 1][0], y - all[i - 1][1]); return { x, y, far }; });
+    this.long = far;
+    if (!this.place) return;
+    const all = times(Math.floor(far / 12), (i) => i * 12);
+    this.far = leastBy(all, (one) => { const { x, y } = this.on(one); return Math.hypot(x - this.place.x, y - this.place.y); });
+  }
+  on(far) {
+    const here = remainder(far, this.long), i = Math.max(1, this.way.findIndex((one) => one.far >= here)), [a, b] = [this.way[i - 1], this.way[i]];
+    const part = (here - a.far) / (b.far - a.far || 1);
+    return { x: blend(a.x, b.x, part), y: blend(a.y, b.y, part) };
+  }
+  step(seconds) {
+    this.look();
+    this.time += seconds;
+    const rests = this.time - this.asked < 2.4;
+    if (!rests) this.far += 15 * seconds;
+    const goal = this.on(this.far), pull = limit(seconds * 1.6);
+    this.place = this.place ? { x: blend(this.place.x, goal.x, pull), y: blend(this.place.y, goal.y, pull) } : goal;
+    const ahead = this.on(this.far + 14).x - goal.x;
+    if (Math.abs(ahead) > 4) this.facing = blend(this.facing, Math.sign(ahead), limit(seconds * 3));
+  }
+  draw(layer) {
+    if (!this.place) return;
+    if (!this.element) {
+      this.element = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      this.element.innerHTML = CHARON;
+    }
+    if (this.element.parentNode !== layer) layer.prepend(this.element);
+    const asks = this.time - this.asked, isAsking = asks < 2.4;
+    const wide = Math.abs(this.facing) < 0.15 ? 0.15 * (Math.sign(this.facing) || 1) : this.facing;
+    setAttr(this.element, "transform", `translate(${this.place.x.toFixed(1)},${(this.place.y - 2 + 1.2 * Math.sin(this.time * 1.7)).toFixed(1)}) rotate(${((isAsking ? 5 * Math.sin(asks * 7) * limit(2.4 - asks) : 0) + 1.6 * Math.sin(this.time * 1.2)).toFixed(1)}) scale(${(0.8 * wide).toFixed(2)},.8)`);
+    setAttr(this.element.querySelector(".asks"), "opacity", isAsking ? 1 : 0);
+    setAttr(this.element.querySelector(".oar"), "transform", `rotate(${(isAsking ? 0 : 9 * Math.sin(this.time * 1.7)).toFixed(1)} -14 -10)`);
+  }
+  // He holds out his hand: a coin, please.
+  tap({ x, y }) {
+    if (!this.place || Math.hypot(this.place.x - x, this.place.y - 6 - y) > 34) return false;
+    this.page.sounds.once("cling");
+    if (this.page.canMove && this.time - this.asked > 2.4) this.asked = this.time;
+    return true;
+  }
+}
+// ---------- The map turns over like a coin. While it turns everybody stands still, so only finished pictures move.
+const TURN = { lasts: 3000, thick: 0.75, eye: 2.3, waits: 2600, fades: 700 }; // milliseconds; how thick the island is, in tiles; how far away the eye is, in screens
+const FACES = ["under", "land", "walks", "flags", "beasts", "built"]; // these sheets exist twice, one set for each side of the map. "map" is the same for both, because it listens to the fingers
+const NAMES_INSIDE = ["fallers", "maze", "below", "above"];
+class MapTurn {
+  constructor(page) {
+    this.page = page;
+    this.isOn = false; // nobody can play meanwhile
+    this.above = null; // everything of the upper side while we are below
+    this.side = 0; // which set is in use: 0 above, 1 below
+    document.head.insertAdjacentHTML("beforeend", `<style>
+      .sheet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform, opacity; } #land.sheet, #map.sheet { pointer-events: auto; }
+      .sheet .lifted { visibility: hidden; } .sheet-land :is(.flame, .snaps) { animation: none; } .sheet.away { visibility: hidden; }
+      #cave { position: absolute; inset: 0; opacity: 0; pointer-events: none; will-change: opacity; background: radial-gradient(120% 60% at 50% 108%, #7a2f12 0, #3a1d12 32%, #0000 70%), linear-gradient(#0b1011, #141c1d 45%, #1f2523); }
+      #cave svg { position: absolute; left: 0; top: 0; width: 100%; height: 34%; }
+      #edge { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+      body.turning :is(.site, .siege, .square, .points, .signs, .countdown, .heel) { visibility: hidden; }
+      #statue { transition: opacity .6s; } body:is(.turning, .hades) #statue { opacity: 0; pointer-events: none; }
+    </style>`);
+    const teeth = times(26, (i) => { const x = i * 40 + 30 * luck(i), long = 30 + 130 * luck(i * 3.3) ** 2, wide = 10 + 12 * luck(i * 1.9); return `<path d="M${x - wide},0Q${x - wide * 0.3},${long * 0.5} ${x},${long}Q${x + wide * 0.4},${long * 0.4} ${x + wide},0z" fill="${i % 2 ? "#1b2322" : "#242c2a"}"/>`; }).join("");
+    byId("night").insertAdjacentHTML("afterend", `<div id="cave" aria-hidden="true"><svg viewBox="0 0 1040 200" preserveAspectRatio="xMidYMin slice">${teeth}</svg></div><canvas id="edge" aria-hidden="true"></canvas><svg id="underside" class="sheet" aria-hidden="true" style="opacity:0"></svg>`);
+    const own = FACES.map(byId);
+    for (const name of FACES) byId(name).classList.add("sheet", `sheet-${name}`);
+    byId("map").classList.add("sheet");
+    const other = FACES.map((name) => {
+      byId("map").insertAdjacentHTML("beforebegin", `<svg class="sheet sheet-${name} away" aria-hidden="true"></svg>`);
+      return byId("map").previousElementSibling;
+    });
+    this.sets = [own, other];
+  }
+  // From now on the page draws on the sheets of this side.
+  use(side) {
+    this.sets[1 - side].forEach((sheet) => {
+      sheet.removeAttribute("id");
+      for (const name of NAMES_INSIDE) sheet.querySelector(`#${name}`)?.setAttribute("id", `${name}-away`);
+    });
+    this.sets[side].forEach((sheet, i) => {
+      sheet.id = FACES[i];
+      for (const name of NAMES_INSIDE) sheet.querySelector(`#${name}-away`)?.setAttribute("id", name);
+    });
+    this.side = side;
+  }
+  // Is this side of the map in front, the other one is out of sight.
+  settle() {
+    for (const sheet of this.sets.flat()) Object.assign(sheet.style, { transform: "", transformOrigin: "", opacity: "" });
+    this.sets[this.side].forEach((sheet) => sheet.classList.remove("away"));
+    this.sets[1 - this.side].forEach((sheet) => sheet.classList.add("away"));
+    Object.assign(byId("map").style, { transform: "", transformOrigin: "", opacity: "" });
+    Object.assign(byId("underside").style, { transform: "", transformOrigin: "" });
+    byId("edge").getContext("2d").clearRect(0, 0, byId("edge").width, byId("edge").height);
+  }
+  // A new game always begins above.
+  reset() {
+    this.isOn = false;
+    this.above = null;
+    if (this.side === 1) this.use(0);
+    this.settle();
+    byId("mapThatWas")?.remove();
+    byId("cave").style.opacity = byId("underside").style.opacity = 0;
+    document.body.classList.remove("turning", "hades");
+    document.querySelector("main").inert = false;
+  }
+  // Nothing covers the map, and nobody shows something on it any more.
+  async quiet(game) {
+    const { page } = this;
+    await after(page.canMove ? TURN.waits : 600);
+    while (page.game === game && (dialogIsOpen() || page.waitsForAge || page.showsStory || page.changing || page.signs.coming.length > 0)) await after(200);
+    return page.game === game;
+  }
+  // The view that shows the whole upper side.
+  wholeView(game) {
+    const { page } = this, { view } = page, now = { game: page.game, middle: view.middle, cardSize: view.cardSize };
+    page.game = game;
+    view.fitWholeMap(0);
+    const whole = { middle: { ...view.middle }, cardSize: Math.min(view.cardSize, 130) };
+    page.game = now.game;
+    Object.assign(view, { middle: now.middle, cardSize: now.cardSize });
+    view.look();
+    return whole;
+  }
+  // The same view from the other side. The gate is the same place on both.
+  static mirrored({ middle: { x, y }, cardSize }, gate) {
+    return { middle: { x: 50 + (gate.column * 100 + 50) - x, y: y - gate.row * 100 }, cardSize };
+  }
+  async glide(to) {
+    const { view } = this.page;
+    view.stopGlide();
+    view.glideTo(to);
+    await after(wantsLessMotion() ? 0 : GLIDE + 60);
+  }
+  freeze() {
+    cancelAnimationFrame(this.page.clock);
+  }
+  goOn() {
+    const { page } = this;
+    if (!page.moving) return;
+    cancelAnimationFrame(page.clock);
+    page.lastTick = performance.now();
+    page.clock = requestAnimationFrame((now) => page.tick(now));
+    page.holdSwaying();
+  }
+  // What the page shows of one side: its game, and who lives there.
+  leaveSide() {
+    const { page } = this, { game, life, strangers, shades, opening, celebrated, placedAt, view } = page;
+    return { game, life, strangers, shades, opening, celebrated, placedAt, middle: { ...view.middle }, cardSize: view.cardSize };
+  }
+  enterSide({ game, life, strangers, shades, opening, celebrated, placedAt }) {
+    const { page } = this;
+    Object.assign(page, { game, life, strangers, shades, opening, celebrated, placedAt });
+    page.signs.begin();
+    page.flights.begin();
+    page.sounds.before = Sounds.snapshot(game);
+  }
+  // The gate was laid.
+  async goDown() {
+    const { page } = this, { view, game } = page;
+    this.isOn = true;
+    if (!(await this.quiet(game))) return;
+    document.body.classList.add("turning");
+    document.querySelector("main").inert = true;
+    page.explainer.hide();
+    const gate = { row: game.newest.row, column: game.newest.column };
+    const before = this.leaveSide();
+    const whole = this.wholeView(game);
+    await this.glide(whole);
+    if (page.game !== game) return;
+    this.above = { ...before, gate, whole };
+    const below = new Underworld(game.players, game.rival && new RivalBelow(game.rival.name));
+    Object.assign(below, { player: game.player, mover: game.player });
+    below.score.totals = [...game.score.totals]; // the points go on
+    const side = { game: below, life: new Life(page, view, page.painter), strangers: new Strangers(page), shades: new Shades(page), opening: null, celebrated: below.newest, placedAt: -1e6 };
+    side.shades.boat = new Charon(page);
+    setPicture(byId("underside"), this.undersidePicture(game.board, gate));
+    if (!(await this.turnTo(1, side, MapTurn.mirrored(whole, gate)))) return;
+    document.body.classList.add("hades");
+    byId("underside").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1500, delay: 250, fill: "backwards", easing: "ease-in-out" });
+    byId("underside").style.opacity = 0;
+    byId("under").animate([{ opacity: 0 }, { opacity: 1 }], 900);
+    this.goOn();
+    page.banner.draw();
+    const near = this.nearView();
+    await this.glide(near);
+    this.arrive(below);
+    const { left, top, width, height } = view.freePart();
+    page.explainer.show(page.explainer.underworld(), left + width / 2, top + height / 2, { half: [view.cardSize * 0.55, view.cardSize * 0.55] });
+  }
+  nearView() {
+    const { view } = this.page, now = { middle: view.middle, cardSize: view.cardSize };
+    view.fitWholeMap(SMALLEST_CARD);
+    const near = { middle: { ...view.middle }, cardSize: view.cardSize };
+    Object.assign(view, now);
+    view.look();
+    return near;
+  }
+  arrive(game) {
+    const { page } = this;
+    document.body.classList.remove("turning");
+    document.querySelector("main").inert = false;
+    this.isOn = false;
+    page.draw();
+    if (game.rivalsTurn) controls.playRival();
+    else byId("pile").focus({ preventScroll: true });
+  }
+  // All tiles of the underworld lie.
+  async goUp() {
+    const { page, above } = this, { view, game } = page;
+    this.isOn = true;
+    if (!(await this.quiet(game))) return;
+    document.body.classList.add("turning");
+    document.querySelector("main").inert = true;
+    page.explainer.hide();
+    const free = game.free.length;
+    if (page.canMove) await page.shades.leave({ row: 0, column: 0 });
+    if (page.game !== game) return;
+    byId("under").animate([{ opacity: 1 }, { opacity: 0 }], { duration: TURN.fades, fill: "forwards" });
+    byId("underside").style.opacity = 1;
+    byId("underside").animate([{ opacity: 0 }, { opacity: 1 }], GLIDE);
+    await this.glide(MapTurn.mirrored(above.whole, above.gate));
+    if (page.game !== game) return;
+    above.game.score.totals = [...game.score.totals];
+    document.body.classList.remove("hades");
+    if (!(await this.turnTo(0, above, above.whole))) return;
+    byId("underside").style.opacity = 0;
+    this.above = null;
+    page.shades.haunt(free, above.gate);
+    this.goOn();
+    page.banner.draw();
+    await this.glide({ middle: above.middle, cardSize: above.cardSize });
+    this.arrive(above.game);
+  }
+  // First everything of the new side is drawn, out of sight. Then the turn itself: it only moves finished pictures.
+  async turnTo(side, world, seenAs) {
+    const { page } = this, { view } = page;
+    this.freeze();
+    const was = byId("map").cloneNode(true);
+    was.innerHTML = was.innerHTML.replace(/\bid="/g, 'id="was-').replace(/url\(#/g, "url(#was-").replace(/href="#/g, 'href="#was-');
+    was.id = "mapThatWas";
+    was.removeAttribute("role");
+    byId("map").after(was);
+    const old = [...this.sets[1 - side], was];
+    const fresh = [...this.sets[side], byId("map")];
+    this.use(side);
+    this.enterSide(world);
+    Object.assign(view, { middle: { ...seenAs.middle }, cardSize: seenAs.cardSize });
+    const rockBelow = byId("underside").getAttribute("viewBox");
+    fresh.forEach((sheet) => { sheet.classList.remove("away"); sheet.getAnimations().forEach((one) => one.cancel()); sheet.style.opacity = 0.01; });
+    view.look();
+    if (side === 0) byId("underside").setAttribute("viewBox", rockBelow); // it turns with the side that is still in front
+    page.drawMap();
+    page.strangers.draw();
+    page.shades.draw();
+    const { game } = page;
+    const rockOf = old[0], rockTo = fresh[0]; // the hanging rock and the river belong to a map that lies still
+    if (side === 1) rockOf.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TURN.fades / 2, fill: "forwards" });
+    await after(TURN.fades / 2);
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    if (page.game !== game) return false;
+    page.sounds.play("quake");
+    if (page.canMove) await this.spin(side, old.slice(1), fresh.slice(1), (side === 1 ? this.above : world).game.board);
+    if (page.game !== game) return false;
+    was.remove();
+    rockOf.getAnimations().forEach((one) => one.cancel());
+    this.settle();
+    byId("cave").style.opacity = side;
+    byId("underside").style.opacity = 1;
+    if (side === 0) rockTo.animate([{ opacity: 0 }, { opacity: 1 }], TURN.fades);
+    return true;
+  }
+  spin(side, old, fresh, board) {
+    const { view } = this.page;
+    const free = view.freePart(), { width, height } = byId("map").getBoundingClientRect();
+    const middle = { x: free.left + free.width / 2, y: free.top + free.height / 2 };
+    const eye = TURN.eye * Math.max(width, height), thick = TURN.thick * view.cardSize;
+    const { whole } = this.above ?? { whole: null };
+    const seen = whole ?? { middle: view.middle, cardSize: view.cardSize };
+    const walls = this.wallsOf(board, seen);
+    const edge = byId("edge"), sharp = Math.min(1.5, devicePixelRatio || 1), pen = edge.getContext("2d");
+    Object.assign(edge, { width: Math.round(width * sharp), height: Math.round(height * sharp) });
+    const below = byId("underside"), cave = byId("cave");
+    const [top, bottom] = side === 1 ? [old, fresh] : [fresh, old];
+    for (const sheet of [...top, ...bottom, below]) sheet.style.transformOrigin = `${middle.x}px ${middle.y}px`;
+    const show = (sheets, isSeen, turn) => sheets.forEach(({ style }) => {
+      style.opacity = isSeen ? 1 : 0.01;
+      style.transform = isSeen ? `perspective(${eye}px) rotateY(${turn}deg) translateZ(${thick / 2}px)` : "";
+    });
+    const pose = (part) => {
+      const turn = side === 1 ? 180 * part : 180 * (1 - part); // 0: the upper side is in front
+      const isTop = turn < 90;
+      show(top, isTop, turn);
+      show([...bottom, below], !isTop, turn - 180);
+      cave.style.opacity = limit((turn - 40) / 100).toFixed(3);
+      pen.setTransform(sharp, 0, 0, sharp, 0, 0);
+      pen.clearRect(0, 0, width, height);
+      this.drawWalls(pen, walls, (turn * Math.PI) / 180, { middle, eye, thick });
+    };
+    return new Promise((done) => {
+      const start = performance.now();
+      const step = (now) => {
+        const part = limit((now - start) / TURN.lasts);
+        pose(softly(part));
+        if (part < 1) requestAnimationFrame(step);
+        else done();
+      };
+      pose(0);
+      requestAnimationFrame(step);
+    });
+  }
+  // Every side of a tile where the island ends, in pixels from the middle of the turn.
+  wallsOf(board, { middle, cardSize }) {
+    const scale = cardSize / 100;
+    return board.cards.flatMap((placed) => ALL_SIDES.filter((side) => !board.beside(placed, side)).map((side) => {
+      const [from, to] = [[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]].slice(side, side + 2).map(([x, y]) => [(placed.column * 100 + x - middle.x) * scale, (placed.row * 100 + y - middle.y) * scale]);
+      return { from, to, side };
+    }));
+  }
+  // The edge of the island in layers, as in a cut through the earth: grass, earth, rock, and the dark stone of the underworld.
+  drawWalls(pen, walls, turn, { middle, eye, thick }) {
+    const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+    const onScreen = (x, y, z) => { const size = eye / (eye - (-x * sin + z * cos)); return [middle.x + (x * cos + z * sin) * size, middle.y + y * size]; };
+    const layers = [[0.5, 0.4, "#b7a55c", "#d1be72"], [0.4, 0.12, "#a06a40", "#bd8453"], [0.12, -0.2, "#7a4c30", "#94603d"], [-0.2, -0.5, "#3f3d39", "#57544e"]];
+    const deep = ({ from, to }) => ((from[0] + to[0]) / 2) * sin;
+    for (const { from, to, side } of walls.toSorted((one, other) => deep(other) - deep(one)))
+      for (const [high, low, dark, light] of layers) {
+        const corners = [[from, high], [to, high], [to, low], [from, low]].map(([[x, y], z]) => onScreen(x, y, z * thick));
+        pen.beginPath();
+        corners.forEach(([x, y], i) => (i === 0 ? pen.moveTo(x, y) : pen.lineTo(x, y)));
+        pen.closePath();
+        pen.fillStyle = pen.strokeStyle = side % 2 === 0 ? dark : light;
+        pen.fill();
+        pen.lineWidth = 0.7;
+        pen.stroke();
+      }
+  }
+  // The same island from below: bare dark rock, turned over like a mirror, with the gate where the first tile lies.
+  undersidePicture(board, gate) {
+    const cards = board.cards.map(({ row, column }) => ({ row: row - gate.row, column: gate.column - column })).filter(({ row, column }) => row !== 0 || column !== 0);
+    const slab = cards.map((square) => onSquare(square, `<rect x="-.6" y="-.6" width="101.200" height="101.200" fill="#45433e"/>`)).join("");
+    const lumps = cards.map((square) => {
+      const seed = square.row * 7.3 + square.column * 3.1;
+      return onSquare(square, times(5, (i) => { const [x, y, size] = [12 + 76 * luck(seed + i), 12 + 76 * luck(seed + i * 2.3), 7 + 12 * luck(seed + i * 4.1)]; return `<path d="M${(x - size).toFixed(1)},${y.toFixed(1)}L${(x - size * 0.4).toFixed(1)},${(y - size * 0.8).toFixed(1)}L${(x + size * 0.7).toFixed(1)},${(y - size * 0.5).toFixed(1)}L${(x + size).toFixed(1)},${(y + size * 0.4).toFixed(1)}L${x.toFixed(1)},${(y + size * 0.8).toFixed(1)}z" fill="${["#565349", "#393733", "#4d4a43"][i % 3]}" stroke="#2b2a27" stroke-width="1"/>`; }).join(""));
+    }).join("");
+    return slab + lumps;
+  }
+}
+// ---------- Where all this meets the game as it is.
+{
+  const { matches } = Board.prototype;
+  Board.prototype.matches = function (card, row, column) { // the gate lies beside every tile, not only in a hole
+    return card.holds === HADES ? this.misfits(card, row, column)?.length === 0 : matches.call(this, card, row, column);
+  };
+  const { playTrick } = Game.prototype;
+  Game.prototype.playTrick = function (square, player) { if (this.board.at(square.row, square.column).card.holds !== HADES) playTrick.call(this, square, player); };
+  Object.defineProperty(View, "sheets", { get: () => ["underside", ...FACES, "map", "light", "mapThatWas"].map(byId).filter((sheet) => sheet && sheet.id !== "mapThatWas") });
+  const showsScene = Object.getOwnPropertyDescriptor(Page.prototype, "showsScene").get;
+  Object.defineProperty(Page.prototype, "showsStory", { get: showsScene });
+  Object.defineProperty(Page.prototype, "showsScene", { get() { return showsScene.call(this) || this.turn?.isOn; } }); // the Owl and the Fox wait
+  const mayPlay = Object.getOwnPropertyDescriptor(Controls.prototype, "mayPlay").get;
+  Object.defineProperty(Controls.prototype, "mayPlay", { get() { return mayPlay.call(this) && !this.page.turn?.isOn && !this.laysAlone; } });
+  const { start, putTogether, showNextPicture } = Page.prototype;
+  Page.prototype.start = function (game) {
+    this.turn ??= new MapTurn(this);
+    this.turn.reset();
+    this.shades = new Shades(this);
+    start.call(this, game);
+  };
+  Page.prototype.putTogether = function (finished, isNew) {
+    putTogether.call(this, finished, isNew);
+    byId("strange").insertAdjacentHTML("afterend", `<g id="shades" pointer-events="none"></g>`);
+    this.shades.follow(this.game);
+    this.shades.showTraps(this.game);
+    this.shades.draw();
+  };
+  Page.prototype.showNextPicture = function (now) {
+    const seconds = limit((now - this.lastTick) / 1000, 0, 0.1);
+    showNextPicture.call(this, now);
+    if (!this.crumbling) this.shades.step(seconds);
+  };
+  const { moveEverybody } = Life.prototype;
+  Life.prototype.moveEverybody = function () { // the Styx is slower than a waterfall
+    moveEverybody.call(this);
+    if (isBelow()) this.streams.forEach((stream, i) => stream.setAttribute("stroke-dashoffset", (-this.time * (9 + 3 * (i % 3))).toFixed(1)));
+  };
+  const { tap } = Strangers.prototype;
+  Strangers.prototype.tap = function (x, y) { return this.page.shades.tap(x, y) || tap.call(this, x, y); };
+  const { tapSky, choose, playRival } = Controls.prototype;
+  Controls.prototype.tapSky = function (x, y) { return isBelow() ? false : tapSky.call(this, x, y); };
+  Controls.prototype.playRival = function () { return this.laysAlone || this.page.turn.isOn ? undefined : playRival.call(this); };
+  Controls.prototype.choose = async function (row, column) {
+    const { page } = this, { game } = page, { laid } = game;
+    await choose.call(this, row, column);
+    if (game !== page.game || game.laid === laid || page.turn.isOn) return;
+    if (game.isUnderworld ? game.isDone : game.board.at(game.newest.row, game.newest.column)?.card.holds === HADES) await (game.isUnderworld ? page.turn.goUp() : page.turn.goDown());
+  };
+  // Below there is no hour: the sky waits, and no cicadas and no owl can be heard.
+  const { hourOfGame, showSky } = Sky.prototype;
+  Sky.prototype.hourOfGame = function () { return isBelow() ? this.hour : hourOfGame.call(this); };
+  const { follow } = Sounds.prototype;
+  Sounds.prototype.follow = function (hour) {
+    if (!isBelow()) return follow.call(this, hour);
+    for (const name of Object.keys(INSECTS)) if (this.strengths[name]) this.speaker.sing(name, 0);
+    this.strengths = {};
+    this.hour = 0.5;
+    return undefined;
+  };
+  const { look } = Maze.prototype;
+  Maze.prototype.look = function () { if (!isBelow()) look.call(this); };
+  const { step: stepMaze, draw: drawMaze } = Maze.prototype;
+  Maze.prototype.step = function (seconds) { if (!isBelow()) stepMaze.call(this, seconds); };
+  Maze.prototype.draw = function () { if (!isBelow()) drawMaze.call(this); };
+  const { listen } = Scene.prototype;
+  Scene.prototype.listen = function (game) { if (!game.isUnderworld) listen.call(this, game); };
+  const { show: showScourge } = ScourgeScene.prototype;
+  ScourgeScene.prototype.show = function () { if (!isBelow()) showScourge.call(this); };
+  // The chests are the same as above, but nobody needs them here.
+  const { coins } = Banner.prototype;
+  Banner.prototype.coins = function (player) {
+    const { page } = this, { game } = page;
+    if (!game.isUnderworld || !page.turn.above) return coins.call(this, player);
+    page.game = page.turn.above.game;
+    try { return coins.call(this, player); } finally { page.game = game; }
+  };
+}
 const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
-// ---------- Only in this mock-up: Owls play the beginning of a game at once, until the strange lands lie on the map. Two buttons call the creatures together.
-function playBefore(seed) {
+// ---------- Only in this mock-up: Owls play the beginning of a game at once, and the next tile is the gate.
+let controls = null;
+function playBefore(seed, players, rivalName) {
   const usual = Math.random;
   const chance = (one) => { for (let i = 0; i < 5; i++) one = (one * 16807) % 2147483647; return () => (one = (one * 16807) % 2147483647) / 2147483647; };
   Math.random = chance(seed * 131 + 9001);
   try {
-    const game = Game.for(2, new Rival("Owl"), true);
-    const strange = game.pile.cards.filter((edges) => edges === STRANGE);
-    game.pile.cards = game.pile.cards.filter((edges) => edges !== STRANGE);
-    const owls = times(2, (i) => new Rival("Owl", chance(seed * 7 + i * 5000 + 31)));
-    const seen = () => game.board.cards.filter(({ card }) => card.isStrange).length;
-    let isPut = false;
-    while (!game.over && game.laid < 80 && !(seen() >= 4 && game.player === 1)) {
-      if (!isPut && game.laid >= 34) {
-        game.pile.cards.push(...strange.slice(0, 4));
-        game.pile.cards.unshift(...strange.slice(4));
-        game.pile.strange = ["hydra", "teeth", "harpies", "fleece", "fleece", "harpies", "teeth", "hydra"];
-        isPut = true;
-      }
+    const game = Game.for(players, null, true);
+    const owls = times(players, (i) => new Rival("Owl", chance(seed * 7 + i * 5000 + 31)));
+    while (!game.over && !(game.laid >= 34 && game.player === 1)) {
       const owl = owls[game.player - 1];
       game.rival = owl;
       for (let deed = game.rivalsDeed, i = 0; deed && i < 9; deed = game.rivalsDeed, i++) game.act(deed);
@@ -16602,50 +17532,80 @@ function playBefore(seed) {
       game.choose(move.row, move.column);
       game.choose(move.row, move.column);
     }
-    game.rival = null;
+    game.rival = rivalName ? new Rival(rivalName) : null;
+    const { pile } = game;
+    pile.cards.shift(); // the gate takes the place of the last tile
+    pile.next = () => { delete pile.next; return new Card(STRANGE, HADES); };
     return game;
   } finally {
     Math.random = usual;
   }
 }
-const DEMO_SEED = 17;
-function showDemo(seed = DEMO_SEED) {
-  const game = playBefore(seed);
+const DEMO = { seed: 17, players: 2, rival: null };
+function showDemo({ seed, players, rival } = DEMO) {
+  const game = playBefore(seed, players, rival);
   game.board.minotaur.story = {};
   if (game.scourges) game.scourges.story = {};
   game.score.lastReward = null;
   game.civilisation.ages.opening = null; // this age was welcomed long ago
-  page.view.wishes.two = false;
   page.start(game);
+  page.sky.hour = page.sky.hourOfGame();
   page.settle();
   page.view.showWholeMap(0);
+  drawCalls();
 }
-// Calls two together at once: each stands one tile from its place, so that one sees them come.
-function callMeeting(kind) {
-  const { strangers, view } = page, { meetings } = strangers;
-  if (!page.moving) page.setMoving(true);
-  if (meetings.scene || meetings.date) meetings.part();
-  for (const one of strangers.all.values()) Object.assign(one, { rose: Math.min(one.rose, strangers.time - 60), poked: Math.min(one.poked, strangers.time - 10), to: null, path: [], goal: null, since: strangers.time });
-  const date = meetings.placeFor(kind, 99);
-  if (!date) return;
-  date.cast.forEach((one, i) => { if (date.places[i].before) one.at = date.places[i].before.square; });
-  meetings.call(date);
-  const squares = date.places.map(({ square }) => square);
-  const middle = squares.map(middleOf).reduce((sum, { x, y }) => ({ x: sum.x + x / squares.length, y: sum.y + y / squares.length }), { x: 0, y: 0 });
-  const { width, height } = view.freePart();
-  view.stopGlide();
-  view.glideTo({ middle, cardSize: Math.min(width / 3.4, height / 2.6, 210) });
+// Owls lay all tiles that are left below, one after the other, so that one can see the way back at once.
+async function layTheRest() {
+  const { game } = page;
+  if (!game.isUnderworld || controls.laysAlone || page.turn.isOn) return;
+  controls.laysAlone = true;
+  drawCalls();
+  try {
+    while (page.game === game && !game.isDone && !page.turn.isOn) {
+      while (page.changing) await after(60);
+      game.reveal();
+      if (!game.hand) break;
+      while (game.hand.turns % 4 !== 0) game.turn();
+      const move = new RivalBelow("Owl").chooseMove(game.viewForRival);
+      game.prepare(move);
+      game.choose(move.row, move.column);
+      controls.choose(move.row, move.column);
+      page.view.showWholeMap(SMALLEST_CARD);
+      await after(game.catches.length > 0 ? 2600 : 650);
+    }
+  } finally {
+    controls.laysAlone = false;
+    drawCalls();
+  }
 }
 const calls = document.createElement("div");
 calls.id = "calls";
-calls.innerHTML = `<style>#calls{position:absolute;z-index:3;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}#calls button{display:flex;align-items:center;gap:8px;min-height:56px;margin:0;padding:4px 16px 4px 8px;border:2px solid #d9a92e;border-radius:28px;background:#fff8e2;color:#14233f;font:650 15px/1.2 Commissioner,system-ui,sans-serif;text-align:left;box-shadow:0 3px 10px #0004}#calls svg{flex:none;position:static;width:46px;height:44px;overflow:visible}@media(max-height:560px){#calls{right:auto;top:auto;left:64px;bottom:6px;flex-direction:row}}@media(max-width:560px),(max-height:560px){#calls{gap:6px}#calls button{min-height:46px;font-size:13px;padding:2px 12px 2px 6px}#calls svg{width:36px;height:34px}}@media(max-width:560px){#calls{right:6px;top:6px}}body:has(#crown[open]) #calls{display:none}</style>
-<button data-call="hack"><svg viewBox="-52 -62 104 90" aria-hidden="true">${hydraPicture(4)}</svg>The Hydra’s head</button>
-<button data-call="theft"><svg viewBox="-38 -34 76 74" aria-hidden="true">${harpyPicture(5, { screams: true })}${at(0, 32, 1, SKULL)}</svg>The stolen skull</button>`;
+calls.innerHTML = `<style>#calls{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px;transition:opacity .3s}#calls>div{display:flex;gap:4px}#calls button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:46px;min-height:46px;margin:0;padding:2px 10px;border:2px solid #d9a92e;border-radius:24px;background:#fff8e2;color:#14233f;font:650 14px/1.2 Commissioner,system-ui,sans-serif;box-shadow:0 3px 10px #0004}#calls button.on{background:#ffd36b}#calls svg{position:static;width:28px;height:30px;overflow:visible}body:is(.turning,:has(dialog[open])) #calls{opacity:0;pointer-events:none}</style><div class="who4"></div><div class="rest"></div>`;
 document.querySelector("main").append(calls);
-calls.addEventListener("click", ({ target }) => { const button = target.closest("button"); if (button) callMeeting(button.dataset.call); });
-Controls.prototype.askWhoPlays = () => showDemo();
+function drawCalls() {
+  const who = [["2", 2, null], ["3", 3, null], ["4", 4, null], ["Owl", 2, "Owl"]];
+  calls.querySelector(".who4").innerHTML = who.map(([name, players, rival]) => `<button data-players="${players}" data-rival="${rival ?? ""}" class="${DEMO.players === players && DEMO.rival === rival ? "on" : ""}" aria-label="${rival ? "Alone against the Owl" : `${players} players`}">${name}</button>`).join("");
+  calls.querySelector(".who4").style.display = isBelow() ? "none" : "";
+  calls.querySelector(".rest").innerHTML = isBelow() && !controls.laysAlone ? `<button data-rest>${`<svg viewBox="-24 -26 48 30" style="width:44px" aria-hidden="true">${ATHENA_OWL}</svg>`}Lay the rest</button>` : "";
+  placeCalls();
+}
+function placeCalls() {
+  const { left, top, width } = page.view.freePart(), all = byId("map").getBoundingClientRect().width;
+  Object.assign(calls.style, { right: `${Math.max(8, all - left - width + 8)}px`, top: `${top + 8}px` });
+}
+calls.addEventListener("click", ({ target }) => {
+  const button = target.closest("button");
+  if (!button) return;
+  if (button.dataset.players) showDemo(Object.assign(DEMO, { players: Number(button.dataset.players), rival: button.dataset.rival || null }));
+  else layTheRest();
+});
+Controls.prototype.askWhoPlays = function () { controls = this; showDemo(); };
+{
+  const { arrive } = MapTurn.prototype;
+  MapTurn.prototype.arrive = function (game) { arrive.call(this, game); drawCalls(); };
+  addEventListener("resize", () => setTimeout(placeCalls, 60));
+}
 new Controls(page).askWhoPlays();
-setTimeout(() => page.strangers.meetings.scene || page.strangers.meetings.date || callMeeting("hack"), 3500);
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));
 watcher.observe(document.body);

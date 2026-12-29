@@ -443,7 +443,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 54]);
+  same([log.contexts.length, log.decoded], [0, 56]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -453,12 +453,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [54, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [56, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 54, "who has switched them off needs none");
+  assert.equal(log.decoded, 56, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -495,18 +495,18 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D980: the stadium is one of 54 recordings, which have at most 1450 KB together", () => {
+test("D980: the stadium is one of 56 recordings, which have at most 1500 KB together", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   assert.match(code, /^  stadium: "/m);
-  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 54);
-  assert.ok(code.length < 1_450_000);
+  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 56);
+  assert.ok(code.length < 1_500_000);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 1450 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 1500 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 54);
-  assert.ok(code.length < 1_450_000, `${code.length} signs`);
+  assert.equal(tapes.length, 56);
+  assert.ok(code.length < 1_500_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);
@@ -795,7 +795,7 @@ test("D1072: a tap on a lake or on the ferryman's river splashes at once, but no
   const placed = { row: 0, column: 0 };
   const touch = (land, hasAnswered = false) => {
     const life = Object.assign(Object.create(Life.prototype), {
-      page: { moving: true, wonders: { tap: () => false }, sounds: { once: (name) => heard.push(name) } },
+      page: { game: {}, moving: true, wonders: { tap: () => false }, sounds: { once: (name) => heard.push(name) } },
       view: { onMap: () => ({ x: 50, y: 50 }), cardAt: () => placed }, painter: { isGrey: () => false },
       living: [], effects: [], lightUp: () => false, calmDown() {}, fleeFrom() {}, hopsFrom: () => [], cityAt: () => ({ size: 2 }) });
     const ground = { dataset: { land }, querySelectorAll: () => [] };

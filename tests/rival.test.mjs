@@ -165,8 +165,8 @@ test("D243: the rival gets the kinds that are left, and not the pile", () => {
   const seen = [], game = Game.for(2, { chooseMove(view) { seen.push(view); return Rival.movesFor(view.board, view.edges, false)[0]; } });
   game.player = 2;
   game.playRival();
-  assert.deepEqual(Object.keys(seen[0]).sort(), ["board", "civilisation", "coins", "edges", "kinds", "player"]);
-  assert.equal(Object.values(seen[0].kinds).reduce((sum, count) => sum + count, 0), 95);
+  assert.deepEqual(Object.keys(seen[0]).sort(), ["board", "civilisation", "coins", "edges", "holds", "kinds", "player"]);
+  assert.equal(Object.values(seen[0].kinds).reduce((sum, count) => sum + count, 0), 94); // and the gate of Hades, which it does not know of
 });
 
 test("D244: the order of the hidden cards does not change what it does", () => {
