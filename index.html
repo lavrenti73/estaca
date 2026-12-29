@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="77">
+<meta name="version" content="78">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -438,9 +438,9 @@
   /* A round picture in front of the map. It takes no touch, so that nobody has to wait for its end. */
   #scene { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 6px 18px #0009); }
   /* A moment later a tap anywhere on it closes it. Until then a tap still reaches the map, for which it was meant.
-     The round frame takes the tap and not what is drawn in it: that is drawn anew all the time, and then the browser reports no click.
-     "overflow" keeps the round frame from cutting off the points at its edge. */
-  #scene.ready { overflow: visible; border-radius: 50%; pointer-events: auto; cursor: pointer; } #scene > * { pointer-events: none; }
+     A circle in front of the picture takes the tap. It stays, while the picture is drawn anew all the time, and then the browser reports no click.
+     The svg itself gets no round corners: Safari cuts off what stands over them, such as the points. */
+  #scene.ready #sceneTap { pointer-events: auto; cursor: pointer; }
   #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; width: max-content; color: var(--dark); filter: drop-shadow(0 4px 10px #0007); pointer-events: none; }
   #scene, #closeScene { transform-origin: 0 0; }
   #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { width: max-content; font-size: 22px; }
@@ -756,7 +756,7 @@
   <svg id="land" aria-hidden="true"></svg>
   <svg id="map" role="group" aria-label="The map"></svg>
   <svg id="light" aria-hidden="true"></svg>
-  <svg id="scene" viewBox="-110 -110 220 220" aria-hidden="true" hidden></svg>
+  <svg id="scene" viewBox="-110 -110 220 220" aria-hidden="true" hidden><g id="scenePicture"></g><circle id="sceneTap" r="104" fill="transparent"/></svg>
   <div id="sceneWords" role="status" hidden></div>
   <button id="closeScene" aria-label="Close the picture" hidden><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="16.500" fill="#fff8e2" stroke="#d9a92e" stroke-width="2"/><path d="M12,12L24,24M24,12L12,24" stroke="#4a2a7a" stroke-width="3" stroke-linecap="round"/></svg></button>
   <svg id="statue" viewBox="-26 -18 164 312" role="group" aria-label="The statue of Athena that everybody builds"></svg>
@@ -3672,7 +3672,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 77, made: "29 Dec 2026, 11:59" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 78, made: "29 Dec 2026, 12:17" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -10549,7 +10549,7 @@ class Scene {
     scene.style.cssText = `width:${wide}px;transform:${place(0, top, "-50%,0")};opacity:${limit(open * 3)}`;
     words.style.transform = place(0, top + wide + SCENE_SIZE.gap, "-50%,0");
     button.style.cssText = `transform:${place(0.4 * wide, top + 0.1 * wide, "-50%,-50%")}`;
-    scene.innerHTML = Scene.picture(kind, isCalm ? SCENES[kind].still : Scene.momentOf(age, isShort), isShort, player);
+    byId("scenePicture").innerHTML = Scene.picture(kind, isCalm ? SCENES[kind].still : Scene.momentOf(age, isShort), isShort, player);
   }
   // The plate is written once for each scene. The picture takes the room that the plate leaves.
   sizeFor(playing, words, [across, down]) {

@@ -1694,6 +1694,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1052 | Page | The Minotaur, Circe and a princess on the map answer a tap as before, and 0.9 seconds later their medallion opens beside the place where they were tapped. Until now they had one only when held. | R541 | Test |
 | D1053 | Scourges | Scylla is full after four fish: 2, 2, 2 and 5 points, so 11 instead of 13 together. (It changes D575.) | R544 | Test |
 | D1054 | Page | Her medallion, the round plates below her, the fish in her picture, the nymph's medallion and "How to play" show four fish. (It changes D573, D599, D970, D1030 and D1049.) | R544 | Test |
+| D1055 | Page | The points at the edge of the round picture of a defeated creature are whole, in Safari too. The svg of the picture has no round corners, because Safari cuts off what stands over them. A fixed circle in front of the picture takes the tap that closes it. (It changes D1051.) | R456 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
