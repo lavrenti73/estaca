@@ -1827,6 +1827,8 @@ With four players 8 of them bring the holes from 9.4 to 4.6. In the long game 12
 
 **The price is paid by the roads.** Road tiles went from 19 to 11 to make room, but the strange lands end roads too, so as many roads are finished as before.
 
-**The stones.** More closed lands mean more wood and stone, so with the old numbers the third age began with 55 tiles left instead of 39, and the last with 38 instead of 16. With the new numbers it is 47 and 28, everybody sees the last age (before, one game in ten did not), and the Colossus is finished in 93 of 100 games. So the last ages are still a little longer than before.
+**The stones.** More closed lands mean more wood and stone, so with the old numbers the third age began with 55 tiles left instead of 39, and the last with 38 instead of 16. With the new numbers it is 47 and 28, everybody sees the last age (before, one game in ten did not), and the Colossus is finished in 81 of 100 games (before in 45). So the last ages are still longer than before, and a player ends with 321 points instead of 251.
 
-Not simulated: a game without "Civilisation", War and Mayhem with this mix, and people instead of Owls.
+**Counted again with the finished version 81**, 440 games for two: 4.7 holes instead of 9.8, all 8 strange lands laid, 0.5% of the games leave one. 60 games for four: 4.2 holes. Single games, each to its end: without "Civilisation", with Mayhem, with War, and long games for two and four. No strange land was broken.
+
+Not simulated in numbers: a game without "Civilisation", War and Mayhem (6 games each only), and people instead of Owls.
