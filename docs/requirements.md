@@ -242,6 +242,10 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N228 | "and i think Talos should be able to destroy anythihg,, he is too harmless" | (not asked) |
 | N229 | "what does the second line mean?", about 12 / 3 / 2 in the popup of the sinking island, and "eaxctly, as a rule" | (not asked) |
 | N230 | "somebody else's ½ <- oh we can pick someone elses? how do we know?", "i mean, how do i see it on the map that it is mine or theirs" | (not asked) |
+| N231 | "no messages are needed in the final round.. no distractions.. just make it clear whose turn it is.. the yellow circle is nice.. fox and owl should have it too" | (not asked) |
+| N232 | "talos is great.. we just need to make sure we have a chance to beat him :)" | (not asked) |
+| N233 | "we need better sounds for the crushing stone" | (not asked) |
+| N234 | "and when he travels we can reuse the metallic stumping?" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -502,7 +506,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R249 | 32 | By day the cicadas of the student sing softly and without pauses. They follow the sun: they begin after sunrise, are loudest at noon, get softer towards sunset and are silent at night. The loudness glides and never jumps. At night the owl of the student calls now and then. They get louder for a moment when an olive grove is finished. | N77, N11 | Cicadas sing at night, their loudness jumps when a card is laid, one hears where the recording starts again, or somebody finds them louder than the game. |
 | R250 | 32 | A box "Sounds" in the menu "⋯" switches all sounds off and on. The device remembers it. Without saving they are on at the start. | N77 | One tap does not silence everything, or the sounds are back after a new start. |
 | R251 | 32 | The sounds work in Safari on an iPad from the first touch, also after the screen was locked. No sound ever stops the game: without sound it plays as before. | N77, N76 | The iPad stays silent although its sound is on, or the game stops because of a sound. |
-| R252 | 32 | (Since step 58 there is music: R463.) When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 1270 KB (1250 until step 65, 1100 until step 61, 400 until step 34, 600 until step 37, 650 until step 45, 800 until step 48, 900 until step 50, 1000 until step 57). | N77, N11 | Two lands sound as one noise, or the website needs a second file. |
+| R252 | 32 | (Since step 58 there is music: R463.) When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 1320 KB (1270 until step 66, 1250 until step 65, 1100 until step 61, 400 until step 34, 600 until step 37, 650 until step 45, 800 until step 48, 900 until step 50, 1000 until step 57). | N77, N11 | Two lands sound as one noise, or the website needs a second file. |
 | R253 | 32 | On the plate of Athena the four goods stand two by two, and nothing touches anything else. (It adds to R229.) | N78 | "3 of", the goods or "+3" touch each other, or the plate leaves the screen. |
 | R254 | 32 | Every block on the plate of Athena has the colour of sand, also the one that counts the missing stones. (It adds to R239.) | N78 | One block is grey or dashed. |
 | R255 | 32 | Where a road crosses a card with a city or mountains on both sides of its way, the balloon carries it. The ferryman keeps lakes, groves, labyrinths and open meadow, and the bridge stays. Only the picture changes, not the price. "What scores?" says so too. (It changes R113.) | N79, N23 | A canal goes through a city, the ferryman is gone from a grove or a labyrinth, or a crossing costs something else. |
@@ -770,5 +774,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R548 | 66 | One sees what he did: the rock flies to the thing, it falls into ruins, and a minus with the emblem of its owner shows how many points went. His popup and "How to play" say it. | N228 | A building is gone or a total is smaller, and nobody saw why. |
 | R549 | 66 | The popup of the sinking island shows its rule as a rule, not as an example: your own buildings times 2, those of the others half, a treasure 2. It says that one may take things of others. (It changes R538.) | N229, N230 | Somebody reads the line and asks what it means, or does not know that they may take a building of somebody else. |
 | R550 | 66 | On the sinking island each building carries the emblem of its owner, and the own ones stand out. The button and the message say when a player steals. (It adds to R536.) | N230 | Somebody has to tap a building to learn whose it is, or takes one of another player without noticing. |
+| R551 | 66 | While the island sinks, one sees no message, only the buttons that one needs. Whose turn it is shows without words, in the same way for people, the Owl and the Fox. A screen reader still gets the words. | N231 | A sentence stands on the sinking island, or somebody asks whose turn it is. |
+| R552 | 66 | Whoever tries has a real chance to beat Talos: in at least two of three games where he comes, he sleeps before the end. | N232 | People run to his plug all the time, and in most games he is still awake at the end. |
+| R553 | 66 | When his rock hits a building, one hears the student's recordings: the blow in the moment when it lands, and then the building that crumbles. | N233 | The blow comes before or after the rock, or a heavy stone sounds light. |
+| R554 | 66 | One hears the metal steps of Talos on the map, each when he comes to a tile, and softer than in his picture. | N234 | He glides over the map in silence, or his steps get on somebody's nerves. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

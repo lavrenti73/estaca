@@ -688,7 +688,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D689 | Civilisation | An elephant brings 2 goods to whoever lays it, one after the other the good they have least of. | R353 | Test |
 | D690 | Scourges | Talos wakes in the fourth age, after Scylla and Medusa if they are still to come and never beside another scourge, on the coast of the map. | R354 | Test |
 | D691 | Scourges | After every card he goes 2 cards on along the coast, clockwise, and further if no card that is left fits at his heel there. | R354, R355 | Test |
-| D692 | Scourges | Then he throws a rock at the nearest ship that is not yet hit, at most 3 cards away. A ship that is hit pays nothing in the evening, and the evening says who took it. | R354 | Test |
+| D692 | Scourges | Then he throws a rock at the nearest ship that is not yet hit, at most 3 cards away. A ship that is hit pays nothing in the evening, and the evening says who took it. Replaced by D1056 in step 66. | R354 | By eye |
 | D693 | Game | A card on the square at his heel is a pull: 2, 2 and 5 points. After the third the statue gets a stone, he sleeps where he is, and all ships sail again. | R355, R356 | Test |
 | D694 | Rival | The Owl and the Fox know the heel and count its points, keep their goods for a wonder while one is left, and give what is too much. | R350, R351, R355 | Test |
 | D695 | Page | The Colossus grows in rows of stones as Athena does. When he is finished he is of bronze, his torch burns, Athena stands small and golden beside him, and a tap lets the torch flare up. | R349, R357 | Test |
@@ -699,8 +699,8 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D705 | Score | It adds 3 points for a gift and 6 more when the Colossus is finished, 12 or 15 for a wonder, and 2, 2 and 5 for the pulls. | R349, R350, R351, R355 | Test |
 | D701 | Card | It knows whether it holds an elephant. The elephant stands on the meadow of the card. | R353 | Test |
 | D702 | Page | One sees the elephant with its two baskets on the card, and the goods fly from it into the chest. The plates of two wonders for the same place stand side by side. | R351, R353 | Test |
-| D703 | Civilisation | A ship that Talos has hit pays nothing in the evening. | R354 | Test |
-| D704 | Scourges | After the third pull Talos becomes a sleeping giant on his card, no ship is a wreck any more, and he never wakes again in this game. | R356 | Test |
+| D703 | Civilisation | A ship that Talos has hit pays nothing in the evening. Replaced by D1059 in step 66: it is gone. | R354 | By eye |
+| D704 | Scourges | After the third pull Talos becomes a sleeping giant on his card, and he never wakes again in this game. | R356 | Test |
 | D700 | Game | Mayhem changes only the numbers of stones. A god breaks a Library, an altar or a ship with its tile as before, and Talos marches along the new coast. | R358 | Test |
 | D706 | Game | It remembers who laid the last card or did the last deed (building, giving, feeding), also when the turn has passed on. | R359, R360 | Test |
 | D707 | Page | The pictures of the Minotaur, Scylla, Medusa and Talos, when one comes and when one is turned back, are turned to that player (D562 already said so, but the next player was taken). The two pictures of Circe are turned to whoever laid her temple. | R359 | Test |
@@ -779,7 +779,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D819 | Siege | A hit is worth 2 points, or 6 when the city was closed and big, and the points of the building or the wonder on that tile. They come when the stone lands. | R423 | Test |
 | D820 | Page | A small sign with "+2" or "+17" stands below the rings of each target, turned to who shoots. After the hit the points fly (D964). | R423 | Test |
 | D827 | Page | The goods of two players rise in two lines from the land and fly to both chests. | R421 | Test |
-| D828 | Page | A ship, its sun and its harbour name the same reason: Scylla is hungry, Talos hit it, or it is stone. On a small map a finger finds the ship within 22 pixels. | R424 | Test |
+| D828 | Page | A ship, its sun and its harbour name the same reason: Scylla is hungry, or it is stone. (Talos until step 66.) On a small map a finger finds the ship within 22 pixels. | R424 | Test |
 | D829 | Page | The scene "The plug is out!": the plug flies off, small sparks rise to the side like fireflies, green follows the fading glow from the head down in 1.3 seconds, and he sits down. "His golden fire goes out. Talos sleeps." The sleeper is green on the map and on his plate. | R425 | By eye |
 | D830 | Page | The welcome to an age and "How to play" say "6 new tiles come into the pile" and what each of them has. | R426 | Test |
 | D834 | Civilisation | From the third age on, a building of this player that is not bigger yet can grow, for its own price, while an evening is left that pays. Not while it is stone, broken, beside the Minotaur, or in a lake while Scylla is out. A catapult cannot. | R427, R428 | Test |
@@ -1613,7 +1613,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D971 | Page | One drawing stands for "in the evening" in every popup, in the price list, in the bars and on what pays: a round picture with a red and orange sky, the sun with its rays half in the sea, and its light on the water. On what does not pay it is grey. | R496 | Test |
 | D972 | Page | The row of what comes every evening begins with the setting sun and no words, in the plates of buildings, wonders, ships and roads. Only a screen reader says "Every evening". "How to play" says once what the sun means. | R496 | Test |
 | D973 | Page | A price is a little sum: the goods with "+" between them, "=", and the points or the building. A wonder and a gift say "any 3" before the symbols of all goods, and a line below says what bronze brings more. No symbol has a name below it; only a screen reader says it. An upgrade is a sum after a gold arrow. A creature shows first what it takes, without a minus, and then its sum. What it wants more than once stands in one line, each with its points below it: 2, 2, 2, 2, 5 for Scylla and 2, 2, 5 for Talos. (Changed by D989 in step 63.) | R496 | Test |
-| D974 | Page | The boat that Talos takes is grey. A closed lake is a lake in a golden ring, and "How to play" says that the ring means "closed all around". | R496 | Test |
+| D974 | Page | (The grey boat of Talos: replaced by D1063 in step 66.) A closed lake is a lake in a golden ring, and "How to play" says that the ring means "closed all around". | R496 | Test |
 | D975 | Page | A tap on a taverna plays 5 seconds of a bouzouki, a recording of the student. A second tap does not begin it anew, and the lyre waits until it is over. The boar in the same grove is quiet meanwhile. The switch "Sounds" covers it. | R501 | Test |
 | D976 | Page | In the plate of a statue the picture of the finished statue stands before the points that come when it is finished, and the statue as it is now before the number of stones that are missing. Replaced by D994 in step 63. | R496 | By eye |
 | D977 | Page | The popup of a princess, the nymph and the sleeping Talos has two lines, each with a picture and a name: who it is now, and below which monster it was. The word "Was" is only for a screen reader. (Changed by D996 in step 63.) | R496 | Test |
@@ -1624,8 +1624,8 @@ The rows for War with three and four were played before gifts to the finished Co
 | D982 | Page | While the island sinks, the game makes scary music instead of the lyre: a low drum that beats without a pause, and whose tone slips by half a step. With the danger that everybody sees, a beat takes 0.95 to 0.45 seconds and the music gets louder. From one fifth of the danger on, high strings tremble. The switch "Music" covers it. (`DREAD`) | R505 | Test |
 | D983 | Page | A tap on one's own ship in the finale asks "Leave the island now?", and a second tap or the button sails away. Whoever has nothing aboard reads that they must take one thing first. | R506 | Test |
 | D984 | Sinking | Each turn has three choices: take, sail away, or pass. Whoever passes gets nothing, and the island sinks as if a treasure had been taken: tiles fall, and it can break. (`pass` in `SINKING`) | R507 | Test |
-| D985 | Page | A golden ring round the own ship and a bar on the words run out: 6 seconds in the first turn of a player, then 4, 3, and 2 in every later one. What one has tapped counts when the time is over, so one tap is enough, also on the ship. Without a tap the turn passes. (`SINKING.time`) | R507 | Test |
-| D986 | Page | The time runs only while somebody can choose, and stops while the page is out of sight. The computers have no ring. With "Animals move" off, or when the device asks for less motion, nobody has one. | R507 | Test |
+| D985 | Page | A golden ring round the own ship and a bar on the words run out: 6 seconds in the first turn of a player, then 4, 3, and 2 in every later one. What one has tapped counts when the time is over, so one tap is enough, also on the ship. Without a tap the turn passes. (`SINKING.time`) (No bar on the words since step 66: D1067.) | R507 | Test |
+| D986 | Page | The time runs only while somebody can choose, and stops while the page is out of sight. The computers have one of their own since step 66 (D1068). With "Animals move" off, or when the device asks for less motion, the ring stays whole and nobody has a limit. | R507 | Test |
 | D987 | Page | Every file for the website gets a new number, also inside one step, because an older copy only sees a higher whole number. So the number of the version is no longer the number of the step. | R387 | By eye |
 | D988 | Page | One pill for every number on the map that one can win: 32 high, round ends, a dark line, a bold number of 20. Cream is now, the orange of the sunset with the setting sun is every evening, cream with the head of Athena or the Colossus is when the statue is finished. Two pills stand 8 apart. | R508, R515 | Test |
 | D989 | Page | The same pill, 34 high, in every popup and in the price list. A loss is red. A sum is what one gives, "=", and the pill. | R508, R511 | Test |
@@ -1704,8 +1704,13 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1062 | Page | The rock flies, the thing collapses into stones and dust, and a dark red pill with the emblem and "−6" rises there. The total counts it when the rock has landed. | R548 | By eye |
 | D1063 | Page | His popup shows a theatre, a lighthouse and a ship under "Destroys", and the three pulls at the plug as before. "How to play" has the whole rule. | R548 | Test |
 | D1064 | Page | The start popup of the sinking island: "Save yours, or steal theirs!", how many points of each player lie there, and one capsule: the own ship, a building with the own emblem ×2, a building with the emblems of all others ×½, a chest +2. Without "Civilisation" only the chest. | R549 | Test |
-| D1065 | Page | Each building on the sinking island has the round emblem of its owner beside it and its number above. The own ones of the player at turn are larger, with a golden ring and golden numbers. Alone they are always those of the person. | R550 | By eye |
-| D1066 | Page | For a thing of another player the button says "Steal it" and the message "steals". "How to play" says so too. | R549, R550 | Test |
+| D1065 | Page | Each building on the sinking island has the round emblem of its owner beside it and its number above. The own ones of the player at turn are larger, with a golden ring and golden numbers. Against the Owl or the Fox too: in their turn the ring is on their buildings. | R550 | By eye |
+| D1066 | Page | For a thing of another player the button says "Steal it" and a screen reader hears "steals". "How to play" says so too. | R549, R550 | Test |
+| D1067 | Page | While the island sinks, no words stand on the screen, only the buttons "Take it" or "Steal it", and "Sail away", at the side of whoever has the turn. The words stay for screen readers. The island gets the room of the old panel. (It changes D957 and D985.) | R551 | Test |
+| D1068 | Page | A golden ring round a ship says whose turn it is, for people, the Owl and the Fox. While somebody chooses it runs out: for a computer in 3.4 seconds, and it decides after 2.4. Then it stays whole until the turn is over. The points at the top have a golden border in the same turn. | R551 | Test |
+| D1069 | Scourges | His plug keeps 3 pulls. In simulated games he sleeps before the end in 88 of 100 games when both of two people try, in 97 with three and 96 with four, after 6 or 7 tiles. When only one of two tries it is 78 after 8 tiles, when nobody does 56 after 11. "Trying" means: take the place at his heel in 4 of 5 turns when a tile fits. (`PLUG`) | R552 | Test |
+| D1070 | Page | The sound of the rock is made of two recordings of the student: the blow at the moment when the rock lands, and from 0.4 seconds later the building that crumbles, 4.1 seconds together. A ship keeps its splash. The recordings may have 1320 KB now. (It changes D980.) | R553 | Test |
+| D1071 | Page | When Talos marches, one metal step is heard for each tile, when he gets there, at about a third of the loudness in his picture. (`STEPS_ON_MAP`) | R554 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1778,4 +1783,4 @@ What else was tried, with two players and nobody in a hurry:
 
 **Why the points must go too.** If the owner kept them, a hit would cost nothing at the end: a player finishes with 314 points on average, against 311 with the Talos of version 78. On the sinking island one must first save a building that stands. The points of one that he destroyed would already be safe. He would look scary and still be harmless.
 
-Not simulated: Mayhem and the long game.
+In Mayhem with two players, nobody in a hurry (104 games): he comes in 83 of 100, destroys 4.0 (27%) and takes 18 points from each player. Not simulated: the long game.

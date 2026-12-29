@@ -62,7 +62,7 @@ test("D1041: each building says whose it is, and each thing what it brings to wh
   const finale = (player) => Object.assign(Object.create(read("Finale").prototype), { now: { player }, nameOf: () => "Blue" });
   const theatre = { by: 1 }, chest = { by: null };
   same([finale(1).whose(theatre), finale(2).whose(theatre), finale(1).whose(chest)], ["yours, ", "Blue’s, ", ""]);
-  assert.match(read("Finale").prototype.drawThings.toString(), /PLAYER_COLOR\[thing\.by\][\s\S]*valueFor\(this\.now\.player, thing\)/);
+  assert.match(read("Finale").prototype.drawThings.toString(), /PLAYER_COLOR\[thing\.by\][\s\S]*this\.now\.player[\s\S]*valueFor\(reader, thing\)/);
 });
 
 test("D1042: before the ships one reads at most two short lines, one line of pictures and the points at stake", () => {
@@ -70,7 +70,7 @@ test("D1042: before the ships one reads at most two short lines, one line of pic
   const card = { innerHTML: "", querySelector: () => box };
   Object.assign(Object.create(Finale.prototype), { sinking, page: { game: sinking.game }, face() {}, box: { querySelector: () => card, focus() {} } }).explain();
   const seen = seenIn(card.innerHTML).join(" ");
-  assert.equal(seen, "The island sinks! Save your buildings! 6 12 12 3 2 Take one thing , and tiles fall. Sail away before the maelstrom takes you! To the ships!");
+  assert.equal(seen, "The island sinks! Save yours, or steal theirs! 6 12 ×2 ×½ +2 Take one thing , and tiles fall. Sail away before the maelstrom takes you! To the ships!");
 });
 
 test("D1043: How to play explains the sinking island with the numbers of the rules", () => {
@@ -301,10 +301,12 @@ test("D971: the same sunset stands for the evening in a popup, in the price list
   assert.ok(!paySun(false).includes(SUN));
 });
 
-test("D960: the popup of Talos shows the ship without the word below it", () => {
-  const [[word, ship]] = Explainer.creatureRows("talos");
-  assert.equal(word, "Takes");
-  assert.doesNotMatch(ship, /<small>/);
+test("D1063: the popup of Talos shows what he destroys: a building, a wonder and a ship, without a word below", () => {
+  const [[word, things]] = Explainer.creatureRows("talos");
+  assert.equal(word, "Destroys");
+  assert.equal(things.match(/<svg/g).length, 3);
+  assert.doesNotMatch(things, /<small>/);
+  assert.match(html, /What it hits is <b>destroyed<\/b>, and its owner loses its points/);
 });
 
 test("D972: in every plate the setting sun stands for the words of the row, and only a screen reader says them", () => {
@@ -321,8 +323,7 @@ test("D973: a plate says a price as a little sum, without a word that one sees, 
   assert.match(explainer.anyThree(), /any 3/);
 });
 
-test("D974: Talos's boat is grey, and the closed lake lies in a golden ring", () => {
-  assert.match(Explainer.creatureRows("talos")[0][1], /class="sign gone"/);
+test("D974: the closed lake lies in a golden ring", () => {
   assert.ok(Explainer.creatureRows("medusa")[1][1].includes(read("CLOSED_LAKE")) && read("CLOSED_LAKE").includes("#ffc93c"));
 });
 
@@ -421,7 +422,7 @@ test("D982: it takes the place of the lyre while the island sinks, and the lyre 
 test("D983: a tap on one's own ship asks, a second one sails away, and an empty ship cannot leave", () => {
   const Finale = read("Finale"), { sinking } = islandOf();
   const said = [], decided = [];
-  const finale = Object.assign(Object.create(Finale.prototype), { sinking, page: { banner: {} }, chosen: null, say: (words) => said.push(words), decide: (what) => decided.push(what),
+  const finale = Object.assign(Object.create(Finale.prototype), { sinking, page: { banner: {} }, chosen: null, say: (...words) => said.push(words.join(" ").replace(/<[^>]*>/g, "")), decide: (what) => decided.push(what),
     box: { querySelector: () => null, contains: () => true } });
   const tapOn = () => finale.chooseShip();
   finale.nameOf = () => "Red";
@@ -451,12 +452,12 @@ test("D984: whoever passes gets nothing, tiles fall all the same, and the island
 
 // The finale without its pictures: "seconds" is its clock.
 function clockOf({ isCalm = false } = {}) {
-  const Finale = read("Finale"), { sinking } = islandOf(), left = [], decided = [];
+  const Finale = read("Finale"), { sinking } = islandOf(), decided = [];
   const finale = Object.assign(Object.create(Finale.prototype), { sinking, now: sinking.now, clock: 0, clockEnds: null, turnsOf: new Map(), chosen: null, wantsToGo: false,
-    box: { style: { setProperty: (_, value) => left.push(value) } }, decide: (what) => decided.push(what) });
+    box: {}, decide: (what) => decided.push(what) });
   Object.defineProperty(finale, "isCalm", { value: isCalm });
   const waitFor = (seconds) => { finale.clock += seconds; finale.checkClock(); };
-  return { finale, sinking, left, decided, waitFor };
+  return { finale, sinking, decided, waitFor };
 }
 
 test("D985: the time gets shorter from turn to turn: 6, 4, 3 and then always 2 seconds", () => {
@@ -465,10 +466,10 @@ test("D985: the time gets shorter from turn to turn: 6, 4, 3 and then always 2 s
 });
 
 test("D985: when the time is over, the tapped thing counts, or the tapped ship, and otherwise the turn passes", () => {
-  const { finale, sinking, left, decided, waitFor } = clockOf();
+  const { finale, sinking, decided, waitFor } = clockOf();
   finale.startClock();
   waitFor(3);
-  same([left, decided], [["0.500"], []]);
+  same([finale.timeLeft, decided], [0.5, []]);
   waitFor(3);
   same(decided, ["passes"]);
   finale.chosen = sinking.things[0];
@@ -494,6 +495,34 @@ test("D986: the ring runs with the pictures and only for somebody who can choose
   assert.equal(calm.finale.timeLeft, null);
 });
 
+test("D1067: on the sinking island one sees no message, only the buttons, and a screen reader still hears the words", () => {
+  const ask = { innerHTML: "" }, Finale = read("Finale");
+  const finale = Object.assign(Object.create(Finale.prototype), { box: { querySelector: () => ask } });
+  finale.say("<p>Red takes the theatre.</p>");
+  assert.equal(ask.innerHTML, '<div class="hidden"><p>Red takes the theatre.</p></div>');
+  finale.say("<p>Red</p>", "<button>Sail away</button>");
+  assert.match(ask.innerHTML, /<\/div><div class="row"><button>Sail away<\/button><\/div>$/);
+  const { sinking } = islandOf(), said = [];
+  Object.assign(finale, { sinking, now: sinking.now, page: { banner: {} }, chosen: sinking.things.find(({ by }) => by === 1), say: (...words) => said.push(words), nameOf: () => "Red",
+    box: { querySelector: () => null, contains: () => true } }).ask();
+  assert.equal(sinking.now.player, 2);
+  assert.match(said[0][1], />Steal it</);
+  finale.chosen = sinking.things.find(({ by }) => by === 2);
+  finale.ask();
+  assert.match(said[1][1], />Take it</);
+});
+
+test("D1068: the golden ring runs for the Owl and the Fox too, and is whole when nobody chooses", () => {
+  const { finale, waitFor } = clockOf();
+  finale.runRing(read("RIVAL_RING"));
+  waitFor(2.4);
+  assert.ok(finale.timeLeft > 0.2 && finale.timeLeft < 0.4, "it decides before the ring is empty");
+  const { rivalChooses, drawClock, drawThings } = read("Finale").prototype;
+  assert.match(rivalChooses.toString(), /runRing\(RIVAL_RING\)[\s\S]*clockEnds = null/);
+  assert.match(drawClock.toString(), /timeLeft \?\? 1/);
+  assert.match(drawThings.toString(), /this\.isTurn \? this\.now\.player : null/, "their buildings have it, whoever they are");
+});
+
 test("D981: a song that still plays fades when the island begins to sink, and only once", () => {
   const Speaker = read("Speaker"), Musician = read("Musician"), log = [];
   const speaker = new Speaker(), context = { currentTime: 10 };
@@ -502,4 +531,20 @@ test("D981: a song that still plays fades when the island begins to sink, and on
   musician.scare(() => 0);
   musician.scare(() => 0);
   same(log, [[0, 10, 0.15], ["stop", 10.6]]);
+});
+
+test("D1064: the popup of the sinking island shows the rule: a ship, own buildings, those of all others, and a treasure", () => {
+  const Finale = read("Finale");
+  const popup = (players) => { const { sinking } = islandOf({ players }); return Object.assign(Object.create(Finale.prototype), { sinking }).whatIsAtStake(); };
+  for (const players of [2, 4]) {
+    assert.match(popup(players), /Save yours, or steal theirs![\s\S]*class="ship"[\s\S]*×2[\s\S]*×½[\s\S]*\+2/);
+    const theirs = popup(players).split('class="news"')[2];
+    assert.equal(theirs.split('translate(-10,-10)').length - 1, players - 1, "the emblems of all others");
+  }
+});
+
+test("D1066: a building of somebody else is stolen, an own one and a treasure are taken", () => {
+  const { isSteal } = read("Finale").prototype;
+  same([{ by: 2 }, { by: 1 }, { by: null }].map((thing) => isSteal({ player: 1 }, thing)), [true, false, false]);
+  assert.match(html, /You can also <b>steal<\/b> a building of <b>somebody else<\/b>/);
 });

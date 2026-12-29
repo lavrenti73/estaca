@@ -164,7 +164,7 @@ test("D912: the notes of a phrase are sent to the device at once, and when the m
 test("D914: the two notes are recordings of their own", () => {
   const { code: tapes } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   for (const name of ["pluck", "breath"]) assert.match(tapes, new RegExp(`^  ${name}: "`, "m"));
-  assert.ok(tapes.length < 1_270_000);
+  assert.ok(tapes.length < 1_320_000);
 });
 
 test("D913: the music is much softer than the other sounds", () => {
