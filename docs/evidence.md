@@ -557,4 +557,4 @@ R555: did somebody tap water and hear nothing, or late? `verify.mjs`: no gap. Th
 
 Not checked: a real iPad, the sounds by ear (only measured), how easy 8 creatures are for the iPad, and no code review. The recordings grew from 1,310 to 1,425 KB of text.
 
-**The student's verdict on step 68:** waiting.
+**The student's verdict on step 68:** "Accept version 81", by card, 29 December, 17:22. Which "Fails if" and "Not met if" the student looked at was not said.
