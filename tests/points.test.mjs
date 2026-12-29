@@ -54,10 +54,10 @@ for (const players of [2, 3, 4]) {
         game.choose(row, column);
         const promised = game.wouldGive;
         game.choose(row, column);
-        const { newest, board, score } = game;
+        const { newest, board, score, tricks } = game, trick = tricks.get(`${newest.row},${newest.column}`);
         const list = score.perCard(Landscape.finishedAt(board, newest.row, newest.column), board.at(newest.row, newest.column));
         same(shown(promised), JSON.parse(JSON.stringify(shown(list))));
-        same(before.map((_, i) => sum(list.filter(({ player }) => player === i + 1).map(({ points, extra }) => points + extra))), JSON.parse(JSON.stringify(score.totals.map((total, i) => total - before[i] - (score.lastReward?.player === i + 1 ? 5 : 0)))));
+        same(before.map((_, i) => sum(list.filter(({ player }) => player === i + 1).map(({ points, extra }) => points + extra))), JSON.parse(JSON.stringify(score.totals.map((total, i) => total - before[i] - (score.lastReward?.player === i + 1 ? 5 : 0) - (trick?.player === i + 1 ? trick.points : 0)))));
         finishedSomething += list.length > 0;
       }
     }

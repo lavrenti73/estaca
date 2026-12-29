@@ -543,3 +543,18 @@ Not checked: a real iPad, Safari itself, and nobody has judged the sounds by ear
 R555: did somebody tap water and hear nothing, or late? `verify.mjs`: no gap. The test of D1072 failed first, then all 1393 passed. Real taps in Chromium at 1180 pixels with the mouse and at 390 with a finger: lakes and the ferryman's river splash each time, mountains, groves and cities sound as before, roads stay silent as before. A nymph, a ship or a harbour on a lake answers with its own answer. In WebKitGTK, Safari's engine, river, lake, mountains and city sound too. Not checked: a real iPad, and nobody has judged the loudness by ear.
 
 **The student's verdict on step 67:** "Accept version 80", by card, 29 December, 15:14. Which "Fails if" and "Not met if" the student looked at was not said.
+
+## Step 68, version 81: strange lands
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N236 to N239, R556 to R569, D1073 to D1092. No new box: the creatures are a helper of Page, Strangers |
+| Implementation | Design | `verify.mjs`: no gap. The 21 tests of `strange.test.mjs` failed first. All 1419 tests pass. About 40 old tests counted tiles, stones or recordings and have the new numbers |
+| Found by an old test | R569 | The 2 extra points for closing lands with a strange land were counted but shown nowhere. Repaired (D1092) |
+| All four creatures, by touch in Chromium | R563, R564 | At home and out each one moves without a popup, its land shows the popup. No errors |
+| All four in WebKitGTK, Safari's engine | R562 | They come, walk and answer a poke. No errors |
+| Whole games by script | R556 to R560, R568 | 66 games to their end: 2, 3 and 4 players, without "Civilisation", Mayhem, War, long. Nobody has less than no goods. The sinking island, a new game and less motion were looked at too |
+
+Not checked: a real iPad, the sounds by ear (only measured), how easy 8 creatures are for the iPad, and no code review. The recordings grew from 1,310 to 1,425 KB of text.
+
+**The student's verdict on step 68:** "Accept version 81", by card, 29 December, 17:22. Which "Fails if" and "Not met if" the student looked at was not said.

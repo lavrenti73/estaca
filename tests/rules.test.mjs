@@ -42,13 +42,14 @@ test("D1: a new game has 96 cards in a random order", () => {
   const count = {};
   for (const edges of one) count[edges] = (count[edges] ?? 0) + 1;
   assert.deepEqual(count, { // the table "The 96 cards" in docs/design.md
-    PRPR: 5, PPRR: 5, RRRP: 5, PPRP: 4,
+    XXXX: 8,
+    PRPR: 2, PPRR: 2, RRRP: 3, PPRP: 4,
     CCPP: 1, LLPP: 1, OOPP: 1, MMPP: 1,
-    CPPP: 3, LPPP: 6, OPPP: 8, MPPP: 7, HPPP: 8,
-    CPCP: 2, LPLP: 3, OPOP: 4, MPMP: 4, HPHP: 2,
+    CPPP: 3, LPPP: 6, OPPP: 10, MPPP: 10, HPPP: 8,
+    CPCP: 2, LPLP: 3, OPOP: 4, MPMP: 6,
     CPRP: 4, CCCR: 2, RRCP: 1, RRPC: 1,
-    CPLP: 1, OPLP: 2, MPCP: 2, CPOP: 2, LPMP: 2, OPMP: 3,
-    CCCM: 1, CCCO: 1, LLLC: 1, LLLM: 1, OOOL: 1, MMMO: 1,
+    CPLP: 1, OPLP: 2, CPOP: 2, LPMP: 4,
+    CCCO: 1, LLLC: 1, LLLM: 1, OOOL: 1,
   });
 });
 
@@ -355,8 +356,8 @@ test("D37: a chosen square tells what the card would finish, and nothing counts 
   assert.equal(game.board.cards.length, 1);
 });
 
-test("D50: no card has only one land on all its edges (D553)", () => {
-  for (const edges of new Pile().cards) assert.ok(new Set(edges).size > 1, edges);
+test("D50: no card has only one land on all its edges (D553), except the strange ones", () => {
+  for (const edges of new Pile().cards.filter((one) => one !== "XXXX")) assert.ok(new Set(edges).size > 1, edges);
 });
 
 test("D51: a meadow fits only beside a meadow, and a road only beside a road", () => {
@@ -393,11 +394,11 @@ test("D55: a road gives 1 point a card, three from five cards, and 2 extra for t
   same(score.pointsFor({ land: "R", owners: [1, 1, 1, 2, 2], size: 5 }, 1), [11, 6]);
 });
 
-test("D54: in whole games, every finished landscape has at least two cards", () => {
+test("D54: in whole games, every finished landscape has at least two cards, except beside a strange land (D1075)", () => {
   let seen = 0;
   for (let n = 0; n < 30; n++) playAtRandom((game) => {
     for (const { land, size } of game.score.lastFinished) {
-      assert.ok(size >= 2, `${land} with ${size}`);
+      assert.ok(size >= 2 || game.board.cards.some(({ card }) => card.isStrange), `${land} with ${size}`);
       assert.notEqual(land, "P");
       seen++;
     }
@@ -432,8 +433,9 @@ test("a whole game of random choices keeps every rule", () => {
     }
     for (const { card, row, column } of game.board.cards) {
       const right = game.board.at(row, column + 1), below = game.board.at(row + 1, column);
-      if (right) assert.equal(card.edges[1], right.card.edges[3]);
-      if (below) assert.equal(card.edges[2], below.card.edges[0]);
+      const isWild = (other) => card.isStrange || other.card.isStrange;
+      if (right && !isWild(right)) assert.equal(card.edges[1], right.card.edges[3]);
+      if (below && !isWild(below)) assert.equal(card.edges[2], below.card.edges[0]);
     }
   }
 });
@@ -445,18 +447,25 @@ function hasCardFor(hole) {
 }
 const allLands = [..."CLOMPR"];
 
-test("D127: a card fits between every two lands, beside each other or opposite each other, but not between a road and a lake, a grove or mountains (D554)", () => {
+test("D127: a card fits between every two lands, beside each other or opposite each other, but not between a road and a lake, a grove or mountains (D554), and mountains only with water (D1078)", () => {
   for (const one of allLands) for (const other of allLands) {
     const needsCoin = [one, other].includes("R") && /[LOM]/.test(one + other);
-    if (needsCoin) continue;
+    const isApart = [one, other].includes("M") && /[CO]/.test(one + other); // here only a strange land helps
+    if (needsCoin || isApart) continue;
     assert.ok(hasCardFor(`${one}${other}..`), `${one} beside ${other}`);
     assert.ok(hasCardFor(`${one}.${other}.`), `${one} opposite ${other}`);
   }
 });
 
-test("D128: a card fits at least 65 of the 216 holes with three sides", () => {
+test("D128: a usual card fits at least 55 of the 216 holes with three sides, and a strange land all of them", () => {
   const holes = allLands.flatMap((a) => allLands.flatMap((b) => allLands.map((c) => `${a}${b}${c}.`)));
   const filled = holes.filter(hasCardFor).length;
   assert.equal(holes.length, 216);
-  assert.ok(filled >= 65, `only ${filled}`);
+  assert.ok(filled >= 55, `only ${filled}`);
+  for (const [above, right, below] of holes) {
+    const board = new Board(null);
+    board.squares.clear();
+    [[0, 1, `PP${above}P`], [1, 2, `PPP${right}`], [2, 1, `${below}PPP`]].forEach(([row, column, edges]) => board.put(new Card(edges), row, column, 1));
+    assert.ok(board.fits(new Card("XXXX"), 1, 1));
+  }
 });

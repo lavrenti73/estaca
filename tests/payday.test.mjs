@@ -27,10 +27,10 @@ function townGame({ age = 2, out = null, place = null } = {}) {
 
 // ---------- The corners
 
-test("D611: the pile has one simple corner for each of four lands, and four roads fewer", () => {
+test("D611: the pile has one simple corner for each of four lands, and fewer roads (D1078)", () => {
   const { cards } = new Pile(), count = (edges) => cards.filter((one) => one === edges).length;
   same(["CCPP", "LLPP", "OOPP", "MMPP", "HHPP"].map(count), [1, 1, 1, 1, 0]);
-  same([count("PRPR"), count("PPRR"), cards.length], [5, 5, 96]);
+  same([count("PRPR"), count("PPRR"), cards.length], [2, 2, 96]);
 });
 
 test("D611: a corner closes the hole of the student: a city above and at the right, meadow below", () => {

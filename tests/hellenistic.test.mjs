@@ -54,9 +54,9 @@ test("D683: the stones of each statue fit the length of the game and the number 
     const ages = new Ages(players, read("LENGTHS")[length]);
     return [0, 1, 2, 3].map(() => { const { missing } = ages; ages.raise(0, missing); return missing; });
   };
-  same(["normal", "long"].map((length) => needs(2, length)), [[7, 9, 8, 11], [11, 14, 14, 20]]);
-  same([needs(3, "normal"), needs(4, "normal")], [[4, 5, 5, 8], [3, 4, 4, 6]]);
-  same([needs(3, "long"), needs(4, "long")], [[7, 9, 8, 15], [6, 7, 7, 11]]);
+  same(["normal", "long"].map((length) => needs(2, length)), [[9, 12, 10, 14], [14, 20, 18, 26]]);
+  same([needs(3, "normal"), needs(4, "normal")], [[5, 8, 7, 10], [3, 5, 6, 8]]);
+  same([needs(3, "long"), needs(4, "long")], [[9, 13, 11, 19], [6, 10, 10, 15]]);
 });
 
 test("D539: Athena never needs fewer stones for the third age than for the second", () => {
@@ -64,22 +64,22 @@ test("D539: Athena never needs fewer stones for the third age than for the secon
   assert.ok(statue[1] >= statue[0]);
 });
 
-test("D558: she needs fewer than 10 stones, so that every age can come", () => {
-  assert.ok(new Ages(2).statue.slice(0, 3).every((count) => count < 10));
+test("D558: she needs at most 12 stones, so that every age can come", () => {
+  assert.ok(new Ages(2).statue.slice(0, 3).every((count) => count <= 12));
 });
 
 test("D684: the finished Colossus pays 4 points for each gift, the age stays, and later stones are lost", () => {
   const game = lateGame({ goods: ALL }), { ages } = game.civilisation;
-  ages.raise(0, 5);
+  ages.raise(0, 8);
   ages.addGift(2);
   assert.equal(ages.isColossusFinished, false);
   game.give();
-  same([ages.age, ages.isColossusFinished, ages.missing, ages.stones.length], [LAST, true, 0, 11]);
+  same([ages.age, ages.isColossusFinished, ages.missing, ages.stones.length], [LAST, true, 0, 14]);
   same(game.score.totals, [3 + 4, 4]);
   same(ages.opening, { age: LAST, shares: [{ player: 1, points: 4 }, { player: 2, points: 4 }], first: null, isColossus: true });
   const { left } = game.pile, { opening } = ages;
   ages.addBuilding();
-  same([ages.stones.length, ages.opening === opening, game.pile.left], [11, true, left]);
+  same([ages.stones.length, ages.opening === opening, game.pile.left], [14, true, left]);
 });
 
 test("D685: once the Colossus is finished nobody can give any more, and nobody pays for it", () => {

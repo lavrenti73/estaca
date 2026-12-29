@@ -247,6 +247,10 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N233 | "we need better sounds for the crushing stone" | (not asked) |
 | N234 | "and when he travels we can reuse the metallic stumping?" | (not asked) |
 | N235 | "water splash sound is missing when nudging rievers and lakes! .. add the exisitng sound" | (not asked) |
+| N236 | "kids want different landscapes :) maybe if they are self-contained (no dependency on other tiles) it could be interesting... we could use liek stop-animation style monsters roaming around. like Jason and the Argonauts" | (not asked) |
+| N237 | "it is not that I don't like our set now.. but it leavesa lot of wholes ....", "oh no, not fewer mountains.. just less dependency" | (not asked) |
+| N238 | "we will need the new lands drawings, animated (like in jason et al...) and their sounds.", "and poking" | (not asked) |
+| N239 | "i think when they are "out" when poke them, we don't need a popup... it is fun just interact with them" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -780,5 +784,19 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R553 | 66 | When his rock hits a building, one hears the student's recordings: the blow in the moment when it lands, and then the building that crumbles. | N233 | The blow comes before or after the rock, or a heavy stone sounds light. |
 | R554 | 66 | One hears the metal steps of Talos on the map, each when he comes to a tile, and softer than in his picture. | N234 | He glides over the map in silence, or his steps get on somebody's nerves. |
 | R555 | 67 | A tap on a lake or on the river of a ferryman is heard as a splash, a sound that the game has already. | N235 | Somebody taps water and hears nothing, or the splash comes later than the drops. |
+| R556 | 68 | A strange land fits into every hole of the map, an empty square with tiles on three or four sides, whatever lies around it, and nowhere else. Every land and every road that meets it ends there. | N236, N237 | A hole refuses it, somebody lays it in the open, or a city beside it stays open on that side. |
+| R557 | 68 | There are four strange lands: the swamp of Lerna with the Hydra, the field of dragon's teeth, the rock of the Harpies and the grove of the Golden Fleece. A normal game has two tiles of each, a long game three of each, and none gets lost. | N236 | One of the four never comes in a whole game, or a new age takes one out of the pile. |
+| R558 | 68 | A strange land does one trick, once, for whoever lays it. The Hydra gives 2 of the good that one has most of. The skeletons give 1 point for each tile around, corners too, and as many climb out. The Harpies steal 1 good from the other player with the most points who has any. The Golden Fleece gives 5 points. None of them gives or takes bronze. | N236 | Nothing happens, it happens twice, or somebody ends with less than no goods. |
+| R559 | 68 | Without "Civilisation" there are no goods. Then the Hydra gives 3 points, and the Harpies 2. | N236 | Somebody lays the swamp in the simple game and gets nothing. |
+| R560 | 68 | The map has clearly fewer holes: on average at most 5 at the end of a game for two, where it was about 10. Mountains lie on a tile only with water, groves also with a city, water with everything, and a labyrinth only ends. There are not fewer mountains. | N237 | The map is as full of holes as before, a tile has mountains and a city, or one misses the mountains. |
+| R561 | 68 | The statues still last: although lands close faster now, no age begins much earlier than before. | N237 | The Colossus is finished long before the end and nothing is left to build for. |
+| R562 | 68 | The Hydra, the skeletons and the Harpies move like the figures of an old film, ten pictures a second, and walk to tiles next to their home and back. The dragon stays with his fleece. Everything else moves as smoothly as before. They are in nobody's way. | N236, N238 | They glide like the other animals, the clouds begin to jerk, or a creature stops somebody from laying or building. |
+| R563 | 68 | A tap on a creature, at home or away, only plays: the Hydra loses a head and two grow, the skeletons fall to pieces and stand up again, a Harpy dives and screams, the dragon wakes. No window opens. | N238, N239 | A popup covers the creature that one wanted to play with, or nothing moves. |
+| R564 | 68 | A tap on the land itself, or a finger that stays on it, says what it is and what it gave. | N236 | Nobody can find out what the swamp did. |
+| R565 | 68 | Each creature has the student's recording: when it comes, and when somebody pokes it. | N238 | It comes in silence, or the Hydra sounds like the Harpies. |
+| R566 | 68 | The Owl and the Fox use a strange land gladly for a hole that no other tile fills. | N237 | They waste it where any tile would fit, and the bad hole stays. |
+| R567 | 68 | "How to play" says what a strange land is and what each of the four gives. | N236 | Somebody draws the first one and does not know where it may lie. |
+| R568 | 68 | No god and no catapult breaks a strange land. | N236 | A creature disappears together with its land. |
+| R569 | 68 | Whoever closes lands with a strange land sees what that gives: the 2 extra points for each land stand on the tile. | N236 | The score goes up and nobody sees why. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
