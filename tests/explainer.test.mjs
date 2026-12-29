@@ -80,7 +80,7 @@ test("D518, D960: every creature has its name, what it takes, what it wants and 
   const game = gameWith([], { out: "medusa", place: { row: 0, column: 0 } });
   const says = (name) => wordsAt(game, 50, 50, { inFront: `.${name}` });
   assert.match(says("medusa"), /Medusa Takes: all near her Wants: a closed lake = \+5/);
-  assert.match(says("scylla"), /Scylla Every evening: −2 in the evening Wants: (fish ?2 ){4}fish ?5/);
+  assert.match(says("scylla"), /Scylla Every evening: −2 in the evening Wants: (fish ?2 ){3}fish ?5/);
   assert.match(says("beast"), /^\s*The Minotaur Takes: 8 squares Wants: a temple = \+5/);
   for (const [name, part] of [["nymph", "Was: Scylla + fish"], ["girl", "Was: Medusa + a closed lake"], ["circe", "Looks for: the Minotaur = +5"], ["princess", "Was: The Minotaur + Circe"], ["guard", "Cost: 1 coin = a road across"], ["balloon", "Cost: 1 coin = a road across"]])
     assert.ok(says(name).includes(part), says(name));
@@ -160,7 +160,7 @@ test("D517: a short tap, a finger that moves, a second finger and the other mous
   assert.ok(still.said.includes("open card"), "a hand that trembles a little still holds");
 });
 
-test("D520: Medusa answers a tap with her plate, and Scylla only with pictures", () => {
+test("D520: Medusa and Scylla answer a tap with the same medallion, with their names", () => {
   const shown = [];
   for (const out of ["medusa", "scylla"]) {
     const page = Object.assign(pageWith(gameWith([], { out, place: { row: 0, column: 0 } })), { moving: false });
@@ -169,8 +169,9 @@ test("D520: Medusa answers a tap with her plate, and Scylla only with pictures",
     page.scourgeScene.showHint = () => {};
     page.scourgeScene.snap({ classList: { contains: () => false }, querySelectorAll: () => [] });
   }
-  assert.equal(shown.length, 1);
+  assert.equal(shown.length, 2);
   assert.match(shown[0], /Medusa/);
+  assert.match(shown[1], /Scylla/);
 });
 
 test("D526: a tap on the nymph explains the nymph, also while Medusa is out", () => {

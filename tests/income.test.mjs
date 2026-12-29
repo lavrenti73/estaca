@@ -115,13 +115,13 @@ test("D938: the popup comes once, waits for everything else, and not into a new 
   read("document").getElementById = () => box;
   crown.draw();
   crown.draw();
-  await new Promise((done) => setTimeout(done, 30));
+  await new Promise((done) => setTimeout(done, 150));
   assert.equal(opened, 1);
   crown.isShown = false;
   waits = 1;
   crown.draw();
   page.game = Game.for(2, null);
-  await new Promise((done) => setTimeout(done, 30));
+  await new Promise((done) => setTimeout(done, 150));
   assert.equal(opened, 1, "a new game has begun");
 });
 

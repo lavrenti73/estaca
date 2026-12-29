@@ -19,6 +19,7 @@ function withStories(minotaur = {}, scourges = {}) {
   const game = { player: 1, board: { minotaur: { story: minotaur, temple: { ...HERE, player: 2 } } }, scourges: { story: scourges, eaten: 0, pulled: 0, turned: { scylla: HERE, medusa: HERE }, place: HERE } };
   const closed = [], flown = []; // when the last scene has closed, and whose points fly
   const page = { game, waitsForAge: false, signs: { showAfterScene: () => closed.push("closed"), prizesFrom: ({ kind }) => [kind] }, flights: { flyPrizes: ([kind]) => { flown.push(kind); return 0; } } };
+  page.sounds ??= { play() {} };
   const scene = new Scene(page);
   scene.draw = () => {};
   scene.begin();
@@ -158,8 +159,8 @@ test("D594: the Owl and the Fox wait until the scene is over", async () => {
 
 test("D599: no text about Scylla sounds as if she needed a fish in every turn", () => {
   assert.doesNotMatch(html, /fish(<\/b>)?,? (one )?each turn/);
-  assert.match(html, /She needs <b>\{5 fish\}<\/b>, and everybody can help/);
-  assert.match(html, /You can give her <b>\{1 fish\} in a turn<\/b>/);
+  assert.match(html, /She needs <b>\{4 fish\}<\/b>, and everybody can help/);
+  assert.match(html, /You can give her <b>1 or \{2 fish\} in a turn<\/b>/);
 });
 
 test("D596: the (x) closes the picture in half a second, and then the next one comes", () => {
@@ -329,7 +330,7 @@ test("D1030: below each picture stand only the name, and for who comes one capsu
     assert.equal(words.match(/<dl class="rows line"><div>/g)?.length ?? 0, parts > 0 ? 1 : 0);
     assert.equal(words.match(/<dd>/g)?.length ?? 0, parts);
   }
-  assert.match(html, /\.line > div \{ min-width: 210px; min-height: 72px;/, "one size for all; only the five fish need more");
+  assert.match(html, /\.line > div \{ min-width: 210px; min-height: 72px;/, "one size for all; only the four fish need more");
 });
 
 test("D1030: the popup after a tap has the same capsule", () => {

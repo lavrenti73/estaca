@@ -230,26 +230,22 @@ test("D412: the same for a wonder", () => {
 
 // ---------- The scourges
 
-test("D425: the first tap on Scylla shows a fish and its points, the second one throws it", () => {
-  const { page, controls } = pageFor(gameWith({ age: 2, goods: { L: 2 }, out: "scylla", place: { row: 0, column: 0 } })), { game, scourgeScene } = page;
-  const scylla = thing(".scylla");
+test("D1049: a tap on Scylla opens her medallion with her name, and throws nothing by itself", () => {
+  const { page, controls } = pageFor(gameWith({ age: 2, goods: { L: 2 }, out: "scylla", place: { row: 0, column: 0 } })), { game } = page, shown = [];
+  page.explainer.showOnMap = (words) => shown.push(words);
+  page.sounds.cry = () => {};
+  const scylla = Object.assign(thing(".scourge"), { classList: { contains: () => false }, querySelectorAll: () => [] });
   controls.tapMap({ target: scylla });
-  same([scourgeScene.isAsked, game.civilisation.goods[0].L], [true, 2]);
-  assert.match(scourgeScene.picture(), /\+2/);
   controls.tapMap({ target: scylla });
-  same([scourgeScene.isAsked, game.civilisation.goods[0].L, game.score.totals], [false, 1, [2, 0]]);
+  same([shown.length, game.civilisation.goods[0].L], [2, 2]);
+  assert.match(shown[0], /<h3>Scylla<\/h3>.*data-feeds="1".*data-feeds="2"/);
 });
 
-test("D425: a tap anywhere else closes that again, and who has no fish only gets a snap", () => {
-  const { page, controls } = pageFor(gameWith({ age: 2, goods: { L: 1 }, out: "scylla", place: { row: 0, column: 0 } }));
-  controls.tapMap({ target: thing(".scylla") });
-  controls.tapMap({ target: thing(".card") });
-  assert.equal(page.scourgeScene.isAsked, false);
-  page.game.civilisation.goods[0].L = 0;
-  let snaps = 0;
-  page.scourgeScene.snap = () => { snaps++; };
-  controls.tapMap({ target: thing(".scylla") });
-  same([page.scourgeScene.isAsked, snaps, page.game.score.totals], [false, 1, [0, 0]]);
+test("D425: only the button gives a fish, and one tap on it is enough", () => {
+  const { page, controls } = pageFor(gameWith({ age: 2, goods: { L: 2 }, out: "scylla", place: { row: 0, column: 0 } })), { game } = page;
+  page.explainer.hide = () => {};
+  controls.tapPlate({ closest: () => ({ dataset: { feeds: "1" } }) });
+  same([game.civilisation.goods[0].L, game.score.totals], [1, [2, 0]]);
 });
 
 test("D424: five plates show how many fish she has had", () => {
@@ -276,9 +272,7 @@ test("D432: the squares that would be her mirror carry a small mirror, while a c
   same([mirrors("LPPP", { row: 2, column: 0 }), mirrors("LPLP", { row: 2, column: 0 }), mirrors("LPPP", { row: -1, column: 0 }), mirrors("CRPR", { row: -1, column: 0 })], [true, false, false, false]);
 });
 
-test("D433: the welcome names the new scourge, and \"How to play\" has lines for all that is new", () => {
-  const { Welcome } = loadPage();
-  for (const [age, name] of [[2, "Scylla"], [3, "Medusa"], [4, "Talos"]]) assert.ok(Welcome.newsOf(age).at(-1)[2].includes(name), name);
+test("D433: \"How to play\" has lines for all that is new", () => {
   const words = html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0].replace(/<[^>]*>/g, "");
   for (const word of ["Scylla", "Medusa", "village", "taverna", "3 different goods", "nymph", "mirror"]) assert.ok(words.includes(word), word);
 });

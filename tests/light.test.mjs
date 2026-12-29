@@ -170,13 +170,11 @@ test("D805: in every popup a price or a payment is a number and a symbol, and a 
   assert.match(inSymbols("{no stone}"), /^<span class="good">no <svg/);
   assert.match(inSymbols("{2 stones, named}"), /<span class="hidden"> stone<\/span><span aria-hidden="true"> stones<\/span>/, "the word stays beside its picture");
   assert.equal(inSymbols("no goods here"), "no goods here");
-  assert.match(scripts.at(-1).code, /Explainer\.inSymbols\(text\)/, "the welcome");
+  assert.match(scripts.at(-1).code, /Explainer\.inSymbols\(text\.innerHTML\)/, "How to play");
 });
 
 test("D805: a price or a payment is a word nowhere, only where one learns the goods, and stone that nobody pays stays a word", () => {
-  const { Welcome } = loadPage();
-  const welcomes = [2, 3, 4, "colossus"].flatMap((age) => Welcome.newsOf(age).map(([, , text]) => text)).join(" ");
-  const texts = [html.match(/<div id="civRules"[\s\S]*?<!-- the end/)[0], html.match(/<div id="warRules"[\s\S]*?<\/div>/)[0], welcomes];
+  const texts = [html.match(/<div id="civRules"[\s\S]*?<!-- the end/)[0], html.match(/<div id="warRules"[\s\S]*?<\/div>/)[0]];
   for (const text of texts) assert.doesNotMatch(text.replace(/\{[\w, ]+\}/g, ""), /(\d|no|\+|gives|with|never) (<b>)?(wood|oil|fish|stone|bronze)\b(?!<\/b> she)/i);
   for (const good of Object.values(read("GOODS"))) assert.equal([...texts[0].matchAll(new RegExp(`\\{\\d ${good}s?, named\\}`, "g"))].length, 1, good);
   assert.match(html, /grey<\/b> around her is <b>stone<\/b>/);

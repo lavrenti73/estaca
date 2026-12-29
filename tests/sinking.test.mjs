@@ -4,10 +4,10 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Rival, Sinking } = loadRules();
-const { Explainer, Painter, Welcome, pageWith, read } = loadPage();
+const { Banner, Explainer, Painter, Welcome, pageWith, read, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
-const WORTH = { ship: 5, theatre: 10, lighthouse: 20 };
+const WORTH = { ship: 2, theatre: 6, lighthouse: 12 }; // the theatre belongs to player 1, and the lighthouse to player 2
 
 // A finished game: a row of tiles, each with a ship, and two buildings. "luck" is the only chance in the finale.
 function islandOf({ players = 2, totals = [30, 20, 25, 40].slice(0, players), luck = 0.5, tiles = 40, rival = null } = {}) {
@@ -22,17 +22,71 @@ function islandOf({ players = 2, totals = [30, 20, 25, 40].slice(0, players), lu
   const sinking = new Sinking(game, () => luck);
   return { game, sinking };
 }
-const treasureOf = (sinking) => sinking.things.find(({ worth }) => worth === 5);
+const treasureOf = (sinking) => sinking.things.find(({ by }) => by === null);
 
 // ---------- The rules of the finale
 
-test("D952: a treasure brings 5 points, a building 10 and a wonder 20, no matter who built it, and whoever has the fewest points begins", () => {
+test("D952: a treasure is worth 2, a building and a wonder the points that they gave, and whoever has the fewest points begins", () => {
   const { sinking } = islandOf({ players: 4 });
   same(Object.keys(WORTH).map((kind) => sinking.things.find((one) => one.kind === kind).worth), Object.values(WORTH));
-  same(sinking.order.map(({ player }) => player), [2, 3, 1, 4]);
+  same(sinking.order.map(({ player }) => player), [2, 1, 3, 4]);
   const theirs = sinking.things.find(({ kind }) => kind === "theatre");
   sinking.take(theirs);
-  same([sinking.order[0].aboard.length, Sinking.worthOf(sinking.order[0]), sinking.now.player], [1, 10, 3]);
+  same([sinking.order[0].aboard.length, Sinking.worthOf(sinking.order[0]), sinking.now.player], [1, 3, 1]);
+});
+
+test("D1038: the points for one's buildings and wonders lie on the island, and come back only with the ship", () => {
+  const { game, sinking } = islandOf({ totals: [30, 20] });
+  same(sinking.crew.map(({ points, stake }) => [points, stake]), [[24, 6], [8, 12]]);
+  same(game.score.totals, [30, 20], "the bars of the game wait until somebody is safe or lost");
+  sinking.take(sinking.things.find(({ kind }) => kind === "lighthouse")); // player 2, the own one
+  sinking.take(treasureOf(sinking));
+  sinking.leave();
+  sinking.leave();
+  same(game.score.totals, [24 + 2, 8 + 24], "the theatre stayed behind");
+});
+
+test("D1039: an own building brings double, that of somebody else half, rounded up, and a treasure the same to all", () => {
+  const theatre = { by: 1, worth: 6 }, agora = { by: 1, worth: 3 }, library = { by: 1, worth: 15 }, chest = { by: null, worth: 2 };
+  same([theatre, agora, library, chest].map((thing) => [1, 2].map((player) => Sinking.valueFor(player, thing))), [[12, 3], [6, 2], [30, 8], [2, 2]]);
+});
+
+test("D1040: with buildings the island lasts longer than with chests only", () => {
+  const { withBuildings, withChests } = read("SINKING");
+  assert.ok(withBuildings.sure > withChests.sure && withBuildings.falls < withChests.falls);
+  for (const players of [2, 3, 4]) assert.ok(withBuildings.most[players] > withChests.most[players]);
+  same(islandOf().sinking.numbers, plain(withBuildings));
+});
+
+test("D1041: each building says whose it is, and each thing what it brings to whoever has the turn", () => {
+  const finale = (player) => Object.assign(Object.create(read("Finale").prototype), { now: { player }, nameOf: () => "Blue" });
+  const theatre = { by: 1 }, chest = { by: null };
+  same([finale(1).whose(theatre), finale(2).whose(theatre), finale(1).whose(chest)], ["yours, ", "Blue’s, ", ""]);
+  assert.match(read("Finale").prototype.drawThings.toString(), /PLAYER_COLOR\[thing\.by\][\s\S]*valueFor\(this\.now\.player, thing\)/);
+});
+
+test("D1042: before the ships one reads at most two short lines, one line of pictures and the points at stake", () => {
+  const { sinking } = islandOf(), Finale = read("Finale"), box = { onclick: null, focus() {} };
+  const card = { innerHTML: "", querySelector: () => box };
+  Object.assign(Object.create(Finale.prototype), { sinking, page: { game: sinking.game }, face() {}, box: { querySelector: () => card, focus() {} } }).explain();
+  const seen = seenIn(card.innerHTML).join(" ");
+  assert.equal(seen, "The island sinks! Save your buildings! 6 12 12 3 2 Take one thing , and tiles fall. Sail away before the maelstrom takes you! To the ships!");
+});
+
+test("D1043: How to play explains the sinking island with the numbers of the rules", () => {
+  const rules = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
+  assert.match(rules, new RegExp(`brings double its points[\\s\\S]*brings you half[\\s\\S]*brings ${read("SINKING").withBuildings.treasure} points`));
+  for (const one of [/take one thing/, /fewest points begins/, /In the first round nothing can break/, /What stays behind is gone/, /maelstrom takes every ship/, /ring runs out/]) assert.match(rules, one);
+});
+
+test("D1044: a computer that cannot decide takes what somebody else would miss", () => {
+  const { sinking } = islandOf();
+  const thing = (by, worth) => ({ by, worth, row: 0, column: 0, kind: "x" });
+  sinking.tiles = [{ row: 0, column: 0, state: "firm" }];
+  sinking.now.player === 2 || assert.fail("player 2 begins");
+  sinking.riskOf = () => 0;
+  sinking.things = [thing(null, 3), thing(1, 6), thing(null, 3)]; // each brings 3
+  assert.equal(sinking.choiceOf("Fox").by, 1);
 });
 
 test("D952: without Civilisation a chest of gold stands in each closed land", () => {
@@ -81,18 +135,18 @@ test("D955: one takes something before one may leave, and leaving adds what is a
   sinking.take(treasureOf(sinking)); // player 1
   same([sinking.now.player, sinking.mayLeave], [2, true]);
   sinking.leave();
-  same([game.score.totals, sinking.now.player], [[30, 25], 1]);
+  same([game.score.totals, sinking.now.player], [[30, 20 - 12 + 2], 1]);
   sinking.take(treasureOf(sinking));
   assert.equal(sinking.now.player, 1, "whoever is alone goes on");
   sinking.leave();
-  same([game.score.totals, sinking.isOver, sinking.isBroken], [[40, 25], true, false]);
+  same([game.score.totals, sinking.isOver, sinking.isBroken], [[30 - 6 + 4, 10], true, false]);
 });
 
-test("D955: the maelstrom takes what is aboard of all who are still here, and never the points of the game", () => {
+test("D955: the maelstrom takes what is aboard of all who are still here, and the points of their buildings, and nothing else", () => {
   const { game, sinking } = islandOf({ luck: 0 });
   while (!sinking.isOver) sinking.take(sinking.things[0]);
   assert.equal(sinking.isBroken, true);
-  same([game.score.totals, sinking.crew.map(({ state }) => state)], [[30, 20], ["lost", "lost"]]);
+  same([game.score.totals, sinking.crew.map(({ state }) => state)], [[24, 8], ["lost", "lost"]]);
 });
 
 test("D956: the Owl sails away earlier than the Fox, and both take something first", () => {
@@ -119,8 +173,8 @@ test("D957: the crown waits for the finale, and tells afterwards what each one s
   sinking.taken = sinking.most;
   sinking.take(treasureOf(sinking));
   const aloud = (player) => Finale.storyOf(sinking, player).replace(/<[^>]*>/g, "");
-  assert.equal(aloud(2), "saved +5");
-  assert.equal(aloud(1), "lost 15");
+  assert.equal(aloud(2), "saved +2");
+  assert.equal(aloud(1), "lost 6", "the points of the own building");
   assert.equal(Finale.endOf(sinking), "", "the ship in the maelstrom says it");
 });
 
@@ -162,16 +216,42 @@ test("D964: a hit has no popup: its points fly from the tile to the bar of whoev
   assert.doesNotMatch(html, /Hit!|shoots at a tile of/);
 });
 
-test("D965: each welcome is a few short paragraphs, and each has its own picture", () => {
-  for (const age of [2, 3, 4, "colossus"]) {
+// Everything that a player reads in the welcome, without what only a screen reader says.
+const seenIn = (markup) => markup.replace(/<span class="hidden">[^<]*<\/span>/g, "").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean);
+
+test("D1035: the welcome to an age says no rule, only its name, three tiles and one line of pictures", () => {
+  for (const [age, count] of [[2, 2], [3, 5], [4, 4], ["colossus", 0]]) {
     const news = Welcome.newsOf(age);
-    assert.ok(news.length >= 2 && news.length <= 5);
-    for (const [box, picture, text] of news) {
+    assert.equal(news.length, count);
+    for (const [box, picture, name, more = ""] of news) {
       assert.equal(box.split(" ").length, 4);
-      assert.ok(picture.length > 20);
-      assert.ok(text.replace(/<[^>]*>/g, "").split(/\s+/).length <= 22, text);
+      assert.ok(picture.length > 20 && name.length > 3);
+      assert.ok(seenIn(more).every((word) => /^\+?\d$/.test(word)), more);
     }
   }
+});
+
+test("D1036: the first new tile carries the emblem of whoever gets it, and the points for gifts stand in the welcome only when they did not fly", () => {
+  const parts = {}, box = { style: {}, querySelector: (name) => (parts[name] ??= {}), showModal() {} };
+  screen.elements = { welcome: box, enter: {} };
+  const { game } = islandOf(), page = pageWith(game);
+  page.sounds.play = () => {};
+  game.civilisation.ages.opening = { age: 2, shares: [{ player: 1, points: 4 }, { player: 2, points: 8 }], first: 2, isColossus: false };
+  const open = (canMove) => { Object.defineProperty(page, "canMove", { value: canMove, configurable: true }); new Welcome(page).open(); };
+  open(true);
+  const tiles = parts[".newCards"].innerHTML.split('<span class="tile">').slice(1);
+  same(tiles.map((tile) => tile.includes("gets the first new tile")), [true, false, false]);
+  assert.ok(tiles[0].includes(Banner.flag(2)));
+  assert.equal(parts[".gifts"].innerHTML, "");
+  open(false);
+  same(seenIn(parts[".gifts"].innerHTML), ["+4", "+8"]);
+  screen.elements = {};
+});
+
+test("D1037: How to play explains everything that left the welcome", () => {
+  const rules = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
+  for (const one of [/you have 3 again in every new age/, /most gifts gets the first new tile/, /Each ship brings its owner 1 point every evening/, /Every harbour has a ship too/, /Scylla wakes up/, /build a wonder for any 3 different goods/, /Upgrades: from the Classical Age on/,
+    /each has a treasure[\s\S]*gives you 1 good/, /Medusa wakes up[\s\S]*close a lake/, /we all build the Colossus/, /Is there \{bronze\} in your gift/, /the Library in a closed city and the altar/, /each has an elephant\. It brings you 2 goods/, /square at his heel/, /each of your gifts gives you 4 points more/]) assert.match(rules, one);
 });
 
 test("D966: Circe's small temple is smaller than the great one, and that one smaller than the upgraded one", () => {
@@ -353,7 +433,7 @@ test("D983: a tap on one's own ship asks, a second one sails away, and an empty 
   sinking.take(treasureOf(sinking));
   finale.wantsToGo = false;
   tapOn();
-  assert.match(said.at(-1), /Leave the island now\?[\s\S]*Sail away with 5/);
+  assert.match(said.at(-1), /Leave the island now\?[\s\S]*Sail away with 2/);
   tapOn();
   same(decided, [null]);
 });
@@ -362,7 +442,7 @@ test("D984: whoever passes gets nothing, tiles fall all the same, and the island
   const { sinking } = islandOf(), first = sinking.now;
   const falling = sinking.pass();
   assert.ok(falling.length > 0 && falling.every(({ state }) => state === "fallen"));
-  same([first.aboard, sinking.taken], [[], 5]);
+  same([first.aboard, sinking.taken], [[], 2]);
   assert.notEqual(sinking.now, first);
   for (let i = 0; i < 1000 && !sinking.isOver; i++) sinking.pass();
   assert.ok(sinking.isOver, "nobody can wait for ever");

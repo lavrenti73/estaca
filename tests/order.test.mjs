@@ -61,7 +61,7 @@ for (const name of Object.keys(AGE_OF))
     assert.deepEqual([scourges.place, scourges.heel].map((one) => JSON.stringify(one)), [alone.scourges.place, alone.scourges.heel].map((one) => JSON.stringify(one)));
     assert.equal(page.painter.isGrey({ row: 0, column: 1 }), name === "medusa");
     assert.equal(scourges.story.woke, name);
-    assert.ok(Sounds.heardBetween(before, Sounds.snapshot(game)).some((one) => one.name === name));
+    assert.ok(read("SCENE_HEARD")[name].length > 0, "the sound comes with the popup");
     page.scene.listen(game);
     assert.equal(page.scene.playing.kind, name);
   });

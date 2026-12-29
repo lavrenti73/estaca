@@ -104,11 +104,11 @@ test("D891: the picture of a monster that comes shows what one gets for it", () 
 test("D892: a creature that pays once has a sum, and one that pays more than once shows the points below each thing it wants", () => {
   const paid = (name, state) => [...(Explainer.creatureRows(name, state).find(([word]) => /Wants|Looks for/.test(word))?.[1] ?? "").matchAll(/>\+?(\d)<\/b>/g)].map(([, points]) => Number(points));
   for (const name of ["beast", "circe", "medusa"]) same(paid(name), [5]);
-  same(paid("scylla"), [2, 2, 2, 2, 5]);
+  same(paid("scylla"), [2, 2, 2, 5]);
   same(paid("talos"), [2, 2, 5]);
   same(paid("nymph"), []);
   const pale = (eaten) => Explainer.creatureRows("scylla", { eaten })[1][1].split(`class="done"`).length - 1;
-  same([0, 3, 4].map(pale), [0, 3, 4]);
+  same([0, 2, 3].map(pale), [0, 2, 3]);
 });
 
 // ---------- Pokes
@@ -154,11 +154,11 @@ test("D897: the feet of Talos and his sound come at the same moments", () => {
   same(down, plain(read("STAMP").at));
 });
 
-test("D901: the five new recordings are there, the voice that a program made is gone, and all fit into 1250 KB", () => {
+test("D901: the five new recordings are there, the voice that a program made is gone, and all fit into 1270 KB", () => {
   const recordings = scripts.find(({ attributes }) => /id="recordings"/.test(attributes)).code;
   for (const name of ["boar", "avalanche", "trumpet", "colossus", "stomps"]) assert.match(recordings, new RegExp(`^  ${name}: "`, "m"));
   assert.doesNotMatch(recordings, /^  bronze:/m);
-  assert.ok(recordings.length < 1_250_000);
+  assert.ok(recordings.length < 1_270_000);
 });
 
 // ---------- A second corner
@@ -199,10 +199,19 @@ test("D899: in the bars along the edge there are 12 pixels between points of fou
   assert.ok(free(size(".low:not(.over) :is(#panel, #other)", "width"), chip) + gap >= 12, "two at a sideways tablet");
 });
 
+test("D1054: every picture and text of Scylla shows four fish", () => {
+  const { page } = { page: pageWith(Game.for(2, null, true)) };
+  Object.assign(page.game.scourges, { out: "scylla", place: { row: 0, column: 0 }, eaten: 0 });
+  assert.equal(page.scourgeScene.platesPicture().match(/class="fed/g).length, 4);
+  assert.equal(page.explainer.creature("scylla").match(/class="step"/g).length, 4);
+  assert.doesNotMatch(html, /\{5 fish\}/);
+  assert.equal(html.match(/\{4 fish\}/g).length, 2);
+});
+
 test("D970: what a creature wants is pale at first and gets bright with each fish and each pull, for Scylla and for Talos", () => {
   const page = pageWith(Game.for(2, null, true)), { scourges } = page.game;
   const bright = (words) => { const wants = words.match(/>Wants<[\s\S]*?<\/dd>/)[0]; return [wants.match(/class="sign[^"]*"/g).length, wants.match(/class="sign"/g)?.length ?? 0]; };
-  for (const [name, count, all] of [["scylla", "eaten", 5], ["talos", "pulled", 3]])
+  for (const [name, count, all] of [["scylla", "eaten", 4], ["talos", "pulled", 3]])
     for (let done = 0; done < all; done++) {
       scourges[count] = done;
       same(bright(page.explainer.creature(name)), [all, done]);

@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules, scripts } from "./load.mjs";
 
 const { Board, Card, Game, Landscape, Pile } = loadRules();
-const { Painter, Rooms, Sounds, Speaker, Statue, controlsOf, pageWith, read, screen } = loadPage();
+const { Painter, Rooms, Scene, Sounds, Speaker, Statue, controlsOf, pageWith, read, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected, why) => assert.deepEqual(plain(actual), expected, why);
 const names = (heard) => plain(heard).map(({ name }) => name);
@@ -65,33 +65,79 @@ test("D499: several lands sound one after another, 0.5 seconds apart, and each l
   same(all.map(({ wait }) => wait), [0, 0.5, 1, 1.5]);
 });
 
-test("D490: the coin, the monsters and the end of the game", () => {
+test("D490: the coin and the end of the game", () => {
   same(names(laid({ newest: { row: 0, column: 1, crossing: {} } })), ["lay", "coin"]);
-  same(names(laid({ beast: true })), ["lay", "minotaur"]);
-  same(names(laid({ out: "scylla" })), ["lay", "scylla"]);
-  same(names(laid({ out: "medusa", turned: 1 })), ["lay", "medusa", "calmed"]);
-  same(names(laid({ princesses: 1 })), ["lay", "calmed"]);
   same(names(laid({ over: true })), ["lay", "end"]);
   const waits = plain(laid({ over: true, finished: [{ land: "L", size: 2 }, { land: "R", size: 2 }] }));
   assert.ok(waits.at(-1).name === "end" && waits.at(-1).wait > 1.5, "the song comes after the lands");
 });
 
-test("D490: a scourge that a fish turns back is heard without a card, and so is one that comes with a new age", () => {
-  const before = Sounds.snapshot(gameWith(["PPPP"], "PPPP", true));
-  same(names(Sounds.heardBetween({ ...before, out: "scylla" }, { ...before, turned: 1 })), ["calmed"]);
-  same(names(Sounds.heardBetween(before, { ...before, out: "scylla" })), ["scylla"]);
+// Plays one round picture from the time before it opens, and gives what one hears and how many seconds after it opened.
+function heardIn(kind, { isKnown = false, waitsFor = 0, closesAt = Infinity } = {}) {
+  const game = gameWith(["PPPP"], "PPPP", true), scene = new Scene(null), all = [];
+  let age = 0;
+  scene.page = Object.assign(pageWith(game), { signs: { prizesFrom: () => [], showAfterScene() {} }, flights: { flyPrizes: () => 0 }, sounds: { play: (name) => all.push([name, Math.round(age * 10) / 10]) } });
+  Object.defineProperty(scene.page, "waitsForAge", { get: () => waitsFor > 0 });
+  Object.assign(scene, { draw() {}, stop() { scene.playing = null; } });
+  if (isKnown) scene.known.add(kind);
+  scene.add(kind, { row: 0, column: 0 }, 1);
+  for (let i = 0; i < 400 && scene.playing; i++) {
+    waitsFor -= 0.05;
+    scene.grow(0.05);
+    age = scene.playing?.age ?? 0;
+    if (age >= closesAt) scene.close();
+  }
+  return all;
+}
+const near = (heard, expected) => {
+  same(heard.map(([name]) => name), expected.map(([name]) => name));
+  heard.forEach(([name, time], i) => assert.ok(Math.abs(time - expected[i][1]) < 0.2, `${name} at ${time}`));
+};
+
+test("D1033: every creature is heard while its picture is open, and Talos stamps, and his rock falls into the sea", () => {
+  near(heardIn("talos"), [["stomps", 0.1], ["rock", 3.2]]);
+  for (const [kind, name] of [["out", "minotaur"], ["scylla", "scylla"], ["medusa", "medusa"], ["comes", "circe"]]) same(heardIn(kind).map(([one]) => one), [name]);
+  for (const kind of ["meets", "nymph", "girl"]) assert.equal(heardIn(kind).at(-1)[0], "calmed", kind);
+  near(heardIn("sleeper"), [["pull", 1.5], ["colossus", 2.3]]);
 });
 
-test("D490: a snapshot knows the Minotaur, the princesses and the scourges of a real game", () => {
-  const game = gameWith(["PPPP"], "PPPP", true);
-  same([Sounds.snapshot(game).beast, Sounds.snapshot(game).out, Sounds.snapshot(game).turned], [false, null, 0]);
-  game.board.minotaur.place = { row: 0, column: 0 };
-  game.board.minotaur.princesses = [{ row: 0, column: 0 }];
-  Object.assign(game.scourges, { out: "scylla", place: { row: 0, column: 0 } });
-  const { beast, princesses, out } = Sounds.snapshot(game);
-  same([beast, princesses, out], [true, 1, "scylla"]);
-  game.scourges.transform();
-  same([Sounds.snapshot(game).out, Sounds.snapshot(game).turned], [null, 1]);
+test("D1033: the noise waits when the welcome to a new age holds the picture back", () => {
+  near(heardIn("talos", { waitsFor: 9 }), [["stomps", 0.1], ["rock", 3.2]]);
+});
+
+test("D1033: a picture that somebody closes says nothing more, and a short one is heard too", () => {
+  near(heardIn("talos", { closesAt: 1 }), [["stomps", 0.1]]);
+  near(heardIn("out", { isKnown: true }), [["minotaur", 0.6]]);
+});
+
+test("D1045: Circe has a recording of her own, which begins when her wand sparkles, and the oracle keeps its sound", () => {
+  near(heardIn("comes"), [["circe", 1.9]]);
+  assert.match(read("Scene").comes.toString(), /burst\([^)]*age - 1\.9/);
+  const { circe, oracle } = read("SOUND");
+  same([circe.tape, oracle.tape], ["circe", "gift"]);
+  assert.match(scripts.find(({ attributes }) => /id="recordings"/.test(attributes)).code, /^  circe: "[A-Za-z0-9+/=]{10000,25000}"/m);
+});
+
+test("D1046: one hears each hammer blow of Hephaestus when it lands, although the silence before a recording is left out", async () => {
+  const { fire } = read("SOUND"), blows = plain(read("BLOWS")), log = studio(), speaker = await ready();
+  assert.equal(fire.tape, "fire");
+  // His recording has blows at 1.01, 2.05 and 3.12 seconds. It begins with the first one, and the second one is heard again over the fire.
+  same(fire.parts.map(({ at }) => at * 1000), blows.slice(0, 2));
+  assert.ok(Math.abs(2.05 - 1.01 - (blows[1] - blows[0]) / 1000) < 0.03 && Math.abs(3.12 - 1.01 - (blows[2] - blows[0]) / 1000) < 0.03);
+  await speaker.play(fire);
+  same(log.started.map(({ at }) => at), [1, 2.05]);
+  same(log.stopped, [2.05 + fire.parts[1].lasts], "only the blow, not the whole recording again");
+});
+
+test("D1047: the feet of Talos are heard when they come down", async () => {
+  const { stomps } = read("SOUND"), log = studio(), speaker = await ready();
+  await speaker.play(stomps);
+  same(log.started.map(({ at }) => at * 1000), [read("STAMP").at[0]]);
+});
+
+test("D1034: the map itself is silent about who comes and who is turned back, so that nothing is heard twice", () => {
+  const before = Sounds.snapshot(gameWith(["PPPP"], "PPPP", true));
+  same(names(Sounds.heardBetween(before, { ...before, out: "talos", beast: true, turned: 1, princesses: 1 })), []);
 });
 
 // ---------- The cicadas and the owl.
@@ -149,7 +195,7 @@ test("D493: the owl waits 10 to 25 seconds, calls again and again, and stops at 
 // ---------- How it is played. A stand-in for the sound of the browser: it only writes down what happens.
 
 function studio({ fails = false, state = "suspended" } = {}) {
-  const log = { contexts: [], started: [], gliding: [], offline: 0, decoded: 0, freed: 0 };
+  const log = { contexts: [], started: [], stopped: [], gliding: [], offline: 0, decoded: 0, freed: 0 };
   const value = (name) => ({
     value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, cancelScheduledValues() {},
     setTargetAtTime: (goal, _, calm) => log.gliding.push({ name, goal, calm }),
@@ -167,7 +213,7 @@ function studio({ fails = false, state = "suspended" } = {}) {
     createConvolver() { return this.node(); }
     createBuffer(_, length) { return { getChannelData: () => new Float32Array(length) }; }
     createBufferSource() {
-      const source = this.node({ playbackRate: value("speed"), stop() {} });
+      const source = this.node({ playbackRate: value("speed"), stop: (at) => log.stopped.push(at) });
       source.start = (at, from) => { if (this === log.contexts.at(-1)) log.started.push({ at, from, source, context: this }); };
       return source;
     }
@@ -397,7 +443,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 48]);
+  same([log.contexts.length, log.decoded], [0, 49]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -407,12 +453,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [48, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [49, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 48, "who has switched them off needs none");
+  assert.equal(log.decoded, 49, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -449,18 +495,18 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D980: the stadium is one of 48 recordings, which have at most 1250 KB together", () => {
+test("D980: the stadium is one of 49 recordings, which have at most 1270 KB together", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   assert.match(code, /^  stadium: "/m);
-  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 48);
-  assert.ok(code.length < 1_250_000);
+  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 49);
+  assert.ok(code.length < 1_270_000);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 1250 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 1270 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 48);
-  assert.ok(code.length < 1_250_000, `${code.length} signs`);
+  assert.equal(tapes.length, 49);
+  assert.ok(code.length < 1_270_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);

@@ -369,6 +369,7 @@ test("D1018: one hears every blow of a god when it lands: two bolts thunder twic
   assert.ok(first.fades > BOLTS[0] / 1000 + 0.5 && first.fades < BOLTS[1] / 1000, "the first one makes way just before");
   assert.deepEqual(heard("quake", 2), [["quake", 0], ["fist", 0.56], ["fist", 0.94]]);
   assert.deepEqual([heard("wave", 2), heard("fire", 2)], [[["wave", 0]], [["fire", 0]]]);
+  assert.deepEqual(heard("fire", 1, false), [["flames", 0]], "nobody waits for a hammer that does not move");
   assert.deepEqual([heard("bolt", 2, false), heard("quake", 2, false), heard("shot", 1, false)], [[["bolt", 0]], [["quake", 0]], [["hit", 0]]], "without motion there is one blow");
   assert.deepEqual(heard("shot", 1), [["shot", 0], ["hit", 2.65]]);
 });

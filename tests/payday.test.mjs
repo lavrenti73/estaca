@@ -67,7 +67,13 @@ test("D615: the picture takes a tap from 0.6 seconds on", () => {
   const isReady = (age) => { scene.draw({ kind: "out", square: HERE, player: 1, age, isShort: false }); return looks.has("ready"); };
   same([0.1, 0.5, 0.7, 5].map(isReady), [false, false, true, true]);
   assert.match(html, /#scene \{[^}]*pointer-events: none/, "until then a tap goes to the map");
-  assert.match(html, /#scene\.ready > \* \{ pointer-events: auto/);
+  // A fixed circle takes the tap: what is drawn behind it is drawn anew between the press and the click.
+  assert.match(html, /<g id="scenePicture"><\/g><circle id="sceneTap" r="104" fill="transparent"\/><\/svg>/);
+  assert.match(html, /#scene\.ready #sceneTap \{ pointer-events: auto/);
+});
+
+test("D1055: nothing makes the corners of the round picture round, because Safari then cuts off the points", () => {
+  for (const [rule] of html.matchAll(/^ *#scene(\.ready)?( >[^{]*)? \{[^}]*\}/gm)) assert.doesNotMatch(rule, /border-radius|overflow|clip-path/);
 });
 
 test("D616: a tap on the picture closes it as the (x) does", () => {
@@ -224,8 +230,9 @@ test("D624: a fish is heard as a splash when it has arrived, and the last one as
   assert.match(scripts.at(-1).code, /now\.eaten === HUNGER\.fish \? "full" : "fish", FEEDING\.flies \/ 1000\]/);
 });
 
-test("D625: the harp comes only after the bubbles", () => {
-  assert.match(scripts.at(-1).code, /"calmed", now\.eaten > before\.eaten \? FEEDING\.flies \/ 1000 \+ 2 : afterLands\]/);
+test("D625: the harp comes only after the bubbles, with the magic in the picture of the nymph", () => {
+  const { flies } = read("FEEDING"), harp = read("SCENE_HEARD").nymph[0], opens = read("SCENES").nymph.waits;
+  assert.ok(harp[0] === "calmed" && opens + harp[1] >= flies / 1000 + 1.9, "2 seconds after the fish has landed");
 });
 
 // ---------- Princess Medusa, and stars

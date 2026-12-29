@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Pile, Rival, Scourges } = loadRules();
-const { Flights, Welcome, controlsOf, pageWith, read } = loadPage();
+const { Flights, controlsOf, pageWith, read } = loadPage();
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
@@ -88,7 +88,7 @@ test("D582: a whole evening: who fed her keeps the points, and who did not loses
 });
 
 test("D582: when she is full, or was not there, the evening costs nothing", () => {
-  const full = gameWith({ evening: 2, fish: 1, eaten: 4 });
+  const full = gameWith({ evening: 2, fish: 1, eaten: 3 });
   full.feed();
   for (let i = 0; i < 2; i++) layOne(full);
   assert.equal(scourgesOf(full).out === "scylla", false);
@@ -165,25 +165,36 @@ test("D585: in the evening the sign shows what a player lost, and it goes after 
   same([wordsOf(page.banner.tribute(2)), drawn], ["", 2]);
 });
 
-test("D962: a tap on the sign opens her five fish, and a button or one short reason why not", () => {
+test("D962: a tap on the sign opens her four fish, and a button or one short reason why not", () => {
   const words = (game, player) => wordsOf(pageWith(game).explainer.tribute(player));
   const game = gameWith({ fish: 1 });
-  assert.match(words(game, 1), /^Scylla Every evening : −2 in the evening Wants : fish 2 fish 2 fish 2 fish 2 fish 5 Give her a fish$/);
-  assert.match(pageWith(game).explainer.tribute(1), /<button data-feeds>/);
+  assert.match(words(game, 1), /^Scylla Every evening : −2 in the evening Wants : fish 2 fish 2 fish 2 fish 5 Give 1 fish: \+2$/);
   assert.match(words(game, 2), /Wait for your turn\.$/);
+  game.civilisation.goods[0].L = 3;
+  assert.match(words(game, 1), /Give 1 fish: \+2 Give 2 fish: \+4$/);
+  scourgesOf(game).eaten = 2;
+  assert.match(words(game, 1), /Give 1 fish: \+2 Give 2 fish: \+7$/, "the last one brings 5");
+  scourgesOf(game).eaten = 3;
+  assert.match(words(game, 1), /fish 5 Give 1 fish: \+5$/, "never more than she needs");
+  scourgesOf(game).eaten = 0;
   game.feed();
-  scourgesOf(game).isFed = true;
-  game.civilisation.goods[0].L = 1;
-  assert.match(words(game, 1), /One fish a turn\.$/);
+  assert.match(words(game, 1), /Give 1 fish: \+2$/);
+  game.feed();
+  assert.match(words(game, 1), /Two fish a turn\.$/);
   const other = gameWith({ fish: 1 });
   other.reveal();
   assert.match(words(other, 1), /First lay your tile\.$/);
   assert.doesNotMatch(pageWith(other).explainer.tribute(1), /<button/, "the card is taken");
 });
 
+test("D1050: one button for one fish and one for two, with what they bring", () => {
+  const buttons = pageWith(gameWith({ fish: 2 })).explainer.tribute(1).match(/<button.*?<\/button>/g);
+  same(buttons.map((one) => [one.match(/data-feeds="(\d)"/)[1], one.match(/<svg/g).length, one.match(/\+\d/)[0]]), [["1", 1, "+2"], ["2", 2, "+4"]]);
+});
+
 test("D1026: without a fish her button is pale and cannot be tapped, and no sentence says why", () => {
   const plate = pageWith(gameWith()).explainer.tribute(1);
-  assert.match(plate, /<button disabled>.*Give her a fish.*missing.*<\/button>/);
+  assert.match(plate, /<button disabled>Give.*missing.*<\/button>/);
   assert.doesNotMatch(plate, /data-feeds|You have no fish/);
 });
 
@@ -225,12 +236,23 @@ test("D963: a tap on the plate opens the words above it, turned to that player, 
   assert.equal(shown.length, 2, "the click after a finger opens it only once");
 });
 
-test("D589: the button gives her one fish and closes the words", () => {
+test("D589: the button gives her one or two fish and closes the medallion", () => {
+  for (const [count, points] of [["1", 12], ["2", 14]]) {
+    const { page, shown, controls } = pageToTap(gameWith({ fish: 3 }));
+    const button = { dataset: { feeds: count } };
+    controls.tapPlate({ closest: (selector) => (selector === "[data-feeds]" ? button : null) });
+    same([page.game.civilisation.goods[0].L, page.game.score.totals, shown], [3 - Number(count), [points, 10], ["hidden"]]);
+  }
+});
+
+test("D1051: a tap anywhere on a medallion closes it and does nothing else, and the touch does not close it before", () => {
   const { page, shown, controls } = pageToTap(gameWith({ fish: 2 }));
-  controls.feedFromPlate({ closest: () => null });
-  assert.equal(page.game.civilisation.goods[0].L, 2);
-  controls.feedFromPlate({ closest: (selector) => (selector === "[data-feeds]" ? {} : null) });
-  same([page.game.civilisation.goods[0].L, page.game.score.totals, shown], [1, [12, 10], ["hidden"]]);
+  const medallion = { closest: (selector) => (selector === "#plate" ? {} : null) };
+  controls.startHold({ target: medallion, clientX: 5, clientY: 5, button: 0, isPrimary: true });
+  same(shown, [], "else the click would reach the map below");
+  controls.tapPlate(medallion);
+  same([shown, page.game.civilisation.goods[0].L], [["hidden"], 2]);
+  assert.doesNotMatch(html.match(/#plate \{[^}]*\}/)[0], /pointer-events: none/);
 });
 
 test("D590: after the fish a puff stands where the sign was seen, and without motion there is none", (t) => {
@@ -253,7 +275,6 @@ test("D590: after the fish a puff stands where the sign was seen, and without mo
   }
 });
 
-test("D587: the welcome and the rules say what the evening costs", () => {
-  assert.match(JSON.stringify(Welcome.newsOf(2)), /Give her a fish <b>every day<\/b>/);
+test("D587: the rules say what the evening costs", () => {
   assert.match(html, /Did you give her none\? Then you <b>lose 2 points<\/b>\./);
 });

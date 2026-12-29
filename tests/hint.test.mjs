@@ -1,4 +1,4 @@
-// A tap on Medusa or Scylla says how to turn her back, and shows the squares that help.
+// A tap on Medusa says how to turn her back, and shows the squares that help.
 import test from "node:test";
 import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
@@ -76,14 +76,6 @@ test("D465: a tap on Medusa lights the squares that help, and the plate with wor
   assert.equal(parts.length, 1, "a second tap adds nothing");
 });
 
-test("D465, D587: Scylla: how many fish are missing, what brings them, and what an evening without a fish costs", (t) => {
-  for (const [eaten, expected] of [[0, ["5", "=", "=", "+2", "−2"]], [4, ["1", "=", "=", "+5", "−2"]]]) {
-    const { page, parts } = tapped(gameWith("scylla", { eaten }));
-    t.after(() => clearTimeout(page.signs.timers.hint));
-    same(texts(parts[0]), expected);
-  }
-});
-
 test("D465: it stays when the map is drawn again, and goes after 5 seconds or when she is turned back", (t) => {
   const { page, parts } = tapped(gameWith("medusa"), false), { scourgeScene } = page;
   t.after(() => clearTimeout(page.signs.timers.hint));
@@ -98,15 +90,12 @@ test("D465: it stays when the map is drawn again, and goes after 5 seconds or wh
   same([parts.length, scourgeScene.hint], [0, null]);
 });
 
-test("D467: who has a fish and may act throws it, and otherwise a tap on Scylla shows the hint", () => {
-  const scylla = { closest: (selector) => (selector === ".scylla" ? scylla : null) };
-  for (const [fish, asks, hints] of [[1, true, 0], [0, false, 1]]) {
-    const page = pageWith(gameWith("scylla", { fish, cards: Array(9).fill("PPPP") }));
-    let shown = 0;
-    page.draw = () => {};
-    page.scourgeScene.snap = () => { shown++; };
-    Object.assign(controlsOf(page), { focusOn() {} }).tapScylla(scylla);
-    same([page.scourgeScene.isAsked, shown], [asks, hints]);
+test("D467: a tap on Scylla shows her medallion, with a fish and without one", () => {
+  for (const [fish, button] of [[1, /data-feeds="1"/], [0, /<button disabled>/]]) {
+    const { page, parts } = tapped(gameWith("scylla", { fish }));
+    assert.match(page.explainer.shown, /<h3>Scylla<\/h3>/);
+    assert.match(page.explainer.shown, button);
+    assert.equal(parts.length, 0, "no paper without a name on the map");
   }
 });
 
@@ -140,7 +129,7 @@ test("D469: a gold star stands where a wonder can be built, and a hammer everywh
 test("D574: no sentence has more than 20 words, and nobody reads an old word for a thing", () => {
   const rules = [...html.matchAll(/<dialog id="rulebook">[\s\S]*?<\/dialog>/g)].map(([part]) => part);
   const lines = rules[0].split("\n").filter((line) => !line.includes("<td>"));
-  const all = [...lines, ...[2, 3, 4, "colossus"].flatMap((age) => Welcome.newsOf(age).map(([, , text]) => text))];
+  const all = [...lines, ...[2, 3, 4, "colossus"].flatMap((age) => Welcome.newsOf(age).map(([, , name]) => name))];
   for (const text of all.map((one) => one.replace(/<[^>]*>/g, " "))) {
     for (const sentence of text.split(/[.!?:]/)) assert.ok(sentence.trim().split(/\s+/).length <= 20, sentence);
     assert.doesNotMatch(text, /\b(cards?|reveal|whoever|snatch\w*)\b/i);

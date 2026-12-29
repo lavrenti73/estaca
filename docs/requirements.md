@@ -231,6 +231,14 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N217 | "And what sound for the ballon that flies of to the sky?" | (not asked yet) |
 | N218 | "I don’t like the message of Minotaur… too much going on", "Same for Circe", and later "the images were nice!!! keep them", "the informaion below (name and actions/damage/costs)" | (not asked yet) |
 | N219 | "When the games switches to the end game, we see the end of game button for a second or so" | (not asked yet) |
+| N220 | "Talos has no sounds in the medallion!" "Also when he is defeated" | (not asked) |
+| N221 | "the age panels are too complicated… can we simplify … rules are explained in the rule book" | (not asked) |
+| N222 | "What if you leave before you keep the points on the boat but lose the ones left behind … and if you go down the maelstrom you loose everything…", "Feels like skin in the game.. so what take away is what you don't loose.." | (not asked yet) |
+| N223 | "Circe has the "strange" sound when she appears?" | (not asked) |
+| N224 | "we should have the sound of the hammer each time he hammers" | (not asked) |
+| N225 | "when we click on a monster, shouldn't we see the name in a nice medallion?" | (not asked) |
+| N226 | "we should be able to give 2x to her per round.. it is too long else" | (not asked) |
+| N227 | "when click ON a medallion, it should close it (like the x)" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -491,7 +499,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R249 | 32 | By day the cicadas of the student sing softly and without pauses. They follow the sun: they begin after sunrise, are loudest at noon, get softer towards sunset and are silent at night. The loudness glides and never jumps. At night the owl of the student calls now and then. They get louder for a moment when an olive grove is finished. | N77, N11 | Cicadas sing at night, their loudness jumps when a card is laid, one hears where the recording starts again, or somebody finds them louder than the game. |
 | R250 | 32 | A box "Sounds" in the menu "⋯" switches all sounds off and on. The device remembers it. Without saving they are on at the start. | N77 | One tap does not silence everything, or the sounds are back after a new start. |
 | R251 | 32 | The sounds work in Safari on an iPad from the first touch, also after the screen was locked. No sound ever stops the game: without sound it plays as before. | N77, N76 | The iPad stays silent although its sound is on, or the game stops because of a sound. |
-| R252 | 32 | (Since step 58 there is music: R463.) When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 1250 KB (1100 until step 61, 400 until step 34, 600 until step 37, 650 until step 45, 800 until step 48, 900 until step 50, 1000 until step 57). | N77, N11 | Two lands sound as one noise, or the website needs a second file. |
+| R252 | 32 | (Since step 58 there is music: R463.) When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 1270 KB (1250 until step 65, 1100 until step 61, 400 until step 34, 600 until step 37, 650 until step 45, 800 until step 48, 900 until step 50, 1000 until step 57). | N77, N11 | Two lands sound as one noise, or the website needs a second file. |
 | R253 | 32 | On the plate of Athena the four goods stand two by two, and nothing touches anything else. (It adds to R229.) | N78 | "3 of", the goods or "+3" touch each other, or the plate leaves the screen. |
 | R254 | 32 | Every block on the plate of Athena has the colour of sand, also the one that counts the missing stones. (It adds to R239.) | N78 | One block is grey or dashed. |
 | R255 | 32 | Where a road crosses a card with a city or mountains on both sides of its way, the balloon carries it. The ferryman keeps lakes, groves, labyrinths and open meadow, and the bridge stays. Only the picture changes, not the price. "What scores?" says so too. (It changes R113.) | N79, N23 | A canal goes through a city, the ferryman is gone from a grove or a labyrinth, or a crossing costs something else. |
@@ -741,5 +749,17 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R530 | 64 | A balloon that is sent into space can be heard: its burner when it takes off, and a soft twinkle when it becomes a star. | N217 | It flies away in silence, the burner comes late, or one hears it stop suddenly. |
 | R531 | 64 | Below the picture of a creature stand only its name and one capsule of symbols, in the same form for all five. The pictures and their animations stay. | N218 | Below a picture stand two capsules or a sentence, the five look different, or a picture has lost something. |
 | R532 | 64 | "New game" stands in the bar only after one has seen who won. | N219 | The button shows for a moment before the island sinks, or before the winner appears. |
+| R533 | 65 | Every creature is heard while its large round picture is open: when it comes and when it is turned back. | N220 | A picture opens in silence, or its noise came before it. |
+| R534 | 65 | The welcome to an age shows only its name, three new tiles and one line of pictures of what is new. It says no rule: every rule stands in "How to play". (It changes R165, R216, R305, R438 and R498.) | N221 | One reads a sentence there, or a rule that stood there is not in "How to play". |
+| R535 | 65 | When the island sinks, the points for one's buildings and wonders lie on it, and all other points are safe. Only what a ship carries away brings points: an own building double, one of somebody else half, a treasure 2. What falls, stays behind or is in the maelstrom is gone. Without "Civilisation" the ending stays as it was. (It changes R490 and R492.) | N222 | Somebody keeps points for a building that they left behind, or loses points for a land. |
+| R536 | 65 | Before the first turn everybody sees how many points of theirs lie on the island. In each turn every thing shows whose it is and what it brings to the player at turn. | N222 | Somebody takes a building and is surprised by its points, or cannot find their own ones. |
+| R537 | 65 | The island lasts long enough to save most of one's own buildings, but nobody can be sure of the last one. | N222 | Whoever built much cannot save it, however well they play, or the maelstrom catches nobody any more. |
+| R538 | 65 | Before the ships one reads two short lines and one line of pictures. "How to play" explains the ending. | N222, N221 | One has to read rules while the others wait, or finds the ending nowhere in "How to play". |
+| R539 | 65 | When Circe appears, one hears her wand: the recording that the student made for her. | N223 | One hears the sound of the oracle or of a building, or the sound begins late or stops suddenly. |
+| R540 | 65 | One hears each blow of the hammer of Hephaestus when it lands, and each step of Talos when his foot comes down. | N224 | The hammer lands and one hears nothing, or the blow is heard before or after it lands. |
+| R541 | 65 | A tap on any creature opens its medallion with its name. In Scylla's one can also feed her, when one may. (It changes R233.) | N225 | Somebody taps a creature and sees no name. |
+| R542 | 65 | A player can give Scylla one or two fish in a turn, but never more than she still needs. The Owl and the Fox can too. (It changes R298.) | N226 | Somebody has two fish, she needs two, and they can give only one in their turn. |
+| R543 | 65 | A tap anywhere on a medallion closes it, with a finger or with the mouse. The tap does nothing on the map below, and a button in it still does its work. | N227 | A tap on a medallion leaves it open, or it also answers on the map. |
+| R544 | 65 | Scylla needs four fish instead of five. Everything that says or shows the number says four. (It changes R298 and R308.) | N226 | Somebody gives her four fish and she stays, or a text or a picture says another number. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
