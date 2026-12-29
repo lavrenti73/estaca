@@ -233,6 +233,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N219 | "When the games switches to the end game, we see the end of game button for a second or so" | (not asked yet) |
 | N220 | "Talos has no sounds in the medallion!" "Also when he is defeated" | (not asked) |
 | N221 | "the age panels are too complicated… can we simplify … rules are explained in the rule book" | (not asked) |
+| N222 | "What if you leave before you keep the points on the boat but lose the ones left behind … and if you go down the maelstrom you loose everything…", "Feels like skin in the game.. so what take away is what you don't loose.." | (not asked yet) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -745,5 +746,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R532 | 64 | "New game" stands in the bar only after one has seen who won. | N219 | The button shows for a moment before the island sinks, or before the winner appears. |
 | R533 | 65 | Every creature is heard while its large round picture is open: when it comes and when it is turned back. | N220 | A picture opens in silence, or its noise came before it. |
 | R534 | 65 | The welcome to an age shows only its name, three new tiles and one line of pictures of what is new. It says no rule: every rule stands in "How to play". (It changes R165, R216, R305, R438 and R498.) | N221 | One reads a sentence there, or a rule that stood there is not in "How to play". |
+| R535 | 65 | When the island sinks, the points for one's buildings and wonders lie on it, and all other points are safe. Only what a ship carries away brings points: an own building double, one of somebody else half, a treasure 2. What falls, stays behind or is in the maelstrom is gone. Without "Civilisation" the ending stays as it was. (Draft, it changes R490 and R492.) | N222 | Somebody keeps points for a building that they left behind, or loses points for a land. |
+| R536 | 65 | Before the first turn everybody sees how many points of theirs lie on the island. In each turn every thing shows whose it is and what it brings to the player at turn. (Draft) | N222 | Somebody takes a building and is surprised by its points, or cannot find their own ones. |
+| R537 | 65 | The island lasts long enough to save most of one's own buildings, but nobody can be sure of the last one. (Draft) | N222 | Whoever built much cannot save it, however well they play, or the maelstrom catches nobody any more. |
+| R538 | 65 | Before the ships one reads two short lines and one line of pictures. "How to play" explains the ending. (Draft) | N222, N221 | One has to read rules while the others wait, or finds the ending nowhere in "How to play". |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
