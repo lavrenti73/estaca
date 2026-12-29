@@ -593,7 +593,7 @@ Not checked: a real Mac, Safari itself, a real iPad. No code review.
 | Phase | Verified against | Result |
 |---|---|---|
 | Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N241, R573 to R578, D1100 to D1108. No new box: Meetings is a helper of Page |
-| Implementation | Design | `verify.mjs`: no gap. The 14 tests of `meet.test.mjs` failed first. All @@ tests pass. The old tests of D1086 about walking one tile from home are replaced |
+| Implementation | Design | `verify.mjs`: no gap. The 14 tests of `meet.test.mjs` failed first. All 1450 tests pass. The old tests of D1086 about walking one tile from home are replaced |
 | R573, 20 minutes played fast on 8 maps | | On each map each creature stood on half of the tiles or more. Nobody stood in a lake who must not. In front of a building nobody stays longer than a second or two |
 | R574 | | 14 or 15 scenes on each of these maps in 20 minutes, both kinds, never two at once |
 | R575, R576 | | Both scenes looked at on the map, moment by moment, in Chromium. Only the student can say if one understands them |
@@ -608,6 +608,6 @@ Not checked: a real Mac, Safari itself, a real iPad. No code review.
 | 2 | 737 ms, 414 ms | 723 ms, 410 ms |
 | 3 | 773 ms, 443 ms | 762 ms, 439 ms |
 
-The mock-up needed about 5% more than version 82.
+The mock-up needed about 5% more than version 82. In WebKitGTK, Safari's engine, one picture takes 22.5 ms of calculating and 36.8 ms of painting, before 23.1 and 39.9 (one map, 8 seconds each).
 
-Not checked: Safari, a real Mac or iPad, the sounds by ear. No code review, and no behaviour broken on purpose.
+Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review, and no behaviour broken on purpose.
