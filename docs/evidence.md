@@ -535,3 +535,5 @@ R533: does a picture of a creature open in silence, or is Talos silent when he c
 | R553, R554 | no | in Chromium the blow begins 2.6 seconds after the tile, when the rock lands, and each step when he comes to a tile. Measured, not heard |
 
 Not checked: a real iPad, Safari itself, and nobody has judged the sounds by ear. No code review.
+
+**The student's verdict on step 66:** "Accept version 79", by card, 29 December, 15:05. Which "Fails if" and "Not met if" the student looked at was not said.
