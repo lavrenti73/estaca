@@ -558,3 +558,30 @@ R555: did somebody tap water and hear nothing, or late? `verify.mjs`: no gap. Th
 Not checked: a real iPad, the sounds by ear (only measured), how easy 8 creatures are for the iPad, and no code review. The recordings grew from 1,310 to 1,425 KB of text.
 
 **The student's verdict on step 68:** "Accept version 81", by card, 29 December, 17:22. Which "Fails if" and "Not met if" the student looked at was not said.
+
+## Step 69, version 82: a smoother late game
+
+The student saw version 81 stutter on a Mac, "at the end with all the new cards".
+
+**The cause.** Since the elephants and Circe's temples, a trunk and a flame moved on the sheet of the tiles, so Safari's engine painted all tiles again 30 times a second. Each new tile also built the whole map again.
+
+| Measured on the same late map: 125 tiles, 12 creatures, a window of about 1512 by 860 | Version 81 | Version 82 |
+|---|---|---|
+| WebKitGTK, Safari's engine: painting, for one picture | 60 ms | 31 ms |
+| WebKitGTK: calculating, for one picture | 20 ms | 17 ms |
+| Chromium: work of the page in one second | 648 ms | 456 ms |
+| Chromium: the pause when a tile is laid | 110 ms | 68 ms |
+| Chromium: the pause when a tile is revealed | 69 ms | 41 ms |
+
+The machine of the measurement has no graphics chip. There, putting the sheets on top of each other became slower (108 to 142 ms for one picture). On a Mac the graphics chip does that, normally almost for free, but nobody has measured it on a Mac.
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N240, R570 to R572, D1093 to D1099 |
+| Implementation | Design | `verify.mjs`: no gap. All 1432 tests pass. The new tests were written together with the code, not before it. The test of D1099 was seen to fail without its repair |
+| R571 | | The rate stays at 30 pictures a second, and no picture is simpler |
+| R572, the looks | | Pictures of both versions compared: the same things in the same places. Only the softness of some edges differs, by less than a pixel |
+| R572, the taps | | 92 things clicked in both versions on two late maps in Chromium: the same movement and the same popup each time. 38 of the 92 lay outside the window and were not clicked |
+| Whole games by script | | They end, with the Owl, the Fox and two people. One error, also in version 81, was found and repaired (D1099) |
+
+Not checked: a real Mac, Safari itself, a real iPad. No code review.

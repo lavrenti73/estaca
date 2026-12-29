@@ -251,6 +251,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N237 | "it is not that I don't like our set now.. but it leavesa lot of wholes ....", "oh no, not fewer mountains.. just less dependency" | (not asked) |
 | N238 | "we will need the new lands drawings, animated (like in jason et al...) and their sounds.", "and poking" | (not asked) |
 | N239 | "i think when they are "out" when poke them, we don't need a popup... it is fun just interact with them" | (not asked) |
+| N240 | "sometimes the animation is a bit stuttering.. some optimisaton ?", "on the Mac.. at the end with all the new cards a lot is going on" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -798,5 +799,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R567 | 68 | "How to play" says what a strange land is and what each of the four gives. | N236 | Somebody draws the first one and does not know where it may lie. |
 | R568 | 68 | No god and no catapult breaks a strange land. | N236 | A creature disappears together with its land. |
 | R569 | 68 | Whoever closes lands with a strange land sees what that gives: the 2 extra points for each land stand on the tile. | N236 | The score goes up and nobody sees why. |
+| R570 | 69 | Late in a game, with a full map and all creatures out, the browser has much less to do for each picture: in the engine of Safari at least a third less thinking and painting than in version 81. The map keeps its 30 pictures a second, and there is no mode with less. | N240 | People, animals or water still move in jerks on a full map, or the measured saving is smaller. |
+| R571 | 69 | Turning over a tile or laying it does not make the whole map stop for a moment. The pause of the late game is at least a quarter shorter than in version 81. | N240 | Everybody on the map freezes for a moment whenever a tile is laid. |
+| R572 | 69 | It looks and answers as version 81: the same drawings in the same order, and a tap on any land, animal, building, temple or elephant does the same. | N240 | Something is missing, stands still or lies behind something else, or a tap does nothing. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
