@@ -239,6 +239,9 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N225 | "when we click on a monster, shouldn't we see the name in a nice medallion?" | (not asked) |
 | N226 | "we should be able to give 2x to her per round.. it is too long else" | (not asked) |
 | N227 | "when click ON a medallion, it should close it (like the x)" | (not asked) |
+| N228 | "and i think Talos should be able to destroy anythihg,, he is too harmless" | (not asked) |
+| N229 | "what does the second line mean?", about 12 / 3 / 2 in the popup of the sinking island, and "eaxctly, as a rule" | (not asked) |
+| N230 | "somebody else's ½ <- oh we can pick someone elses? how do we know?", "i mean, how do i see it on the map that it is mine or theirs" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -761,5 +764,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R542 | 65 | A player can give Scylla one or two fish in a turn, but never more than she still needs. The Owl and the Fox can too. (It changes R298.) | N226 | Somebody has two fish, she needs two, and they can give only one in their turn. |
 | R543 | 65 | A tap anywhere on a medallion closes it, with a finger or with the mouse. The tap does nothing on the map below, and a button in it still does its work. | N227 | A tap on a medallion leaves it open, or it also answers on the map. |
 | R544 | 65 | Scylla needs four fish instead of five. Everything that says or shows the number says four. (It changes R298 and R308.) | N226 | Somebody gives her four fish and she stays, or a text or a picture says another number. |
+| R545 | 66 | The rock of Talos destroys for good what it hits: any building, any wonder and any ship, whoever they belong to. It pays nothing any more and cannot be saved from the sinking island. (It changes R354 and R356: nothing that he hit comes back when he sleeps.) | N228 | A theatre next to him is safe because it is no ship, or something that he hit stands there again later. |
+| R546 | 66 | The points that a building or a wonder gave when it was built go with it, as if it had sunk with the island. What it paid in the evenings stays, and nobody falls below 0. | N228 | Whoever loses a wonder to him is better off at the end than somebody whose wonder stood until the island sank. |
+| R547 | 66 | He is scary and does not flatten the island: about two or three buildings in a game with two players, and everybody can see one tile before that he is about to throw. Tiles, small temples, treasures and elephants stay. | N228 | A game ends with most buildings gone, or a rock comes and nobody could know it. |
+| R548 | 66 | One sees what he did: the rock flies to the thing, it falls into ruins, and a minus with the emblem of its owner shows how many points went. His popup and "How to play" say it. | N228 | A building is gone or a total is smaller, and nobody saw why. |
+| R549 | 66 | The popup of the sinking island shows its rule as a rule, not as an example: your own buildings times 2, those of the others half, a treasure 2. It says that one may take things of others. (It changes R538.) | N229, N230 | Somebody reads the line and asks what it means, or does not know that they may take a building of somebody else. |
+| R550 | 66 | On the sinking island each building carries the emblem of its owner, and the own ones stand out. The button and the message say when a player steals. (It adds to R536.) | N230 | Somebody has to tap a building to learn whose it is, or takes one of another player without noticing. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

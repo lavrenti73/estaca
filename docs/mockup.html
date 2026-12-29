@@ -5,7 +5,7 @@
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
 <meta name="version" content="78">
 <title>Estaca mock-up</title>
-<meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
+<meta name="claude:search" content="Two scenes of a tile-laying game set in Greece, ready to play. Talos, a giant of bronze, marches around the map and destroys buildings, wonders and ships until somebody pulls the plug in his heel. And the end, when the island sinks and everybody saves their buildings or steals those of others.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
@@ -566,8 +566,9 @@
   #sinking p { margin: 0; }
   #sinking .card .can { display: flex; justify-content: center; width: max-content; margin: 12px auto 16px; padding: 4px 8px; border: 2px solid var(--aegean); border-radius: 34px; font-size: 24px; }
   #sinking .news { display: flex; align-items: center; gap: 6px; padding: 0 12px; } #sinking .news + .news { border-left: 2px solid #14233f33; } #sinking .news svg { width: 58px; height: 52px; }
+  #sinking .can .ship { width: 54px; height: 52px; margin: 0 2px 0 4px; }
   #sinking .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @media (max-width: 400px) { #sinking .news { padding: 0 8px; } #sinking .news svg { width: 44px; } }
+  @media (max-width: 430px) { #sinking .news { padding: 0 6px; } #sinking .news svg { width: 44px; } #sinking .can .ship { width: 38px; margin: 0; } #sinking .card .can { font-size: 20px; padding: 4px 4px; } }
   #sinking .card p { font-size: 18px; }   #sinking .crew i { font-style: normal; } @media (max-width: 500px) { #sinking .crew:has(> :nth-child(3)) i { display: none; } } /* no room for the word */
   #sinking .stake { white-space: nowrap; } #sinking .stake .flag { width: 22px; height: 22px; margin: 0 3px 0 6px; vertical-align: -5px; }
   #sinking .big { font-size: 19px; font-weight: 650; }
@@ -888,12 +889,12 @@
   <p class="civRule"><svg viewBox="-24 -36 48 56" data-picture="medusa"></svg><span>But <b>Medusa</b> wakes up in the mountains and walks to our buildings. Everything <b>grey</b> around her is <b>stone</b>. A land with a grey tile gives nothing, and nobody builds there. You can still lay tiles. To stop her, <b>close a lake</b>, anywhere on the map. It is her <b>mirror</b>. She walks on after every tile. <b>Tap her</b> to see where you can do it. Then she is a friendly <b>princess</b>, and you get <b>5 points</b>.</span></p>
   <p class="civRule"><svg viewBox="-10 -26 122 164" data-picture="colossus"></svg><span><b>The Hellenistic Age:</b> Athena is finished, and we all build <b>the Colossus</b>. It works in the same way: 3 different goods are a gift, with <b>3 points</b> now and <b>4</b> when he is finished. You can give <b>one gift in a turn</b>. Is there <b>{bronze}</b> in your gift? Then he gets <b>5 stones</b>. When he stands, he needs no more gifts.</span></p>
   <p>Two new wonders give <b>15 points</b> each, and <b>2 every evening</b>: <b>the Library</b> in a closed city and <b>the altar</b> in closed mountains. <b>6 new tiles</b> come into the pile, and each has an <b>elephant</b>. It brings you <b>2 goods</b>, those you have least of, but never {bronze}.</p>
-  <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every tile he goes on and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps. In his heel is a <b>gold plug</b>. Lay a tile on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps, and all ships sail again.</span></p>
+  <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every tile he goes on. After one tile he <b>lifts a rock</b>, and after the next he <b>throws</b> it at the <b>nearest</b> building, wonder or ship, up to 3 tiles away, no matter whose it is. It is <b>destroyed</b>, and its owner loses its points. You can build there again. In his heel is a <b>gold plug</b>. Lay a tile on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps.</span></p>
   <p>There is <b>never more than one</b> of them on the map: the Minotaur, Scylla, Medusa or Talos. If you stop Scylla, Medusa or Talos, the statue gets <b>1</b> white stone too.</p>
   </div><!-- the end of the extension -->
   <h2>The island sinks</h2>
   <p>After the last tile the <b>island sinks</b>. In your turn you <b>take one thing</b> onto your ship, or you <b>sail away</b>. The player with the fewest points begins. In the first round nothing can break.</p>
-  <p id="atStake">With "Civilisation" the points of your <b>buildings and wonders</b> lie on the island. All other points are safe. Save <b>your own</b> building, and it brings <b>double</b> its points. A building of <b>somebody else</b> brings you half, and they lose it. A treasure, a ship or an elephant brings <b>2 points</b>. What stays behind is <b>gone</b>.</p>
+  <p id="atStake">With "Civilisation" the points of your <b>buildings and wonders</b> lie on the island. All other points are safe. Save <b>your own</b> building, and it brings <b>double</b> its points. You can also <b>steal</b> a building of <b>somebody else</b>: it brings you half, and they lose it. The <b>round emblem</b> on each building says whose it is, and yours has a <b>golden ring</b>. A treasure, a ship or an elephant brings <b>2 points</b>. What stays behind is <b>gone</b>.</p>
   <p>After each turn the ground shakes, and tiles with <b>cracks</b> can fall. The more points a thing has, the more it shakes. Nobody knows when all breaks. Then a <b>maelstrom</b> takes every ship that is still there, with everything on it.</p>
   <p>Be quick: a <b>ring</b> runs out around your ship, faster in each turn. Are you too late? Then you take nothing, and tiles fall all the same.</p>
   <div id="mayhemRules" hidden>
@@ -1001,7 +1002,7 @@ const HUNGER = { fish: 4, each: 2, last: 5, aTurn: 2 }; // of Scylla: how many f
 const HUNGRY_EVENING = 2; // the points that each player loses in the evening who has not fed her that day
 const MIRROR_POINTS = 5; // for closing the lake in which Medusa sees herself
 const ELEPHANT_CARRIES = 2; // goods, for whoever lays its card: those that they have least of
-const TALOS = { marches: 2, throws: 3 }; // cards: so far he goes after each card, and so far he throws a rock at a ship
+const TALOS = { marches: 2, throws: 3 }; // cards: so far he goes after each card, and so far he throws a rock
 const PLUG = { pulls: 3, each: 2, last: 5 }; // in his heel: how often somebody must pull, and the points for a pull and for the last one
 const PRIZE_FOR = { scylla: HUNGER.last, medusa: MIRROR_POINTS, talos: PLUG.last }; // for whoever defeats them
 const GREY_REACH = 1; // cards: so far around Medusa everything is stone
@@ -1972,7 +1973,7 @@ class Civilisation {
   // From the second age on, but not while Scylla is out.
   get payingShips() {
     if (this.ages.age === 1) return [];
-    return this.ships.map((ship) => ({ kind: "ship", ship, owners: [ship.player], points: SHIP.points, pays: this.shipsSail && !this.isStoneShip(ship) && !this.scourges.isWrecked(ship) }));
+    return this.ships.map((ship) => ({ kind: "ship", ship, owners: [ship.player], points: SHIP.points, pays: this.shipsSail && !this.isStoneShip(ship) }));
   }
   // It belongs to a harbour of stone, or lies on a grey card.
   isStoneShip({ site, ...square }) {
@@ -1986,6 +1987,22 @@ class Civilisation {
     const harbours = this.sites.filter(({ building, isBroken }) => building?.kind === "harbour" && !isBroken);
     const built = harbours.map((site) => ({ ...Civilisation.squareOf(site.building.player, site.cards), site }));
     return [...built, ...this.newShips];
+  }
+  // Everything that somebody built, and the ships on new cards: what a rock of Talos can hit. The ship of a harbour falls with the harbour.
+  get targets() {
+    const built = this.sites.filter(builtAt).map((site) => ({ ...site.home, site, ...builtAt(site) }));
+    return [...built, ...this.newShips.map((ship) => ({ ...ship, kind: "ship" }))];
+  }
+  // It is gone, and its place is free again. The land stays as it is. Gives the points that its owner loses.
+  destroy({ site, row, column }) {
+    if (!site) {
+      this.newShips = this.newShips.filter((ship) => !isSameSquare(ship, { row, column }));
+      return 0;
+    }
+    const { kind } = builtAt(site);
+    Object.assign(site, { building: null, wonder: null });
+    if (site.isBroken) this.sites = this.sites.filter((one) => one !== site); // nobody waits for this land any more
+    return pointsOf(kind);
   }
   // The first of these cards that belongs to this player.
   static homeOf({ land, cards }) {
@@ -2215,7 +2232,7 @@ class Coast {
 }
 
 // The scourges that come after the Minotaur, each once in a game. Scylla sits in a lake until she has had four fish.
-// Medusa walks over the map, and what is near her is stone, until somebody closes a lake and she sees herself in it. Talos marches around the map and throws rocks at ships, until the plug in his heel is out.
+// Medusa walks over the map, and what is near her is stone, until somebody closes a lake and she sees herself in it. Talos marches around the map and destroys what is built, until the plug in his heel is out.
 // Nobody is killed: Scylla becomes a nymph again, Medusa a girl, and Talos falls asleep as a statue.
 class Scourges {
   constructor() {
@@ -2229,7 +2246,8 @@ class Scourges {
     this.visited = []; // the lands where Medusa has been
     this.heel = null; // the free square behind Talos: a card there pulls his plug
     this.pulled = 0; // how often somebody has pulled it
-    this.wrecks = new Set(); // the squares of the ships that he has hit
+    this.hasRock = false; // does Talos hold one? After one card he lifts it, and after the next he throws
+    this.thrown = 0; // how many rocks he has thrown
     this.outside = null; // who has woken, but waits until everybody has read the welcome to the new age
     this.turned = {}; // where the nymph, the girl and the sleeping giant are
     this.story = {}; // tells the page what the last card or the last deed changed: "woke", "turned", "way", "eaten", "pulled" and "rock"
@@ -2341,9 +2359,9 @@ class Scourges {
     return this.pulled === PLUG.pulls;
   }
   // After every card Talos marches on along the coast, to a place where one of the cards that are left can reach his heel.
-  // Then he throws a rock at the nearest ship that is not too far away.
-  march(board, ships, left) {
-    if (this.out !== "talos") return;
+  // Then he lifts a rock, or throws the one that he has. Gives what it hits, or null.
+  march(board, targets, left) {
+    if (this.out !== "talos") return null;
     const coast = Coast.around(board);
     const from = this.place;
     const far = (one, other) => Math.hypot(one.row - other.row, one.column - other.column);
@@ -2361,16 +2379,16 @@ class Scourges {
     const way = [...island, now, ...onwards.slice(0, onwards.indexOf(goal) + 1)];
     this.standAt(goal);
     this.story = { ...this.story, way };
-    const near = ships.filter((ship) => !this.isWrecked(ship) && far(ship, this.place) <= TALOS.throws);
-    if (near.length > 0) this.throwAt(leastBy(near, (ship) => far(ship, this.place)));
+    if (this.hasRock) return this.throwAt(targets.filter((one) => far(one, this.place) <= TALOS.throws));
+    this.hasRock = true;
+    return null;
   }
-  throwAt(ship) {
-    this.wrecks.add(squareKey(ship.row, ship.column));
-    this.story = { ...this.story, rock: ship };
-  }
-  // A ship that he hit brings nothing until he sleeps.
-  isWrecked({ row, column }) {
-    return this.wrecks.has(squareKey(row, column));
+  // The nearest one, whoever it belongs to. If nothing is near, he keeps his rock.
+  throwAt(near) {
+    if (near.length === 0) return null;
+    this.hasRock = false;
+    this.thrown++;
+    return leastBy(near, (one) => Math.hypot(one.row - this.place.row, one.column - this.place.column));
   }
   // Is what lies on this square stone now? Medusa's own card and the eight around it are.
   isGrey({ row, column }) {
@@ -2392,7 +2410,7 @@ class Scourges {
     this.out = null;
     this.place = null;
     this.heel = null;
-    this.wrecks.clear();
+    this.hasRock = false;
   }
 }
 
@@ -2497,6 +2515,12 @@ class Score {
     const losses = players.map((player) => ({ player, points: Math.min(HUNGRY_EVENING, this.totals[player - 1]) }));
     this.lastLosses = losses.filter(({ points }) => points > 0);
     for (const { player, points } of this.lastLosses) this.give(player, -points);
+  }
+  // What Talos takes. Nobody gets below 0. Gives how many points it was.
+  lose(player, points) {
+    const lost = Math.min(points, this.totals[player - 1]);
+    this.give(player, -lost);
+    return lost;
   }
   // For the player who laid the temple of Circe.
   reward(player) {
@@ -3332,7 +3356,16 @@ class Game {
       score.addPull(player, scourges.isLastPull, { row, column });
       if (scourges.pull()) this.turnBack();
     }
-    scourges.march(board, civilisation.ships, Object.keys(pile.kinds));
+    const target = scourges.march(board, civilisation.targets, Object.keys(pile.kinds));
+    if (target) this.smash(target);
+  }
+  // His rock hits: the building or the ship is gone, and so are its points, as if it had gone down with the island.
+  smash(target) {
+    const { board, civilisation, scourges, score } = this;
+    const points = score.lose(target.player, civilisation.destroy(target));
+    if (!target.site) board.at(target.row, target.column).card.holds = null;
+    board.minotaur.temples = civilisation.greatTemples;
+    scourges.story = { ...scourges.story, rock: { ...target, points } };
   }
   wakeScourge() {
     const { ages, sites } = this.civilisation;
@@ -3704,6 +3737,7 @@ const MEDUSA_WALKS = 1600; // milliseconds
 const COLORS_BACK = { after: 1300, each: 500, lasts: 900 }; // milliseconds: when she is a girl again, how much later a card farther away, and how long each takes
 const TALOS_MARCHES = 1700; // milliseconds: his way after each card
 const ROCK_FLIES = 0.9; // seconds
+const CRUMBLES = 2.6; // seconds: a building that his rock has hit
 const FLARES = 5; // seconds: the fire of the altar after a tap
 const PUFF = { clouds: 8, far: 17, time: 900 }; // how many small clouds, how far they go in pixels, and for how many milliseconds
 const TURNS_OVER = 420; // milliseconds: how long a card that was taken needs to turn over
@@ -4621,6 +4655,22 @@ const splashAt = (x, y, age) =>
       }).join("");
 const dust = (x, y, age) =>
   age > 2.4 ? "" : times(8, (i) => dot(x + 34 * (luck(i) - 0.5) + 20, y + 5 * luck(i + 2), 6 + 7 * luck(i + 5), 5, "#efe2c0", 0.5 * limit(2.4 - age) * Math.abs(Math.sin(age * 5.2 + i)))).join("");
+// A building that was hit: it sinks into a cloud of dust, its stones fly and lie around for a moment.
+const rubble = (x, y, age, picture) => {
+  if (age < 0) return picture;
+  const falls = limit(age / 0.55);
+  const old = falls < 1 ? `<g opacity="${1 - falls ** 3}" transform="translate(${x + 3 * Math.sin(age * 60)},${y + 16}) rotate(${-9 * falls}) scale(${1 + 0.12 * falls},${1 - 0.75 * falls * falls}) translate(${-x},${-y - 16})">${picture}</g>` : "";
+  const seen = limit((CRUMBLES - age) * 1.6);
+  const stones = times(20, (i) => {
+    const [way, far, high] = [luck(i) * 2 * Math.PI, 14 + 40 * luck(i + 3), 30 + 46 * luck(i + 7)];
+    const lands = 0.45 + 0.4 * luck(i + 1);
+    const part = limit(age / lands);
+    const size = 1 + 0.9 * luck(i + 5);
+    return `<path d="M-5,-3L1,-5L6,0L2,5L-5,3z" opacity="${seen}" transform="translate(${x + far * Math.cos(way) * part},${y + 12 + 0.45 * far * Math.sin(way) * part - high * Math.sin(Math.PI * part)}) rotate(${300 * part * (luck(i + 9) - 0.5)}) scale(${size})" fill="${["#efe6d2", "#d8c7a4", "#b9a684", "#c9582f"][i % 4]}" stroke="#6b5638" stroke-width=".9"/>`;
+  });
+  const blow = age < 0.3 ? `<circle cx="${x}" cy="${y}" r="${18 + 150 * age}" fill="none" stroke="#fff8e2" stroke-width="${7 * (1 - age / 0.3)}"/>` : "";
+  return old + stones.join("") + smoke(x, y + 4, age, ["#e4d8bd", "#cbb995", "#fff6e4"], 1.9) + blow;
+};
 const joyStars = (x, y, age) => {
   if (age < 0 || age > JOY.lasts) return "";
   const star = ([right, down, size], i) => {
@@ -5176,6 +5226,11 @@ function eveningSign(player, points) {
   return pointsSign(player, points, 0) + `<g class="day">${at(0, -17, 0.95, SETTING_SUN)}</g>`;
 }
 // Points that a scourge kept back in the evening: on grey stone and crossed out, and its head looks over the sign.
+// What somebody loses at once: with a minus, on dark red.
+function lostSign(player, points) {
+  const { left, capsule } = signCapsule(points, `fill="#7d1d1d" stroke="#fff"`);
+  return `<g transform="scale(${POINTS_SIZE})">${capsule}<g transform="translate(${left + 10},-13) scale(1.300)">${emblem(player)}</g><text x="16" y="10.5" fill="#fff">−${points}</text></g>`;
+}
 function keptSign(player, points, by) {
   const { left, capsule } = signCapsule(points, `fill="#dddcd7" stroke="${INK}"`);
   const face = SCOURGE_FACE[by].replace("<svg ", `<svg x="-14" y="-45" width="28" height="28" `);
@@ -5564,6 +5619,7 @@ const HOLDS_ROCK = armOfBronze("M-11,-21L-19,-29L-12,-42") + armOfBronze("M11,-2
 const HAS_THROWN = armOfBronze("M-11,-21L-21,-16L-27,-24") + armOfBronze("M11,-21L18,-13L10,-9");
 const talosPicture = (arms) => `${dot(0, 17.5, 17, 3, "#3a2418", 0.35)}${TALOS_LEGS}${TALOS_BODY}${arms}${TALOS_AWAKE}<g class="plug">${at(-13, 13, 0.72, PLUG_PICTURE)}</g>`;
 const TALOS_PICTURE = talosPicture(HOLDS_ROCK);
+const TALOS_EMPTY = talosPicture(HAS_THROWN);
 // He sits at the coast and sleeps, and birds live on his helmet.
 // Old bronze is green.
 const inGreen = (picture) => Object.entries({ [METAL.dark]: "#2f5a50", [METAL.usual]: "#63a08d", [METAL.light]: "#b5dccb", "#ffd98a": "#d3ebe0", "#8a2a20": "#4d7468", [RED]: "#86a99b", [GOLD]: "#9cc9b6" }).reduce((all, [from, to]) => all.replaceAll(`"${from}"`, `"${to}"`), picture);
@@ -6378,7 +6434,6 @@ class Painter {
     const ships = civilisation.ships.map((ship, i) => {
       const { x, y } = this.shipSpot(ship);
       if (civilisation.isStoneShip(ship)) return `<g class="resting" transform="translate(${x},${y})">${Painter.inGrey(SHIP_AT_REST)}</g>`;
-      if (civilisation.scourges.isWrecked(ship)) return `<g class="resting" data-ship="${i}" data-wreck="${squareKey(ship.row, ship.column)}" transform="translate(${x},${y})"><g class="before" opacity="0">${SHIP_PICTURE}</g><g class="hit">${WRECK}</g></g>`;
       const look = sails ? `class="sailing" data-way="${x} ${y}"` : `class="resting"`;
       return `<g ${look} data-ship="${i}" transform="translate(${x},${y})"><g class="stands">${sails ? SHIP_PICTURE : SHIP_AT_REST}</g></g>`;
     });
@@ -10201,20 +10256,40 @@ class ScourgeScene {
     });
     talos.animate(steps, { duration: TALOS_MARCHES, easing: "linear" });
   }
-  throwRock(ship, from, start) {
-    const goal = this.painter.shipSpot(this.page.game.civilisation.ships.find((one) => isSameSquare(one, ship)) ?? ship);
+  // His rock flies from his hands. What it hits stands there until then, and crumbles. A ship goes down.
+  throwRock(target, from, start) {
+    const { painter, page } = this;
+    const { site, kind, player, isUpgraded, points } = target;
+    const goal = site ? Painter.middleOf(site, kind) : this.placeOfLostShip(target);
+    const standing = site ? painter.buildingPicture(site, { kind, player, isUpgraded }, -1, false) : at(goal.x, goal.y, 1, SHIP_PICTURE);
+    const wreck = at(goal.x, goal.y, 1, WRECK);
     const draw = (x, y, age) => {
-      const part = (age - TALOS_MARCHES / 1000) / ROCK_FLIES;
-      if (part <= 0) return "";
-      if (part < 1) return at(blend(from.x, x, part), blend(from.y - 80, y, part) - 70 * Math.sin(Math.PI * part), 2, `<g transform="rotate(${400 * part})">${ROCK}</g>`);
-      return splashAt(x, y, (part - 1) * ROCK_FLIES);
+      const [waits, flies] = [TALOS_MARCHES / 1000, age - TALOS_MARCHES / 1000];
+      const part = flies / ROCK_FLIES, hit = flies - ROCK_FLIES;
+      const rock = part > 0 && part < 1 ? at(blend(from.x, x, part), blend(from.y - 80, y, part) - 70 * Math.sin(Math.PI * part), 2, `<g transform="rotate(${400 * part})">${ROCK}</g>`) : "";
+      if (age < waits + ROCK_FLIES) return standing + rock;
+      if (site) return rubble(x, y, hit, standing);
+      return `<g opacity="${limit((CRUMBLES - hit) * 1.2)}" transform="translate(0,${7 * hit})">${wreck}</g>${splashAt(x, y, hit)}`;
     };
-    this.effects.push({ draw, spot: goal, start });
-    const wreck = byId("map").querySelector(`[data-wreck="${squareKey(ship.row, ship.column)}"]`);
-    if (!wreck || !this.page.canMove) return;
-    const delay = TALOS_MARCHES + 1000 * ROCK_FLIES;
-    wreck.querySelector(".hit").animate([{ opacity: 0 }, { opacity: 1 }], { delay, duration: 200, fill: "backwards" });
-    wreck.querySelector(".before").animate([{ opacity: 1 }, { opacity: 0 }], { delay, duration: 200, fill: "backwards" });
+    const lasts = TALOS_MARCHES / 1000 + ROCK_FLIES + CRUMBLES;
+    const lands = 1000 * (lasts - CRUMBLES);
+    this.effects.push({ draw, spot: goal, start, lasts });
+    if (points > 0) page.signs.loseSoon(target, goal, page.canMove ? lands : 0);
+    const talos = byId("map").querySelector(".scourge.talos");
+    if (!talos || !page.canMove) return;
+    talos.querySelector(".holds")?.animate([{ opacity: 1 }, { opacity: 0 }], { delay: TALOS_MARCHES, duration: 60, fill: "both" });
+    talos.querySelector(".empty")?.animate([{ opacity: 0 }, { opacity: 1 }], { delay: TALOS_MARCHES, duration: 60, fill: "both" });
+  }
+  // Its card carries no ship any more, but it lay at the quay of this card.
+  placeOfLostShip({ row, column }) {
+    const [x, y] = Painter.quayOf(this.page.game.board.at(row, column).card);
+    return { x: column * 100 + x, y: row * 100 + y };
+  }
+  // Talos has his rock over his head, or empty hands. In the moment of the throw one follows the other.
+  talosNow() {
+    const { hasRock, story } = this.scourges;
+    if (story.rock) return `<g class="holds" opacity="0">${TALOS_PICTURE}</g><g class="empty">${TALOS_EMPTY}</g>`;
+    return hasRock ? TALOS_PICTURE : TALOS_EMPTY;
   }
   picture() {
     const { scourges } = this;
@@ -10228,7 +10303,7 @@ class ScourgeScene {
     return calm.join("") + this.actorPicture(scourges.out, spot, more, isButton);
   }
   actorPicture(name, { x, y }, more = "", isButton = "") {
-    return `<g transform="translate(${x},${y})"><g class="scourge ${name}"${isButton}><g transform="scale(${SCOURGE_SIZE[name]})"><g class="acts"><g class="sways">${SCOURGE_PICTURE[name]}</g></g></g>${more}</g></g>`;
+    return `<g transform="translate(${x},${y})"><g class="scourge ${name}"${isButton}><g transform="scale(${SCOURGE_SIZE[name]})"><g class="acts"><g class="sways">${name === "talos" ? this.talosNow() : SCOURGE_PICTURE[name]}</g></g></g>${more}</g></g>`;
   }
   // How many of her fish she has had, turned to whoever has the turn.
   platesPicture() {
@@ -10257,10 +10332,10 @@ class ScourgeScene {
     if (story !== this.seen) this.tell(story);
     this.seen = story;
     const now = performance.now();
-    this.effects = this.effects.filter(({ start }) => now - start < SCENE_STAYS * 1000);
+    this.effects = this.effects.filter(({ start, lasts = SCENE_STAYS }) => now - start < lasts * 1000);
     if (this.page.moving)
-      for (const { draw, spot, start } of this.effects)
-        this.page.life.effects.push({ draw, spots: [[spot.x, spot.y]], age: (now - start) / 1000, lasts: SCENE_STAYS });
+      for (const { draw, spot, start, lasts = SCENE_STAYS } of this.effects)
+        this.page.life.effects.push({ draw, spots: [[spot.x, spot.y]], age: (now - start) / 1000, lasts });
     this.showColorsComeBack(now);
     this.showGain(now);
     this.showHint();
@@ -11243,7 +11318,7 @@ class Explainer {
     return {
       scylla: () => [Explainer.everyEvening(-HUNGRY_EVENING), Explainer.steps(HUNGER.fish, eaten, HUNGER, ["-16 -16 32 32", GOOD_PICTURE[FISH], "fish"])],
       medusa: () => [takes("-32 -32 64 64", GREY_AROUND, "all near her"), sum([lake], MIRROR_POINTS, "Wants")],
-      talos: () => [takes("-20 -22 40 36", SHIP_AT_REST, "ships", true), Explainer.steps(PLUG.pulls, pulled, PLUG, ["-9 -9 18 18", PLUG_PICTURE, "pull"])],
+      talos: () => [["Destroys", [["-54 -52 108 78", pictureOf({ kind: "theatre" }), "buildings"], ["-50 -62 100 86", pictureOf({ kind: "lighthouse" }), "wonders"], ["-20 -22 40 36", SHIP_PICTURE, "ships"]].map(([box, picture, says]) => icon(box, picture, { says })).join(""), true], Explainer.steps(PLUG.pulls, pulled, PLUG, ["-9 -9 18 18", PLUG_PICTURE, "pull"])],
       beast: () => [takes("-32 -32 64 64", BLOCKED_AROUND, "8 squares"), sum([icon("-36 -52 72 80", CIRCES_HOME, { says: "a temple" })], REWARD, "Wants")],
       circe: () => [sum([minotaur], REWARD, "Looks for")],
       nymph: () => was("scylla", many(HUNGER.fish, Explainer.good(FISH))),
@@ -11351,7 +11426,6 @@ class Explainer {
   stopsShip(ship) {
     const { civilisation, scourges } = this.game;
     if (!civilisation.shipsSail) return "scylla";
-    if (scourges.isWrecked(ship)) return "talos";
     return civilisation.isStoneShip(ship) ? "medusa" : null;
   }
   ship(ship) {
@@ -12120,7 +12194,8 @@ class Sounds {
       finished: score.lastFinished,
       eaten: scourges?.eaten ?? 0,
       pulled: scourges?.pulled ?? 0,
-      wrecks: scourges?.wrecks.size ?? 0,
+      thrown: scourges?.thrown ?? 0,
+      rock: scourges?.story.rock ?? null,
       over: isDecided,
     };
   }
@@ -12137,7 +12212,7 @@ class Sounds {
       ...lands.map((name, i) => [true, name, landAt(i)]),
       [now.eaten > before.eaten, now.eaten === HUNGER.fish ? "full" : "fish", FEEDING.flies / 1000],
       [now.pulled > before.pulled, "pull", 0.5],
-      [now.wrecks > before.wrecks, "rock", TALOS_MARCHES / 1000 + ROCK_FLIES],
+      [now.thrown > before.thrown, now.rock?.site ? "hit" : "rock", TALOS_MARCHES / 1000 + ROCK_FLIES],
       [now.over && !before.over, "end", afterLands + SONG_WAITS],
     ];
     return all.filter(([isHeard]) => isHeard).map(([, name, wait]) => ({ name, wait }));
@@ -12481,7 +12556,9 @@ class Signs {
     this.coming = []; // points that count already and still fly to their player: whose, how many, and from which square. Without one they come from the statue
     this.told = this.game && Signs.newsOf(this.game); // what brought points until now: see notePrizes
     this.feeder = null; // whose fish flies to Scylla now
+    this.lostAt = null; // the last minus that Talos brought: whose, how many, where and when
     this.payday = null; // the points of the evening on their way to the players: see beginPayday
+    this.wrecked = null; // the points that go when the rock of Talos lands: see loseSoon
     this.losing = []; // what Scylla takes this evening, while the plates show it: whose, and how many points
   }
   get game() {
@@ -12632,7 +12709,7 @@ class Signs {
   }
   // How much of the evening this player does not see in their total yet.
   heldBack(player) {
-    const flying = this.comingTo(player);
+    const flying = this.comingTo(player) - (this.wrecked?.player === player ? this.wrecked.points : 0);
     if (!this.payday) return flying;
     const { gains, lost, part } = this.payday;
     return flying + Math.round((gains[player - 1] - lost[player - 1]) * (1 - part));
@@ -12659,6 +12736,27 @@ class Signs {
       this.drawPlates();
       puff();
     });
+  }
+  // The rock of Talos is on its way. When it lands, a minus stands at that place, and only then the plate counts it.
+  loseSoon({ player, points }, spot, wait) {
+    this.wrecked = { player, points };
+    this.drawPlates();
+    this.later("rock", wait, () => {
+      this.wrecked = null;
+      this.lostAt = { player, points, spot, start: performance.now(), isNew: true };
+      this.showLost();
+      this.drawPlates();
+    });
+  }
+  // Also when the map is drawn again.
+  showLost() {
+    if (!this.lostAt) return;
+    this.cancel("lost");
+    const { player, points, spot, start, isNew } = this.lostAt;
+    const left = POINTS_STAY - (performance.now() - start);
+    if (left <= 0) return void (this.lostAt = null);
+    this.put("lost", this.page.painter.signsAt({ x: spot.x, y: spot.y - 46 }, player, `<g transform="scale(${Math.max(1, 90 / this.view.cardSize)})">${lostSign(player, points)}</g>`), left, isNew);
+    this.lostAt.isNew = false;
   }
   lossOf(player) {
     return this.losing.find((one) => one.player === player)?.points ?? 0;
@@ -13663,6 +13761,7 @@ class Page {
     this.signs.showPoints(finished, isNew);
     this.signs.showEvening();
     this.signs.showKept();
+    this.signs.showLost();
     this.signs.showBuildings();
     this.scourgeScene.show();
     document.body.classList.toggle("calls", this.painter.callsCirce);
@@ -14000,7 +14099,7 @@ class Finale {
     const { sinking } = this;
     const picture = this.pictures.get(thing);
     const start = this.placeOfThing(thing);
-    this.say(`<p class="big">${this.nameOf(me)} ${this.verb(me, "take")} the ${NAME_ON_ISLAND[thing.kind]}. Does the island hold?</p>`);
+    this.say(`<p class="big">${this.nameOf(me)} ${this.verb(me, this.isSteal(me, thing) ? "steal" : "take")} the ${NAME_ON_ISLAND[thing.kind]}. Does the island hold?</p>`);
     this.hear("take");
     this.standing = this.standing.filter((one) => one !== thing);
     await this.move(0.9, (part) => {
@@ -14098,21 +14197,29 @@ class Finale {
       card.querySelector("button").onclick = () => { card.hidden = true; this.box.focus(); done(); };
     });
   }
-  // The points that lie on the island, and one line of pictures: what an own building brings, one of somebody else, and a treasure. Without "Civilisation" there are only chests.
+  // The points that lie on the island, and the rule in one line of pictures: an own building counts double, one of somebody else half, and a treasure is a small extra. Without "Civilisation" there are only chests.
   whatIsAtStake() {
     const { sinking } = this;
-    const me = sinking.now.player;
-    const brings = (box, picture, name, value) => `<span class="news"><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span class="hidden">${name}: </span><b>${value}</b></span>`;
-    const chest = brings(TREASURE_BOX, TREASURE_PICTURE, "a treasure", sinking.numbers.treasure);
+    const me = this.reader;
+    const news = (box, picture, name, value) => `<span class="news"><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span class="hidden">${name}: </span><b>${value}</b></span>`;
+    const chest = news(TREASURE_BOX, TREASURE_PICTURE, "a treasure", `+${sinking.numbers.treasure}`);
     if (!sinking.game.civilisation) return `<div class="can">${chest}</div>`;
-    const other = sinking.crew.find(({ player }) => player !== me).player;
-    const theatre = (by, name) => brings("-54 -62 108 92", `${Finale.ground(by)}${pictureOf({ kind: "theatre" })}`, name, Sinking.valueFor(me, { by, worth: pointsOf("theatre") }));
+    const others = sinking.crew.map(({ player }) => player).filter((player) => player !== me).toSorted();
+    const theatre = pictureOf({ kind: "theatre" });
+    const mine = `${theatre}${Finale.badge(me, 26, 8, 17, true)}`;
+    const theirs = `${theatre}${others.map((player, i) => Finale.badge(player, 30 - 25 * (others.length - 1 - i), 8, 17)).join("")}`; // all of them, so that nobody takes it for one certain player
     const stakes = sinking.crew.map(({ player, stake }) => `<span class="stake">${Banner.flag(player)}<b>${stake}</b></span>`).join("");
-    return `<p>Save your buildings! ${stakes}</p><div class="can">${theatre(me, "your own theatre")}${theatre(other, "a theatre of somebody else")}${chest}</div>`;
+    const ship = `<svg class="ship" viewBox="-60 -80 124 118" aria-hidden="true">${Finale.ship(me)}</svg>`;
+    return `<p>Save yours, or steal theirs!</p><p>${stakes}</p><div class="can">${ship}${news("-54 -52 108 82", mine, "your own building", "×2")}${news("-54 -52 108 82", theirs, "a building of somebody else", "×½")}${chest}</div>`;
   }
-  // The ground of a building, in the colour of its owner.
-  static ground(player) {
-    return `<ellipse cy="12" rx="46" ry="22" fill="${PLAYER_COLOR[player]}" opacity=".85"/>`;
+  // Who sees the island as "mine" and "theirs": whoever has the turn, but against the Owl or the Fox always the person.
+  get reader() {
+    return this.sinking.game.rival ? PERSON : this.sinking.now.player;
+  }
+  // The round emblem of an owner. One's own has a wide golden ring.
+  static badge(player, x, y, reach, isOwn = false) {
+    const rim = isOwn ? `<circle r="${reach + 5}" fill="${GOLD}" stroke="${INK}" stroke-width="1.500"/>` : `<circle r="${reach + 2}" fill="#fff8e2"/>`;
+    return `<g transform="translate(${x},${y})">${rim}<g transform="scale(${reach / 10}) translate(-10,-10)">${emblem(player)}</g></g>`;
   }
   drawCrew() {
     const { sinking } = this;
@@ -14136,12 +14243,15 @@ class Finale {
     if (this.rivalOf(me)) return this.say(`<p class="big">${name} ${chosen ? `wants the ${NAME_ON_ISLAND[chosen.kind]}…` : "thinks…"}</p><p>${sea}</p>`);
     const go = sinking.mayLeave ? `<button class="leave">Sail away with ${own}</button>` : "";
     if (this.wantsToGo) this.say(sinking.mayLeave ? `<p class="big">Leave the island now?</p><div class="row">${go}</div><p>Or tap one more thing.</p>` : `<p class="big">Your ship is still empty</p><p>Take one thing first. From your next turn on you can sail away.</p>`);
-    else if (chosen) this.say(`<p class="big">The ${NAME_ON_ISLAND[chosen.kind]}: ${this.whose(chosen)}${Sinking.valueFor(me.player, chosen)} points</p><div class="row"><button class="take">Take it</button>${go}</div>`);
+    else if (chosen) this.say(`<p class="big">The ${NAME_ON_ISLAND[chosen.kind]}: ${this.whose(chosen)}${Sinking.valueFor(me.player, chosen)} points</p><div class="row"><button class="take">${this.isSteal(me, chosen) ? "Steal it" : "Take it"}</button>${go}</div>`);
     else this.say(`<p class="big">${name}: ${own > 0 ? "one more, or sail away?" : "take one thing from the island"}</p>${go && `<div class="row">${go}</div>`}<p>${sea} ${own > 0 ? "Tap a thing to take it, or your ship to leave." : "Tap what you want."}</p>`);
     const button = (name, thing) => this.box.querySelector(name)?.addEventListener("click", () => this.decide?.(thing));
     button(".take", chosen);
     button(".leave", null);
     if (!this.box.contains(document.activeElement)) this.box.focus(); // the button that had the focus is gone, and the arrows go on
+  }
+  isSteal({ player }, { by }) {
+    return by !== null && by !== player;
   }
   whose({ by }) {
     if (by === null) return "";
@@ -14158,7 +14268,7 @@ class Finale {
     this.canvas = this.box.querySelector("canvas");
     this.pen = this.canvas.getContext("2d");
     this.face(this.page.game.mover);
-    [this.tiles, this.pictures, this.sails] = [new Map(), new Map(), new Map()];
+    [this.tiles, this.pictures, this.badges, this.sails] = [new Map(), new Map(), new Map(), new Map()];
     [this.rumble, this.wild, this.turned, this.sinksAt, this.chosen, this.now, this.isTurn, this.isSecret, this.wantsToGo, this.roughness] = [0, 0.1, 0, null, null, null, false, false, false, 0];
     this.clockEnds = null;
     this.turnsOf = new Map();
@@ -14183,6 +14293,7 @@ class Finale {
         this.tiles.set(tile, { tile, x, y, picture, seed: 9 * luck(i), far: Math.hypot(x - this.middle.x, y - this.middle.y), fallsAt: null });
       }),
       ...sinking.things.map(async (thing) => { this.pictures.set(thing, await Finale.sprite(Finale.thing(thing), [-66, -70, 132, 104])); }),
+      ...sinking.crew.flatMap(({ player }) => [false, true].map(async (isOwn) => { this.badges.set(player + (isOwn ? "own" : ""), await Finale.sprite(Finale.badge(player, 0, 0, 17, isOwn), [-24, -24, 48, 48], 3)); })),
       ...sinking.crew.map(async (one) => { this.pictures.set(one, await Finale.sprite(Finale.ship(one.player), [-66, -80, 132, 120], 2)); }),
     ]);
     if (this.box === null) return;
@@ -14411,16 +14522,27 @@ class Finale {
       const { x, y } = this.placeOfThing(thing);
       const { seed, look } = this.tiles.get(sinking.tileOf(thing));
       const isChosen = thing === this.chosen;
-      if (thing.by !== null) this.disc(x, y + 12 * view.thing, 44 * view.thing, 22 * view.thing, PLAYER_COLOR[thing.by], 0.85); // whose it is
+      if (thing.by !== null) this.disc(x, y + 12 * view.thing, 44 * view.thing, 22 * view.thing, PLAYER_COLOR[thing.by], 0.85); // whose it is, and the emblem says it too
       if (isChosen) this.disc(x, y - 6 * view.thing, 58 * view.thing, 58 * view.thing, GOLD, 0.55);
       this.put(this.pictures.get(thing), x + this.swingOf(seed, look === "loose")[0], y, view.thing * (isChosen ? 1.18 : 1));
     }
-    if (!this.isTurn) return;
+    const reader = this.isTurn ? this.reader : null;
+    for (const thing of seen.filter(({ by }) => by !== null)) {
+      const { x, y } = this.placeOfThing(thing);
+      const isOwn = thing.by === (reader ?? this.lastReader);
+      this.put(this.badges.get(thing.by + (isOwn ? "own" : "")), this.besideThing(x), y + 16 * view.thing + 3, limit(24 * view.thing, 9, 18) / 17);
+    }
+    if (reader === null) return;
+    this.lastReader = reader;
     for (const thing of seen) {
       const { x, y } = this.placeOfThing(thing);
-      const isOwn = thing.by === this.now.player;
-      this.label(Sinking.valueFor(this.now.player, thing), x + 30 * view.thing, y - 36 * view.thing, limit((isOwn ? 30 : 22) * view.scale, isOwn ? 14 : 11, isOwn ? 22 : 16), isOwn ? GOLD : "#fff8e2");
+      const isOwn = thing.by === reader;
+      this.label(Sinking.valueFor(reader, thing), this.besideThing(x), y - 22 * view.thing - 5, limit((isOwn ? 30 : 22) * view.scale, isOwn ? 14 : 11, isOwn ? 22 : 16), isOwn ? GOLD : "#fff8e2");
     }
+  }
+  // The number and the emblem stand one above the other at the right of a thing, so that one still sees the thing.
+  besideThing(x) {
+    return x + 34 * this.view.thing + 7;
   }
   label(text, x, y, size, back) {
     const { pen } = this;
@@ -15502,33 +15624,56 @@ class Controls {
 const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
-
-// ---------- Only in this mock-up: it is the game itself, with a finished map, and it starts where the island begins to sink.
-const FINISHED = {"2":{"b":[["CRPR",0,0,0,0,0,-1],["PPRR",0,1,1,0,0,-1],["PRRP",0,2,2,0,3,-1],["CMCC",-1,0,1,0,2,-1],["PCPR",0,3,2,0,1,-1],["MPOP",0,-1,1,0,2,1],["OMMM",1,-1,2,0,1,-1],["HPPP",-1,3,1,0,0,-1],["RRRP",1,2,2,0,0,-1],["RPRP",-1,4,1,0,1,-1],["PLPP",-1,5,2,0,1,-1],["OOOL",-1,6,1,0,0,-1],["CPPC",-1,2,2,0,3,-1],["OPPP",-2,5,1,0,0,-1],["PPRP",-2,4,2,0,0,-1],["PPPC",-3,4,1,0,3,-1],["PCPO",-3,3,2,0,1,-1],["LPLP",0,-2,1,0,0,1],["PLPP",2,2,2,0,1,0],["PPMP",0,5,1,0,2,-1],["POPL",-3,2,2,0,1,-1],["RRPR",0,-3,1,0,3,-1],["MPLP",1,5,2,0,2,-1],["POPL",2,3,1,"ship",3,-1],["OPOP",1,4,2,0,0,-1],["PPPR",1,3,1,0,1,-1],["LLPL",-4,2,2,"ship",2,-1],["LPPP",2,5,1,"ship",3,1],["RPCR",3,2,2,0,3,-1],["OPOP",3,1,1,0,0,1],["PRPP",3,0,2,0,3,-1],["PPHP",-2,3,1,0,2,-1],["PPCP",-2,2,2,0,2,-1],["PPLO",3,-1,1,"ship",3,-1],["RPCP",1,1,2,0,2,-1],["OPMP",0,6,1,0,0,-1],["LOOO",4,-1,2,"ship",2,-1],["PLPL",3,5,1,"ship",0,-1],["MPMP",0,-4,2,0,0,1],["PCPM",-1,1,1,0,3,-1],["CCOC",4,2,2,0,3,-1],["PPHP",0,-5,1,0,2,1],["PHPP",-1,-5,2,0,1,-1],["MPCP",1,6,1,0,0,-1],["PPPM",1,0,2,0,3,-1],["PRRC",4,5,1,0,1,-1],["PRPC",-4,4,2,0,3,-1],["HPPP",1,-5,1,0,0,-1],["LLLM",-3,1,2,0,0,-1],["PLLP",0,7,1,0,1,-1],["LPPP",1,-6,2,0,0,-1],["HPPP",-5,4,1,0,0,-1],["CCCR",2,6,2,0,0,-1],["PHPH",2,-6,1,0,1,-1],["OPPP",5,2,2,0,0,-1],["RPRP",5,5,1,0,1,-1],["PMPP",-3,0,2,0,1,-1],["PPLP",0,-6,1,0,2,1],["MPPM",1,-7,2,0,3,-1],["RPPP",6,5,1,0,2,1],["POPO",4,-2,2,"treasury",0,-1],["PLPL",3,-6,1,0,1,-1],["PPOO",5,4,2,0,2,-1],["PLPP",7,5,1,0,1,-1],["MPPP",5,6,2,"treasury",2,-1],["CPRP",-1,-3,1,"treasury",2,-1],["PRCR",6,2,2,"treasury",0,-1],["POPP",3,-2,1,"treasury",3,-1],["POPP",5,3,2,0,1,-1],["PLPL",5,-2,1,0,1,-1],["PMPM",8,5,2,"treasury",0,-1],["PMPL",7,6,1,0,3,-1],["PRPR",6,6,2,"elephant",1,-1],["PPPM",7,7,1,"elephant",2,-1],["HPPP",5,7,2,0,0,-1],["RPCP",-3,-1,1,"elephant",1,-1],["PPHP",4,7,2,0,2,-1],["PCPC",9,5,1,"elephant",0,-1],["PCPC",2,7,2,0,1,-1],["MPOP",-2,6,1,0,2,-1],["PCPL",-4,3,2,0,1,-1],["LPPP",1,7,1,"elephant",2,-1],["PCPP",4,4,2,"elephant",0,-1],["RRRP",-4,-1,1,0,0,-1],["RPCP",3,-3,2,0,2,-1],["RPCP",-2,-3,1,0,2,-1],["CPCP",5,8,2,0,0,-1],["PPPO",-1,7,1,0,3,-1],["RPRR",2,-3,2,0,2,-1],["CCRC",-3,-3,1,0,3,-1],["POPO",10,5,2,0,1,-1],["PPPC",-1,-6,1,0,3,-1],["MPMP",-5,5,2,0,0,-1],["PRPR",6,7,1,0,0,-1],["RRPP",-2,7,2,0,2,-1],["MPPP",-2,-5,1,0,0,-1],["OPPP",6,4,2,0,0,1]],"s":[{"l":"O","c":[[1,-1],[0,-1]],"b":{"kind":"taverna","player":2,"isUpgraded":true},"w":null,"h":{"row":1,"column":-1}},{"l":"L","c":[[-1,6],[-1,5]],"b":{"kind":"harbour","player":2},"w":null,"h":{"row":-1,"column":6}},{"l":"C","c":[[-3,3],[-3,4]],"b":{"kind":"theatre","player":2},"w":null,"h":{"row":-3,"column":3}},{"l":"O","c":[[-3,2],[-3,3]],"b":{"kind":"taverna","player":2},"w":null,"h":{"row":-3,"column":2}},{"l":"M","c":[[1,5],[0,5]],"b":null,"w":{"kind":"oracle","player":1,"more":5},"h":{"row":1,"column":5}},{"l":"L","c":[[2,3],[2,2]],"b":{"kind":"harbour","player":2},"w":null,"h":{"row":2,"column":3}},{"l":"T","c":[[1,3]],"b":{"kind":"temple","player":1},"w":null,"h":{"row":1,"column":3}},{"l":"L","c":[[2,5],[1,5]],"b":null,"w":{"kind":"lighthouse","player":2,"more":5},"h":{"row":2,"column":5}},{"l":"L","c":[[4,-1],[3,-1]],"b":{"kind":"harbour","player":1},"w":null,"h":{"row":4,"column":-1}},{"l":"C","c":[[-1,1],[-1,2],[-2,2]],"b":{"kind":"theatre","player":1},"w":null,"h":{"row":-1,"column":2}},{"l":"O","c":[[5,2],[4,2]],"b":null,"w":{"kind":"stadium","player":2,"more":0},"h":{"row":5,"column":2}},{"l":"M","c":[[-3,0],[-3,1]],"b":null,"w":{"kind":"altar","player":2,"more":0},"h":{"row":-3,"column":0}},{"l":"L","c":[[0,-6],[1,-6]],"b":{"kind":"harbour","player":1},"w":null,"h":{"row":0,"column":-6}},{"l":"O","c":[[3,-2],[3,-1]],"b":{"kind":"taverna","player":1},"w":null,"h":{"row":3,"column":-2}},{"l":"C","c":[[4,4],[4,5]],"b":null,"w":{"kind":"library","player":1,"more":5},"h":{"row":4,"column":4}},{"l":"C","c":[[-2,-3],[-1,-3]],"b":{"kind":"theatre","player":1},"w":null,"h":{"row":-2,"column":-3}},{"l":"O","c":[[-1,7],[-1,6],[-2,6],[0,6]],"b":{"kind":"taverna","player":1},"w":null,"h":{"row":-1,"column":6}}]},"3":{"b":[["CRPR",0,0,0,0,0,-1],["PRRP",0,-1,1,0,3,-1],["CPOP",0,-2,2,0,0,-1],["PHPP",-1,-1,3,0,1,-1],["HPPP",-2,-1,1,0,0,-1],["PPRP",0,-3,2,0,0,-1],["OPPP",1,-2,3,0,0,-1],["RPCP",-1,-2,1,0,2,-1],["RRPR",0,1,2,0,3,-1],["RRPP",1,-1,3,0,2,-1],["PMPM",2,-2,1,0,1,-1],["PPPH",0,-4,2,0,3,-1],["CPRR",0,2,3,0,2,-1],["POPP",-1,-4,1,0,1,-1],["PPPO",-1,-3,2,0,3,-1],["PHPP",0,-5,3,0,1,-1],["PPHP",-3,-1,1,0,2,-1],["POPO",-2,-4,2,0,1,-1],["PLPP",1,-5,3,0,1,-1],["LLPL",-4,-1,1,"ship",2,-1],["PPPR",1,0,2,0,1,-1],["PLPL",-3,-4,3,0,1,-1],["POPP",2,-5,1,0,1,-1],["PLPO",2,-4,2,"ship",1,-1],["PCPL",1,-4,3,0,1,-1],["PPPC",1,-3,1,0,3,0],["PMPP",0,3,2,0,1,-1],["PPOP",3,-5,3,0,2,-1],["PPLO",3,-2,1,"ship",3,-1],["LPPP",4,-2,2,"ship",3,-1],["PPLL",1,3,3,0,2,-1],["PPRP",-2,-2,1,0,0,-1],["POPL",3,-3,2,0,1,-1],["OOOL",-3,-3,3,"ship",1,-1],["PLPL",2,0,1,"ship",0,-1],["POPO",5,-2,2,"treasury",0,-1],["PPPM",4,-3,3,0,3,-1],["HPPP",3,-6,1,0,0,-1],["LLCL",-1,2,2,0,3,-1],["COCC",-2,-5,3,0,2,-1],["PPRP",0,-6,1,0,0,-1],["PRPC",4,-6,2,"treasury",1,-1],["PMPM",0,4,3,"treasury",0,-1],["CRPR",-1,4,1,"treasury",2,-1],["RPRR",3,-7,2,0,2,-1],["PPMP",1,4,3,"treasury",0,-1],["MPMP",1,5,1,0,0,-1],["MPLP",0,-7,2,0,2,-1],["PPPO",5,-1,3,"treasury",1,-1],["PCPR",4,-7,1,0,1,0],["RPPR",1,-6,2,0,1,-1],["PLPP",3,-4,3,0,1,-1],["POPO",3,0,1,0,1,-1],["PPHP",2,-6,2,0,2,-1],["HPHP",-3,0,3,0,0,-1],["RRRP",5,-7,1,0,0,-1],["PPMP",-1,-7,2,0,2,-1],["OPOP",5,0,3,0,0,-1],["PRPR",5,-6,1,0,0,-1],["PRRP",3,-8,2,0,3,-1],["PPCP",5,1,3,0,2,-1],["PRPR",6,-2,1,0,0,-1],["PLPP",7,-2,2,0,1,-1],["OPPO",-2,-3,3,0,3,-1],["CPOP",-4,-3,1,0,0,-1],["LPLP",5,2,2,0,0,-1],["PPPL",7,-1,3,0,3,-1],["PPCP",-2,4,1,"elephant",1,1],["LLLM",4,2,2,0,0,-1],["PPMM",8,-1,3,0,2,-1],["OOLO",-2,2,1,0,3,-1],["PPPL",0,-8,2,"elephant",1,-1],["CPCP",1,6,3,0,0,-1],["CPCP",-5,-3,1,"elephant",1,-1],["PMPP",4,1,2,0,1,-1],["PPPO",-3,-2,3,0,3,-1],["PRPR",6,-6,1,"elephant",1,-1],["MPPP",2,4,2,"elephant",3,-1],["CPRP",6,1,3,"elephant",3,-1],["MPCP",-6,-3,1,0,0,-1],["PRPR",6,-1,2,0,0,-1],["POPM",-3,4,3,0,1,-1],["LPMP",-7,-3,1,0,0,-1],["RRRP",7,1,2,0,0,-1],["RRPP",4,-8,3,0,2,-1],["CCCR",-2,5,1,0,0,-1],["PMPP",4,-4,2,0,1,-1],["RCCC",8,1,3,0,1,-1],["RPRR",5,-5,1,0,2,-1],["PCPR",7,2,2,0,1,-1],["RPRP",-3,1,3,0,1,-1],["OPOP",-3,2,1,0,0,-1],["PRPC",7,3,2,0,3,-1],["PRPC",-2,6,3,0,3,-1],["PPLP",-8,-3,1,0,2,-1],["RPCR",7,-3,2,0,3,-1],["RPCP",-7,-4,3,0,2,-1]],"s":[{"l":"T","c":[[0,-3]],"b":{"kind":"temple","player":2},"w":null,"h":{"row":0,"column":-3}},{"l":"O","c":[[1,-2],[0,-2]],"b":{"kind":"taverna","player":3,"isUpgraded":true},"w":null,"h":{"row":1,"column":-2}},{"l":"C","c":[[-1,-2],[0,-2]],"b":{"kind":"theatre","player":2},"w":null,"h":{"row":-1,"column":-2}},{"l":"O","c":[[-1,-3],[-1,-4]],"b":{"kind":"taverna","player":2,"isUpgraded":true},"w":null,"h":{"row":-1,"column":-3}},{"l":"O","c":[[2,-4],[2,-5]],"b":{"kind":"taverna","player":2,"isUpgraded":true},"w":null,"h":{"row":2,"column":-4}},{"l":"L","c":[[1,-4],[1,-5]],"b":null,"w":{"kind":"lighthouse","player":3,"more":5},"h":{"row":1,"column":-4}},{"l":"C","c":[[1,-3],[1,-4]],"b":{"kind":"theatre","player":3},"w":null,"h":{"row":1,"column":-3}},{"l":"T","c":[[-2,-2]],"b":{"kind":"temple","player":1},"w":null,"h":{"row":-2,"column":-2}},{"l":"O","c":[[3,-3],[3,-2]],"b":null,"w":{"kind":"stadium","player":2,"more":5},"h":{"row":3,"column":-3}},{"l":"C","c":[[4,-7],[4,-6]],"b":null,"w":{"kind":"library","player":1,"more":5},"h":{"row":4,"column":-7}},{"l":"L","c":[[3,-4],[3,-3]],"b":{"kind":"harbour","player":3},"w":null,"h":{"row":3,"column":-4}},{"l":"M","c":[[-1,-7],[0,-7]],"b":null,"w":{"kind":"oracle","player":2,"more":5},"h":{"row":-1,"column":-7}},{"l":"L","c":[[7,-1],[7,-2]],"b":{"kind":"harbour","player":3},"w":null,"h":{"row":7,"column":-1}},{"l":"C","c":[[-2,4],[-1,4]],"b":{"kind":"theatre","player":1},"w":null,"h":{"row":-2,"column":4}},{"l":"O","c":[[-3,-2],[-3,-3],[-4,-3],[-2,-3],[-2,-4],[-2,-5]],"b":{"kind":"taverna","player":3,"isUpgraded":true},"w":null,"h":{"row":-3,"column":-3}},{"l":"M","c":[[2,4],[1,4]],"b":null,"w":{"kind":"altar","player":3,"more":5},"h":{"row":2,"column":4}}]},"4":{"b":[["CRPR",0,0,0,0,0,-1],["RPPR",0,1,1,0,1,-1],["PLPP",0,2,2,0,1,-1],["PPLL",1,0,3,0,2,-1],["PPCP",-1,0,4,0,2,-1],["PPPH",-1,-1,1,0,3,-1],["PPPL",0,3,2,0,3,-1],["HPPP",-2,0,3,0,0,-1],["PCPR",-1,2,4,0,1,-1],["PMPM",1,2,1,0,1,-1],["PLPP",1,-1,2,"ship",0,-1],["PRPR",2,2,3,0,0,-1],["PLPP",0,4,4,0,1,-1],["LPLL",2,0,1,"ship",1,-1],["PPPC",-1,3,2,0,3,-1],["PLPL",-2,3,3,"ship",0,-1],["PRPP",-1,1,4,0,3,2],["PPOP",1,4,1,0,2,-1],["OOOL",0,5,2,"ship",1,-1],["OPPL",2,4,3,"ship",0,-1],["PMPM",-3,3,4,0,1,-1],["PLPO",-4,3,1,"ship",1,-1],["PRPR",0,-1,2,0,0,-1],["PPPM",-3,4,3,0,3,-1],["PRPP",0,-2,4,0,3,-1],["PRPR",3,2,1,0,0,-1],["PPCC",3,4,2,0,2,-1],["LMLL",3,0,3,0,2,-1],["RPRR",0,-3,4,0,2,-1],["POOP",3,5,1,0,1,-1],["LPLP",4,0,2,0,0,-1],["PMPP",1,1,3,0,1,-1],["RPRP",-2,1,4,0,1,-1],["PLPL",3,-1,1,0,1,-1],["PCPM",-5,3,2,0,3,-1],["OPOP",-3,5,3,0,0,-1],["PRRP",0,-4,4,0,3,-1],["PPPM",1,3,1,0,3,-1],["OPOP",-3,6,2,0,0,-1],["CPRP",-1,-3,3,0,0,-1],["RPPR",-1,-4,4,0,1,-1],["MPMP",4,1,1,"treasury",1,-1],["MPPP",2,5,2,"treasury",2,-1],["OPPP",-2,5,3,"treasury",2,-1],["PLPC",-5,4,4,0,3,-1],["PPOP",-4,5,1,0,2,-1],["RPRC",-3,1,2,"treasury",1,-1],["PPRP",-4,1,3,0,0,-1],["OPOP",-2,6,4,"treasury",1,-1],["RRPP",1,-3,1,0,2,-1],["OPMP",1,5,2,0,0,-1],["OPPP",1,6,3,0,0,-1],["CPRP",4,4,4,"treasury",2,-1],["RPCP",-2,-3,1,0,2,-1],["PPMP",4,-1,2,"elephant",1,-1],["PMPP",-2,-2,3,0,1,-1],["PHPP",-1,-2,4,0,1,-1],["PPPL",-4,4,1,"elephant",1,-1],["RPRP",0,-5,2,"elephant",0,-1],["RPCP",1,-5,3,"elephant",1,-1],["CPPP",2,-5,4,"elephant",3,-1],["CLLL",3,-2,1,0,1,-1],["RPPR",1,-6,2,0,1,-1],["LPLP",4,-2,3,0,0,-1],["MPMP",1,7,4,0,0,-1],["PCPC",-3,-2,1,"elephant",0,-1],["CPCP",2,-4,2,0,0,-1],["PHPH",3,-5,3,0,1,-1],["PMPC",-5,2,4,0,1,-1],["PMPO",-6,3,1,0,3,-1],["POPL",-5,5,2,0,1,-1],["PPPM",-2,-1,3,0,3,-1],["PRRR",-1,-5,4,0,1,-1],["RPRR",-2,-4,1,0,2,-1],["PPOP",-1,5,2,0,2,-1],["POPP",-4,2,3,0,1,-1],["PHPP",2,6,4,0,1,-1],["RRPR",5,4,1,0,3,-1],["LPMP",4,3,2,0,0,-1],["RRPC",-4,-2,3,0,0,-1],["CCCM",-4,-3,4,0,0,-1],["POPP",-6,2,1,0,1,-1],["PPPM",-6,4,2,0,3,-1],["PRRR",-5,-2,3,0,1,-1],["PCPR",-5,1,4,0,1,-1],["PRRR",5,5,1,0,1,-1],["PPLP",4,2,2,0,2,-1],["RPCP",1,-4,3,0,2,-1],["PPPH",4,-3,4,0,3,-1],["PHPP",-6,5,1,0,1,-1],["PMPM",5,-3,2,0,1,-1],["OPCP",1,8,3,0,2,-1],["PPMP",2,-6,4,0,2,-1],["LPOP",0,8,1,0,2,-1],["PLPM",2,-1,2,0,1,-1],["CCCR",-4,-1,3,0,0,-1],["POPP",-6,-2,4,0,1,-1]],"s":[{"l":"C","c":[[-1,0],[0,0]],"b":{"kind":"theatre","player":4},"w":null,"h":{"row":-1,"column":0}},{"l":"C","c":[[-1,3],[-1,2]],"b":null,"w":{"kind":"library","player":2,"more":0},"h":{"row":-1,"column":3}},{"l":"T","c":[[-1,1]],"b":{"kind":"temple","player":4},"w":null,"h":{"row":-1,"column":1}},{"l":"O","c":[[2,4],[1,4]],"b":{"kind":"taverna","player":3,"isUpgraded":true},"w":null,"h":{"row":2,"column":4}},{"l":"V","c":[[0,-3]],"b":{"kind":"agora","player":4},"w":null,"h":{"row":0,"column":-3}},{"l":"M","c":[[1,3],[1,2],[1,1]],"b":null,"w":{"kind":"oracle","player":3,"more":0},"h":{"row":1,"column":2}},{"l":"C","c":[[-5,4],[-5,3]],"b":{"kind":"theatre","player":4},"w":null,"h":{"row":-5,"column":4}},{"l":"O","c":[[-4,5],[-3,5],[-2,5]],"b":null,"w":{"kind":"stadium","player":1,"more":0},"h":{"row":-3,"column":5}},{"l":"T","c":[[-4,1]],"b":{"kind":"temple","player":3},"w":null,"h":{"row":-4,"column":1}},{"l":"M","c":[[1,5],[2,5]],"b":null,"w":{"kind":"altar","player":2,"more":0},"h":{"row":1,"column":5}},{"l":"C","c":[[-2,-3],[-1,-3]],"b":{"kind":"theatre","player":3},"w":null,"h":{"row":-2,"column":-3}},{"l":"L","c":[[-4,4],[-4,3]],"b":null,"w":{"kind":"lighthouse","player":1,"more":0},"h":{"row":-4,"column":4}},{"l":"O","c":[[-4,2],[-4,3]],"b":{"kind":"taverna","player":1},"w":null,"h":{"row":-4,"column":2}},{"l":"O","c":[[-6,2],[-6,3]],"b":{"kind":"taverna","player":1},"w":null,"h":{"row":-6,"column":2}},{"l":"O","c":[[0,8],[1,8]],"b":{"kind":"taverna","player":3},"w":null,"h":{"row":0,"column":8}}]}};
-const POINTS_BEFORE = [151, 139, 162, 128];
-function sinkAtOnce(players, rival) {
-  const game = Game.for(players, rival && new Rival(rival), true), map = FINISHED[players];
+// ---------- Only in this mock-up: Owls play the beginning of a game at once, always the same one, until Talos comes or the island sinks. Then the people go on.
+const DEMO_SEED = { talos: { 2: 40, 3: 56, 4: 43 }, end: { 2: 40, 3: 41, 4: 35 } };
+function playBefore(players, rival, seed, isOver) {
+  const usual = Math.random;
+  const chance = (one) => { for (let i = 0; i < 5; i++) one = (one * 16807) % 2147483647; return () => (one = (one * 16807) % 2147483647) / 2147483647; };
+  Math.random = chance(seed * 131 + 9001);
+  try {
+    const game = Game.for(players, new Rival("Owl"), true);
+    const owls = times(players, (i) => {
+      const owl = new Rival("Owl", chance(seed * 7 + i * 5000 + 31));
+      if (players > 2) owl.wantsToGive = ({ gifts, missing }, player) => missing > 0 && gifts[player - 1] <= Math.max(...gifts.filter((_, k) => k !== player - 1));
+      return owl;
+    });
+    while (!game.over && !isOver(game)) {
+      const owl = owls[game.player - 1];
+      game.rival = owl;
+      for (let deed = game.rivalsDeed, i = 0; deed && i < 9; deed = game.rivalsDeed, i++) game.act(deed);
+      game.reveal();
+      if (!game.hand) break;
+      const move = owl.chooseMove(game.viewForRival);
+      game.prepare(move);
+      game.choose(move.row, move.column);
+      game.choose(move.row, move.column);
+    }
+    game.rival = rival ? new Rival(rival) : null; // null, not undefined: the page asks for null
+    return game;
+  } finally {
+    Math.random = usual;
+  }
+}
+function showDemo(players, rival, isEnd) {
+  const seed = DEMO_SEED[isEnd ? "end" : "talos"][players];
+  const game = playBefore(players, rival, seed, (one) => !isEnd && one.scourges.out === "talos" && (!rival || one.player === PERSON));
+  game.board.minotaur.story = {};
+  game.scourges.story = {};
+  game.score.lastReward = null;
   page.start(game);
-  game.board.squares.clear();
-  for (const [edges, row, column, player, holds, turns, ferry] of map.b) game.board.put(Object.assign(new Card(edges), { holds: holds || null, turns }, ferry >= 0 ? { ferry } : {}), row, column, player);
-  game.civilisation.sites = map.s.map(({ l, c, b, w, h }) => ({ land: l, cards: new Set(c.map(([row, column]) => game.board.at(row, column))), owners: [1], building: b ?? null, wonder: w ?? null, home: h }));
-  game.newest = game.board.cards.at(-1);
-  game.score.totals = POINTS_BEFORE.slice(0, players);
-  game.pile.cards = [];
-  game.hand = null;
-  game.closePile(); // before the page looks: otherwise it takes the game for finished and plays the last song
+  if (!isEnd) page.scene.add("talos", game.scourges.place, game.mover);
   page.settle();
 }
 const chooser = document.createElement("dialog");
 chooser.id = "chooser";
-chooser.innerHTML = `<style>#chooser{width:min(92vw,420px);box-sizing:border-box;padding:22px;border:0;border-radius:18px;background:#f6ecca;color:#14233f;text-align:center;font:17px/1.4 Commissioner,system-ui,sans-serif}#chooser::backdrop{background:#0f2138cc}#chooser h2{margin:0 0 6px;font:700 27px/1.2 "GFS Didot",serif}#chooser p{margin:0 0 14px}#chooser button{display:block;width:100%;min-height:48px;margin-top:8px;border-radius:12px;background:#14233f;color:#fff;font-weight:650}@media(max-height:500px){#chooser{width:min(92vw,560px);padding:14px}#chooser .ends{display:grid;grid-template-columns:1fr 1fr;gap:8px}#chooser button{margin:0}}#chooser button[data-rival]{background:#ffc93c;color:#14233f}</style><h2>The last tile is laid</h2><p>This is only the end of a game. Who plays it?</p><div class="ends">${[2, 3, 4].map((n) => `<button data-n="${n}">${n} players</button>`).join("")}<button data-n="2" data-rival="Owl">Me and the Owl</button><button data-n="2" data-rival="Fox">Me and the Fox</button></div>`;
+chooser.innerHTML = `<style>#chooser{width:min(94vw,470px);max-height:94vh;overflow:auto;box-sizing:border-box;padding:20px;border:0;border-radius:18px;background:#f6ecca;color:#14233f;text-align:center;font:17px/1.4 Commissioner,system-ui,sans-serif}#chooser::backdrop{background:#0f2138cc}#chooser h2{margin:0 0 2px;font:700 25px/1.2 "GFS Didot",serif}#chooser p{margin:0 0 8px}#chooser .ends{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-bottom:18px}#chooser .ends:last-child{margin:0}#chooser button{grid-column:span 2;min-height:46px;margin:0;padding:4px;border-radius:12px;background:#14233f;color:#fff;font-weight:650}#chooser button[data-rival]{grid-column:span 3;background:#ffc93c;color:#14233f}</style>${[["Talos destroys", "The end of a game: Talos has just come. Play on!", ""], ["The island sinks", "The last tile is laid.", "1"]].map(([title, words, end]) => `<h2>${title}</h2><p>${words}</p><div class="ends">${[2, 3, 4].map((n) => `<button data-end="${end}" data-n="${n}">${n} players</button>`).join("")}<button data-end="${end}" data-n="2" data-rival="Owl">Me and the Owl</button><button data-end="${end}" data-n="2" data-rival="Fox">Me and the Fox</button></div>`).join("")}`;
 document.body.append(chooser);
 chooser.addEventListener("cancel", (event) => event.preventDefault());
 chooser.addEventListener("click", ({ target }) => {
   const button = target.closest("button");
   if (!button) return;
   chooser.close();
-  sinkAtOnce(Number(button.dataset.n), button.dataset.rival);
+  showDemo(Number(button.dataset.n), button.dataset.rival, button.dataset.end === "1");
 });
 Controls.prototype.askWhoPlays = () => chooser.showModal();
 new Controls(page).askWhoPlays();

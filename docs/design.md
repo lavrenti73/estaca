@@ -1695,6 +1695,17 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1053 | Scourges | Scylla is full after four fish: 2, 2, 2 and 5 points, so 11 instead of 13 together. (It changes D575.) | R544 | Test |
 | D1054 | Page | Her medallion, the round plates below her, the fish in her picture, the nymph's medallion and "How to play" show four fish. (It changes D573, D599, D970, D1030 and D1049.) | R544 | Test |
 | D1055 | Page | The points at the edge of the round picture of a defeated creature are whole, in Safari too. The svg of the picture has no round corners, because Safari cuts off what stands over them. A fixed circle in front of the picture takes the tap that closes it. (It changes D1051.) | R456 | Test |
+| D1056 | Scourges | Talos marches 2 tiles after every tile, as before. After one tile he lifts a rock, after the next he throws it at the nearest thing that is at most 3 tiles away. When nothing is near, he keeps the rock. (`TALOS`, it changes the rock of step 46.) | R545, R547 | Test |
+| D1057 | Civilisation | What he can hit: every building, bigger or not, every wonder, a catapult, and every new ship, whoever they belong to. The harbour takes its ship along. Not: tiles, small temples, treasures, elephants. | R545 | Test |
+| D1058 | Civilisation | One rock destroys one thing completely. Its place is free, and its owner can build there again and pays the price again. | R545 | Test |
+| D1059 | Game | A hit takes away what the thing gave when it was built: 3 for a taverna, 6 for a theatre, 12 for a wonder. A ship takes no points, but it pays nothing any more. | R545, R546 | Test |
+| D1060 | Score | Points can be lost, but a total never falls below 0. | R546 | Test |
+| D1061 | Page | Talos walks with empty hands or with the rock above his head, so everybody sees one tile before that he is about to throw. | R547 | By eye |
+| D1062 | Page | The rock flies, the thing collapses into stones and dust, and a dark red pill with the emblem and "−6" rises there. The total counts it when the rock has landed. | R548 | By eye |
+| D1063 | Page | His popup shows a theatre, a lighthouse and a ship under "Destroys", and the three pulls at the plug as before. "How to play" has the whole rule. | R548 | Test |
+| D1064 | Page | The start popup of the sinking island: "Save yours, or steal theirs!", how many points of each player lie there, and one capsule: the own ship, a building with the own emblem ×2, a building with the emblems of all others ×½, a chest +2. Without "Civilisation" only the chest. | R549 | Test |
+| D1065 | Page | Each building on the sinking island has the round emblem of its owner beside it and its number above. The own ones of the player at turn are larger, with a golden ring and golden numbers. Alone they are always those of the person. | R550 | By eye |
+| D1066 | Page | For a thing of another player the button says "Steal it" and the message "steals". "How to play" says so too. | R549, R550 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1740,3 +1751,31 @@ So a player has about 19 points more in a normal game and 47 in a long one (8% a
 Mayhem, the Owl against the Fox: 6.1 catastrophes and 10.5 broken tiles in a normal game, 10.2 and 17.9 in a long one, never more than 2 at once. The fourth age began in 99 and 100% of the games. The Fox beats the Owl in 72% of 160 normal games.
 
 Not simulated: three and four people in a long game.
+
+## Step 66: how often Talos may throw, simulated
+
+The computer played whole games with the real rules, to the sinking of the island. 160 games in each row with two players (the Owl and the Fox), 120 with three and four Owls. The numbers are those of the games in which he came, about 9 of 10. "Hurry" means that everybody walks to his plug as soon as they can. Programs do not play like people.
+
+| Players | He is awake | Buildings and wonders destroyed | Share of all that was built | Points lost for each player | He hits nothing but ships, or nothing |
+|---|---|---|---|---|---|
+| 2, hurry | 6 tiles | 1.9 | 12% | 7 | 12% |
+| 2, nobody hurries | 11 tiles | 3.4 | 22% | 14 | 6% |
+| 3, hurry | 7 tiles | 1.9 | 14% | 6 | 12% |
+| 3, nobody hurries | 14 tiles | 4.3 | 30% | 13 | 5% |
+| 4, hurry | 7 tiles | 1.9 | 13% | 5 | 12% |
+| 4, nobody hurries | 14 tiles | 3.9 | 27% | 10 | 4% |
+
+The worst that one player lost in one game was 45 to 70 points. The lost points changed the winner in 4 to 9% of the games with hurry, in 6 to 18% without.
+
+What else was tried, with two players and nobody in a hurry:
+
+| Rule | Destroyed | Share | Points lost for each player |
+|---|---|---|---|
+| A rock after every tile | 5.1 | 32% | not noted |
+| A rock after every second tile (chosen) | 3.4 | 22% | 14 |
+| A rock after every third tile | 2.4 | 15% | 10 |
+| A wonder needs two hits | 2.4 | 15% | 6 |
+
+**Why the points must go too.** If the owner kept them, a hit would cost nothing at the end: a player finishes with 314 points on average, against 311 with the Talos of version 78. On the sinking island one must first save a building that stands. The points of one that he destroyed would already be safe. He would look scary and still be harmless.
+
+Not simulated: Mayhem and the long game.

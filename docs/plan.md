@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** No step is open. Step 65, saving your buildings by ship, is accepted as version 78 (R533 to R544): the new ending, sounds that belong to the round pictures, simpler panels for a new age, names in all medallions, and four fish for Scylla. Step 64, tighter round popups, whole points pills, a nicer end of the game and calmer information about the creatures, is accepted as version 71. Steps 1, 4 to 51, 53 to 59 and 61 to 65 are accepted. Step 60 (Eris) was accepted and is undone in step 62; the last version with her is commit 2e3f362, and the last one with the battle is c4ff6ef. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
+**Now:** Step 66 is open: Talos destroys what is built, and the sinking island says its rule and shows whose each building is. The student sees both in `docs/mockup.html` and has not signed off yet; R545 to R550 and D1056 to D1066 are drafts, and `index.html` is still version 78. Step 65, saving your buildings by ship, is accepted as version 78 (R533 to R544): the new ending, sounds that belong to the round pictures, simpler panels for a new age, names in all medallions, and four fish for Scylla. Step 64, tighter round popups, whole points pills, a nicer end of the game and calmer information about the creatures, is accepted as version 71. Steps 1, 4 to 51, 53 to 59 and 61 to 65 are accepted. Step 60 (Eris) was accepted and is undone in step 62; the last version with her is commit 2e3f362, and the last one with the battle is c4ff6ef. Step 2 is planned and not asked for yet. The Odyssey is on ice (draft pull request 55). It called itself step 57 and gets a new number when it goes on.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -70,6 +70,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 63 | Play the same game with one clean, warm look: one pill for every number, one card for every choice, little sums in every popup, blue skies with a golden sunset, calm bars with only one's own points | accepted |
 | 64 | See round popups and choices that are filled by what is in them, and points pills that are whole everywhere, and a game that ends with the winner in the setting sun | accepted |
 | 65 | Save your own buildings from the sinking island by ship, or take those of others | accepted |
+| 66 | Fear Talos, whose rock destroys buildings, wonders and ships for good, and see on the sinking island what is yours, what is theirs, and that you may steal it | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
