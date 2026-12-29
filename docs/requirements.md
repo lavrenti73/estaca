@@ -252,6 +252,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N238 | "we will need the new lands drawings, animated (like in jason et al...) and their sounds.", "and poking" | (not asked) |
 | N239 | "i think when they are "out" when poke them, we don't need a popup... it is fun just interact with them" | (not asked) |
 | N240 | "sometimes the animation is a bit stuttering.. some optimisaton ?", "on the Mac.. at the end with all the new cards a lot is going on" | (not asked) |
+| N241 | "do think some of the new monsters can interact with each other, just for the fun of it?", "they could walk where ever they want :)" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -802,5 +803,11 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R570 | 69 | Late in a game, with a full map and all creatures out, the browser has much less to do for each picture: in the engine of Safari at least a third less thinking and painting than in version 81. The map keeps its 30 pictures a second, and there is no mode with less. | N240 | People, animals or water still move in jerks on a full map, or the measured saving is smaller. |
 | R571 | 69 | Turning over a tile or laying it does not make the whole map stop for a moment. The pause of the late game is at least a quarter shorter than in version 81. | N240 | Everybody on the map freezes for a moment whenever a tile is laid. |
 | R572 | 69 | It looks and answers as version 81: the same drawings in the same order, and a tap on any land, animal, building, temple or elephant does the same. | N240 | Something is missing, stands still or lies behind something else, or a tap does nothing. |
+| R573 | 70 | The Hydra, the skeletons and the Harpies walk over the whole map. The skeletons keep to the land, the Hydra also swims, the Harpies fly, and the dragon stays with his fleece. They rest on no tile with a building. | N241 | One of them never leaves the tiles around its home, or skeletons stand in a lake. |
+| R574 | 70 | Now and then two of them meet and play a scene, one scene at a time. | N241 | In a whole game nobody meets, or two scenes play at once. |
+| R575 | 70 | The Hydra and the skeletons: one of them cuts off a head, two grow, he looks at his sword, and all run. | N241 | One cannot tell what happened. |
+| R576 | 70 | The Harpies and the skeletons: one Harpy steals a skull and flies a round, its owner stumbles after her without a head, and she lets it fall. | N241 | One cannot tell what happened. |
+| R577 | 70 | A scene is only a play: no points, no popup, and nobody has to wait or walk around it. | N241 | The score changes, a window opens, or a tile cannot be laid because of it. |
+| R578 | 70 | A full map late in the game is as smooth as in version 82. | N241, N240 | The map stutters where version 82 did not. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
