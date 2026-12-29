@@ -810,6 +810,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R575 | 70 | The Hydra and the skeletons: one of them cuts off a head, two grow, he looks at his sword, and all run. | N241 | One cannot tell what happened. |
 | R576 | 70 | The Harpies and the skeletons: one Harpy steals a skull and flies a round, its owner stumbles after her without a head, and she lets it fall. | N241 | One cannot tell what happened. |
 | R577 | 70 | A scene is only a play: no points, no popup, and nobody has to wait or walk around it. | N241 | The score changes, a window opens, or a tile cannot be laid because of it. |
+| N244 | "and the party was getting really slow", "it was slow when they all assembled :)", "overload 🙂 maybe some caracters should not be on the same tile? :)", "the skeletons :)" to the quests, "ha alos, the ending.. sometimes too long.. it shouldn't be longer than 10 rounds..", "haaa the background music can be louder!" | (not asked) |
 | R578 | 70 | A full map late in the game is as smooth as in version 82. | N241, N240 | The map stutters where version 82 did not. |
 | R579 | 71 | One gate of Hades is in every pile, always in the first half and not among the first tiles. It fits beside every tile. | N242 | The gate comes in the second half, at the very beginning, or cannot be laid. |
 | R580 | 71 | Whoever lays the gate turns the island over like a coin, slowly, in about 3 seconds. | N242 | The map jumps, or one cannot see that the underworld is the other side of the same island. |
@@ -820,5 +821,12 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R585 | 71 | Shades that were not caught come up through the gate and haunt the map for the rest of the game. They do nothing. | N243 | A shade changes the score, or blocks a tile. |
 | R586 | 71 | Cerberus guards the gate, and the Styx flows around the underworld with Charon on it. They, and the shades, answer a poke with a movement and a sound, without a popup. | N242 | Somebody pokes one of them and nothing happens. |
 | R587 | 71 | A pale light runs around every open structure that would catch a shade if it were finished now. | N243 | One cannot see which structure catches a shade. |
+| R590 | 72 | A crowd of monsters on one spot asks much less of the device than in version 83, and the pictures come as often as before. | N244 | The map gets slow when they all come together, or a movement is less smooth. |
+| R591 | 72 | A monster rests only where there is room: alone on its tile, not on a tile with something of its own, and not beside the Hydra. When there is no room, it goes home for a while. A scene is the exception. | N244 | Two monsters rest on one tile, or one stands in front of a ship, a temple or a figure. |
+| R592 | 72 | Whoever lays water beside skeletons that are out sees one of them fall in, and gets points. Nobody has to do it. | N244 | A skeleton falls in and the points do not come, or somebody must do something for it. |
+| R593 | 72 | The skeleton that fell in climbs out at home, and one can still tap it. | N244 | It is gone for good, or a tap does nothing. |
+| R594 | 72 | The sinking island never lasts longer than 10 rounds, and nobody knows when it ends, the student neither. | N244 | An eleventh round begins, or two games end by the same clock. |
+| R595 | 72 | Building still pays with the shorter ending. | N244 | Whoever never builds wins more often than whoever builds. |
+| R596 | 72 | The lyre is louder. All other sounds are as loud as before. | N244 | One hardly hears the lyre behind the cicadas, or something else got louder. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

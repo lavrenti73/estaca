@@ -613,3 +613,27 @@ The mock-up needed about 5% more than version 82. In WebKitGTK, Safari's engine,
 Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review, and no behaviour broken on purpose.
 
 **The student's verdict on step 70:** "Accept version 83", by card, 29 December, 20:51. Which "Fails if" and "Not met if" the student looked at, and how smooth it is on the Mac and the iPad, was not said.
+
+## Step 72, part of version 84: a faster crowd, the splash quest and a shorter end
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design, Implementation | Phase before | `verify.mjs`: no gap for N244, R590 to R596, D1109 to D1116. No new box |
+| Implementation | Design | All 1469 tests pass, 15 of them new, in `crowd.test.mjs`. Two things were broken on purpose: a splash that pays 0 points, and a splash that pays twice for one band. No test failed either time: one read the number from the code, the other laid the second tile while the first scene still played. The test of D1112 is repaired, and now it fails for both |
+| R591, 20 minutes played fast on 12 maps | | Rests on a tile with something of its own: before 38.8%, now 3.0%. Two on one tile: before 0.5%, now 0.3%. At home: before 19%, now 22%. Scenes: before 12, now 13. Counted before skeletons also kept away from tiles with water |
+| R592, R593 | | Played in Chromium at the size of a Mac and of a phone, and looked at in pictures: the points come, one skeleton falls in and climbs out at home, no error |
+| R594, R595 | | Simulated by script, normal and long games: no island lasted longer than 10 rounds. Before, some lasted 30. Whoever builds beat whoever never builds in every simulated game, before and now, and brings home about 65% of the points of the buildings, before 71%. In a long game 61%, before 69% |
+| R596 | | Only a test of the number. Nobody has listened to it |
+| Gods that break tiles | | 24 whole games by script with 2, 3 and 4 players, 350 tiles broken: no creature lost, no error |
+
+**R590, the work for the device.** The cause: all creatures lay on the sheet of the map, so every ship, sign or neighbour that moved painted the whole crowd again. Painting of one picture in WebKitGTK, Safari's engine, on one late map with 12 creatures on one spot, 6 seconds each:
+
+| View | Version 83 | Now |
+|---|---|---|
+| The crowd, zoomed in | 17.4 ms | 13.1 ms |
+| The crowd, whole map | 34.6 ms | 26.2 ms |
+| A scene in the crowd | 22.0 ms | 14.5 ms |
+
+The calculating beside it stays about the same: 12.5 to 16.0 ms before, 12.4 to 14.4 ms now. In Chromium one second of the page takes 715 ms, before 759 ms, on one map.
+
+Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review.
