@@ -235,6 +235,10 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N221 | "the age panels are too complicated… can we simplify … rules are explained in the rule book" | (not asked) |
 | N222 | "What if you leave before you keep the points on the boat but lose the ones left behind … and if you go down the maelstrom you loose everything…", "Feels like skin in the game.. so what take away is what you don't loose.." | (not asked yet) |
 | N223 | "Circe has the "strange" sound when she appears?" | (not asked) |
+| N224 | "we should have the sound of the hammer each time he hammers" | (not asked) |
+| N225 | "when we click on a monster, shouldn't we see the name in a nice medallion?" | (not asked) |
+| N226 | "we should be able to give 2x to her per round.. it is too long else" | (not asked) |
+| N227 | "when click ON a medallion, it should close it (like the x)" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -752,5 +756,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R537 | 65 | The island lasts long enough to save most of one's own buildings, but nobody can be sure of the last one. | N222 | Whoever built much cannot save it, however well they play, or the maelstrom catches nobody any more. |
 | R538 | 65 | Before the ships one reads two short lines and one line of pictures. "How to play" explains the ending. | N222, N221 | One has to read rules while the others wait, or finds the ending nowhere in "How to play". |
 | R539 | 65 | When Circe appears, one hears her wand: the recording that the student made for her. | N223 | One hears the sound of the oracle or of a building, or the sound begins late or stops suddenly. |
+| R540 | 65 | One hears each blow of the hammer of Hephaestus when it lands, and each step of Talos when his foot comes down. | N224 | The hammer lands and one hears nothing, or the blow is heard before or after it lands. |
+| R541 | 65 | A tap on any creature opens its medallion with its name. In Scylla's one can also feed her, when one may. (It changes R233.) | N225 | Somebody taps a creature and sees no name. |
+| R542 | 65 | A player can give Scylla one or two fish in a turn, but never more than she still needs. The Owl and the Fox can too. (It changes R298.) | N226 | Somebody has two fish, she needs two, and they can give only one in their turn. |
+| R543 | 65 | A tap anywhere on a medallion closes it, with a finger or with the mouse. The tap does nothing on the map below, and a button in it still does its work. | N227 | A tap on a medallion leaves it open, or it also answers on the map. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

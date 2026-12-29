@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="75">
+<meta name="version" content="76">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -273,8 +273,7 @@
   .player:has(> .tribute) { cursor: pointer; }
   .puff { position: fixed; z-index: 4; left: 0; top: 0; width: 0; height: 0; pointer-events: none; }
   .puff span { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #f4f1e6; }
-  /* The plate that explains takes no touch, but its button does. */
-  #plate button { display: flex; align-items: center; gap: 8px; min-height: 46px; margin: 0 auto; padding: 0 22px 0 16px; border: 2px solid var(--dark); border-radius: 23px; background: var(--sunset); color: var(--dark); font: inherit; font-weight: 700; pointer-events: auto; cursor: pointer; }
+  #plate button { display: flex; align-items: center; gap: 5px; min-height: 46px; margin: 0; padding: 0 12px 0 16px; border: 2px solid var(--dark); border-radius: 23px; background: var(--sunset); color: var(--dark); font: inherit; font-weight: 700; cursor: pointer; }
   #plate button svg { width: 30px; height: 30px; }
   #plate button:disabled { pointer-events: none; border-color: #14233f55; background: var(--paper); color: #14233f80; cursor: default; } #plate button:disabled svg { opacity: .3; }
   /* The evening pays: for a moment a plate shows the setting sun and the points of the day in place of its flag and its total. */
@@ -439,8 +438,9 @@
   @keyframes shines { 50% { opacity: .55; } }
   /* A round picture in front of the map. It takes no touch, so that nobody has to wait for its end. */
   #scene { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 6px 18px #0009); }
-  /* A moment later a tap anywhere on it closes it. Until then a tap still reaches the map, for which it was meant. */
-  #scene.ready > * { pointer-events: auto; cursor: pointer; }
+  /* A moment later a tap anywhere on it closes it. Until then a tap still reaches the map, for which it was meant.
+     The round frame takes the tap and not what is drawn in it: that is drawn anew all the time, and then the browser reports no click. */
+  #scene.ready { border-radius: 50%; pointer-events: auto; cursor: pointer; } #scene > * { pointer-events: none; }
   #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; width: max-content; color: var(--dark); filter: drop-shadow(0 4px 10px #0007); pointer-events: none; }
   #scene, #closeScene { transform-origin: 0 0; }
   #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { width: max-content; font-size: 22px; }
@@ -467,7 +467,7 @@
   @media (prefers-reduced-motion: reduce) { .flame, .ray, .sways, .snaps { animation: none; } }
   /* ---------- What is under the finger: the plate after a long press. It takes no touch itself. */
   /* A popup is a medallion: the picture in a round frame, the name on its lower edge, and below it the pills, and each sum in a capsule of its own. */
-  #plate { position: fixed; z-index: 5; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(376px, 94vw); color: var(--dark); filter: drop-shadow(0 4px 10px #0007); font-size: 16px; line-height: 1.35; pointer-events: none; }
+  #plate { position: fixed; z-index: 5; left: 0; top: 0; box-sizing: border-box; width: max-content; max-width: min(376px, 94vw); color: var(--dark); filter: drop-shadow(0 4px 10px #0007); font-size: 16px; line-height: 1.35; cursor: pointer; }
   .medal { display: flex; flex-direction: column; align-items: center; }
   .medal .disc { display: grid; place-items: center; box-sizing: border-box; width: 104px; height: 104px; border: 5px solid var(--own, var(--aegean)); border-radius: 50%; background: linear-gradient(#fff8e2 68%, #f7e2b0 68%); overflow: hidden; }
   .medal .disc svg { width: 78px; height: 72px; margin-bottom: 8px; } .medal .disc.whole svg { width: 100%; height: 100%; margin: 0; } .medal .disc.closed { border-color: var(--gold); border-width: 8px; }
@@ -495,7 +495,7 @@
   .rows .done { opacity: .45; } .rows .none { filter: grayscale(1); text-decoration: line-through; } .rows .none .pill { text-decoration: line-through; }
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
   .good { white-space: nowrap; font-weight: 700; }
-  .medal .now { display: grid; align-content: center; margin-top: 6px; text-align: center; text-wrap: balance; }
+  .medal .now { display: grid; align-content: center; margin-top: 6px; text-align: center; text-wrap: balance; } .medal .now:has(button) { display: flex; justify-content: center; gap: 8px; }
   .offered { cursor: pointer; pointer-events: auto; }
   .offered:focus { outline: none; }
   .offered:focus-visible .reach { stroke: var(--dark); stroke-width: 3; }
@@ -878,7 +878,7 @@
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one big <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she gets <b>3 stones</b> in your colour. You get <b>3 points</b>. You can give her <b>one gift in a turn</b>. Every new building and every upgrade gives her <b>1</b> white stone.</span></p>
   <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>4 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new tile</b>.</p>
   <p><b>The Archaic Age:</b> ships sail. <b>6 new tiles</b> come into the pile, and each has a ship. Three of them have an olive grove, and two more temples come. Every harbour has a ship too. Each ship brings its owner <b>1 point</b> every evening. The point of a harbour comes with its ship now, so it is not a second one.</p>
-  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>{5 fish}</b>, and everybody can help. <b>Tap her</b> to give her one: you get <b>2 points</b>, and <b>5</b> for the last {fish}. You can give her <b>{1 fish} in a turn</b>. Close a lake to get more {fish}.</span></p>
+  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>{5 fish}</b>, and everybody can help. <b>Tap her</b> to feed her: you get <b>2 points</b> for each {fish}, and <b>5</b> for the last one. You can give her <b>1 or {2 fish} in a turn</b>. Close a lake to get more {fish}.</span></p>
   <p><b>Every evening</b> Scylla looks who gave her {1 fish} that day. Did you give her none? Then you <b>lose 2 points</b>. Her head stands at your points as long as she is there. Do you see <b>−2</b> beside it? Then she still waits for your {fish}. <b>Tap your points</b>: there you can give it. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
   <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>{5 fish}</b> she is a friendly <b>nymph</b> again.</span></p>
   <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>, and <b>2 every evening</b>. There is only one of each. Tap it, and it moves. If you can build a wonder in a place, you cannot build anything else there. <b>6 new tiles</b> come into the pile, and each has a <b>treasure</b>, an open chest of gold. It gives you 1 good, the one you have least of, but never {bronze}.</p>
@@ -996,7 +996,7 @@ const WONDERS = {
 // The scourges after the Minotaur: from which age on each one comes, and on which finished land she wakes.
 // Talos needs no land: he marches around the whole map.
 const SCOURGES = { scylla: { age: 2, land: LAKE }, medusa: { age: 3, land: MOUNTAINS }, talos: { age: 4, land: null } };
-const HUNGER = { fish: 5, each: 2, last: 5 }; // of Scylla: how many fish, and the points for one from a chest and for the last one
+const HUNGER = { fish: 5, each: 2, last: 5, aTurn: 2 }; // of Scylla: how many fish, the points for one from a chest and for the last one, and how many somebody can give her in one turn
 const HUNGRY_EVENING = 2; // the points that each player loses in the evening who has not fed her that day
 const MIRROR_POINTS = 5; // for closing the lake in which Medusa sees herself
 const ELEPHANT_CARRIES = 2; // goods, for whoever lays its card: those that they have least of
@@ -2061,9 +2061,13 @@ class Civilisation {
     this.ages.addGift(player, this.bronzeStones(offered));
     return Civilisation.bronzePoints(offered);
   }
-  // One fish in a turn.
+  // How many fish this player can give Scylla now: those in the chest, at most two in a turn, and never more than she needs.
+  fishFor(player) {
+    const { hunger, givenNow } = this.scourges;
+    return Math.min(this.goods[player - 1][FISH], HUNGER.aTurn - givenNow, hunger);
+  }
   canFeed(player) {
-    return this.scourges.out === "scylla" && !this.scourges.isFed && this.goods[player - 1][FISH] > 0;
+    return this.fishFor(player) > 0;
   }
   // The buildings that this player can pay for and that belong here.
   buildingsFor(site, player, isSaving = false) {
@@ -2218,7 +2222,7 @@ class Scourges {
     this.out = null; // "scylla", "medusa", "talos" or null: never two at a time
     this.place = null; // the square where she is
     this.eaten = 0; // the fish that Scylla has had
-    this.isFed = false; // has somebody thrown her a fish in this turn?
+    this.givenNow = 0; // how many fish she got in this turn
     this.givers = new Set(); // who has fed her since the last evening
     this.met = new Set(); // who has had a turn while she was there
     this.visited = []; // the lands where Medusa has been
@@ -2272,14 +2276,14 @@ class Scourges {
   get isHungryForLast() {
     return this.eaten === HUNGER.fish - 1;
   }
-  // This player threw her a fish.
-  thank(player) {
-    this.isFed = true;
+  // This player threw her so many fish.
+  thank(player, count) {
+    this.givenNow += count;
     this.givers.add(player);
   }
   // This player has laid a card. "wasOut" is who was out before it.
   turnIsOver(player, wasOut) {
-    this.isFed = false;
+    this.givenNow = 0;
     if (wasOut === "scylla") this.met.add(player);
   }
   // Who has to feed her before the evening, or loses points.
@@ -2467,9 +2471,12 @@ class Score {
   addGift(player, more = 0) {
     this.addExtras([{ player, points: GIFT.now + more }]);
   }
-  // For a fish that somebody threw to Scylla.
-  addFish(player, isLast) {
-    this.addExtras([{ player, points: isLast ? HUNGER.last : HUNGER.each }]);
+  // What so many fish for Scylla bring. The last one that she needs brings more.
+  static pointsForFish(count, hasLast) {
+    return count * HUNGER.each + (hasLast ? HUNGER.last - HUNGER.each : 0);
+  }
+  addFish(player, count, hasLast) {
+    this.addExtras([{ player, points: Score.pointsForFish(count, hasLast) }]);
   }
   // For the lake that shows Medusa her face. The square is where the page shows the points.
   addMirror(player, square) {
@@ -2604,14 +2611,14 @@ class Rival {
     const each = canBuild ? place : eachRoad;
     return [1, 2].map((player) => (earners.includes(player) ? goods : 0) + (owners.includes(player) ? each : 0));
   }
-  // What it does before the card, or null: a wonder if it can, then the last fish for Scylla, then perhaps a gift,
+  // What it does before the card, or null: a wonder if it can, then the last one or two fish for Scylla, then perhaps a gift,
   // then a building, and otherwise a fish that no building needs.
   chooseDeed(civilisation, player, cardsLeft) {
     const { ages, scourges } = civilisation;
     const canFeed = civilisation.canFeed(player);
     const wonder = this.chooseWonder(civilisation, player);
     if (wonder) return wonder;
-    if (canFeed && scourges.isHungryForLast) return { isFish: true };
+    if (canFeed && civilisation.fishFor(player) === scourges.hunger) return { isFish: true }; // it can give all that she still needs
     const early = this.chooseUpgrade(civilisation, player, UPGRADE_WORTH.early);
     if (early) return early;
     if (civilisation.canGive(player) && this.wantsToGive(ages, player, cardsLeft)) return { isGift: true };
@@ -3285,15 +3292,15 @@ class Game {
       score.addGift(player, civilisation.give(player, kept));
     });
   }
-  // Throws Scylla a fish from the chest.
-  feed() {
+  // Throws Scylla one or two fish from the chest.
+  feed(count = 1) {
     const { civilisation, player, score, scourges } = this;
-    if (!this.canFeed) return;
+    if (!this.canFeed || count > civilisation.fishFor(player)) return;
     this.finishDeed(() => {
-      civilisation.pay(FISH, player);
-      score.addFish(player, scourges.isHungryForLast);
-      scourges.thank(player);
-      if (scourges.eat(1)) this.turnBack();
+      civilisation.pay(FISH.repeat(count), player);
+      score.addFish(player, count, count === scourges.hunger);
+      scourges.thank(player, count);
+      if (scourges.eat(count)) this.turnBack();
     });
   }
   // A scourge becomes again what she was, and Athena gets a stone for it.
@@ -3589,7 +3596,7 @@ const SUN_SEEN = 20; // pixels: no small sun is drawn smaller
 const PRIZE = { stands: 1100, flies: 900, leaveWithin: 1000, every: 260, arc: 0.28, size: { monster: 1.9, gift: 1.25 }, steps: 14 };
 const GLORY = { before: 900, after: 700 }; // milliseconds: the finished statue shines before the first points leave her, and after the last ones have landed
 const PAYDAY = { rises: 900, flies: 800, stays: 4000, counts: 900 }; // milliseconds: the points of the evening rise on the map, fly to their players, stand there added up, and count into the total
-const FEEDING = { flies: 1300, splash: 60 }; // milliseconds: a fish on its way to Scylla, and how long after it the splash is loudest
+const FEEDING = { flies: 1300, splash: 60, apart: 44 }; // milliseconds: a fish on its way to Scylla, and how long after it the splash is loudest; and pixels between two fish
 const POINTS_APART = 15; // from the middle of the card to the points above it and to the extra points below it
 // A new game: milliseconds until the last piece of the old world starts to fall, and how long each one falls.
 const CRUMBLE_WAIT = 900;
@@ -3665,7 +3672,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 75, made: "29 Dec 2026, 11:18" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 76, made: "29 Dec 2026, 11:49" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -3689,8 +3696,8 @@ const GROUND_SHAKES = "The last tile is laid. The ground shakes!";
 const CROWN_WAITS = 1500; // milliseconds: before the popup with the crown, and between two looks whether everything else is over
 const COLOSSUS_STANDS = { name: "The Colossus stands!" };
 const SAILING = { time: 22, wide: 18, from: 62 }; // a ship: seconds each way, how far it goes on its lake, and how far from its harbour, in hundredths of a card
-const HINT_STAYS = 5000; // milliseconds: the squares that help, and for Scylla how to turn her back, after a tap on her
-const HINT_CARD = 84; // pixels: on smaller cards the plate is drawn larger
+const ACTOR_NAMED = 900; // milliseconds: from a tap on the Minotaur, Circe or a princess to the medallion with the name
+const HINT_STAYS = 5000; // milliseconds: the squares that help, after a tap on Medusa
 const SCENE_STAYS = 3; // seconds: the smoke, the stars and the glitter, when a scourge comes or is turned back
 const MEDUSA_WALKS = 1600; // milliseconds
 const COLORS_BACK = { after: 1300, each: 500, lasts: 900 }; // milliseconds: when she is a girl again, how much later a card farther away, and how long each takes
@@ -5518,7 +5525,6 @@ const DUSK = `<clipPath id="duskRound"><circle r="46"/></clipPath><clipPath id="
 const ONE_FISH = "M-11,0Q-3,-9 6,-1L12,-6V6L6,1Q-3,9 -11,0z";
 const FACE_OF_MEDUSA = `<svg viewBox="-13 -27 26 26" aria-hidden="true">${SCOURGE_PICTURE.medusa}</svg>`;
 const FACE_OF_SCYLLA = `<svg viewBox="-11 -23 22 22" aria-hidden="true">${SCOURGE_PICTURE.scylla}</svg>`;
-const NO_FISH_TODAY = `<path d="${ONE_FISH}" fill="none" stroke="#5a6a78" stroke-width="2" stroke-dasharray="3 2.2"/>`;
 // The evening, 20 by 20: the sun sinks into the sea, with its rays and its light on the water. "belowLine" is the part of the round picture below a height.
 const belowLine = (y, fill) => { const x = Math.sqrt(100 - y * y).toFixed(2); return `<path d="M${-x},${y}A10,10 0 ${y < 0 ? 1 : 0} 0 ${x},${y}z" fill="${fill}"/>`; };
 const SETTING_SUN =
@@ -8138,6 +8144,16 @@ class Life {
   greet(element) {
     if (element.dataset.who === "beast") this.page.sounds.cry("minotaur");
     if (this.page.moving) this.cast.tapped = { who: element.dataset.who, age: 0 };
+    this.nameActor(element);
+  }
+  // First one sees how they answer, and then their medallion with the name. They may walk on, so it stands where they were tapped.
+  nameActor(element) {
+    const { explainer, signs, moving } = this.page;
+    const box = element.getBoundingClientRect();
+    const name = element.dataset.who.replace(/\d+$/, ""); // there can be several princesses
+    const tell = () => explainer.showBeside({ getBoundingClientRect: () => box }, explainer.creature(name));
+    if (moving) signs.later("poke", ACTOR_NAMED, tell);
+    else tell();
   }
   // The seconds since somebody tapped this one, or -1.
   tapAge(who) {
@@ -9575,7 +9591,7 @@ class Banner {
     const shootNow = game.readyCatapults.length > 0 ? " Or tap a catapult to shoot first." : "";
     if (this.page.aim) return { toDo: this.page.aim.target ? "Tap it again to shoot. It costs 1 stone." : `${name}, tap a tile or a building to aim at it.`, small: "Tap anywhere else to stop." };
     const giveNow = game.canGive ? ` Or tap ${Statue.nameAt(game.civilisation.ages.age)} to give something first.` : "";
-    const feedNow = game.canFeed ? " Or tap Scylla to give her a fish first." : "";
+    const feedNow = game.canFeed ? " Or tap Scylla to feed her first." : "";
     if (!game.hand)
       return {
         toDo: `${name}, take a tile.${build}${shootNow}${giveNow}${feedNow}`,
@@ -10114,20 +10130,15 @@ class ScourgeScene {
     this.begin();
   }
   begin() {
-    this.isAsked = false; // somebody looks at the points for a fish
+    this.isAsked = false; // the Owl or the Fox is about to throw a fish
     this.seen = null; // the story that was shown last
     this.effects = []; // smoke, stars and glitter: how to draw them, and when they started
     this.freed = null; // where Medusa was turned back, and when: from there the colours come back
     this.gain = null; // the last points for a fish or a mirror: whose, how many, where and when
-    this.hint = null; // somebody tapped her: who she is, the squares that help, and until when one sees it
+    this.hint = null; // somebody tapped Medusa: her name, the squares that help, and until when one sees them
   }
   get scourges() {
     return this.page.game.scourges;
-  }
-  // Can whoever has the turn throw a fish? For the computer it is shown only for a moment.
-  get mayFeed() {
-    const { canFeed, rivalsTurn } = this.page.game;
-    return canFeed && (!rivalsTurn || this.isAsked);
   }
   // In the middle of the water or the mountains of a card, or of the card itself.
   spotOf(square, land) {
@@ -10207,12 +10218,12 @@ class ScourgeScene {
   picture() {
     const { scourges } = this;
     if (!scourges) return "";
-    if (!this.mayFeed) this.isAsked = false;
+    if (!this.page.game.canFeed) this.isAsked = false;
     const calm = Object.entries(scourges.turned).map(([name, square]) => this.actorPicture(TURNS_INTO[name], this.spotOfScourge(name, square)));
     if (!scourges.out) return calm.join("");
     const spot = this.spotOfScourge(scourges.out, scourges.place);
     const more = scourges.out === "scylla" ? this.platesPicture() + this.fishPicture() : "";
-    const isButton = this.mayFeed ? ` role="button" tabindex="0" aria-label="Scylla: throw her a fish"` : "";
+    const isButton = scourges.out === "scylla" ? ` role="button" tabindex="0" aria-label="Scylla"` : "";
     return calm.join("") + this.actorPicture(scourges.out, spot, more, isButton);
   }
   actorPicture(name, { x, y }, more = "", isButton = "") {
@@ -10226,7 +10237,7 @@ class ScourgeScene {
     });
     return `<g transform="rotate(${this.view.turnOf(this.page.game.player)})">${plates.join("")}</g>`;
   }
-  // After the first tap: a fish, and what it brings.
+  // Before the Owl or the Fox throws a fish: the fish, and what it brings.
   fishPicture() {
     if (!this.isAsked) return "";
     const points = this.scourges.isHungryForLast ? HUNGER.last : HUNGER.each;
@@ -10322,12 +10333,13 @@ class ScourgeScene {
     this.page.signs.put("scourge", this.painter.signsAt({ x: spot.x, y: spot.y - 62 }, player, pointsSign(player, points, 0)), left, isNew);
     this.gain.isNew = false;
   }
-  // Whoever is poked moves and is explained. Scylla only leaps and dives, because her plate of pictures comes by itself.
+  // Whoever is poked moves, and then a medallion with the name explains it. Scylla's comes at once, because one can feed her there.
   act(name, body = this.page.canMove ? document.querySelector(`.scourge.${name} .acts`) : null) {
     const { out, place, turned } = this.scourges;
     const was = Object.keys(TURNS_INTO).find((one) => TURNS_INTO[one] === name); // who the friendly ones were
     const spot = out === name ? this.spotOfScourge(name, place) : this.spotOfScourge(was, turned[was]);
     const moves = this.page.poke.answer(name, body, name === "scylla" ? null : () => this.explain(name, spot));
+    if (name === "scylla") this.explain(name, spot);
     if (!moves) return;
     if (name === "talos") for (const start of STAMP.at) this.page.rage.shake(start, STAMP.strength, STAMP.lasts);
     if (name !== "scylla") return;
@@ -10335,7 +10347,7 @@ class ScourgeScene {
     this.effects.push({ draw, spot, start: performance.now() });
     this.page.life.effects.push({ draw, spots: [[spot.x, spot.y]], age: 0, lasts: 3 });
   }
-  // Somebody taps one of them: the dogs or the snakes snap, and a plate says how to turn her back.
+  // Somebody taps one of them: the dogs or the snakes snap, and a medallion says how to turn her back.
   // Who was turned back is only friendly, and says who she is, also while the other one is out.
   snap(element) {
     const { out, turned } = this.scourges;
@@ -10344,7 +10356,7 @@ class ScourgeScene {
     if (name) this.act(name, element.querySelector?.(".acts") ?? null);
     if (calm) return undefined;
     if (out) this.page.sounds.cry(out);
-    if (out && out !== "talos" && !this.hint) {
+    if (out === "medusa" && !this.hint) {
       this.hint = { name: out, places: this.page.game.mirrorPlaces, until: performance.now() + HINT_STAYS };
       this.showHint();
     }
@@ -10353,10 +10365,11 @@ class ScourgeScene {
     for (const part of element.querySelectorAll(".snaps")) part.animate(steps, { duration: 1000, iterations: HINT_STAYS / 1000 });
     return undefined;
   }
-  // The same plate as after a long press, above her head.
+  // The same plate as after a long press, above her head. Scylla's also has the buttons for a fish.
   explain(name, { x, y }) {
-    const { explainer } = this.page;
-    explainer.showOnMap(explainer.creature(name), { x, y, half: [40, 44] });
+    const { explainer, game } = this.page;
+    const words = name === "scylla" ? explainer.tribute(game.rival ? PERSON : game.player) : explainer.creature(name);
+    explainer.showOnMap(words, { x, y, half: name === "scylla" ? [52, 56] : [40, 44] });
   }
   // It goes on when the map is drawn again, and ends when she is turned back.
   showHint() {
@@ -10373,38 +10386,9 @@ class ScourgeScene {
       this.hint = null;
     });
   }
-  // For Medusa the squares that help. Above Scylla a plate, never smaller than one can read.
+  // The squares where a lake would be her mirror.
   hintPicture() {
-    const { name, places } = this.hint;
-    const mirrors = places.map((place) => onSquare(place, `<rect x="6" y="6" width="88" height="88" rx="8" fill="#14233f99" stroke="#bfe6f2" stroke-width="3" stroke-dasharray="8 6"/>${this.painter.facing(at(50, 46, 1.1, MIRROR))}`));
-    if (name === "medusa") return mirrors.join("");
-    const { x, y } = this.spotOfScourge(name, this.scourges.place);
-    const size = Math.max(1, HINT_CARD / this.view.cardSize);
-    const lines = this.waysForScylla();
-    const high = 34 * lines.length + 8;
-    const turn = this.view.turnOf(this.page.game.player);
-    const [right, down] = quarterTurns([50, 50 - 100 - (high / 2) * size], remainder(turn / 90, 4));
-    const half = [62 * size, (high / 2) * size];
-    const spot = this.view.inside({ x: x + right - 50, y: y + down - 50 }, ...(turn % 180 === 0 ? half : half.reverse()));
-    const plate = `<rect x="-62" y="${-high / 2}" width="124" height="${high}" rx="12" fill="#fff8e2" stroke="${INK}"/>${lines.map((line, i) => at(0, 21 - high / 2 + 34 * i, 1, line)).join("")}`;
-    return `<g transform="translate(${spot.x},${spot.y}) rotate(${turn}) scale(${size})">${plate}</g>`;
-  }
-  static hintText(x, text) {
-    return `<text x="${x}" y="7" font-size="20" font-weight="700" text-anchor="middle" fill="${INK}">${text}</text>`;
-  }
-  // The fish that she still needs; a finished lake gives fish; and so does a chest, for points. Who gives none loses points in the evening.
-  waysForScylla() {
-    const { hunger, isHungryForLast } = this.scourges;
-    const fish = (x, size = 0.8) => at(x, 0, size, GOOD_PICTURE[FISH]);
-    return [
-      `${ScourgeScene.hintText(-14, hunger)}<g opacity=".5">${fish(10)}</g>`,
-      `${this.lakeCard(-40)}${ScourgeScene.hintText(-14, "=")}${BRINGS[LAKE].split("").map((_, i) => fish(12 + i * 26)).join("")}`,
-      `${fish(-40)}${ScourgeScene.hintText(-14, "=")}${ScourgeScene.hintText(24, `+${isHungryForLast ? HUNGER.last : HUNGER.each}`)}`,
-      `${at(-40, 0, 1.05, NO_FISH_TODAY)}${at(-10, 0, 1.2, SETTING_SUN)}<text x="30" y="7" font-size="20" font-weight="700" text-anchor="middle" fill="${LOSS_RED}">\u2212${HUNGRY_EVENING}</text>`,
-    ];
-  }
-  lakeCard(x) {
-    return `<g transform="translate(${x - 14},-14) scale(.28)">${this.painter.cardPicture(new Card("PPLP"))}<rect width="100" height="100" fill="none" stroke="${INK}" stroke-width="4"/></g>`;
+    return this.hint.places.map((place) => onSquare(place, `<rect x="6" y="6" width="88" height="88" rx="8" fill="#14233f99" stroke="#bfe6f2" stroke-width="3" stroke-dasharray="8 6"/>${this.painter.facing(at(50, 46, 1.1, MIRROR))}`)).join("");
   }
 }
 
@@ -10810,7 +10794,7 @@ class Wonders {
   wakeFire() {
     if (this.flare !== null && this.now - this.flare < FLARES) return;
     this.flare = this.now;
-    this.page.sounds.play("fire");
+    this.page.sounds.play("flames");
   }
   speak(kind = "oracle") {
     if (this.saying && this.now - this.saying.start < SAYS) return;
@@ -11334,26 +11318,31 @@ class Explainer {
     if (siege.hasShot) return "One shot a turn.";
     return game.hand ? "First lay your tile." : "";
   }
-  // Scylla's head at the points of this player. Whoever can feed her now has a button, which is pale without a fish. The others read why not.
+  // Scylla, after a tap on her or on the points of this player. Whoever can feed her now has a button for one fish and one for two. Without a fish the button is pale. The others read why not.
   tribute(player) {
     const { eaten } = this.game.scourges;
     const { title, picture, box } = CREATURES.scylla;
     const lost = this.page.signs.lossOf(player);
     const rows = Explainer.creatureRows("scylla", { eaten });
     if (lost > 0) rows[0] = Explainer.everyEvening(-lost);
-    const why = this.whyNoFish(player);
-    const hasFish = this.game.civilisation.goods[player - 1][FISH] > 0;
-    const button = `<button ${hasFish ? "data-feeds" : "disabled"}><svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[FISH]}</svg>Give her a fish${hasFish ? "" : `<span class="hidden">, missing</span>`}</button>`;
-    return Explainer.plate({ picture, box, name: title, isLine: true }, rows, why ?? button);
+    return Explainer.plate({ picture, box, name: title, isLine: true }, rows, this.whyNoFish(player) ?? this.fishButtons(player));
+  }
+  fishButtons(player) {
+    const { hunger } = this.game.scourges;
+    const can = this.game.civilisation.fishFor(player);
+    const fish = `<svg viewBox="-16 -16 32 32" aria-hidden="true">${GOOD_PICTURE[FISH]}</svg>`;
+    if (can === 0) return `<button disabled>Give${fish}<span class="hidden">a fish, missing</span></button>`;
+    const button = (count) => `<button data-feeds="${count}">Give${fish.repeat(count)}<span class="hidden">${count} fish:</span>${Explainer.points(Score.pointsForFish(count, count === hunger))}</button>`;
+    return times(can, (i) => button(i + 1)).join("");
   }
   // Why this player cannot give her a fish now, or null when they can, or when only the fish is missing.
   whyNoFish(player) {
     const { game } = this;
     if (game.scourges.out !== "scylla") return "She is gone.";
     if (game.rival && player === COMPUTER) return `The ${game.rival.name} plays by itself.`;
+    if (player === game.player && game.scourges.givenNow === HUNGER.aTurn) return "Two fish a turn.";
     if (game.civilisation.goods[player - 1][FISH] === 0) return null;
     if (player !== game.player) return "Wait for your turn.";
-    if (game.scourges.isFed) return "One fish a turn.";
     if (game.hand) return "First lay your tile.";
     return game.canFeed ? null : "Wait a moment.";
   }
@@ -11742,6 +11731,7 @@ class Welcome {
 // ---------- What one hears.
 // "tape" is a recording and "level" its loudness. "isFuller" is for the tiles: stronger low tones, and loud and soft pressed together.
 const BOLTS = [780, 1750]; // when the lightning of Zeus hits; the first one is where the thunder begins
+const BLOWS = [1000, 2050, 3100]; // when the hammer of Hephaestus lands
 const FISTS = { first: 560, next: 380 }; // when the fists of Enceladus knock at a tile, in milliseconds
 // One rooster crows, and the others answer: when, in seconds, how much higher or lower, in half tones, and how loud.
 const ROOSTERS = [{ at: 0, pitch: 0, loud: 1 }, { at: 0.7, pitch: -3, loud: 0.55 }, { at: 1.4, pitch: 2, loud: 0.75 }, { at: 1.9, pitch: -1.5, loud: 0.4 }, { at: 2.4, pitch: 4, loud: 0.3 }];
@@ -11751,7 +11741,9 @@ const SOUND = {
   hit: { tape: "hit", level: 0.95 }, // the stone hits a card
   quake: { tape: "quake", level: 0.8 },
   wave: { tape: "wave", level: 0.8 },
-  fire: { tape: "fire", level: 0.8 },
+  // His recording has all three blows, so it begins when the first one lands. The second one is heard once more, because it is soft and the fire already roars.
+  fire: { tape: "fire", level: 0.8, parts: [{ at: BLOWS[0] / 1000 }, { at: BLOWS[1] / 1000, lasts: 0.4 }] },
+  flames: { tape: "fire", level: 0.8 }, // the altar, and Hephaestus when nothing moves
   bolt: { tape: "bolt", level: 0.8 },
   bolts: { tape: "bolt", level: 0.8, parts: [{ at: 0, fades: BOLTS[1] / 1000 - 0.07 }, { at: (BOLTS[1] - BOLTS[0]) / 1000 }] }, // the first thunder makes way for the second
   fist: { tape: "hit", level: 0.7 }, // Enceladus knocks at a tile
@@ -11795,7 +11787,7 @@ const SOUND = {
   avalanche: { tape: "avalanche", level: 0.9 },
   elephant: { tape: "trumpet", level: 0.33 },
   colossus: { tape: "colossus", level: 0.5 }, // he creaks while he bends down, and then a gong sounds
-  stomps: { tape: "stomps", level: 0.55 }, // Talos: his feet come down 0.48 and 1.2 seconds after the poke, like STAMP When a game begins the device is busy, so the first one may come later.
+  stomps: { tape: "stomps", level: 0.55, parts: [{ at: STAMP.at[0] / 1000 }] }, // Talos: his feet come down 0.48 and 1.2 seconds after the poke, like STAMP. When a game begins the device is busy, so the first one may come later.
   bouzouki: { tape: "bouzouki", level: 0.42, isSong: true }, // at the taverna, and the lyre waits
   dread: { tape: "dread", level: 0.6 }, // scary strings: the island begins to sink
   stadium: { tape: "stadium", level: 0.5 }, // the crowd rises to a roar in 2.6 seconds: exactly when the first runner comes in (RACE.runs)
@@ -11842,6 +11834,7 @@ class Speaker {
     return reader.decodeAudioData(bytes.buffer);
   }
   // Safari keeps the silence that MP3 puts before a recording, up to 0.1 seconds. So a sound begins where one hears something.
+  // A longer silence, which belongs to the picture, is left out too: such a sound says in "parts" when it begins.
   static silenceBefore(tape) {
     const data = tape.getChannelData(0);
     const first = data.findIndex((one) => Math.abs(one) > 0.01);
@@ -12069,11 +12062,15 @@ class Speaker {
     source.start(at, Speaker.silenceBefore(tape));
     return source;
   }
-  // One of several times that a recording is heard. "from" is when the first one begins.
-  static playPart(context, tape, out, from, { at, pitch = 0, fades }) {
+  // One of several times that a recording is heard, or one that must begin at its moment. "from" is when the first one begins, and "lasts" how much one hears of it.
+  static playPart(context, tape, out, from, { at, pitch = 0, fades, lasts }) {
     const source = Speaker.replay(context, tape, out, from + at, pitch === 0 ? 0 : HIGHER / 2);
     source.playbackRate.value *= 2 ** (pitch / 12);
     if (fades) out.gain.setTargetAtTime(out.gain.value * 0.3, from + fades, 0.03);
+    if (lasts) {
+      out.gain.setTargetAtTime(0, from + at + lasts - 0.12, 0.03); // it does not break off
+      source.stop(from + at + lasts);
+    }
   }
   static swell(context, tape, out, at, level) {
     const source = Speaker.goRound(context, tape, out, INSECTS.cicadas, at);
@@ -12796,7 +12793,7 @@ class Flights {
     this.ownChest = null; // alone: the own chest while it stays in the bar, with the goods that still fly to it
     this.flown = null; // the goods that flew last
     this.lastStone = Promise.resolve(); // over when the newest stone has landed in Athena
-    this.thrown = null; // a fish for Scylla: who throws it, and from where
+    this.thrown = null; // fish for Scylla: who throws them, how many, and from where
   }
   get game() {
     return this.page.game;
@@ -12835,12 +12832,17 @@ class Flights {
     this.thrown = null;
     if (!civilisation || !this.page.canMove) return;
     const scylla = byId("map").querySelector(".scylla, .nymph");
-    if (thrown?.from && scylla) this.fly(FISH, thrown.player, Flights.middleOfBox(thrown.from), scylla, FEEDING.flies);
+    if (thrown?.from && scylla) this.throwFish(thrown, scylla);
     if (brought === this.flown) return;
     this.flown = brought;
     const lines = [...new Set(brought.map(({ player }) => player))];
     const inLine = (one) => brought.filter(({ player }) => player === one.player).indexOf(one);
     brought.forEach((one) => this.fly(one.good, one.player, this.riseOf(one, inLine(one), lines.indexOf(one.player)), this.page.banner.placeInChest(one.player, one.good)));
+  }
+  // Two fish fly side by side.
+  throwFish({ player, from, count }, scylla) {
+    const { x, y } = Flights.middleOfBox(from);
+    for (let i = 0; i < count; i++) this.fly(FISH, player, { x: x + (i - (count - 1) / 2) * FEEDING.apart, y }, scylla, FEEDING.flies);
   }
   // Where a good comes from on its card: from its land, or out of the chest of a treasure, or from the elephant.
   static sourceOf({ good, from }, { edges }) {
@@ -13042,7 +13044,6 @@ class Flights {
 // Draws the game on the screen. It puts the map together from what its helpers make, and it has the clock that moves them.
 // Shows a catastrophe: the god comes, large, and the tiles break at the moment of the blow. A plate says who it was and why here.
 const RAGE = { waits: 900, points: 2200, glide: 450, name: 3000 }; // milliseconds
-const BLOWS = [1000, 2050, 3100]; // when the hammer of Hephaestus lands: his sound has its blows there too
 const EMBER = "#ff7a1a";
 const GLOW = "#ffd34d";
 const BOLT_PATH = "M4,-190L-20,-128L2,-122L-26,-62L0,-58L-12,0L26,-76L4,-80L34,-138L12,-142L30,-190z";
@@ -13143,7 +13144,7 @@ class Rage {
   // What one hears of a blow, and after how many seconds. Every tile that is struck has its own sound at that moment.
   // The hammer has its three blows in its recording, and Poseidon strikes once for all tiles.
   static soundsOf({ kind, tiles }, canMove) {
-    if (!canMove) return [[kind === "shot" ? "hit" : kind, 0]];
+    if (!canMove) return [[{ shot: "hit", fire: "flames" }[kind] ?? kind, 0]];
     if (kind === "bolt" && tiles.length > 1) return [["bolts", 0]];
     if (kind === "quake") return [[kind, 0], ...Rage.fistsFor(tiles).map((at) => ["fist", at / 1000])];
     if (kind === "shot") return [[kind, 0], ["hit", SHOT.lands / 1000]];
@@ -13718,19 +13719,19 @@ class Page {
     this.statue.thank([{ player, points }]);
     return this.draw();
   }
-  // A fish flies from the chest to Scylla.
-  feed() {
+  // One or two fish fly from the chest to Scylla.
+  feed(count = 1) {
     const { player, score, scourges } = this.game;
     const { place } = scourges;
     const before = score.totals[player - 1];
     const from = this.moving && this.banner.placeInChest(player, FISH)?.getBoundingClientRect();
     const signs = this.canMove ? [...document.querySelectorAll(`.player[data-player="${player}"] > .tribute`)].map((one) => one.getBoundingClientRect()) : [];
     const sign = signs.find(({ width }) => width > 0); // a bar that is not on the screen has one too
-    this.doDeed(() => this.game.feed());
+    this.doDeed(() => this.game.feed(count));
     if (sign) this.signs.keepUntilSplash(player, () => Flights.puff(sign.left + sign.width / 2, sign.top + sign.height / 2));
     this.scourgeScene.isAsked = false;
     if (scourges.out) this.scourgeScene.thank(player, score.totals[player - 1] - before, place); // the last fish: see Signs.notePrizes
-    this.flights.thrown = { player, from };
+    this.flights.thrown = { player, from, count };
     return this.draw();
   }
   // "shown" is how Athena looked before a building, if its stone flies to her. The stones of other deeds fall into their place.
@@ -14730,7 +14731,7 @@ class Controls {
   readChests() {
     byId("purse").onclick = ({ target }) => this.tapPurse(target);
     for (const id of ["panel", "other", "bars"]) byId(id).addEventListener("click", (event) => this.tapTribute(event));
-    byId("plate").onclick = ({ target }) => this.feedFromPlate(target);
+    byId("plate").onclick = ({ target }) => this.tapPlate(target);
     byId("other").onclick = ({ target }) => this.tapOther(target);
     byId("bars").onclick = ({ target }) => this.tapBars(target);
     byId("prices").onclick = ({ target }) => this.tapPrices(target);
@@ -14950,10 +14951,11 @@ class Controls {
     if (!plate) return;
     explainer.showBeside(plate, explainer.tribute(player), player);
   }
-  feedFromPlate(target) {
-    if (!target.closest("[data-feeds]")) return;
+  // A tap anywhere on the medallion closes it, and never reaches the map below. Its buttons also do their work.
+  tapPlate(target) {
+    const button = target.closest("[data-feeds]");
     this.page.explainer.hide();
-    if (this.mayPlay && this.page.game.canFeed) this.page.feed();
+    if (button && this.mayPlay && this.page.game.canFeed) this.page.feed(Number(button.dataset.feeds));
   }
   // The chest of the other one of two players, and those around the table.
   tapOther(target) {
@@ -15013,25 +15015,6 @@ class Controls {
     page.kept = civilisation.keptAfter(dataset.good, player, page.kept);
     this.page.draw();
     this.focusOn(`[data-good="${dataset.good}"]`);
-  }
-  // The first tap shows a fish and its points, and the second one throws it. Who cannot do that only gets a snap.
-  tapScylla(element) {
-    const { game, scourgeScene } = this.page;
-    if (!this.mayPlay || !game.canFeed) return scourgeScene.snap(element);
-    if (scourgeScene.isAsked) return this.page.feed();
-    scourgeScene.isAsked = true;
-    this.page.sounds.cry("scylla");
-    this.page.draw();
-    scourgeScene.act("scylla");
-    this.focusOn(".scylla");
-    return undefined;
-  }
-  closeFish() {
-    const { page } = this;
-    if (!page.scourgeScene.isAsked || !this.mayPlay) return false;
-    page.scourgeScene.isAsked = false;
-    page.draw();
-    return true;
   }
   closePrice() {
     const { page } = this;
@@ -15260,7 +15243,7 @@ class Controls {
   startHold({ target, clientX, clientY, button, isPrimary }) {
     this.endHold();
     this.page.signs.cancel("poke");
-    if (target.closest?.("#plate button")) return; // it goes when the button has done its work
+    if (target.closest?.("#plate")) return; // the click closes it
     this.page.explainer.hide();
     this.page.explainer.hideTip();
     this.held = false;
@@ -15387,14 +15370,12 @@ class Controls {
     if (page.aim) return target.closest(".target") ? this.aimAt(target.closest(".target")) : this.closeAim();
     if (page.openSite && !target.closest(".choice")) return this.closeFan();
     if (this.closePrice()) return undefined;
-    if (!target.closest(".scylla") && this.closeFish()) return undefined;
     if (target.closest(".offered")) return this.keep(target.closest(".offered"));
     const inFront = [
       [".choice", (choice) => this.build(choice)],
       [".siege", (siege) => this.openAim(siege)],
       [".site", (site) => this.openFan(site)],
       [".square", (square) => this.chooseSquare(square)],
-      [".scylla", (scylla) => this.tapScylla(scylla)],
       [".scourge", (scourge) => page.scourgeScene.snap(scourge)],
       [".actor", (actor) => page.life.greet(actor)],
       [".pays", (sun) => this.tapSun(Number(sun.dataset.payer), clientX, clientY)],
@@ -15478,7 +15459,7 @@ class Controls {
     };
     addEventListener("keydown", (event) => {
       const { key, target } = event;
-      page.explainer.hide();
+      if (key === "Escape" || !target.closest?.("#plate")) page.explainer.hide(); // its buttons work with the keyboard too
       // A key that is held down repeats. Only the arrow keys may do that.
       if (event.repeat && !(key in arrows) && key !== "Tab") event.preventDefault();
       else if (!page.crumbling && !dialogIsOpen() && !event.ctrlKey && !event.metaKey && !event.altKey)
@@ -15491,7 +15472,6 @@ class Controls {
       this.closeAim();
       this.closeFan();
       this.closePrice();
-      this.closeFish();
       return;
     }
     const action = this.tapWithKey(key, target) ?? actions[key];
@@ -15508,7 +15488,7 @@ class Controls {
       ".siege": (siege) => this.openAim(siege),
       ".target": (target) => this.aimAt(target),
       ".offered": (offered) => this.keep(offered),
-      ".scylla": (scylla) => this.tapScylla(scylla),
+      ".scylla": (scylla) => this.page.scourgeScene.snap(scylla),
       ".choice": (choice) => this.build(choice),
       ".offer": () => this.tapStatue({ target }),
       ".gift": () => this.give(),

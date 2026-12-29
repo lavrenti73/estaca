@@ -54,16 +54,27 @@ test("D718: a slow device leaves no sound out, and a new game silences what has 
   same(taken.heard, ["cannon"]);
 });
 
-const actor = (who) => ({ dataset: { who } });
+const actor = (who) => ({ dataset: { who }, getBoundingClientRect: () => ({ left: 0, top: 0, width: 40, height: 60 }) });
 test("D719, D720: a tap on the Minotaur makes him roar, and one on a princess or Circe is silent", () => {
   const { page, cries } = listening({ board: {} });
   page.life.cast = {};
+  Object.assign(page.explainer, { showBeside() {} });
+  page.signs.later = () => {};
   for (const who of ["princess0", "circe", "beast"]) page.life.greet(actor(who));
   same(cries, ["minotaur"]);
   same(page.life.cast.tapped, { who: "beast", age: 0 }, "and he hops as before");
   page.moving = false;
   page.life.greet(actor("beast"));
   same(cries, ["minotaur", "minotaur"], "also when nothing moves");
+});
+
+test("D1052: the Minotaur, Circe and a princess show their name in a medallion after a tap", () => {
+  const { page } = listening({ board: {} }), shown = [];
+  page.life.cast = {};
+  page.explainer.showBeside = (_, words) => shown.push(words.match(/<h3>(.*?)<\/h3>/)[1]);
+  page.signs.later = (name, wait, tell) => { same([name, wait], ["poke", 900]); tell(); };
+  for (const who of ["princess0", "circe", "beast"]) page.life.greet(actor(who));
+  same(shown, ["The princess", "Circe", "The Minotaur"]);
 });
 
 test("D720: he roars when a tap makes him look out of the labyrinth, once while he looks out", () => {
@@ -97,16 +108,16 @@ test("D719, D720: Scylla, Medusa and Talos answer a tap with their noise, and wh
   same(cries, []);
 });
 
-test("D719: with a fish, the first tap on Scylla has her noise and the second only throws the fish", () => {
+
+test("D719: a tap on the button that feeds Scylla does not make her cry", () => {
   const { page, cries } = scourgePage("scylla"), calls = [];
   page.game.canFeed = true;
-  Object.assign(page, { draw() {}, feed: () => calls.push("fish") });
-  const controls = Object.assign(controlsOf(page), { focusOn() {} });
+  page.explainer.hide = () => {};
+  page.feed = (count) => calls.push(count);
+  const controls = controlsOf(page);
   Object.defineProperty(controls, "mayPlay", { value: true });
-  controls.tapScylla({});
-  same([cries, calls], [["scylla"], []]);
-  controls.tapScylla({});
-  same([cries, calls], [["scylla"], ["fish"]]);
+  controls.tapPlate({ closest: () => ({ dataset: { feeds: "2" } }) });
+  same([cries, calls], [[], [2]]);
 });
 
 test("D721: each monster has one voice, for a tap and for when it comes", () => {

@@ -109,7 +109,7 @@ test("D441: she needs five fish, one less after each, and none when she is not o
 });
 
 test("D442: \"How to play\" says how to get fish for her", () => {
-  assert.match(readAloud(html).replace(/<[^>]*>/g, ""), /Scylla wakes up.*Tap her to give her one.*Close a lake to get more fish/);
+  assert.match(readAloud(html).replace(/<[^>]*>/g, ""), /Scylla wakes up.*Tap her to feed her.*Close a lake to get more fish/);
 });
 
 test("D418: while she is out no ship pays and no harbour can be built", () => {
@@ -137,29 +137,42 @@ test("D421: throwing a fish is a deed, and other deeds can follow", () => {
   Object.assign(game.civilisation.goods[0], { W: 1, O: 1, M: 1 });
   same([game.canFeed, game.canGive], [true, true]);
   game.act({ isFish: true });
-  same([game.canFeed, game.canGive, game.civilisation.goods[0].L, game.player], [false, true, 1, 1]);
+  same([game.canFeed, game.canGive, game.civilisation.goods[0].L, game.player], [true, true, 1, 1]);
 });
 
-test("D572: one fish in a turn: a second one stays in the chest, and the next player can throw one again", () => {
+test("D572: one or two fish in a turn: a third one stays in the chest, and the next player can throw two again", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, awaited: [], cards: ["PPPP"] });
-  fish(game, 1, 2);
-  fish(game, 2, 1);
+  fish(game, 1, 3);
+  fish(game, 2, 2);
+  game.feed(3);
+  same([game.civilisation.goods[0].L, scourgesOf(game).eaten], [3, 0], "three at once are too many");
+  game.feed(2);
   game.feed();
-  game.feed();
-  same([game.civilisation.goods[0].L, scourgesOf(game).eaten, game.score.totals, game.canFeed], [1, 1, [2, 0], false]);
+  same([game.civilisation.goods[0].L, scourgesOf(game).eaten, game.score.totals, game.canFeed], [1, 2, [4, 0], false]);
   const { row, column } = (game.reveal(), game.places[0]);
   lay(game, row, column);
-  same([game.player, game.canFeed], [2, true]);
+  same([game.player, game.civilisation.fishFor(2)], [2, 2]);
 });
 
-test("D572: the Owl and the Fox throw one, and then take their card", () => {
+test("D1048: two fish at once bring 2 and 5 when she needs no more, and nobody can give more than she needs", () => {
+  const game = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 3, awaited: [] });
+  fish(game, 1, 3);
+  game.feed(2);
+  same([game.score.totals[0], scourgesOf(game).out, game.civilisation.goods[0].L], [7, null, 1]);
+  const last = gameWith({ out: "scylla", place: { row: 0, column: 0 }, eaten: 4, awaited: [] });
+  fish(last, 1, 3);
+  same(last.civilisation.fishFor(1), 1);
+});
+
+test("D1048: the Owl and the Fox throw two when they have enough, and then take their card", () => {
   for (const name of ["Owl", "Fox"]) {
     const game = gameWith({ out: "scylla", place: { row: 0, column: 9 }, awaited: [] });
     Object.assign(game, { rival: new Rival(name, () => 0), player: 2 });
     game.civilisation.fillChests(2, "");
     fish(game, 2, 4);
     game.act(game.rivalsDeed);
-    same([game.civilisation.goods[1].L, scourgesOf(game).eaten, game.rivalsDeed?.isFish ?? false], [3, 1, false]);
+    game.act(game.rivalsDeed);
+    same([game.civilisation.goods[1].L, scourgesOf(game).eaten, game.rivalsDeed?.isFish ?? false], [2, 2, false]);
   }
 });
 
@@ -177,7 +190,7 @@ test("D421: with a card in the hand, or when she is not there, nobody throws", (
 test("D422: 2 points for a fish, and 5 for the last one", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 0 }, awaited: [] }), points = [];
   fish(game, 1, 5);
-  for (let i = 0; i < 5; i++) { scourgesOf(game).isFed = false; game.feed(); points.push(game.score.totals[0]); }
+  for (let i = 0; i < 5; i++) { scourgesOf(game).givenNow = 0; game.feed(); points.push(game.score.totals[0]); }
   same(points, [2, 4, 6, 8, 13]);
 });
 
@@ -315,10 +328,10 @@ test("D434: whole games with every scourge and every rival end, and never two sc
   assert.ok(seen.has("scylla"));
 });
 
-test("D575: it knows that she needs five fish, and whether somebody has thrown one in this turn", () => {
+test("D575: it knows that she needs five fish, and how many somebody has thrown in this turn", () => {
   const game = gameWith({ out: "scylla", place: { row: 0, column: 9 } });
   fish(game, 1, 1);
-  const before = [scourgesOf(game).hunger, scourgesOf(game).isFed];
+  const before = [scourgesOf(game).hunger, scourgesOf(game).givenNow];
   game.feed();
-  same([before, [scourgesOf(game).hunger, scourgesOf(game).isFed]], [[5, false], [4, true]]);
+  same([before, [scourgesOf(game).hunger, scourgesOf(game).givenNow]], [[5, 0], [4, 1]]);
 });

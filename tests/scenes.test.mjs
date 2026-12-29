@@ -160,7 +160,7 @@ test("D594: the Owl and the Fox wait until the scene is over", async () => {
 test("D599: no text about Scylla sounds as if she needed a fish in every turn", () => {
   assert.doesNotMatch(html, /fish(<\/b>)?,? (one )?each turn/);
   assert.match(html, /She needs <b>\{5 fish\}<\/b>, and everybody can help/);
-  assert.match(html, /You can give her <b>\{1 fish\} in a turn<\/b>/);
+  assert.match(html, /You can give her <b>1 or \{2 fish\} in a turn<\/b>/);
 });
 
 test("D596: the (x) closes the picture in half a second, and then the next one comes", () => {
