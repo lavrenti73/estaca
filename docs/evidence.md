@@ -581,7 +581,7 @@ The machine of the measurement has no graphics chip. There, putting the sheets o
 | Implementation | Design | `verify.mjs`: no gap. All 1432 tests pass. The new tests were written together with the code, not before it. The test of D1099 was seen to fail without its repair |
 | R571 | | The rate stays at 30 pictures a second, and no picture is simpler |
 | R572, the looks | | Pictures of both versions compared: the same things in the same places. Only the softness of some edges differs, by less than a pixel |
-| R572, the taps | | 92 things clicked in both versions on two late maps in Chromium: the same movement and the same popup each time. 38 of the 92 lay outside the window and were not clicked |
+| R572, the taps | | 50 things clicked in both versions on two late maps in Chromium: the same movement and the same popup each time. 42 more lay outside the window and were not clicked |
 | Whole games by script | | They end, with the Owl, the Fox and two people. One error, also in version 81, was found and repaired (D1099) |
 
 Not checked: a real Mac, Safari itself, a real iPad. No code review.
