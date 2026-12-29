@@ -88,7 +88,7 @@ test("D582: a whole evening: who fed her keeps the points, and who did not loses
 });
 
 test("D582: when she is full, or was not there, the evening costs nothing", () => {
-  const full = gameWith({ evening: 2, fish: 1, eaten: 4 });
+  const full = gameWith({ evening: 2, fish: 1, eaten: 3 });
   full.feed();
   for (let i = 0; i < 2; i++) layOne(full);
   assert.equal(scourgesOf(full).out === "scylla", false);
@@ -165,16 +165,16 @@ test("D585: in the evening the sign shows what a player lost, and it goes after 
   same([wordsOf(page.banner.tribute(2)), drawn], ["", 2]);
 });
 
-test("D962: a tap on the sign opens her five fish, and a button or one short reason why not", () => {
+test("D962: a tap on the sign opens her four fish, and a button or one short reason why not", () => {
   const words = (game, player) => wordsOf(pageWith(game).explainer.tribute(player));
   const game = gameWith({ fish: 1 });
-  assert.match(words(game, 1), /^Scylla Every evening : −2 in the evening Wants : fish 2 fish 2 fish 2 fish 2 fish 5 Give 1 fish: \+2$/);
+  assert.match(words(game, 1), /^Scylla Every evening : −2 in the evening Wants : fish 2 fish 2 fish 2 fish 5 Give 1 fish: \+2$/);
   assert.match(words(game, 2), /Wait for your turn\.$/);
   game.civilisation.goods[0].L = 3;
   assert.match(words(game, 1), /Give 1 fish: \+2 Give 2 fish: \+4$/);
-  scourgesOf(game).eaten = 3;
+  scourgesOf(game).eaten = 2;
   assert.match(words(game, 1), /Give 1 fish: \+2 Give 2 fish: \+7$/, "the last one brings 5");
-  scourgesOf(game).eaten = 4;
+  scourgesOf(game).eaten = 3;
   assert.match(words(game, 1), /fish 5 Give 1 fish: \+5$/, "never more than she needs");
   scourgesOf(game).eaten = 0;
   game.feed();

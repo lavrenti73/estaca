@@ -80,7 +80,7 @@ test("D518, D960: every creature has its name, what it takes, what it wants and 
   const game = gameWith([], { out: "medusa", place: { row: 0, column: 0 } });
   const says = (name) => wordsAt(game, 50, 50, { inFront: `.${name}` });
   assert.match(says("medusa"), /Medusa Takes: all near her Wants: a closed lake = \+5/);
-  assert.match(says("scylla"), /Scylla Every evening: −2 in the evening Wants: (fish ?2 ){4}fish ?5/);
+  assert.match(says("scylla"), /Scylla Every evening: −2 in the evening Wants: (fish ?2 ){3}fish ?5/);
   assert.match(says("beast"), /^\s*The Minotaur Takes: 8 squares Wants: a temple = \+5/);
   for (const [name, part] of [["nymph", "Was: Scylla + fish"], ["girl", "Was: Medusa + a closed lake"], ["circe", "Looks for: the Minotaur = +5"], ["princess", "Was: The Minotaur + Circe"], ["guard", "Cost: 1 coin = a road across"], ["balloon", "Cost: 1 coin = a road across"]])
     assert.ok(says(name).includes(part), says(name));

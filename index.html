@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="76">
+<meta name="version" content="77">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -438,8 +438,9 @@
   /* A round picture in front of the map. It takes no touch, so that nobody has to wait for its end. */
   #scene { position: absolute; left: 0; top: 0; pointer-events: none; filter: drop-shadow(0 6px 18px #0009); }
   /* A moment later a tap anywhere on it closes it. Until then a tap still reaches the map, for which it was meant.
-     The round frame takes the tap and not what is drawn in it: that is drawn anew all the time, and then the browser reports no click. */
-  #scene.ready { border-radius: 50%; pointer-events: auto; cursor: pointer; } #scene > * { pointer-events: none; }
+     The round frame takes the tap and not what is drawn in it: that is drawn anew all the time, and then the browser reports no click.
+     "overflow" keeps the round frame from cutting off the points at its edge. */
+  #scene.ready { overflow: visible; border-radius: 50%; pointer-events: auto; cursor: pointer; } #scene > * { pointer-events: none; }
   #sceneWords { position: absolute; left: 0; top: 0; transform-origin: 0 0; box-sizing: border-box; width: max-content; color: var(--dark); filter: drop-shadow(0 4px 10px #0007); pointer-events: none; }
   #scene, #closeScene { transform-origin: 0 0; }
   #sceneWords.ready { pointer-events: auto; cursor: pointer; } #sceneWords h3 { width: max-content; font-size: 22px; }
@@ -877,9 +878,9 @@
   <p class="civRule"><svg viewBox="-6 -16 108 154" data-picture="athena"></svg><span>We all build one big <b>statue of Athena</b>. Give her any <b>3 different goods</b>, and she gets <b>3 stones</b> in your colour. You get <b>3 points</b>. You can give her <b>one gift in a turn</b>. Every new building and every upgrade gives her <b>1</b> white stone.</span></p>
   <p>Is the statue finished? Then <b>a new age</b> begins, and each of your gifts gives you <b>4 points</b> more. If it is never finished, you get nothing more. The player with the most gifts gets the <b>first new tile</b>.</p>
   <p><b>The Archaic Age:</b> ships sail. <b>6 new tiles</b> come into the pile, and each has a ship. Three of them have an olive grove, and two more temples come. Every harbour has a ship too. Each ship brings its owner <b>1 point</b> every evening. The point of a harbour comes with its ship now, so it is not a second one.</p>
-  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>{5 fish}</b>, and everybody can help. <b>Tap her</b> to feed her: you get <b>2 points</b> for each {fish}, and <b>5</b> for the last one. You can give her <b>1 or {2 fish} in a turn</b>. Close a lake to get more {fish}.</span></p>
+  <p class="civRule"><svg viewBox="-34 -30 68 54" data-picture="scylla"></svg><span>But <b>Scylla</b> wakes up in a lake. She is hungry! Ships bring no points now, and nobody builds a harbour. She needs <b>{4 fish}</b>, and everybody can help. <b>Tap her</b> to feed her: you get <b>2 points</b> for each {fish}, and <b>5</b> for the last one. You can give her <b>1 or {2 fish} in a turn</b>. Close a lake to get more {fish}.</span></p>
   <p><b>Every evening</b> Scylla looks who gave her {1 fish} that day. Did you give her none? Then you <b>lose 2 points</b>. Her head stands at your points as long as she is there. Do you see <b>−2</b> beside it? Then she still waits for your {fish}. <b>Tap your points</b>: there you can give it. Did you have no turn since she woke up? Then you lose nothing. You never have less than 0 points.</p>
-  <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>{5 fish}</b> she is a friendly <b>nymph</b> again.</span></p>
+  <p class="civRule"><svg viewBox="-24 -32 48 54" data-picture="nymph"></svg><span>After <b>{4 fish}</b> she is a friendly <b>nymph</b> again.</span></p>
   <p><b>The Classical Age:</b> build a <b>wonder</b> for any <b>3 different goods</b>. You need a closed land with one of your tiles and no building: a lake for a <b>lighthouse</b>, mountains for an <b>oracle</b>, a grove for a <b>stadium</b>. A wonder gives <b>12 points</b>, and <b>2 every evening</b>. There is only one of each. Tap it, and it moves. If you can build a wonder in a place, you cannot build anything else there. <b>6 new tiles</b> come into the pile, and each has a <b>treasure</b>, an open chest of gold. It gives you 1 good, the one you have least of, but never {bronze}.</p>
   <p class="civRule"><svg viewBox="-52 -54 104 88" data-picture="upgraded"></svg><span><b>Upgrades:</b> from the Classical Age on you can make each of your buildings bigger, <b>once</b>. Tap the <b>gold arrow</b> on it and pay its price again. Then it gives <b>3 points more every evening</b>, or 2 in a long game. So do it <b>early</b>! After the last evening it is too late. Wonders and catapults have no upgrade. Is the building stone, or is its land open? Then the upgrade waits too.</span></p>
   <p class="civRule"><svg viewBox="-33 -33 66 66" data-picture="closedLake"></svg><span>A <b>golden ring</b> means: <b>closed all around</b>. So this is a closed lake.</span></p>
@@ -995,7 +996,7 @@ const WONDERS = {
 // The scourges after the Minotaur: from which age on each one comes, and on which finished land she wakes.
 // Talos needs no land: he marches around the whole map.
 const SCOURGES = { scylla: { age: 2, land: LAKE }, medusa: { age: 3, land: MOUNTAINS }, talos: { age: 4, land: null } };
-const HUNGER = { fish: 5, each: 2, last: 5, aTurn: 2 }; // of Scylla: how many fish, the points for one from a chest and for the last one, and how many somebody can give her in one turn
+const HUNGER = { fish: 4, each: 2, last: 5, aTurn: 2 }; // of Scylla: how many fish, the points for one from a chest and for the last one, and how many somebody can give her in one turn
 const HUNGRY_EVENING = 2; // the points that each player loses in the evening who has not fed her that day
 const MIRROR_POINTS = 5; // for closing the lake in which Medusa sees herself
 const ELEPHANT_CARRIES = 2; // goods, for whoever lays its card: those that they have least of
@@ -2212,7 +2213,7 @@ class Coast {
   }
 }
 
-// The scourges that come after the Minotaur, each once in a game. Scylla sits in a lake until she has had five fish.
+// The scourges that come after the Minotaur, each once in a game. Scylla sits in a lake until she has had four fish.
 // Medusa walks over the map, and what is near her is stone, until somebody closes a lake and she sees herself in it. Talos marches around the map and throws rocks at ships, until the plug in his heel is out.
 // Nobody is killed: Scylla becomes a nymph again, Medusa a girl, and Talos falls asleep as a statue.
 class Scourges {
@@ -3671,7 +3672,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 76, made: "29 Dec 2026, 11:49" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 77, made: "29 Dec 2026, 11:59" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -11252,7 +11253,7 @@ class Explainer {
       balloon: () => cross,
     }[name]();
   }
-  // What a creature wants more than once, such as her five fish: each with its points below it. What it has had is bright, and its points are pale.
+  // What a creature wants more than once, such as her four fish: each with its points below it. What it has had is bright, and its points are pale.
   static steps(number, done, { each, last }, [box, picture, says]) {
     const step = (i) => {
       const isDone = i < done;

@@ -68,7 +68,7 @@ test("D615: the picture takes a tap from 0.6 seconds on", () => {
   same([0.1, 0.5, 0.7, 5].map(isReady), [false, false, true, true]);
   assert.match(html, /#scene \{[^}]*pointer-events: none/, "until then a tap goes to the map");
   // The frame takes the tap: what is drawn in it is drawn anew between the press and the click.
-  assert.match(html, /#scene\.ready \{ border-radius: 50%; pointer-events: auto; cursor: pointer; \} #scene > \* \{ pointer-events: none; \}/);
+  assert.match(html, /#scene\.ready \{ overflow: visible; border-radius: 50%; pointer-events: auto; cursor: pointer; \} #scene > \* \{ pointer-events: none; \}/);
 });
 
 test("D616: a tap on the picture closes it as the (x) does", () => {

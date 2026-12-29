@@ -760,5 +760,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R541 | 65 | A tap on any creature opens its medallion with its name. In Scylla's one can also feed her, when one may. (It changes R233.) | N225 | Somebody taps a creature and sees no name. |
 | R542 | 65 | A player can give Scylla one or two fish in a turn, but never more than she still needs. The Owl and the Fox can too. (It changes R298.) | N226 | Somebody has two fish, she needs two, and they can give only one in their turn. |
 | R543 | 65 | A tap anywhere on a medallion closes it, with a finger or with the mouse. The tap does nothing on the map below, and a button in it still does its work. | N227 | A tap on a medallion leaves it open, or it also answers on the map. |
+| R544 | 65 | Scylla needs four fish instead of five. Everything that says or shows the number says four. (It changes R298 and R308.) | N226 | Somebody gives her four fish and she stays, or a text or a picture says another number. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
