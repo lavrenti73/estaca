@@ -255,6 +255,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N241 | "do think some of the new monsters can interact with each other, just for the fun of it?", "they could walk where ever they want :)" | (not asked) |
 | N242 | "if someone places the entry to hades, the map rotates and we can place laberynthian titles - and we go back until all of them are placed", "it is about building structures: they bring just points - nothing else", "at least 10 [rounds] for 2 playrs" | (not asked) |
 | N243 | "maybe it is a colab game and we need to chase the ghosts together?", "the more we get, the more points we get?" | (not asked) |
+| N245 | "maybe that is the game... it is a chance game.. whoever placed the winner wins?", "it's like the daily income", "the daily fight :)", "it happens whenever it happens during the day and they go home and get better for the next day:)", "all the mini monsters can fight..", and on the Harpies: "sometimes they are stuttering, while the rest behaves well" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -828,5 +829,13 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R594 | 72 | The sinking island never lasts longer than 10 rounds, and nobody knows when it ends, the student neither. | N244 | An eleventh round begins, or two games end by the same clock. |
 | R595 | 72 | Building still pays with the shorter ending. | N244 | Whoever never builds wins more often than whoever builds. |
 | R596 | 72 | The lyre is louder. All other sounds are as loud as before. | N244 | One hardly hears the lyre behind the cicadas, or something else got louder. |
+| R597 | 73 | Once a day, at a moment nobody knows, two monsters of different players meet and fight. When no two rivals are on the map, there is no fight that day. | N245 | Two fights on one day, a fight between two monsters of the same player, or one can tell when it comes. |
+| R598 | 73 | Chance decides, half and half. Whoever laid the tile of the winner gets 5 points. | N245 | A player can influence who wins, or the points go to somebody else. |
+| R599 | 73 | Every pair has two endings, and until the middle of the fight both look the same. | N245 | One knows from the start who wins, or cannot tell at the end who has won. |
+| R600 | 73 | In a fight that counts, the emblem of its player hangs over each of the two. At the end the emblem of the winner flies with the points to the bar of that player. Without a fight nobody wears an emblem. | N245 | One does not know whose monster is whose, or an emblem hangs over a monster that only walks. |
+| R601 | 73 | After the fight both go home and stay there until the next morning. One sees that the loser is hurt. In the morning both are well. | N245 | One of them walks around again on the same day, or is still hurt the next day. |
+| R602 | 73 | All monsters of the strange lands can fight: the Hydra, the skeletons, the Harpies and the dragon, who stays at home and is visited there. | N245 | One of them never fights although a rival is there. |
+| R603 | 73 | The Harpies fly equally smoothly everywhere, and no monster turns round on arriving because another one took its place. | N245 | The Harpies stutter while everything else moves well. |
+| R604 | 73 | A fight on a full map is as smooth as the scenes of version 85. | N245, N244 | The map gets slow during a fight. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
