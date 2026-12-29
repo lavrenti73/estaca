@@ -1712,6 +1712,24 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1070 | Page | The sound of the rock is made of two recordings of the student: the blow at the moment when the rock lands, and from 0.4 seconds later the building that crumbles, 4.1 seconds together. A ship keeps its splash. The recordings may have 1320 KB now. (It changes D980.) | R553 | Test |
 | D1071 | Page | When Talos marches, one metal step is heard for each tile, when he gets there, at about a third of the loudness in his picture. (`STEPS_ON_MAP`) | R554 | Test |
 | D1072 | Page | A tap on water plays the splash of the fish at once, together with the drops and the rings on the water, a little softer than at Scylla. When a harbour, a lighthouse or a ship there was tapped, only that is heard. Water of stone is silent. | R555 | Test |
+| D1073 | Card | A strange land has "X" on all four sides (`STRANGE`). It fits beside every tile, and "X" is no land: nothing grows on it. | R556 | Test |
+| D1074 | Board | A strange land may lie only on an empty square with tiles on at least three sides (`GAP_SIDES`), and never needs a coin. The squares beside the Minotaur stay closed for it too. | R556 | Test |
+| D1075 | Landscape | A land that touches a strange land has no open edge there. A strange land finishes every land around it that has no other open edge, and a tile laid beside one can finish its land too. | R556 | Test |
+| D1076 | Pile | The pile has 8 strange tiles among 96, and 12 among 144. Their kinds are shuffled, and each of the four comes equally often. (`STRANGE_LANDS`) | R557 | Test |
+| D1077 | Pile | A new age puts its tiles only in the place of usual tiles, never of a strange land. | R557 | Test |
+| D1078 | Pile | The mix: mountains share a tile only with water, a labyrinth has only ends, and as many tiles have mountains as before (22, and 12 more in the long game). Two-land tiles and roads made room. | R560 | Test |
+| D1079 | Game | When a strange land is laid, it plays its trick once. Hydra: 2 goods. Skeletons: 1 point for each of the up to 8 tiles around. Fleece: 5 points (`FLEECE_BRINGS`). Harpies: 1 good from the other player with the most points among those who have one. If nobody has any, they bring nothing. What it did stays known for its tile. | R558 | Test |
+| D1080 | Game | Without "Civilisation" the Hydra gives 3 points and the Harpies 2, which nobody loses. (`WITHOUT_GOODS`) | R559 | Test |
+| D1081 | Civilisation | The good that a player has most of, never bronze. At a draw it is the first of wood, oil, fish and stone. | R558 | Test |
+| D1082 | Ages | Athena and the Colossus need more stones, because more lands close. For two, three and four players: 9, 12, 10 and 14; 5, 8, 7 and 10; 3, 5, 6 and 8. In the long game 14, 20, 18 and 26; 9, 13, 11 and 19; 6, 10, 10 and 15. | R561 | Test |
+| D1083 | Rival | A hole that no usual tile fills is worth as much again to them, when a strange land closes it. (`TASTE`) | R566 | Test |
+| D1084 | Page | Each strange land has its own picture with an uneven rim, so that whatever meets it visibly ends there. | R556 | By eye |
+| D1085 | Page | The points of a trick stand on the tile and fly to their player, and what the Harpies steal flies out of the chest of its owner. | R558 | Test |
+| D1086 | Page | The creatures change their picture ten times a second (`STOP_MOTION`), and nothing else does. They stay at home about 5 seconds, walk 2.8 to a tile next to it, rest 2.6 and go on (`ROAMS`), never to a building, a monster or another strange land. The dragon stays. When animals stand still, they do too. | R562 | Test |
+| D1087 | Page | A tap on a creature answers with movement (`HABITS`) and no popup. The Hydra gets one head more each time, up to 9, and has 5 again after 20 seconds. | R563 | Test |
+| D1088 | Page | A tap on a strange land beside its creature, or a long press, opens its medallion: picture, name, and what it gave. A strange land in the hand says what it would bring. | R564 | Test |
+| D1089 | Page | Four recordings: when the creature comes, 1.5 seconds after the tile, and at once when it is poked. All recordings together stay below 1,400 KB of text. | R565 | Test |
+| D1090 | Page | "How to play" has the part "Strange lands", with each creature and its trick in symbols, for a game with goods and for one without. | R567 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1785,3 +1803,26 @@ What else was tried, with two players and nobody in a hurry:
 **Why the points must go too.** If the owner kept them, a hit would cost nothing at the end: a player finishes with 314 points on average, against 311 with the Talos of version 78. On the sinking island one must first save a building that stands. The points of one that he destroyed would already be safe. He would look scary and still be harmless.
 
 In Mayhem with two players, nobody in a hurry (104 games): he comes in 83 of 100, destroys 4.0 (27%) and takes 18 points from each player. Not simulated: the long game.
+
+## Step 68: how many strange lands, simulated
+
+Whole games between Owls, 200 for each column, with "Civilisation". Two players, a normal game:
+
+| | Before | 4 | 6 | 8 (chosen) | 12 |
+|---|---|---|---|---|---|
+| Holes at the end | 9.8 | 6.9 | 5.6 | 4.5 | 3.1 |
+| Of these, holes that no usual tile fills | about 5 | 2.6 | 2.0 | 1.4 | 0.9 |
+| Finished lands | 22.3 | 26.4 | 28.6 | 30.2 | 32.5 |
+| Finished roads | 8.3 | 9.2 | 9.5 | 8.8 | 8.6 |
+| Turns that a strange land waits for a hole | | 2.8 | 5.1 | 7.3 | 16.5 |
+| Games where one never finds a hole | | 0 | 0 | 1% | 4.5% |
+
+With four players 8 of them bring the holes from 9.4 to 4.6. In the long game 12 bring them from 13.7 to 6.7.
+
+**The rule alone does not close holes.** Mountains only with water and a labyrinth that only ends gave 9.6 to 9.8 holes, as before. The strange lands do the work, because they are the only tiles that need nothing from their neighbours.
+
+**The price is paid by the roads.** Road tiles went from 19 to 11 to make room, but the strange lands end roads too, so as many roads are finished as before.
+
+**The stones.** More closed lands mean more wood and stone, so with the old numbers the third age began with 55 tiles left instead of 39, and the last with 38 instead of 16. With the new numbers it is 47 and 28, everybody sees the last age (before, one game in ten did not), and the Colossus is finished in 93 of 100 games. So the last ages are still a little longer than before.
+
+Not simulated: a game without "Civilisation", War and Mayhem with this mix, and people instead of Owls.

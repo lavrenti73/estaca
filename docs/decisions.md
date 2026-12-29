@@ -437,3 +437,9 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Validation, step 66 | Accepted as version 79 | "Change something first" | Student, by card, 29 Dec, 15:05 | (none given) |
 | Requirements and Design, step 67 | A tap on a lake or a river splashes (R555, D1072), with a sound that the game has already | A new recording | Student, 29 Dec, 13:51 and 15:03; which one (the fish at Scylla) and how loud: Claude | "add the exisitng sound" |
 | Validation, step 67 | Accepted as version 80 | "Change the splash" | Student, by card, 29 Dec, 15:14 | (none given) |
+| Requirements, step 68 | Four strange lands that stand alone, with creatures as in an old film (R556 to R558) | Older ideas for new creatures that come and go | Student, 29 Dec; which four, and one trick each: Claude offered, the student chose "B" | "kids want different landscapes :)" |
+| Requirements, step 68 | Fewer dependencies between lands (R560): mountains only with water, labyrinths only end, and tiles that fit into any hole | Fewer mountains; the rule alone, which closed no holes in the simulation | Student, by card, 29 Dec, 16:41 | "it is not that I don't like our set now.. but it leavesa lot of wholes" |
+| Design, step 68 | The mock-up with all four creatures: "Yes, exactly like this" | Change something first | Student, 29 Dec, 17:05 | "let's implement.. i love them.." |
+| Design, step 68 | A poked creature only plays, without a popup (R563, D1087) | Name and trick after each tap | Student, 29 Dec, 17:03 | "it is fun just interact with them" |
+| Design, step 68 | 8 strange tiles in a normal game, 12 in a long one | 4, 6 or 12 | Student, 29 Dec, to Claude's proposal | "perfect" |
+| Design, step 68 | What each trick is worth, points instead of goods without "Civilisation" (D1080), more stones for the statues (D1082) | | Claude | (small choices, open to change) |
