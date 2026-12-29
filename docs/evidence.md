@@ -653,3 +653,5 @@ Work for one picture in WebKitGTK, Safari's engine, on one late map (calculating
 Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review.
 
 **Version 85**, after the student had played 84: the island began to turn more than 4 seconds after the gate was laid, because it waited for points and popups. Now it takes 1.0 second, measured in Chromium. When the gate closes a land, its points appear after the way back. Cerberus has two recordings of his own; which of the two files is the growl was measured, not heard.
+
+**The student's verdict on steps 71 and 72:** "Accept version 85", by card, 29 December, 22:02. Which "Fails if" and "Not met if" the student looked at, how the two recordings sound, and how smooth it is on the Mac and the iPad, was not said.

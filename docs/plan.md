@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Version 85 is built and waits for the student: steps 71 and 72 together (N242 to N244, R579 to R596). Step 71: the gate of Hades turns the island over, below are labyrinths, fields and shades. Step 72: a faster crowd, room for every monster, the splash quest, a shorter end of the island and a louder lyre. The student wants to test and accept both at once. Nothing is merged before that.
+**Now:** No step is open. Steps 71 and 72 were accepted together as version 85 on 29 December, 22:02: the underworld, a faster crowd, the splash quest, a shorter end of the island and a louder lyre. The student chooses the next step.
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -75,8 +75,8 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 68 | Lay strange lands into the holes of the map: the swamp of the Hydra, the field of dragon's teeth, the rock of the Harpies and the grove of the Golden Fleece, each with a trick and a creature that one can poke | accepted |
 | 69 | Play on a full map late in the game, with all creatures out, without stuttering | accepted |
 | 70 | Watch the new monsters walk over the whole map and meet: a skeleton cuts a head off the Hydra, and a Harpy steals a skull | accepted |
-| 71 | Lay the gate of Hades, see the island turn over like a coin, build labyrinths and fields of Asphodel below, and chase the shades together | validation, together with step 72 |
-| 72 | Play on smoothly when all monsters come together, see a skeleton fall into the water, and reach the end of the sinking island sooner | validation, together with step 71 |
+| 71 | Lay the gate of Hades, see the island turn over like a coin, build labyrinths and fields of Asphodel below, and chase the shades together | accepted |
+| 72 | Play on smoothly when all monsters come together, see a skeleton fall into the water, and reach the end of the sinking island sooner | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

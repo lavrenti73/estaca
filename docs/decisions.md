@@ -465,3 +465,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Design, step 72 | 4 points for the splash, once for each band in a game. It is luck or a plan, never a duty. A calm tile is half meadow or more. The lyre is one and a half times as loud (D1110 to D1116) | | Claude | (small choices, open to change) |
 | Back from Implementation, step 72 | The Owl and the Fox fear the late rounds by another measure in each game. With one measure they all left in the same round, and one could have read the secret from it (D1115) | | Claude | (found in simulated games) |
 | Back from Implementation, step 72 | Skeletons do not rest on tiles with water (D1110) | | Claude | (seen in the pictures of the quest: the band stood on a lake) |
+| Validation, steps 71 and 72 | Accept version 85, both steps together | "Change something first" | Student, by card, 29 Dec, 22:02 | (none given) |
