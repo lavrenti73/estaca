@@ -16935,6 +16935,22 @@ class Shades {
     if (page.canMove) this.sigh([62, 64, 67, 69].slice(0, 2 + Math.min(2, caught.length)), 0.28);
     setTimeout(() => { if (page.shades === this) flights.flyPrizes(prizes); }, page.canMove ? (SHADE.dances - 0.5) * 1000 : 0);
   }
+  // The structures that would catch a shade if they were finished now: a pale light along the edge of their tiles.
+  showTraps(game) {
+    if (!game.isUnderworld) return;
+    const tiles = new Map();
+    for (const { at: square } of game.free) {
+      const found = [];
+      Landscape.addFrom(game.board, game.board.at(square.row, square.column), found);
+      for (const { cards, finished } of found) if (!finished) cards.forEach((placed) => tiles.set(`${placed.row},${placed.column}`, placed));
+    }
+    const edges = [...tiles.values()].map((placed) => {
+      const ends = ALL_SIDES.filter((side) => { const next = game.board.beside(placed, side); return !next || !tiles.has(`${next.row},${next.column}`); });
+      const way = ends.map((side) => ["M4,4H96", "M96,4V96", "M96,96H4", "M4,96V4"][side]).join("");
+      return onSquare(placed, `<rect width="100" height="100" fill="#dff3e6" opacity=".1"/>${stroke("#dff3e6", 7, way, 'opacity=".22"')}${stroke("#eafff2", 2, way, 'opacity=".8"')}`);
+    });
+    byId("shades").insertAdjacentHTML("beforebegin", `<g id="traps" pointer-events="none">${edges.join("")}</g>`);
+  }
   // A soft falling sound from the low string of the lyre: a stand-in for a sigh.
   sigh(pitches = [62, 57], apart = 0.32) {
     const { sounds } = this.page;
@@ -17440,6 +17456,7 @@ class MapTurn {
     putTogether.call(this, finished, isNew);
     byId("strange").insertAdjacentHTML("afterend", `<g id="shades" pointer-events="none"></g>`);
     this.shades.follow(this.game);
+    this.shades.showTraps(this.game);
     this.shades.draw();
   };
   Page.prototype.showNextPicture = function (now) {

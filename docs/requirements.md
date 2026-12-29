@@ -813,11 +813,12 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R578 | 70 | A full map late in the game is as smooth as in version 82. | N241, N240 | The map stutters where version 82 did not. |
 | R579 | 71 | One gate of Hades is in every pile, always in the first half and not among the first tiles. It fits beside every tile. | N242 | The gate comes in the second half, at the very beginning, or cannot be laid. |
 | R580 | 71 | Whoever lays the gate turns the island over like a coin, slowly, in about 3 seconds. | N242 | The map jumps, or one cannot see that the underworld is the other side of the same island. |
-| R581 | 71 | Below, the players lay tiles in turns until all are placed: 12 for each of two players. Three get 10 each and four get 8 each (proposal). | N242 | With two players there are fewer than 10 rounds, or tiles are left over. |
+| R581 | 71 | Below, the players lay tiles in turns until all are placed: 12 for each of two players, 10 each for three and 8 each for four. | N242 | With two players there are fewer than 10 rounds, or tiles are left over. |
 | R582 | 71 | Below there are two structures, labyrinths and fields of Asphodel. They bring only points, to those who built them. | N242 | Something else than points comes from below. |
-| R583 | 71 | Shades wander over the tiles below. A structure that is finished catches those on it, and every player gets the same points: 1 for the first, 2 for the second, 3 for the third and so on (numbers are a proposal). | N243 | One player gets more for a shade than another, or more shades do not bring more points. |
+| R583 | 71 | Shades wander over the tiles below. A structure that is finished catches those on it, and every player gets the same points: 1 for the first, 2 for the second, 3 for the third and so on. | N243 | One player gets more for a shade than another, or more shades do not bring more points. |
 | R584 | 71 | When all tiles lie, the island turns back and the game goes on above where it stopped. | N242 | A turn, a point or a good is lost, or the map above has changed. |
 | R585 | 71 | Shades that were not caught come up through the gate and haunt the map for the rest of the game. They do nothing. | N243 | A shade changes the score, or blocks a tile. |
 | R586 | 71 | Cerberus guards the gate, and the Styx flows around the underworld with Charon on it. They, and the shades, answer a poke with a movement and a sound, without a popup. | N242 | Somebody pokes one of them and nothing happens. |
+| R587 | 71 | A pale light runs around every open structure that would catch a shade if it were finished now. | N243 | One cannot see which structure catches a shade. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
