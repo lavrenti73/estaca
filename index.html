@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="73">
+<meta name="version" content="74">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -562,6 +562,12 @@
   #sinking[data-turn="90"] .ask { left: 80px; translate: -50% -50%; rotate: 90deg; }
   #sinking:is([data-turn="270"], [data-turn="-90"]) .ask { left: calc(100% - 80px); translate: -50% -50%; rotate: -90deg; }
   #sinking p { margin: 0; }
+  #sinking .card .can { display: flex; justify-content: center; width: max-content; margin: 12px auto 16px; padding: 4px 8px; border: 2px solid var(--aegean); border-radius: 34px; font-size: 24px; }
+  #sinking .news { display: flex; align-items: center; gap: 6px; padding: 0 12px; } #sinking .news + .news { border-left: 2px solid #14233f33; } #sinking .news svg { width: 58px; height: 52px; }
+  #sinking .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 400px) { #sinking .news { padding: 0 8px; } #sinking .news svg { width: 44px; } }
+  #sinking .card p { font-size: 18px; }   #sinking .crew i { font-style: normal; } @media (max-width: 500px) { #sinking .crew:has(> :nth-child(3)) i { display: none; } } /* no room for the word */
+  #sinking .stake { white-space: nowrap; } #sinking .stake .flag { width: 22px; height: 22px; margin: 0 3px 0 6px; vertical-align: -5px; }
   #sinking .big { font-size: 19px; font-weight: 650; }
   #sinking .row { display: flex; gap: 8px; justify-content: center; }
   #sinking button { min-height: 46px; padding: 6px 20px; border: 2px solid var(--dark); border-radius: 23px; background: #fff8e2; color: var(--dark); font-weight: 650; font-size: 17px; }
@@ -883,6 +889,11 @@
   <p class="civRule"><svg viewBox="-30 -64 60 84" data-picture="talos"></svg><span>But <b>Talos</b>, a giant of bronze, marches around the map. After every tile he goes on and throws a rock at a <b>ship</b> that is near. That ship brings nothing until he sleeps. In his heel is a <b>gold plug</b>. Lay a tile on the <b>square at his heel</b> to pull it: <b>2 points</b>. After <b>3 pulls</b> it is out: <b>5 points</b> for the last one. Then he sleeps, and all ships sail again.</span></p>
   <p>There is <b>never more than one</b> of them on the map: the Minotaur, Scylla, Medusa or Talos. If you stop Scylla, Medusa or Talos, the statue gets <b>1</b> white stone too.</p>
   </div><!-- the end of the extension -->
+  <h2>The island sinks</h2>
+  <p>After the last tile the <b>island sinks</b>. In your turn you <b>take one thing</b> onto your ship, or you <b>sail away</b>. The player with the fewest points begins. In the first round nothing can break.</p>
+  <p id="atStake">With "Civilisation" the points of your <b>buildings and wonders</b> lie on the island. All other points are safe. Save <b>your own</b> building, and it brings <b>double</b> its points. A building of <b>somebody else</b> brings you half, and they lose it. A treasure, a ship or an elephant brings <b>2 points</b>. What stays behind is <b>gone</b>.</p>
+  <p>After each turn the ground shakes, and tiles with <b>cracks</b> can fall. The more points a thing has, the more it shakes. Nobody knows when all breaks. Then a <b>maelstrom</b> takes every ship that is still there, with everything on it.</p>
+  <p>Be quick: a <b>ring</b> runs out around your ship, faster in each turn. Are you too late? Then you take nothing, and tiles fall all the same.</p>
   <div id="mayhemRules" hidden>
     <h2>Mayhem</h2>
   <p>The gods <b>break</b> some of the tiles, but <b>never more than 2</b> at once. Nobody tells you when. But each god has a <b>habit</b>:</p>
@@ -2952,56 +2963,74 @@ class Siege {
   }
 }
 
-// After the last tile the island sinks. In turn, everybody takes one thing on board, no matter whose it was, or sails away with what is on board.
+// After the last tile the island sinks. The points for the buildings are not safe any more: they lie on the island.
+// In turn, everybody takes one thing on board, no matter whose it was, or sails away with what is on board. An own building brings twice its points, that of somebody else half.
 // Nobody knows how much the island can lose. When it breaks, a maelstrom takes everything, and every ship that is still there.
 const SINKING = {
-  worth: { treasure: 5, building: 10, wonder: 20 }, // points
-  // How much can be taken before it breaks, as a part of all that stands on the island: this much for sure for each player, and never more than that.
-  sure: 0.09,
-  most: { 2: 0.78, 3: 1, 4: 1.17 },
-  falls: 0.8, // so much of the island has fallen when the last possible moment comes
+  own: 2, // so many times its points an own building brings, and one of somebody else only a part of them:
+  others: 0.5,
+  // With buildings, and without them, when there are only chests. "treasure" is what a thing that nobody built brings, in points.
+  // "sure" and "most" say how much can be taken before the island breaks, as a part of all that stands on it: this much for sure for each player, and never more than that.
+  // "falls": so much of the island has fallen when the last possible moment comes. "pass": who lets the turn pass takes nothing, but the island sinks as if so many points had gone.
+  // "each": what the Owl and the Fox think that each of the others takes before their next turn.
+  withBuildings: { treasure: 2, sure: 0.16, most: { 2: 1.4, 3: 1.8, 4: 2.1 }, falls: 0.6, pass: 2, each: 4 },
+  withChests: { treasure: 5, sure: 0.09, most: { 2: 0.78, 3: 1, 4: 1.17 }, falls: 0.8, pass: 5, each: 6 },
   dares: { Owl: 1.4, Fox: 0.7 }, // how large the danger looks to them
-  pass: 5, // points: who lets the turn pass takes nothing, but the island sinks as if a treasure had gone
   time: [6, 4, 3, 2], // seconds to decide in the first, second, third turn, and in every later one
-  others: 6, // points: what they think that each of the others takes before their next turn
 };
 class Sinking {
   constructor(game, random = Math.random) {
     this.game = game;
     this.random = random;
+    this.numbers = Sinking.numbersFor(game);
     this.things = Sinking.thingsOn(game);
     const all = this.things.reduce((sum, { worth }) => sum + worth, 0);
-    const best = Math.max(0, ...this.things.map(({ worth }) => worth));
-    this.sure = Math.max(SINKING.sure * all, best) * game.players; // so the first round never breaks it
-    this.most = Math.max(SINKING.most[game.players] * all, 1.5 * this.sure);
+    this.greatest = Math.max(0, ...this.things.map(({ worth }) => worth));
+    this.sure = Math.max(this.numbers.sure * all, this.greatest) * game.players; // so the first round never breaks it
+    this.most = Math.max(this.numbers.most[game.players] * all, 1.5 * this.sure);
     this.holds = this.sure + random() * (this.most - this.sure); // the secret
     this.taken = 0;
-    this.crew = game.score.totals.map((points, i) => ({ player: i + 1, points, aboard: [], state: "here" }));
+    this.crew = game.score.totals.map((points, i) => this.sailorOf(i + 1, points));
     this.order = this.crew.toSorted((a, b) => a.points - b.points); // whoever has the fewest points begins
     this.now = this.order[0];
     this.isBroken = false;
     this.tiles = this.looseFirst(game.board.cards);
     this.loosen();
   }
+  // "stake" are the points for the own buildings, which lie on the island, and "points" are those that are safe.
+  sailorOf(player, points) {
+    const stake = this.things.reduce((sum, { by, worth }) => sum + (by === player ? worth : 0), 0);
+    return { player, stake, points: points - stake, aboard: [], state: "here" };
+  }
+  static numbersFor({ civilisation }) {
+    return civilisation ? SINKING.withBuildings : SINKING.withChests;
+  }
   static canBegin(game) {
     return Sinking.thingsOn(game).length >= game.players;
   }
   // Everything that one can take: buildings, wonders and what lies on the tiles. Without "Civilisation" each closed land has a chest of gold.
-  static thingsOn({ board, civilisation }) {
-    const thing = (kind, size, square, more) => ({ kind, worth: SINKING.worth[size], row: square.row, column: square.column, ...more });
+  static thingsOn(game) {
+    const { board, civilisation } = game;
+    const thing = (kind, worth, { row, column }, more) => ({ kind, worth, row, column, by: null, isWonder: false, ...more });
+    const { treasure } = Sinking.numbersFor(game);
     if (!civilisation) {
       const closed = Landscape.all(board).filter(({ finished, land }) => finished && land !== ROAD);
-      return closed.map(({ cards }) => thing("treasury", "treasure", [...cards][0]));
+      return closed.map(({ cards }) => thing("treasury", treasure, [...cards][0]));
     }
-    const built = civilisation.sites.flatMap((site) => [
-      ...(site.building ? [thing(site.building.kind, "building", site.home, { site, isUpgraded: site.building.isUpgraded })] : []),
-      ...(site.wonder ? [thing(site.wonder.kind, "wonder", site.home, { site })] : []),
-    ]);
-    const found = board.cards.filter(({ card }) => card.holds).map((placed) => thing(placed.card.holds, "treasure", placed));
+    const built = civilisation.sites.filter(builtAt).map((site) => {
+      const { kind, player, isUpgraded } = builtAt(site);
+      return thing(kind, pointsOf(kind), site.home, { site, by: player, isWonder: kind in WONDERS, isUpgraded });
+    });
+    const found = board.cards.filter(({ card }) => card.holds).map((placed) => thing(placed.card.holds, treasure, placed));
     return [...built, ...found];
   }
-  static worthOf({ aboard }) {
-    return aboard.reduce((sum, { worth }) => sum + worth, 0);
+  // What a thing brings to this player.
+  static valueFor(player, { by, worth }) {
+    if (by === null) return worth;
+    return by === player ? SINKING.own * worth : Math.ceil(SINKING.others * worth);
+  }
+  static worthOf({ player, aboard }) {
+    return aboard.reduce((sum, thing) => sum + Sinking.valueFor(player, thing), 0);
   }
   // The tiles at the edge get loose first, but nobody can be sure of it.
   looseFirst(cards) {
@@ -3011,11 +3040,11 @@ class Sinking {
     return cards.map((placed) => ({ row: placed.row, column: placed.column, far: far(placed), state: "stands" })).toSorted((a, b) => b.far - a.far);
   }
   tilesThatFallFor(worth) {
-    return Math.max(1, Math.round((SINKING.falls * this.tiles.length * worth) / this.most));
+    return Math.max(1, Math.round((this.numbers.falls * this.tiles.length * worth) / this.most));
   }
   // There are always one or more loose tiles more than the greatest thing can bring down.
   loosen() {
-    const missing = this.tilesThatFallFor(SINKING.worth.wonder) + 1 - this.tiles.filter(({ state }) => state === "loose").length;
+    const missing = this.tilesThatFallFor(this.greatest) + 1 - this.tiles.filter(({ state }) => state === "loose").length;
     this.tiles.filter(({ state }) => state === "stands").slice(0, Math.max(0, missing)).forEach((tile) => { tile.state = "loose"; });
   }
   tileOf(thing) {
@@ -3042,7 +3071,7 @@ class Sinking {
     return this.sink(thing.worth);
   }
   pass() {
-    return this.isOver ? [] : this.sink(SINKING.pass);
+    return this.isOver ? [] : this.sink(this.numbers.pass);
   }
   sink(worth) {
     this.taken += worth;
@@ -3057,7 +3086,10 @@ class Sinking {
   }
   breakUp() {
     this.isBroken = true;
-    for (const one of this.here) one.state = "lost";
+    for (const one of this.here) {
+      one.state = "lost";
+      this.game.score.give(one.player, -one.stake);
+    }
     return [];
   }
   leave() {
@@ -3067,7 +3099,7 @@ class Sinking {
   }
   sailAway(one) {
     one.state = "safe";
-    this.game.score.give(one.player, Sinking.worthOf(one));
+    this.game.score.give(one.player, Sinking.worthOf(one) - one.stake);
   }
   // When nothing is left to take, everybody who is still here sails away.
   nextTurn() {
@@ -3083,12 +3115,16 @@ class Sinking {
   // What the Owl or the Fox takes, or null to sail away. They do not know when it breaks.
   choiceOf(rival) {
     const own = Sinking.worthOf(this.now);
-    const later = (this.here.length - 1) * SINKING.others;
-    const hopeOf = ({ worth }) => (1 - Math.min(1, SINKING.dares[rival] * this.riskOf(worth + later))) * (own + worth);
+    const later = (this.here.length - 1) * this.numbers.each;
+    const hopeOf = (thing) => (1 - Math.min(1, SINKING.dares[rival] * this.riskOf(thing.worth + later))) * (own + Sinking.valueFor(this.now.player, thing));
     const best = Math.max(...this.things.map(hopeOf));
     if (this.mayLeave && best <= own) return null;
     const good = this.things.filter((thing) => hopeOf(thing) === best);
-    return good.find((thing) => this.tileOf(thing)?.state === "loose") ?? good[Math.floor(this.random() * good.length)];
+    const urgent = good.filter((thing) => this.tileOf(thing)?.state === "loose"); // it can fall at any moment
+    const sought = urgent.length > 0 ? urgent : good;
+    const hurts = ({ by, worth }) => (by === null || by === this.now.player ? 0 : worth); // what somebody else would lose
+    const most = Math.max(...sought.map(hurts)), equal = sought.filter((thing) => hurts(thing) === most);
+    return equal[Math.floor(this.random() * equal.length)];
   }
 }
 // Leads the game: perhaps build, reveal, turn, perhaps take a coin, choose a square, choose it again to place.
@@ -3627,7 +3663,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 73, made: "29 Dec 2026, 10:55" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 74, made: "29 Dec 2026, 11:09" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -14042,23 +14078,36 @@ class Finale {
   face(player) {
     this.box.dataset.turn = this.page.view.turnOf(player);
   }
+  // Short, because the clock waits behind it: what brings how much, in pictures, and then what happens. The rules stand in "How to play".
   explain() {
     const parts = [
-      [`<svg viewBox="-60 -80 120 110">${Finale.ship(this.sinking.now.player)}</svg>`, `Your ship waits. <b>Take one thing</b>, no matter who built it.`],
-      [`<svg viewBox="-60 -62 120 92">${pictureOf({ kind: "library" })}</svg>`, `A treasure brings <b>5</b>, a building <b>10</b>, a wonder <b>20 points</b>.`],
-      [`<svg viewBox="0 0 100 116"><rect width="100" height="100" fill="#eddf9f"/>${BIG_CRACKS}</svg>`, `Then the ground shakes, and tiles with <b>cracks</b> can fall. The bigger the thing, the more it shakes.`],
-      [`<svg viewBox="-50 -50 100 100">${SPIRAL}</svg>`, `Nobody knows when it all breaks. Then a <b>maelstrom</b> takes every ship that is still here!`],
+      [`<svg viewBox="0 0 100 116"><rect width="100" height="100" fill="#eddf9f"/>${BIG_CRACKS}</svg>`, `<b>Take one thing</b>, and tiles fall.`],
+      [`<svg viewBox="-50 -50 100 100">${SPIRAL}</svg>`, `<b>Sail away</b> before the maelstrom takes you!`],
     ];
-    const ring = `<circle r="36" fill="none" stroke="#14233f33" stroke-width="13"/><path d="M0,-36A36,36 0 1 1 -36,0" fill="none" stroke="#d98a1c" stroke-width="13" stroke-linecap="round"/>`;
-    if (!this.isCalm) parts.push([`<svg viewBox="-50 -50 100 100">${ring}</svg>`, `Be quick! Tap <b>before the ring runs out</b>, or your turn passes. The ring gets faster.`]);
     this.face(this.page.game.mover);
     const card = this.box.querySelector(".card");
-    card.innerHTML = `<div><h2>The island sinks!</h2>${parts.map(([picture, words]) => `<div class="new">${picture}<p>${words}</p></div>`).join("")}<p class="last">So: one more, or <b>sail away</b> in time?</p><button>To the ships!</button></div>`;
+    card.innerHTML = `<div><h2>The island sinks!</h2>${this.whatIsAtStake()}${parts.map(([picture, words]) => `<div class="new">${picture}<p>${words}</p></div>`).join("")}<button>To the ships!</button></div>`;
     card.hidden = false;
     card.querySelector("button").focus();
     return new Promise((done) => {
       card.querySelector("button").onclick = () => { card.hidden = true; this.box.focus(); done(); };
     });
+  }
+  // The points that lie on the island, and one line of pictures: what an own building brings, one of somebody else, and a treasure. Without "Civilisation" there are only chests.
+  whatIsAtStake() {
+    const { sinking } = this;
+    const me = sinking.now.player;
+    const brings = (box, picture, name, value) => `<span class="news"><svg viewBox="${box}" aria-hidden="true">${picture}</svg><span class="hidden">${name}: </span><b>${value}</b></span>`;
+    const chest = brings(TREASURE_BOX, TREASURE_PICTURE, "a treasure", sinking.numbers.treasure);
+    if (!sinking.game.civilisation) return `<div class="can">${chest}</div>`;
+    const other = sinking.crew.find(({ player }) => player !== me).player;
+    const theatre = (by, name) => brings("-54 -62 108 92", `${Finale.ground(by)}${pictureOf({ kind: "theatre" })}`, name, Sinking.valueFor(me, { by, worth: pointsOf("theatre") }));
+    const stakes = sinking.crew.map(({ player, stake }) => `<span class="stake">${Banner.flag(player)}<b>${stake}</b></span>`).join("");
+    return `<p>Save your buildings! ${stakes}</p><div class="can">${theatre(me, "your own theatre")}${theatre(other, "a theatre of somebody else")}${chest}</div>`;
+  }
+  // The ground of a building, in the colour of its owner.
+  static ground(player) {
+    return `<ellipse cy="12" rx="46" ry="22" fill="${PLAYER_COLOR[player]}" opacity=".85"/>`;
   }
   drawCrew() {
     const { sinking } = this;
@@ -14066,7 +14115,7 @@ class Finale {
     this.box.querySelector(".crew").innerHTML = sinking.crew.map((one) => {
       const look = lookOf(one);
       const worth = Sinking.worthOf(one);
-      const words = { here: `+${worth} aboard`, safe: `+${worth} safe`, lost: `+${worth}` }[look];
+      const words = { here: `+${worth}<i> aboard</i>`, safe: `+${worth}<i> safe</i>`, lost: `+${worth}` }[look];
       return `<div class="${one === this.now && look === "here" ? "now" : ""}">${Banner.flag(one.player)}<span><b>${one.points + (look === "safe" ? worth : 0)}</b><small class="${look}">${words}</small></span></div>`;
     }).join("");
   }
@@ -14082,12 +14131,16 @@ class Finale {
     if (this.rivalOf(me)) return this.say(`<p class="big">${name} ${chosen ? `wants the ${NAME_ON_ISLAND[chosen.kind]}…` : "thinks…"}</p><p>${sea}</p>`);
     const go = sinking.mayLeave ? `<button class="leave">Sail away with ${own}</button>` : "";
     if (this.wantsToGo) this.say(sinking.mayLeave ? `<p class="big">Leave the island now?</p><div class="row">${go}</div><p>Or tap one more thing.</p>` : `<p class="big">Your ship is still empty</p><p>Take one thing first. From your next turn on you can sail away.</p>`);
-    else if (chosen) this.say(`<p class="big">The ${NAME_ON_ISLAND[chosen.kind]}: ${chosen.worth} points</p><div class="row"><button class="take">Take it</button>${go}</div>`);
+    else if (chosen) this.say(`<p class="big">The ${NAME_ON_ISLAND[chosen.kind]}: ${this.whose(chosen)}${Sinking.valueFor(me.player, chosen)} points</p><div class="row"><button class="take">Take it</button>${go}</div>`);
     else this.say(`<p class="big">${name}: ${own > 0 ? "one more, or sail away?" : "take one thing from the island"}</p>${go && `<div class="row">${go}</div>`}<p>${sea} ${own > 0 ? "Tap a thing to take it, or your ship to leave." : "Tap what you want."}</p>`);
     const button = (name, thing) => this.box.querySelector(name)?.addEventListener("click", () => this.decide?.(thing));
     button(".take", chosen);
     button(".leave", null);
     if (!this.box.contains(document.activeElement)) this.box.focus(); // the button that had the focus is gone, and the arrows go on
+  }
+  whose({ by }) {
+    if (by === null) return "";
+    return by === this.now.player ? "yours, " : `${this.nameOf({ player: by })}’s, `;
   }
   // ---------- Before it begins
   open() {
@@ -14188,7 +14241,7 @@ class Finale {
   placeOfShip({ player }) {
     const { field, isWide, ship, width, height } = this.view;
     const [right, down] = [[0, 1], [1, 0], [0, 0], [1, 1]][player - 1];
-    const [aside, below, lower] = isWide ? [80 * ship, 100 * ship, 40 * ship] : [84 * ship, 66 * ship, 18 * ship];
+    const [aside, below, lower] = isWide ? [80 * ship, 100 * ship, 40 * ship] : [84 * ship, 66 * ship, 0];
     if (isWide && this.box.classList.contains("around")) return { x: right ? width - aside : aside, y: down ? height - 56 * ship : 96 * ship }; // the words can stand between two ships
     return { x: right ? field.right - aside : field.left + aside, y: down ? field.bottom - below + lower : field.top + below + 16 * ship };
   }
@@ -14353,13 +14406,15 @@ class Finale {
       const { x, y } = this.placeOfThing(thing);
       const { seed, look } = this.tiles.get(sinking.tileOf(thing));
       const isChosen = thing === this.chosen;
+      if (thing.by !== null) this.disc(x, y + 12 * view.thing, 44 * view.thing, 22 * view.thing, PLAYER_COLOR[thing.by], 0.85); // whose it is
       if (isChosen) this.disc(x, y - 6 * view.thing, 58 * view.thing, 58 * view.thing, GOLD, 0.55);
       this.put(this.pictures.get(thing), x + this.swingOf(seed, look === "loose")[0], y, view.thing * (isChosen ? 1.18 : 1));
     }
     if (!this.isTurn) return;
     for (const thing of seen) {
       const { x, y } = this.placeOfThing(thing);
-      this.label(thing.worth, x + 30 * view.thing, y - 36 * view.thing, limit(24 * view.scale, 11, 18), thing.worth === SINKING.worth.wonder ? GOLD : "#fff8e2");
+      const isOwn = thing.by === this.now.player;
+      this.label(Sinking.valueFor(this.now.player, thing), x + 30 * view.thing, y - 36 * view.thing, limit((isOwn ? 30 : 22) * view.scale, isOwn ? 14 : 11, isOwn ? 22 : 16), isOwn ? GOLD : "#fff8e2");
     }
   }
   label(text, x, y, size, back) {
@@ -14433,7 +14488,8 @@ class Finale {
     if (!this.decide || event.target.closest("button")) return;
     const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
     if (way) {
-      const list = this.sinking.things.toSorted((a, b) => b.worth - a.worth || a.column - b.column);
+      const value = (thing) => Sinking.valueFor(this.now.player, thing);
+      const list = this.sinking.things.toSorted((a, b) => value(b) - value(a) || a.column - b.column);
       this.choose(list[remainder(list.indexOf(this.chosen) + (this.chosen ? way : 1), list.length)]);
     } else if (event.key === "Enter" && this.chosen) this.decide(this.chosen);
     else if (event.key.toLowerCase() === "s" && this.sinking.mayLeave) this.decide(null);
@@ -14444,9 +14500,9 @@ class Finale {
   static storyOf(sinking, player) {
     if (!sinking) return "";
     const one = sinking.crew[player - 1];
-    const worth = Sinking.worthOf(one);
-    if (worth === 0) return "";
     const isSafe = one.state === "safe";
+    const worth = isSafe ? Sinking.worthOf(one) : one.stake || Sinking.worthOf(one); // the maelstrom took all that was at stake
+    if (worth === 0) return "";
     const ship = `<svg viewBox="-20 -22 40 36" aria-hidden="true">${SHIP_PICTURE}</svg>`;
     const lost = `<svg viewBox="-50 -50 100 100" aria-hidden="true">${SPIRAL}<g style="filter:grayscale(1)">${at(0, 6, 1.7, SHIP_PICTURE)}</g></svg>`;
     return `<b class="pill ${isSafe ? "safe" : "lost"}">${isSafe ? ship : lost}<span class="hidden">${isSafe ? "saved" : "lost"} </span><span class="number">${isSafe ? "+" : ""}${worth}</span></b>`;
@@ -14455,9 +14511,9 @@ class Finale {
     if (!sinking) return "";
     if (sinking.isBroken) return ""; // one sees it at the ships
     const spare = sinking.holds - sinking.taken;
-    if (spare < SINKING.worth.building) return "One more building, and the island would have gone down!";
-    if (spare < SINKING.worth.wonder) return "One more wonder, and the island would have gone down!";
-    return `The island would have held ${Math.floor(spare / SINKING.worth.building)} more buildings.`;
+    if (spare < pointsOf("theatre")) return "One more building, and the island would have gone down!";
+    if (spare < pointsOf("library")) return "One more wonder, and the island would have gone down!";
+    return `The island would have held ${Math.floor(spare / pointsOf("theatre"))} more buildings.`;
   }
 }
 

@@ -309,7 +309,8 @@ test("D1023: the game ends with medallions, not with a window: the winner in the
 
 test("D1024: what a player saved is a ship with a green number, what one lost a ship in the maelstrom with a crossed-out number", () => {
   const Finale = read("Finale");
-  const crew = [{ state: "safe", aboard: [{ worth: 20 }] }, { state: "lost", aboard: [{ worth: 5 }] }, { state: "lost", aboard: [] }];
+  const crew = [{ state: "safe", aboard: [{ by: null, worth: 20 }] }, { state: "lost", aboard: [{ by: null, worth: 5 }] }, { state: "lost", stake: 0, aboard: [] }];
+  crew[1].stake = 0; // built nothing
   const [safe, lost, nothing] = [1, 2, 3].map((player) => Finale.storyOf({ crew }, player));
   assert.match(safe, /class="pill safe"[\s\S]*class="number">\+20</);
   assert.ok(lost.includes(read("SPIRAL")) && /class="pill lost"[\s\S]*class="number">5</.test(lost));
