@@ -518,4 +518,6 @@ R533: does a picture of a creature open in silence, or is Talos silent when he c
 
 **Version 78:** a fault that the student saw in version 77, "oh noooooo": the +5 of a defeated creature was still cut off. The repair in 77 had been tried in Chromium only. In WebKitGTK, which shares its engine with Safari, the fault appeared at once for all four creatures, in the long and the short picture. After the new repair the points are whole in all eight pictures there, and a click closes each of them. Not a real iPad.
 
+**The student's verdict on step 65:** "Accept", by card, 29 December, 12:20, on version 78. Which "Fails if" and "Not met if" the student looked at was not said.
+
 **Requirements of the ships, simulated only:** 1,700 whole games, each kind of island sunk 2,400 times. "Saved means you get it back" makes building a mistake: a builder wins 42% against somebody who never builds, 88% before the sinking. With own buildings double and those of others half it is 65%. The maelstrom catches somebody in 21 to 41% of the games (today 51 to 63% on the same islands). Whoever led still wins 72 to 85% (today 75 to 87%). Not simulated: Mayhem, War, real people.
