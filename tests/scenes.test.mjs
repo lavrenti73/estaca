@@ -288,7 +288,7 @@ test("D569: a number above a waiting temple counts the turns, and the scene of t
 
 test("D569: a temple that has called her has no fires any more", () => {
   const { game, page } = withMinotaur(false);
-  const resting = () => page.painter.cardsOnMap().match(/class="card rests"/g)?.length ?? 0;
+  const resting = () => page.painter.cardsOnMap().join("").match(/class="card rests"/g)?.length ?? 0;
   assert.equal(resting(), 0);
   game.board.minotaur.called = ["0,1"];
   assert.equal(resting(), 1);

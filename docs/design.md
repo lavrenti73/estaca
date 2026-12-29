@@ -1734,6 +1734,13 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1090 | Page | "How to play" has the part "Strange lands", with each creature and its trick in symbols, for a game with goods and for one without. | R567 | Test |
 | D1091 | Wrath | It spares strange lands, like small temples. Catapults cannot aim at them either. | R568 | Test |
 | D1092 | Score | Whoever lays a strange land gets the usual 2 extra for each land that it finishes, and that number stands on the strange land. | R569 | Test |
+| D1093 | Page | The map lies on seven sheets instead of three, from below to above: the edge of the earth, the tiles, who walks and sails on them, the flags, the animals and guards, the buildings, and on top all that flies, the creatures and the signs. What stands still never shares a sheet with what moves. (It extends D780.) | R570, R572 | Test |
+| D1094 | Page | Nothing moves on the sheet of the tiles. The trunk of the elephant and the fire of the small temple move, so the whole elephant and the whole temple are drawn just above the tiles. In the tile they are hidden and only feel the finger. On stone they stand still. | R570, R572 | Test |
+| D1095 | Page | When a tile is laid, only the tiles that have changed are written again: the new one, and neighbours whose corners it fills. The picture of a tile and the place of a goat are kept, and thought out again only when something about them has changed. | R571 | Test |
+| D1096 | Page | Each creature of the strange lands keeps its 10 pictures a second, but they take turns, so that the work is shared out over the pictures of the map. A creature far outside the screen is not drawn. | R570 | Test |
+| D1097 | Page | The place of somebody on a long road is found with a few looks, not by going through the whole road. It is the same place. | R570 | Test |
+| D1098 | Page | A tap on the guard of a bridge finds him, although he now stands on a lower sheet. | R572 | Test |
+| D1099 | Page | The points of the evening also fly from a building that was broken in the meantime. Before, the game made an error there, and the other points did not fly. | R572 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

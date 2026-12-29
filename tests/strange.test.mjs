@@ -209,7 +209,7 @@ test("D1085: the points of a trick fly from the tile to their player, once, and 
 test("D1086: ten pictures a second, a walk to a tile beside home and back, and the dragon never leaves", () => {
   const game = laid("hydra"), { strangers } = strangersOn(game), [one] = strangers.all.values();
   let drawn = 0;
-  strangers.draw = function () { drawn++; this.shown = Math.floor(this.time * read("STOP_MOTION")); };
+  strangers.draw = (isDue) => { if (isDue?.(one)) drawn++; };
   strangers.step(1 / 60);
   const before = drawn;
   for (let i = 0; i < 60; i++) strangers.step(1 / 60);
@@ -218,6 +218,7 @@ test("D1086: ten pictures a second, a walk to a tile beside home and back, and t
   for (let i = 0; i < 6000; i++) { strangers.step(0.05); seen.add(`${one.at.row},${one.at.column}`); }
   assert.ok(seen.size > 2 && [...seen].every((square) => { const [row, column] = square.split(",").map(Number); return Math.max(Math.abs(row - 1), Math.abs(column - 1)) <= 1 && game.board.at(row, column); }), [...seen].join(" "));
   const grove = strangersOn(laid("fleece")).strangers, [dragon] = grove.all.values();
+  grove.draw = () => {};
   for (let i = 0; i < 2000; i++) grove.step(0.05);
   same([dragon.at, dragon.to], [{ row: 1, column: 1 }, null]);
 });

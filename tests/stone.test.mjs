@@ -79,7 +79,7 @@ test("D512: grey cards and buildings are drawn with grey colours and with cracks
   const theatre = placed("CPPP", 2, 1);
   const game = gameWith(undefined, [["CPPP", 2, 1], ["LRMO", 1, 2], ["LRMO", 0, 5]]);
   game.civilisation.sites.push(siteOn("C", theatre, { kind: "theatre", player: 1 }));
-  const { painter } = pageWith(game), pictures = painter.cardsOnMap().split('<g class="card').slice(1);
+  const { painter } = pageWith(game), pictures = painter.cardsOnMap();
   const isGrey = (one) => game.scourges.isGrey(one);
   game.board.cards.forEach((one, i) => {
     assert.equal(colorsOf(pictures[i]).length === 0, isGrey(one), `${one.row},${one.column}`);
