@@ -537,3 +537,9 @@ R533: does a picture of a creature open in silence, or is Talos silent when he c
 Not checked: a real iPad, Safari itself, and nobody has judged the sounds by ear. No code review.
 
 **The student's verdict on step 66:** "Accept version 79", by card, 29 December, 15:05. Which "Fails if" and "Not met if" the student looked at was not said.
+
+## Step 67, version 80: a splash on lakes and rivers
+
+R555: did somebody tap water and hear nothing, or late? `verify.mjs`: no gap. The test of D1072 failed first, then all 1393 passed. Real taps in Chromium at 1180 pixels with the mouse and at 390 with a finger: lakes and the ferryman's river splash each time, mountains, groves and cities sound as before, roads stay silent as before. A nymph, a ship or a harbour on a lake answers with its own answer. In WebKitGTK, Safari's engine, river, lake, mountains and city sound too. Not checked: a real iPad, and nobody has judged the loudness by ear.
+
+**The student's verdict on step 67:** "Accept version 80", by card, 29 December, 15:14. Which "Fails if" and "Not met if" the student looked at was not said.

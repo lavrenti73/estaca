@@ -246,6 +246,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N232 | "talos is great.. we just need to make sure we have a chance to beat him :)" | (not asked) |
 | N233 | "we need better sounds for the crushing stone" | (not asked) |
 | N234 | "and when he travels we can reuse the metallic stumping?" | (not asked) |
+| N235 | "water splash sound is missing when nudging rievers and lakes! .. add the exisitng sound" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -778,5 +779,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R552 | 66 | Whoever tries has a real chance to beat Talos: in at least two of three games where he comes, he sleeps before the end. | N232 | People run to his plug all the time, and in most games he is still awake at the end. |
 | R553 | 66 | When his rock hits a building, one hears the student's recordings: the blow in the moment when it lands, and then the building that crumbles. | N233 | The blow comes before or after the rock, or a heavy stone sounds light. |
 | R554 | 66 | One hears the metal steps of Talos on the map, each when he comes to a tile, and softer than in his picture. | N234 | He glides over the map in silence, or his steps get on somebody's nerves. |
+| R555 | 67 | A tap on a lake or on the river of a ferryman is heard as a splash, a sound that the game has already. | N235 | Somebody taps water and hears nothing, or the splash comes later than the drops. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
