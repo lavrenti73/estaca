@@ -611,3 +611,5 @@ Not checked: a real Mac, Safari itself, a real iPad. No code review.
 The mock-up needed about 5% more than version 82. In WebKitGTK, Safari's engine, one picture takes 22.5 ms of calculating and 36.8 ms of painting, before 23.1 and 39.9 (one map, 8 seconds each).
 
 Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review, and no behaviour broken on purpose.
+
+**The student's verdict on step 70:** "Accept version 83", by card, 29 December, 20:51. Which "Fails if" and "Not met if" the student looked at, and how smooth it is on the Mac and the iPad, was not said.
