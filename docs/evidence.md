@@ -637,3 +637,17 @@ Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code revie
 The calculating beside it stays about the same: 12.5 to 16.0 ms before, 12.4 to 14.4 ms now. In Chromium one second of the page takes 715 ms, before 759 ms, on one map.
 
 Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review.
+
+## Step 71, part of version 84: the underworld
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design, Implementation | Phase before | `verify.mjs`: no gap for N242, N243, R579 to R587, D1301 to D1313. One new box, Underworld |
+| Implementation | Design | All 1487 tests pass on both steps together, 18 more than with step 72 alone. Three things were broken on purpose: the gate no longer turns the map, the gate comes late, every shade brings 1 point. A test failed each time |
+| R579 to R585 | | Whole stretches played in Chromium with 2, 3 and 4 players, alone against the Owl and the Fox, with War and Mayhem, at the sizes of an iPad and of a phone: down, below, up again, further, and once to the end of the sinking island. No error. A new game begun below starts above |
+| R580 | | The turn in Chromium: 149 pictures in 3 seconds, 17 ms in the middle, 50 ms at worst |
+| R586 | | Tapped in Chromium: Cerberus, a shade and Charon move and make a sound, no popup |
+
+Work for one picture in WebKitGTK, Safari's engine, on one late map (calculating and painting together): 12 monsters on one spot 40 ms in version 83, 30 ms in version 84, 32 ms with 8 shades between them. Below, with 23 tiles laid: 16 ms.
+
+Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review.

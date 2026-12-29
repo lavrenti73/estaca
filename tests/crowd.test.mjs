@@ -34,7 +34,7 @@ const HOLE = { "3,4": null };
 
 test("D1109: each creature is a small sheet of its own, and nothing of the map lies on it", () => {
   assert.match(html, /<svg id="built"[^>]*><\/svg>\s*<div id="strange"[^>]*><\/div>\s*(<\w+ class="sheet [^>]* away"[^>]*><\/\w+>\s*)*<svg id="map"/);
-  assert.match(html, /#strange > svg \{[^}]*will-change: transform/);
+  assert.match(html, /\.sheet-strange > svg \{[^}]*will-change: transform/);
   assert.doesNotMatch(html, /<g id="strange"/);
   assert.equal(read("STOP_MOTION"), 10);
   assert.ok(read("PICTURE_EVERY") <= 34, "the map keeps its 30 pictures a second");
