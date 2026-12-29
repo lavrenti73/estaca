@@ -1750,6 +1750,19 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1106 | Page | A scene changes no points and no goods and opens nothing. A tap on who plays only makes the sound. The scene uses the recordings of its creatures, and only when one can see it. | R577 | Test |
 | D1107 | Page | A scene ends at once when a god breaks one of its tiles, and with a new game. Two who are on their way turn round when something is built at their place. | R574, R577 | Test |
 | D1108 | Page | More roads are paid with longer rests, because who rests away from home needs a third of the pictures. When one creature passes another, only their order changes, and no picture is written again. | R578 | By eye |
+| D1301 | Pile | One gate of Hades hides in the pile of every game. It takes the place of one tile, of the kind of which there are most, and comes after a quarter of the tiles, and before 45 in 100 of them are laid: tile 25 to 44 of 96. A new age never takes it away. | R579 | Test |
+| D1302 | Board | The gate fits beside every tile, not only into a hole. It brings nothing by itself. | R579 | Test |
+| D1313 | Rival | The Owl and the Fox lay the gate into a hole, or where it touches the fewest tiles. | R579 | Test |
+| D1303 | Underworld | 12 tiles for each of two players, 10 for each of three, 8 for each of four. The mix has many short ends, so that 11 to 15 structures close. Whoever sits after the one who laid the gate begins. When all lie, it is done and the map can turn back. | R581, R584 | Test |
+| D1304 | Underworld | A labyrinth brings 3 points a tile and a field of Asphodel 2, with the usual rules for the last tile and for big ones. No goods, no coins, no Minotaur, no evening. | R582 | Test |
+| D1305 | Underworld | On a new open field a shade wakes, up to 8. After every tile each free one goes one tile further, through every wall, and back only if there is no other way. Never two on one tile, and never to the gate. | R583 | Test |
+| D1306 | Underworld | A structure that closes catches the shades on its tiles. The first brings 1 point to every player, the second 2, the eighth 8. The Owl and the Fox like to catch them too. | R583 | Test |
+| D1307 | Controls | The map turns after the gate and after the last tile below, when no window and no scene is open. While it turns nobody can play. The game above waits and goes on with the next player. A new game always begins above. | R580, R584 | Test |
+| D1308 | Page | The turn: the view shows the whole island, the hanging rock fades, and the island turns around its upright middle in 3 seconds, with an edge of grass, earth and rock. Below it is the same outline like in a mirror, with the gate in the same place. Only finished pictures move meanwhile. Whoever wants less motion sees it change without a turn. | R580 | Test |
+| D1309 | Page | The chests below show what waits above. Shades that are free slip through the gate and wander over the map, one tile every 7 to 14 seconds. They change nothing. If a god breaks the tile below one, it goes back to the gate. | R584, R585 | Test |
+| D1310 | Page | Cerberus, in stop-motion, barks with one head after the other. A shade dissolves with a sigh and gathers a little further on. Charon holds out his hand for a coin. No popup. Cerberus borrows the sound of the dragon, the sigh is a string of the lyre. | R586 | By eye |
+| D1311 | Page | Shades that were caught dance in a ring in the middle of their structure for 3.4 seconds, and then their points fly to every player. | R583, R586 | By eye |
+| D1312 | Page | A pale line runs around the tiles of every open structure with a free shade on it. | R587 | By eye |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1848,3 +1861,15 @@ With four players 8 of them bring the holes from 9.4 to 4.6. In the long game 12
 **Counted again with the finished version 81**, 440 games for two: 4.7 holes instead of 9.8, all 8 strange lands laid, 0.5% of the games leave one. 60 games for four: 4.2 holes. Single games, each to its end: without "Civilisation", with Mayhem, with War, and long games for two and four. No strange land was broken.
 
 Not simulated in numbers: a game without "Civilisation", War and Mayhem (6 games each only), and people instead of Owls.
+
+## Step 71: the tiles of the underworld, simulated
+
+Two to four Owls, 200 games for each line. "Calm" is the mix in the game.
+
+| Players | Tiles each | Structures closed | Shades caught, of 8 | Points each |
+|---|---|---|---|---|
+| 2 | 12 | 11.4 | 5.6 to 6.1 | 68 to 70 |
+| 3 | 10 | 13.2 to 13.5 | 6.0 to 6.4 | 60 to 63 |
+| 4 | 8 | 15.1 | 6.1 to 6.5 | 53 to 56 |
+
+A wilder mix leaves most structures open (5.9 to 9.9 closed, 3.6 to 5.4 shades). One with more ends has almost no structure of 4 tiles or more. The two numbers in a cell: Owls that do not look at the shades, and Owls that like them.

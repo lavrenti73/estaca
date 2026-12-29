@@ -81,7 +81,7 @@ test("D945: the price list, the plate of a long press and \"How to play\" say wh
 
 test("D936: the game is over with the last tile, and nobody throws anything", () => {
   const game = Game.for(2, null, true);
-  game.pile.cards = ["PPPP"];
+  Object.assign(game.pile, { cards: ["PPPP"], gateAt: null });
   game.civilisation.evenings = [1];
   game.reveal();
   const [{ row, column }] = game.places;

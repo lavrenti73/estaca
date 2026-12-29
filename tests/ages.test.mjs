@@ -629,7 +629,7 @@ test("D540: everybody has 3 coins at the start, and again 3 when an age begins",
 
 test("D576: a game with ages begins with one temple, and the pile is as high as without them", () => {
   const temples = (withAges) => { const { cards } = Game.for(2, null, withAges).pile; return [cards.length, cards.filter((edges) => new Card(edges).hasTemple).length]; };
-  same([temples(true), temples(false)], [[96, 1], [96, 4]]);
+  same([temples(true), temples(false)], [[95, 1], [95, 4]]); // and the gate of Hades
 });
 
 test("D577: an age brings its temples with its new cards, two and then one, and the pile stays as high", () => {

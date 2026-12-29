@@ -75,7 +75,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 68 | Lay strange lands into the holes of the map: the swamp of the Hydra, the field of dragon's teeth, the rock of the Harpies and the grove of the Golden Fleece, each with a trick and a creature that one can poke | accepted |
 | 69 | Play on a full map late in the game, with all creatures out, without stuttering | accepted |
 | 70 | Watch the new monsters walk over the whole map and meet: a skeleton cuts a head off the Hydra, and a Harpy steals a skull | accepted |
-| 71 | Lay the gate of Hades, see the island turn over like a coin, build labyrinths and fields of Asphodel below, and chase the shades together | in requirements |
+| 71 | Lay the gate of Hades, see the island turn over like a coin, build labyrinths and fields of Asphodel below, and chase the shades together | in implementation |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.

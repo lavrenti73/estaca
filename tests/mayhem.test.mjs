@@ -292,7 +292,7 @@ function rageOf(game, cardSize = 60) {
   const page = pageWith(game);
   const shaken = [];
   const sheet = { animate: (steps, { delay }) => shaken.push(delay), getAttribute: () => "0 0 1600 1100" };
-  screen.elements = { ...Object.fromEntries(["under", "land", "walks", "flags", "beasts", "built", "map", "light"].map((id) => [id, sheet])), wrath: { style: {}, classList: { toggle() {} } } };
+  screen.elements = { ...Object.fromEntries(["underside", "under", "land", "walks", "flags", "beasts", "built", "map", "light"].map((id) => [id, sheet])), wrath: { style: {}, classList: { toggle() {} } } };
   Object.assign(page.view, { cardSize, middle: { x: 200, y: 0 }, freePart: () => ({ left: 0, top: 0, width: 1000, height: 700 }) });
   const rage = page.rage;
   rage.acts = [];

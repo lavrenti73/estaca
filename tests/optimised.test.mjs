@@ -63,7 +63,7 @@ test("D780: the waterfalls are found on the lowest sheet, so they go on flowing"
 
 test("D781: all sheets always show the same part of the map, and shake together", () => {
   const page = pageWith(new Game());
-  const sheets = { ...Object.fromEntries(SHEETS.map((id) => [id, element()])), light: element(), map: element({ getBoundingClientRect: () => ({ width: 1000, height: 800 }) }) };
+  const sheets = { ...Object.fromEntries(SHEETS.map((id) => [id, element()])), light: element(), underside: element(), map: element({ getBoundingClientRect: () => ({ width: 1000, height: 800 }) }) };
   sheets.map.style = { setProperty() {} };
   screen.elements = sheets;
   Object.assign(page.view, { middle: { x: 50, y: 50 }, cardSize: 50, freePart: () => ({ left: 0, top: 0, width: 1000, height: 800 }) });
@@ -75,7 +75,7 @@ test("D781: all sheets always show the same part of the map, and shake together"
   page.view.look();
   same([...views()], ["-750 -750 2000 1600"]);
   page.rage.shake(0, 3, 600);
-  same(Object.values(sheets).map(({ animated }) => animated), Array(8).fill(1));
+  same(Object.values(sheets).map(({ animated }) => animated), Array(9).fill(1));
   screen.elements = {};
 });
 

@@ -151,7 +151,7 @@ test("D594: the Owl and the Fox wait until the scene is over", async () => {
   page.showsScene = false;
   await begun;
   const { scene } = withStories();
-  const showsScene = () => Object.getOwnPropertyDescriptor(Page.prototype, "showsScene").get.call({ scene });
+  const showsScene = () => Object.getOwnPropertyDescriptor(Page.prototype, "showsScene").get.call({ scene, turn: { isOn: false } });
   assert.equal(showsScene(), false);
   scene.add("out", HERE, 1);
   assert.equal(showsScene(), true, "also before the picture opens");

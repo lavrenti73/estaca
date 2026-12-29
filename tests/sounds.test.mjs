@@ -795,7 +795,7 @@ test("D1072: a tap on a lake or on the ferryman's river splashes at once, but no
   const placed = { row: 0, column: 0 };
   const touch = (land, hasAnswered = false) => {
     const life = Object.assign(Object.create(Life.prototype), {
-      page: { moving: true, wonders: { tap: () => false }, sounds: { once: (name) => heard.push(name) } },
+      page: { game: {}, moving: true, wonders: { tap: () => false }, sounds: { once: (name) => heard.push(name) } },
       view: { onMap: () => ({ x: 50, y: 50 }), cardAt: () => placed }, painter: { isGrey: () => false },
       living: [], effects: [], lightUp: () => false, calmDown() {}, fleeFrom() {}, hopsFrom: () => [], cityAt: () => ({ size: 2 }) });
     const ground = { dataset: { land }, querySelectorAll: () => [] };
