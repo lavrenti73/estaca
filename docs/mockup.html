@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="82">
+<meta name="version" content="83">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="Mock-up for a tile-laying game set in Greece: stop-motion monsters roam over the whole map and meet. A skeleton cuts a head off the Hydra, and a Harpy steals a skull. Two buttons call them together.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -3792,7 +3792,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 82, made: "29 Dec 2026, 18:05" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 83, made: "29 Dec 2026, 20:47" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -13397,10 +13397,10 @@ function hydraNeck([lean, late, long], n, i, { rears, grown, isCut = false }) {
   const size = Math.max(0.2, grown) * (i === 0 ? 1.08 : 0.95);
   return `${stroke(CLAY.dark, 9.6 * (0.6 + 0.4 * grown), way)}${stroke(CLAY.usual, 7.2 * (0.6 + 0.4 * grown), way)}${stroke(CLAY.light, 1.900, way, 'stroke-dasharray="1.500 4.500" transform="translate(-1.300,-.6)"')}<g transform="translate(${to.map((one) => one.toFixed(1))}) rotate(${(turn * 0.25 * looks + shiver(n, i + 9) * 8).toFixed(1)}) scale(${(size * looks).toFixed(2)},${size.toFixed(2)})">${isCut ? "" : hydraHead(opens)}</g>`;
 }
-// "walks": she is on her feet. In her swamp one sees only what is above the water. "heads" can be a part: then the last ones are growing.
-function hydraPicture(n, { walks = false, rears = 0, heads = 5, facing = 1, cut = 0, without = -1 } = {}) {
-  const step = walks === true ? n % 4 : 0;
-  const lift = (leg) => (walks === true && (step + leg) % 4 < 2 ? -4 : 0);
+// "walks": she is on her feet, and "stands": without a step. In water one sees only what is above it. The neck "without" is drawn by somebody else. "heads" can be a part: then the last ones are growing.
+function hydraPicture(n, { walks = false, rears = 0, stands = false, heads = 5, facing = 1, cut = 0, without = -1 } = {}) {
+  const step = walks && !stands ? n % 4 : 0;
+  const lift = (leg) => (walks && !stands && (step + leg) % 4 < 2 ? -4 : 0);
   const legs = [[-15, 0], [-5, 2], [6, 1], [15, 3]].map(([x, leg]) => `<path d="M${x - 4},4V${14 + lift(leg)}q4,3 9,0V4z" fill="${CLAY.usual}" stroke="${CLAY.dark}" stroke-width="1.300"/>${stroke("#fff3d6", 1.400, `M${x - 2},${15 + lift(leg)}h.1M${x + 1.500},${15.500 + lift(leg)}h.1`)}`).join("");
   const wag = 5 * Math.sin((n / 10) * 3);
   const tail = `M17,4Q29,8 33,${(-2 + wag).toFixed(1)}Q35,${(-10 + wag).toFixed(1)} 41,${(-11 + wag).toFixed(1)}`;
@@ -13492,7 +13492,9 @@ const STRANGERS = {
   fleece: { name: "The Golden Fleece", land: "The grove of the Golden Fleece", box: "-46 -40 98 66", face: dragonPicture, still: (n = 4) => at(47, 73, 0.95, dragonPicture(n)) },
 };
 const STOP_MOTION = 10; // pictures a second, and only for them: everything else stays smooth
-const ROAMS = { atHome: 5, away: 2.6, walks: 2.8, reach: 1 }; // seconds, and tiles around their home
+// How they roam, in seconds and tiles: "rests" is how long they stay on a tile, "far" how far they go at once, "goesHome" how often it is home again.
+// "pause" lies between two meetings. Two of them meet when they are not more than "together" tiles apart, and they wait for each other as long as their "patience".
+const ROAMS = { rests: [8, 13], far: [2, 5], goesHome: 0.25, walks: 2.8, firstMeeting: 25, pause: [40, 80], together: 12, patience: 45 };
 const HEADS_STAY = 20; // seconds: so long the Hydra keeps the heads that a poke gave her
 const MOST_HEADS = 9;
 // "pokes" is how many seconds a creature answers a poke.
@@ -13502,17 +13504,191 @@ const HABITS = {
   harpies: { size: 0.9, roams: true, pokes: 1.8 },
   fleece: { size: 0.95, roams: false, pokes: 3.2 },
 };
+// Where each of the two Harpies is on their round.
+const harpyRound = (n, who, { home }) => {
+  const turn = n * 0.11 + who * Math.PI + home.row;
+  return { turn, x: 31 * Math.cos(turn), y: 19 * Math.sin(turn) - 10 };
+};
+// ---------- The scenes in which the creatures meet. Each is a small film of clay figures: a function from the time in seconds to one picture.
+const SKULL_BACK = `<path d="M-6,-3Q-7,-11 0,-11Q7,-11 6,-3L3,2H-3z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width="1.100"/><path d="M-1,-10L1,-7L-1,-5L1,-3" fill="none" stroke="${BONE.dark}" stroke-width=".8"/>`;
+const JAW = `<path d="M-3,1H3L2,4H-2z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width=".9"/>`;
+const skullPicture = (jaw = 0, isBack = false) => `${jaw > 0 ? `<g transform="translate(0,${(3 * jaw).toFixed(1)})">${JAW}</g><path d="M-3,1H3V${(1 + 3 * jaw).toFixed(1)}H-3z" fill="#2f140c"/>` : ""}${isBack ? SKULL_BACK : SKULL}`;
+const between = (time, from, to) => limit((time - from) / (to - from));
+const RANK_SIZE = 0.74 * 0.86;
+// Where one of a band stands, measured from the middle of its tile.
+const rankAt = (who) => ({ x: RANKS[who][0] * 0.86, y: 4 + RANKS[who][1] * 0.86 });
+// A skeleton that acts. "arm" turns the sword, "stride" is how far his legs go, "skull" is "front", "back" or "none", "reach" stretches both arms forward.
+function actorPicture(n, who, { facing = 1, arm = 12 * Math.sin((n + who * 3) * 0.45), stride = 0, skull = "front", tilt = 0, jaw = 0, hop = 0, falls = 0, reach = null, isArmed = true } = {}) {
+  const step = stride ? [-1, 0, 1, 0][(n + who) % 4] * stride : 0;
+  const nod = shiver(n, who * 5) * 6;
+  const hand = isArmed ? at(8, -9, 1, SWORD) : "";
+  const arms = reach === null
+    ? [[6, -5, arm, `${bones("M0,0L5,-2L8,-8", 2.3)}${hand}`], [-6, -4, 6 * step, `${bones("M0,0L-3,5", 2.3)}${isArmed ? at(-4, 6, 0.95, SHIELD) : ""}`]]
+    : [[4, -5, reach, bones("M0,0L6,1L14,0M14,0l3,-2M14,0l3,1", 2.2)], [-2, -4, reach * 0.7 + 8, bones("M0,0L6,2L15,1M15,1l3,-2M15,1l3,1", 2.2)]];
+  const parts = [
+    [2, 6, -9 * step, bones("M0,0L4,6L3,13")],
+    [-2, 6, 9 * step, bones("M0,0L-3,6L-2,13")],
+    arms[0],
+    [0, 0, nod, bones("M0,-7V6M-4,-4Q0,-2 4,-4M-4.500,-.5Q0,1.500 4.500,-.5M-3,6H3", 2.2)],
+    ...(skull === "none" ? [] : [[0, -9, nod * 2 + tilt, skullPicture(jaw, skull === "back")]]),
+    arms[1],
+  ];
+  const drawn = parts.map(([x, y, turn, picture], i) => {
+    const [toX, toY, toTurn] = [(luck(who * 7 + i * 3.1) - 0.5) * 30, 15 + 4 * luck(who * 3 + i * 5.3), (luck(who + i * 9.7) - 0.5) * 300];
+    return `<g transform="translate(${blend(x, toX, falls).toFixed(1)},${blend(y, toY, falls * falls).toFixed(1)}) rotate(${blend(turn, toTurn, falls).toFixed(0)})">${picture}</g>`;
+  }).join("");
+  return `${dot(0, 20, 10 - hop * 0.3, 2.2, "#2f140c", 0.4)}<g transform="translate(${(shiver(n, who + 60) * 0.6).toFixed(1)},${(-hop - (stride && step ? 1.8 : 0)).toFixed(1)}) scale(${facing},1)">${drawn}</g>`;
+}
+// Whoever stands farther down is in front.
+const inDepth = (figures) => figures.filter(Boolean).sort((a, b) => a.y - b.y).map(({ x, y, size = 1, picture }) => at(+x.toFixed(1), +y.toFixed(1), size, picture)).join("");
+
+// ---- One of the skeletons cuts a head off the Hydra. Two grow. He looks at his sword, and runs.
+const HACK = { lasts: 11.8, chop: 3.6, grows: [5, 6.4], turns: 6.7, roars: 8.3, runs: 8.6 };
+HACK.sounds = [[HACK.chop + 0.1, "teeth"], [HACK.grows[0], "hydra"], [HACK.roars, "hydra"], [HACK.runs + 1, "teeth"]];
+// The neck that bows to him, in the measure of the Hydra. "goal" is where its head goes, and "reach" how far it is on its way.
+function bowingNeck(n, { goal, reach, grown = 1, opens = 0, tilt = 0, hasHead = true, late = 0 }) {
+  const wave = n * 0.24 + late;
+  const from = [9.5, -6];
+  const rest = [38 + 3 * Math.sin(wave), -24 + 2 * Math.cos(wave)];
+  const to = [0, 1].map((i) => blend(from[i], blend(rest[i], goal[i], reach), grown) + shiver(n, 20 + i + late));
+  const middle = [blend(from[0], to[0], 0.55) + 2, Math.min(from[1], to[1]) - 14 * reach * grown];
+  const way = `M${from}Q${middle.map((one) => one.toFixed(1))} ${to.map((one) => one.toFixed(1))}`;
+  const thick = 0.6 + 0.4 * grown;
+  const stump = `<ellipse rx="4.200" ry="3.200" fill="#d9653b" stroke="${CLAY.dark}" stroke-width="1.200"/>`;
+  return `${stroke(CLAY.dark, 9.6 * thick, way)}${stroke(CLAY.usual, 7.2 * thick, way)}${stroke(CLAY.light, 1.9, way, 'stroke-dasharray="1.500 4.500" transform="translate(-1.300,-.6)"')}${at(+to[0].toFixed(1), +to[1].toFixed(1), Math.max(0.25, grown), `<g transform="rotate(${tilt.toFixed(0)})">${hasHead ? hydraHead(opens) : stump}</g>`)}`;
+}
+// Everything is measured from the middle of the tile of the Hydra, with the skeletons on her right. "side" is -1 if they are on her left: then the whole picture is turned over.
+function hackPicture(time, n, { side, count, heads, inWater, flee }) {
+  const cut = time >= HACK.chop;
+  const grown = between(time, ...HACK.grows);
+  const roar = between(time, HACK.roars, HACK.roars + 0.4) * (1 - between(time, 10.6, 11.4));
+  const sniffs = time > 2.2 && time < 3.4 ? 2 * Math.sin(n * 1.6) : 0;
+  const face = [46 + sniffs, -16];
+  const necks = !cut
+    ? bowingNeck(n, { goal: face, reach: between(time, 1, 2.2), tilt: 14 * between(time, 1, 2.2), opens: Number(time > 2.9) })
+    : grown === 0
+      ? bowingNeck(n, { goal: [31, -23], reach: 1, hasHead: false })
+      : [[[34, -40], 5, -14], [[48, -22], 0, 12]].map(([goal, late, tilt]) => bowingNeck(n, { goal: [goal[0] + 5 * roar, goal[1] + 4 * roar], reach: 1, grown: 0.45 + 0.6 * grown, opens: roar > 0 ? 1 : 0, tilt, late })).join("");
+  const body = hydraPicture(n, { walks: !inWater, stands: true, rears: roar * 0.9, heads, facing: -1, without: 3 });
+  const hydra = { x: 0, y: 13, size: 0.86, picture: body + necks };
+  // The head that he cut off rolls away and goes on snapping, until the mud takes it.
+  const fall = between(time, HACK.chop, HACK.chop + 0.7);
+  const sinks = between(time, 9, 9.6);
+  const lost = cut && sinks < 1 && { x: blend(40, 74, fall), y: 2 + 25 * fall - 34 * Math.sin(Math.PI * fall), size: 0.8 * (1 - sinks), picture: `<g transform="rotate(${fall < 1 ? Math.round(fall * 7) * 60 : 168 + 8 * (n % 2)})">${hydraHead(fall < 1 ? 1 : Number(n % 6 < 3))}</g>` };
+  const isScared = time > HACK.grows[0] + 0.8;
+  const cheers = cut && time > 3.9;
+  // The others push him to the front, step back and close their ranks, so that he stands there alone.
+  const seat = (who, back = 0) => { const { x, y } = rankAt(who); return { x: 100 + 25 * back + side * x * (1 - 0.3 * back), y }; };
+  const goal = (who) => { const { x, y } = rankAt(who); return { x: flee.x + side * x, y: flee.y + y }; };
+  const runs = (who, from, starts, ends) => { const part = between(time, starts, ends), to = goal(who); return { x: blend(from.x, to.x, part), y: blend(from.y, to.y, part) - (part > 0 && part < 1 ? 2 * (n % 2) : 0), facing: part > 0 ? Math.sign(to.x - from.x) || 1 : -1, stride: part > 0 && part < 1 ? 3 : 0 }; };
+  const band = times(count - 1, (i) => {
+    const who = i + 1;
+    const starts = HACK.runs + 0.45 + 0.1 * i;
+    const way = runs(who, seat(who, between(time, 0.2, 1.6)), starts, starts + 2);
+    const pose = way.stride ? { stride: 3, jaw: 1, arm: -40 } : time < 1.6 ? { stride: 0.7 } : isScared ? { arm: 30, jaw: time > HACK.runs - 2.2 ? 1 : 0.5, tilt: 0 } : cheers ? { arm: (n + who) % 4 < 2 ? -50 : -10, hop: 5 * ((n + who) % 3 === 0), jaw: 0.6 } : {};
+    return { x: way.x, y: way.y, size: RANK_SIZE, picture: actorPicture(n, who, { ...pose, facing: way.facing }) };
+  });
+  const spot = { x: 66, y: 15 };
+  const comes = between(time, 0, 1.4);
+  const hero = (() => {
+    if (time >= HACK.runs) { const way = runs(0, spot, HACK.runs, HACK.runs + 2.2); return { ...way, pose: { stride: way.stride, jaw: 1, reach: way.stride ? -30 + 40 * (n % 2) : 10, facing: way.facing } }; }
+    const from = seat(0);
+    const place = { x: blend(from.x, spot.x, comes) - (time > 3.3 && time < 4 ? 5 : 0), y: blend(from.y, spot.y, comes) };
+    if (time < 1.4) return { ...place, pose: { stride: 1, facing: -1 } };
+    if (time < 3) return { ...place, pose: { facing: -1, arm: 5, tilt: 4 * (n % 2), jaw: time > 2.2 ? 0.4 : 0 } }; // his teeth chatter
+    if (time < HACK.chop) return { ...place, pose: { facing: -1, arm: -75 } };
+    if (time < 4) return { ...place, pose: { facing: -1, arm: 80 } };
+    if (time < HACK.turns) return { ...place, pose: { facing: 1, arm: n % 4 < 2 ? -50 : -10, hop: 6 * (n % 3 === 0), jaw: 0.7 } }; // he does not see what grows behind him
+    if (time < 7.2) return { ...place, pose: { facing: -1, arm: 20, tilt: -14 } }; // he looks up
+    if (time < 7.8) return { ...place, pose: { facing: -1, arm: -28, tilt: 24, jaw: 0.3 } }; // at his sword
+    if (time < 8.2) return { ...place, pose: { facing: -1, arm: -28, tilt: -14, jaw: 0.6 } }; // at the heads
+    return { ...place, pose: { facing: -1, arm: 90, tilt: -14, jaw: 1, hop: time > HACK.roars ? 7 : 0 } };
+  })();
+  const dropped = time >= HACK.runs && time < 11.2 && { x: 58, y: 24, size: RANK_SIZE, picture: `<g transform="rotate(100)">${SWORD}</g>` };
+  return `<g transform="scale(${side},1)">${inDepth([dropped, hydra, lost, ...band, { x: hero.x, y: hero.y, size: RANK_SIZE, picture: actorPicture(n, 0, { ...hero.pose, isArmed: time < HACK.runs }) }])}</g>`;
+}
+
+// ---- A Harpy steals the skull of a skeleton and flies a round. He stumbles after her, until she lets it fall.
+const THEFT = { lasts: 12.2, grabs: 2.1, rounds: [3, 8], drops: 8, twists: [9.7, 10.2] };
+THEFT.sounds = [[1.3, "harpies"], [4.4, "teeth"], [THEFT.drops - 0.3, "harpies"]];
+const HARPY_SIZE = 0.72;
+const thiefOnRound = (time) => { const turn = blend(-Math.PI / 2, Math.PI * 2.5, between(time, ...THEFT.rounds)); return { x: 60 * Math.cos(turn), y: -56 + 13 * Math.sin(turn) }; };
+// Where the thief is, from the first moment to the last. "from" and "to" are her places in the round about her own rock.
+function thiefAt(time, from, to) {
+  const above = { x: 0, y: -69 }, low = { x: 0, y: -13 };
+  const on = (a, b, part) => ({ x: blend(a.x, b.x, part), y: blend(a.y, b.y, part) });
+  if (time < 1.5) return on(from, above, between(time, 0, 1.5));
+  if (time < THEFT.grabs) return on(above, low, between(time, 1.5, THEFT.grabs) ** 2);
+  if (time < 3) return on(low, above, between(time, THEFT.grabs, 3));
+  if (time < THEFT.drops) return thiefOnRound(time);
+  if (time < 10) return { x: above.x + 10 * Math.sin((time - 8) * 3), y: above.y };
+  return on({ x: above.x + 10 * Math.sin(6), y: above.y }, to, between(time, 10, 12));
+}
+// The others give way in terror, to a ring around him, and come back in the end.
+const RING = [null, [-45, 15], [45, 17], [-47, -7], [47, -6], [-29, -23], [29, -24], [0, -29]];
+function ringAt(who, time) {
+  const { x, y } = rankAt(who);
+  const part = between(time, THEFT.grabs + 0.1, 3.2) * (1 - between(time, 10.8, 12));
+  return { x: blend(x, RING[who][0], part), y: blend(y, RING[who][1], part), isMoving: part > 0 && part < 1 };
+}
+// He follows what he cannot see: late, and only half as far.
+function stumbleAt(time) {
+  const home = rankAt(0);
+  if (time < THEFT.rounds[0]) return home;
+  const part = between(time, 3, 3.8) * (1 - between(time, 7.2, 7.9));
+  const { x } = thiefOnRound(Math.max(3, time - 0.5));
+  return { x: home.x + 0.66 * x * part, y: home.y - 4 * part + 7 * Math.sin(time * 2.6) * part };
+}
+// When he runs into each of the others, or null.
+const bumpsOf = (count) => times(count, (who) => {
+  if (who === 0) return null;
+  return times(42, (i) => 3.4 + i / 10).find((time) => { const he = stumbleAt(time), { x, y } = ringAt(who, time); return Math.hypot(he.x - x, (he.y - y) * 0.6) < 11; }) ?? null;
+});
+function theftPicture(time, n, { count, bumps, from, to }) {
+  const has = time >= THEFT.grabs && time < THEFT.drops;
+  const [thief, before] = [thiefAt(time, from[0], to[0]), thiefAt(Math.max(0, time - 0.2), from[0], to[0])];
+  const other = { x: blend(blend(from[1].x, -66, between(time, 0, 1.6)), to[1].x, between(time, 10, 12)) + 8 * Math.sin(n * 0.13), y: blend(blend(from[1].y, -78, between(time, 0, 1.6)), to[1].y, between(time, 10, 12)) + 5 * Math.cos(n * 0.17) };
+  const flyer = ({ x, y }, who, facing, screams, more = "") => ({ x, y: 200 + who, picture: at(0, +(y - 200 - who).toFixed(1), HARPY_SIZE, more + harpyPicture(n, { who, screams, facing })) });
+  const shadow = ({ x }) => ({ x, y: 14, picture: dot(0, 0, 10, 2.4, "#33211a", 0.28) });
+  const carried = has ? `<g transform="translate(0,27) rotate(${12 * Math.sin(n * 0.9)}) scale(.9)">${skullPicture(n % 4 < 2 ? 1 : 0.2)}</g>` : "";
+  const he = stumbleAt(time);
+  const looksAt = (x) => (thief.x > x ? 1 : -1);
+  const band = times(count, (who) => {
+    if (who === 0) return null;
+    const { x, y, isMoving } = ringAt(who, time);
+    const since = bumps[who] === null ? -1 : time - bumps[who];
+    const falls = since < 0 || since > 2.2 ? 0 : since < 0.3 ? since / 0.3 : since < 1.5 ? 1 : 1 - (since - 1.5) / 0.7;
+    const pose = time < 0.8 ? {} : time > THEFT.drops + 0.4 && time < 11 ? { jaw: n % 4 < 2 ? 1 : 0.2, hop: 3 * ((n + who) % 4 === 0), tilt: 8 } : { tilt: -12, jaw: time > THEFT.grabs && time < 3.4 ? 0.8 : 0 }; // first they stare, then they laugh
+    return { x, y, size: RANK_SIZE, picture: actorPicture(n, who, { ...pose, stride: isMoving ? 1.5 : 0, facing: time > THEFT.drops + 0.4 ? (x < 0 ? 1 : -1) : looksAt(x), falls: limit(falls) }) };
+  });
+  const drop = between(time, THEFT.drops, THEFT.drops + 0.45);
+  const hasHead = time < THEFT.grabs || drop === 1;
+  const falling = drop > 0 && drop < 1 && { x: blend(thiefOnRound(THEFT.drops).x, he.x, drop), y: 190, picture: at(0, +(blend(-43, he.y - 8, drop * drop) - 190).toFixed(1), RANK_SIZE, `<g transform="rotate(${Math.round(drop * 5) * 72})">${skullPicture(1)}</g>`) };
+  const twist = between(time, ...THEFT.twists);
+  const pose = time < 1.2 ? {}
+    : time < THEFT.grabs ? { tilt: -10, jaw: 0.5 }
+    : time < 3 ? { skull: "none", isArmed: false, reach: -75 + 25 * (n % 2) } // where is it?
+    : time < THEFT.drops ? { skull: "none", isArmed: false, stride: 2, reach: 14 * Math.sin(n * 0.8), facing: he.x < stumbleAt(time - 0.3).x ? -1 : 1 }
+    : !hasHead ? { skull: "none", isArmed: false, reach: -60 }
+    : twist < 1 ? { skull: "back", isArmed: false, reach: twist > 0 ? -70 : 25 * (n % 2), tilt: twist > 0 ? 20 * (n % 2 ? 1 : -1) : 6, stride: twist > 0 ? 0 : 0.5 }
+    : time < 11.6 ? { isArmed: true, arm: n % 4 < 2 ? -45 : 5, jaw: n % 4 < 2 ? 1 : 0, facing: looksAt(0), hop: 3 * (n % 4 === 0) } // he shakes his sword at her
+    : {};
+  const things = time >= THEFT.grabs && time < THEFT.twists[1] && { x: rankAt(0).x + 7, y: rankAt(0).y + 13, size: RANK_SIZE, picture: `<g transform="translate(-20,2) scale(1,.5)">${SHIELD}</g><g transform="rotate(82)">${SWORD}</g>` };
+  return inDepth([things, shadow(thief), shadow(other), ...band, { ...he, size: RANK_SIZE, picture: actorPicture(n, 0, pose) }, falling, flyer(other, 1, other.x > 0 ? -1 : 1, false), flyer(thief, 0, thief.x < before.x ? -1 : 1, time > 1.4 && time < 3 || time > 7.6 && time < 9, carried)]);
+}
 // Moves the creatures of the strange lands, as in the old films with clay figures. It decides nothing, and nobody has to walk around them.
 class Strangers {
   constructor(page) {
     this.page = page;
+    this.meetings = new Meetings(this);
     this.begin();
   }
   begin() {
     this.time = 0;
     this.all = new Map(); // for each strange land, by its square: how its creature goes
+    this.meetings.begin();
   }
-  // Every strange land on the map has its creature. A new one rises.
+  // Every strange land on the map has its creature. A new one rises. When a god has broken the tile below one of them, it is at home again.
   look() {
     const { board, newest, tricks } = this.page.game;
     const here = board.cards.filter(({ card }) => card.isStrange);
@@ -13522,45 +13698,104 @@ class Strangers {
       const isNew = isSameSquare(newest, { row, column });
       const count = card.holds === "teeth" ? (tricks.get(key)?.points ?? 5) : 1;
       if (isNew) this.page.sounds.play(card.holds, 1.5); // after the tile itself and its goods
-      this.all.set(key, { kind: card.holds, count, extra: 0, home: { row, column }, at: { row, column }, to: null, turn: this.all.size % 3, since: this.time, rose: isNew ? this.time : -99, poked: -99, facing: 1 });
+      this.all.set(key, { kind: card.holds, count, extra: 0, home: { row, column }, at: { row, column }, to: null, path: [], goal: null, turn: this.all.size % 3, since: this.time, rest: ROAMS.rests[0], rose: isNew ? this.time : -99, poked: -99, facing: 1 });
     }
     for (const [key, { home }] of this.all) if (!here.some((placed) => isSameSquare(placed, home))) this.all.delete(key);
+    for (const one of this.all.values()) {
+      if (!this.cardOn(one.at) || (one.to && !this.cardOn(one.to))) Object.assign(one, { at: one.home, to: null, path: [], since: this.time });
+      if (!one.path.every((square) => this.cardOn(square))) one.path = [];
+    }
+    this.meetings.look();
   }
-  // Where they can go: a tile beside them, not far from home, where nothing is built and no other creature stands.
-  waysOf(one) {
+  // ---------- Ways over the map
+  cardOn({ row, column }) {
+    return this.page.game.board.at(row, column)?.card;
+  }
+  // A tile that is a lake from side to side.
+  static isWater({ edges }) {
+    return edges.split(LAKE).length > 3 || (edges[0] === LAKE && edges[2] === LAKE) || (edges[1] === LAKE && edges[3] === LAKE);
+  }
+  // The skeletons keep to the land. The Hydra swims, and the Harpies fly.
+  canGo(kind, from, side, to) {
+    return kind !== "teeth" || (this.cardOn(from).landOn(side) !== LAKE && !Strangers.isWater(this.cardOn(to)));
+  }
+  // For each tile that this creature can reach: how far it is, and from where one comes.
+  waysFrom({ kind, at: { row, column } }) {
+    const ways = new Map([[squareKey(row, column), { square: { row, column }, far: 0, before: null }]]);
+    for (const way of ways.values())
+      for (const side of ALL_SIDES) {
+        const next = this.page.game.board.beside(way.square, side);
+        if (!next || ways.has(squareKey(next.row, next.column)) || !this.canGo(kind, way.square, side, next)) continue;
+        ways.set(squareKey(next.row, next.column), { square: { row: next.row, column: next.column }, far: way.far + 1, before: way });
+      }
+    return ways;
+  }
+  send(one, way) {
+    one.path = [];
+    for (let here = way; here?.before; here = here.before) one.path.unshift(here.square);
+  }
+  // A building, a monster, another creature, or a strange land that is not its own: it may pass there, but it chooses another tile to rest.
+  isFull(one, square) {
     const { board, civilisation, scourges } = this.page.game;
-    const isTaken = (square) => (civilisation?.sites ?? []).some((site) => builtAt(site) && isSameSquare(site.home, square)) || (scourges?.place && isSameSquare(scourges.place, square)) || (board.minotaur.place && isSameSquare(board.minotaur.place, square)) || [...this.all.values()].some((other) => other !== one && isSameSquare(other.to ?? other.at, square));
-    return Minotaur.neighbours(board, one.at).filter((square) => Math.max(Math.abs(square.row - one.home.row), Math.abs(square.column - one.home.column)) <= ROAMS.reach && !isTaken(square) && (isSameSquare(square, one.home) || !board.at(square.row, square.column).card.isStrange));
+    const has = (place) => place && isSameSquare(place, square);
+    const isBuilt = (civilisation?.sites ?? []).some((site) => builtAt(site) && has(site.home));
+    return isBuilt || has(scourges?.place) || has(board.minotaur.place) || (this.cardOn(square).isStrange && !has(one.home)) || this.isTaken(one, square);
   }
+  isTaken(one, square) {
+    return [...this.all.values()].some((other) => other !== one && isSameSquare(other.goal ?? other.to ?? other.at, square));
+  }
+  // ---------- How they go
   step(seconds) {
     const before = this.time;
     this.time += seconds;
-    for (const one of this.all.values()) if (HABITS[one.kind].roams) this.go(one, seconds);
+    for (const one of this.all.values()) if (HABITS[one.kind].roams && !this.meetings.isActing(one)) this.go(one, seconds);
+    this.meetings.step();
     this.draw((one) => Strangers.numberAt(one, this.time) !== Strangers.numberAt(one, before));
   }
   // Each creature gets its 10 pictures a second, but not all of them at the same moment: the work is shared out over the pictures of the map.
   static numberAt({ turn = 0 }, time) {
     return Math.floor(time * STOP_MOTION + turn / 3);
   }
+  static anyBetween([from, to]) {
+    return blend(from, to, Math.random());
+  }
   go(one, seconds) {
     if (this.pokedFor(one) < HABITS[one.kind].pokes + 1) {
       one.since += seconds; // a poked creature stands still
       return;
     }
-    const lasts = this.time - one.since;
     if (one.to) {
-      if (lasts < ROAMS.walks) return;
+      if (this.time - one.since < ROAMS.walks) return;
       Object.assign(one, { at: one.to, to: null, since: this.time });
-      return;
+      one.rest = this.restOf(one);
     }
-    const isHome = isSameSquare(one.at, one.home);
-    if (lasts < (isHome ? ROAMS.atHome : ROAMS.away)) return;
-    const ways = this.waysOf(one);
+    if (one.path.length > 0) this.takeStep(one);
+    else if (!one.goal && this.time - one.since >= one.rest) this.wander(one);
+  }
+  // Nobody stays in front of a building, also when a meeting was called off there.
+  restOf(one) {
+    return this.cardOn(one.at) && this.isFull(one, one.at) ? 1 : Strangers.anyBetween(ROAMS.rests);
+  }
+  takeStep(one) {
+    const [next] = one.path;
+    if (one.kind !== "harpies" && this.isTaken(one, next) && this.time - one.since < 4) return; // somebody stands there: wait a little
+    one.path.shift();
+    Object.assign(one, { to: next, since: this.time });
+    if (next.column !== one.at.column) one.facing = next.column > one.at.column ? 1 : -1;
+  }
+  // To any free tile that is not too far, and now and then home.
+  wander(one) {
+    const ways = [...this.waysFrom(one).values()];
+    const home = ways.find(({ square, far }) => far > 0 && isSameSquare(square, one.home));
+    const free = ways.filter(({ square, far }) => far >= ROAMS.far[0] && far <= ROAMS.far[1] && !this.isFull(one, square));
     one.since = this.time;
-    if (ways.length === 0) return;
-    const back = ways.find((square) => isSameSquare(square, one.home));
-    one.to = back && Math.random() < 0.6 ? back : ways[Math.floor(Math.random() * ways.length)];
-    if (one.to.column !== one.at.column) one.facing = one.to.column > one.at.column ? 1 : -1;
+    this.send(one, (Math.random() < ROAMS.goesHome && home) || free[Math.floor(Math.random() * free.length)] || home);
+  }
+  // In a lake one sees of the Hydra what is above the water, as at home.
+  swims(one) {
+    const { x, y } = this.spotOf(one);
+    const card = this.cardOn({ row: Math.floor((y - 13) / 100), column: Math.floor(x / 100) });
+    return Boolean(card) && (Strangers.isWater(card) || (!one.to && isSameSquare(one.at, one.home)));
   }
   pokedFor(one) {
     return this.time - one.poked;
@@ -13589,7 +13824,7 @@ class Strangers {
     const old = this.pokedFor(one) > HEADS_STAY ? one.extra * (1 - limit(this.pokedFor(one) - HEADS_STAY)) : one.extra;
     const more = poke > 0 && one.extra > 0 ? old - 1 + limit((poke - 0.5) * 2) : old;
     const heads = rose < 2.3 ? limit(rose / 0.45, 0, 5) : 5 + more;
-    return heads > 0 ? hydraPicture(n, { walks, rears: poke > 0 ? Math.sin(Math.PI * poke) * 0.6 : 0, cut: poke, heads, facing: -one.facing }) : ""; // her tail comes last
+    return heads > 0 ? hydraPicture(n, { walks: walks && !this.swims(one), rears: poke > 0 ? Math.sin(Math.PI * poke) * 0.6 : 0, cut: poke, heads, facing: -one.facing }) : ""; // her tail comes last
   }
   // They climb out of the earth. A poke lets them fall to pieces, and they put themselves together again.
   skeletons(one, { n, poke, rose, walks }) {
@@ -13603,11 +13838,11 @@ class Strangers {
   harpies(one, { n, poke, rose }) {
     const dive = Math.sin(Math.PI * poke);
     return [1, 0].map((who) => {
-      const turn = n * 0.11 + who * Math.PI + one.home.row;
+      const { turn, x: wide, y: high } = harpyRound(n, who, one);
       const out = limit(rose - who * 0.4);
       if (out === 0) return "";
       const near = who === 0 ? dive : 0;
-      const [x, y] = [blend(31 * Math.cos(turn), 0, near), blend(19 * Math.sin(turn) - 10, 8, near)];
+      const [x, y] = [blend(wide, 0, near), blend(high, 8, near)];
       const size = blend(0.3, 0.78 + 0.1 * Math.sin(turn), out) + 0.85 * near;
       return `${dot(x, 34 - 0.2 * y, 13 * size, 3 * size, "#33211a", 0.28)}${at(Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(size * 100) / 100, harpyPicture(n, { who, screams: near > 0.2 || rose < 1.6, facing: Math.sin(turn) > 0 ? -1 : 1 }))}`;
     }).join("");
@@ -13617,21 +13852,24 @@ class Strangers {
     const wakes = Math.max(limit(4 * poke) * limit(4 * (1 - poke)), limit(3 * (rose - 0.8)) * limit(3.2 - rose));
     return rose > 0 ? dragonPicture(n, { wakes: Math.round(wakes * 5) / 5, up: limit(rose * 1.6) }) : "";
   }
-  // Those that are due get a new picture. Who stands farther down on the map is in front.
+  // Those that are due get a new picture. Who stands farther down on the map is in front, and a scene in front of all.
   draw(isDue = () => true) {
     const layer = byId("strange");
     if (!layer) return;
-    const all = [...this.all.values()].sort((a, b) => this.spotOf(a).y - this.spotOf(b).y);
-    if (layer.childElementCount !== all.length) layer.innerHTML = "<g></g>".repeat(all.length);
+    const { scene } = this.meetings;
+    const all = [...this.all.values()].filter((one) => !this.meetings.isActing(one)).sort((a, b) => this.spotOf(a).y - this.spotOf(b).y);
+    if (scene) all.push(scene);
     all.forEach((one, i) => {
-      const element = layer.children[i], isOther = element.creature !== one;
-      element.creature = one;
-      if (isOther || (isDue(one) && this.isSeen(one))) setPicture(element, this.pictureOf(one));
+      const isNew = one.element?.parentNode !== layer;
+      if (isNew) one.element = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      if (layer.children[i] !== one.element) layer.insertBefore(one.element, layer.children[i] ?? null); // everybody keeps the own picture when the order changes
+      if (isNew || (isDue(one) && this.isSeen(one))) setPicture(one.element, one === scene ? this.meetings.picture : this.pictureOf(one));
     });
+    while (layer.childElementCount > all.length) layer.lastElementChild.remove();
   }
   // When nothing moves, everybody has one last picture.
   isSeen(one) {
-    const { x, y } = this.spotOf(one);
+    const { x, y } = one.spot ?? this.spotOf(one);
     return !this.page.moving || this.page.view.isNearScreen(x, y);
   }
   // The creature under the finger. The dragon lies in the lower half of his grove, and above him hangs the fleece.
@@ -13644,7 +13882,7 @@ class Strangers {
     };
     return [...this.all.values()].find(isOn) ?? null;
   }
-  // A creature only plays: it moves and makes its sound. A tap on its land, beside it or while it is out, says what the land gave.
+  // A creature only plays: it moves and makes its sound. In a scene it has no time for more than the sound. A tap on its land, beside it or while it is out, says what the land gave.
   tap(clientX, clientY) {
     const { board } = this.page.game;
     const { x, y } = this.page.view.onMap(clientX, clientY);
@@ -13663,9 +13901,166 @@ class Strangers {
   }
   poke(one) {
     this.page.sounds.once(one.kind);
-    if (!this.page.canMove || this.pokedFor(one) <= HABITS[one.kind].pokes) return; // it is still busy with the last one
+    if (!this.page.canMove || this.meetings.isActing(one) || this.pokedFor(one) <= HABITS[one.kind].pokes) return; // it is still busy with the last one
     if (one.kind === "hydra") one.extra = this.pokedFor(one) > HEADS_STAY || 5 + one.extra >= MOST_HEADS ? 1 : one.extra + 1;
     one.poked = this.time;
+  }
+}
+
+const MEETINGS = {
+  hack: { ...HACK, who: ["hydra", "teeth"], picture: hackPicture },
+  theft: { ...THEFT, who: ["harpies", "teeth"], picture: theftPicture },
+};
+// Brings two of the creatures together now and then, and lets them play a scene. It changes nothing in the game: no points, no popup, and nobody waits for it.
+// "date": two are on their way to each other. "scene": they play. There is never more than one of both.
+class Meetings {
+  constructor(strangers) {
+    this.strangers = strangers;
+    this.begin();
+  }
+  begin() {
+    this.date = null;
+    this.scene = null;
+    this.last = null; // the kind of the last scene
+    this.next = ROAMS.firstMeeting;
+  }
+  isActing(one) {
+    return this.scene?.cast.includes(one) ?? false;
+  }
+  // The map has changed. When a god has broken one of their tiles, it is over. Nobody goes to a place where something was built.
+  look() {
+    const { strangers, date } = this, now = this.scene ?? date;
+    if (!now) return;
+    const isGone = now.places.some(({ square }) => !strangers.cardOn(square));
+    if (isGone || date?.places.some(({ one, square }) => one.kind !== "harpies" && strangers.isFull(one, square))) this.part();
+  }
+  step() {
+    if (this.scene) this.play();
+    else if (this.date) this.wait();
+    else if (this.strangers.page.canMove && this.strangers.time >= this.next) this.arrange();
+  }
+  // ---------- Who meets, and where
+  // Not the same scene twice, if another one is possible.
+  arrange() {
+    const kinds = Object.keys(MEETINGS).sort((a, b) => (a === this.last) - (b === this.last) || Math.random() - 0.5);
+    for (const kind of kinds) {
+      const date = this.placeFor(kind);
+      if (date) return this.call(date);
+    }
+    this.next = this.strangers.time + ROAMS.pause[0];
+    return undefined;
+  }
+  // The best place where these two can meet soon, or null. "places" says who goes where, and by which way.
+  placeFor(kind, most = ROAMS.together) {
+    const { all, time } = this.strangers;
+    const [guests, bands] = MEETINGS[kind].who.map((name) => [...all.values()].filter((one) => one.kind === name && time - one.rose > 6));
+    const found = guests.flatMap((guest) => bands.flatMap((band) => (kind === "hack" ? this.placesToHack(guest, band) : this.placesToSteal(guest, band))));
+    const near = found.filter(({ far }) => far <= most);
+    return near.length > 0 ? leastBy(near, ({ far, places }) => far + this.clutterAt(places[1].square)) : null;
+  }
+  // How badly one would see a scene on this tile: buildings beside it stand in the way, with their suns, and so do the teeth in their field.
+  clutterAt(square) {
+    const { game } = this.strangers.page;
+    const sites = (game.civilisation?.sites ?? []).filter(builtAt);
+    const beside = [square, ...Minotaur.neighbours(game.board, square)];
+    return 3 * beside.filter((one) => sites.some(({ home }) => isSameSquare(home, one))).length + (this.strangers.cardOn(square).isStrange ? 3 : 0);
+  }
+  // The Hydra and the skeletons stand side by side, with a tile to which the skeletons can run.
+  placesToHack(hydra, band) {
+    const { strangers } = this;
+    const { board } = strangers.page.game;
+    const hers = strangers.waysFrom(hydra);
+    return [...strangers.waysFrom(band).values()].flatMap((way) => [1, -1].flatMap((side) => {
+      const { row, column } = way.square;
+      const her = hers.get(squareKey(row, column - side));
+      if (!her || strangers.cardOn(way.square).isStrange || strangers.isFull(band, way.square) || strangers.isFull(hydra, her.square) || !strangers.canGo("teeth", way.square, side === 1 ? 3 : 1, her.square)) return [];
+      const outs = ALL_SIDES.map((out) => [out, board.beside(way.square, out)]).filter(([out, next]) => next && !isSameSquare(next, her.square) && strangers.canGo("teeth", way.square, out, next) && !strangers.isFull(band, next)).map(([, next]) => next);
+      const flee = outs.find((next) => next.column === column + side) ?? outs[0]; // straight away from her looks best
+      if (!flee) return [];
+      const places = [{ one: hydra, ...her }, { one: band, ...way }, { one: band, square: { row: flee.row, column: flee.column } }];
+      return [{ kind: "hack", cast: [hydra, band], places, side, far: her.far + way.far + (flee.row === row ? 0 : 3) }];
+    }));
+  }
+  // The Harpies fly to a tile beside the skeletons.
+  placesToSteal(harpies, band) {
+    const { strangers } = this;
+    const theirs = strangers.waysFrom(harpies);
+    return [...strangers.waysFrom(band).values()].filter(({ square }) => !strangers.isFull(band, square)).flatMap((way) =>
+      Minotaur.neighbours(strangers.page.game.board, way.square).map(({ row, column }) => theirs.get(squareKey(row, column))).filter(Boolean)
+        .map((near) => ({ kind: "theft", cast: [harpies, band], places: [{ one: harpies, ...near }, { one: band, ...way }], far: near.far + way.far })));
+  }
+  // ---------- On the way
+  call(date) {
+    this.date = date;
+    date.since = this.strangers.time;
+    date.cast.forEach((one, i) => Object.assign(one, { goal: date.places[i].square, path: [] }));
+    this.wait();
+  }
+  // Whoever was still walking when it was called finds its way when it arrives.
+  wait() {
+    const { strangers, date } = this;
+    const isThere = (one) => !one.to && isSameSquare(one.at, one.goal);
+    for (const one of date.cast) if (!one.to && one.path.length === 0 && !isThere(one)) strangers.send(one, strangers.waysFrom(one).get(squareKey(one.goal.row, one.goal.column)));
+    if (strangers.time - date.since > ROAMS.patience) this.part();
+    else if (date.cast.every((one) => isThere(one) && strangers.pokedFor(one) > 4)) this.open();
+  }
+  // It is over, or it never began: both go their own ways again.
+  part() {
+    const { strangers } = this;
+    const { time } = strangers;
+    for (const one of (this.scene ?? this.date).cast) Object.assign(one, { goal: null, path: [], since: time, rest: strangers.restOf(one) });
+    this.scene = null;
+    this.date = null;
+    this.next = time + Strangers.anyBetween(ROAMS.pause);
+  }
+  // ---------- The scene
+  open() {
+    const { strangers, date } = this;
+    const { kind, cast, places, side } = date;
+    const [guest, band] = cast;
+    const start = Math.ceil(strangers.time * STOP_MOTION) / STOP_MOTION;
+    const spot = middleOf(kind === "hack" ? guest.at : band.at);
+    const about = { count: band.count };
+    if (kind === "hack") {
+      const to = middleOf(places[2].square);
+      Object.assign(about, { side, heads: 5 + (strangers.pokedFor(guest) > HEADS_STAY ? 0 : guest.extra), inWater: strangers.swims(guest), flee: { x: (to.x - spot.x) * side, y: to.y - spot.y } });
+    } else Object.assign(about, { bumps: bumpsOf(band.count), from: Meetings.roundOf(guest, start, spot), to: Meetings.roundOf(guest, start + THEFT.lasts, spot) });
+    this.scene = { kind, cast, places, flee: places[2]?.square, spot, start, heard: 0, about };
+    this.date = null;
+    this.last = kind;
+  }
+  // Where the two Harpies fly around their place at this moment, seen from this spot.
+  static roundOf(one, time, spot) {
+    const { x, y } = middleOf(one.at);
+    return [0, 1].map((who) => {
+      const round = harpyRound(Math.floor(time * STOP_MOTION), who, one);
+      return { x: x - spot.x + HABITS.harpies.size * round.x, y: y - spot.y + HABITS.harpies.size * round.y };
+    });
+  }
+  play() {
+    const { page, time } = this.strangers;
+    const { kind, start, spot, heard } = this.scene;
+    const { sounds, lasts } = MEETINGS[kind];
+    if (heard < sounds.length && time - start >= sounds[heard][0]) {
+      this.scene.heard++;
+      if (page.view.isNearScreen(spot.x, spot.y)) page.sounds.once(sounds[heard][1]);
+    }
+    if (time - start >= lasts) this.close();
+  }
+  // The new head stays for a while, and the skeletons are where they ran to.
+  close() {
+    const { strangers } = this;
+    const { kind, cast: [guest, band], flee, about } = this.scene;
+    if (kind === "hack") {
+      Object.assign(guest, { extra: Math.min(MOST_HEADS, about.heads + 1) - 5, poked: strangers.time - HABITS.hydra.pokes - 1 });
+      Object.assign(band, { at: flee, facing: about.side });
+    }
+    this.part();
+  }
+  get picture() {
+    const { kind, spot, start, about } = this.scene;
+    const n = Math.floor(this.strangers.time * STOP_MOTION);
+    return `<g transform="translate(${spot.x},${spot.y})">${MEETINGS[kind].picture(limit(n / STOP_MOTION - start, 0, MEETINGS[kind].lasts), n, about)}</g>`;
   }
 }
 
@@ -14163,7 +14558,7 @@ class Page {
     this.flights = new Flights(this, this.view);
     this.life = new Life(this, this.view, this.painter);
     this.maze = new Maze(this, this.painter);
-    this.strangers = new Roamers(this);
+    this.strangers = new Strangers(this);
     this.sky = new Sky(this, this.view);
     this.banner = new Banner(this, this.view, this.painter);
     this.statue = new Statue(this, this.view);
@@ -16175,426 +16570,6 @@ class Controls {
   }
 }
 
-// ---------- The scenes in which the creatures meet. Each is a small film of clay figures: a function from the time in seconds to one picture.
-const SKULL_BACK = `<path d="M-6,-3Q-7,-11 0,-11Q7,-11 6,-3L3,2H-3z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width="1.100"/><path d="M-1,-10L1,-7L-1,-5L1,-3" fill="none" stroke="${BONE.dark}" stroke-width=".8"/>`;
-const JAW = `<path d="M-3,1H3L2,4H-2z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width=".9"/>`;
-const skullPicture = (jaw = 0, isBack = false) => `${jaw > 0 ? `<g transform="translate(0,${(3 * jaw).toFixed(1)})">${JAW}</g><path d="M-3,1H3V${(1 + 3 * jaw).toFixed(1)}H-3z" fill="#2f140c"/>` : ""}${isBack ? SKULL_BACK : SKULL}`;
-const between = (time, from, to) => limit((time - from) / (to - from));
-const RANK_SIZE = 0.74 * 0.86;
-// Where one of a band stands, measured from the middle of its tile.
-const rankAt = (who) => ({ x: RANKS[who][0] * 0.86, y: 4 + RANKS[who][1] * 0.86 });
-// A skeleton that acts. "arm" turns the sword, "stride" is how far his legs go, "skull" is "front", "back" or "none", "reach" stretches both arms forward.
-function actorPicture(n, who, { facing = 1, arm = 12 * Math.sin((n + who * 3) * 0.45), stride = 0, skull = "front", tilt = 0, jaw = 0, hop = 0, falls = 0, reach = null, isArmed = true } = {}) {
-  const step = stride ? [-1, 0, 1, 0][(n + who) % 4] * stride : 0;
-  const nod = shiver(n, who * 5) * 6;
-  const hand = isArmed ? at(8, -9, 1, SWORD) : "";
-  const arms = reach === null
-    ? [[6, -5, arm, `${bones("M0,0L5,-2L8,-8", 2.3)}${hand}`], [-6, -4, 6 * step, `${bones("M0,0L-3,5", 2.3)}${isArmed ? at(-4, 6, 0.95, SHIELD) : ""}`]]
-    : [[4, -5, reach, bones("M0,0L6,1L14,0M14,0l3,-2M14,0l3,1", 2.2)], [-2, -4, reach * 0.7 + 8, bones("M0,0L6,2L15,1M15,1l3,-2M15,1l3,1", 2.2)]];
-  const parts = [
-    [2, 6, -9 * step, bones("M0,0L4,6L3,13")],
-    [-2, 6, 9 * step, bones("M0,0L-3,6L-2,13")],
-    arms[0],
-    [0, 0, nod, bones("M0,-7V6M-4,-4Q0,-2 4,-4M-4.500,-.5Q0,1.500 4.500,-.5M-3,6H3", 2.2)],
-    ...(skull === "none" ? [] : [[0, -9, nod * 2 + tilt, skullPicture(jaw, skull === "back")]]),
-    arms[1],
-  ];
-  const drawn = parts.map(([x, y, turn, picture], i) => {
-    const [toX, toY, toTurn] = [(luck(who * 7 + i * 3.1) - 0.5) * 30, 15 + 4 * luck(who * 3 + i * 5.3), (luck(who + i * 9.7) - 0.5) * 300];
-    return `<g transform="translate(${blend(x, toX, falls).toFixed(1)},${blend(y, toY, falls * falls).toFixed(1)}) rotate(${blend(turn, toTurn, falls).toFixed(0)})">${picture}</g>`;
-  }).join("");
-  return `${dot(0, 20, 10 - hop * 0.3, 2.2, "#2f140c", 0.4)}<g transform="translate(${(shiver(n, who + 60) * 0.6).toFixed(1)},${(-hop - (stride && step ? 1.8 : 0)).toFixed(1)}) scale(${facing},1)">${drawn}</g>`;
-}
-// Whoever stands farther down is in front.
-const inDepth = (figures) => figures.filter(Boolean).sort((a, b) => a.y - b.y).map(({ x, y, size = 1, picture }) => at(+x.toFixed(1), +y.toFixed(1), size, picture)).join("");
-
-// ---- One of the skeletons cuts a head off the Hydra. Two grow. He looks at his sword, and runs.
-const HACK = { lasts: 11.8, chop: 3.6, grows: [5, 6.4], turns: 6.7, roars: 8.3, runs: 8.6 };
-HACK.sounds = [[HACK.chop + 0.1, "teeth"], [HACK.grows[0], "hydra"], [HACK.roars, "hydra"], [HACK.runs + 1, "teeth"]];
-// The neck that bows to him, in the measure of the Hydra. "goal" is where its head goes, and "reach" how far it is on its way.
-function bowingNeck(n, { goal, reach, grown = 1, opens = 0, tilt = 0, hasHead = true, late = 0 }) {
-  const wave = n * 0.24 + late;
-  const from = [9.5, -6];
-  const rest = [38 + 3 * Math.sin(wave), -24 + 2 * Math.cos(wave)];
-  const to = [0, 1].map((i) => blend(from[i], blend(rest[i], goal[i], reach), grown) + shiver(n, 20 + i + late));
-  const middle = [blend(from[0], to[0], 0.55) + 2, Math.min(from[1], to[1]) - 14 * reach * grown];
-  const way = `M${from}Q${middle.map((one) => one.toFixed(1))} ${to.map((one) => one.toFixed(1))}`;
-  const thick = 0.6 + 0.4 * grown;
-  const stump = `<ellipse rx="4.200" ry="3.200" fill="#d9653b" stroke="${CLAY.dark}" stroke-width="1.200"/>`;
-  return `${stroke(CLAY.dark, 9.6 * thick, way)}${stroke(CLAY.usual, 7.2 * thick, way)}${stroke(CLAY.light, 1.9, way, 'stroke-dasharray="1.500 4.500" transform="translate(-1.300,-.6)"')}${at(+to[0].toFixed(1), +to[1].toFixed(1), Math.max(0.25, grown), `<g transform="rotate(${tilt.toFixed(0)})">${hasHead ? hydraHead(opens) : stump}</g>`)}`;
-}
-// Everything is measured from the middle of the tile of the Hydra, with the skeletons on her right. "side" is -1 if they are on her left: then the whole picture is turned over.
-function hackPicture(time, n, { side, count, heads, inWater, flee }) {
-  const cut = time >= HACK.chop;
-  const grown = between(time, ...HACK.grows);
-  const roar = between(time, HACK.roars, HACK.roars + 0.4) * (1 - between(time, 10.6, 11.4));
-  const sniffs = time > 2.2 && time < 3.4 ? 2 * Math.sin(n * 1.6) : 0;
-  const face = [46 + sniffs, -16];
-  const necks = !cut
-    ? bowingNeck(n, { goal: face, reach: between(time, 1, 2.2), tilt: 14 * between(time, 1, 2.2), opens: Number(time > 2.9) })
-    : grown === 0
-      ? bowingNeck(n, { goal: [31, -23], reach: 1, hasHead: false })
-      : [[[34, -40], 5, -14], [[48, -22], 0, 12]].map(([goal, late, tilt]) => bowingNeck(n, { goal: [goal[0] + 5 * roar, goal[1] + 4 * roar], reach: 1, grown: 0.45 + 0.6 * grown, opens: roar > 0 ? 1 : 0, tilt, late })).join("");
-  const body = hydraPicture(n, { walks: inWater ? false : "stands", rears: roar * 0.9, heads, facing: -1, without: 3 });
-  const hydra = { x: 0, y: 13, size: 0.86, picture: body + necks };
-  // The head that he cut off rolls away and goes on snapping, until the mud takes it.
-  const fall = between(time, HACK.chop, HACK.chop + 0.7);
-  const sinks = between(time, 9, 9.6);
-  const lost = cut && sinks < 1 && { x: blend(40, 74, fall), y: 2 + 25 * fall - 34 * Math.sin(Math.PI * fall), size: 0.8 * (1 - sinks), picture: `<g transform="rotate(${fall < 1 ? Math.round(fall * 7) * 60 : 168 + 8 * (n % 2)})">${hydraHead(fall < 1 ? 1 : Number(n % 6 < 3))}</g>` };
-  const isScared = time > HACK.grows[0] + 0.8;
-  const cheers = cut && time > 3.9;
-  // The others push him to the front, step back and close their ranks, so that he stands there alone.
-  const seat = (who, back = 0) => { const { x, y } = rankAt(who); return { x: 100 + 25 * back + side * x * (1 - 0.3 * back), y }; };
-  const goal = (who) => { const { x, y } = rankAt(who); return { x: flee.x + side * x, y: flee.y + y }; };
-  const runs = (who, from, starts, ends) => { const part = between(time, starts, ends), to = goal(who); return { x: blend(from.x, to.x, part), y: blend(from.y, to.y, part) - (part > 0 && part < 1 ? 2 * (n % 2) : 0), facing: part > 0 ? Math.sign(to.x - from.x) || 1 : -1, stride: part > 0 && part < 1 ? 3 : 0 }; };
-  const band = times(count - 1, (i) => {
-    const who = i + 1;
-    const starts = HACK.runs + 0.45 + 0.1 * i;
-    const way = runs(who, seat(who, between(time, 0.2, 1.6)), starts, starts + 2);
-    const pose = way.stride ? { stride: 3, jaw: 1, arm: -40 } : time < 1.6 ? { stride: 0.7 } : isScared ? { arm: 30, jaw: time > HACK.runs - 2.2 ? 1 : 0.5, tilt: 0 } : cheers ? { arm: (n + who) % 4 < 2 ? -50 : -10, hop: 5 * ((n + who) % 3 === 0), jaw: 0.6 } : {};
-    return { x: way.x, y: way.y, size: RANK_SIZE, picture: actorPicture(n, who, { ...pose, facing: way.facing }) };
-  });
-  const spot = { x: 66, y: 15 };
-  const comes = between(time, 0, 1.4);
-  const hero = (() => {
-    if (time >= HACK.runs) { const way = runs(0, spot, HACK.runs, HACK.runs + 2.2); return { ...way, pose: { stride: way.stride, jaw: 1, reach: way.stride ? -30 + 40 * (n % 2) : 10, facing: way.facing } }; }
-    const from = seat(0);
-    const place = { x: blend(from.x, spot.x, comes) - (time > 3.3 && time < 4 ? 5 : 0), y: blend(from.y, spot.y, comes) };
-    if (time < 1.4) return { ...place, pose: { stride: 1, facing: -1 } };
-    if (time < 3) return { ...place, pose: { facing: -1, arm: 5, tilt: 4 * (n % 2), jaw: time > 2.2 ? 0.4 : 0 } }; // his teeth chatter
-    if (time < HACK.chop) return { ...place, pose: { facing: -1, arm: -75 } };
-    if (time < 4) return { ...place, pose: { facing: -1, arm: 80 } };
-    if (time < HACK.turns) return { ...place, pose: { facing: 1, arm: n % 4 < 2 ? -50 : -10, hop: 6 * (n % 3 === 0), jaw: 0.7 } }; // he does not see what grows behind him
-    if (time < 7.2) return { ...place, pose: { facing: -1, arm: 20, tilt: -14 } }; // he looks up
-    if (time < 7.8) return { ...place, pose: { facing: -1, arm: -28, tilt: 24, jaw: 0.3 } }; // at his sword
-    if (time < 8.2) return { ...place, pose: { facing: -1, arm: -28, tilt: -14, jaw: 0.6 } }; // at the heads
-    return { ...place, pose: { facing: -1, arm: 90, tilt: -14, jaw: 1, hop: time > HACK.roars ? 7 : 0 } };
-  })();
-  const dropped = time >= HACK.runs && time < 11.2 && { x: 58, y: 24, size: RANK_SIZE, picture: `<g transform="rotate(100)">${SWORD}</g>` };
-  return `<g transform="scale(${side},1)">${inDepth([dropped, hydra, lost, ...band, { x: hero.x, y: hero.y, size: RANK_SIZE, picture: actorPicture(n, 0, { ...hero.pose, isArmed: time < HACK.runs }) }])}</g>`;
-}
-
-// ---- A Harpy steals the skull of a skeleton and flies a round. He stumbles after her, until she lets it fall.
-const THEFT = { lasts: 12.2, grabs: 2.1, rounds: [3, 8], drops: 8, twists: [9.7, 10.2] };
-THEFT.sounds = [[1.3, "harpies"], [4.4, "teeth"], [THEFT.drops - 0.3, "harpies"]];
-const HARPY_SIZE = 0.72;
-const thiefOnRound = (time) => { const turn = blend(-Math.PI / 2, Math.PI * 2.5, between(time, ...THEFT.rounds)); return { x: 60 * Math.cos(turn), y: -56 + 13 * Math.sin(turn) }; };
-// Where the thief is, from the first moment to the last. "from" and "to" are her places in the round about her own rock.
-function thiefAt(time, from, to) {
-  const above = { x: 0, y: -69 }, low = { x: 0, y: -13 };
-  const on = (a, b, part) => ({ x: blend(a.x, b.x, part), y: blend(a.y, b.y, part) });
-  if (time < 1.5) return on(from, above, between(time, 0, 1.5));
-  if (time < THEFT.grabs) return on(above, low, between(time, 1.5, THEFT.grabs) ** 2);
-  if (time < 3) return on(low, above, between(time, THEFT.grabs, 3));
-  if (time < THEFT.drops) return thiefOnRound(time);
-  if (time < 10) return { x: above.x + 10 * Math.sin((time - 8) * 3), y: above.y };
-  return on({ x: above.x + 10 * Math.sin(6), y: above.y }, to, between(time, 10, 12));
-}
-// The others give way in terror, to a ring around him, and come back in the end.
-const RING = [null, [-45, 15], [45, 17], [-47, -7], [47, -6], [-29, -23], [29, -24], [0, -29]];
-function ringAt(who, time) {
-  const { x, y } = rankAt(who);
-  const part = between(time, THEFT.grabs + 0.1, 3.2) * (1 - between(time, 10.8, 12));
-  return { x: blend(x, RING[who][0], part), y: blend(y, RING[who][1], part), isMoving: part > 0 && part < 1 };
-}
-// He follows what he cannot see: late, and only half as far.
-function stumbleAt(time) {
-  const home = rankAt(0);
-  if (time < THEFT.rounds[0]) return home;
-  const part = between(time, 3, 3.8) * (1 - between(time, 7.2, 7.9));
-  const { x } = thiefOnRound(Math.max(3, time - 0.5));
-  return { x: home.x + 0.66 * x * part, y: home.y - 4 * part + 7 * Math.sin(time * 2.6) * part };
-}
-// When he runs into each of the others, or null.
-const bumpsOf = (count) => times(count, (who) => {
-  if (who === 0) return null;
-  return times(42, (i) => 3.4 + i / 10).find((time) => { const he = stumbleAt(time), { x, y } = ringAt(who, time); return Math.hypot(he.x - x, (he.y - y) * 0.6) < 11; }) ?? null;
-});
-function theftPicture(time, n, { count, bumps, from, to }) {
-  const has = time >= THEFT.grabs && time < THEFT.drops;
-  const [thief, before] = [thiefAt(time, from[0], to[0]), thiefAt(Math.max(0, time - 0.2), from[0], to[0])];
-  const other = { x: blend(blend(from[1].x, -66, between(time, 0, 1.6)), to[1].x, between(time, 10, 12)) + 8 * Math.sin(n * 0.13), y: blend(blend(from[1].y, -78, between(time, 0, 1.6)), to[1].y, between(time, 10, 12)) + 5 * Math.cos(n * 0.17) };
-  const flyer = ({ x, y }, who, facing, screams, more = "") => ({ x, y: 200 + who, picture: at(0, +(y - 200 - who).toFixed(1), HARPY_SIZE, more + harpyPicture(n, { who, screams, facing })) });
-  const shadow = ({ x }) => ({ x, y: 14, picture: dot(0, 0, 10, 2.4, "#33211a", 0.28) });
-  const carried = has ? `<g transform="translate(0,27) rotate(${12 * Math.sin(n * 0.9)}) scale(.9)">${skullPicture(n % 4 < 2 ? 1 : 0.2)}</g>` : "";
-  const he = stumbleAt(time);
-  const looksAt = (x) => (thief.x > x ? 1 : -1);
-  const band = times(count, (who) => {
-    if (who === 0) return null;
-    const { x, y, isMoving } = ringAt(who, time);
-    const since = bumps[who] === null ? -1 : time - bumps[who];
-    const falls = since < 0 || since > 2.2 ? 0 : since < 0.3 ? since / 0.3 : since < 1.5 ? 1 : 1 - (since - 1.5) / 0.7;
-    const pose = time < 0.8 ? {} : time > THEFT.drops + 0.4 && time < 11 ? { jaw: n % 4 < 2 ? 1 : 0.2, hop: 3 * ((n + who) % 4 === 0), tilt: 8 } : { tilt: -12, jaw: time > THEFT.grabs && time < 3.4 ? 0.8 : 0 }; // first they stare, then they laugh
-    return { x, y, size: RANK_SIZE, picture: actorPicture(n, who, { ...pose, stride: isMoving ? 1.5 : 0, facing: time > THEFT.drops + 0.4 ? (x < 0 ? 1 : -1) : looksAt(x), falls: limit(falls) }) };
-  });
-  const drop = between(time, THEFT.drops, THEFT.drops + 0.45);
-  const hasHead = time < THEFT.grabs || drop === 1;
-  const falling = drop > 0 && drop < 1 && { x: blend(thiefOnRound(THEFT.drops).x, he.x, drop), y: 190, picture: at(0, +(blend(-43, he.y - 8, drop * drop) - 190).toFixed(1), RANK_SIZE, `<g transform="rotate(${Math.round(drop * 5) * 72})">${skullPicture(1)}</g>`) };
-  const twist = between(time, ...THEFT.twists);
-  const pose = time < 1.2 ? {}
-    : time < THEFT.grabs ? { tilt: -10, jaw: 0.5 }
-    : time < 3 ? { skull: "none", isArmed: false, reach: -75 + 25 * (n % 2) } // where is it?
-    : time < THEFT.drops ? { skull: "none", isArmed: false, stride: 2, reach: 14 * Math.sin(n * 0.8), facing: he.x < stumbleAt(time - 0.3).x ? -1 : 1 }
-    : !hasHead ? { skull: "none", isArmed: false, reach: -60 }
-    : twist < 1 ? { skull: "back", isArmed: false, reach: twist > 0 ? -70 : 25 * (n % 2), tilt: twist > 0 ? 20 * (n % 2 ? 1 : -1) : 6, stride: twist > 0 ? 0 : 0.5 }
-    : time < 11.6 ? { isArmed: true, arm: n % 4 < 2 ? -45 : 5, jaw: n % 4 < 2 ? 1 : 0, facing: looksAt(0), hop: 3 * (n % 4 === 0) } // he shakes his sword at her
-    : {};
-  const things = time >= THEFT.grabs && time < THEFT.twists[1] && { x: rankAt(0).x + 7, y: rankAt(0).y + 13, size: RANK_SIZE, picture: `<g transform="translate(-20,2) scale(1,.5)">${SHIELD}</g><g transform="rotate(82)">${SWORD}</g>` };
-  return inDepth([things, shadow(thief), shadow(other), ...band, { ...he, size: RANK_SIZE, picture: actorPicture(n, 0, pose) }, falling, flyer(other, 1, other.x > 0 ? -1 : 1, false), flyer(thief, 0, thief.x < before.x ? -1 : 1, time > 1.4 && time < 3 || time > 7.6 && time < 9, carried)]);
-}
-// ---------- The creatures of the strange lands go wherever they want, and sometimes two of them meet. It is only a play: no points, no popups, and nobody has to walk around them.
-// "rests", "far" (tiles) and "pause" (between two meetings) are from the smallest to the largest. Those who rest away from home cost hardly any work, so more walking is paid with longer rests.
-const ROAM = { rests: [6, 11], far: [2, 5], goesHome: 0.25, walks: 2.8, firstMeeting: 25, pause: [40, 80], together: 12, patience: 45 };
-const MEETINGS = {
-  hack: { ...HACK, who: ["hydra", "teeth"], picture: hackPicture },
-  theft: { ...THEFT, who: ["harpies", "teeth"], picture: theftPicture },
-};
-class Roamers extends Strangers {
-  begin() {
-    super.begin();
-    this.scene = null; // the meeting that one sees now
-    this.date = null; // the meeting to which two are on their way
-    this.next = ROAM.firstMeeting;
-  }
-  get board() {
-    return this.page.game.board;
-  }
-  static between([from, to]) {
-    return blend(from, to, Math.random());
-  }
-  // ---- Ways over the map.
-  static isWater({ edges }) {
-    return edges.split(LAKE).length > 3 || (edges[0] === LAKE && edges[2] === LAKE) || (edges[1] === LAKE && edges[3] === LAKE);
-  }
-  cardOn({ row, column }) {
-    return this.board.at(row, column)?.card;
-  }
-  // The skeletons keep to the land. The Hydra swims, and the Harpies fly.
-  canGo(kind, from, side, to) {
-    return kind !== "teeth" || (this.cardOn(from).landOn(side) !== LAKE && !Roamers.isWater(this.cardOn(to)));
-  }
-  // A building, a monster, or somebody else's strange land: they may pass there, but nobody stops in front of it.
-  isFull(one, square) {
-    const { civilisation, scourges } = this.page.game;
-    const has = (place) => place && isSameSquare(place, square);
-    if ((civilisation?.sites ?? []).some((site) => builtAt(site) && has(site.home)) || has(scourges?.place) || has(this.board.minotaur.place)) return true;
-    if (this.cardOn(square).isStrange && !has(one.home)) return true;
-    return this.isTakenByOther(one, square);
-  }
-  isTakenByOther(one, square) {
-    return [...this.all.values()].some((other) => other !== one && isSameSquare(other.goal ?? other.to ?? other.at, square));
-  }
-  // For each tile that this creature can reach: how far it is, and from where one comes.
-  waysFrom(one) {
-    const start = { row: one.at.row, column: one.at.column };
-    const ways = new Map([[squareKey(start.row, start.column), { square: start, far: 0, before: null }]]);
-    for (const way of ways.values())
-      ALL_SIDES.forEach((side) => {
-        const next = this.board.beside(way.square, side);
-        if (!next || ways.has(squareKey(next.row, next.column)) || !this.canGo(one.kind, way.square, side, next)) return;
-        ways.set(squareKey(next.row, next.column), { square: { row: next.row, column: next.column }, far: way.far + 1, before: way });
-      });
-    return ways;
-  }
-  static stepsTo(way) {
-    const steps = [];
-    for (let here = way; here?.before; here = here.before) steps.unshift(here.square);
-    return steps;
-  }
-  send(one, way) {
-    one.path = Roamers.stepsTo(way);
-  }
-  // ---- The clock.
-  step(seconds) {
-    const before = this.time;
-    this.time += seconds;
-    for (const one of this.all.values()) if (HABITS[one.kind].roams && !this.isActing(one)) this.go(one, seconds);
-    this.direct();
-    this.draw((one) => Strangers.numberAt(one, this.time) !== Strangers.numberAt(one, before));
-  }
-  isActing(one) {
-    return this.scene?.cast.includes(one) ?? false;
-  }
-  go(one, seconds) {
-    if (!this.cardOn(one.at) || (one.to && !this.cardOn(one.to))) Object.assign(one, { at: one.home, to: null, path: [], goal: null }); // a god took the tile
-    if (this.pokedFor(one) < HABITS[one.kind].pokes + 1) {
-      one.since += seconds; // a poked creature stands still
-      return;
-    }
-    if (one.to) {
-      if (this.time - one.since < ROAM.walks) return;
-      Object.assign(one, { at: one.to, to: null, since: this.time, rest: Roamers.between(ROAM.rests) });
-    }
-    if (one.path?.length > 0) return this.takeStep(one);
-    if (one.goal || this.time - one.since < (one.rest ?? ROAMS.atHome)) return;
-    this.wander(one);
-  }
-  takeStep(one) {
-    const [next] = one.path;
-    if (!this.cardOn(next) || (one.kind !== "harpies" && this.isTakenByOther(one, next) && this.time - one.since < 4)) return; // somebody stands in the way: wait a little
-    one.path.shift();
-    Object.assign(one, { to: next, since: this.time });
-    if (next.column !== one.at.column) one.facing = next.column > one.at.column ? 1 : -1;
-  }
-  wander(one) {
-    const ways = [...this.waysFrom(one).values()];
-    const home = ways.find(({ square, far }) => far > 0 && isSameSquare(square, one.home));
-    const free = ways.filter(({ square, far }) => far >= ROAM.far[0] && far <= ROAM.far[1] && !this.isFull(one, square));
-    const way = (Math.random() < ROAM.goesHome && home) || free[Math.floor(Math.random() * free.length)] || home;
-    one.since = this.time;
-    if (way) this.send(one, way);
-  }
-  spotOf(one) {
-    const { kind, at: from, to, since } = one;
-    const part = to ? limit((Math.floor(this.time * STOP_MOTION) / STOP_MOTION - since) / ROAM.walks) : 0;
-    const [here, there] = [middleOf(from), middleOf(to ?? from)];
-    return { x: blend(here.x, there.x, part), y: blend(here.y, there.y, part) + { hydra: 13, teeth: 4, harpies: 0, fleece: 23 }[kind] };
-  }
-  // In a lake one sees of her what is above the water, as at home.
-  swims(one) {
-    const { x, y } = this.spotOf(one);
-    const card = this.board.at(Math.floor((y - 13) / 100), Math.floor(x / 100))?.card;
-    return Boolean(card) && (Roamers.isWater(card) || (!one.to && isSameSquare(one.at, one.home)));
-  }
-  hydra(one, how) {
-    return super.hydra(one, { ...how, walks: how.walks && !this.swims(one) });
-  }
-  // ---- Meetings: one at a time, and only now and then.
-  direct() {
-    if (this.scene) return this.play();
-    if (!this.page.canMove) return;
-    if (this.date) return this.await();
-    if (this.time < this.next) return;
-    const kinds = Object.keys(MEETINGS).filter((kind) => kind !== this.last);
-    this.date = this.placeFor(kinds[Math.floor(Math.random() * kinds.length)]);
-    this.last = this.date?.kind ?? null;
-    if (this.date) this.meetAt(this.date);
-    else this.next = this.time + ROAM.pause[0];
-  }
-  // The place where these two can meet soonest, or null: { kind, cast, places, ways, flee }.
-  placeFor(kind, most = ROAM.together) {
-    const [guests, bands] = MEETINGS[kind].who.map((name) => [...this.all.values()].filter((one) => one.kind === name && this.time - one.rose > 6));
-    const found = guests.flatMap((guest) => bands.flatMap((band) => (kind === "hack" ? this.placesToHack(guest, band) : this.placesToSteal(guest, band))));
-    const worth = ({ far, ways }) => far + this.clutterAt(ways[1].square);
-    return found.filter(({ far }) => far <= most).sort((a, b) => worth(a) - worth(b))[0] ?? null;
-  }
-  // How badly one would see a scene on this tile: buildings beside it stand in the way, with their suns, and so do teeth.
-  clutterAt(square) {
-    const sites = (this.page.game.civilisation?.sites ?? []).filter(builtAt);
-    const beside = [square, ...Minotaur.neighbours(this.board, square)];
-    return 3 * beside.filter((one) => sites.some(({ home }) => isSameSquare(home, one))).length + (this.cardOn(square).isStrange ? 3 : 0);
-  }
-  // Side by side, with a tile behind the skeletons to which they can run.
-  placesToHack(hydra, band) {
-    const [hers, theirs] = [this.waysFrom(hydra), this.waysFrom(band)];
-    return [...theirs.values()].flatMap((way) => [1, -1].flatMap((side) => {
-      const { row, column } = way.square;
-      const her = hers.get(squareKey(row, column - side));
-      if (!her || this.cardOn(way.square).isStrange || this.isFull(band, way.square) || this.isFull(hydra, her.square) || !this.canGo("teeth", way.square, side === 1 ? 3 : 1, her.square)) return [];
-      const outs = ALL_SIDES.map((out) => [out, this.board.beside(way.square, out)]).filter(([out, next]) => next && !isSameSquare(next, her.square) && this.canGo("teeth", way.square, out, next) && !this.isFull(band, next));
-      const flee = (outs.find(([, next]) => next.column === column + side) ?? outs[0])?.[1];
-      return flee ? [{ kind: "hack", cast: [hydra, band], ways: [her, way], side, flee: { row: flee.row, column: flee.column }, far: her.far + way.far + (flee.row === row ? 0 : 3) }] : [];
-    }));
-  }
-  // The Harpies come to a tile beside the skeletons.
-  placesToSteal(harpies, band) {
-    const theirs = this.waysFrom(harpies);
-    return [...this.waysFrom(band).values()].filter(({ square }) => !this.isFull(band, square)).flatMap((way) =>
-      Minotaur.neighbours(this.board, way.square).map((square) => theirs.get(squareKey(square.row, square.column))).filter(Boolean).map((near) => ({ kind: "theft", cast: [harpies, band], ways: [near, way], far: near.far + way.far })));
-  }
-  meetAt(date) {
-    date.since = this.time;
-    date.cast.forEach((one, i) => {
-      if (one.to) date.ways[i] = { square: date.ways[i].square, far: 0, before: null, isLate: true };
-      one.goal = date.ways[i].square;
-      if (!date.ways[i].isLate) this.send(one, date.ways[i]);
-    });
-  }
-  await() {
-    const { cast, since } = this.date;
-    for (const one of cast) if (!one.to && one.path?.length === 0 && !isSameSquare(one.at, one.goal)) { // it was still walking when it was called
-      const way = this.waysFrom(one).get(squareKey(one.goal.row, one.goal.column));
-      if (way) this.send(one, way);
-    }
-    if (this.time - since > ROAM.patience) return this.part();
-    if (cast.every((one) => !one.to && isSameSquare(one.at, one.goal) && this.pokedFor(one) > 4)) this.begins();
-  }
-  part() {
-    for (const one of this.date.cast) Object.assign(one, { goal: null, path: [], since: this.time });
-    this.date = null;
-    this.next = this.time + Roamers.between(ROAM.pause);
-  }
-  begins() {
-    const { kind, cast, side, flee } = this.date;
-    const [guest, band] = cast;
-    const spot = kind === "hack" ? middleOf(guest.at) : middleOf(band.at);
-    const start = Math.ceil(this.time * STOP_MOTION) / STOP_MOTION;
-    const scene = { kind, cast, spot, flee, start, heard: 0, about: { side, count: band.count } };
-    if (kind === "hack") {
-      const [to, home] = [middleOf(flee), middleOf(guest.at)];
-      Object.assign(scene.about, { heads: 5 + (this.pokedFor(guest) > HEADS_STAY ? 0 : guest.extra), inWater: this.swims(guest), flee: { x: (to.x - home.x) * side, y: to.y - home.y } });
-    } else Object.assign(scene.about, { bumps: bumpsOf(band.count), from: this.roundOf(guest, start, spot), to: this.roundOf(guest, start + THEFT.lasts, spot) });
-    this.date = null;
-    this.scene = scene;
-  }
-  // Where the two Harpies fly around their place at this moment, seen from this spot.
-  roundOf(one, time, spot) {
-    const { x, y } = middleOf(one.at);
-    return [0, 1].map((who) => {
-      const turn = Math.floor(time * STOP_MOTION) * 0.11 + who * Math.PI + one.home.row;
-      return { x: x - spot.x + 0.9 * 31 * Math.cos(turn), y: y - spot.y + 0.9 * (19 * Math.sin(turn) - 10) };
-    });
-  }
-  play() {
-    const { kind, cast, start, spot } = this.scene;
-    const { sounds, lasts } = MEETINGS[kind];
-    const time = this.time - start;
-    const next = sounds[this.scene.heard];
-    if (next && time >= next[0]) {
-      this.scene.heard++;
-      if (this.page.view.isNearScreen(spot.x, spot.y)) this.page.sounds.once(next[1]);
-    }
-    if (time >= lasts) this.ends(cast);
-  }
-  ends([guest, band]) {
-    const { kind, flee, about } = this.scene;
-    if (kind === "hack") {
-      const isOld = this.pokedFor(guest) > HEADS_STAY;
-      guest.extra = Math.min(MOST_HEADS - 5, (isOld ? 0 : guest.extra) + 1);
-      guest.poked = this.time - HABITS.hydra.pokes - 1; // the new head stays for a while
-      Object.assign(band, { at: flee, facing: about.side });
-    }
-    for (const one of [guest, band]) Object.assign(one, { goal: null, path: [], since: this.time, rest: Roamers.between(ROAM.rests) });
-    this.scene = null;
-    this.next = this.time + Roamers.between(ROAM.pause);
-  }
-  // ---- Pictures.
-  scenePicture() {
-    const { kind, spot, start, about } = this.scene;
-    const n = Math.floor(this.time * STOP_MOTION);
-    const time = limit(n / STOP_MOTION - start, 0, MEETINGS[kind].lasts);
-    return `<g transform="translate(${spot.x},${spot.y})">${MEETINGS[kind].picture(time, n, about)}</g>`;
-  }
-  draw(isDue = () => true) {
-    const layer = byId("strange");
-    if (!layer) return;
-    const all = [...this.all.values()].filter((one) => !this.isActing(one)).sort((a, b) => this.spotOf(a).y - this.spotOf(b).y);
-    const stage = this.scene ? { spot: this.scene.spot } : null;
-    const shown = stage ? [...all, stage] : all;
-    if (layer.childElementCount !== shown.length) layer.innerHTML = "<g></g>".repeat(shown.length);
-    shown.forEach((one, i) => {
-      const element = layer.children[i], isOther = element.creature !== (one === stage ? this.scene : one);
-      element.creature = one === stage ? this.scene : one;
-      const isSeen = one === stage ? this.page.view.isNearScreen(stage.spot.x, stage.spot.y) : this.isSeen(one);
-      if (isOther || (isDue(one === stage ? {} : one) && isSeen)) setPicture(element, one === stage ? this.scenePicture() : this.pictureOf(one));
-    });
-  }
-  // Whoever acts has no time for a poke, but answers with its sound.
-  poke(one) {
-    if (this.isActing(one)) this.page.sounds.once(one.kind);
-    else super.poke(one);
-  }
-}
 const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
@@ -16647,20 +16622,15 @@ function showDemo(seed = DEMO_SEED) {
 }
 // Calls two together at once: each stands one tile from its place, so that one sees them come.
 function callMeeting(kind) {
-  const { strangers: all, view } = page;
+  const { strangers, view } = page, { meetings } = strangers;
   if (!page.moving) page.setMoving(true);
-  if (all.scene) all.ends(all.scene.cast);
-  if (all.date) all.part();
-  for (const one of all.all.values()) Object.assign(one, { rose: Math.min(one.rose, all.time - 60), poked: Math.min(one.poked, all.time - 10), to: null, path: [], goal: null, since: all.time });
-  const date = all.placeFor(kind, 99);
+  if (meetings.scene || meetings.date) meetings.part();
+  for (const one of strangers.all.values()) Object.assign(one, { rose: Math.min(one.rose, strangers.time - 60), poked: Math.min(one.poked, strangers.time - 10), to: null, path: [], goal: null, since: strangers.time });
+  const date = meetings.placeFor(kind, 99);
   if (!date) return;
-  date.cast.forEach((one, i) => {
-    if (date.ways[i].before) one.at = date.ways[i].before.square;
-    date.ways[i] = all.waysFrom(one).get(squareKey(date.ways[i].square.row, date.ways[i].square.column));
-  });
-  all.date = date;
-  all.meetAt(date);
-  const squares = [...date.ways.map(({ square }) => square), ...(date.flee ? [date.flee] : [])];
+  date.cast.forEach((one, i) => { if (date.places[i].before) one.at = date.places[i].before.square; });
+  meetings.call(date);
+  const squares = date.places.map(({ square }) => square);
   const middle = squares.map(middleOf).reduce((sum, { x, y }) => ({ x: sum.x + x / squares.length, y: sum.y + y / squares.length }), { x: 0, y: 0 });
   const { width, height } = view.freePart();
   view.stopGlide();
@@ -16675,7 +16645,7 @@ document.querySelector("main").append(calls);
 calls.addEventListener("click", ({ target }) => { const button = target.closest("button"); if (button) callMeeting(button.dataset.call); });
 Controls.prototype.askWhoPlays = () => showDemo();
 new Controls(page).askWhoPlays();
-setTimeout(() => page.strangers.scene || page.strangers.date || callMeeting("hack"), 3500);
+setTimeout(() => page.strangers.meetings.scene || page.strangers.meetings.date || callMeeting("hack"), 3500);
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));
 watcher.observe(document.body);

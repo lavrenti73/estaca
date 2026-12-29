@@ -1727,7 +1727,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1083 | Rival | A hole that no usual tile fills is worth as much again to them, when a strange land closes it. (`TASTE`) | R566 | Test |
 | D1084 | Page | Each strange land has its own picture with an uneven rim, so that whatever meets it visibly ends there. | R556 | By eye |
 | D1085 | Page | The points of a trick stand on the tile and fly to their player, and what the Harpies steal flies out of the chest of its owner. | R558 | Test |
-| D1086 | Page | The creatures change their picture ten times a second (`STOP_MOTION`), and nothing else does. They stay at home about 5 seconds, walk 2.8 to a tile next to it, rest 2.6 and go on (`ROAMS`), never to a building, a monster or another strange land. The dragon stays. When animals stand still, they do too. | R562 | Test |
+| D1086 | Page | The creatures change their picture ten times a second (`STOP_MOTION`), and nothing else does. When animals stand still, they do too. A creature is in nobody's way. (Until version 82 they stayed within one tile of home; D1100 replaces that.) | R562 | Test |
 | D1087 | Page | A tap on a creature answers with movement (`HABITS`) and no popup. The Hydra gets one head more each time, up to 9, and has 5 again after 20 seconds. | R563 | Test |
 | D1088 | Page | A tap on a strange land beside its creature, or a long press, opens its medallion: picture, name, and what it gave. A strange land in the hand says what it would bring. | R564 | Test |
 | D1089 | Page | Four recordings: when the creature comes, 1.5 seconds after the tile, and at once when it is poked. All recordings together stay below 1,450 KB of text. | R565 | Test |
@@ -1741,6 +1741,15 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1097 | Page | The place of somebody on a long road is found with a few looks, not by going through the whole road. It is the same place. | R570 | Test |
 | D1098 | Page | A tap on the guard of a bridge finds him, although he now stands on a lower sheet. | R572 | Test |
 | D1099 | Page | The points of the evening also fly from a building that was broken in the meantime. Before, the game made an error there, and the other points did not fly. | R572 | Test |
+| D1100 | Page | The Hydra, the skeletons and the Harpies rest 8 to 13 seconds, then walk 2 to 5 tiles over the map, 2.8 seconds for each, and one time in four they go home (`ROAMS`). They may pass a building, a monster or a strange land, but choose none of them to rest on. The dragon stays with his fleece. | R573 | Test |
+| D1101 | Page | The skeletons never enter a lake. The Hydra swims: in a lake one sees only what is above the water. The Harpies fly over everything. | R573 | Test |
+| D1102 | Page | When a god breaks the tile below a creature, it is at home again. When he breaks its way, it looks for another one. | R573 | Test |
+| D1103 | Page | The first two meet after 25 seconds at the earliest, then there are 40 to 80 seconds between two scenes, and never two at once. They meet where few buildings hide them, at most 12 tiles of walking in all, and give up after 45 seconds. The two scenes take turns if both are possible. With less motion nobody meets. | R574 | Test |
+| D1104 | Page | The Hydra's scene, 11.8 seconds: one skeleton steps forward, she sniffs at him, he cuts off a head. While he cheers, two grow. He looks at the heads, at his sword, at the heads, drops it, and all run to the next tile. Afterwards she keeps one more head for 20 seconds, 9 at most. | R575 | Test |
+| D1105 | Page | The stolen skull, 12.2 seconds: a Harpy dives, takes the skull and flies a round. Its owner stumbles after her with his arms out and knocks two others over. She lets it fall, it lands the wrong way round, he turns it, and shakes his sword at her. | R576 | Test |
+| D1106 | Page | A scene changes no points and no goods and opens nothing. A tap on who plays only makes the sound. The scene uses the recordings of its creatures, and only when one can see it. | R577 | Test |
+| D1107 | Page | A scene ends at once when a god breaks one of its tiles, and with a new game. Two who are on their way turn round when something is built at their place. | R574, R577 | Test |
+| D1108 | Page | More roads are paid with longer rests, because who rests away from home needs a third of the pictures. When one creature passes another, only their order changes, and no picture is written again. | R578 | By eye |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

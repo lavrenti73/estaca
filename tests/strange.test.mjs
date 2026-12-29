@@ -206,30 +206,19 @@ test("D1085: the points of a trick fly from the tile to their player, once, and 
   same(flights.riseOf(stolen, 0, 0), { x: 210, y: 20 });
 });
 
-test("D1086: ten pictures a second, a walk to a tile beside home and back, and the dragon never leaves", () => {
-  const game = laid("hydra"), { strangers } = strangersOn(game), [one] = strangers.all.values();
+test("D1086: ten pictures a second, and nothing between them", () => {
+  const { strangers } = strangersOn(laid("hydra")), [one] = strangers.all.values();
   let drawn = 0;
   strangers.draw = (isDue) => { if (isDue?.(one)) drawn++; };
   strangers.step(1 / 60);
   const before = drawn;
   for (let i = 0; i < 60; i++) strangers.step(1 / 60);
   assert.ok(Math.abs(drawn - before - 10) <= 1, `${drawn - before} pictures`);
-  const seen = new Set();
-  for (let i = 0; i < 6000; i++) { strangers.step(0.05); seen.add(`${one.at.row},${one.at.column}`); }
-  assert.ok(seen.size > 2 && [...seen].every((square) => { const [row, column] = square.split(",").map(Number); return Math.max(Math.abs(row - 1), Math.abs(column - 1)) <= 1 && game.board.at(row, column); }), [...seen].join(" "));
-  const grove = strangersOn(laid("fleece")).strangers, [dragon] = grove.all.values();
-  grove.draw = () => {};
-  for (let i = 0; i < 2000; i++) grove.step(0.05);
-  same([dragon.at, dragon.to], [{ row: 1, column: 1 }, null]);
 });
 
-test("D1086: a creature is no obstacle, and never walks to a monster or to another strange land", () => {
+test("D1086: a creature is no obstacle", () => {
   const game = laid("teeth"), { strangers } = strangersOn(game), [one] = strangers.all.values();
-  game.board.minotaur.place = { row: 0, column: 1 };
-  game.board.put(strange("fleece"), 1, 2, 1);
-  same(strangers.waysOf(one).map(({ row, column }) => `${row},${column}`).sort(), ["1,0", "2,1"]);
   one.at = { row: 2, column: 1 };
-  game.board.minotaur.place = null;
   assert.ok(game.board.fits(new Card("PPPP"), 3, 1), "somebody can lay beside it");
 });
 

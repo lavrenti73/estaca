@@ -587,3 +587,27 @@ The machine of the measurement has no graphics chip. There, putting the sheets o
 Not checked: a real Mac, Safari itself, a real iPad. No code review.
 
 **The student's verdict on step 69:** "Accept version 82", by card, 29 December, 18:07. Which "Fails if" and "Not met if" the student looked at, and whether the Mac no longer stutters, was not said.
+
+## Step 70, version 83: the new monsters roam and meet
+
+| Phase | Verified against | Result |
+|---|---|---|
+| Requirements, Architecture, Design | Phase before | `verify.mjs`: no gap for N241, R573 to R578, D1100 to D1108. No new box: Meetings is a helper of Page |
+| Implementation | Design | `verify.mjs`: no gap. The 14 tests of `meet.test.mjs` failed first. All @@ tests pass. The old tests of D1086 about walking one tile from home are replaced |
+| R573, 20 minutes played fast on 8 maps | | On each map each creature stood on half of the tiles or more. Nobody stood in a lake who must not. In front of a building nobody stays longer than a second or two |
+| R574 | | 14 or 15 scenes on each of these maps in 20 minutes, both kinds, never two at once |
+| R575, R576 | | Both scenes looked at on the map, moment by moment, in Chromium. Only the student can say if one understands them |
+| R577 | | Taps during a scene on three sizes of screen: no popup, and a tile can be laid |
+| Gods that break tiles | | 24 whole games by script for 2, 3 and 4 players: 344 tiles broken, 45 of them below a scene. No creature was lost, no error |
+
+**R578, the work for the device.** The same full late map in both versions, taking turns, 5 times 8 seconds each, in Chromium. Work in one second:
+
+| Map | Version 82: page, drawing | Version 83: page, drawing |
+|---|---|---|
+| 1 | 860 ms, 499 ms | 821 ms, 493 ms |
+| 2 | 737 ms, 414 ms | 723 ms, 410 ms |
+| 3 | 773 ms, 443 ms | 762 ms, 439 ms |
+
+The mock-up needed about 5% more than version 82.
+
+Not checked: Safari, a real Mac or iPad, the sounds by ear. No code review, and no behaviour broken on purpose.
