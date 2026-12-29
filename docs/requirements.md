@@ -253,6 +253,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N239 | "i think when they are "out" when poke them, we don't need a popup... it is fun just interact with them" | (not asked) |
 | N240 | "sometimes the animation is a bit stuttering.. some optimisaton ?", "on the Mac.. at the end with all the new cards a lot is going on" | (not asked) |
 | N241 | "do think some of the new monsters can interact with each other, just for the fun of it?", "they could walk where ever they want :)" | (not asked) |
+| N242 | "if someone places the entry to hades, the map rotates and we can place laberynthian titles - and we go back until all of them are placed", "it is about building structures: they bring just points - nothing else", "at least 10 [rounds] for 2 playrs" | (not asked) |
+| N243 | "maybe it is a colab game and we need to chase the ghosts together?", "the more we get, the more points we get?" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -809,5 +811,13 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R576 | 70 | The Harpies and the skeletons: one Harpy steals a skull and flies a round, its owner stumbles after her without a head, and she lets it fall. | N241 | One cannot tell what happened. |
 | R577 | 70 | A scene is only a play: no points, no popup, and nobody has to wait or walk around it. | N241 | The score changes, a window opens, or a tile cannot be laid because of it. |
 | R578 | 70 | A full map late in the game is as smooth as in version 82. | N241, N240 | The map stutters where version 82 did not. |
+| R579 | 71 | One gate of Hades is in every pile, always in the first half and not among the first tiles. It fits beside every tile. | N242 | The gate comes in the second half, at the very beginning, or cannot be laid. |
+| R580 | 71 | Whoever lays the gate turns the island over like a coin, slowly, in about 3 seconds. | N242 | The map jumps, or one cannot see that the underworld is the other side of the same island. |
+| R581 | 71 | Below, the players lay tiles in turns until all are placed: 12 for each of two players. Three get 10 each and four get 8 each (proposal). | N242 | With two players there are fewer than 10 rounds, or tiles are left over. |
+| R582 | 71 | Below there are two structures, labyrinths and fields of Asphodel. They bring only points, to those who built them. | N242 | Something else than points comes from below. |
+| R583 | 71 | Shades wander over the tiles below. A structure that is finished catches those on it, and every player gets the same points: 1 for the first, 2 for the second, 3 for the third and so on (numbers are a proposal). | N243 | One player gets more for a shade than another, or more shades do not bring more points. |
+| R584 | 71 | When all tiles lie, the island turns back and the game goes on above where it stopped. | N242 | A turn, a point or a good is lost, or the map above has changed. |
+| R585 | 71 | Shades that were not caught come up through the gate and haunt the map for the rest of the game. They do nothing. | N243 | A shade changes the score, or blocks a tile. |
+| R586 | 71 | Cerberus guards the gate, and the Styx flows around the underworld with Charon on it. They, and the shades, answer a poke with a movement and a sound, without a popup. | N242 | Somebody pokes one of them and nothing happens. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
