@@ -21,9 +21,8 @@ test("D463: a card that finishes a land and has a treasury brings goods from bot
   assert.deepEqual(plain(civilisation.brought).map(({ good, from }) => [good, from]), [["W", null], ["W", null], ["O", null], ["L", "treasury"]]);
 });
 
-test("D463: \"How to play\" speaks of the chest of gold, and the welcome shows it", () => {
+test("D463: \"How to play\" speaks of the chest of gold", () => {
   assert.match(html, /<b>treasure<\/b>, an open chest of gold/);
-  assert.match(html, /TREASURE_PICTURE, "Every new tile has a <b>treasure<\/b>\. Lay it, and you get a good\."/);
 });
 
 test("D1014: a treasure is only its chest, without a house, and players read the word treasure", () => {

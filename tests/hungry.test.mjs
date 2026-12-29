@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Pile, Rival, Scourges } = loadRules();
-const { Flights, Welcome, controlsOf, pageWith, read } = loadPage();
+const { Flights, controlsOf, pageWith, read } = loadPage();
 
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
@@ -253,7 +253,6 @@ test("D590: after the fish a puff stands where the sign was seen, and without mo
   }
 });
 
-test("D587: the welcome and the rules say what the evening costs", () => {
-  assert.match(JSON.stringify(Welcome.newsOf(2)), /Give her a fish <b>every day<\/b>/);
+test("D587: the rules say what the evening costs", () => {
   assert.match(html, /Did you give her none\? Then you <b>lose 2 points<\/b>\./);
 });

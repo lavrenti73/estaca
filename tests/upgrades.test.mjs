@@ -218,8 +218,7 @@ test("D849: the plate of a held building shows its upgrade with the cost and the
   assert.notEqual(before, says());
 });
 
-test("D856: the welcome, the price list and How to play say the new rules", () => {
-  assert.match(words(loadPage().Welcome.newsOf(3).map(([, , text]) => text).join(" ")), /upgrade/i);
+test("D856: the price list and How to play say the new rules", () => {
   const game = gameOn(pair("C", 0, 0));
   assert.match(words(pageOf(game).priceList.picture(1)), /pay the same again for an upgrade.*\+3/);
   const rules = words(html.match(/<div id="civRules" hidden>[\s\S]*?<!-- the end of the extension -->/)[0]);

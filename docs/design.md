@@ -1604,7 +1604,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D962 | Page | Every player's plate shows Scylla's head while she is there. The answer to a tap is the button, or one of: "She is gone.", "The Fox plays by itself.", "Wait for your turn.", "One fish a turn.", "First lay your tile.", "Wait a moment." | R499 | Test |
 | D963 | Controls | The tap on the points counts when the finger leaves them, wherever the bar has been drawn anew meanwhile. | R499 | Test |
 | D964 | Page | 2.9 seconds after a shot the points fly from the tile to the bar of whoever shot, with a small picture of the building that fell. No popup. (`SHOT.points`) | R497 | Test |
-| D965 | Page | Each welcome has two to five paragraphs of at most 22 words, each beside its own picture. On a sideways phone they stand in two columns. | R498 | Test |
+| D965 | Page | Each welcome has two to five paragraphs of at most 22 words, each beside its own picture. On a sideways phone they stand in two columns. Replaced by D1035 in step 65. | R498 | By eye |
 | D966 | Page | Circe's small temple is drawn at 0.66 (before 1.1), the great one at 0.86, and upgraded at 1. No upgraded building is smaller than before. (`TEMPLE_SIZE`, `SIZE_ON_MAP`, `LARGER_ON_MAP`) | R500 | Test |
 | D967 | Page | The harbour: a stone quay with a white house with a red roof, and a wooden jetty over calm water. Upgraded it is larger, and has a second house and a light on a stone of its own. | R500 | By eye |
 | D968 | Page | While one aims, the first tap on a target opens a plate above it: the name of what falls, and the sum: one stone = the points. The second tap shoots. | R496 | Test |
@@ -1674,6 +1674,9 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1032 | Page | "New game" in the bar is hidden from the last tile until the end with the winner is there. | R532 | Test |
 | D1033 | Page | What one hears of a creature belongs to its round picture and begins at a moment of it, so it waits when the picture waits. Talos: two of his heavy steps, then the splash of his rock at 3.2 seconds; when he is defeated, the plug comes out, his bronze creaks while he sinks down, and a gong sounds. The Minotaur roars, Scylla comes out of the water, Medusa hisses, Circe's wand sparkles; the harp comes with the magic. (`SCENE_HEARD`. It changes D490, D625, D721 and D800.) | R533 | Test |
 | D1034 | Page | Outside the picture nothing is heard of who comes or who is turned back, so nothing is heard twice. A tap on the map is answered as before. | R533 | Test |
+| D1035 | Page | Below the tiles stands one capsule. Archaic Age: 3 coins, a ship with +1 beside the setting sun. Classical Age: 3 coins, the three wonders, the gold arrow of the upgrades. Hellenistic Age: 3 coins, the two wonders, the head of the Colossus. The creature is not announced: its own picture opens right after "Enter the age". When the Colossus stands, one sees only him. (It replaces D965, and what D433, D516, D587 and D856 say about the welcome.) | R534 | Test |
+| D1036 | Page | The first tile carries the emblem of the player who gets it. The points for gifts have flown to their players before, so they stand in the welcome only when nothing moves (D894). | R534 | Test |
+| D1037 | Page | "How to play" explains each thing that left the welcome. | R534 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

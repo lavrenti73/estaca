@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { html, loadPage, loadRules } from "./load.mjs";
 
 const { Card, Game, Rival, Sinking } = loadRules();
-const { Explainer, Painter, Welcome, pageWith, read } = loadPage();
+const { Banner, Explainer, Painter, Welcome, pageWith, read, screen } = loadPage();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const WORTH = { ship: 5, theatre: 10, lighthouse: 20 };
@@ -162,16 +162,42 @@ test("D964: a hit has no popup: its points fly from the tile to the bar of whoev
   assert.doesNotMatch(html, /Hit!|shoots at a tile of/);
 });
 
-test("D965: each welcome is a few short paragraphs, and each has its own picture", () => {
-  for (const age of [2, 3, 4, "colossus"]) {
+// Everything that a player reads in the welcome, without what only a screen reader says.
+const seenIn = (markup) => markup.replace(/<span class="hidden">[^<]*<\/span>/g, "").replace(/<[^>]*>/g, " ").trim().split(/\s+/).filter(Boolean);
+
+test("D1035: the welcome to an age says no rule, only its name, three tiles and one line of pictures", () => {
+  for (const [age, count] of [[2, 2], [3, 5], [4, 4], ["colossus", 0]]) {
     const news = Welcome.newsOf(age);
-    assert.ok(news.length >= 2 && news.length <= 5);
-    for (const [box, picture, text] of news) {
+    assert.equal(news.length, count);
+    for (const [box, picture, name, more = ""] of news) {
       assert.equal(box.split(" ").length, 4);
-      assert.ok(picture.length > 20);
-      assert.ok(text.replace(/<[^>]*>/g, "").split(/\s+/).length <= 22, text);
+      assert.ok(picture.length > 20 && name.length > 3);
+      assert.ok(seenIn(more).every((word) => /^\+?\d$/.test(word)), more);
     }
   }
+});
+
+test("D1036: the first new tile carries the emblem of whoever gets it, and the points for gifts stand in the welcome only when they did not fly", () => {
+  const parts = {}, box = { style: {}, querySelector: (name) => (parts[name] ??= {}), showModal() {} };
+  screen.elements = { welcome: box, enter: {} };
+  const { game } = islandOf(), page = pageWith(game);
+  page.sounds.play = () => {};
+  game.civilisation.ages.opening = { age: 2, shares: [{ player: 1, points: 4 }, { player: 2, points: 8 }], first: 2, isColossus: false };
+  const open = (canMove) => { Object.defineProperty(page, "canMove", { value: canMove, configurable: true }); new Welcome(page).open(); };
+  open(true);
+  const tiles = parts[".newCards"].innerHTML.split('<span class="tile">').slice(1);
+  same(tiles.map((tile) => tile.includes("gets the first new tile")), [true, false, false]);
+  assert.ok(tiles[0].includes(Banner.flag(2)));
+  assert.equal(parts[".gifts"].innerHTML, "");
+  open(false);
+  same(seenIn(parts[".gifts"].innerHTML), ["+4", "+8"]);
+  screen.elements = {};
+});
+
+test("D1037: How to play explains everything that left the welcome", () => {
+  const rules = html.match(/<dialog id="rulebook">[\s\S]*?<\/dialog>/)[0].replace(/<[^>]*>/g, "");
+  for (const one of [/you have 3 again in every new age/, /most gifts gets the first new tile/, /Each ship brings its owner 1 point every evening/, /Every harbour has a ship too/, /Scylla wakes up/, /build a wonder for any 3 different goods/, /Upgrades: from the Classical Age on/,
+    /each has a treasure[\s\S]*gives you 1 good/, /Medusa wakes up[\s\S]*close a lake/, /we all build the Colossus/, /Is there \{bronze\} in your gift/, /the Library in a closed city and the altar/, /each has an elephant\. It brings you 2 goods/, /square at his heel/, /each of your gifts gives you 4 points more/]) assert.match(rules, one);
 });
 
 test("D966: Circe's small temple is smaller than the great one, and that one smaller than the upgraded one", () => {

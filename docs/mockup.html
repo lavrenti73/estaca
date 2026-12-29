@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="72">
+<meta name="version" content="73">
 <title>Estaca mock-up</title>
 <meta name="claude:search" content="The end of a tile-laying game set in Greece, ready to play at once. An island sinks: two to four players, or one against an owl or a fox, take turns to grab one more thing or sail away before a maelstrom takes all.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
@@ -625,19 +625,25 @@
   #welcome h2 b { display: block; margin: 0 -48px; font-size: min(34px, 8.4vw); line-height: 1.15; white-space: nowrap; }
   #welcome .newCards { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
   #welcome .newCards .colossus { width: 48%; max-width: 190px; }
-  #welcome .newCards svg:not(.colossus) { width: 29%; max-width: 124px; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px #0004; }
-  #welcome .can { margin: 14px 0; }
+  #welcome .tile { position: relative; width: 29%; max-width: 124px; }
+  #welcome .tile > svg { display: block; width: 100%; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 8px #0004; }
+  #welcome .tile .flag { position: absolute; left: -12px; top: -12px; width: 38px; height: 38px; margin: 0; }
+  #welcome .can { display: flex; justify-content: center; align-items: center; width: max-content; max-width: 100%; min-height: 60px; box-sizing: border-box; margin: 20px auto; padding: 6px 8px; border: 2px solid var(--aegean); border-radius: 32px; font-size: 22px; }
+  #welcome .can:empty { display: none; } #welcome .newCards:has(.colossus) { margin-bottom: 20px; }
+  #welcome .news { display: flex; align-items: center; gap: 6px; padding: 0 10px; } #welcome .news + .news { border-left: 2px solid #14233f33; }
+  #welcome .news > svg { width: 44px; height: 44px; } #welcome .news:first-child > svg { order: 1; width: 32px; height: 32px; }
+  @media (max-width: 400px) { #welcome h2 { font-size: min(27px, 7vw); } #welcome .news { padding: 0 6px; } #welcome .news > svg { width: 32px; height: 32px; } }
   @media (max-height: 500px) and (orientation: landscape) {
-    #welcome { width: min(780px, 94vw); padding: 10px 20px; } #welcome .newCards:not(:has(.colossus)) { display: none; }
-    #welcome h2 { margin: 0; font-size: 18px; } #welcome h2 b { font-size: 24px; } #welcome .colossus { max-width: 60px; }
-    #welcome .can { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; margin: 6px 0; }
+    #welcome { width: min(470px, 94vw); padding: 10px 20px; } #welcome .newCards { margin-top: 12px; } #welcome .tile { max-width: 92px; }
+    #welcome h2 { margin: 0; font-size: 18px; } #welcome h2 b { font-size: 24px; } #welcome .newCards .colossus { max-width: 130px; }
+    #welcome .can { min-height: 50px; margin: 10px auto; }
     #welcome .gifts { margin: 4px 0 6px; } #welcome #enter { min-height: 44px; }
   }
   #welcome .gifts { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0 16px; font-size: 18px; font-weight: 700; }
   #welcome .gifts > span { display: flex; align-items: center; }
   #welcome .gifts svg { flex: none; }
-  #welcome .gifts > span > svg { margin-left: 6px; width: 34px; height: 34px; border-radius: 4px; }
-  #welcome .gifts small { margin-left: 6px; font-weight: 400; }
+  @media (max-width: 350px) { #welcome h2 { font-size: 19px; } }
+  #welcome .gifts:empty { display: none; }
   #welcome #enter { min-height: 52px; padding: 6px 30px; font-size: 20px; }
   #welcome #turnIt { position: absolute; right: 10px; top: 10px; width: 48px; height: 48px; min-height: 0; padding: 0; border-radius: 50%; background: var(--sand); color: var(--dark); font-size: 27px; line-height: 1; }
 
@@ -3622,7 +3628,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 72, made: "28 Dec 2026, 22:37" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 73, made: "29 Dec 2026, 10:55" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -11653,52 +11659,33 @@ class Welcome {
     const { name } = isColossus ? COLOSSUS_STANDS : AGES[age];
     const box = byId("welcome");
     box.querySelector("h2").innerHTML = `${isColossus ? name : `Welcome to the <b>${name}</b>`}`;
-    box.querySelector(".newCards").innerHTML = isColossus ? `<svg viewBox="-10 -26 122 164" class="colossus" aria-hidden="true">${Statue.athena(game.civilisation.ages)}</svg>` : NEW_CARDS[age].cards.slice(0, 3).map((edges) => this.cardPicture(age, edges)).join("");
-    box.querySelector(".can").innerHTML = Welcome.newsOf(isColossus ? "colossus" : age).map(([view, picture, text]) => `<div class="new"><svg viewBox="${view}" aria-hidden="true">${picture}</svg><p>${Explainer.inSymbols(text)}</p></div>`).join("");
+    box.querySelector(".newCards").innerHTML = isColossus ? `<svg viewBox="-10 -26 122 164" class="colossus" aria-hidden="true">${Statue.athena(game.civilisation.ages)}</svg>` : this.newTiles(age, first);
+    box.querySelector(".can").innerHTML = Welcome.newsOf(isColossus ? "colossus" : age).map(([view, picture, name, more = ""]) => `<span class="news"><svg viewBox="${view}" aria-hidden="true">${picture}</svg><span class="hidden">${name}</span>${more}</span>`).join("");
     byId("enter").textContent = isColossus ? "Play on" : "Enter the age";
-    box.querySelector(".gifts").innerHTML = shares.map((share) => this.sharePicture(share, share.player === first, age)).join("");
+    box.querySelector(".gifts").innerHTML = this.page.canMove ? "" : shares.map(({ player, points }) => `<span>${Banner.flag(player)}+${points}</span>`).join(""); // else one has seen them fly
     this.page.sounds.play("age");
     this.turn = view.turnOf(game.mover);
     box.style.rotate = `${this.turn}deg`;
     box.showModal();
     box.scrollTop = 0; // the focus on its button must not hide the title
   }
-  // What is new: one thing in each paragraph, with its picture in front. All the rest stands in "How to play".
+  // What everybody has or can do now, as one line of pictures. The words are for screen readers: the rules stand in "How to play", and the creature of the age has its own picture.
   static newsOf(age) {
-    const coins = ["-16 -16 32 32", COIN, "Everybody has <b>3 coins</b> again."];
-    const { scylla, medusa, talos } = CREATURES;
+    const coins = ["-16 -16 32 32", COIN, "coins again for everybody", `<b>${COINS}</b>`];
+    const wonder = (kind) => ["-44 -54 88 82", BUILDING_PICTURE[kind], `a new wonder: ${kind}`];
     return {
-      2: [
-        coins,
-        ["-20 -22 40 36", SHIP_PICTURE, "Every new tile and every harbour has a <b>ship</b>. It gives its owner <b>1 point</b> every evening."],
-        [scylla.box, scylla.picture, `But <b>Scylla</b> wakes up in a lake. Give her a fish <b>every day</b>! After <b>${HUNGER.fish} fish</b> she is gone.`],
-      ],
-      3: [
-        coins,
-        ["-44 -54 88 82", BUILDING_PICTURE.lighthouse, "Build a <b>wonder</b> for 3 different goods."],
-        ["-52 -54 104 88", UPGRADED_PICTURE.theatre, "<b>Upgrade</b> a building. It gives more points <b>every evening</b>."],
-        [TREASURE_BOX, TREASURE_PICTURE, "Every new tile has a <b>treasure</b>. Lay it, and you get a good."],
-        [medusa.box, medusa.picture, "But <b>Medusa</b> wakes up in the mountains. <b>Close a lake</b> to stop her!"],
-      ],
-      4: [
-        coins,
-        ["22 -4 56 46", Statue.headAt(AGES_IN_GAME), "We all build <b>the Colossus</b>. {bronze} helps most."],
-        ["-44 -50 88 78", BUILDING_PICTURE.library, "Two new wonders: <b>the Library</b> and <b>the altar</b>."],
-        ["-24 -34 56 56", ELEPHANT, "Every new tile has an <b>elephant</b>. Lay it, and you get 2 goods."],
-        [talos.box, talos.picture, "But <b>Talos</b> throws rocks at our ships. Lay tiles <b>at his heel</b> to stop him!"],
-      ],
-      colossus: [
-        ["22 -4 56 46", Statue.headAt(AGES_IN_GAME), "His torch shines far over the sea."],
-        ["-16 -16 32 32", COIN, `Every gift for him gives <b>${GIFT.later} points</b>.`],
-      ],
+      2: [coins, ["-20 -22 40 36", SHIP_PICTURE, "each ship", Explainer.evening(SHIP.points)]],
+      3: [coins, wonder("lighthouse"), wonder("oracle"), wonder("stadium"), ["-15 -15 30 30", BIGGER, "buildings can grow"]],
+      4: [coins, wonder("library"), wonder("altar"), ["22 -4 56 46", Statue.headAt(AGES_IN_GAME), "a new statue: the Colossus"]],
+      colossus: [],
     }[age];
+  }
+  // Three of them, and on the first one the emblem of the player who gets it.
+  newTiles(age, first) {
+    return NEW_CARDS[age].cards.slice(0, 3).map((edges, i) => `<span class="tile">${this.cardPicture(age, edges)}${i === 0 && first ? `${Banner.flag(first)}<span class="hidden">gets the first new tile</span>` : ""}</span>`).join("");
   }
   cardPicture(age, edges) {
     return `<svg viewBox="0 0 100 100" aria-hidden="true">${this.page.painter.cardPicture(new Card(edges, NEW_CARDS[age].holds))}</svg>`;
-  }
-  sharePicture({ player, points }, isFirst, age) {
-    const first = isFirst ? `<small>and the first new tile</small>${this.cardPicture(age, NEW_CARDS[age].cards[0])}` : "";
-    return `<span>${Banner.flag(player)}+${points}${first}</span>`;
   }
   // To the next player: half a turn for two, a quarter turn for more.
   turnOn() {

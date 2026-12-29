@@ -140,7 +140,7 @@ test("D469: a gold star stands where a wonder can be built, and a hammer everywh
 test("D574: no sentence has more than 20 words, and nobody reads an old word for a thing", () => {
   const rules = [...html.matchAll(/<dialog id="rulebook">[\s\S]*?<\/dialog>/g)].map(([part]) => part);
   const lines = rules[0].split("\n").filter((line) => !line.includes("<td>"));
-  const all = [...lines, ...[2, 3, 4, "colossus"].flatMap((age) => Welcome.newsOf(age).map(([, , text]) => text))];
+  const all = [...lines, ...[2, 3, 4, "colossus"].flatMap((age) => Welcome.newsOf(age).map(([, , name]) => name))];
   for (const text of all.map((one) => one.replace(/<[^>]*>/g, " "))) {
     for (const sentence of text.split(/[.!?:]/)) assert.ok(sentence.trim().split(/\s+/).length <= 20, sentence);
     assert.doesNotMatch(text, /\b(cards?|reveal|whoever|snatch\w*)\b/i);

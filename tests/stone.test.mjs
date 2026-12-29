@@ -133,10 +133,10 @@ test("D515: Medusa is larger", () => {
   assert.match(pageWith(gameWith()).scourgeScene.picture(), /class="scourge medusa"><g transform="scale\(1.9\)"/);
 });
 
-test("D516: the welcome and the rules say that a lake must be closed, and the rules that grey is stone", () => {
-  const welcome = loadPage().Welcome.newsOf(3).map(([, , text]) => text).join(" "), rules = html.match(/data-picture="medusa".*/)[0];
+test("D516: the rules say that a lake must be closed, and that grey is stone", () => {
+  const rules = html.match(/data-picture="medusa".*/)[0];
   assert.match(rules, /grey/);
-  for (const text of [welcome, rules]) {
+  for (const text of [rules]) {
     assert.match(text, /close.{0,12}lake/i);
     assert.doesNotMatch(text, /in her row/);
   }
