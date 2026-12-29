@@ -96,7 +96,7 @@ const near = (heard, expected) => {
 
 test("D1033: every creature is heard while its picture is open, and Talos stamps, and his rock falls into the sea", () => {
   near(heardIn("talos"), [["stomps", 0.1], ["rock", 3.2]]);
-  for (const [kind, name] of [["out", "minotaur"], ["scylla", "scylla"], ["medusa", "medusa"], ["comes", "oracle"]]) same(heardIn(kind).map(([one]) => one), [name]);
+  for (const [kind, name] of [["out", "minotaur"], ["scylla", "scylla"], ["medusa", "medusa"], ["comes", "circe"]]) same(heardIn(kind).map(([one]) => one), [name]);
   for (const kind of ["meets", "nymph", "girl"]) assert.equal(heardIn(kind).at(-1)[0], "calmed", kind);
   near(heardIn("sleeper"), [["pull", 1.5], ["colossus", 2.3]]);
 });
@@ -108,6 +108,14 @@ test("D1033: the noise waits when the welcome to a new age holds the picture bac
 test("D1033: a picture that somebody closes says nothing more, and a short one is heard too", () => {
   near(heardIn("talos", { closesAt: 1 }), [["stomps", 0.1]]);
   near(heardIn("out", { isKnown: true }), [["minotaur", 0.6]]);
+});
+
+test("D1045: Circe has a recording of her own, which begins when her wand sparkles, and the oracle keeps its sound", () => {
+  near(heardIn("comes"), [["circe", 1.9]]);
+  assert.match(read("Scene").comes.toString(), /burst\([^)]*age - 1\.9/);
+  const { circe, oracle } = read("SOUND");
+  same([circe.tape, oracle.tape], ["circe", "gift"]);
+  assert.match(scripts.find(({ attributes }) => /id="recordings"/.test(attributes)).code, /^  circe: "[A-Za-z0-9+/=]{10000,25000}"/m);
 });
 
 test("D1034: the map itself is silent about who comes and who is turned back, so that nothing is heard twice", () => {
@@ -418,7 +426,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 48]);
+  same([log.contexts.length, log.decoded], [0, 49]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -470,18 +478,18 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D980: the stadium is one of 48 recordings, which have at most 1250 KB together", () => {
+test("D980: the stadium is one of 49 recordings, which have at most 1270 KB together", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   assert.match(code, /^  stadium: "/m);
-  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 48);
-  assert.ok(code.length < 1_250_000);
+  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 49);
+  assert.ok(code.length < 1_270_000);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 1250 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 1270 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 48);
-  assert.ok(code.length < 1_250_000, `${code.length} signs`);
+  assert.equal(tapes.length, 49);
+  assert.ok(code.length < 1_270_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);

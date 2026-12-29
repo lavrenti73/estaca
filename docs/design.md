@@ -1684,6 +1684,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1042 | Page | The popup before the ships has the points at stake of each player, one line of pictures (own theatre 12, one of somebody else 3, treasure 2) and two short lines. | R536, R538 | Test |
 | D1043 | Page | "How to play" has a part "The island sinks" with all rules of the ending. | R538 | Test |
 | D1044 | Sinking | The Owl and the Fox count what a thing brings to them. Between equal ones they take what stands on a tile with cracks, and then what somebody else would miss most. | R535 | Test |
+| D1045 | Page | Her sound begins with the first sparks of her wand, 1.9 seconds after the picture. It is the student's recording, cut (2.2 seconds): it starts just before its strongest moment (from 1.88 to 2.98 seconds) and goes over into its own beginning (from 0 to 1.16), which fades away, so the pause in the middle is gone. The oracle keeps its sound. There are 49 recordings now, with at most 1270 KB. (It changes D980 and D1028.) | R539 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

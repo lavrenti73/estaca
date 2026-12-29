@@ -234,6 +234,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N220 | "Talos has no sounds in the medallion!" "Also when he is defeated" | (not asked) |
 | N221 | "the age panels are too complicated… can we simplify … rules are explained in the rule book" | (not asked) |
 | N222 | "What if you leave before you keep the points on the boat but lose the ones left behind … and if you go down the maelstrom you loose everything…", "Feels like skin in the game.. so what take away is what you don't loose.." | (not asked yet) |
+| N223 | "Circe has the "strange" sound when she appears?" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -494,7 +495,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R249 | 32 | By day the cicadas of the student sing softly and without pauses. They follow the sun: they begin after sunrise, are loudest at noon, get softer towards sunset and are silent at night. The loudness glides and never jumps. At night the owl of the student calls now and then. They get louder for a moment when an olive grove is finished. | N77, N11 | Cicadas sing at night, their loudness jumps when a card is laid, one hears where the recording starts again, or somebody finds them louder than the game. |
 | R250 | 32 | A box "Sounds" in the menu "⋯" switches all sounds off and on. The device remembers it. Without saving they are on at the start. | N77 | One tap does not silence everything, or the sounds are back after a new start. |
 | R251 | 32 | The sounds work in Safari on an iPad from the first touch, also after the screen was locked. No sound ever stops the game: without sound it plays as before. | N77, N76 | The iPad stays silent although its sound is on, or the game stops because of a sound. |
-| R252 | 32 | (Since step 58 there is music: R463.) When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 1250 KB (1100 until step 61, 400 until step 34, 600 until step 37, 650 until step 45, 800 until step 48, 900 until step 50, 1000 until step 57). | N77, N11 | Two lands sound as one noise, or the website needs a second file. |
+| R252 | 32 | (Since step 58 there is music: R463.) When a card finishes several lands, their sounds come one after another. The game stays one file and grows by at most 1270 KB (1250 until step 65, 1100 until step 61, 400 until step 34, 600 until step 37, 650 until step 45, 800 until step 48, 900 until step 50, 1000 until step 57). | N77, N11 | Two lands sound as one noise, or the website needs a second file. |
 | R253 | 32 | On the plate of Athena the four goods stand two by two, and nothing touches anything else. (It adds to R229.) | N78 | "3 of", the goods or "+3" touch each other, or the plate leaves the screen. |
 | R254 | 32 | Every block on the plate of Athena has the colour of sand, also the one that counts the missing stones. (It adds to R239.) | N78 | One block is grey or dashed. |
 | R255 | 32 | Where a road crosses a card with a city or mountains on both sides of its way, the balloon carries it. The ferryman keeps lakes, groves, labyrinths and open meadow, and the bridge stays. Only the picture changes, not the price. "What scores?" says so too. (It changes R113.) | N79, N23 | A canal goes through a city, the ferryman is gone from a grove or a labyrinth, or a crossing costs something else. |
@@ -750,5 +751,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R536 | 65 | Before the first turn everybody sees how many points of theirs lie on the island. In each turn every thing shows whose it is and what it brings to the player at turn. | N222 | Somebody takes a building and is surprised by its points, or cannot find their own ones. |
 | R537 | 65 | The island lasts long enough to save most of one's own buildings, but nobody can be sure of the last one. | N222 | Whoever built much cannot save it, however well they play, or the maelstrom catches nobody any more. |
 | R538 | 65 | Before the ships one reads two short lines and one line of pictures. "How to play" explains the ending. | N222, N221 | One has to read rules while the others wait, or finds the ending nowhere in "How to play". |
+| R539 | 65 | When Circe appears, one hears her wand: the recording that the student made for her. | N223 | One hears the sound of the oracle or of a building, or the sound begins late or stops suddenly. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
