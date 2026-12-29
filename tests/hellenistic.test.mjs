@@ -192,28 +192,61 @@ test("D691: the coast goes around the whole map once, and not into a hole", () =
   assert.ok(!way.some(({ heel }) => heel.row === 1 && heel.column === 1), "the hole is no coast");
 });
 
-test("D692: he throws a rock at the nearest ship that is not hit, at most three cards away", () => {
-  const near = { row: 0, column: 3, player: 1 }, next = { row: 0, column: 4, player: 2 }, far = { row: 0, column: 9, player: 1 };
-  const { scourges, board } = gameWithTalos({ row: 0, column: 0 }, { row: -1, column: 0 }, { long: 12 });
-  scourges.march(board, [far, next, near], ["PPPP"]);
-  same([scourges.story.rock, scourges.isWrecked(near), scourges.isWrecked(next)], [near, true, false]);
-  scourges.standAt({ row: 0, column: 0, heel: { row: -1, column: 0 } });
-  scourges.march(board, [far, next, near], ["PPPP"]);
-  same([scourges.isWrecked(next), scourges.isWrecked(far)], [true, false]);
-  const lonely = gameWithTalos({ row: 0, column: 0 }, { row: -1, column: 0 }, { long: 12 });
-  lonely.scourges.march(lonely.board, [far], ["PPPP"]);
-  assert.equal(lonely.scourges.wrecks.size, 0);
+// Something that Talos can hit: a building or a wonder on its place, for the test of his rock.
+const built = (kind, column, player = 1) => ({ ...siteOn(kind === "theatre" ? "C" : "L", 0, column, player), home: { row: 0, column }, [kind === "theatre" ? "building" : "wonder"]: { kind, player } });
+const AT_HOME = [{ row: 0, column: 0 }, { row: -1, column: 0 }];
+
+test("D1056: he lifts a rock after one tile and throws it after the next, at the nearest thing within 3 tiles, whoever it belongs to", () => {
+  const near = { row: 0, column: 3, player: 1 }, next = { row: 0, column: 6, player: 2 }, far = { row: 0, column: 11, player: 1 };
+  const { scourges, board } = gameWithTalos(...AT_HOME, { long: 12 });
+  same([scourges.march(board, [far, next, near], ["PPPP"]), scourges.hasRock], [null, true]);
+  same([scourges.march(board, [far, next, near], ["PPPP"]), scourges.hasRock, scourges.place.column], [near, false, 4]);
 });
 
-test("D703: a ship that he has hit pays nothing in the evening, and one sees who took it", () => {
-  const ship = { row: 0, column: 3, player: 1 };
-  const { civilisation, scourges } = gameWithTalos({ row: 0, column: 0 }, { row: -1, column: 0 }, { ships: [ship] });
-  civilisation.ships.length || Object.assign(civilisation, { newShips: [ship] });
-  const paysOf = () => civilisation.payingShips.map(({ pays }) => pays);
-  assert.ok(paysOf().every(Boolean) && paysOf().length === 1);
-  scourges.throwAt(ship);
-  same(paysOf(), [false]);
-  same(civilisation.withheldToday().map(({ by }) => by), ["talos"]);
+test("D1056: when nothing is near he keeps his rock, and throws it as soon as something is", () => {
+  const far = { row: 0, column: 9, player: 1 };
+  const { scourges, board } = gameWithTalos(...AT_HOME, { long: 12 });
+  scourges.march(board, [far], ["PPPP"]);
+  same([scourges.march(board, [far], ["PPPP"]), scourges.hasRock, scourges.thrown], [null, true, 0]);
+  same([scourges.march(board, [far], ["PPPP"]), scourges.hasRock, scourges.thrown], [far, false, 1]);
+});
+
+test("D1057: he can hit every building, wonder and new ship, and nothing else", () => {
+  const { civilisation } = gameWithTalos(...AT_HOME, { sites: [built("theatre", 1), built("lighthouse", 2, 2), siteOn("C", 0, 3, 1)] });
+  civilisation.newShips = [{ row: 0, column: 4, player: 2 }];
+  same(civilisation.targets.map(({ kind, player }) => [kind, player]), [["theatre", 1], ["lighthouse", 2], ["ship", 2]]);
+});
+
+test("D1058: one rock destroys one thing completely, and its owner can build there again", () => {
+  const site = built("lighthouse", 2), other = built("theatre", 1);
+  const { civilisation } = gameWithTalos(...AT_HOME, { sites: [other, site] });
+  civilisation.destroy(civilisation.targets.find(({ kind }) => kind === "lighthouse"));
+  same([site.building, site.wonder, other.building.kind, civilisation.sites.includes(site)], [null, null, "theatre", true]);
+});
+
+test("D1059: the points of a building go with it, and a ship takes none, but it is gone from its tile", () => {
+  const game = gameWithTalos(...AT_HOME, { sites: [built("theatre", 1), built("lighthouse", 2, 2)] }), { civilisation, score } = game;
+  score.totals = [20, 30];
+  for (const kind of ["theatre", "lighthouse"]) game.smash(civilisation.targets.find((one) => one.kind === kind));
+  same([score.totals, game.scourges.story.rock.points], [[20 - 6, 30 - 12], 12]);
+  game.board.at(0, 4).card.holds = "ship";
+  civilisation.newShips = [{ row: 0, column: 4, player: 1 }];
+  game.smash(civilisation.targets[0]);
+  same([score.totals, civilisation.newShips, game.board.at(0, 4).card.holds], [[14, 18], [], null]);
+});
+
+test("D1060: a player never falls below 0", () => {
+  const score = new Score(2);
+  score.totals = [4, 9];
+  same([score.lose(1, 6), score.lose(2, 6), score.totals], [4, 6, [0, 3]]);
+});
+
+test("D1069: three pulls beat Talos, and then his rock is gone too", () => {
+  assert.equal(read("PLUG").pulls, 3);
+  const game = gameWithTalos(...AT_HOME), { scourges } = game;
+  Object.assign(scourges, { hasRock: true, pulled: 2 });
+  lay(game, -1, 0);
+  same([scourges.out, scourges.hasRock], [null, false]);
 });
 
 test("D693: a card at his heel gives 2, 2 and 5 points, and any other card gives nothing", () => {
@@ -230,12 +263,11 @@ test("D693: a card at his heel gives 2, 2 and 5 points, and any other card gives
   same([scourges.out, ages.stones], [null, [0]]);
 });
 
-test("D704: after the last pull he sleeps where he is, no ship is a wreck, and he never comes back", () => {
+test("D704: after the last pull he sleeps where he is, and he never comes back", () => {
   const game = gameWithTalos({ row: 0, column: 0 }, { row: -1, column: 0 }), { scourges } = game;
-  scourges.throwAt({ row: 0, column: 3 });
   scourges.pulled = 2;
   lay(game, -1, 0);
-  same([scourges.turned.talos, scourges.wrecks.size, scourges.heel, scourges.story.turned], [{ row: 0, column: 0 }, 0, null, "talos"]);
+  same([scourges.turned.talos, scourges.heel, scourges.story.turned], [{ row: 0, column: 0 }, null, "talos"]);
   lay(game, 1, 0);
   assert.equal(scourges.out, null);
 });

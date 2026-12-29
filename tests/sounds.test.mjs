@@ -443,7 +443,7 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   const log = studio(), sounds = new Sounds(new Speaker());
   sounds.prepare();
   await soon(5);
-  same([log.contexts.length, log.decoded], [0, 49]);
+  same([log.contexts.length, log.decoded], [0, 50]);
   const { offline } = log;
   sounds.wake();
   await soon(5);
@@ -453,12 +453,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [49, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [50, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 49, "who has switched them off needs none");
+  assert.equal(log.decoded, 50, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
@@ -495,18 +495,18 @@ test("D529: the cicadas and the crickets each get at most 80 orders in a day, an
   for (const [name, count] of Object.entries(orders)) assert.ok(count > 40 && count <= 81, `${name} ${count}`);
 });
 
-test("D980: the stadium is one of 49 recordings, which have at most 1270 KB together", () => {
+test("D980: the stadium is one of 50 recordings, which have at most 1320 KB together", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   assert.match(code, /^  stadium: "/m);
-  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 49);
-  assert.ok(code.length < 1_270_000);
+  assert.equal(code.match(/^\s+\w+: "[A-Za-z0-9+/=]+",$/gm).length, 50);
+  assert.ok(code.length < 1_320_000);
 });
 
-test("D494: the recordings stand in a script of their own, and are not more than 1270 KB", () => {
+test("D494: the recordings stand in a script of their own, and are not more than 1320 KB", () => {
   const { code } = scripts.find(({ attributes }) => /id="recordings"/.test(attributes));
   const tapes = [...code.matchAll(/^\s+(\w+): "([A-Za-z0-9+/=]+)",$/gm)];
-  assert.equal(tapes.length, 49);
-  assert.ok(code.length < 1_270_000, `${code.length} signs`);
+  assert.equal(tapes.length, 50);
+  assert.ok(code.length < 1_320_000, `${code.length} signs`);
   for (const [, name, text] of tapes) {
     const bytes = Buffer.from(text, "base64");
     assert.ok(bytes.subarray(0, 3).toString() === "ID3" || bytes[0] === 0xff, `${name} is an MP3`);
@@ -770,4 +770,22 @@ test("D646: when a grove is finished the cicadas swell softly: a third of what i
   Speaker.swell({}, {}, out, 0, grove.level);
   assert.ok(Math.abs(Math.max(...heard) - 0.28) < 0.001, `${Math.max(...heard)}`);
   assert.ok(Math.max(...heard) > 2 * read("INSECTS").cicadas.loud, "one still hears them over the cicadas of the day");
+});
+
+test("D1070: when the rock of Talos hits a building, one hears the recording of the crash, and at a ship the splash", () => {
+  const now = { hand: null, turns: 0, newest: null, finished: [], eaten: 0, pulled: 0, thrown: 0, over: false };
+  const heard = (rock) => Sounds.heardBetween(now, { ...now, thrown: 1, rock });
+  const lands = (read("TALOS_MARCHES") / 1000) + read("ROCK_FLIES");
+  same([heard({ site: {} }), heard({ kind: "ship" })], [[{ name: "crash", wait: lands }], [{ name: "rock", wait: lands }]]);
+});
+
+test("D1071: Talos marches with one metal step for each tile, softer than in his picture, and silent when the sounds are off", () => {
+  const played = [], sounds = new Sounds({ play: (sound) => played.push(sound) });
+  sounds.march([0.85, 1.7]);
+  const [{ tape, level, parts }] = played;
+  same([tape, parts.map(({ at }) => at)], ["stomps", [0.85, 1.7]]);
+  assert.ok(level < read("SOUND").stomps.level / 2);
+  sounds.isOn = false;
+  sounds.march([1]);
+  assert.equal(played.length, 1);
 });

@@ -521,3 +521,19 @@ R533: does a picture of a creature open in silence, or is Talos silent when he c
 **The student's verdict on step 65:** "Accept", by card, 29 December, 12:20, on version 78. Which "Fails if" and "Not met if" the student looked at was not said.
 
 **Requirements of the ships, simulated only:** 1,700 whole games, each kind of island sunk 2,400 times. "Saved means you get it back" makes building a mistake: a builder wins 42% against somebody who never builds, 88% before the sinking. With own buildings double and those of others half it is 65%. The maelstrom catches somebody in 21 to 41% of the games (today 51 to 63% on the same islands). Whoever led still wins 72 to 85% (today 75 to 87%). Not simulated: Mayhem, War, real people.
+
+## Step 66, version 79: Talos destroys, and the quiet sinking island
+
+`verify.mjs`: no gap in any phase. Twenty of the new and changed tests were run on version 78 and failed there, then all 1388 passed on version 79. They were written together with the code, not before it.
+
+| Requirement | Did one see its "Fails if"? | How it was checked |
+|---|---|---|
+| R545, R546 | no | tests; played in Chromium and in WebKitGTK: a taverna took 3 points, a stadium 12 |
+| R547, R552 | no | whole games played by programs: tables in docs/design.md and D1069. Programs do not play like people |
+| R548 | no | pictures of the flight, the ruin and the minus in both engines |
+| R549 to R551 | no | played with two, three and four players, the Owl and the Fox; in Chromium on a tablet, a phone upright and on its side, in WebKitGTK on a tablet |
+| R553, R554 | no | in Chromium the blow begins 2.6 seconds after the tile, when the rock lands, and each step when he comes to a tile. Measured, not heard |
+
+Not checked: a real iPad, Safari itself, and nobody has judged the sounds by ear. No code review.
+
+**The student's verdict on step 66:** "Accept version 79", by card, 29 December, 15:05. Which "Fails if" and "Not met if" the student looked at was not said.

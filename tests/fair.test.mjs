@@ -104,22 +104,21 @@ test("D820: a sign below the rings shows what a target brings", () => {
   assert.match(html, /The number stands on every target/);
 });
 
-const shipPage = ({ out = null, fed = true, isStone = false, isWrecked = false } = {}) => {
+const shipPage = ({ out = null, fed = true, isStone = false } = {}) => {
   const game = new Game(new Pile(), new Card("PPPP"), 2, null, true);
   const ship = { player: 1 };
   Object.defineProperty(game.civilisation, "shipsSail", { value: fed });
   game.scourges.out = out;
-  game.scourges.isWrecked = () => isWrecked;
   game.civilisation.isStoneShip = () => isStone;
   return { page: pageWith(game), ship };
 };
 
-test("D828: the plate of a ship says what it brings every evening, and who stops it: Scylla, Talos or Medusa", () => {
+test("D828: the plate of a ship says what it brings every evening, and who stops it: Scylla or Medusa", () => {
   const plate = (how) => { const { page, ship } = shipPage(how); return words(page.explainer.ship(ship)); };
   assert.doesNotMatch(plate(), /Scylla|Talos|Medusa/);
   assert.match(plate(), /Every evening.*\+\d/);
   assert.match(plate({ fed: false }), /Scylla/);
-  assert.match(plate({ out: "talos", isWrecked: true }), /Talos/);
+  assert.doesNotMatch(plate({ out: "talos" }), /Talos/, "what he hits is gone");
   assert.match(plate({ out: "medusa", isStone: true }), /Medusa/);
 });
 
@@ -138,7 +137,7 @@ test("D828: a finger finds a ship within 22 pixels, also on a small map", () => 
 
 test("D829: no gold runs out of Talos any more, and he sleeps in green", () => {
   assert.doesNotMatch(html, /gold runs into the sea/);
-  assert.match(html, /Then he sleeps, and all ships sail again\./);
+  assert.match(html, /for the last one\. Then he sleeps\./);
   assert.match(read("SLEEPER_PICTURE"), /#63a08d/);
 });
 
