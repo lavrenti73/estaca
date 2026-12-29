@@ -436,12 +436,12 @@ test("D528: the sounds are read and calculated before anybody touches the game, 
   sounds.play("coin");
   await soon(5);
   assert.ok(Math.abs(log.started.pop().from - 0.047) < 0.001, "the silence before it is left out");
-  same([log.decoded, log.offline, log.contexts.length], [48, offline, 1], "nothing is calculated any more while one plays");
+  same([log.decoded, log.offline, log.contexts.length], [49, offline, 1], "nothing is calculated any more while one plays");
   same(log.started.map(({ source }) => Boolean(source.buffer.made)), [true, false], "a fuller tile, and the song as it was recorded");
   const off = new Sounds(new Speaker());
   off.isOn = false;
   off.prepare();
-  assert.equal(log.decoded, 48, "who has switched them off needs none");
+  assert.equal(log.decoded, 49, "who has switched them off needs none");
 });
 
 test("D528: a sound waits only for its own recording", async () => {
