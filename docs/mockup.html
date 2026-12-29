@@ -15850,12 +15850,12 @@ const STOP_MOTION = 10; // pictures a second, and only for them: everything else
 const ROAMS = { atHome: 5, away: 2.6, walks: 2.8, reach: 1 }; // seconds, and tiles around their home
 const HEADS_STAY = 20; // seconds: so long the Hydra keeps the heads that a poke gave her
 const MOST_HEADS = 9;
-// "pokes" is how many seconds a creature answers a poke, and "tells" after how many seconds its name comes.
+// "pokes" is how many seconds a creature answers a poke.
 const HABITS = {
-  hydra: { size: 0.86, roams: true, pokes: 2.2, tells: 2.1 },
-  teeth: { size: 0.86, roams: true, pokes: 3, tells: 2.9 },
-  harpies: { size: 0.9, roams: true, pokes: 1.8, tells: 1.7 },
-  fleece: { size: 0.95, roams: false, pokes: 3.2, tells: 2.4 },
+  hydra: { size: 0.86, roams: true, pokes: 2.2 },
+  teeth: { size: 0.86, roams: true, pokes: 3 },
+  harpies: { size: 0.9, roams: true, pokes: 1.8 },
+  fleece: { size: 0.95, roams: false, pokes: 3.2 },
 };
 class Strangers {
   constructor(page) {
@@ -15973,28 +15973,38 @@ class Strangers {
     const layer = byId("strange");
     if (layer) layer.innerHTML = [...this.all.values()].sort((a, b) => this.spotOf(a).y - this.spotOf(b).y).map((one) => this.pictureOf(one)).join("");
   }
-  // The creature under the finger. Its empty land calls it too.
+  // The creature under the finger. The dragon lies in the lower half of his grove, and above him hangs the fleece.
   at(x, y) {
-    const all = [...this.all.values()];
-    return all.find((one) => { const spot = this.spotOf(one); return Math.hypot(spot.x - x, spot.y - 12 - y) < 40; }) ?? all.find(({ home }) => isSameSquare(home, { row: Math.floor(y / 100), column: Math.floor(x / 100) })) ?? null;
+    const isOn = (one) => {
+      const spot = this.spotOf(one);
+      if (one.kind === "fleece") return Math.abs(spot.x - x) < 48 && Math.abs(spot.y - 3 - y) < 23;
+      const isHome = !one.to && isSameSquare(one.at, one.home);
+      return Math.hypot(spot.x - x, spot.y - 12 - y) < (isHome ? 34 : 40);
+    };
+    return [...this.all.values()].find(isOn) ?? null;
   }
+  // A creature only plays: it moves and makes its sound. A tap on its land, beside it or while it is out, says what the land gave.
   tap(clientX, clientY) {
+    const { board } = this.page.game;
     const { x, y } = this.page.view.onMap(clientX, clientY);
     const one = this.at(x, y);
     if (one) this.poke(one);
-    return one !== null;
+    else {
+      const placed = board.at(Math.floor(y / 100), Math.floor(x / 100));
+      if (placed?.card.edges !== STRANGE) return false;
+      this.tell(placed);
+    }
+    return true;
+  }
+  tell(placed) {
+    const { explainer } = this.page;
+    explainer.showOnMap(explainer.special(placed, [50, 50]), { ...middleOf(placed), half: [50, 50] });
   }
   poke(one) {
-    const { page } = this;
-    const { pokes, tells } = HABITS[one.kind];
-    const { explainer } = page;
-    const tell = () => explainer.showOnMap(explainer.special(page.game.board.at(one.home.row, one.home.column), [50, 50]), { ...this.spotOf(one), half: [46, 50] });
-    page.sounds.once(one.kind);
-    if (!page.canMove) return tell();
-    if (this.pokedFor(one) <= pokes) return undefined; // it is still busy with the last one
+    this.page.sounds.once(one.kind);
+    if (!this.page.canMove || this.pokedFor(one) <= HABITS[one.kind].pokes) return; // it is still busy with the last one
     if (one.kind === "hydra") one.extra = this.pokedFor(one) > HEADS_STAY || 5 + one.extra >= MOST_HEADS ? 1 : one.extra + 1;
     one.poked = this.time;
-    return page.signs.later("poke", tells * 1000, tell);
   }
 }
 // ---------- How it is joined to the game, for the mock-up only.
