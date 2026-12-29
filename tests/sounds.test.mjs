@@ -789,3 +789,22 @@ test("D1071: Talos marches with one metal step for each tile, softer than in his
   sounds.march([1]);
   assert.equal(played.length, 1);
 });
+
+test("D1072: a tap on a lake or on the ferryman's river splashes at once, but not when a building or a ship there has answered", () => {
+  const { Life } = loadPage(), heard = [];
+  const placed = { row: 0, column: 0 };
+  const touch = (land, hasAnswered = false) => {
+    const life = Object.assign(Object.create(Life.prototype), {
+      page: { moving: true, wonders: { tap: () => false }, sounds: { once: (name) => heard.push(name) } },
+      view: { onMap: () => ({ x: 50, y: 50 }), cardAt: () => placed }, painter: { isGrey: () => false },
+      living: [], effects: [], lightUp: () => false, calmDown() {}, fleeFrom() {}, hopsFrom: () => [], cityAt: () => ({ size: 2 }) });
+    const ground = { dataset: { land }, querySelectorAll: () => [] };
+    life.touch({ closest: (what) => (what === ".card" ? {} : ground) }, 0, 0, hasAnswered);
+    return heard.splice(0);
+  };
+  same([touch("L"), touch("L", true), touch("M"), touch("C"), touch("P")], [["splash"], [], ["avalanche"], ["roosters"], []]);
+  const { splash, fish } = read("SOUND");
+  assert.equal(splash.tape, fish.tape, "a recording that the game has already");
+  assert.equal(splash.parts, undefined, "it begins with the tap, like the drops");
+  assert.match(read("Painter").channel({ ferry: 0, edges: "PPPP" }, 1).water, /^<g data-land="L">/, "his river is water like a lake");
+});

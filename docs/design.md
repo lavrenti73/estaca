@@ -1711,6 +1711,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1069 | Scourges | His plug keeps 3 pulls. In simulated games he sleeps before the end in 88 of 100 games when both of two people try, in 97 with three and 96 with four, after 6 or 7 tiles. When only one of two tries it is 78 after 8 tiles, when nobody does 56 after 11. "Trying" means: take the place at his heel in 4 of 5 turns when a tile fits. (`PLUG`) | R552 | Test |
 | D1070 | Page | The sound of the rock is made of two recordings of the student: the blow at the moment when the rock lands, and from 0.4 seconds later the building that crumbles, 4.1 seconds together. A ship keeps its splash. The recordings may have 1320 KB now. (It changes D980.) | R553 | Test |
 | D1071 | Page | When Talos marches, one metal step is heard for each tile, when he gets there, at about a third of the loudness in his picture. (`STEPS_ON_MAP`) | R554 | Test |
+| D1072 | Page | A tap on water plays the splash of the fish at once, together with the drops and the rings on the water, a little softer than at Scylla. When a harbour, a lighthouse or a ship there was tapped, only that is heard. Water of stone is silent. | R555 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
