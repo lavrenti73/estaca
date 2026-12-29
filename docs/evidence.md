@@ -585,3 +585,5 @@ The machine of the measurement has no graphics chip. There, putting the sheets o
 | Whole games by script | | They end, with the Owl, the Fox and two people. One error, also in version 81, was found and repaired (D1099) |
 
 Not checked: a real Mac, Safari itself, a real iPad. No code review.
+
+**The student's verdict on step 69:** "Accept version 82", by card, 29 December, 18:07. Which "Fails if" and "Not met if" the student looked at, and whether the Mac no longer stutters, was not said.
