@@ -671,3 +671,4 @@ Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code revie
 
 Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code review.
 
+**The student's verdict on step 73:** "Accept version 86", by card, 30 December, 15:14. Which "Fails if" and "Not met if" the student looked at, and how smooth it is on the Mac and the iPad, was not said.

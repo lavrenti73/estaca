@@ -474,3 +474,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Requirements, step 73 | No eagles over small mountains: a buzzard only from 3 tiles on (N246, R605) | A bird over every mountain range, as before | Student, 29 Dec, 22:24 | "maybe not all mountains need one.. only the bigger ones (3+ tiles)" |
 | Architecture and Design, step 73 | No new box. Game knows the hour, the chance and the points, and Meetings brings the two together. Six pairs with two endings each. Losers wear their wound until the morning (D1117 to D1128) | | Claude | (small choices, open to change) |
 | Back from Implementation, step 73 | The two small scenes without points wait up to 40 seconds for each other, so that they still take turns now that nobody is called away on the way (D1103, D1126) | | Claude | (found by a test) |
+| Validation, step 73 | Accept version 86 | "Change something first" | Student, by card, 30 Dec, 15:14 | (none given) |
