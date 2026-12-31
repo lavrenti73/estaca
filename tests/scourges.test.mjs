@@ -91,7 +91,7 @@ test("D417: she takes nothing from a lake that is finished while she is out", ()
   game.board.remove(0, 3);
   game.board.put(new Card("PPLP"), -1, 3, 1);
   lay(game, 0, 3);
-  same([game.civilisation.goods[0].L, scourgesOf(game).eaten, scourgesOf(game).out], [2, 3, "scylla"]);
+  same([game.civilisation.goods[0].L, scourgesOf(game).eaten, scourgesOf(game).out], [3, 3, "scylla"], "two tiles and the bonus");
 });
 
 test("D440: two lakes finished with one card give their player all four fish while she is hungry", () => {

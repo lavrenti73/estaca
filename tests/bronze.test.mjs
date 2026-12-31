@@ -45,8 +45,8 @@ const thing = (selector, dataset = {}, more = {}) => {
   return element;
 };
 
-test("D729: whoever closes a labyrinth gets 2 bronze, and nobody else gets any", () => {
-  same(civOf("H").goods, [goods(0, 0, 0, 0, 0), goods(0, 0, 0, 0, 2)]);
+test("D729: a labyrinth pays 1 bronze for each tile, and 1 more to whoever closes it", () => {
+  same(civOf("H").goods, [goods(0, 0, 0, 0, 1), goods(0, 0, 0, 0, 2)]);
 });
 
 test("D729: the bronze rises from the labyrinth of the last card", () => {
@@ -54,8 +54,8 @@ test("D729: the bronze rises from the labyrinth of the last card", () => {
   same(Flights.sourceOf({ good: "B", from: null }, card), plain(Flights.sourceOf({ good: "W", from: null }, { edges: "PPOP" })));
 });
 
-test("D760: whoever closes mountains gets 2 stones and 1 bronze, and the bronze rises from the mountains", () => {
-  same(civOf("M").goods, [goods(0, 0, 0, 0, 0), goods(0, 0, 0, 2, 1)]);
+test("D760: whoever closes mountains gets 1 bronze more, and the bronze rises from the mountains", () => {
+  same(civOf("M").goods, [goods(0, 0, 0, 1, 0), goods(0, 0, 0, 1, 1)]);
   const card = { edges: "PPMP" };
   same(Flights.sourceOf({ good: "B", from: null }, card), plain(Flights.sourceOf({ good: "M", from: null }, card)));
 });
@@ -86,7 +86,7 @@ test("D763: the price list says once, below its lines, that bronze brings +5", (
   const ages = { age: LAST, missing: 5 };
   assert.match(readAloud(new PriceList(pageWith(gameWith(goods(1, 1, 1, 1, 1)))).morePicture()), /bronze[\s\S]*\+5/);
   for (const kind of ["gift", "oracle", "stadium", "library", "theatre", "agora"]) assert.doesNotMatch(PriceList.pointsPicture(kind, ages), /bronze/, kind);
-  assert.match(readAloud(html), /<b>Mountains<\/b> give <b>2 stones and 1 bronze<\/b>/);
+  assert.match(readAloud(html), /<b>Mountains<\/b> pay <b>1 stone<\/b>, but every third tile of yours pays <b>1 bronze<\/b>/);
   assert.match(html, /Then you get <b>5 points more<\/b>, every time/);
 });
 
@@ -180,11 +180,11 @@ test("D740: a labyrinth that one holds, the price list and \"How to play\" speak
   game.board.put(new Card("HPPP"), 0, 1, 1);
   page.view.cardSize = 100;
   const says = () => page.explainer.land(game.board.at(0, 1), "H", [50, 10]).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
-  assert.match(says(), /closed\W+bronze\s+bronze/);
+  assert.match(says(), /closed\W+1\s+bronze/);
   assert.match(says(), /bronze\s+Minotaur/);
   game.civilisation = null;
   assert.doesNotMatch(says(), /bronze/);
-  assert.match(readAloud(html), /Close a <b>labyrinth<\/b> and you get <b>2 bronze<\/b>/);
+  assert.match(readAloud(html), /A <b>labyrinth<\/b> pays <b>1 bronze<\/b> for each tile/);
   same(read("GOODS").B, "bronze");
   assert.ok(read("GOOD_PICTURE").B.length > 100);
 });
@@ -192,7 +192,7 @@ test("D740: a labyrinth that one holds, the price list and \"How to play\" speak
 test("D741: the Fox counts a bronze as a good and its 5 points, and the Owl gives bronze by the same rules", () => {
   const worth = { good: 3, bronze: 8, place: 0, trade: 0 };
   const of = (land) => Rival.worthOf({ land, owners: [1, 2], cards: new Set() }, 2, worth);
-  same([of("H"), of("M"), of("L")], [[0, 16], [0, 14], [0, 6]]);
+  same([of("H"), of("M"), of("L")], [[8, 16], [3, 11], [3, 6]]);
   const game = gameWith({}, { missing: 9 }), { civilisation } = game;
   Object.assign(game, { rival: new Rival("Owl", () => 0.5), player: 2 });
   Object.assign(civilisation.goods[1], goods(1, 1, 0, 0, 1));

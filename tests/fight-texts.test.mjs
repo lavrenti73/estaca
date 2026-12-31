@@ -25,14 +25,13 @@ test("D1136: the popup of each of the four monsters says against whom it can fig
   assert.doesNotMatch(popup("hades"), /fight/i, "Cerberus never fights");
 });
 
-test("D1138: \"How to play\" has a paragraph on the daily fight with crossed swords, and no water beside the skeletons", () => {
+test("D1138: \"How to play\" has a paragraph on the daily fight with the KO icon, and no water beside the skeletons", () => {
   const strange = html.slice(html.indexOf('<div id="strangeRules">'), html.indexOf('data-strange="hades"'));
   const [paragraph] = strange.match(/<p><svg[^>]*data-fight>[\s\S]*?<\/p>/) ?? [""];
   assert.match(paragraph, /The daily fight:/);
   for (const said of ["Hydra", "skeletons", "Harpies", "dragon", "5 points", "Chance"]) assert.ok(paragraph.includes(said), said);
   assert.doesNotMatch(strange, /water/i);
-  assert.match(html, /\[data-fight\]"\)\.innerHTML = CROSSED_SWORDS/);
-  assert.equal(read("CROSSED_SWORDS").split(read("SWORD")).length - 1, 2, "two swords");
+  assert.match(html, /\[data-fight\]"\)\.innerHTML = KO\.picture/);
 });
 
 test("D1139: emblems and suns on the tiles are 0.93 of their size, and their middles stay", () => {

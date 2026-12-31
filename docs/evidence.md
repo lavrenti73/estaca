@@ -716,3 +716,18 @@ Not checked: Safari, a real iPad, the meadows in daylight. No code review.
 Not checked: Safari, a real iPad. No code review. The look belongs to the version that offers: version 88 still offers 89 with the old button, and 89 offers the next one with the new button.
 
 **The student's verdict on step 76:** "Accept version 89", by card, 31 December, 13:07. Which "Fails if" the student looked at was not said.
+
+## Step 77: every tile pays its owner, and a KO icon
+
+Verification: architecture, design and implementation have no gap. All tests of `tests/tiles-pay.test.mjs` failed before the code was written. 13 old tests named the old goods or the crossed swords and now say the new rule.
+
+| What | Seen |
+|---|---|
+| R616, R617 | The student's range, two tiles each: the lion gets 2 stones, the dragon who closes it 2 stones and 1 bronze |
+| R618 | 7 own tiles and somebody else closes: 5 stones and 2 bronze |
+| R619 | Chromium at 1180 by 820 and 390 by 844: the goods rise from each tile in the colour of its owner, and the popup of an open grove shows both players and the bonus. No error |
+| R620 | The KO icon in the popup of the Hydra and in "How to play", at both sizes. On a phone its letters are small |
+| Whole games | 308 games played by the programs with the finished version 90: the same numbers as in the simulation of the design |
+| Broken on purpose | The bonus always to player 1: tests of D1142, D1143, D1144, D1146 and D827 fail. Repaired. (Chosen by Claude, not by the student) |
+
+Not checked: Safari, a real iPad, people instead of programs. No code review.

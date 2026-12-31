@@ -51,17 +51,17 @@ test("D282: without the extension there is none, and the game knows no goods and
   assert.equal(new Game(undefined, undefined, 2, null, true).civilisation instanceof Civilisation, true);
 });
 
-test("D283: whoever finishes a grove, a lake or mountains gets two wood and one oil, two fish, or two stones and a bronze (D760), or two bronze for a labyrinth (D729). Other lands give nothing", () => {
-  for (const [land, goods] of [["O", [2, 1, 0, 0, 0]], ["L", [0, 0, 2, 0, 0]], ["M", [0, 0, 0, 2, 1]], ["C", [0, 0, 0, 0, 0]], ["H", [0, 0, 0, 0, 2]]]) {
+test("D283: a finished grove, lake, range or labyrinth pays both its owners, and whoever finishes it one good more. Other lands give nothing", () => {
+  for (const [land, other, goods] of [["O", [1, 0, 0, 0, 0], [1, 1, 0, 0, 0]], ["L", [0, 0, 1, 0, 0], [0, 0, 2, 0, 0]], ["M", [0, 0, 0, 1, 0], [0, 0, 0, 1, 1]], ["C", [0, 0, 0, 0, 0], [0, 0, 0, 0, 0]], ["H", [0, 0, 0, 0, 1], [0, 0, 0, 0, 2]]]) {
     const { goods: [first, second] } = civOf(halves(land, 2), 2);
-    same([Object.values(first), Object.values(second)], [[0, 0, 0, 0, 0], goods]);
+    same([Object.values(first), Object.values(second)], [other, goods]);
   }
 });
 
-test("D446: after a taverna one wood of the grove is left, for a theatre or a harbour", () => {
-  const civ = civOf(halves("O", 2), 2);
-  civ.build(civ.sites[0], "taverna", 2);
-  same(civ.goods[1], { W: 1, O: 0, L: 0, M: 0, B: 0 });
+test("D446: a grove of two own tiles pays for a taverna, and one wood is left, for a theatre or a harbour", () => {
+  const civ = civOf(halves("O", 1), 1);
+  civ.build(civ.sites[0], "taverna", 1);
+  same(civ.goods[0], { W: 1, O: 0, L: 0, M: 0, B: 0 });
 });
 
 test("D283: what is not finished gives nothing", () => {
@@ -337,11 +337,11 @@ test("D309: Enter does the same as a tap", () => {
   assert.equal(page.game.civilisation.sites[0].building.kind, "theatre");
 });
 
-test("D447: \"How to play\" says that a grove gives 2 wood and 1 oil", () => {
-  assert.ok(readAloud(html).replace(/<[^>]*>/g, "").includes("Close an olive grove and you get 2 wood and 1 oil"));
+test("D447: \"How to play\" says that a grove pays wood, and oil for every third tile", () => {
+  assert.ok(readAloud(html).replace(/<[^>]*>/g, "").includes("An olive grove pays 1 wood, but every third tile of yours pays 1 oil"));
 });
 
-test("D453: a grove is worth three goods to the Fox, and a lake two", () => {
+test("D453: of a grove or a lake that it closes, the Fox counts its own tiles and one good more", () => {
   const worth = { good: 1, place: 0, trade: 0 };
-  same(["O", "L"].map((land) => Rival.worthOf({ land, owners: [1, 2] }, 1, worth)), [[3, 0], [2, 0]]);
+  same(["O", "L"].map((land) => Rival.worthOf({ land, owners: [1, 2] }, 1, worth)), [[2, 1], [2, 1]]);
 });

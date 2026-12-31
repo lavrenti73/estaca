@@ -18,7 +18,7 @@ test("D463: a card that finishes a land and has a treasury brings goods from bot
   const civilisation = new Civilisation(2, 96);
   const card = Object.assign(new Card("OPRP"), { holds: "treasury" }), placed = { card, row: 0, column: 0, player: 1 };
   civilisation.cardLaid([{ land: "O", cards: new Set([placed]) }], placed, 1);
-  assert.deepEqual(plain(civilisation.brought).map(({ good, from }) => [good, from]), [["W", null], ["W", null], ["O", null], ["L", "treasury"]]);
+  assert.deepEqual(plain(civilisation.brought).map(({ good, from }) => [good, from]), [["W", null], ["O", null], ["L", "treasury"]]);
 });
 
 test("D463: \"How to play\" speaks of the chest of gold", () => {

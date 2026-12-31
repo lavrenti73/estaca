@@ -284,7 +284,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D280 | Page | Page is made of six classes with one job each: Page, View, Painter, Life, Sky and Banner. No function has more than 50 lines. | R145 | By eye |
 | D281 | Page | Recorded games on eight kinds of screens show the same after every step as before the clean-up. | R146 | By eye: a program compares them, and it is not part of the repository |
 | D282 | Civilisation | It is there only when a game starts with the extension, and stays until the game ends. Without it nothing in the rules asks for it. | R149 | Test |
-| D283 | Civilisation | Whoever lays the card that finishes an olive grove gets 2 wood and 1 oil, for a lake 2 fish, for mountains 2 stones. One card that finishes two lands gives the goods of both. A city, a road or a labyrinth gives none. | R150 | Test |
+| D283 | Civilisation | A card that finishes an olive grove, a lake, mountains or a labyrinth brings goods to its owners: see D1142 and D1143. One card that finishes two lands gives the goods of both. A city or a road gives none. | R150 | Test |
 | D284 | Civilisation | A finished city and a finished lake have one building place each, also if the ferryman closes them. A player can build there if one of its cards is theirs and nothing stands there yet. | R151 | Test |
 | D285 | Civilisation | A theatre costs stone and wood, in a city. An agora costs stone and fish, in a village. A harbour costs wood and fish, at a lake. A taverna costs wood and oil, in a grove. Building takes the goods away. | R152 | Test |
 | D286 | Civilisation | It says what a player can build at a place: only what belongs to this kind of land and what they can pay for. | R153 | Test |
@@ -447,14 +447,14 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D443 | Page | If the evening brings points: after those of the last card a small round picture of a setting sun stands in the middle of the map for 1.2 seconds. Then the points of the day stand there for 4 seconds. | R222 | Test |
 | D444 | Page | A little sun sets behind the upper edge of every number of the evening, at ships, agoras and trade roads. The points of a card or a building have none. | R222 | Test |
 | D445 | Page | The sun sinks behind the sea. With "Animals move" off it stands still. It takes no tap, and the game does not wait for it. | R222 | By eye |
-| D446 | Civilisation | A finished olive grove brings 2 wood and 1 oil. | R223 | Test |
-| D447 | Page | "What scores?" says "2 wood and 1 oil", and "6 points" for each gift when the age begins. The welcome to the Archaic Age says that three of the six new cards have an olive grove, and shows these three. | R223, R224, R225 | Test |
+| D446 | Civilisation | A finished olive grove brings wood and oil: see D1142. Two own tiles and the bonus give 2 wood and 1 oil. | R223 | Test |
+| D447 | Page | "What scores?" says what a grove pays, and "6 points" for each gift when the age begins. The welcome to the Archaic Age says that three of the six new cards have an olive grove, and shows these three. | R223, R224, R225 | Test |
 | D448 | Pile | The new cards of the Archaic Age are LPOP, OPPL, OOLO, PLPP, PLPL and PLLL. Each has a lake with a ship, and three have an olive grove (D555). | R224 | Test |
 | D449 | Ages | Athena needs 5 stones for the Archaic Age and then 11 for the Classical Age (7 and 15 until step 33, 6 and 13 until step 35). A gift brings 3 points now and 6 when the age begins. (The numbers changed in step 46, D683.) | R225 | Test |
 | D450 | Ages | In simulated games of two who mix their ways, at least 80 of 100 reach the Classical Age, and at most 70 if nobody gives. No pure way wins more than 60 of 100. | R225 | By eye: a simulation, because it takes too long for a test |
 | D451 | Page | With two players and before anybody chose, "Face to face" is on when the main pointer is a finger and the screen is at least 600 wide on its shorter side and 760 on its longer side. | R226 | Test |
 | D452 | Controls | A tap on the checkbox is a choice. It holds until the page is loaded again, also after a new game or a turn of the tablet. | R226 | Test |
-| D453 | Rival | The Fox counts a grove with three goods, so it values one more than before. | R225 | Test |
+| D453 | Rival | The Fox counts the goods of a grove as they are paid (D1145). | R225 | Test |
 | D454 | Page | Alone, when the last card won goods for the player, the bar stays theirs: their plate keeps its border, and their chest stays. The goods that still fly are not counted yet. Each number goes up when its good lands. | R227 | Test |
 | D455 | Controls | The computer waits until the goods have landed (2.4 seconds) and 0.8 seconds more. Then the bar changes to the computer, and it begins after half a second. When nothing was won it waits 1.1 seconds, as before. | R227 | Test |
 | D456 | Page | When nothing moves, the new numbers are there at once and stay for 0.8 seconds before the bar changes. A new game ends the waiting. | R227 | Test |
@@ -725,9 +725,9 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D726 | Scourges | The coast of Talos is that of the largest piece of the map. Cards that touch only at a corner are one piece. On another piece, or when the card below him is gone, he wades to the nearest place on that coast and marches on from there in the same turn. | R369 | Test |
 | D727 | Page | One sees him wade: his march begins where he stood, and takes 1.7 seconds as always. | R369 | Test |
 | D728 | Minotaur | When the gods have broken the way, he and Circe leap to the nearest card on the other side, and Medusa does the same. A princess stays on her island. (As since step 45.) | R369 | Test |
-| D729 | Civilisation | Closing a labyrinth brings 2 bronze to whoever laid the last card. | R370 | Test |
+| D729 | Civilisation | A closed labyrinth pays 1 bronze for each tile, and 1 more to whoever closes it. | R370 | Test |
 | D730 | Civilisation | The good of a treasury or an elephant is the one that this player has least of, bronze not counted. | R370 | Test |
-| D760 | Civilisation | Closing mountains brings 2 stones and 1 bronze to whoever laid the last card. The bronze rises from the mountains, as the stones do. | R385 | Test |
+| D760 | Civilisation | Whoever closes mountains gets 1 bronze more. The bronze rises from the mountains, as the stones do. | R385 | Test |
 | D761 | Civilisation | A gift or a wonder with bronze brings 5 points more, at once and once, however much bronze the player has. The wonder remembers it. | R386 | Test |
 | D762 | Page | The plate of a wonder shows "+17" in gold instead of "+12" while bronze is in it, that of a gift "+8 now" instead of "+3 now". The points above the new wonder and a tap on it say the same number. (Changed by D997 in step 63.) | R386 | Test |
 | D763 | Page | The price list says "+5 with (bronze)" at the gift and at each wonder. "How to play" and the note on a place for a wonder say it in words. (Changed by D998 in step 63.) | R385, R386 | Test |
@@ -772,13 +772,10 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D803 | Pile | Seven tiles change: 2 CPPP, 1 CPCP, 2 CPRP, 1 CPLP and 1 CCCP go. 2 OPPP, 2 MPPP, 1 OPOP, 1 MPMP and 1 OPMP come. Of the 48 extra tiles 2 CPPP and 1 CPRP go, and 1 OPPP and 2 MPPP come, twice for Mayhem. With "Civilisation" 24 of 96, 35 of 144 and 46 of 192 tiles have a city (31, 45 and 59 before). (21 of 96 and 30 of 144 tiles have a city since step 68.) | R411 | Test |
 | D804 | Page | A good in the words of a land is its number and its picture, 26 pixels large. A price is the pictures with a plus. A screen reader still says the names. The words of a village, a temple, a treasury and an elephant use the same pictures. (Changed by D995 in step 63.) | R412 | Test |
 | D805 | Page | A good that somebody pays or gets is a number and its picture, 26 pixels large: in the welcome to an age, in the plates of Scylla, the catapult and the wonders, in Scylla's scene, and in "How to play". There the first lines name each good once. A screen reader says the names. | R413 | Test |
-| D815 | Civilisation | The goods of a finished land go to whoever closed it, and also to the one player with the most tiles in it. With as many tiles as another nobody has the most. | R421 | Test |
-| D816 | Civilisation | A land of 4 tiles or more gives its goods twice. | R422 | Test |
 | D817 | Score | From 4 tiles on every tile counts three times, in every land. (It changes D15, D55, D254, D506 and D549.) | R422 | Test |
-| D818 | Rival | The Fox knows what a land will bring, to whom, and that it doubles at 4 tiles. | R421, R422 | Test |
 | D819 | Siege | A hit is worth 2 points, or 6 when the city was closed and big, and the points of the building or the wonder on that tile. They come when the stone lands. | R423 | Test |
 | D820 | Page | A small sign with "+2" or "+17" stands below the rings of each target, turned to who shoots. After the hit the points fly (D964). | R423 | Test |
-| D827 | Page | The goods of two players rise in two lines from the land and fly to both chests. | R421 | Test |
+| D827 | Page | The goods of all owners rise and fly at the same time, each to the chest of its owner (D1146). | R421 | Test |
 | D828 | Page | A ship, its sun and its harbour name the same reason: Scylla is hungry, or it is stone. (Talos until step 66.) On a small map a finger finds the ship within 22 pixels. | R424 | Test |
 | D829 | Page | The scene "The plug is out!": the plug flies off, small sparks rise to the side like fireflies, green follows the fading glow from the head down in 1.3 seconds, and he sits down. "His golden fire goes out. Talos sleeps." The sleeper is green on the map and on his plate. | R425 | By eye |
 | D830 | Page | The welcome to an age and "How to play" say "6 new tiles come into the pile" and what each of them has. | R426 | Test |
@@ -1790,15 +1787,15 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1135 | Page | Below the medals come the two buttons at once. The line about what the island would still have held is gone, in all three wordings. (It changes D957 and D1024.) | R609 | Test |
 | D1136 | Page | The popup of each of the four monsters ends with the row "Daily fight won": the pictures of the three others, "=", +5 (`FIGHT.points`). Cerberus never fights and has no such row. | R610 | Test |
 | D1137 | Game | Water beside the skeletons does nothing: no points, no scene, no row in their popup. All code of the quest is taken out. (So are D1112 and D1113 of step 72.) | R611 | Test |
-| D1138 | Page | "How to play" shows crossed swords beside the paragraph on the daily fight, and says nothing about water beside the skeletons. | R612, R611 | Test |
+| D1138 | Page | "How to play" shows the KO icon beside the paragraph on the daily fight (before step 77 crossed swords), and says nothing about water beside the skeletons. | R612, R611 | Test |
 | D1139 | Page | Emblems and suns in the row of a tile are 0.93 of their size before (`SIGN_SIZE`): 28 instead of 30 pixels on a tile of 150. Their middles, and the part of a sun that a finger can tap, stay. | R613 | Test |
 | D1140 | Page | The ground of every meadow has one colour of its own (`MEADOW_GROUND`), and islets and the shore keep the sand. The student refused three mixes of yellow and green: "now is still better". So it is the yellow of version 87 (`#efe2a6`), a bit lighter: `#f2e8b8`. | R614 | Test |
 | D1141 | Page | The button for a new version (D766) has the sand and the half-bold letters (600) of the buttons for the players, corners of 16 and an edge of 2 in the orange of the sunset. Before, bold inside a half-bold button became 900. (It changes D1004: this button is no longer one of the orange ones.) | R615 | Test |
-| D1142 | Civilisation | A closed land pays each player for their own tiles, one good a tile: a lake fish, a labyrinth bronze, a grove wood, wood, oil and a range stone, stone, bronze, always in this order and then from the start again. A tile of nobody pays nobody. (It replaces D815 and D816.) | R616, R618 | Test |
+| D1142 | Civilisation | A closed land pays each player for their own tiles, one good a tile: a lake fish, a labyrinth bronze, a grove wood, wood, oil and a range stone, stone, bronze, always in this order and then from the start again. A tile of nobody pays nobody. | R616, R618, R421, R422 | Test |
 | D1143 | Civilisation | Whoever closes the land gets one good more: fish, oil or bronze. | R617 | Test |
 | D1144 | Civilisation | After a god or a stone has broken a closed land, only its new tiles pay when it is closed again, as with the points. The bonus comes again. | R616 | Test |
-| D1145 | Rival | The Fox counts the goods of each player by their tiles, and the bonus for whoever closes. (It replaces D818.) | R616, R617, R618 | Test |
-| D1146 | Page | Each good rises from the tile that pays it, in the colour of its owner, and the bonus beside it on the last tile. (It replaces the two lines of D827.) | R619 | Test |
+| D1145 | Rival | The Fox counts the goods of each player by their tiles, and the bonus for whoever closes. | R616, R617, R618 | Test |
+| D1146 | Page | Each good rises from the tile that pays it, in the colour of its owner, and the bonus beside it on the last tile. | R619 | Test |
 | D1147 | Page | The popup of an open land has a row with the emblem of each player and the goods of their tiles so far, and a row with the golden ring and "+1" with the good for whoever closes it. | R619 | Test |
 | D1148 | Page | The KO icon stands first in the row of the daily fight, before the faces and "+5". A screen reader still says "Daily fight won". "How to play" shows the icon in place of the crossed swords and names it. | R620 | Test |
 
