@@ -833,8 +833,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R587 | 71 | A pale light runs around every open structure that would catch a shade if it were finished now. | N243 | One cannot see which structure catches a shade. |
 | R590 | 72 | A crowd of monsters on one spot asks much less of the device than in version 83, and the pictures come as often as before. | N244 | The map gets slow when they all come together, or a movement is less smooth. |
 | R591 | 72 | A monster rests only where there is room: alone on its tile, not on a tile with something of its own, and not beside the Hydra. When there is no room, it goes home for a while. A scene is the exception. | N244 | Two monsters rest on one tile, or one stands in front of a ship, a temple or a figure. |
-| R592 | 72 | Whoever lays water beside skeletons that are out sees one of them fall in, and gets points. Nobody has to do it. | N244 | A skeleton falls in and the points do not come, or somebody must do something for it. |
-| R593 | 72 | The skeleton that fell in climbs out at home, and one can still tap it. | N244 | It is gone for good, or a tap does nothing. |
 | R594 | 72 | The sinking island never lasts longer than 10 rounds, and nobody knows when it ends, the student neither. | N244 | An eleventh round begins, or two games end by the same clock. |
 | R595 | 72 | Building still pays with the shorter ending. | N244 | Whoever never builds wins more often than whoever builds. |
 | R596 | 72 | The lyre is louder. All other sounds are as loud as before. | N244 | One hardly hears the lyre behind the cicadas, or something else got louder. |
@@ -852,7 +850,7 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R608 | 74 | What Talos hits falls before the eyes of all, and only then the Owl or the Fox has its turn. A wonder that he hits right after it was built stops nothing. (It adds to R548.) | N249 | Something new stands there while the old one still crumbles, or the game does not go on. |
 | R609 | 74 | The end of a game no longer says how much more the sinking island would have held. (It adds to R528.) | N250 | A sentence about what the island would have held stands below the medals. |
 | R610 | 75 | The popup of the Hydra, the skeletons, the Harpies and the Golden Fleece says that a daily fight won brings 5 points, and shows against whom. | N251 | One of the four says nothing about the fight, or the popup names a monster that it never meets. |
-| R611 | 75 | The quest with the water is gone: no skeleton falls into it, it brings no points, and no text speaks of it. (It ends R592 and R593.) | N252 | Water beside the skeletons does something, or a text still promises it. |
+| R611 | 75 | The quest with the water is gone: no skeleton falls into it, it brings no points, and no text speaks of it. (R592 and R593 of step 72 are taken out.) | N252 | Water beside the skeletons does something, or a text still promises it. |
 | R612 | 75 | "How to play" has a paragraph on the daily fight with a picture: who can fight, that chance decides, and what the winner brings. | N251 | One cannot find there why two monsters fight. |
 | R613 | 75 | The emblems and the suns on the tiles are about 2 pixels smaller than in version 87, all by the same measure. | N253 | They look as large as before, or a sun is larger than an emblem. |
 | R614 | 75 | The meadows have the yellow of version 87, a bit lighter, and one still tells them from an olive grove at a glance. | N254 | They look as yellow as before, green, or like a road. |

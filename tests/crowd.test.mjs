@@ -90,81 +90,21 @@ test("D1111: when there is no calm tile, a creature goes home and stays there fo
   run(strangers, 120, () => same(harpies.at, { row: 3, column: 3 }));
 });
 
-test("D1112: water beside skeletons that are out brings its player the points, once for each band", () => {
-  const { game, lay, one, put, meetings, strangers } = made({ "0,0": "teeth" }, { "3,4": null, "3,2": null });
-  put(one("teeth"), 3, 3);
-  const before = [...game.score.totals];
-  lay("LPPP", 3, 4);
-  same(game.score.totals, [before[0], before[1] + 4]);
-  assert.equal(meetings.scene?.kind, "dunk");
-  run(strangers, 15);
-  assert.equal(meetings.scene, null);
-  put(one("teeth"), 3, 3);
-  lay("LPPP", 3, 2, 1);
-  same([game.score.totals, meetings.scene], [[before[0], before[1] + 4], null]);
+test("D1137: water beside skeletons that are out does nothing: no points, no scene, and nobody is lost", () => {
+  for (const [row, column] of [[3, 3], [2, 4], [4, 3]]) {
+    const { game, page, strangers, meetings, played, paid, lay, put, one } = made({ "0,0": "teeth" }, HOLE), band = one("teeth");
+    put(band, row, column);
+    const { count } = band, before = [...game.score.totals];
+    played.length = 0;
+    lay("LPPP", 3, 4);
+    same([page.signs.coming.length, meetings.scene, meetings.date, band.goal], [0, null, null, null]);
+    run(strangers, 15, () => same([meetings.scene, meetings.date], [null, null]));
+    same([game.score.totals, paid, played.includes("splash"), band.count, strangers.all.size], [before, [], false, count, 1]);
+  }
 });
 
-test("D1112: no water, not beside them, at home, or when nothing moves: nothing happens", () => {
-  const nothing = (edges, place, change = () => {}) => {
-    const all = made({ "0,0": "teeth" }, HOLE);
-    all.put(all.one("teeth"), ...place);
-    change(all);
-    const before = [...all.game.score.totals];
-    all.lay(edges, 3, 4);
-    same([all.game.score.totals, all.meetings.scene], [before, null]);
-  };
-  nothing("RPPP", [3, 3]);
-  nothing("LPPP", [2, 3]);
-  nothing("LPPP", [3, 3], ({ one }) => Object.assign(one("teeth"), { home: { row: 3, column: 3 } }));
-  nothing("LPPP", [3, 3], ({ page }) => Object.defineProperty(page, "canMove", { value: false }));
-});
-
-test("D1113: the scene: a splash, the points fly then, and whoever fell climbs out at home and can be poked", () => {
-  const all = made({ "0,0": "teeth" }, HOLE), { strangers, meetings, played, paid, one, put, lay } = all, band = one("teeth");
-  const { count } = band;
-  put(band, 3, 3);
-  lay("LPPP", 3, 4);
-  same([paid.length, all.page.signs.coming.length], [0, 1]);
-  run(strangers, 4.2);
-  assert.ok(played.includes("splash"));
-  same(paid.map(({ player, points }) => [player, points]), [[2, read("SPLASH")]]);
-  run(strangers, 8);
-  assert.equal(meetings.scene, null);
-  const wet = [...strangers.all.values()].find(({ isWet }) => isWet);
-  same([band.count, wet.at, paid.length], [count - 1, { row: 0, column: 0 }, 1]);
-  run(strangers, 60);
-  same([wet.at, wet.to], [{ row: 0, column: 0 }, null]);
-  strangers.poke(wet);
-  assert.equal(strangers.pokedFor(wet), 0);
-  strangers.look();
-  assert.ok([...strangers.all.values()].includes(wet));
-  assert.notEqual(strangers.pictureOf(wet), "");
-});
-
-test("D1113: the last skeleton of a band goes home too, and a band without skeletons plays in no scene", () => {
-  const { strangers, meetings, one, put, lay } = made({ "0,0": "teeth", "6,6": "harpies" }, HOLE), band = one("teeth");
-  put(band, 3, 3);
-  band.count = 1;
-  lay("LPPP", 3, 4);
-  run(strangers, 11);
-  same([band.count, band.at], [0, { row: 0, column: 0 }]);
-  run(strangers, 200, () => assert.equal(meetings.scene ?? meetings.date, null));
-});
-
-test("D1113: another scene comes to its end first, and the points come also when the tile breaks", () => {
-  const all = made({ "0,0": "teeth", "6,0": "hydra", "6,6": "teeth" }, HOLE), { game, strangers, meetings, paid, put, lay } = all;
-  const [first, second] = [...strangers.all.values()].filter(({ kind }) => kind === "teeth"), hydra = all.one("hydra");
-  put(hydra, 5, 1); put(second, 5, 2);
-  meetings.date = { kind: "hack", cast: [hydra, second], side: 1, places: [{ one: hydra, square: hydra.at }, { one: second, square: second.at }, { one: second, square: { row: 5, column: 3 } }] };
-  meetings.open();
-  put(first, 3, 3);
-  lay("LPPP", 3, 4);
-  assert.equal(meetings.scene.kind, "hack");
-  run(strangers, 13);
-  assert.equal(meetings.scene.kind, "dunk");
-  game.board.remove(3, 4);
-  strangers.look();
-  same([meetings.scene, paid.length], [null, 1]);
+test("D1137: nothing of the quest is left, neither in the code nor in the texts", () => {
+  for (const word of ["SPLASH", "splashed", "dunk", "DUNK", "lookForWater", "callToWater", "climbOut", "waterFrom", "isWet", "AT_THE_WATER", "Water beside them", "falls for it"]) assert.ok(!html.includes(word), word);
 });
 
 // An island with as many treasures as one wants.

@@ -485,3 +485,6 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Design, step 75 | In the mock-up, not confirmed: the row "Daily fight won" for the four monsters, a paragraph in "How to play" (D1136, D1138) | The fight only in "How to play" | Claude | (open to change) |
 | Requirements, step 75 | The water quest of the skeletons goes (N252, R611, D1137) | Only a clearer text, as in the first mock-up | Student, 31 Dec | "the rule about the water for the skeletons should be removed" |
 | Requirements, step 75 | The meetings of the monsters without points stay beside the daily fight | Only fights that bring points | Student, 31 Dec | "just for fun is great" |
+| Design, step 75 | Smaller medallions in the row (R613, D1139) | As in version 87 | Student, 31 Dec | "nice, much better" |
+| Design, step 75 | The meadows keep their yellow, a bit lighter: A, `#f2e8b8` (R614, D1140) | Three mixes of yellow and green; B, lighter still; as in version 87 | Student, 31 Dec | "now is still better :) can we make now just a bit lighter?", then "A :)" |
+| Design, step 75 | Build all of the mock-up as version 88 | "Change something first" | Student, 31 Dec | (the choice of A on the card that asked for it) |
