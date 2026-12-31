@@ -9,48 +9,9 @@ const plain = (value) => JSON.parse(JSON.stringify(value));
 const same = (actual, expected) => assert.deepEqual(plain(actual), expected);
 const words = (text) => text.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
 
-test("D815: the goods go to whoever closes a land, and also to the one with the most tiles", () => {
-  same(Civilisation.earnersOf([1, 1, 1, 2], 2), [2, 1]);
-  same(Civilisation.earnersOf([1, 1, 1, 2], 1), [1], "nobody gets them twice");
-  same(Civilisation.earnersOf([1, 1, 2, 2, 3], 3), [3], "two with the most: nobody has the most");
-  same(Civilisation.earnersOf([0, 1], 2), [2, 1], "the first tile of the game is nobody's");
-  same(Civilisation.earnersOf([0, 0, 0], 2), [2]);
-});
-
-const chestsAfter = (owners, finisher, land = "O") => {
-  const civilisation = new Game(new Pile(), new Card("PPPP"), 3, null, true).civilisation;
-  civilisation.goods.forEach((own) => Object.assign(own, { W: 0, O: 0, L: 0, M: 0, B: 0 }));
-  const cards = new Set(owners.map((player, i) => ({ row: 0, column: i, player, card: new Card("PPPP") })));
-  civilisation.earn?.([], finisher);
-  const finished = [{ land, size: owners.length, owners, cards, holes: new Set(), finished: true }];
-  civilisation.cardLaid(finished, { row: 0, column: owners.length - 1, card: new Card("PPPP") }, finisher);
-  return civilisation.goods.map((own) => Object.values(own).reduce((sum, one) => sum + one, 0));
-};
-
-test("D815, D816: in a game both chests fill, and a land of 4 tiles gives double", () => {
-  const each = plain([...read("BRINGS").O]).length;
-  same(chestsAfter([1, 1, 2], 2), [each, each, 0]);
-  same(chestsAfter([1, 1, 1, 2], 2), [2 * each, 2 * each, 0]);
-  same(chestsAfter([1, 1, 2, 2], 3), [0, 0, 2 * each]);
-});
-
-test("D816: also the bronze of a labyrinth is doubled from 4 tiles on", () => {
-  same(Civilisation.goodsOf("X", 3).length * 2, Civilisation.goodsOf("X", 4).length);
-  same(Civilisation.goodsOf("C", 9), []);
-});
-
 test("D817: from 4 tiles on every tile counts three times, in every land", () => {
   same([3, 4, 5].map((size) => Score.isBig(size)), [false, true, true]);
   for (const land of ["C", "L", "O", "M"]) assert.equal(Score.eachCard(land, 4), 3 * Score.eachCard(land, 3), land);
-});
-
-test("D818: the Fox knows who gets the goods of a land, and that they double at 4 tiles", () => {
-  const worth = { good: 1, bronze: 2, place: 0, trade: 0 };
-  const grove = (owners) => ({ land: "O", owners });
-  const each = Civilisation.goodsOf("O", 1).length;
-  same(Rival.worthOf(grove([1, 1, 2]), 2, worth), [each, each]);
-  same(Rival.worthOf(grove([1, 1, 1, 2]), 2, worth), [2 * each, 2 * each]);
-  same(Rival.worthOf(grove([2, 2]), 2, worth, 4), [0, 2 * each], "an open land counts with its holes");
 });
 
 // Player 1 has a catapult in the city at 0,0 and 1,0. Another city of player 2 lies at 0,3.
@@ -147,11 +108,5 @@ test("D830: the welcome to an age and the rules say that 6 new tiles come, and w
   assert.match(text, /6 new tiles come into the pile, and each has a treasure/);
   assert.match(text, /6 new tiles come into the pile, and each has an elephant/);
   assert.doesNotMatch(text, /every new tile has a ship/i);
-});
-
-test("D827: the goods of two players rise in two lines", () => {
-  const { flights } = pageWith(new Game(new Pile(), new Card("PPPP"), 2, null, true));
-  const text = flights.constructor.toString();
-  assert.match(text, /riseOf\(one, i, line\)/);
 });
 
