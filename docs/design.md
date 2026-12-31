@@ -1793,6 +1793,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1138 | Page | "How to play" shows crossed swords beside the paragraph on the daily fight, and says nothing about water beside the skeletons. | R612, R611 | Test |
 | D1139 | Page | Emblems and suns in the row of a tile are 0.93 of their size before (`SIGN_SIZE`): 28 instead of 30 pixels on a tile of 150. Their middles, and the part of a sun that a finger can tap, stay. | R613 | Test |
 | D1140 | Page | The ground of every meadow has one colour of its own (`MEADOW_GROUND`), and islets and the shore keep the sand. The student refused three mixes of yellow and green: "now is still better". So it is the yellow of version 87 (`#efe2a6`), a bit lighter: `#f2e8b8`. | R614 | Test |
+| D1141 | Page | The button for a new version (D766) has the sand and the half-bold letters (600) of the buttons for the players, corners of 16 and an edge of 2 in the orange of the sunset. Before, bold inside a half-bold button became 900. (It changes D1004: this button is no longer one of the orange ones.) | R615 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

@@ -703,3 +703,16 @@ Not checked: Safari, a real iPad, no code review.
 Not checked: Safari, a real iPad, the meadows in daylight. No code review.
 
 **The student's verdict on step 75:** "Accept version 88", by card, 31 December, 10:30. Which "Fails if" and "Not met if" the student looked at was not said.
+
+## Step 76: a quiet button for a new version
+
+| Checked | Result |
+|---|---|
+| Requirements, Architecture, Design, Implementation against the phase before | `verify.mjs`: no gap. No new box |
+| Tests | The two for this step failed before the code was written, and pass now. One other test is unsteady: D659, second part (`tests/mayhem.test.mjs`) fails in some runs and passes in others, also on `main` without this step (4 of 8 runs) |
+| R615 | Chromium at 1180 by 820, 390 by 844 and 844 by 390: the offer, "Loading" and "It did not come" have the sand and the letters of "2 players". No error |
+| Broken on purpose | The bold put back: the test of D1141 fails. Repaired. (Chosen by Claude, not by the student) |
+
+Not checked: Safari, a real iPad. No code review. The look belongs to the version that offers: version 88 still offers 89 with the old button, and 89 offers the next one with the new button.
+
+**The student's verdict on step 76:** "Accept version 89", by card, 31 December, 13:07. Which "Fails if" the student looked at was not said.

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="88">
+<meta name="version" content="89">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -728,6 +728,8 @@
   .player .head + .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #versionNow { position: absolute; right: 12px; top: 8px; font-size: 12px; opacity: .7; }
   #update { width: 100%; min-height: 52px; margin: 8px 0 0; padding: 6px 14px; font-size: 19px; line-height: 1.2; }
+  /* Quiet, like the buttons for the players: only its edge is orange. */
+  #players #update { border: 2px solid var(--sunset); background: var(--sand); color: var(--dark); }
   #update[hidden] { display: none; } #update:disabled { opacity: .75; }
   #update small { display: block; font-size: 14px; font-weight: 400; }
   #newer { max-width: 190px; }
@@ -737,7 +739,7 @@
   #sure #keep { margin-top: 10px; background: none; color: var(--dark); text-decoration: underline; }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 16px; background: var(--aegean); color: #fff; font-weight: 600; }
   /* The one button that goes on has the colours of the setting sun. */
-  dialog :is(#enter, #playAgain, #end, #close, #update) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
+  dialog :is(#enter, #playAgain, #end, #close) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
   /* ---- The end: who gets the crown. */
   /* No window: medallions in front of the dark map. The large one is the setting sun with whoever won, the small ones are the others. */
   #crown { width: max-content; max-width: min(560px, 96vw, 96vh); max-height: 96vh; padding: 8px 10px 12px; border: 0; background: none; text-align: center; overflow: auto; transition: rotate .4s; }
@@ -4012,7 +4014,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 88, made: "31 Dec 2026, 10:22" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 89, made: "31 Dec 2026, 12:59" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -17262,7 +17264,7 @@ class Update {
     if (newer === null) return;
     byId("update").disabled = isLoading;
     const [title, small] = isLoading ? [`Loading version ${newer}`, "A few seconds"] : [`New version ${newer}`, hasFailed ? "It did not come. Play, or tap again" : "Tap to load it"];
-    byId("update").innerHTML = `<span><b>${title}</b><small>${small}</small></span>`;
+    byId("update").innerHTML = `<span>${title}<small>${small}</small></span>`;
     byId("newer").innerHTML = `<b>Version ${newer} is ready.</b><br>You can load it before your next game.`;
   }
 }
