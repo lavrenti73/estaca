@@ -489,3 +489,5 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Design, step 75 | The meadows keep their yellow, a bit lighter: A, `#f2e8b8` (R614, D1140) | Three mixes of yellow and green; B, lighter still; as in version 87 | Student, 31 Dec | "now is still better :) can we make now just a bit lighter?", then "A :)" |
 | Design, step 75 | Build all of the mock-up as version 88 | "Change something first" | Student, 31 Dec | (the choice of A on the card that asked for it) |
 | Implementation and Validation, step 75 | Accept version 88 | Change something first; a code review first | Student, 31 Dec | (by card, no reason given) |
+| Publishing, after step 75 | An action in this repository uploads the game to the website on each merge into `main` | A pull request in the website's repository for every version (Claude had offered it) | Student, 31 Dec | "we add an FTP action to estaca on merge to main" |
+| Publishing, after step 75 | The game lives at laurentuhres.com/estaca/ | Another folder | Student, 31 Dec | "laurentuhres.com/estaca/ <- yes" |

@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 75 is accepted as version 88. No step is open.
+**Now:** Step 75 is accepted as version 88. No step is open. An action that puts the game on the website waits in its own pull request: see "On the website".
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -83,6 +83,10 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
+
+## On the website
+
+The game lives at https://laurentuhres.com/estaca/. After every merge into `main` that changes `index.html`, `.github/workflows/publish.yml` uploads that one file over encrypted FTP. `.github/publish.py` only replaces an `index.html` that already is this game, and deletes nothing but its own temporary file. The login is in the secrets `FTP_HOST`, `FTP_USER` and `FTP_PASSWORD` of this repository. The repository of the website must not hold its own copy of the game: each of its deploys uploads all its files, and would bring that old copy back.
 
 ## Ideas for later
 

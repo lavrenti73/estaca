@@ -1,0 +1,29 @@
+# Puts the game on the website after every merge into main that changes the game.
+name: Publish the game
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [index.html]
+permissions:
+  contents: read
+concurrency:
+  group: publish-game
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Always the newest main, so running an old job again cannot bring back an old version.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Upload index.html over FTPS
+        run: python3 .github/publish.py
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
