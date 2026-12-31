@@ -86,7 +86,7 @@ State: next, in requirements, in architecture, in design, in implementation, in 
 
 ## On the website
 
-The game lives at https://laurentuhres.com/estaca/. After every merge into `main` that changes `index.html`, `.github/workflows/publish.yml` uploads that one file over encrypted FTP. `.github/publish.py` only replaces an `index.html` that already is this game, and deletes nothing but its own temporary file. The login is in the secrets `FTP_HOST`, `FTP_USER` and `FTP_PASSWORD` of this repository. The repository of the website must not hold its own copy of the game: each of its deploys uploads all its files, and would bring that old copy back.
+The game lives at https://laurentuhres.com/estaca/. After every merge into `main` that changes `index.html`, `.github/workflows/publish.yml` uploads that one file over encrypted FTP. `.github/publish.py` only replaces an `index.html` that already is this game, and deletes nothing but its own temporary file. The login is in the secrets `FTP_SERVER`, `FTP_USERNAME` and `FTP_PASSWORD` of this repository. The repository of the website must not hold its own copy of the game: each of its deploys uploads all its files, and would bring that old copy back.
 
 ## Ideas for later
 

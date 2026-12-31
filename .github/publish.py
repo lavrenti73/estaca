@@ -60,12 +60,12 @@ def main():
     new = version_of(page)
     if not new or not page.rstrip().endswith(b"</html>"):
         sys.exit("index.html is not a complete game. Nothing was uploaded.")
-    missing = [name for name in ("FTP_HOST", "FTP_USER", "FTP_PASSWORD") if not os.environ.get(name)]
+    missing = [name for name in ("FTP_SERVER", "FTP_USERNAME", "FTP_PASSWORD") if not os.environ.get(name)]
     if missing:
         sys.exit("Missing secrets in the settings of this repository: " + ", ".join(missing))
     with ftplib.FTP_TLS(context=ssl.create_default_context(), timeout=60) as ftp:
-        ftp.connect(os.environ["FTP_HOST"], int(os.environ.get("FTP_PORT") or 21))
-        ftp.login(os.environ["FTP_USER"], os.environ["FTP_PASSWORD"])
+        ftp.connect(os.environ["FTP_SERVER"], int(os.environ.get("FTP_PORT") or 21))
+        ftp.login(os.environ["FTP_USERNAME"], os.environ["FTP_PASSWORD"])
         ftp.prot_p()
         folder, old = find_game(ftp)
         replace(ftp, page)
