@@ -155,6 +155,16 @@ test("D771: the version stands in the corner of Who plays", () => {
   assert.match(html, /<dialog id="players">\s*<span id="versionNow"><\/span>/);
 });
 
+test("D1141: the button for a new version is as quiet as the buttons for the players, with an orange edge and no heavy letters", async () => {
+  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const line = css.split("\n").find((one) => one.trim().startsWith("#players #update {"));
+  for (const part of ["background: var(--sand)", "color: var(--dark)", "border: 2px solid var(--sunset)"]) assert.ok(line?.includes(part), part);
+  const log = browser();
+  await new Update().ask();
+  assert.match(log.update.innerHTML, new RegExp(`New version ${OWN + 1}<small>Tap to load it</small>`));
+  assert.doesNotMatch(log.update.innerHTML, /<b>/, "bold inside a button that is half bold already becomes the heaviest letter of the font");
+});
+
 test("D772: the sign for building shows a hammer and each building that one can pay for there", () => {
   const { BUILDING_PICTURE, BUILD_SIGN } = Object.fromEntries(["BUILDING_PICTURE", "BUILD_SIGN"].map((name) => [name, read(name)]));
   for (const kinds of [["agora"], ["harbour"], ["taverna"], ["temple"], ["theatre"], ["catapult"], ["theatre", "catapult"]]) {

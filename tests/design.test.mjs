@@ -163,7 +163,7 @@ test("D1004: every window is the same paper, and one button has the colours of t
     const line = css.split("\n").find((one) => one.trim().startsWith(`${selector} {`) && one.includes("background"));
     for (const part of ["border: 3px solid var(--aegean)", "border-radius: var(--round)", "background: var(--paper)"]) assert.ok(line.includes(part), `${selector}: ${part}`);
   }
-  assert.match(css, /dialog :is\(#enter, #playAgain, #end, #close, #update\) \{[^}]*background: var\(--sunset\)/);
+  assert.match(css, /dialog :is\(#enter, #playAgain, #end, #close\) \{[^}]*background: var\(--sunset\)/);
   assert.doesNotMatch(css, /#1f5f73|#10243b|#356a94/);
 });
 
