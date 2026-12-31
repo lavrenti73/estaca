@@ -685,3 +685,5 @@ Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code revie
 | Broken on purpose | The emblems put above the walkers again: the test of D1131 fails. Repaired. (Chosen by Claude, not by the student) |
 
 Not checked: Safari, a real iPad, no code review.
+
+**The student's verdict on step 74:** "Accept version 87", by card, 31 December, 09:18. Which "Fails if" and "Not met if" the student looked at was not said, nor whose emblem the lighthouse had that still stood.
