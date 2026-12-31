@@ -492,3 +492,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Publishing, after step 75 | An action in this repository uploads the game to the website on each merge into `main` | A pull request in the website's repository for every version (Claude had offered it) | Student, 31 Dec | "we add an FTP action to estaca on merge to main" |
 | Publishing, after step 75 | The game lives at laurentuhres.com/estaca/ | Another folder | Student, 31 Dec | "laurentuhres.com/estaca/ <- yes" |
 | Requirements and Design, step 76 | B: a quiet button for a new version, like the other buttons | A: the same orange button with normal letters (Claude recommended it); C: a small one on one line | Student, 31 Dec | (by card, no reason given) |
+| Implementation and Validation, step 76 | Accept version 89 and put it online | Change something first | Student, 31 Dec | (by card, no reason given) |

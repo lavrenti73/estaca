@@ -714,3 +714,5 @@ Not checked: Safari, a real iPad, the meadows in daylight. No code review.
 | Broken on purpose | The bold put back: the test of D1141 fails. Repaired. (Chosen by Claude, not by the student) |
 
 Not checked: Safari, a real iPad. No code review. The look belongs to the version that offers: version 88 still offers 89 with the old button, and 89 offers the next one with the new button.
+
+**The student's verdict on step 76:** "Accept version 89", by card, 31 December, 13:07. Which "Fails if" the student looked at was not said.

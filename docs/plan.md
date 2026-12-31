@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 76 is built as version 89 and waits for the student. Version 88 is on the website, and each merge into `main` that changes `index.html` puts the new game there: see "On the website".
+**Now:** Step 76 is accepted as version 89. No step is open. Each merge into `main` that changes `index.html` puts the new game there: see "On the website".
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -80,7 +80,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 73 | See two monsters of different players fight once a day, at a surprise moment, with 5 points for whoever laid the winner | accepted |
 | 74 | Read at the top of each tile who laid it, who owns the building and whether it pays every evening, with every monster passing in front, see what Talos hits fall before anybody builds again, and end the game without the sentence about what the island would have held | accepted |
 | 75 | Read in the popup of each small monster what its daily fight brings and against whom; play without the quest of the water and the skeletons; see smaller emblems and suns, and lighter meadows | accepted |
-| 76 | Be offered a new version by a quiet button, like the others in "Who plays?" | in implementation |
+| 76 | Be offered a new version by a quiet button, like the others in "Who plays?" | accepted |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
