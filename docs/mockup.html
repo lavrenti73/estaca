@@ -3938,6 +3938,7 @@ const EVENING_STAYS = 4000; // and then the points of the day stand there for so
 const SUNS_FROM = Infinity; // the small suns on what pays stand on the map from so many cards before the evening on
 const SUN_TOUCHED = 28; // pixels: so wide is a small sun for a finger, but on the map never wider than SUNS_APART
 const OWN_TILE = 40; // so much nearer counts a tile of whoever is paid, in hundredths of a tile
+const SIGN_SIZE = 0.93; // how large the emblems and suns on the tiles are, of 20 hundredths of a tile
 const SUNS_APART = 22; // the emblem and the small suns of a tile stand so far from middle to middle
 const SIGNS_IN_LINE = 3; // so many signs have room beside the emblem of a tile, and so many below it
 const BELOW_ROW = 70; // so much farther counts the column than the row
@@ -5545,8 +5546,9 @@ function emblem(player) {
   const ring = `<circle cx="10" cy="10" r="10" fill="none" stroke="${INK}" stroke-width="1.200"/>`;
   return `<circle cx="10" cy="10" r="10" fill="${PLAYER_COLOR[player]}"/><g transform="translate(10,10) scale(.188)">${PLAYER_ANIMAL[player]}</g>${ring}`;
 }
+const emblemAt = (x, y, player, name = "") => `<g${name && ` class="${name}"`} transform="translate(${x},${y}) scale(${SIGN_SIZE}) translate(-10,-10)">${emblem(player)}</g>`;
 function emblemOnTile(player) {
-  return player === 0 ? "" : `<g transform="translate(3,3)">${emblem(player)}</g>`;
+  return player === 0 ? "" : emblemAt(13, 13, player);
 }
 // Every number that one can win stands in the same pill: on cream what one gets now, on the orange of the setting sun what comes
 // every evening, and with the head of Athena or the Colossus what comes when the statue is finished. The middle of a row is at 0, 0.
@@ -7161,7 +7163,7 @@ class Painter {
   // In the row on a tile: the emblem of whoever owns the building there.
   ownersPicture() {
     if (!this.game.civilisation) return "";
-    return this.rowsOnTiles().filter(({ owner }) => owner).map(({ owner, x, y }) => `<g class="owner" transform="translate(${x - 10},${y - 10})">${emblem(owner)}</g>`).join("");
+    return this.rowsOnTiles().filter(({ owner }) => owner).map(({ owner, x, y }) => emblemAt(x, y, owner, "owner")).join("");
   }
   // The small suns of what pays every evening, turned to whoever has the turn. After the last evening there are none.
   // They lie low, on the sheet of the emblems: everybody who walks, swims or flies passes in front of them.
@@ -7171,7 +7173,7 @@ class Painter {
     const reach = limit((SUN_TOUCHED * 50) / this.view.cardSize, 10, SUNS_APART / 2);
     const turn = this.view.turnOf(player);
     return this.sunSpots()
-      .map(({ payer, number, x, y }) => `<g class="pays" data-payer="${number}" transform="translate(${x},${y}) rotate(${turn})"><circle r="${reach}" fill="transparent"/>${paySun(payer.pays)}</g>`)
+      .map(({ payer, number, x, y }) => `<g class="pays" data-payer="${number}" transform="translate(${x},${y}) rotate(${turn})"><circle r="${reach}" fill="transparent"/><g transform="scale(${SIGN_SIZE})">${paySun(payer.pays)}</g></g>`)
       .join("");
   }
   sunSpots() {

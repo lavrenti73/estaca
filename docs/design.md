@@ -1793,6 +1793,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1136 | Page | The popup of each of the four monsters ends with the row "Daily fight won": the pictures of the three others, "=", +5 (`FIGHT.points`). Cerberus never fights and has no such row. | R610 | Test |
 | D1137 | Game | Water beside the skeletons does nothing: no points, no scene, no row in their popup. All code of the quest goes. (It ends D1112 and D1113.) | R611 | Test |
 | D1138 | Page | "How to play" shows crossed swords beside the paragraph on the daily fight, and says nothing about water beside the skeletons. | R612, R611 | Test |
+| D1139 | Page | Emblems and suns in the row of a tile are 0.93 of their size before (`SIGN_SIZE`): 28 instead of 30 pixels on a tile of 150. Their middles, and the part of a sun that a finger can tap, stay. | R613 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

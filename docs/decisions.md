@@ -484,3 +484,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Validation, step 74 | Accept version 87 | "Change something first" | Student, by card, 31 Dec, 09:18 | (none given) |
 | Design, step 75 | In the mock-up, not confirmed: the row "Daily fight won" for the four monsters, a paragraph in "How to play" (D1136, D1138) | The fight only in "How to play" | Claude | (open to change) |
 | Requirements, step 75 | The water quest of the skeletons goes (N252, R611, D1137) | Only a clearer text, as in the first mock-up | Student, 31 Dec | "the rule about the water for the skeletons should be removed" |
+| Requirements, step 75 | The meetings of the monsters without points stay beside the daily fight | Only fights that bring points | Student, 31 Dec | "just for fun is great" |
