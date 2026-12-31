@@ -85,9 +85,8 @@ test("D512: grey cards and buildings are drawn with grey colours and with cracks
     assert.equal(colorsOf(pictures[i]).length === 0, isGrey(one), `${one.row},${one.column}`);
     assert.equal(pictures[i].includes("cracks"), isGrey(one));
   });
-  const [building, flag] = painter.buildingsPicture().split('<g class="flag">');
-  same(colorsOf(building), []);
-  assert.ok(colorsOf(flag).length > 0);
+  same(colorsOf(painter.buildingsPicture()), []);
+  assert.ok(colorsOf(painter.ownersPicture()).length > 0); // the emblem of its owner stands in the row on its tile (D1132)
 });
 
 test("D512: every way to write a colour becomes grey, and the name of a clip stays", () => {

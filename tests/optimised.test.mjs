@@ -5,7 +5,7 @@ import { html, loadPage } from "./load.mjs";
 
 const { screen, pageWith, controlsOf, read } = loadPage();
 const [Game, Card] = ["Game", "Card"].map(read);
-const SHEETS = ["under", "land", "walks", "flags", "beasts", "built", "map"]; // from below to above
+const SHEETS = ["under", "land", "flags", "walks", "beasts", "built", "map"]; // from below to above
 const sheetsWith = (more = {}) => ({ ...Object.fromEntries(SHEETS.map((id) => [id, element()])), fallers: element(), strange: element(), ...more });
 const same = (one, other) => assert.deepEqual(JSON.parse(JSON.stringify(one)), other);
 

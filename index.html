@@ -61,9 +61,9 @@
   #moon, #sun { will-change: transform; }  /* then they can also move by a part of a pixel */
   .shooting { width: 110px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #fff0, #dcecff); }
   #sky, #night, #under, #land, #walks, #flags, #beasts, #built, #map, #light { position: absolute; inset: 0; width: 100%; height: 100%; }
-  /* Sheets, one on the other: the edge of the earth, the tiles, who walks on them, the flags, the animals, the buildings, and all that flies or is a sign.
+  /* Sheets, one on the other: the edge of the earth, the tiles, the emblems with the suns, who walks on them, the animals, the buildings, and all that flies or is a sign.
      Whenever something on a sheet moves, the browser paints that whole sheet again. So what stands still never shares a sheet with what moves. */
-  #under, #land, #walks, #flags, #beasts, #built, #map { will-change: transform; }
+  #under, #land, #flags, #walks, #beasts, #built, #map { will-change: transform; }
   #under, #walks, #flags, #beasts, #built { pointer-events: none; }
   /* The map has two sides: the sheets below it exist twice. "away" is the side that nobody sees. */
   .sheet { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform, opacity; } #land.sheet, #map.sheet { pointer-events: auto; }
@@ -772,15 +772,15 @@
   <svg id="underside" class="sheet" aria-hidden="true" style="opacity: 0"></svg>
   <svg id="under" class="sheet sheet-under" aria-hidden="true"></svg>
   <svg id="land" class="sheet sheet-land" aria-hidden="true"></svg>
-  <svg id="walks" class="sheet sheet-walks" aria-hidden="true"></svg>
   <svg id="flags" class="sheet sheet-flags" aria-hidden="true"></svg>
+  <svg id="walks" class="sheet sheet-walks" aria-hidden="true"></svg>
   <svg id="beasts" class="sheet sheet-beasts" aria-hidden="true"></svg>
   <svg id="built" class="sheet sheet-built" aria-hidden="true"></svg>
   <div id="strange" class="sheet sheet-strange" aria-hidden="true"></div>
   <svg class="sheet sheet-under away" aria-hidden="true"></svg>
   <svg class="sheet sheet-land away" aria-hidden="true"></svg>
-  <svg class="sheet sheet-walks away" aria-hidden="true"></svg>
   <svg class="sheet sheet-flags away" aria-hidden="true"></svg>
+  <svg class="sheet sheet-walks away" aria-hidden="true"></svg>
   <svg class="sheet sheet-beasts away" aria-hidden="true"></svg>
   <svg class="sheet sheet-built away" aria-hidden="true"></svg>
   <div class="sheet sheet-strange away" aria-hidden="true"></div>
@@ -3936,7 +3936,13 @@ const KEPT_ROOM = [49, 43]; // of a crossed-out number with the head above it, f
 const SUN_SETS = 1200; // in the evening a small sun sets first, after the points of the last card
 const EVENING_STAYS = 4000; // and then the points of the day stand there for so long
 const SUNS_FROM = Infinity; // the small suns on what pays stand on the map from so many cards before the evening on
-const SUN_SEEN = 20; // pixels: no small sun is drawn smaller
+const SUN_TOUCHED = 28; // pixels: so wide is a small sun for a finger, but on the map never wider than SUNS_APART
+const OWN_TILE = 40; // so much nearer counts a tile of whoever is paid, in hundredths of a tile
+const SUNS_APART = 22; // the emblem and the small suns of a tile stand so far from middle to middle
+const SIGNS_IN_LINE = 3; // so many signs have room beside the emblem of a tile, and so many below it
+const BELOW_ROW = 70; // so much farther counts the column than the row
+const SUN_SHOWS = 7; // of its 10 from the middle to the edge, so much of a small sun always looks out from below a building or a ship
+const SHIP_EDGES = [-20, -22, 20, 14]; // of the picture of a ship: left, top, right and bottom
 // Points that fly to their player when a statue is finished or a monster is defeated, in milliseconds: how long each stands first, how long it flies,
 // and in how much time the last of many has left. "arc" is how high it flies, as a part of its way.
 const PRIZE = { stands: 1100, flies: 900, leaveWithin: 1000, every: 260, arc: 0.28, size: { monster: 1.9, gift: 1.25 }, steps: 14 };
@@ -5510,11 +5516,11 @@ function fallerPicture({ person, x, y, side, age }) {
 
 // ---------- Signs and places without a card
 
-// On everything that pays in the evening: the setting sun, 24 wide. It is grey while that thing does not pay.
+// For everything that pays in the evening: the setting sun, as large as an emblem. It is grey while that thing does not pay.
 function paySun(pays) {
-  if (pays) return at(0, 0, 1.15, SETTING_SUN);
+  if (pays) return SETTING_SUN;
   const rays = [-56, 0, 56].map((turn) => `<path d="M0,-7.500V-9.500" transform="translate(0,3) rotate(${turn})"/>`).join("");
-  return `<circle r="11.500" fill="#d9d9d4" stroke="${INK}" stroke-width="1.100"/><path d="M-5.500,3a5.500,5.500 0 0 1 11,0z" fill="#9b9c98"/><g stroke="#9b9c98" stroke-width="1.700" stroke-linecap="round">${rays}</g><path d="M-8,3.600H8" stroke="${INK}" stroke-width="1.300" stroke-linecap="round"/>`;
+  return at(0, 0, 0.87, `<circle r="11.500" fill="#d9d9d4" stroke="${INK}" stroke-width="1.100"/><path d="M-5.500,3a5.500,5.500 0 0 1 11,0z" fill="#9b9c98"/><g stroke="#9b9c98" stroke-width="1.700" stroke-linecap="round">${rays}</g><path d="M-8,3.600H8" stroke="${INK}" stroke-width="1.300" stroke-linecap="round"/>`);
 }
 // The emblem of each player, a small round shield with the head of a strong animal of the myths: the lion of Nemea, the
 // dragon of the Golden Fleece, the griffin and the deer of Artemis. All four are light on the full colour of the player.
@@ -6714,7 +6720,7 @@ class Painter {
     return `${this.liftedPictures()}<g id="maze"></g>${work}<g id="below"></g>${bridgePictures}<g id="above">${walkers.map(({ picture }) => picture).join("")}</g>${this.moversPicture(boats, "boat", FERRY_BOAT)}`;
   }
   flagsPicture() {
-    return this.onEachCard(({ player }) => emblemOnTile(player));
+    return this.onEachCard(({ player }) => emblemOnTile(player)) + this.ownersPicture() + this.paySuns();
   }
   beastsPicture({ bridges }, animals) {
     return animals.map(({ picture }) => picture).join("") + this.moversPicture(bridges, "guard", GUARD, true);
@@ -6738,14 +6744,18 @@ class Painter {
   static sizeOnMap(look, isUpgraded = false) {
     return (isUpgraded && LARGER_ON_MAP[look]) || SIZE_ON_MAP[look];
   }
-  // Near Medusa it is stone, but its emblem keeps its colours. A wonder that is not of stone is alive.
-  buildingPicture(site, { kind, player, isUpgraded }, i, isStone = this.game.scourges.turnsToStone(site)) {
+  // Near Medusa it is stone. A wonder that is not of stone is alive.
+  buildingPicture(site, { kind, isUpgraded }, i, isStone = this.game.scourges.turnsToStone(site)) {
     const { x, y } = Painter.middleOf(site, kind);
-    const right = kind === CATAPULT ? 12 : kind in WONDERS || isUpgraded ? 26 : 20; // at the right end of its foot; the catapult is small
-    const flag = `<g class="flag">${at(right, 0, 1, emblem(player))}</g>`;
     const picture = at(0, 0, Painter.sizeOnMap(kind, isUpgraded), pictureOf({ kind, isUpgraded }));
     const alive = kind in WONDERS ? " alive" : "";
-    return `<g transform="translate(${x},${y})" pointer-events="none"${site.isBroken ? ' opacity=".5"' : ""}><g class="building${isStone ? " stone" : alive}" data-site="${i}" data-kind="${kind}">${isStone ? Painter.inGrey(picture) : picture}${flag}</g></g>`;
+    return `<g transform="translate(${x},${y})" pointer-events="none"${site.isBroken ? ' opacity=".5"' : ""}><g class="building${isStone ? " stone" : alive}" data-site="${i}" data-kind="${kind}">${isStone ? Painter.inGrey(picture) : picture}</g></g>`;
+  }
+  // Only while a catapult aims: the emblem of its owner at the foot of a building, because the row on the tile lies in the dark.
+  static emblemAtFoot(site, { kind, player, isUpgraded }) {
+    const { x, y } = Painter.middleOf(site, kind);
+    const right = kind === CATAPULT ? 12 : kind in WONDERS || isUpgraded ? 26 : 20;
+    return `<g class="flag">${at(x + right, y, 1, emblem(player))}</g>`;
   }
   // What was stone until just now, to lie over the colours until they come back: the cards, and what is built there. "far" is how far it is from her.
   stoneAround(from) {
@@ -6946,7 +6956,7 @@ class Painter {
     const houses = aimed.flatMap(({ placed, sites }) =>
       sites.map((one) => {
         const { x, y } = Painter.middleOf(one, builtAt(one).kind);
-        return `<g ${tapsAt(placed, " house")}><circle cx="${x}" cy="${y - 8}" r="${HOUSE_TAKES}" fill="transparent"/>${this.buildingPicture(one, builtAt(one), game.civilisation.sites.indexOf(one))}</g>`;
+        return `<g ${tapsAt(placed, " house")}><circle cx="${x}" cy="${y - 8}" r="${HOUSE_TAKES}" fill="transparent"/>${this.buildingPicture(one, builtAt(one), game.civilisation.sites.indexOf(one))}${Painter.emblemAtFoot(one, builtAt(one))}</g>`;
       }),
     );
     const marks = aimed.map(({ placed, sites, isChosen, loot }) => {
@@ -7115,8 +7125,13 @@ class Painter {
   }
   // Where the points of one thing leave the map: at its little sun. A building that has been broken since then still sends them.
   spotOfShare(share) {
-    const { site, isShip, cards } = share;
-    return this.spotOfPay({ kind: site && !isShip ? builtAt(site)?.kind : "road", site, ship: isShip ? share : null, cards });
+    const { site, isShip, cards, player } = share;
+    const isIt = ({ payer }) => (isShip ? payer.ship && isSameSquare(payer.ship, share) && payer.ship.site === site : site ? payer.site === site : payer.kind === "road" && payer.cards === cards);
+    const spot = this.sunSpots().find(isIt);
+    if (spot) return { x: spot.x, y: spot.y };
+    const kind = site && !isShip ? builtAt(site)?.kind : "road";
+    const { places: [{ x, y }] } = leastBy(this.rowsFor({ kind, site, ship: isShip ? share : null, cards, owners: [player] }), ({ far }) => far); // it is gone since then
+    return { x, y };
   }
   // What a scourge kept back: a crossed-out number on the sun of each thing that did not pay, and a grey line around a road that it stopped.
   // On the screen the numbers are never smaller than those that fly to the plates, and none covers another.
@@ -7143,41 +7158,75 @@ class Painter {
     const far = (place) => Math.hypot(place.x - box.x, place.y - box.y);
     return leastBy(places.filter((place) => !others.some((other) => covers(place, other))), far) ?? box;
   }
-  // The small suns on what pays every evening, turned to whoever has the turn. After the last evening there are none.
+  // In the row on a tile: the emblem of whoever owns the building there.
+  ownersPicture() {
+    if (!this.game.civilisation) return "";
+    return this.rowsOnTiles().filter(({ owner }) => owner).map(({ owner, x, y }) => `<g class="owner" transform="translate(${x - 10},${y - 10})">${emblem(owner)}</g>`).join("");
+  }
+  // The small suns of what pays every evening, turned to whoever has the turn. After the last evening there are none.
+  // They lie low, on the sheet of the emblems: everybody who walks, swims or flies passes in front of them.
   paySuns() {
     const { civilisation, player } = this.game;
     if (!civilisation || civilisation.eveningsLeft === 0 || civilisation.cardsToEvening > SUNS_FROM) return "";
-    const size = Math.max(1, SUN_SEEN / (0.23 * this.view.cardSize));
-    return civilisation.payers
-      .map((payer, i) => {
-        const { x, y } = this.spotOfPay(payer);
-        return `<g class="pays" data-payer="${i}" transform="translate(${x},${y}) rotate(${this.view.turnOf(player)}) scale(${size})"><circle r="20" fill="transparent"/>${paySun(payer.pays)}</g>`;
-      })
+    const reach = limit((SUN_TOUCHED * 50) / this.view.cardSize, 10, SUNS_APART / 2);
+    const turn = this.view.turnOf(player);
+    return this.sunSpots()
+      .map(({ payer, number, x, y }) => `<g class="pays" data-payer="${number}" transform="translate(${x},${y}) rotate(${turn})"><circle r="${reach}" fill="transparent"/>${paySun(payer.pays)}</g>`)
       .join("");
   }
-  // Where the sun of this payer stands: beside a building, above a ship, or on the card in the middle of a road.
-  spotOfPay({ kind, site, ship, cards }) {
-    if (ship) {
-      const { x, y } = this.shipSpot(ship);
-      return { x, y: y - 31 };
-    }
-    if (kind !== "road") {
-      const { x, y } = Painter.middleOf(site, kind);
-      return { x: x - 31, y: y - 25 };
-    }
-    const all = [...cards];
-    const [row, column] = ["row", "column"].map((axis) => all.reduce((sum, one) => sum + one[axis], 0) / all.length);
-    const crowded = ({ card }) => (card.edges.split(ROAD).length === 3 && card.ferry === undefined ? 0 : 1.5);
-    const best = leastBy(all, (one) => Math.hypot(one.row - row, one.column - column) + crowded(one));
-    const [x, y] = Painter.besideRoad(best.card);
-    return { x: best.column * 100 + x, y: best.row * 100 + y };
+  sunSpots() {
+    return this.rowsOnTiles().filter(({ payer }) => payer);
   }
-  // On the road in the middle of its card, or in the bend.
-  static besideRoad({ edges }) {
-    const sides = ALL_SIDES.filter((side) => edges[side] === ROAD);
-    if (sides.length !== 2 || sides[1] - sides[0] === 2) return [50, 50];
-    const [one, other] = sides.map((side) => quarterTurns([50, 36], side));
-    return [0, 1].map((i) => (one[i] + other[i]) / 2);
+  // The row at the top of a tile: the emblem of whoever laid it, the emblem of whoever owns the building, and then its suns.
+  // What belongs together stays together. A trade road and a ship on a new tile only have a sun.
+  rowsOnTiles() {
+    const { sites, payers } = this.game.civilisation;
+    const suns = payers.map((payer, number) => ({ payer, number }));
+    const siteOf = ({ payer: { site, ship } }) => site ?? ship?.site;
+    const buildings = sites.filter(builtAt).map((site) => {
+      const { kind, player } = builtAt(site);
+      return { thing: { kind, site, cards: site.cards, owners: [player] }, signs: [{ owner: player }, ...suns.filter((one) => siteOf(one) === site)] };
+    });
+    const others = suns.filter((one) => !siteOf(one)).map((one) => ({ thing: one.payer, signs: [one] }));
+    const things = this.coveringThings(), placed = [];
+    const seen = (one) => Math.min(SUN_SHOWS, ...things.map(([left, top, right, bottom]) => Math.hypot(one.x - limit(one.x, left, right), one.y - limit(one.y, top, bottom))));
+    const isTaken = (one) => placed.some(({ x, y }) => Math.hypot(x - one.x, y - one.y) < SUNS_APART - 1);
+    const costOf = ({ far, places }) => places.reduce((sum, one) => sum + 1000 * (SUN_SHOWS - seen(one)) + (isTaken(one) ? 10000 : 0), far);
+    for (const { thing, signs } of [...buildings, ...others]) {
+      const { places } = leastBy(this.rowsFor(thing, signs.length), costOf);
+      signs.forEach((sign, i) => placed.push({ ...sign, x: places[i].x, y: places[i].y }));
+    }
+    return placed;
+  }
+  // The boxes of all buildings, wonders and ships: an emblem or a sun below them would be hidden all day.
+  coveringThings() {
+    const { sites, payers } = this.game.civilisation;
+    const boxAt = ({ x, y }, [left, top, right, bottom], size = 1) => [x + left * size, y + top * size, x + right * size, y + bottom * size];
+    const built = sites.filter(builtAt).map((site) => {
+      const { kind, isUpgraded } = builtAt(site);
+      return boxAt(Painter.middleOf(site, kind), edgesOf({ kind, isUpgraded }), Painter.sizeOnMap(kind, isUpgraded));
+    });
+    return [...built, ...payers.filter(({ ship }) => ship).map(({ ship }) => boxAt(this.shipSpot(ship), SHIP_EDGES))];
+  }
+  // All places for so many signs of this thing in a line, on each of its tiles. "far" is how far a place is from the thing, and from the first emblem.
+  // A tile with the emblem of whoever is paid counts as nearer.
+  rowsFor({ kind, site, ship, cards, owners }, length = 1) {
+    const isOnOneTile = ship && !ship.site;
+    const tiles = isOnOneTile ? [this.game.board.at(ship.row, ship.column) ?? ship] : [...(cards ?? (site ?? ship.site).cards)];
+    const middle = (axis) => tiles.reduce((sum, one) => sum + one[axis] * 100 + 50, 0) / tiles.length;
+    const { x, y } = kind === "road" ? { x: middle("column"), y: middle("row") } : ship ? this.shipSpot(ship) : Painter.middleOf(site, kind);
+    return tiles.flatMap((tile) => {
+      const far = Math.hypot(tile.column * 100 + 50 - x, tile.row * 100 + 50 - y) + (owners.includes(tile.player) ? 0 : OWN_TILE);
+      return Painter.linesOnTile(tile, length).map((line) => ({ ...line, far: far + line.far }));
+    });
+  }
+  // The row along the upper edge of a tile, and the column below its emblem for what has no room there. The first tile has no emblem, so there a sign can take its place.
+  static linesOnTile({ row, column, player }, length) {
+    const at = (right, down) => ({ x: column * 100 + 13 + right * SUNS_APART, y: row * 100 + 13 + down * SUNS_APART });
+    const starts = times(SIGNS_IN_LINE - length + 1, (i) => i + 1);
+    const across = [...(player === 0 ? [0] : []), ...starts].map((from) => ({ far: 33 * from, places: times(length, (i) => at(from + i, 0)) }));
+    const down = starts.map((from) => ({ far: BELOW_ROW + 33 * from, places: times(length, (i) => at(0, from + i)) }));
+    return [...across, ...down];
   }
   // The points for what was built here, below it.
   pointsAt(site, kind, player, sign) {
@@ -7648,9 +7697,9 @@ class View {
     const { left, top, right, bottom } = this.screen;
     return x > left - SEEN_ROUND && x < right + SEEN_ROUND && y > top - SEEN_ROUND && y < bottom + SEEN_ROUND;
   }
-  // The guard of a bridge or the part of a card below a finger. They lie on sheets of their own, below that of the map.
+  // The guard of a bridge, a small sun or the part of a card below a finger. They lie on sheets of their own, below that of the map.
   landUnder(x, y) {
-    return document.elementsFromPoint(x, y).find((one) => one.closest(".guard") || (byId("land").contains(one) && one !== byId("land")));
+    return document.elementsFromPoint(x, y).find((one) => one.closest(".guard") || one.closest(".pays") || (byId("land").contains(one) && one !== byId("land")));
   }
   // How much larger than usual the signs for building are, so that one can read them on a small map.
   get signSize() {
@@ -10730,9 +10779,9 @@ class ScourgeScene {
   // His rock flies from his hands. What it hits stands there until then, and crumbles. A ship goes down.
   throwRock(target, from, start) {
     const { painter, page } = this;
-    const { site, kind, player, isUpgraded, points } = target;
+    const { site, kind, isUpgraded, points } = target;
     const goal = site ? Painter.middleOf(site, kind) : this.placeOfLostShip(target);
-    const standing = site ? painter.buildingPicture(site, { kind, player, isUpgraded }, -1, false) : at(goal.x, goal.y, 1, SHIP_PICTURE);
+    const standing = site ? painter.buildingPicture(site, { kind, isUpgraded }, -1, false) : at(goal.x, goal.y, 1, SHIP_PICTURE);
     const wreck = at(goal.x, goal.y, 1, WRECK);
     const draw = (x, y, age) => {
       const [waits, flies] = [TALOS_MARCHES / 1000, age - TALOS_MARCHES / 1000];
@@ -10744,12 +10793,18 @@ class ScourgeScene {
     };
     const lasts = TALOS_MARCHES / 1000 + ROCK_FLIES + CRUMBLES;
     const lands = 1000 * (lasts - CRUMBLES);
+    this.rockEnds = start + 1000 * lasts;
     this.effects.push({ draw, spot: goal, start, lasts });
     if (points > 0) page.signs.loseSoon(target, goal, page.canMove ? lands : 0);
     const talos = byId("map").querySelector(".scourge.talos");
     if (!talos || !page.canMove) return;
     talos.querySelector(".holds")?.animate([{ opacity: 1 }, { opacity: 0 }], { delay: TALOS_MARCHES, duration: 60, fill: "both" });
     talos.querySelector(".empty")?.animate([{ opacity: 0 }, { opacity: 1 }], { delay: TALOS_MARCHES, duration: 60, fill: "both" });
+  }
+  // In how many milliseconds the rubble or the sinking ship is gone.
+  get throwLasts() {
+    const { rockEnds } = this;
+    return this.page.canMove ? Math.max(0, (rockEnds ?? 0) - performance.now()) : 0;
   }
   // Its card carries no ship any more, but it lay at the quay of this card.
   placeOfLostShip({ row, column }) {
@@ -11903,12 +11958,12 @@ class Explainer {
     const stop = this.stopsShip(ship);
     return Explainer.plate({ picture: SHIP_PICTURE, box: "-20 -22 40 36", name: "Ship", owner: ship.player }, [Explainer.everyEvening(SHIP.points, stop ? [stop] : [])]);
   }
-  // The ship under the finger, or close to its sun. On a small map a finger is larger than a ship.
+  // The ship under the finger. On a small map a finger is larger than a ship.
   shipAt(x, y) {
     const { civilisation } = this.game;
     if (!civilisation || civilisation.ages.age === 1) return null;
     const reach = limit(2200 / this.view.cardSize, 26, 44);
-    const awayFrom = (ship) => { const spot = this.painter.shipSpot(ship); return Math.min(Math.hypot(x - spot.x, y - spot.y), Math.hypot(x - spot.x, y - spot.y + 31)); };
+    const awayFrom = (ship) => { const spot = this.painter.shipSpot(ship); return Math.hypot(x - spot.x, y - spot.y); };
     const near = civilisation.ships.filter((ship) => awayFrom(ship) < reach);
     return near.length > 0 ? leastBy(near, awayFrom) : null;
   }
@@ -13358,7 +13413,9 @@ class Signs {
   showBuildings() {
     const moves = this.page.canMove;
     const stageOf = ({ at: start }) => Signs.buildingStage(performance.now() - start, moves);
-    this.built = this.built.filter((one) => stageOf(one).pointsLeft > 0);
+    const isGone = ({ site, kind }) => builtAt(site)?.kind !== kind; // the rock of Talos can hit it at once
+    this.built.filter(isGone).forEach((one) => this.cancel(this.timerOf(one)));
+    this.built = this.built.filter((one) => !isGone(one) && stageOf(one).pointsLeft > 0);
     for (const one of this.built) {
       const { hasScaffold, pointsIn } = stageOf(one);
       const timer = this.timerOf(one);
@@ -13373,7 +13430,7 @@ class Signs {
   }
   showBuildingPoints(one, left) {
     const { site, kind, player, isNew } = one;
-    if (one.isUpgrade) return; // it pays in the evenings
+    if (one.isUpgrade || builtAt(site)?.kind !== kind) return; // it pays in the evenings, or the rock of Talos has hit it
     const points = pointsOf(kind) + (kind in WONDERS ? site.wonder.more : 0);
     this.put(this.timerOf(one), this.page.painter.pointsAt(site, kind, player, pointsSign(player, points, 0)), left, isNew);
     one.isNew = false;
@@ -16237,8 +16294,8 @@ class Page {
     this.maze.draw();
     this.holdSwaying();
   }
-  // From below to above, on seven sheets: "under" has the edge of the earth and who falls, "land" the cards, "walks" the elephants, the temples, who lives in the labyrinth, who walks below a bridge, the bridges, who walks elsewhere,
-  // the flags, the animals, the guards, the buildings, what moves at the wonders, the creatures of the strange lands, who rides in a balloon, the balloons, the ships, the squares that the Minotaur refuses, he and the others, the places where one can
+  // From below to above, on seven sheets: "under" has the edge of the earth and who falls, "land" the cards, "flags" the emblems and the small suns, "walks" the elephants, the temples, who lives in the labyrinth, who walks below a bridge, the bridges, who walks elsewhere,
+  // the animals, the guards, the buildings, what moves at the wonders, the creatures of the strange lands, who rides in a balloon, the balloons, the ships, the squares that the Minotaur refuses, he and the others, the places where one can
   // build, the marked squares, the buildings to choose from, what the oracle says, and the signs.
   putTogether(finished, isNew) {
     const { cards } = this.game.board;
@@ -16257,7 +16314,7 @@ class Page {
     setPicture(byId("flags"), this.painter.flagsPicture());
     byId("beasts").innerHTML = this.painter.beastsPicture(crossed, animals);
     byId("built").innerHTML = `${this.painter.goldLines(finished, performance.now() - this.placedAt)}${this.painter.buildingsPicture()}`;
-    byId("map").innerHTML = `<g pointer-events="none"><g id="wonders"></g><g id="shades" pointer-events="none"></g><g id="aloft" pointer-events="none"></g>${this.painter.moversPicture(crossed.balloons, "boat balloon", BALLOON, true)}${this.painter.shipsPicture()}${this.painter.paySuns()}<g id="effects"></g>${this.painter.refusedPictures()}${this.life.castPicture()}${this.scourgeScene.picture()}</g>
+    byId("map").innerHTML = `<g pointer-events="none"><g id="wonders"></g><g id="shades" pointer-events="none"></g><g id="aloft" pointer-events="none"></g>${this.painter.moversPicture(crossed.balloons, "boat balloon", BALLOON, true)}${this.painter.shipsPicture()}<g id="effects"></g>${this.painter.refusedPictures()}${this.life.castPicture()}${this.scourgeScene.picture()}</g>
       ${this.painter.rivalsCard()}${this.scourgeScene.heelPicture()}${this.painter.hammersPicture()}${this.painter.markedSquares()}${this.painter.siegePicture()}${this.painter.fanPicture()}<g id="speech" pointer-events="none"></g>`;
     this.life.findMoving(crossed, [...walkers, ...animals]);
     this.strangers.look();
@@ -17749,6 +17806,7 @@ class Controls {
     };
     const waitsForGoods = page.flights.ownChest !== null && !page.view.alone;
     if (!(await pause(waitsForGoods ? page.flights.ownChest.stays : RIVAL_TIME.waits))) return;
+    if (!(await pause(page.scourgeScene.throwLasts))) return; // one sees a building fall before somebody builds there again
     if (waitsForGoods) {
       page.flights.letChestGo();
       if (!(await pause(RIVAL_TIME.afterGoods))) return;
