@@ -1959,4 +1959,4 @@ Whole games, played by the programs alone. Goods from closed lands, for one play
 | Version 89 | 3 | 3 | 6 | 6 | 6 | 6 |
 | New | 3 | 4 | 5 | 7 | 9 | 11 |
 
-Other ways that were tried: the bonus without which bronze and oil come only from every third tile leaves 23% of four players without bronze; a bonus of 2 gives 45 goods instead of 35, and the ages come too early.
+Other ways that were tried: when the bonus is only the next good in the order, wood or stone, 23% of four players never get bronze, and oil becomes rare. A bonus of 2 gives 45 goods instead of 35, and the ages come too early.
