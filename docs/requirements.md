@@ -266,6 +266,8 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N253 | "the medallions in the tiles, can we make the a little bit smaller? 1 or 2 px?" | (not asked) |
 | N254 | "the yellow of the meadows is a bit.. yellow 🙂 we need a lighter colour and maybe a mix of green an yellow?" Then, with three such colours before the eyes: "now is still better :) can we make now just a bit lighter?" | (not asked) |
 | N255 | "ugly 🙂 why the bold?" to the button "New version 88, Tap to load it" | (not asked) |
+| N256 | "there is again some unfairness.. the last one closing the mountain gets all the resources", "no desire to build something large", "every tile pays its owner. <- yes.. like money... + bonus to finish" | (not asked) |
+| N257 | "and "daily fight won"... can we make a KO icon?  :)" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -687,8 +689,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R411 | 54 | At most a quarter of the tiles have a city, in every length of the game. More have a grove or mountains, which bring wood and stone. | N162, N161 | A city stands on nearly every third tile, as in version 53. |
 | R412 | 54 | The words of a lit land show the goods as the same pictures as in the chest, with their number, and not as names. The chest, the prices and the gifts stay as they are, without names. | N163 | Somebody reads "2 wood" in the words of a grove, or a name beside a picture in the chest. |
 | R413 | 54 | In every popup and in "How to play", a price or a payment in goods is a number and the picture from the chest. Only the first lines in "How to play", where one learns the goods, show each name once beside its picture. Stone that nobody pays, as near Medusa, stays a word. | N164 | A popup says "5 fish" or "stone + wood" in words, or somebody cannot find out what a picture means. |
-| R421 | 55 | Whoever closes a land gets its goods. If another player has more tiles in it than anybody else, that player gets the same goods too. In a tie only the closer gets them. One sees them fly to both. | N167 | The player with the most tiles in a grove gets nothing because somebody else closed it. |
-| R422 | 55 | A big land gives double goods, and big begins at 4 tiles, for points and for goods, in every land. | N167 | A lake of 4 tiles gives 2 fish, or its tiles count once. |
+| R421 | 55 | Whoever closes a land gets its goods. If another player has more tiles in it than anybody else, that player gets the same goods too. In a tie only the closer gets them. One sees them fly to both. (Replaced in step 77 by R616 and R617.) | N167 | The player with the most tiles in a grove gets nothing because somebody else closed it. |
+| R422 | 55 | A big land gives double goods, and big begins at 4 tiles, for points and for goods, in every land. (Since step 77 only for points: see R616.) | N167 | A lake of 4 tiles gives 2 fish, or its tiles count once. |
 | R423 | 55 | A hit brings the shooter the points of the city tile, 2, or 6 in a closed big city, and those of a building or a wonder that falls with it. The others keep their points. Each target says the number. | N168 | Somebody hits a tile and gets nothing, or somebody else loses points. |
 | R424 | 55 | The plate of a ship and of a harbour says whether the ship pays now, and if not, why: the same words as at its sun. | N169 | Talos hit a ship, and its plate only lists what could be the reason. |
 | R425 | 55 | When the plug is out, nothing runs out of Talos. Sparks rise from his heel, his fire goes out from the head down, and he sits down and sleeps, green like an old statue, also on the map. | N170 | Somebody laughs at the scene for the same reason as today. |
@@ -856,5 +858,10 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R613 | 75 | The emblems and the suns on the tiles are about 2 pixels smaller than in version 87, all by the same measure. | N253 | They look as large as before, or a sun is larger than an emblem. |
 | R614 | 75 | The meadows have the yellow of version 87, a bit lighter, and one still tells them from an olive grove at a glance. | N254 | They look as yellow as before, green, or like a road. |
 | R615 | 76 | The button for a new version is as quiet as the other buttons of "Who plays?": the same sand, the same letters, and only an orange edge. (It changes R517 for this button.) | N255 | Its letters are heavier than "2 players", or it is full orange. |
+| R616 | 77 | When a grove, a lake, a mountain range or a labyrinth is closed, every tile pays its owner 1 good, whoever closes it. Each tile pays once. (It replaces R421, and the double goods of R422.) | N256 | Two players have 2 tiles each in a closed range, and one of them gets nothing. |
+| R617 | 77 | Whoever closes the land gets 1 good more. | N256 | The last tile brings no more than any other, or more than 1 extra. |
+| R618 | 77 | More own tiles always bring more goods, without an upper limit, and a large grove or range also brings more of the rare good. | N256 | A range of 8 own tiles brings as much as one of 4. |
+| R619 | 77 | One sees who gets what: the goods rise from the tiles that pay, and the popup of an open land says what each player has in it now and what closing it adds. | N256 | Somebody asks why the other player got goods. |
+| R620 | 77 | In the popups of the small monsters a KO icon stands in place of the words "Daily fight won", and "How to play" shows the same icon with its explanation. | N257 | The words still stand there, or one cannot find out what KO means. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

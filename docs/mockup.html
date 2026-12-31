@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="87">
+<meta name="version" content="89">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -506,6 +506,8 @@
   .rows .pale svg { opacity: .3; } .rows .any { display: inline-flex; gap: 2px; } .rows .any .sign svg { width: 24px; height: 24px; }
   .rows .or { display: inline-flex; align-items: center; gap: 7px; } .rows .or + .or { margin-left: 8px; }
   .rows .evening { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .rows .evening .flag { width: 24px; height: 24px; margin: 0; }
+  .rows .bonus { display: inline-flex; align-items: center; gap: 4px; } .rows .payee .flag { display: block; width: 32px; height: 32px; margin: 0; } .rows .payee svg { width: 100%; height: 100%; }
+  .rows .ko svg { width: 62px; height: 46px; }
   .rows .foes { display: inline-flex; gap: 2px; margin-left: 9px; } .rows .foes .sign svg { width: 32px; height: 32px; }
   .rows .done { opacity: .45; } .rows .none { filter: grayscale(1); text-decoration: line-through; } .rows .none .pill { text-decoration: line-through; }
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
@@ -728,6 +730,8 @@
   .player .head + .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #versionNow { position: absolute; right: 12px; top: 8px; font-size: 12px; opacity: .7; }
   #update { width: 100%; min-height: 52px; margin: 8px 0 0; padding: 6px 14px; font-size: 19px; line-height: 1.2; }
+  /* Quiet, like the buttons for the players: only its edge is orange. */
+  #players #update { border: 2px solid var(--sunset); background: var(--sand); color: var(--dark); }
   #update[hidden] { display: none; } #update:disabled { opacity: .75; }
   #update small { display: block; font-size: 14px; font-weight: 400; }
   #newer { max-width: 190px; }
@@ -737,7 +741,7 @@
   #sure #keep { margin-top: 10px; background: none; color: var(--dark); text-decoration: underline; }
   dialog button { min-height: 44px; padding: 6px 14px; border-radius: 16px; background: var(--aegean); color: #fff; font-weight: 600; }
   /* The one button that goes on has the colours of the setting sun. */
-  dialog :is(#enter, #playAgain, #end, #close, #update) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
+  dialog :is(#enter, #playAgain, #end, #close) { border: 2px solid var(--dark); border-radius: 25px; padding-inline: 26px; background: var(--sunset); color: var(--dark); }
   /* ---- The end: who gets the crown. */
   /* No window: medallions in front of the dark map. The large one is the setting sun with whoever won, the small ones are the others. */
   #crown { width: max-content; max-width: min(560px, 96vw, 96vh); max-height: 96vh; padding: 8px 10px 12px; border: 0; background: none; text-align: center; overflow: auto; transition: rotate .4s; }
@@ -897,15 +901,15 @@
   <p><svg viewBox="-24 -34 46 58" data-strange="teeth"></svg><span>Out of the dragon's teeth climb the <b>skeletons</b>: one for <b>each tile around</b>, corners too, and <b>1 point</b> for each. Then they march over the map.</span></p>
   <p><svg viewBox="-38 -36 76 64" data-strange="harpies"></svg><span>The <b>Harpies</b> <span class="withGoods"><b>steal 1 good</b> for you. They take it from the other player with the <b>most points</b> who has any. They never take bronze</span><span class="noGoods">bring you <b>2 points</b></span>.</span></p>
   <p><svg viewBox="-46 -40 98 66" data-strange="fleece"></svg><span>The <b>Golden Fleece</b> gives you <b>5 points</b>. Its dragon never leaves it. Let him sleep, or tap him!</span></p>
-  <p><svg viewBox="-13 -13 26 26" data-fight></svg><span><b>The daily fight:</b> once a day, when nobody expects it, <b>two monsters of different players fight</b>. The Hydra, the skeletons, the Harpies and the dragon can all meet. The dragon never leaves home, so the others go to him. The players' emblems hang above the two. <b>Chance</b> decides who wins. The player who laid the winner gets <b>5 points</b>. Then both go home, and in the morning they are well again.</span></p>
+  <p><svg viewBox="-34 -26 68 52" data-fight></svg><span><b>The daily fight:</b> once a day, when nobody expects it, <b>two monsters of different players fight</b>. The Hydra, the skeletons, the Harpies and the dragon can all meet. The dragon never leaves home, so the others go to him. The players' emblems hang above the two. <b>Chance</b> decides who wins. The player who laid the winner gets <b>5 points</b>: that is the <b>KO</b> in the window of a monster. Then both go home, and in the morning they are well again.</span></p>
   <p><svg viewBox="-46 -56 96 86" data-strange="hades"></svg><span>Lay the <b>gate of Hades</b>, and the island turns over. Below, everybody lays tiles until none are left. Labyrinths and fields bring points to those who build them. Close one with a <b>shade</b> on its tiles, and you catch it: the first brings <b>1 point</b>, the second <b>2</b>, the third <b>3</b>, to every player. Then the island turns back.</span></p>
   <p>These creatures are in nobody's way, and nobody can break their lands.</p>
   </div>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>Close an <b>olive grove</b> and you get <b>{2 wood, named} and {1 oil, named}</b>. A <b>lake</b> gives <b>{2 fish, named}</b>. <b>Mountains</b> give <b>{2 stones, named} and {1 bronze, named}</b>. <b>Big</b> lands, with 4 tiles or more, give <b>double</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
-  <p>Did <b>another player</b> close a land where you have the <b>most tiles</b>? Then you <b>both</b> get the goods.</p>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>Close a <b>labyrinth</b> and you get <b>{2 bronze}</b>, or double when it is big. But the <b>Minotaur</b> gets out too! Nothing else gives {bronze}, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>When a land is closed, <b>every tile pays its owner 1 good</b>, whoever closes it. A <b>lake</b> pays <b>{1 fish, named}</b> for each tile. An <b>olive grove</b> pays <b>{1 wood, named}</b>, but every third tile of yours pays <b>{1 oil, named}</b>. <b>Mountains</b> pay <b>{1 stone, named}</b>, but every third tile of yours pays <b>{1 bronze, named}</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
+  <p><b>You</b> close the land? Then you get <b>1 good more</b>: {1 fish}, {1 oil} or {1 bronze}. So a land with many of your tiles pays a lot, and nobody can take that from you.</p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>A <b>labyrinth</b> pays <b>{1 bronze}</b> for each tile, and {1 bronze} more to the player who closes it. But the <b>Minotaur</b> gets out too! Nothing else gives {bronze}, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
   <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a tile. Tap a hammer on the map. You can build on a closed land with one of your tiles, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
   <table>
     <tr><td>City: <b>theatre</b></td><td>{stone} + {wood}</td><td>6 points, and 1 every evening</td></tr>
@@ -970,12 +974,10 @@ const times = (count, make) => Array.from({ length: count }, (_, i) => make(i));
 const POINTS_PER_CARD = { C: 2, L: 2, O: 3, M: 1, R: 1, H: 3, A: 2 }; // city, lake, olive grove, mountain, road, labyrinth, and below the field of Asphodel
 const BIG_LANDSCAPE = 4; // from this many cards, every card counts so many times:
 const BIG_COUNTS = 3;
-const BIG_BRINGS = 2; // and it gives its goods so many times
 const LAST_CARD_EXTRA = 2;
 // The daily fight between two monsters of different players. "hours" is the part of a day in which the surprise comes, and at "morning" everybody is well again.
 // Two who are farther apart than "together" tiles do not meet, and they look for each other for as many seconds as their "patience".
 const FIGHT = { points: 5, hours: [0.27, 0.62], ends: 0.74, morning: 0.2, together: 40, patience: 100 };
-const SPLASH = 4; // points for whoever lays water beside the skeletons while they are out: one of them falls in
 const COINS = 3; // for the ferryman and for bridges: each player, for the whole game
 const CIRCE_STEPS = { alone: 2, withTemple: 3 }; // cards she walks in a turn, and with a great temple on the map. The Minotaur walks one
 const CIRCE_WAITS = 3; // turns after he got out: then a temple that was there before calls her
@@ -1000,7 +1002,7 @@ const STARTING_CARD = "CRPR";
 // The extension "Civilisation".
 const GOODS = { W: "wood", O: "oil", L: "fish", M: "stone", B: "bronze" };
 const INGOT = "B"; // only from a labyrinth or from mountains: no treasury and no elephant has it
-const BRINGS = { O: "WWO", L: "LL", M: "MMB", H: "BB" }; // the goods that a finished grove, lake, range or labyrinth gives to whoever finishes it, and to whoever has the most tiles in it
+const BRINGS = { O: "WWO", L: "L", M: "MMB", H: "B" }; // what the tiles of one player in a finished grove, lake, range or labyrinth give: one good each, in this order and then from the start again. The last one is also the bonus for whoever finishes it
 const AT_THE_START = { peace: "WM", war: "WB" }; // what everybody has: a theatre, or a catapult. All three would already be a gift for Athena
 const FISH = "L";
 // Two places that are no lands of the cards: a small temple, which can grow, and a village, where three roads meet.
@@ -1912,25 +1914,25 @@ class Civilisation {
     this.addNewCard(placed);
     for (const landscape of finished) this.addLand(landscape);
   }
-  // The goods of a land of this size.
-  static goodsOf(land, size) {
-    return [...(BRINGS[land] ?? "")].flatMap((good) => Array(Score.isBig(size) ? BIG_BRINGS : 1).fill(good));
+  // The goods that so many tiles of one player in a finished land give.
+  static goodsOf(land, tiles) {
+    const goods = BRINGS[land];
+    return goods ? times(tiles, (i) => goods[i % goods.length]) : [];
   }
-  // Who gets the goods of a land: whoever finishes it, and also whoever has more tiles in it than anybody else.
-  static earnersOf(owners, finisher) {
-    const players = Civilisation.ownersOf({ owners });
-    const tilesOf = (player) => owners.filter((owner) => owner === player).length;
-    const most = Math.max(...players.map(tilesOf));
-    const [builder, second] = players.filter((player) => tilesOf(player) === most);
-    return second || !builder || builder === finisher ? [finisher] : [finisher, builder];
+  // One good more, for whoever finishes the land.
+  static bonusOf(land) {
+    return BRINGS[land]?.at(-1) ?? null;
   }
-  // From each finished land.
+  // From each finished land: every tile pays its owner, once, and the last tile brings the bonus.
   bringGoods(finished, { row, column, card, player }) {
     const square = { row, column };
-    for (const { land, size, owners } of finished) {
-      for (const earner of Civilisation.earnersOf(owners, player)) {
-        for (const good of Civilisation.goodsOf(land, size)) this.bring(good, earner, square);
+    for (const { land, cards, newCards = [...cards] } of finished) {
+      for (const owner of Civilisation.ownersOf({ owners: newCards.map((placed) => placed.player) })) {
+        const own = newCards.filter((placed) => placed.player === owner);
+        Civilisation.goodsOf(land, own.length).forEach((good, i) => this.bring(good, owner, { row: own[i].row, column: own[i].column }));
       }
+      const bonus = Civilisation.bonusOf(land);
+      if (bonus) this.bring(bonus, player, square);
     }
     const gifts = card?.hasElephant ? ELEPHANT_CARRIES : Number(Boolean(card?.hasTreasury));
     if (gifts === 0) return;
@@ -2739,15 +2741,20 @@ class Rival {
     return { good: good * time, bronze: (good + BRONZE_USED.points) * time, place: place * time, trade: road * TRADE.alone * eveningsLeft };
   }
   // What a land brings to both players through the extension, when this player finishes it.
-  // The size is the one that it has then.
+  // The size is the one that it has then. Of the tiles that are missing, it counts one for whoever finishes it.
   static worthOf(landscape, finisher, { good, bronze, place, trade }, size = landscape.owners.length) {
-    const { land, owners } = landscape;
-    const earners = Civilisation.earnersOf(owners, finisher);
-    const goods = Civilisation.goodsOf(land, size).reduce((sum, one) => sum + (one === INGOT ? bronze : good), 0);
+    const { land, owners, newOwners = owners } = landscape;
+    const goodsFor = (player) => {
+      const own = newOwners.filter((owner) => owner === player).length;
+      const isLast = player === finisher;
+      const goods = Civilisation.goodsOf(land, own + (isLast && size > owners.length ? 1 : 0));
+      const all = isLast && goods.length > 0 ? [...goods, Civilisation.bonusOf(land)] : goods;
+      return all.reduce((sum, one) => sum + (one === INGOT ? bronze : good), 0);
+    };
     const canBuild = Object.values(BUILDINGS).some((building) => building.land === land);
     const eachRoad = Civilisation.isTradeRoad(landscape) ? trade : 0;
     const each = canBuild ? place : eachRoad;
-    return [1, 2].map((player) => (earners.includes(player) ? goods : 0) + (owners.includes(player) ? each : 0));
+    return [1, 2].map((player) => goodsFor(player) + (owners.includes(player) ? each : 0));
   }
   // What it does before the card, or null: a wonder if it can, then the last one or two fish for Scylla, then perhaps a gift,
   // then a building, and otherwise a fish that no building needs.
@@ -3317,7 +3324,6 @@ class Game {
     this.newest = { row: 0, column: 0 };
     this.hour = 0; // how many days have passed, by the tiles that are laid
     this.fight = { day: -1, from: 0, isOver: true }; // the fight of this day, and from which hour on it can begin
-    this.splashed = new Set(); // the fields of dragon's teeth, by their square, whose skeletons have fallen for the water: once a game each
     this.tricks = new Map(); // by its square: what each strange land did, and for whom
     this.coins = Array(players).fill(COINS);
     this.coinTaken = false; // for the card in the hand
@@ -3656,17 +3662,6 @@ class Game {
       this.civilisation.bring(good, player, square, kind, trick.victim);
     }
     this.tricks.set(squareKey(square.row, square.column), trick);
-  }
-  // The skeletons of this field stand on "place" now: only the page knows that. Does the newest tile bring water beside them? Then one falls in, and whoever laid the tile gets the points.
-  splash(field, place) {
-    const { board, newest } = this;
-    const key = squareKey(field.row, field.column);
-    const laid = board.at(newest.row, newest.column);
-    const isBeside = ALL_SIDES.some((side) => board.beside(place, side) === laid);
-    if (this.over || !laid || !isBeside || !laid.card.edges.includes(LAKE) || this.splashed.has(key)) return null;
-    this.splashed.add(key);
-    this.score.give(laid.player, SPLASH);
-    return { player: laid.player, points: SPLASH, square: { row: laid.row, column: laid.column } };
   }
   // The hour never goes back, also when new tiles come into the pile.
   passTime(chance = Math.random) {
@@ -4019,13 +4014,13 @@ const COIN_FALLS = 1500; // milliseconds
 // The extension: how long a good flies to its owner, and how long a building grows, in milliseconds.
 const GOOD_FLIES = 2400;
 const GOODS_SEEN = 800; // alone: so long the own chest stays after the goods have landed in it
-const GOODS_APART = 26; // hundredths of a card between two goods from one land
+const GOODS_APART = 26; // hundredths of a card between two goods from one tile
 const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + MOUNTAINS }; // the lands where a good rises
 // A new building, in milliseconds: when its scaffold begins to go and the points come, and when the scaffold is gone.
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 87, made: "31 Dec 2026, 01:21" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 89, made: "31 Dec 2026, 12:59" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -4166,7 +4161,7 @@ const GOLD = "#ffc93c";
 const TEAL = "#1f5f73";
 const RED = "#d5513f";
 const SAND = "#efe2a6";
-const MEADOW_GROUND = "var(--meadow, #efe2a6)";
+const MEADOW_GROUND = "#f2e8b8";
 const WOOD = "#7a4a2c";
 const byId = (id) => document.getElementById(id);
 const after = (time) =>
@@ -12031,7 +12026,7 @@ class Explainer {
     const others = [...new Set(Object.values(FIGHTS).filter(({ who }) => who.includes(kind)).flatMap(({ who }) => who))].filter((one) => one !== kind);
     if (others.length === 0) return null;
     const faces = others.map((one) => Explainer.icon(STRANGERS[one].box, STRANGERS[one].face(4), { says: STRANGERS[one].name })).join("");
-    return ["Daily fight won", `<span class="foes">${faces}</span>${EQUALS}${Explainer.points(FIGHT.points)}`, false];
+    return ["Daily fight won", `<span class="ko">${Explainer.icon(KO.box, KO.picture)}</span><span class="foes">${faces}</span>${EQUALS}${Explainer.points(FIGHT.points)}`, true];
   }
   static trickIn({ points, goods = "", victim }) {
     if (points) return Explainer.points(points);
@@ -12073,23 +12068,34 @@ class Explainer {
     const { board, scourges, civilisation } = this.game;
     const near = [scourges?.turnsToStone(found) && "medusa", board.minotaur.forbids(found) && "beast"].filter(Boolean);
     const example = this.painter.cardPicture(this.page.priceList.cardFor(land === ROAD ? "RPRP" : land.repeat(4)));
-    const whenClosed = this.game.isUnderworld ? Explainer.shade("the shades inside are caught") : Explainer.whenClosed(land, civilisation ? size : 0);
+    const whenClosed = this.game.isUnderworld ? Explainer.shade("the shades inside are caught") : Explainer.whenClosed(land, Boolean(civilisation));
     const ring = Explainer.icon("0 0 100 100", Explainer.ringOf(example, "row"), { says: "closed" });
     const hammer = Explainer.icon("-20 -22 42 42", HAMMER, { says: "build" });
     const steps = Score.isBig(size) ? [BIG_LANDSCAPE] : [1, BIG_LANDSCAPE];
     const perTile = steps.map((many) => `<span class="or">${Explainer.landIcon(land, many)}${EQUALS}${Explainer.points(Score.eachCard(land, many))}</span>`);
     return Explainer.plate({ picture: example, box: "0 0 100 100", name: LAND_NAMES[land], isClosed: finished }, [
       !finished && ["Points", perTile.join(""), true],
+      !finished && civilisation && BRINGS[land] && ["Tiles", Explainer.goodsOfOwners(found), true],
       !finished && whenClosed && ["Closed", ring + EQUALS + whenClosed, true],
       civilisation && land === ROAD && Civilisation.isTradeRoad(found) && Explainer.everyEvening(TRADE.alone),
       civilisation && Explainer.buildingsOn(land) && ["Build", hammer + EQUALS + Explainer.buildingsOn(land), true],
       ["Near", near.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { says: CREATURES[name].title })).join(""), true],
     ]);
   }
-  // What comes when this land is closed: the goods, each as often as one gets it, and out of a labyrinth the Minotaur. Without Civilisation the size is 0, and there are no goods.
-  static whenClosed(land, size) {
-    const goods = size > 0 && BRINGS[land] ? Civilisation.goodsOf(land, size).map((good) => Explainer.good(good)) : [];
-    return goods.join("") + (land === LABYRINTH ? Explainer.icon(CREATURES.beast.box, MINOTAUR, { says: "Minotaur" }) : "");
+  // What whoever closes this land gets on top, and out of a labyrinth the Minotaur. There are goods only with Civilisation.
+  static whenClosed(land, hasGoods) {
+    const bonus = hasGoods ? Civilisation.bonusOf(land) : null;
+    const good = bonus ? `<span class="bonus"><b>+1</b>${Explainer.good(bonus)}</span>` : "";
+    return good + (land === LABYRINTH ? Explainer.icon(CREATURES.beast.box, MINOTAUR, { says: "Minotaur" }) : "");
+  }
+  // What the tiles of each player bring when this land is closed.
+  static goodsOfOwners({ land, newOwners }) {
+    const each = Civilisation.ownersOf({ owners: newOwners }).map((player) => {
+      const goods = Civilisation.goodsOf(land, newOwners.filter((owner) => owner === player).length);
+      const counted = [...new Set(goods)].map((good) => `<span class="bonus"><b>${goods.filter((one) => one === good).length}</b>${Explainer.good(good)}</span>`);
+      return `<span class="or"><span class="payee">${Banner.flag(player)}</span>${EQUALS}${counted.join("")}</span>`;
+    });
+    return each.join("");
   }
   // Every building and wonder that can stand on this land.
   static buildingsOn(land) {
@@ -13545,9 +13551,8 @@ class Flights {
     if (thrown?.from && scylla) this.throwFish(thrown, scylla);
     if (brought === this.flown) return;
     this.flown = brought;
-    const lines = [...new Set(brought.map(({ player }) => player))];
-    const inLine = (one) => brought.filter(({ player }) => player === one.player).indexOf(one);
-    brought.forEach((one) => this.fly(one.good, one.player, this.riseOf(one, inLine(one), lines.indexOf(one.player)), this.page.banner.placeInChest(one.player, one.good)));
+    const inLine = (one) => brought.filter((other) => isSameSquare(other, one)).indexOf(one);
+    brought.forEach((one) => this.fly(one.good, one.player, this.riseOf(one, inLine(one)), this.page.banner.placeInChest(one.player, one.good)));
   }
   // Two fish fly side by side.
   throwFish({ player, from, count }, scylla) {
@@ -13561,12 +13566,12 @@ class Flights {
   }
   // Where a good rises, in pixels of the screen.
   // What the Harpies steal comes out of the chest of its owner.
-  riseOf(one, i, line) {
+  riseOf(one, i) {
     const chest = one.victim && this.page.banner.placeInChest(one.victim, one.good);
     if (chest) return Flights.middleOfBox(chest.getBoundingClientRect());
     const { row, column } = one;
     const [inX, inY] = Flights.sourceOf(one, this.game.board.at(row, column).card);
-    return this.view.onScreen(column * 100 + inX + GOODS_APART * i, row * 100 + inY + GOODS_APART * 1.6 * line);
+    return this.view.onScreen(column * 100 + inX + GOODS_APART * i, row * 100 + inY);
   }
   // The points of the evening fly from the map to the plate of each player.
   flyPoints(paid) {
@@ -13849,6 +13854,19 @@ const bones = (way, wide = 2.6) => `${stroke(BONE.dark, wide + 1.8, way)}${strok
 const SKULL = `<path d="M-6,-3Q-7,-11 0,-11Q7,-11 6,-3L3,2H-3z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width="1.100"/><circle cx="-2.500" cy="-4.500" r="1.800" fill="#2f140c"/><circle cx="2.700" cy="-4.500" r="1.800" fill="#2f140c"/><path d="M-2,.3v1.500M0,.3v1.500M2,.3v1.500" stroke="${BONE.dark}" stroke-width=".8"/>`;
 const SWORD = `<path d="M-1.600,0L0,-21L2.200,0z" fill="#c4d0d8" stroke="#3c4650" stroke-width="1"/>${stroke("#6b4a1e", 2.200, "M-4,0H4")}`;
 const CROSSED_SWORDS = [-1, 1].map((way) => `<g transform="scale(${way},1) translate(-7,8) rotate(42)">${SWORD}</g>`).join("");
+// "KO": whoever wins the daily fight.
+const KO_WORD = (x, y, size, fill = "#fff6dc") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" font-family="system-ui, sans-serif" fill="${fill}" stroke="#17375e" stroke-width="5" stroke-linejoin="round" paint-order="stroke">KO</text>`;
+const KO_STAR = (x, y, r) => `<path transform="translate(${x},${y})" d="${times(10, (i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, far = i % 2 ? r * 0.45 : r; return `${i ? "L" : "M"}${(far * Math.cos(a)).toFixed(1)},${(far * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#ffc93c" stroke="#17375e" stroke-width="1.6" stroke-linejoin="round"/>`;
+const KO_BURST = `<path d="${times(22, (i) => { const a = (i * Math.PI) / 11 - Math.PI / 2, far = i % 2 ? 0.7 : i % 4 ? 0.9 : 1; return `${i ? "L" : "M"}${(33 * far * Math.cos(a)).toFixed(1)},${(25 * far * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#e2572b" stroke="#17375e" stroke-width="2.4" stroke-linejoin="round"/>`;
+// A helmet that has fallen over, with crosses for eyes and stars above it.
+const KO_HELMET = `<g transform="translate(-14,7) rotate(-20)"><path d="M-17,-6Q-19,-20 0,-21Q19,-20 17,2L11,-3Q8,-13 0,-13Q-9,-13 -12,-4z" fill="#d5513f" stroke="#17375e" stroke-width="2" stroke-linejoin="round"/><path d="M-13,14V-1Q-13,-14 0,-14Q13,-14 13,-1V14L4,17L2,6H-2L-4,17z" fill="#ffc93c" stroke="#17375e" stroke-width="2" stroke-linejoin="round"/><path d="M-9,-4l5,5m0,-5l-5,5M4,-4l5,5m0,-5l-5,5" stroke="#17375e" stroke-width="2.200" stroke-linecap="round"/></g>`;
+const KO_LAUREL = [-1, 1].map((way) => `<g transform="scale(${way},1)"><path d="M3,23Q27,20 27,-12" fill="none" stroke="#4c7a34" stroke-width="2.6" stroke-linecap="round"/>${[[11, 21, 65], [19, 15, 45], [24.500, 7, 25], [27, -2, 10], [26.500, -11, -8]].map(([x, y, turn]) => `<ellipse cx="${x}" cy="${y}" rx="3.600" ry="7" transform="rotate(${turn},${x},${y})" fill="#7fa650" stroke="#35571f" stroke-width="1.300"/>`).join("")}</g>`).join("");
+const KO_LOOKS = {
+  A: KO_BURST + KO_WORD(0, 8.5, 24),
+  B: `${KO_HELMET}${KO_STAR(-1, -20, 5)}${KO_STAR(12, -17, 6)}${KO_STAR(25, -15, 5)}${KO_WORD(16, 15, 21)}`,
+  C: `${KO_LAUREL}${KO_WORD(0, 8, 24)}`,
+};
+const KO = { box: "-34 -26 68 52", picture: KO_LOOKS.A };
 const SHIELD = `<circle r="8.500" fill="#b8722c" stroke="#5b2a18" stroke-width="1.400"/><circle r="4.200" fill="none" stroke="#ffd98a" stroke-width="1.300"/><circle r="1.200" fill="#ffd98a"/>`;
 // "walks": he marches. "up": how far he has climbed out of the earth. "falls": from 0, whole, to 1, a heap of bones. "strikes": his sword comes down.
 function skeletonPicture(n, { who = 0, walks = false, up = 1, falls = 0, strikes = false, facing = 1, isMixed = false } = {}) {
@@ -14086,38 +14104,6 @@ function hackPicture(time, n, { side, count, heads, inWater, flee }) {
   return `<g transform="scale(${side},1)">${inDepth([dropped, hydra, lost, ...band, { x: hero.x, y: hero.y, size: RANK_SIZE, picture: actorPicture(n, 0, { ...hero.pose, isArmed: time < HACK.runs }) }])}</g>`;
 }
 
-// ---- Somebody has laid water beside the skeletons. The last one of the band looks into it, leans over too far, and falls in. Only his skull comes up again, looks around, and sinks.
-const DUNK = { lasts: 10.4, walks: [0.2, 1.8], leans: 3.4, falls: [3.4, 3.9], sinks: [8.4, 9.2] };
-DUNK.sounds = [[1.2, "teeth"], [DUNK.falls[1] - 0.05, "splash"]];
-const rings = (x, y, age, wide) => times(2, (i) => { const part = age - i * 0.4; return part > 0 && part < 1.4 ? `<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(wide * (0.4 + part)).toFixed(1)}" ry="${(wide * 0.36 * (0.4 + part)).toFixed(1)}" fill="none" stroke="#e6fbf7" stroke-width="1.600" opacity="${(1 - part / 1.4).toFixed(2)}"/>` : ""; }).join("");
-// Everything is measured from the middle of the tile of the band. "water" is where the lake is deep.
-function dunkPicture(time, n, { count, water }) {
-  const who = count - 1, from = rankAt(who), way = Math.sign(water.x) || 1;
-  const far = Math.hypot(water.x - from.x, water.y - from.y) || 1;
-  const shore = { x: water.x - (24 * (water.x - from.x)) / far, y: water.y - 14 - (14 * (water.y - from.y)) / far };
-  const walked = between(time, ...DUNK.walks), fell = between(time, ...DUNK.falls);
-  const leans = between(time, 2, 2.5) * (1 + 0.35 * Math.sin((time - 2) * 7)) * 26 + 100 * fell;
-  const isIn = fell >= 1, since = time - DUNK.falls[1];
-  const place = fell > 0 ? { x: blend(shore.x, water.x, fell), y: blend(shore.y, water.y, fell) - 12 * Math.sin(Math.PI * fell) } : { x: blend(from.x, shore.x, walked), y: blend(from.y, shore.y, walked) };
-  const pose = walked < 1 ? { stride: walked > 0 ? 1 : 0 } : { arm: fell > 0 ? -60 + 60 * (n % 2) : 10, jaw: time > 2.6 ? 0.8 : 0, tilt: 12 };
-  const clumsy = !isIn && { ...place, size: RANK_SIZE, picture: `<g transform="translate(0,18) rotate(${(way * leans).toFixed(0)}) translate(0,-18)">${actorPicture(n, who, { ...pose, facing: way })}</g>` };
-  // His skull bobs on the water. It looks to one side and to the other, and bubbles rise when it sinks.
-  const sinks = between(time, ...DUNK.sinks);
-  const bob = 2.5 * Math.sin(since * 4), looks = Math.floor(since / 1.3) % 2 ? -1 : 1;
-  const comesUp = between(since, 0.5, 1);
-  const deep = 15 * (1 - comesUp) + 17 * sinks;
-  const skull = isIn && comesUp > 0 && sinks < 1 ? `<clipPath id="waterline"><rect x="-20" y="-40" width="40" height="42"/></clipPath><g transform="translate(${water.x.toFixed(1)},${water.y.toFixed(1)})"><ellipse cy="2" rx="11" ry="3.400" fill="#3f8f97" opacity=".55"/><g clip-path="url(#waterline)"><g transform="translate(0,${(bob + deep).toFixed(1)}) rotate(${(8 * Math.sin(since * 2.6)).toFixed(0)}) scale(${1.05 * looks},1.050)">${skullPicture(since > 1.6 && n % 6 < 3 ? 0.8 : 0.1)}</g></g><path d="M-10,2q5,-2 10,0t10,0" fill="none" stroke="#e6fbf7" stroke-width="1.600"/></g>` : "";
-  const shield = isIn && sinks < 1 ? at(+(water.x - 17 * way).toFixed(1), +(water.y + 4 + bob * 0.6).toFixed(1), 0.6, `<g transform="scale(1,.55)" opacity="${(1 - sinks).toFixed(2)}">${SHIELD}</g>`) : "";
-  const bubbles = sinks > 0 ? times(5, (i) => { const part = (time - DUNK.sinks[0]) * 1.1 - i * 0.18; return part > 0 && part < 1 ? `<circle cx="${(water.x + 9 * (luck(i * 3.1) - 0.5)).toFixed(1)}" cy="${(water.y - 9 * part).toFixed(1)}" r="${(1.2 + 1.6 * luck(i)).toFixed(1)}" fill="#e6fbf7" fill-opacity=".5" stroke="#fff" stroke-width=".6" opacity="${(1 - part).toFixed(2)}"/>` : ""; }).join("") : "";
-  // The others look after him, jump at the splash, look at each other, and laugh until their jaws clatter.
-  const band = times(count - 1, (i) => {
-    const jumps = since > 0 && since < 0.5 ? 9 * Math.sin(Math.PI * 2 * since) : 0;
-    const laughs = since > 2.6 && time < 9.4;
-    const facing = since > 1 && since < 2.6 ? (i % 2 ? 1 : -1) : way;
-    return { ...rankAt(i), size: RANK_SIZE, picture: actorPicture(n, i, { facing, hop: jumps + (laughs && (n + i) % 4 === 0 ? 4 : 0), jaw: laughs ? (n + i) % 2 : since > 0 && since < 1 ? 1 : 0, tilt: laughs ? -12 : since > 1 && since < 2.6 ? 8 : 0, arm: laughs ? 40 : undefined }) };
-  });
-  return `${isIn ? rings(water.x, water.y + 3, since, 17) : ""}${sinks > 0 ? rings(water.x, water.y + 3, time - DUNK.sinks[0], 11) : ""}${shield}${skull}${bubbles}${inDepth([...band, clumsy])}${isIn ? splashAt(water.x, water.y, since / 1.1) : ""}`;
-}
 
 // ---- A Harpy steals the skull of a skeleton and flies a round. He stumbles after her, until she lets it fall.
 const THEFT = { lasts: 12.2, grabs: 2.1, rounds: [3, 8], drops: 8, twists: [9.7, 10.2] };
@@ -14491,7 +14477,6 @@ class Strangers {
   }
   begin() {
     this.time = 0;
-    this.laid = undefined; // how many tiles lay there when we looked last
     this.all = new Map(); // for each strange land, by its square: how its creature goes
     this.meetings.begin();
   }
@@ -14526,34 +14511,10 @@ class Strangers {
   }
   // Something was built on the tile where it rests.
   isCrowdedOut(one) {
-    return HABITS[one.kind].roams && !one.isWet && !one.to && !one.goal && one.path.length === 0 && !isSameSquare(one.at, one.home) && this.isFull(one, one.at);
+    return HABITS[one.kind].roams && !one.to && !one.goal && one.path.length === 0 && !isSameSquare(one.at, one.home) && this.isFull(one, one.at);
   }
   creature(kind, count, home, rose) {
     return { kind, count, extra: 0, tired: 0, hurt: null, regrows: 0, healed: -99, home, at: home, to: null, path: [], goal: null, turn: this.all.size % 3, since: this.time, rest: ROAMS.rests[0], rose, poked: -99, facing: 1 };
-  }
-  // The quest: somebody has just laid water beside skeletons that are out. "goal" keeps them there until the scene.
-  lookForWater() {
-    const { game, canMove } = this.page;
-    const isNew = this.laid !== undefined && game.laid > this.laid;
-    this.laid = game.laid;
-    if (!isNew || !canMove) return;
-    for (const band of this.all.values()) {
-      const place = band.to ?? band.at;
-      if (band.kind !== "teeth" || band.isWet || band.count === 0 || isSameSquare(place, band.home) || this.meetings.isActing(band)) continue;
-      const prize = game.splash(band.home, place);
-      if (!prize) continue;
-      this.page.signs.coming.push(prize);
-      this.meetings.callToWater(band, place, prize);
-      return;
-    }
-  }
-  // Whoever fell into the water climbs out of the earth at home, and stays there from now on.
-  climbOut(band) {
-    band.count--;
-    const { row, column } = band.home;
-    this.all.set(`${squareKey(row, column)} wet`, Object.assign(this.creature("teeth", 1, band.home, this.time), { isWet: true, who: band.count }));
-    if (this.page.view.isNearScreen(middleOf(band.home).x, middleOf(band.home).y)) this.page.sounds.once("teeth");
-    if (band.count === 0) band.at = band.home;
   }
   // ---------- Ways over the map
   cardOn({ row, column }) {
@@ -14619,7 +14580,7 @@ class Strangers {
   step(seconds) {
     const before = this.time;
     this.time += seconds;
-    for (const one of this.all.values()) if (HABITS[one.kind].roams && !one.isWet && !this.meetings.isActing(one)) this.go(one, seconds);
+    for (const one of this.all.values()) if (HABITS[one.kind].roams && !this.meetings.isActing(one)) this.go(one, seconds);
     this.meetings.step();
     this.draw((one) => Strangers.numberAt(one, this.time) !== Strangers.numberAt(one, before));
   }
@@ -14703,10 +14664,9 @@ class Strangers {
   // They climb out of the earth. A poke lets them fall to pieces, and they put themselves together again.
   skeletons(one, { n, poke, rose, walks }) {
     const falls = poke === 0 ? 0 : poke < 0.2 ? poke / 0.2 : poke < 0.55 ? 1 : 1 - limit((poke - 0.55) / 0.35);
-    return ranksOf(one.isWet ? one.who + 1 : one.count, (who) => {
-      if (one.isWet && who !== one.who) return "";
+    return ranksOf(one.count, (who) => {
       const up = limit((rose - who * 0.25) / 0.7);
-      return up > 0 ? skeletonPicture(n, { who, up: one.isWet ? limit((rose - 0.3) / 0.7) : up, walks: one.to !== null, falls: limit(falls * 1.15 - who * 0.02), strikes: rose > 2.6 && rose < 3.6, facing: walks ? one.facing : who % 2 ? 1 : -1, isMixed: one.hurt === "mixed" && who % 2 === 0 }) : "";
+      return up > 0 ? skeletonPicture(n, { who, up, walks: one.to !== null, falls: limit(falls * 1.15 - who * 0.02), strikes: rose > 2.6 && rose < 3.6, facing: walks ? one.facing : who % 2 ? 1 : -1, isMixed: one.hurt === "mixed" && who % 2 === 0 }) : "";
     });
   }
   static hurtHarpy({ hurt }, n, picture) {
@@ -14816,9 +14776,7 @@ const MEETINGS = {
   hack: { ...HACK, who: ["hydra", "teeth"], picture: hackPicture },
   theft: { ...THEFT, who: ["harpies", "teeth"], picture: theftPicture },
 };
-const AT_THE_WATER = { ...DUNK, picture: dunkPicture }; // not by chance: only when somebody lays water beside them
-const filmOf = ({ kind, fight }) => (fight ? FIGHTS[fight.kind].wins[fight.wins] : filmFor(kind));
-const filmFor = (kind) => MEETINGS[kind] ?? AT_THE_WATER;
+const filmOf = ({ kind, fight }) => (fight ? FIGHTS[fight.kind].wins[fight.wins] : MEETINGS[kind]);
 const shuffled = (all) => all.map((one) => [Math.random(), one]).sort(([a], [b]) => a - b).map(([, one]) => one);
 // Brings two of the creatures together now and then, and lets them play a scene. It changes nothing in the game: no points, no popup, and nobody waits for it.
 // "date": two are on their way to each other. "scene": they play. There is never more than one of both.
@@ -14831,7 +14789,6 @@ class Meetings {
     this.date = null;
     this.scene = null;
     this.last = null; // the kind of the last scene
-    this.waiting = null; // the skeletons who have seen the water, while another scene ends
     this.next = ROAMS.firstMeeting;
     this.due = this.next; // since when they look for a scene
     this.nextFight = 0;
@@ -14844,7 +14801,7 @@ class Meetings {
     const { strangers, date } = this, now = this.scene ?? date;
     if (!now) return;
     const isGone = now.places.some(({ square }) => !strangers.cardOn(square));
-    if (isGone || (date && !date.prize && date.places.some(({ one, square }) => strangers.isFull(one, square)))) this.part();
+    if (isGone || (date && date.places.some(({ one, square }) => strangers.isFull(one, square)))) this.part();
   }
   step() {
     if (this.scene) this.play();
@@ -14856,7 +14813,7 @@ class Meetings {
   // ---------- Who meets, and where
   // Not the same scene twice, if another one is possible.
   arrange() {
-    const { all, time } = this.strangers, isOut = (kind) => MEETINGS[kind].who.every((name) => [...all.values()].some((one) => one.kind === name && !one.isWet));
+    const { all, time } = this.strangers, isOut = (kind) => MEETINGS[kind].who.every((name) => [...all.values()].some((one) => one.kind === name));
     const kinds = Object.keys(MEETINGS).filter(isOut).sort((a, b) => (a === this.last) - (b === this.last) || Math.random() - 0.5);
     const isPatient = kinds.length > 1 && time - this.due < ROAMS.pause[0]; // the other scene may be possible soon
     for (const kind of kinds) {
@@ -14870,7 +14827,7 @@ class Meetings {
   // The daily fight: each pair of rivals that can reach each other has the same chance.
   arrangeFight() {
     const { strangers } = this, { all, time } = strangers;
-    const ready = [...all.values()].filter((one) => !one.isWet && one.count > 0 && one.path.length === 0 && !one.tired && time - one.rose > 6);
+    const ready = [...all.values()].filter((one) => one.path.length === 0 && !one.tired && time - one.rose > 6);
     const pairs = Object.entries(FIGHTS).flatMap(([kind, { who }]) => ready.filter((one) => one.kind === who[0]).flatMap((guest) => ready.filter((other) => other.kind === who[1] && this.areRivals(guest, other)).map((other) => ({ kind, cast: [guest, other] }))));
     for (const { kind, cast } of shuffled(pairs)) {
       const date = this.stageFor(kind, cast, FIGHT.together);
@@ -14909,7 +14866,7 @@ class Meetings {
   // The best place where these two can meet soon, or null. "places" says who goes where, and by which way.
   placeFor(kind, most = ROAMS.together) {
     const { all, time } = this.strangers;
-    const [guests, bands] = MEETINGS[kind].who.map((name) => [...all.values()].filter((one) => one.kind === name && !one.isWet && !one.tired && one.path.length === 0 && one.count > 0 && time - one.rose > 6));
+    const [guests, bands] = MEETINGS[kind].who.map((name) => [...all.values()].filter((one) => one.kind === name && !one.tired && one.path.length === 0 && time - one.rose > 6));
     const found = guests.flatMap((guest) => bands.flatMap((band) => this.placesFor(kind, guest, band)));
     return this.bestOf(found, most);
   }
@@ -14951,17 +14908,6 @@ class Meetings {
     date.cast.forEach((one, i) => Object.assign(one, { goal: date.places[i].square, path: [] }));
     this.wait();
   }
-  // They stay where they are, or go there with their last step. Two who were on their way to each other forget it, but a scene comes to its end first.
-  callToWater(band, square, prize) {
-    const date = { kind: "dunk", cast: [band], places: [{ one: band, square }, { one: null, square: prize.square }], prize };
-    if (this.scene) {
-      Object.assign(band, { goal: square, path: [] });
-      this.waiting = date;
-    } else {
-      if (this.date) this.part();
-      this.call(date);
-    }
-  }
   // Whoever was still walking when it was called finds its way when it arrives.
   wait() {
     const { strangers, date } = this;
@@ -14975,19 +14921,15 @@ class Meetings {
     const { strangers } = this;
     const { time } = strangers;
     const { cast, prize } = this.scene ?? this.date, hasFought = Boolean(this.scene?.fight);
-    if (prize) this.pay(prize); // also when it was called off
+    if (prize) this.pay(prize); // also when a god has ended it
     for (const one of cast) Object.assign(one, { goal: null, path: [], since: time, rest: hasFought ? 1 : strangers.restOf(one), ...(hasFought && { tired: strangers.page.game.mornings }) });
     if (hasFought) this.showThrough(false);
     this.scene = null;
     this.date = null;
     this.next = time + Strangers.anyBetween(ROAMS.pause);
     this.due = this.next;
-    const { waiting } = this;
-    this.waiting = null;
-    if (waiting?.places.every(({ square }) => strangers.cardOn(square))) this.call(waiting);
-    else if (waiting) this.pay(waiting.prize);
   }
-  // The points of the quest fly to whoever laid the water, once.
+  // The points fly to whoever laid the winner, once.
   pay(prize) {
     if (prize.isPaid) return;
     prize.isPaid = true;
@@ -14997,8 +14939,7 @@ class Meetings {
   open() {
     const { strangers, date } = this;
     const { kind, cast, places, side, fight } = date;
-    let { prize } = date;
-    const [guest, band = guest] = cast;
+    const [guest, band] = cast;
     const start = Math.ceil(strangers.time * STOP_MOTION) / STOP_MOTION;
     const spot = middleOf(kind === "hack" ? guest.at : band.at);
     const about = { count: band.count };
@@ -15009,10 +14950,9 @@ class Meetings {
     if (kind === "hack") {
       const to = middleOf(places[2].square);
       Object.assign(about, { side, heads: Meetings.headsOf(strangers, guest), inWater: strangers.swims(guest), flee: { x: (to.x - spot.x) * side, y: to.y - spot.y } });
-    } else if (kind === "dunk") Object.assign(about, { water: Meetings.waterFrom(strangers.cardOn(places[1].square), spot, middleOf(places[1].square)) });
-    else if (["sneak", "hiss"].includes(kind)) Object.assign(about, { count: guest.count, heads: Meetings.headsOf(strangers, guest), from: { x: middleOf(guest.at).x - spot.x, y: middleOf(guest.at).y - spot.y } });
+    } else if (["sneak", "hiss"].includes(kind)) Object.assign(about, { count: guest.count, heads: Meetings.headsOf(strangers, guest), from: { x: middleOf(guest.at).x - spot.x, y: middleOf(guest.at).y - spot.y } });
     else Object.assign(about, { bumps: kind === "theft" ? bumpsOf(band.count) : [], heads: Meetings.headsOf(strangers, band), inWater: strangers.swims(band), from: Meetings.roundOf(guest, start, spot), to: Meetings.roundOf(guest, start + filmOf(date).lasts, spot) });
-    if (fight) prize = this.promise(fight, about, spot);
+    const prize = fight ? this.promise(fight, about, spot) : null;
     this.scene = { kind, cast, places, prize, fight, flee: places[2]?.square, spot, start, heard: 0, about };
     this.date = null;
     if (kind in MEETINGS) this.last = kind;
@@ -15027,12 +14967,6 @@ class Meetings {
   static headsOf(strangers, one) {
     return 5 + (strangers.pokedFor(one) > HEADS_STAY ? 0 : one.extra);
   }
-  // Where the water of this tile is deep, seen from the spot: near the sides that are lake, or in the middle when they lie opposite.
-  static waterFrom({ edges }, spot, middle) {
-    const wet = ALL_SIDES.filter((side) => edges[side] === LAKE);
-    const [x, y] = ["column", "row"].map((axis) => wet.reduce((sum, side) => sum + SIDES[side][axis], 0) * (wet.length === 1 ? 32 : 24));
-    return { x: middle.x + x - spot.x, y: middle.y + y - spot.y };
-  }
   // Where the two Harpies fly around their place at this moment, seen from this spot.
   static roundOf(one, time, spot) {
     const { x, y } = middleOf(one.at);
@@ -15045,7 +14979,7 @@ class Meetings {
     const { page, time } = this.strangers;
     const { start, spot, heard, prize } = this.scene;
     const { sounds, lasts, decides } = filmOf(this.scene);
-    if (prize && time - start >= (this.scene.fight ? decides + EMBLEM_LEAVES : DUNK.falls[1])) this.pay(prize);
+    if (prize && time - start >= decides + EMBLEM_LEAVES) this.pay(prize);
     if (heard < sounds.length && time - start >= sounds[heard][0]) {
       this.scene.heard++;
       if (page.view.isNearScreen(spot.x, spot.y)) page.sounds.once(sounds[heard][1]);
@@ -15065,7 +14999,6 @@ class Meetings {
   close() {
     const { strangers } = this;
     const { kind, cast: [guest, band], flee, about, fight } = this.scene;
-    if (kind === "dunk") strangers.climbOut(guest);
     if (fight) this.scene.cast[1 - fight.wins].hurt = FIGHTS[fight.kind].wins[fight.wins].hurts;
     if (guest.hurt === "cut") guest.extra = 0;
     else if (kind === "hack") {
@@ -15077,7 +15010,6 @@ class Meetings {
   // The part of the map around the spot of the scene in which it plays: the Hydra stands at one side, and the skeletons run away on the other.
   get sheet() {
     const { kind, about } = this.scene;
-    if (kind === "dunk") return [Math.min(-90, about.water.x - 50), Math.min(-90, about.water.y - 95), 180 + Math.max(0, Math.abs(about.water.x) - 40), 170 + Math.max(0, Math.abs(about.water.y) - 20)];
     if (kind !== "hack") return [-180, -185, 360, 340];
     return about.side === 1 ? [-90, -175, 350, 350] : [-260, -175, 350, 350];
   }
@@ -17361,7 +17293,7 @@ class Update {
     if (newer === null) return;
     byId("update").disabled = isLoading;
     const [title, small] = isLoading ? [`Loading version ${newer}`, "A few seconds"] : [`New version ${newer}`, hasFailed ? "It did not come. Play, or tap again" : "Tap to load it"];
-    byId("update").innerHTML = `<span><b>${title}</b><small>${small}</small></span>`;
+    byId("update").innerHTML = `<span>${title}<small>${small}</small></span>`;
     byId("newer").innerHTML = `<b>Version ${newer} is ready.</b><br>You can load it before your next game.`;
   }
 }
@@ -17422,7 +17354,7 @@ class Controls {
     document.querySelector("#market svg").innerHTML = this.page.painter.cardPicture(new Card("PRRR"));
     document.querySelector("#beast svg").innerHTML = MINOTAUR;
     document.querySelector("#circe svg").innerHTML = CIRCE;
-    document.querySelector("#strangeRules [data-fight]").innerHTML = CROSSED_SWORDS;
+    document.querySelector("#strangeRules [data-fight]").innerHTML = KO.picture;
     for (const svg of document.querySelectorAll("#strangeRules [data-strange]")) svg.innerHTML = STRANGERS[svg.dataset.strange].face(4);
     for (const text of document.querySelectorAll("#rulebook :is(p, td)"))
       if (text.innerHTML.includes("{")) text.innerHTML = Explainer.inSymbols(text.innerHTML);
@@ -18181,115 +18113,55 @@ const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
 page.controls = new Controls(page);
-// ---------- Only in this mock-up: Owls play the beginning of a game at once, until the strange lands lie on the map. Four buttons open the popups.
-function playBefore(seed) {
-  const usual = Math.random;
-  const chance = (one) => { for (let i = 0; i < 5; i++) one = (one * 16807) % 2147483647; return () => (one = (one * 16807) % 2147483647) / 2147483647; };
-  Math.random = chance(seed * 131 + 9001);
-  try {
-    const game = Game.for(2, new Rival("Owl"), true);
-    game.pile.gateAt = null; // the underworld has nothing to do with the fights
-    const strange = game.pile.cards.filter((edges) => edges === STRANGE);
-    game.pile.cards = game.pile.cards.filter((edges) => edges !== STRANGE);
-    const owls = times(2, (i) => new Rival("Owl", chance(seed * 7 + i * 5000 + 31)));
-    const seen = () => game.board.cards.filter(({ card }) => card.isStrange).length;
-    let isPut = false;
-    while (!game.over && game.laid < 80 && !(seen() >= 4 && game.player === 1)) {
-      if (!isPut && game.laid >= 34) {
-        game.pile.cards.push(...strange.slice(0, 4));
-        game.pile.cards.unshift(...strange.slice(4));
-        game.pile.strange = ["hydra", "teeth", "harpies", "fleece", "fleece", "harpies", "teeth", "hydra"];
-        isPut = true;
-      }
-      const owl = owls[game.player - 1];
-      game.rival = owl;
-      for (let deed = game.rivalsDeed, i = 0; deed && i < 9; deed = game.rivalsDeed, i++) game.act(deed);
-      game.reveal();
-      if (!game.hand) break;
-      const move = owl.chooseMove(game.viewForRival);
-      game.prepare(move);
-      game.choose(move.row, move.column);
-      game.choose(move.row, move.column);
-    }
-    game.rival = null;
-    return game;
-  } finally {
-    Math.random = usual;
-  }
-}
-const DEMO_SEED = 17;
-function showDemo(seed = DEMO_SEED) {
-  const game = playBefore(seed);
-  game.board.minotaur.story = {};
-  if (game.scourges) game.scourges.story = {};
-  Object.assign(game.score, { lastReward: null, lastFinished: [], lastExtras: [], lastLosses: [] }); // what the last tile brought is long over
-  Object.assign(game.civilisation, { paid: [], brought: [], withheld: [] });
-  game.newest = { row: 0, column: 0 };
-  game.civilisation.ages.opening = null; // this age was welcomed long ago
-  game.fight.isOver = true; // the next one comes tomorrow, or with a button
+// ---------- Only in this mock-up: small maps where one tile is missing, and the three KO icons.
+// The owner of each tile from the top, and who lays the missing one, which is the first.
+const RANGES = { shared: { land: "M", owners: [2, 1, 1, 2] }, big: { land: "M", owners: [2, 1, 1, 1, 1, 1, 1, 1] }, grove: { land: "O", owners: [1, 1, 1, 1, 2, 1] } };
+const demoCards = (land, many) => times(many, (i) => (i === 0 ? `PP${land}P` : i === many - 1 ? `${land}PPP` : `${land}P${land}P`));
+function showRange(name) {
+  const { land, owners } = RANGES[name], game = Game.for(2, null, true);
+  game.pile.gateAt = null;
+  game.board.squares.clear();
+  demoCards(land, owners.length).forEach((edges, i) => { if (i > 0) game.board.put(new Card(edges), i, 0, owners[i]); });
+  game.board.put(new Card("PPPP"), 1, 1, 2);
+  game.board.put(new Card("PPPP"), 1, -1, 1);
+  game.player = owners[0];
+  game.pile.cards.push(`PP${land}P`);
+  game.newest = { row: 1, column: 1 };
+  game.reveal();
+  Object.defineProperty(game.hand, "hasTreasury", { value: false }); // only the goods of the land
   page.view.wishes.two = false;
   page.start(game);
   page.settle();
   page.view.showWholeMap(0);
 }
-// A button goes to the land of a monster and opens its popup, as a tap on the land does.
-function showPopup(kind) {
-  const placed = page.game.board.cards.find(({ card }) => card.holds === kind), { view, strangers } = page;
-  if (!placed) return;
-  const { width, height } = view.freePart(), middle = middleOf(placed);
-  view.stopGlide();
-  view.middle = { x: middle.x, y: middle.y - 90 };
-  view.cardSize = Math.min(width / 3.2, height / 4, 170);
-  view.look();
-  strangers.tell(placed);
+function showKo(look) {
+  KO.picture = KO_LOOKS[look];
+  const game = Game.for(2, null, true);
+  game.pile.gateAt = null;
+  game.board.squares.clear();
+  ["hydra", "teeth", "harpies", "fleece"].forEach((holds, i) => { game.board.put(new Card(STRANGE, holds), Math.floor(i / 2) * 2, (i % 2) * 2, 1 + (i % 2)); game.tricks.set(squareKey(Math.floor(i / 2) * 2, (i % 2) * 2), holds === "fleece" ? { points: 5, player: 2 } : { goods: "MM", player: 1 + (i % 2) }); });
+  for (const [row, column] of [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]]) game.board.put(new Card("PPPP"), row, column, 1);
+  game.newest = { row: 1, column: 1 };
+  page.view.wishes.two = false;
+  page.start(game);
+  page.settle();
+  page.view.showWholeMap(0);
+  page.strangers.tell(game.board.at(0, 0));
 }
-// Calls two rivals together at once: each stands one tile from its place, so that one sees them come. The endings take turns, and chance says which one is first.
-const nextEnding = Object.fromEntries(Object.keys(FIGHTS).map((kind) => [kind, Math.random() < 0.5 ? 0 : 1]));
-function callFight(kind) {
-  const { strangers, view, game } = page, { meetings } = strangers;
-  if (!page.moving) page.setMoving(true);
-  if (meetings.scene || meetings.date) meetings.part();
-  for (const one of strangers.all.values()) Object.assign(one, { tired: 0, hurt: false, regrows: 0, extra: 0, rose: Math.min(one.rose, strangers.time - 60), poked: Math.min(one.poked, strangers.time - 10), to: null, path: [], goal: null, since: strangers.time });
-  const { who } = FIGHTS[kind], all = [...strangers.all.values()];
-  const rivals = all.filter((one) => one.kind === who[0]).flatMap((guest) => all.filter((one) => one.kind === who[1] && meetings.areRivals(guest, one)).map((other) => [guest, other]));
-  const dates = rivals.map((cast) => meetings.stageFor(kind, cast, 99)).filter(Boolean);
-  const date = dates.length > 0 ? leastBy(dates, ({ far }) => far) : null;
-  if (!date) return;
-  date.cast.forEach((one, i) => { if (date.places[i].before) one.at = date.places[i].before.square; });
-  const wins = nextEnding[kind];
-  nextEnding[kind] = 1 - wins;
-  game.decideFight = (players) => { delete game.decideFight; return game.decideFight(players, () => (wins === 0 ? 0 : 0.9)); };
-  meetings.call({ ...date, fight: { kind } });
-  const middle = date.kind === "hack" ? onWay(middleOf(date.places[0].square), middleOf(date.places[1].square), 0.5) : middleOf(date.places[1].square);
-  const { width, height } = view.freePart();
-  view.stopGlide();
-  view.glideTo({ middle: { x: middle.x, y: middle.y - 25 }, cardSize: Math.min(width / 3.2, height / 2.9, 210) });
-}
-const pairPicture = (one, other) => `<svg viewBox="-50 -44 150 72" aria-hidden="true">${one}${other}</svg>`;
-const FIGHTERS = { hydraTeeth: pairPicture(at(-8, 6, 0.8, hydraPicture(4, { walks: true, facing: -1 })), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 }))), harpiesTeeth: pairPicture(at(-8, 0, 1.05, harpyPicture(5)), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 }))), harpiesDragon: pairPicture(at(-16, 0, 1.05, harpyPicture(5)), at(66, 6, 0.95, dragonPicture(4, { wakes: 1 }))) };
 const calls = document.createElement("div");
 calls.id = "calls";
-calls.innerHTML = `<style>#calls{position:absolute;z-index:3;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}#calls button{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:2px 10px;border:2px solid #d9a92e;border-radius:28px;background:#fff8e2;box-shadow:0 3px 10px #0004;color:#17375e}#calls svg{position:static;width:60px;height:48px;overflow:visible;color:#17375e;font-weight:700}#calls button{font-size:22px}@media(min-width:561px){#calls{flex-direction:row;right:230px}}@media(max-width:560px),(max-height:560px){#calls{gap:5px;right:6px;top:6px}#calls button{min-height:44px;padding:2px 8px}#calls svg{width:46px;height:36px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>` + ["hydra", "teeth", "harpies", "fleece"].map((kind) => `<button data-call="${kind}" aria-label="${STRANGERS[kind].name}"><svg viewBox="${STRANGERS[kind].box}" aria-hidden="true">${STRANGERS[kind].face(4)}</svg></button>`).join("") + Object.entries(FIGHTERS).map(([kind, picture]) => `<button data-fight="${kind}" aria-label="A fight">${picture}</button>`).join("") + `<button data-call="rules" aria-label="How to play">?</button>`;
+calls.innerHTML = `<style>#calls{position:absolute;z-index:4;left:12px;top:180px;display:flex;flex-direction:column;gap:6px}#calls button{display:grid;place-items:center;width:62px;min-height:52px;margin:0;padding:2px;border:2px solid #d9a92e;border-radius:16px;background:#fff8e2;box-shadow:0 3px 10px #0004;color:#17375e;font-size:13px;font-weight:700;line-height:1.1}#calls svg{position:static;width:54px;height:42px}@media(max-width:560px){#calls{top:auto;bottom:150px;left:4px;right:4px;flex-direction:row;justify-content:center;gap:4px}#calls button{width:50px;min-height:44px;font-size:11px}#calls svg{width:46px;height:34px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>`
+  + [["shared", "2 + 2 tiles"], ["big", "7 + 1 tiles"], ["grove", "5 + 1 grove"]].map(([name, words]) => `<button data-range="${name}">${words}</button>`).join("")
+  + Object.entries(KO_LOOKS).map(([name, picture]) => `<button data-ko="${name}" aria-label="KO ${name}"><svg viewBox="${KO.box}" aria-hidden="true">${picture}</svg>${name}</button>`).join("") + `<button data-rules>?</button>`;
 document.querySelector("main").append(calls);
-calls.addEventListener("click", ({ target }) => {
-  const { call: kind, fight } = target.closest("button")?.dataset ?? {};
-  if (fight) callFight(fight);
-  if (kind === "rules") { byId("help").click(); byId("strangeRules").scrollIntoView(); }
-  else if (kind) showPopup(kind);
+calls.addEventListener("click", (event) => {
+  const { range, ko, rules } = event.target.closest("button")?.dataset ?? {};
+  event.stopPropagation();
+  if (range) showRange(range);
+  if (ko) showKo(ko);
+  if (rules !== undefined) { byId("help").click(); byId("civRules").scrollIntoView(); }
 });
-// Three colours for the meadows: today's, and the same yellow a bit lighter and lighter still.
-const MEADOWS = { "87": "#efe2a6", A: "#f2e8b8", B: "#f5eec9" };
-const swatches = document.createElement("div");
-swatches.id = "swatches";
-swatches.innerHTML = `<style>#swatches{position:absolute;z-index:3;left:12px;top:185px;display:flex;flex-direction:column;gap:8px}#swatches button{width:56px;height:52px;min-height:0;margin:0;padding:0;border:2px solid #17375e;border-radius:14px;color:#17375e;font-size:19px;font-weight:700;box-shadow:0 3px 10px #0004}#swatches [aria-pressed=true]{outline:4px solid #d9a92e}@media(max-width:560px),(max-height:560px){#swatches{left:6px;top:125px;gap:5px}#swatches button{width:46px;height:44px;font-size:16px}}body:is(.turning,:has(dialog[open])) #swatches{display:none}</style>` + Object.entries(MEADOWS).map(([name, color]) => `<button data-meadow="${name}" aria-label="Meadow ${name}" style="background:${color}">${name}</button>`).join("");
-document.querySelector("main").append(swatches);
-function paintMeadows(name) {
-  document.documentElement.style.setProperty("--meadow", MEADOWS[name]);
-  for (const one of swatches.querySelectorAll("button")) one.setAttribute("aria-pressed", one.dataset.meadow === name);
-}
-swatches.addEventListener("click", ({ target }) => { const name = target.closest("button")?.dataset.meadow; if (name) paintMeadows(name); });
-paintMeadows("A");
-Controls.prototype.askWhoPlays = () => showDemo();
+Controls.prototype.askWhoPlays = () => showRange("shared");
 page.controls.askWhoPlays();
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));

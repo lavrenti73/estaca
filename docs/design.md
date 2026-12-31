@@ -1794,6 +1794,13 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1139 | Page | Emblems and suns in the row of a tile are 0.93 of their size before (`SIGN_SIZE`): 28 instead of 30 pixels on a tile of 150. Their middles, and the part of a sun that a finger can tap, stay. | R613 | Test |
 | D1140 | Page | The ground of every meadow has one colour of its own (`MEADOW_GROUND`), and islets and the shore keep the sand. The student refused three mixes of yellow and green: "now is still better". So it is the yellow of version 87 (`#efe2a6`), a bit lighter: `#f2e8b8`. | R614 | Test |
 | D1141 | Page | The button for a new version (D766) has the sand and the half-bold letters (600) of the buttons for the players, corners of 16 and an edge of 2 in the orange of the sunset. Before, bold inside a half-bold button became 900. (It changes D1004: this button is no longer one of the orange ones.) | R615 | Test |
+| D1142 | Civilisation | A closed land pays each player for their own tiles, one good a tile: a lake fish, a labyrinth bronze, a grove wood, wood, oil and a range stone, stone, bronze, always in this order and then from the start again. A tile of nobody pays nobody. (It replaces D815 and D816.) | R616, R618 | Test |
+| D1143 | Civilisation | Whoever closes the land gets one good more: fish, oil or bronze. | R617 | Test |
+| D1144 | Civilisation | After a god or a stone has broken a closed land, only its new tiles pay when it is closed again, as with the points. The bonus comes again. | R616 | Test |
+| D1145 | Rival | The Fox counts the goods of each player by their tiles, and the bonus for whoever closes. (It replaces D818.) | R616, R617, R618 | Test |
+| D1146 | Page | Each good rises from the tile that pays it, in the colour of its owner, and the bonus beside it on the last tile. (It replaces the two lines of D827.) | R619 | Test |
+| D1147 | Page | The popup of an open land has a row with the emblem of each player and the goods of their tiles so far, and a row with the golden ring and "+1" with the good for whoever closes it. | R619 | Test |
+| D1148 | Page | The KO icon stands first in the row of the daily fight, before the faces and "+5". A screen reader still says "Daily fight won". "How to play" shows the icon in place of the crossed swords and names it. | R620 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
@@ -1919,3 +1926,37 @@ A wilder mix leaves most structures open (5.9 to 9.9 closed, 3.6 to 5.4 shades).
 A game has 4 to 5 fights, a long one 8. The first comes on about the third day, when two rivals are out.
 
 **The calmer Harpies**, 12 late maps of 20 minutes each: very short rests fell from 97 to 21, and nearly all that are left come right after a scene, when somebody stands where there is no room.
+
+## Step 77: what it changes when every tile pays its owner, simulated
+
+Whole games, played by the programs alone. Goods from closed lands, for one player.
+
+| Game | Rule | Goods | Bronze | Players without bronze | Buildings a game | Second, third, fourth age after | Colossus finished | Points |
+|---|---|---|---|---|---|---|---|---|
+| Two Owls, 200 games | 89 | 35.1 | 6.5 | 0% | 10.8 | 25, 48, 66 tiles | 86% | 328 |
+| | **new** | 33.6 | 6.7 | 0% | 9.5 | 26, 49, 69 | 86% | 327 |
+| Three Owls, 120 | 89 | 23.3 | 4.4 | 2% | 11.4 | 20, 38, 53 | 98% | 212 |
+| | **new** | 21.6 | 4.3 | 2% | 9.9 | 20, 40, 56 | 98% | 206 |
+| Four Owls, 120 | 89 | 17.9 | 3.3 | 6% | 11.6 | 17, 31, 45 | 100% | 157 |
+| | **new** | 16.1 | 3.1 | 4% | 10.7 | 16, 30, 46 | 100% | 153 |
+| Four Owls with War, 80 | 89 | 18.0 | 3.4 | 4% | 11.1 | 18, 31, 43 | 100% | 157 |
+| | **new** | 16.2 | 3.1 | 5% | 10.9 | 16, 30, 46 | 100% | 157 |
+| Long, two Owls, 80 | 89 | 60.3 | 10.9 | 0% | 21.6 | 33, 64, 94 | 95% | 559 |
+| | **new** | 57.2 | 11.0 | 0% | 17.7 | 34, 66, 96 | 95% | 543 |
+| Owl and Fox, 160 | 89 | 38.4 | 7.6 | 0% | 11.8 | 23, 44, 62 | 90% | 359 |
+| | **new** | 35.8 | 7.4 | 0% | 9.9 | 23, 44, 64 | 91% | 351 |
+
+**The unfairness was common.** In 6.8 of the 10.2 shared lands of a game for two, somebody with tiles in the land got no goods. With four players it was 10.9 of 14.9. Now it is none.
+
+**What it costs.** About one building less in a game (3.9 of 21.6 in a long one), because there is less wood and stone and more fish. The Fox wins as often as before (71% and 70%).
+
+**What the programs cannot show.** They build only about one land of 4 tiles or more in a game, so whether people now want to build large must be seen in play.
+
+**One player alone in a range, who also closes it:**
+
+| Tiles | 2 | 3 | 4 | 6 | 8 | 10 |
+|---|---|---|---|---|---|---|
+| Version 89 | 3 | 3 | 6 | 6 | 6 | 6 |
+| New | 3 | 4 | 5 | 7 | 9 | 11 |
+
+Other ways that were tried: the bonus without which bronze and oil come only from every third tile leaves 23% of four players without bronze; a bonus of 2 gives 45 goods instead of 35, and the ages come too early.
