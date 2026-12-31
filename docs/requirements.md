@@ -261,6 +261,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N248 | "can we also move the medallion of the owner of building at the 2nd position in the top left. … so everything is on top of the tile" | (not asked) |
 | N249 | "Talos really destroys structures.. it looked like he destroyed my lighthouse (-12p) but it is still there" "I just build it… and then he hit it" | (not asked) |
 | N250 | "“The island would have.. “ at the end is not necessary" | (not asked) |
+| N251 | "The skeletons: " water besides them" - that's no longer true, correct?" "We should say something about the fights, for all of the mini-monsters." | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -847,5 +848,8 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R607 | 74 | Whoever walks, swims, sails or flies over the map passes in front of the suns and the emblems. One can still tap a sun. | N247 | A sun or an emblem covers a monster, an animal or a person, or a tap on a sun does nothing. |
 | R608 | 74 | What Talos hits falls before the eyes of all, and only then the Owl or the Fox has its turn. A wonder that he hits right after it was built stops nothing. (It adds to R548.) | N249 | Something new stands there while the old one still crumbles, or the game does not go on. |
 | R609 | 74 | The end of a game no longer says how much more the sinking island would have held. (It adds to R528.) | N250 | A sentence about what the island would have held stands below the medals. |
+| R610 | 75 | The popup of the Hydra, the skeletons, the Harpies and the Golden Fleece says that a daily fight won brings 5 points, and shows against whom. | N251 | One of the four says nothing about the fight, or the popup names a monster that it never meets. |
+| R611 | 75 | The popup of the skeletons says that water counts only while they are out, beside the tile where they stand. (It adds to R592.) | N251 | Somebody lays water beside their empty field and expects points. |
+| R612 | 75 | "How to play" has a paragraph on the daily fight with a picture: who can fight, that chance decides, and what the winner brings. | N251 | One cannot find there why two monsters fight. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -482,3 +482,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Requirements, step 74 | The sentence about what the island would have held goes, in all three wordings (N250, R609, D1135) | | Student, 31 Dec | "“The island would have.. “ at the end is not necessary" |
 | Design, step 74 | Build the row as in the mock-up: tile, building, sun (D1129 to D1134) | "Change something first" | Student, by card, 31 Dec, 01:21 | "Yes, build it" (no reason given) |
 | Validation, step 74 | Accept version 87 | "Change something first" | Student, by card, 31 Dec, 09:18 | (none given) |
+| Design, step 75 | In the mock-up, not confirmed: the row "Daily fight won" for the four monsters, "While they are out" for the skeletons, a paragraph in "How to play" (D1136 to D1138) | No row for water; the fight only in "How to play" | Claude | (open to change) |
