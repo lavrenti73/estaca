@@ -687,3 +687,19 @@ Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code revie
 Not checked: Safari, a real iPad, no code review.
 
 **The student's verdict on step 74:** "Accept version 87", by card, 31 December, 09:18. Which "Fails if" and "Not met if" the student looked at was not said, nor whose emblem the lighthouse had that still stood.
+
+## Step 75: the daily fight in the popups, and the quest of the water taken out
+
+| Checked | Result |
+|---|---|
+| Requirements, Architecture, Design, Implementation against the phase before | `verify.mjs`: no gap. No new box |
+| Tests | All 1522 pass. The new ones failed before the code was written |
+| R610, R612 | Chromium by touch, at 390, 360 and 1180 wide: each of the four popups has the row in one line, and "How to play" shows the crossed swords. No error |
+| R611 | A lake laid on three sides of skeletons that are out: no points, no scene, nobody is lost. Nothing of the quest is left in the code |
+| N251 | Three fights followed in Chromium, by the version that is delivered: the +5 comes at the fight, flies to the bar, and is counted. Three whole simulated games: 7 fights with points, 3 meetings without |
+| R613, R614 | Looked at on the same map: emblems and suns are smaller and keep their places; the meadows are lighter, and the shore keeps its sand |
+| Broken on purpose | The emblems put back to their old size: the test of D1139 fails. Repaired. (Chosen by Claude, not by the student) |
+
+Not checked: Safari, a real iPad, the meadows in daylight. No code review.
+
+**The student's verdict on step 75:** "Accept version 88", by card, 31 December, 10:30. Which "Fails if" and "Not met if" the student looked at was not said.

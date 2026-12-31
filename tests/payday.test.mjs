@@ -186,8 +186,8 @@ test("D621: each of them has one sun, grey when it pays nothing, and as large as
     Object.defineProperty(view, "cardSize", { value: cardSize, configurable: true });
     const suns = sunsOf(painter);
     same(suns.map(({ picture }) => /fill="([^"]+)"/.exec(picture)[1]), ["#e2574c", "#d9d9d4"]);
-    assert.match(suns[0].picture, /^<circle r="10"/);
-    assert.match(suns[1].picture, /scale\(0\.87\)"><circle r="11\.500"/); // the grey one is drawn 23 wide
+    assert.match(suns[0].picture, /^<g transform="scale\(0\.93\)"><circle r="10"/);
+    assert.match(suns[1].picture, /^<g transform="scale\(0\.93\)"><g transform="[^"]*scale\(0\.87\)"><circle r="11\.500"/); // the grey one is drawn 23 wide
     for (const { reach } of suns) assert.ok(reach >= 10 && reach <= 11, "no finger area covers the sun beside it");
   }
 });

@@ -506,6 +506,7 @@
   .rows .pale svg { opacity: .3; } .rows .any { display: inline-flex; gap: 2px; } .rows .any .sign svg { width: 24px; height: 24px; }
   .rows .or { display: inline-flex; align-items: center; gap: 7px; } .rows .or + .or { margin-left: 8px; }
   .rows .evening { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .rows .evening .flag { width: 24px; height: 24px; margin: 0; }
+  .rows .foes { display: inline-flex; gap: 2px; margin-left: 9px; } .rows .foes .sign svg { width: 32px; height: 32px; }
   .rows .done { opacity: .45; } .rows .none { filter: grayscale(1); text-decoration: line-through; } .rows .none .pill { text-decoration: line-through; }
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
   .good { white-space: nowrap; font-weight: 700; }
@@ -893,10 +894,10 @@
   <p>Four lands come from the old stories. A strange land fits into <b>any hole</b>: an empty square with tiles on <b>3 or 4 sides</b>. It does not matter which lands are there. You cannot lay it anywhere else. Every land and every road that touches it <b>ends</b> there. So one tile can close many lands!</p>
   <p>Each strange land does <b>one thing</b>, <b>once</b>, for the player who lays it:</p>
   <p><svg viewBox="-52 -68 104 96" data-strange="hydra"></svg><span>The <b>Hydra</b> gives you <span class="withGoods"><b>2</b> of the good that you have most of</span><span class="noGoods"><b>3 points</b></span>. Tap her: for each head that falls, two grow.</span></p>
-  <p><svg viewBox="-24 -34 46 58" data-strange="teeth"></svg><span>Out of the dragon's teeth climb the <b>skeletons</b>: one for <b>each tile around</b>, corners too, and <b>1 point</b> for each. Then they march over the map. Lay a tile with <b>water</b> right beside them, and one falls in: <b>4 points</b> for you! Each band falls for it <b>once</b>.</span></p>
+  <p><svg viewBox="-24 -34 46 58" data-strange="teeth"></svg><span>Out of the dragon's teeth climb the <b>skeletons</b>: one for <b>each tile around</b>, corners too, and <b>1 point</b> for each. Then they march over the map.</span></p>
   <p><svg viewBox="-38 -36 76 64" data-strange="harpies"></svg><span>The <b>Harpies</b> <span class="withGoods"><b>steal 1 good</b> for you. They take it from the other player with the <b>most points</b> who has any. They never take bronze</span><span class="noGoods">bring you <b>2 points</b></span>.</span></p>
   <p><svg viewBox="-46 -40 98 66" data-strange="fleece"></svg><span>The <b>Golden Fleece</b> gives you <b>5 points</b>. Its dragon never leaves it. Let him sleep, or tap him!</span></p>
-  <p><b>Once a day</b>, when nobody expects it, <b>two monsters of different players fight</b>. Their emblems hang above them. <b>Chance</b> decides who wins. The player who laid the winner gets <b>5 points</b>. Then both go home, and in the morning they are well again.</p>
+  <p><svg viewBox="-13 -13 26 26" data-fight></svg><span><b>The daily fight:</b> once a day, when nobody expects it, <b>two monsters of different players fight</b>. The Hydra, the skeletons, the Harpies and the dragon can all meet. The dragon never leaves home, so the others go to him. The players' emblems hang above the two. <b>Chance</b> decides who wins. The player who laid the winner gets <b>5 points</b>. Then both go home, and in the morning they are well again.</span></p>
   <p><svg viewBox="-46 -56 96 86" data-strange="hades"></svg><span>Lay the <b>gate of Hades</b>, and the island turns over. Below, everybody lays tiles until none are left. Labyrinths and fields bring points to those who build them. Close one with a <b>shade</b> on its tiles, and you catch it: the first brings <b>1 point</b>, the second <b>2</b>, the third <b>3</b>, to every player. Then the island turns back.</span></p>
   <p>These creatures are in nobody's way, and nobody can break their lands.</p>
   </div>
@@ -3937,6 +3938,7 @@ const EVENING_STAYS = 4000; // and then the points of the day stand there for so
 const SUNS_FROM = Infinity; // the small suns on what pays stand on the map from so many cards before the evening on
 const SUN_TOUCHED = 28; // pixels: so wide is a small sun for a finger, but on the map never wider than SUNS_APART
 const OWN_TILE = 40; // so much nearer counts a tile of whoever is paid, in hundredths of a tile
+const SIGN_SIZE = 0.93; // how large the emblems and suns on the tiles are, of 20 hundredths of a tile
 const SUNS_APART = 22; // the emblem and the small suns of a tile stand so far from middle to middle
 const SIGNS_IN_LINE = 3; // so many signs have room beside the emblem of a tile, and so many below it
 const BELOW_ROW = 70; // so much farther counts the column than the row
@@ -4164,6 +4166,7 @@ const GOLD = "#ffc93c";
 const TEAL = "#1f5f73";
 const RED = "#d5513f";
 const SAND = "#efe2a6";
+const MEADOW_GROUND = "var(--meadow, #efe2a6)";
 const WOOD = "#7a4a2c";
 const byId = (id) => document.getElementById(id);
 const after = (time) =>
@@ -5544,8 +5547,9 @@ function emblem(player) {
   const ring = `<circle cx="10" cy="10" r="10" fill="none" stroke="${INK}" stroke-width="1.200"/>`;
   return `<circle cx="10" cy="10" r="10" fill="${PLAYER_COLOR[player]}"/><g transform="translate(10,10) scale(.188)">${PLAYER_ANIMAL[player]}</g>${ring}`;
 }
+const emblemAt = (x, y, player, name = "") => `<g${name && ` class="${name}"`} transform="translate(${x},${y}) scale(${SIGN_SIZE}) translate(-10,-10)">${emblem(player)}</g>`;
 function emblemOnTile(player) {
-  return player === 0 ? "" : `<g transform="translate(3,3)">${emblem(player)}</g>`;
+  return player === 0 ? "" : emblemAt(13, 13, player);
 }
 // Every number that one can win stands in the same pill: on cream what one gets now, on the orange of the setting sun what comes
 // every evening, and with the head of Athena or the Colossus what comes when the statue is finished. The middle of a row is at 0, 0.
@@ -6527,7 +6531,7 @@ class Painter {
       : this.landPictures(card, lands, cornersOf);
     const roadBelow = lands.includes(card.roadEnd);
     return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})">
-      <rect width="100" height="100" fill="${SAND}"/>${this.meadowPicture(card)}${roadBelow ? road + ground : ground + road}${card.hasBridge ? Painter.bridgePicture(card) : ""}${card.hasShip && isOnMap ? "" : Painter.newThingPicture(card)}</g>
+      <rect width="100" height="100" fill="${MEADOW_GROUND}"/>${this.meadowPicture(card)}${roadBelow ? road + ground : ground + road}${card.hasBridge ? Painter.bridgePicture(card) : ""}${card.hasShip && isOnMap ? "" : Painter.newThingPicture(card)}</g>
       <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
   }
   // Bare rock: a few cracks and stones, and small stalagmites where nothing else grows.
@@ -6549,7 +6553,7 @@ class Painter {
   // On the map its creature is not in the picture, because it moves: see Strangers.
   strangePicture(kind, isOnMap) {
     const id = this.newId();
-    return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${this.game?.isUnderworld ? SLATE.ground : SAND}"/>${STRANGE_TILES[kind]()}${isOnMap ? "" : STRANGERS[kind].still()}</g>
+    return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${this.game?.isUnderworld ? SLATE.ground : MEADOW_GROUND}"/>${STRANGE_TILES[kind]()}${isOnMap ? "" : STRANGERS[kind].still()}</g>
       <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
   }
   // The lands of a card that the ferryman or the balloon crosses. Beside a lake his water runs into it.
@@ -7160,7 +7164,7 @@ class Painter {
   // In the row on a tile: the emblem of whoever owns the building there.
   ownersPicture() {
     if (!this.game.civilisation) return "";
-    return this.rowsOnTiles().filter(({ owner }) => owner).map(({ owner, x, y }) => `<g class="owner" transform="translate(${x - 10},${y - 10})">${emblem(owner)}</g>`).join("");
+    return this.rowsOnTiles().filter(({ owner }) => owner).map(({ owner, x, y }) => emblemAt(x, y, owner, "owner")).join("");
   }
   // The small suns of what pays every evening, turned to whoever has the turn. After the last evening there are none.
   // They lie low, on the sheet of the emblems: everybody who walks, swims or flies passes in front of them.
@@ -7170,7 +7174,7 @@ class Painter {
     const reach = limit((SUN_TOUCHED * 50) / this.view.cardSize, 10, SUNS_APART / 2);
     const turn = this.view.turnOf(player);
     return this.sunSpots()
-      .map(({ payer, number, x, y }) => `<g class="pays" data-payer="${number}" transform="translate(${x},${y}) rotate(${turn})"><circle r="${reach}" fill="transparent"/>${paySun(payer.pays)}</g>`)
+      .map(({ payer, number, x, y }) => `<g class="pays" data-payer="${number}" transform="translate(${x},${y}) rotate(${turn})"><circle r="${reach}" fill="transparent"/><g transform="scale(${SIGN_SIZE})">${paySun(payer.pays)}</g></g>`)
       .join("");
   }
   sunSpots() {
@@ -9279,7 +9283,7 @@ class Maze {
     const { x, y } = Rooms.middleOf(room);
     const { gate } = this;
     return (
-      stroke(SAND, 8.5, `M${x + 5 * out.column},${y + 5 * out.row}L${gate.x},${gate.y}`, FLAT_ENDS) +
+      stroke(MEADOW_GROUND, 8.5, `M${x + 5 * out.column},${y + 5 * out.row}L${gate.x},${gate.y}`, FLAT_ENDS) +
       `<circle cx="${gate.x}" cy="${gate.y}" r="1.900" fill="${THREAD}" stroke="#8a1218" stroke-width=".5"/>`
     );
   }
@@ -12019,9 +12023,15 @@ class Explainer {
   strange({ card: { holds }, row, column, player: owner }) {
     const { name, box, face } = STRANGERS[holds];
     if (holds === HADES) return Explainer.plate({ picture: face(4), box, name, owner }, []);
-    const canSplash = holds === "teeth" && !this.game.splashed.has(squareKey(row, column));
     const { player, victim, ...brought } = this.game.tricks.get(squareKey(row, column)) ?? { goods: "" };
-    return Explainer.plate({ picture: face(4), box, name, owner: player }, [[victim ? "Stole, from" : "Gave", Explainer.trickIn({ ...brought, victim }), true], ...(canSplash ? [["Water beside them", Explainer.landIcon(LAKE, 1) + EQUALS + Explainer.points(SPLASH), false]] : [])]);
+    return Explainer.plate({ picture: face(4), box, name, owner: player }, [[victim ? "Stole, from" : "Gave", Explainer.trickIn({ ...brought, victim }), true], Explainer.dailyFight(holds)]);
+  }
+  // Against whom this monster can fight, and what the player of the winner gets.
+  static dailyFight(kind) {
+    const others = [...new Set(Object.values(FIGHTS).filter(({ who }) => who.includes(kind)).flatMap(({ who }) => who))].filter((one) => one !== kind);
+    if (others.length === 0) return null;
+    const faces = others.map((one) => Explainer.icon(STRANGERS[one].box, STRANGERS[one].face(4), { says: STRANGERS[one].name })).join("");
+    return ["Daily fight won", `<span class="foes">${faces}</span>${EQUALS}${Explainer.points(FIGHT.points)}`, false];
   }
   static trickIn({ points, goods = "", victim }) {
     if (points) return Explainer.points(points);
@@ -13838,6 +13848,7 @@ const BONE = { light: "#fff6dc", dark: "#5b4630" };
 const bones = (way, wide = 2.6) => `${stroke(BONE.dark, wide + 1.8, way)}${stroke(BONE.light, wide, way)}`;
 const SKULL = `<path d="M-6,-3Q-7,-11 0,-11Q7,-11 6,-3L3,2H-3z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width="1.100"/><circle cx="-2.500" cy="-4.500" r="1.800" fill="#2f140c"/><circle cx="2.700" cy="-4.500" r="1.800" fill="#2f140c"/><path d="M-2,.3v1.500M0,.3v1.500M2,.3v1.500" stroke="${BONE.dark}" stroke-width=".8"/>`;
 const SWORD = `<path d="M-1.600,0L0,-21L2.200,0z" fill="#c4d0d8" stroke="#3c4650" stroke-width="1"/>${stroke("#6b4a1e", 2.200, "M-4,0H4")}`;
+const CROSSED_SWORDS = [-1, 1].map((way) => `<g transform="scale(${way},1) translate(-7,8) rotate(42)">${SWORD}</g>`).join("");
 const SHIELD = `<circle r="8.500" fill="#b8722c" stroke="#5b2a18" stroke-width="1.400"/><circle r="4.200" fill="none" stroke="#ffd98a" stroke-width="1.300"/><circle r="1.200" fill="#ffd98a"/>`;
 // "walks": he marches. "up": how far he has climbed out of the earth. "falls": from 0, whole, to 1, a heap of bones. "strikes": his sword comes down.
 function skeletonPicture(n, { who = 0, walks = false, up = 1, falls = 0, strikes = false, facing = 1, isMixed = false } = {}) {
@@ -14504,7 +14515,6 @@ class Strangers {
     }
     this.heal();
     this.meetings.look();
-    this.lookForWater();
   }
   // Whoever has fought stays at home until the next morning.
   heal() {
@@ -17412,7 +17422,8 @@ class Controls {
     document.querySelector("#market svg").innerHTML = this.page.painter.cardPicture(new Card("PRRR"));
     document.querySelector("#beast svg").innerHTML = MINOTAUR;
     document.querySelector("#circe svg").innerHTML = CIRCE;
-    for (const svg of document.querySelectorAll("#strangeRules svg")) svg.innerHTML = STRANGERS[svg.dataset.strange].face(4);
+    document.querySelector("#strangeRules [data-fight]").innerHTML = CROSSED_SWORDS;
+    for (const svg of document.querySelectorAll("#strangeRules [data-strange]")) svg.innerHTML = STRANGERS[svg.dataset.strange].face(4);
     for (const text of document.querySelectorAll("#rulebook :is(p, td)"))
       if (text.innerHTML.includes("{")) text.innerHTML = Explainer.inSymbols(text.innerHTML);
     const pictures = { ...GOOD_PICTURE, ...BUILDING_PICTURE, upgraded: UPGRADED_PICTURE.taverna, ...SCOURGE_PICTURE, donkey: DONKEY, sunset: SETTING_SUN, closedLake: CLOSED_LAKE };
@@ -18170,7 +18181,7 @@ const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
 page.controls = new Controls(page);
-// ---------- Only in this mock-up: Owls play the beginning of a game at once, until the strange lands lie on the map. Three buttons call the rivals together.
+// ---------- Only in this mock-up: Owls play the beginning of a game at once, until the strange lands lie on the map. Four buttons open the popups.
 function playBefore(seed) {
   const usual = Math.random;
   const chance = (one) => { for (let i = 0; i < 5; i++) one = (one * 16807) % 2147483647; return () => (one = (one * 16807) % 2147483647) / 2147483647; };
@@ -18221,6 +18232,17 @@ function showDemo(seed = DEMO_SEED) {
   page.settle();
   page.view.showWholeMap(0);
 }
+// A button goes to the land of a monster and opens its popup, as a tap on the land does.
+function showPopup(kind) {
+  const placed = page.game.board.cards.find(({ card }) => card.holds === kind), { view, strangers } = page;
+  if (!placed) return;
+  const { width, height } = view.freePart(), middle = middleOf(placed);
+  view.stopGlide();
+  view.middle = { x: middle.x, y: middle.y - 90 };
+  view.cardSize = Math.min(width / 3.2, height / 4, 170);
+  view.look();
+  strangers.tell(placed);
+}
 // Calls two rivals together at once: each stands one tile from its place, so that one sees them come. The endings take turns, and chance says which one is first.
 const nextEnding = Object.fromEntries(Object.keys(FIGHTS).map((kind) => [kind, Math.random() < 0.5 ? 0 : 1]));
 function callFight(kind) {
@@ -18243,15 +18265,30 @@ function callFight(kind) {
   view.stopGlide();
   view.glideTo({ middle: { x: middle.x, y: middle.y - 25 }, cardSize: Math.min(width / 3.2, height / 2.9, 210) });
 }
+const pairPicture = (one, other) => `<svg viewBox="-50 -44 150 72" aria-hidden="true">${one}${other}</svg>`;
+const FIGHTERS = { hydraTeeth: pairPicture(at(-8, 6, 0.8, hydraPicture(4, { walks: true, facing: -1 })), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 }))), harpiesTeeth: pairPicture(at(-8, 0, 1.05, harpyPicture(5)), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 }))), harpiesDragon: pairPicture(at(-16, 0, 1.05, harpyPicture(5)), at(66, 6, 0.95, dragonPicture(4, { wakes: 1 }))) };
 const calls = document.createElement("div");
 calls.id = "calls";
-const pairPicture = (one, other) => `<svg viewBox="-50 -44 150 72" aria-hidden="true">${one}${other}</svg>`;
-calls.innerHTML = `<style>#calls{position:absolute;z-index:3;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}#calls button{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:2px 10px;border:2px solid #d9a92e;border-radius:28px;background:#fff8e2;box-shadow:0 3px 10px #0004}#calls svg{position:static;width:104px;height:50px;overflow:visible}@media(max-width:560px),(max-height:560px){#calls{gap:5px;right:6px;top:6px}#calls button{min-height:46px;padding:2px 8px}#calls svg{width:76px;height:38px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>
-<button data-call="hydraTeeth" aria-label="The Hydra against the skeletons">${pairPicture(at(-8, 6, 0.8, hydraPicture(4, { walks: true, facing: -1 })), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 })))}</button>
-<button data-call="harpiesTeeth" aria-label="The Harpies against the skeletons">${pairPicture(at(-8, 0, 1.05, harpyPicture(5)), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 })))}</button>
-<button data-call="harpiesDragon" aria-label="The Harpies against the dragon">${pairPicture(at(-16, 0, 1.05, harpyPicture(5)), at(66, 6, 0.95, dragonPicture(4, { wakes: 1 })))}</button>`;
+calls.innerHTML = `<style>#calls{position:absolute;z-index:3;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}#calls button{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:2px 10px;border:2px solid #d9a92e;border-radius:28px;background:#fff8e2;box-shadow:0 3px 10px #0004;color:#17375e}#calls svg{position:static;width:60px;height:48px;overflow:visible;color:#17375e;font-weight:700}#calls button{font-size:22px}@media(min-width:561px){#calls{flex-direction:row;right:230px}}@media(max-width:560px),(max-height:560px){#calls{gap:5px;right:6px;top:6px}#calls button{min-height:44px;padding:2px 8px}#calls svg{width:46px;height:36px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>` + ["hydra", "teeth", "harpies", "fleece"].map((kind) => `<button data-call="${kind}" aria-label="${STRANGERS[kind].name}"><svg viewBox="${STRANGERS[kind].box}" aria-hidden="true">${STRANGERS[kind].face(4)}</svg></button>`).join("") + Object.entries(FIGHTERS).map(([kind, picture]) => `<button data-fight="${kind}" aria-label="A fight">${picture}</button>`).join("") + `<button data-call="rules" aria-label="How to play">?</button>`;
 document.querySelector("main").append(calls);
-calls.addEventListener("click", ({ target }) => { const button = target.closest("button"); if (button) callFight(button.dataset.call); });
+calls.addEventListener("click", ({ target }) => {
+  const { call: kind, fight } = target.closest("button")?.dataset ?? {};
+  if (fight) callFight(fight);
+  if (kind === "rules") { byId("help").click(); byId("strangeRules").scrollIntoView(); }
+  else if (kind) showPopup(kind);
+});
+// Three colours for the meadows: today's, and the same yellow a bit lighter and lighter still.
+const MEADOWS = { "87": "#efe2a6", A: "#f2e8b8", B: "#f5eec9" };
+const swatches = document.createElement("div");
+swatches.id = "swatches";
+swatches.innerHTML = `<style>#swatches{position:absolute;z-index:3;left:12px;top:185px;display:flex;flex-direction:column;gap:8px}#swatches button{width:56px;height:52px;min-height:0;margin:0;padding:0;border:2px solid #17375e;border-radius:14px;color:#17375e;font-size:19px;font-weight:700;box-shadow:0 3px 10px #0004}#swatches [aria-pressed=true]{outline:4px solid #d9a92e}@media(max-width:560px),(max-height:560px){#swatches{left:6px;top:125px;gap:5px}#swatches button{width:46px;height:44px;font-size:16px}}body:is(.turning,:has(dialog[open])) #swatches{display:none}</style>` + Object.entries(MEADOWS).map(([name, color]) => `<button data-meadow="${name}" aria-label="Meadow ${name}" style="background:${color}">${name}</button>`).join("");
+document.querySelector("main").append(swatches);
+function paintMeadows(name) {
+  document.documentElement.style.setProperty("--meadow", MEADOWS[name]);
+  for (const one of swatches.querySelectorAll("button")) one.setAttribute("aria-pressed", one.dataset.meadow === name);
+}
+swatches.addEventListener("click", ({ target }) => { const name = target.closest("button")?.dataset.meadow; if (name) paintMeadows(name); });
+paintMeadows("A");
 Controls.prototype.askWhoPlays = () => showDemo();
 page.controls.askWhoPlays();
 const watcher = new ResizeObserver(() => page.resized());
