@@ -731,3 +731,5 @@ Verification: architecture, design and implementation have no gap. All tests of 
 | Broken on purpose | The bonus always to player 1: tests of D1142, D1143, D1144, D1146 and D827 fail. Repaired. (Chosen by Claude, not by the student) |
 
 Not checked: Safari, a real iPad, people instead of programs. No code review.
+
+**The student's verdict on step 77:** "Accept version 90 and put it online", by card, 31 December, 13:44. Which "Fails if" and "Not met if" the student looked at was not said, and neither whether they now want to build large.
