@@ -488,3 +488,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Design, step 75 | Smaller medallions in the row (R613, D1139) | As in version 87 | Student, 31 Dec | "nice, much better" |
 | Design, step 75 | The meadows keep their yellow, a bit lighter: A, `#f2e8b8` (R614, D1140) | Three mixes of yellow and green; B, lighter still; as in version 87 | Student, 31 Dec | "now is still better :) can we make now just a bit lighter?", then "A :)" |
 | Design, step 75 | Build all of the mock-up as version 88 | "Change something first" | Student, 31 Dec | (the choice of A on the card that asked for it) |
+| Implementation and Validation, step 75 | Accept version 88 | Change something first; a code review first | Student, 31 Dec | (by card, no reason given) |

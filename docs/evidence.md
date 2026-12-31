@@ -701,3 +701,5 @@ Not checked: Safari, a real iPad, no code review.
 | Broken on purpose | The emblems put back to their old size: the test of D1139 fails. Repaired. (Chosen by Claude, not by the student) |
 
 Not checked: Safari, a real iPad, the meadows in daylight. No code review.
+
+**The student's verdict on step 75:** "Accept version 88", by card, 31 December, 10:30. Which "Fails if" and "Not met if" the student looked at was not said.
