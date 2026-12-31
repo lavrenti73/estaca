@@ -176,24 +176,99 @@ test("D620: while Scylla is hungry no ship pays, and near Medusa nothing does", 
   same(paysNow({ age: 1 }), [["road", true]]);
 });
 
-test("D621: each of them has one sun, grey when it pays nothing, and none is smaller than 20 pixels", () => {
+const sunsOf = (painter) => [...painter.paySuns().matchAll(/<g class="pays" data-payer="(\d+)" transform="translate\(([\d.-]+),([\d.-]+)\) rotate\([\d.-]+\)"><circle r="([\d.]+)" fill="transparent"\/>([\s\S]*?)(?=<g class="pays"|$)/g)]
+  .map(([, payer, x, y, reach, picture]) => ({ payer: Number(payer), x: Number(x), y: Number(y), reach: Number(reach), picture }));
+
+test("D621: each of them has one sun, grey when it pays nothing, and as large as an emblem at every size of the map", () => {
   const { painter, view } = pageWith(townGame({ out: "scylla", place: { row: 9, column: 9 } }));
   painter.shipSpot = () => ({ x: 350, y: 350 });
   for (const cardSize of [18, 60, 150]) {
     Object.defineProperty(view, "cardSize", { value: cardSize, configurable: true });
-    const suns = [...painter.paySuns().matchAll(/<g class="pays"[\s\S]*?scale\(([\d.]+)\)[\s\S]*?<circle r="1[\d.]+" fill="([^"]+)"/g)];
-    same(suns.map(([, , sky]) => sky), ["#e2574c", "#d9d9d4"]);
-    for (const [, size] of suns) assert.ok((23 * size * cardSize) / 100 >= 19.9, `${cardSize}`);
+    const suns = sunsOf(painter);
+    same(suns.map(({ picture }) => /fill="([^"]+)"/.exec(picture)[1]), ["#e2574c", "#d9d9d4"]);
+    assert.match(suns[0].picture, /^<circle r="10"/);
+    assert.match(suns[1].picture, /scale\(0\.87\)"><circle r="11\.500"/); // the grey one is drawn 23 wide
+    for (const { reach } of suns) assert.ok(reach >= 10 && reach <= 11, "no finger area covers the sun beside it");
   }
 });
 
-test("D621: the sun of a road lies on the road, also in a bend, and not on a well", () => {
-  same(Painter.besideRoad(new Card("PRPR")), [50, 50]);
-  const [x, y] = Painter.besideRoad(new Card("RRPP"));
-  assert.ok(x > 50 && y < 50);
-  const game = townGame(), { painter } = pageWith(game);
-  const cards = [["PRRR", 0], ["PRPR", 1]].map(([edges, column]) => ({ row: 0, column, card: new Card(edges) }));
-  same(painter.spotOfPay({ kind: "road", cards: new Set(cards) }), { x: 150, y: 50 });
+test("D1129: the suns stand in the row at the top of a tile, or in the column below its emblem where a ship would hide them", () => {
+  const { painter, view } = pageWith(townGame()), tile = { row: 0, column: 1, player: 1, card: new Card("PRPR") };
+  view.cardSize = 100;
+  painter.rowsFor = (thing, length) => Painter.linesOnTile(tile, length);
+  painter.shipSpot = () => ({ x: 950, y: 950 });
+  same(sunsOf(painter).map(({ x, y }) => [x, y]), [[135, 13], [157, 13]]);
+  painter.shipSpot = () => ({ x: 157, y: 4 }); // the ship covers the row
+  same(sunsOf(painter).map(({ x, y }) => [x, y]), [[113, 35], [113, 57]]);
+  const [{ places: [first] }] = Painter.linesOnTile({ row: 0, column: 0, player: 0 }, 1);
+  same(first, { x: 13, y: 13 }, "the first tile has no emblem");
+});
+
+test("D1130: a road has its sun near its middle, and a building between two tiles on the one of its owner", () => {
+  const { painter } = pageWith(townGame());
+  const tileOf = (thing) => Math.floor(painter.rowsFor(thing).sort((one, other) => one.far - other.far)[0].places[0].x / 100);
+  const road = ["PRPR", "PRPR", "PRPR"].map((edges, column) => ({ row: 0, column, player: 1, card: new Card(edges) }));
+  assert.equal(tileOf({ kind: "road", cards: new Set(road), owners: [1] }), 1);
+  const city = [["PCPP", 1], ["PPPC", 2]].map(([edges, player], column) => ({ row: 0, column, player, card: new Card(edges) }));
+  const site = { land: "C", cards: new Set(city), home: null };
+  same([1, 2].map((player) => tileOf({ kind: "theatre", site, cards: site.cards, owners: [player] })), [0, 1]);
+});
+
+// A lake of two tiles of player 1, with a lighthouse in it.
+function lakeWithTower(player = 1) {
+  const game = townGame({ age: 3 }), { civilisation } = game;
+  const cards = new Set([["PLPP", 7], ["PPPL", 8]].map(([edges, column]) => game.board.put(new Card(edges), 7, column, 1) ?? game.board.at(7, column)));
+  const site = { land: "L", cards, owners: [1, 2], building: null, wonder: { kind: "lighthouse", player, more: 0 }, home: { row: 7, column: 7 } };
+  civilisation.sites.push(site);
+  return { game, site };
+}
+
+test("D1132: the row on a tile is: who laid it, who owns the building, and then the sun, also when both are the same player", () => {
+  for (const player of [1, 2]) {
+    const { game, site } = lakeWithTower(player), { painter } = pageWith(game);
+    const [owner, sun] = painter.rowsOnTiles();
+    same([owner.owner, sun.payer.site === site], [player, true]);
+    const { x, y } = owner;
+    assert.ok((x % 100 === 35 && y % 100 === 13 && sun.x === x + 22 && sun.y === y) || (x % 100 === 13 && y % 100 === 35 && sun.x === x && sun.y === y + 22), `${x},${y} ${sun.x},${sun.y}`);
+    assert.doesNotMatch(painter.buildingsPicture(), /class="flag"/, "none stands at the foot of the building any more");
+    game.civilisation.evenings = [];
+    assert.match(painter.flagsPicture(), /class="owner"/, "it stays after the last evening");
+    assert.doesNotMatch(painter.flagsPicture(), /class="pays"/);
+  }
+});
+
+test("D1133: a building that Talos hits right after it was built stops nothing: its points no longer come", () => {
+  const { game, site } = lakeWithTower(), { signs } = pageWith(game), shown = [];
+  signs.put = (...all) => shown.push(all);
+  signs.later = (name, wait, what) => what();
+  signs.addBuilding(site, "lighthouse", 1, false);
+  const [one] = signs.built;
+  game.civilisation.destroy({ site });
+  signs.showBuildings();
+  signs.showBuildingPoints(one, 1000);
+  same([signs.built.length, shown.length], [0, 0]);
+});
+
+test("D1134: the computer waits until the rubble has settled, and only then has its turn", async () => {
+  const { game } = lakeWithTower(), page = pageWith(game), { scourgeScene } = page;
+  Object.defineProperty(page, "canMove", { value: true, configurable: true });
+  assert.equal(scourgeScene.throwLasts, 0);
+  scourgeScene.rockEnds = performance.now() + 3000;
+  assert.ok(scourgeScene.throwLasts > 2500 && scourgeScene.throwLasts <= 3000);
+  assert.match(html, /await pause\(page\.scourgeScene\.throwLasts\)[^\n]*\n    if \(waitsForGoods\)/);
+  assert.match(html, /this\.rockEnds = start \+ 1000 \* lasts;/);
+});
+
+test("D1131: the emblems and the suns lie below everybody who walks, and a tap still finds a sun there", () => {
+  const { page, painter } = ((one) => ({ page: one, painter: one.painter }))(pageWith(townGame()));
+  assert.match(painter.flagsPicture(), /class="pays"/);
+  const place = (id) => html.indexOf(`<svg id="${id}"`);
+  assert.ok(place("land") < place("flags") && ["walks", "beasts", "built", "map"].every((id) => place("flags") < place(id)));
+  const sun = { closest: (asked) => (asked === ".pays" ? sun : null) }, map = { closest: () => null }, land = { closest: () => null, contains: () => false };
+  screen.elements = { map, land };
+  screen.document.elementsFromPoint = () => [map, sun, land];
+  assert.ok(page.view.landUnder(0, 0) === sun);
+  screen.elements = {};
 });
 
 test("D621: after the last evening there are no suns", () => {

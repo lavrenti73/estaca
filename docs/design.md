@@ -619,7 +619,7 @@ Every component of the [architecture](architecture.md) is worked out here. The c
 | D618 | Page | Then the plate shows for 4 seconds a setting sun and "+5" in place of the flag and the total. The −2 of Scylla stands at its corner in the same moment. (Look A; look B is a large number beside the plate.) | R317 | Test |
 | D619 | Page | Until then the total stays without the points of the evening. Then it counts up to the true number in 0.9 seconds. A new card does not stop it, and the next player can play all the time. Without motion the number is there at once. | R317 | Test |
 | D620 | Civilisation | It gives one list of everything that pays in the evening: its kind, its place, the points for each player, and whether and why it pays nothing now. The evening pays from the same list. | R318 | Test |
-| D621 | Page | On each thing of this list stands one sun of at least 20 pixels: beside the middle of a road and never on a well or a coin, above an agora or a ship. It is grey while the thing pays nothing. It is there all day. | R318 | Test |
+| D621 | Page | Each thing of this list has one sun, as large as an emblem (its place: D1129). It is grey while the thing pays nothing. It is there all day. | R318 | Test |
 | D622 | Controls | A tap on a sun opens its plate, and not the card below it. | R318 | Test |
 | D623 | Page | The plate says "It gives points every evening" and shows each player with their points, or in one sentence why it gives nothing now and what comes later. | R318 | Test |
 | D624 | Page | A fish flies 1.3 seconds. When it arrives one hears one splash of 0.6 seconds, cut from the first recording of the student, and the sign goes in its puff of smoke with it. | R319 | Test |
@@ -1783,6 +1783,13 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1126 | Page | Nobody is called away on the way to a tile of its own: only who rests is called to a scene or a fight. | R603 | Test |
 | D1127 | Page | A fight likes open meadows. The signs of what one can build turn pale while they are in front of it, and one can still tap them. | R600 | By eye |
 | D1128 | Page | A buzzard circles over mountains from 3 tiles on (`BUZZARD_FROM`), finished or not. The buzzards that celebrate finished mountains stay, and a tap still sends the snow down. | R604, R605 | Test |
+| D1129 | Page | The signs of a tile stand in one row along its upper edge, 22 from middle to middle, beside the emblem of whoever laid it. Where a building or a ship would hide the row, or it is full, they stand in the column below that emblem. The first tile has no emblem, so there a sign takes its place. | R606 | Test |
+| D1130 | Page | The tile is the one nearest to the building or the ship, or to the middle of the road. A tile of whoever is paid counts as 40 nearer (`OWN_TILE`). If its row is hidden, the row of the next tile can be nearer than the column. | R606 | Test |
+| D1131 | Page | The emblems and the suns lie on one sheet right above the tiles, below everybody who moves. For a finger a sun is up to 22 wide, and only what stands in front of it takes the tap. The points of the evening fly from there. | R606, R607 | Test |
+| D1132 | Page | The emblem of the owner of a building stands right before its sun, also when the same player laid the tile, and stays after the last evening. None stands at the foot of a building any more, except while a catapult aims, because then the map is dark. | R606 | Test |
+| D1133 | Page | A building that is gone shows no points and no scaffold any more. (Before, a wonder that was hit within seconds of being built stopped the drawing, and the computer never finished its turn.) | R608 | Test |
+| D1134 | Page | The computer begins its turn when the rubble or the sinking ship is gone. | R608 | Test |
+| D1135 | Page | Below the medals come the two buttons at once. The line about what the island would still have held is gone, in all three wordings. (It changes D957 and D1024.) | R609 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
