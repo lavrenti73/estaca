@@ -268,6 +268,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N255 | "ugly 🙂 why the bold?" to the button "New version 88, Tap to load it" | (not asked) |
 | N256 | "there is again some unfairness.. the last one closing the mountain gets all the resources", "no desire to build something large", "every tile pays its owner. <- yes.. like money... + bonus to finish" | (not asked) |
 | N257 | "and "daily fight won"... can we make a KO icon?  :)" | (not asked) |
+| N258 | "we need more micro games :)", "maybe we need a gate to Mount Olympus and fight a god ?" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -863,5 +864,12 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R618 | 77 | More own tiles always bring more goods, without an upper limit, and a large grove or range also brings more of the rare good. | N256 | A range of 8 own tiles brings as much as one of 4. |
 | R619 | 77 | One sees who gets what: the goods rise from the tiles that pay, and the popup of an open land says what each player has in it now and what closing it adds. | N256 | Somebody asks why the other player got goods. |
 | R620 | 77 | In the popups of the small monsters a KO icon stands in place of the words "Daily fight won", and "How to play" shows the same icon with its explanation. | N257 | The words still stand there, or one cannot find out what KO means. |
+| R621 | 78 | Once in a game a tile brings the gate of Olympus. It fits beside every tile, and never comes at the same time as the gate of Hades. | N258 | Somebody cannot lay the gate, or both gates come one right after the other. |
+| R622 | 78 | The gate takes everybody up through the clouds to Zeus, and then back to the same map, where the game goes on. | N258 | After the way back something on the map is different, or nobody can play on. |
+| R623 | 78 | Each player stands before Zeus once, for about 10 seconds, with the picture turned towards them. It begins only when they tap. | N258 | A player has no turn, sees Zeus upside down, or is hit before they were ready. |
+| R624 | 78 | A tap lifts the shield. Whoever taps after Zeus has thrown catches the bolt. The first one that somebody misses never hits them. | N258 | Somebody taps while the bolt flies, and is hit. |
+| R625 | 78 | Each bolt that one catches is stronger (1, 2, 3, 4, 5). Between two bolts one can throw them all back at Zeus, or wait for one more. Whoever is hit loses the bolts in the shield, and nothing else. | N258 | One cannot stop, or a hit costs points of the game. |
+| R626 | 78 | All players wear down the same Zeus. If he falls, everybody gets 10 points, and whoever hit him most gets a gift. Each player also keeps the strength of the bolts that hit him as points. | N258 | The players cannot see how much strength he has left, or who got what. |
+| R627 | 78 | Alone, the Owl or the Fox stands before Zeus too. | N258 | The rival gets points without a turn. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="89">
-<title>Estaca</title>
+<meta name="version" content="90">
+<title>Estaca mock-up</title>
+<meta name="claude:search" content="Mock-up for a tile-laying game set in Greece: the gate of Olympus leads up through the clouds to Zeus. Each player catches his bolts with a shield and throws them back.">
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- On the home screen of an iPhone or iPad: full screen, with this name and this picture. -->
@@ -559,6 +560,28 @@
     #prices .brings { gap: 4px; } #prices .pill { padding: 0 8px; gap: 4px; font-size: 15px; }
   }
   /* The finale. The words stand at the side of whoever has the turn: "around" means that people sit around the screen, so both ends have room for them. */
+  #olympus { position: fixed; inset: 0; z-index: 50; overflow: hidden; outline: none; color: var(--dark); }
+  #olympus canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #olympus p { margin: 0; }
+  #olympus .card .can { display: flex; justify-content: center; width: max-content; margin: 12px auto 16px; padding: 4px 8px; border: 2px solid var(--aegean); border-radius: 34px; font-size: 24px; }
+  #olympus .news { display: flex; align-items: center; gap: 6px; padding: 0 12px; } #olympus .news + .news { border-left: 2px solid #14233f33; } #olympus .news svg { width: 58px; height: 52px; }
+  #olympus .can .ship { width: 54px; height: 52px; margin: 0 2px 0 4px; }
+  #olympus .hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 430px) { #olympus .news { padding: 0 6px; } #olympus .news svg { width: 44px; } #olympus .can .ship { width: 38px; margin: 0; } #olympus .card .can { font-size: 20px; padding: 4px 4px; } }
+  #olympus .card p { font-size: 18px; }   #olympus .crew i { font-style: normal; } @media (max-width: 500px) { #olympus .crew:has(> :nth-child(3)) i { display: none; } } /* no room for the word */
+  #olympus button { min-height: 46px; padding: 6px 20px; border: 2px solid var(--dark); border-radius: 23px; background: #fff8e2; color: var(--dark); font-weight: 650; font-size: 17px; }
+  #olympus .card { position: absolute; inset: 0; display: grid; place-items: center; overflow: auto; padding: 8px; background: #0b2436a8; }
+  #olympus .card[hidden] { display: none; }
+  #olympus .card > div { box-sizing: border-box; width: min(500px, 94vw, 94vh); padding: 18px 22px; border: 3px solid var(--aegean); border-radius: var(--round); background: var(--paper); color: var(--dark); text-align: center; rotate: 0deg; }
+  #olympus[data-turn="180"] .card > div { rotate: 180deg; }
+  #olympus[data-turn="90"] .card > div { rotate: 90deg; }
+  #olympus:is([data-turn="270"], [data-turn="-90"]) .card > div { rotate: -90deg; }
+  #olympus .card h2 { margin: 0 0 6px; font-size: 32px; }
+  #olympus .card .last { margin: 8px 0 12px; font-size: 18px; }
+  #olympus .card button { min-height: 52px; padding: 6px 30px; background: var(--sunset); font-size: 20px; border-radius: 26px; }
+  #olympus canvas { touch-action: none; } #olympus .card { background: #0b243666; } #olympus .new { display: flex; align-items: center; gap: 14px; margin: 8px 0; text-align: left; } #olympus .new svg { flex: none; width: 84px; height: 104px; } #olympus .new p { font-size: 20px; line-height: 1.3; }
+  #olympus .can .news svg { width: 46px; height: 56px; } #olympus .news .flag { width: 30px; height: 30px; margin: 0; } #olympus .news .flag * { display: block; vertical-align: 0; } #olympus .news .flag { align-self: center; display: grid; place-items: center; } #olympus .news .flag svg { width: 30px; height: 30px; }
+  @media (max-height: 500px) { #olympus .new svg { width: 48px; height: 58px; } #olympus .new { margin: 2px 0; } #olympus .new p { font-size: 16px; } }
   #sinking { --ask: 76px; position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #0e4a5c; color: var(--ink); outline: none; }
   #sinking canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
   #sinking .field { position: absolute; inset: 66px 0 var(--ask); pointer-events: none; }
@@ -907,7 +930,7 @@
   </div>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>When a land is closed, <b>every tile pays its owner 1 good</b>, whoever closes it. A <b>lake</b> pays <b>{1 fish, named}</b> for each tile. An <b>olive grove</b> pays <b>{1 wood, named}</b>, but every third tile of yours pays <b>{1 oil, named}</b>. <b>Mountains</b> pay <b>{1 stone, named}</b>, but every third tile of yours pays <b>{1 bronze, named}</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>When a land is closed, <b>every tile pays its owner 1 good</b>. It does not matter who closes it. A <b>lake</b> pays <b>{1 fish, named}</b> for each tile. An <b>olive grove</b> pays <b>{1 wood, named}</b>, but every third tile of yours pays <b>{1 oil, named}</b>. <b>Mountains</b> pay <b>{1 stone, named}</b>, but every third tile of yours pays <b>{1 bronze, named}</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
   <p><b>You</b> close the land? Then you get <b>1 good more</b>: {1 fish}, {1 oil} or {1 bronze}. So a land with many of your tiles pays a lot, and nobody can take that from you.</p>
   <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>A <b>labyrinth</b> pays <b>{1 bronze}</b> for each tile, and {1 bronze} more to the player who closes it. But the <b>Minotaur</b> gets out too! Nothing else gives {bronze}, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
   <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a tile. Tap a hammer on the map. You can build on a closed land with one of your tiles, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
@@ -1421,7 +1444,7 @@ class Board {
   // The same without the Minotaur.
   // A strange land closes holes: it lies nowhere else.
   matches(card, row, column) {
-    if (card.isStrange && card.holds !== HADES && !this.isGap({ row, column })) return false; // the gate of Hades fits beside every tile
+    if (card.isStrange && ![HADES, OLYMPUS].includes(card.holds) && !this.isGap({ row, column })) return false; // the gate of Hades fits beside every tile
     return this.misfits(card, row, column)?.length === 0;
   }
   // Where a road would cross for a coin if the card were laid here: the square of the crossed card, and the side where the road comes. Otherwise null.
@@ -3639,6 +3662,7 @@ class Game {
   trickOf(kind, player, square = null) {
     const { board, civilisation, score } = this;
     const isAround = (one) => !isSameSquare(one, square) && Math.max(Math.abs(one.row - square.row), Math.abs(one.column - square.column)) === 1;
+    if (kind === OLYMPUS) return { goods: "" };
     if (kind === "teeth") return { points: square ? board.cards.filter(isAround).length : 0 };
     if (kind === "fleece") return { points: FLEECE_BRINGS };
     if (!civilisation) return { points: WITHOUT_GOODS[kind] };
@@ -3649,9 +3673,12 @@ class Game {
     const victim = leastBy(others, (one) => -score.totals[one - 1]);
     return { goods: civilisation.mostOf(victim), victim };
   }
+  get isAtOlympus() {
+    return this.board.at(this.newest.row, this.newest.column)?.card.holds === OLYMPUS;
+  }
   // Was the gate of Hades the last tile? Then the map turns over.
   get isAtGate() {
-    return this.board.at(this.newest.row, this.newest.column)?.card.holds === HADES;
+    return this.board.at(this.newest.row, this.newest.column)?.card.holds === HADES || this.isAtOlympus;
   }
   playTrick(square, player) {
     const kind = this.board.at(square.row, square.column).card.holds;
@@ -3792,6 +3819,80 @@ class Underworld extends Game {
   }
 }
 // The Owl and the Fox below: own points, what may come, and the shades, because those are for everybody.
+// ---------- Mount Olympus. Whoever lays the gate leads everybody up to Zeus. He throws bolts, and each player catches them with a shield, one after the other.
+// Every bolt that one catches is stronger than the last one. One can throw them all back at him at any time, but a bolt that one misses takes the others along.
+const OLYMPUS = "olympus"; // the gate: like that of Hades it fits beside every tile
+const ZEUS = {
+  strength: 4, // for each player: guessed, children win every second time and adults almost always (odds.mjs)
+  bolts: 5, // the most that one can catch. The first one has the strength 1, the second one 2, and so on
+  falls: 10, // points for everybody when he falls
+  gift: "BB", // for whoever hit him most: bronze, or without "Civilisation" some points
+  instead: 5,
+};
+class Olympus {
+  constructor(game, chance = Math.random) {
+    this.game = game;
+    this.chance = chance;
+    this.strength = ZEUS.strength * game.players;
+    this.crew = times(game.players, (i) => ({ player: ((game.mover - 1 + i) % game.players) + 1, caught: 0, held: 0, thrown: 0, isDone: false })); // whoever laid the gate begins
+  }
+  get now() {
+    return this.crew.find(({ isDone }) => !isDone) ?? null;
+  }
+  get left() {
+    return Math.max(0, this.strength - this.crew.reduce((sum, { thrown }) => sum + thrown, 0));
+  }
+  get hasFallen() {
+    return this.left === 0;
+  }
+  get isOver() {
+    return this.now === null;
+  }
+  catchBolt() {
+    const { now } = this;
+    now.caught++;
+    now.held += now.caught;
+    return now.caught === ZEUS.bolts;
+  }
+  throwBack() {
+    const { now } = this;
+    Object.assign(now, { thrown: now.held, held: 0, isDone: true });
+  }
+  // The bolts in the shield are gone, and nothing else.
+  miss() {
+    Object.assign(this.now, { held: 0, isDone: true });
+  }
+  // Who hit him most. Several can be equal.
+  get best() {
+    const most = Math.max(...this.crew.map(({ thrown }) => thrown));
+    return most > 0 ? this.crew.filter(({ thrown }) => thrown === most).map(({ player }) => player) : [];
+  }
+  // What everybody gets: the strength of the bolts that hit him, and more when he has fallen.
+  get prizes() {
+    const extra = this.game.civilisation ? 0 : ZEUS.instead;
+    return this.crew.map(({ player, thrown }) => ({ player, points: thrown + (this.hasFallen ? ZEUS.falls + (this.best.includes(player) ? extra : 0) : 0) })).filter(({ points }) => points > 0);
+  }
+  pay() {
+    const { game, prizes } = this, { newest, civilisation } = game;
+    const square = { row: newest.row, column: newest.column };
+    game.score.addExtras(prizes);
+    if (civilisation && this.hasFallen) for (const player of this.best) for (const good of ZEUS.gift) civilisation.bring(good, player, square, OLYMPUS);
+    return prizes.map((prize) => ({ ...prize, square }));
+  }
+  // ---- The Owl and the Fox: how surely they catch each bolt, and when they have enough.
+  static catches = [0.97, 0.93, 0.85, 0.72, 0.55];
+  rivalCatches() {
+    return this.chance() < Olympus.catches[this.now.caught];
+  }
+  rivalThrows(name) {
+    const { held, caught } = this.now;
+    if (held === 0) return false;
+    if (name === "Owl") return caught >= 3 || (caught === 2 && this.chance() < 0.4);
+    if (held >= this.left && this.left > 0) return true; // he falls now
+    const sure = Olympus.catches[caught];
+    return sure * (caught + 1) < (1 - sure) * held;
+  }
+}
 class RivalBelow extends Rival {
   constructor(name, chance = Math.random, likesShades = 1) {
     super(name, chance);
@@ -4020,7 +4121,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 89, made: "31 Dec 2026, 12:59" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 90, made: "31 Dec 2026, 13:34" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -12017,7 +12118,7 @@ class Explainer {
   // What a strange land gave, or whose good its Harpies stole.
   strange({ card: { holds }, row, column, player: owner }) {
     const { name, box, face } = STRANGERS[holds];
-    if (holds === HADES) return Explainer.plate({ picture: face(4), box, name, owner }, []);
+    if (holds === HADES || holds === OLYMPUS) return Explainer.plate({ picture: face(4), box, name, owner }, []);
     const { player, victim, ...brought } = this.game.tricks.get(squareKey(row, column)) ?? { goods: "" };
     return Explainer.plate({ picture: face(4), box, name, owner: player }, [[victim ? "Stole, from" : "Gave", Explainer.trickIn({ ...brought, victim }), true], Explainer.dailyFight(holds)]);
   }
@@ -12093,7 +12194,7 @@ class Explainer {
     const each = Civilisation.ownersOf({ owners: newOwners }).map((player) => {
       const goods = Civilisation.goodsOf(land, newOwners.filter((owner) => owner === player).length);
       const counted = [...new Set(goods)].map((good) => `<span class="bonus"><b>${goods.filter((one) => one === good).length}</b>${Explainer.good(good)}</span>`);
-      return `<span class="or"><span class="payee">${Banner.flag(player)}</span>${EQUALS}${counted.join("")}</span>`;
+      return `<span class="or"><span class="payee">${Banner.flag(player)}<span class="hidden">player ${player} </span></span>${EQUALS}${counted.join("")}</span>`;
     });
     return each.join("");
   }
@@ -12155,6 +12256,7 @@ class Explainer {
   // The skeletons bring a point for each tile around their field.
   ownStrange(hand) {
     const { holds } = hand;
+    if (holds === OLYMPUS) return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: STRANGERS[holds].land }, [["Brings", Explainer.icon("-70 -76 140 172", zeusHead(ZEUS_FACES.angry), { says: "a fight with Zeus" }), true]]);
     if (holds === HADES) return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: STRANGERS[holds].land }, [["Brings", Explainer.turnsOver(), true]]);
     const brings = holds === "teeth" ? Explainer.landIcon(MEADOW, 1) + EQUALS + Explainer.points(1) : Explainer.trickIn(this.game.trickOf(holds, this.game.player));
     return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: STRANGERS[holds].land }, [["Brings", brings, false]]);
@@ -13853,20 +13955,12 @@ const BONE = { light: "#fff6dc", dark: "#5b4630" };
 const bones = (way, wide = 2.6) => `${stroke(BONE.dark, wide + 1.8, way)}${stroke(BONE.light, wide, way)}`;
 const SKULL = `<path d="M-6,-3Q-7,-11 0,-11Q7,-11 6,-3L3,2H-3z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width="1.100"/><circle cx="-2.500" cy="-4.500" r="1.800" fill="#2f140c"/><circle cx="2.700" cy="-4.500" r="1.800" fill="#2f140c"/><path d="M-2,.3v1.500M0,.3v1.500M2,.3v1.500" stroke="${BONE.dark}" stroke-width=".8"/>`;
 const SWORD = `<path d="M-1.600,0L0,-21L2.200,0z" fill="#c4d0d8" stroke="#3c4650" stroke-width="1"/>${stroke("#6b4a1e", 2.200, "M-4,0H4")}`;
-const CROSSED_SWORDS = [-1, 1].map((way) => `<g transform="scale(${way},1) translate(-7,8) rotate(42)">${SWORD}</g>`).join("");
 // "KO": whoever wins the daily fight.
 const KO_WORD = (x, y, size, fill = "#fff6dc") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" font-family="system-ui, sans-serif" fill="${fill}" stroke="#17375e" stroke-width="5" stroke-linejoin="round" paint-order="stroke">KO</text>`;
 const KO_STAR = (x, y, r) => `<path transform="translate(${x},${y})" d="${times(10, (i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, far = i % 2 ? r * 0.45 : r; return `${i ? "L" : "M"}${(far * Math.cos(a)).toFixed(1)},${(far * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#ffc93c" stroke="#17375e" stroke-width="1.6" stroke-linejoin="round"/>`;
-const KO_BURST = `<path d="${times(22, (i) => { const a = (i * Math.PI) / 11 - Math.PI / 2, far = i % 2 ? 0.7 : i % 4 ? 0.9 : 1; return `${i ? "L" : "M"}${(33 * far * Math.cos(a)).toFixed(1)},${(25 * far * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#e2572b" stroke="#17375e" stroke-width="2.4" stroke-linejoin="round"/>`;
 // A helmet that has fallen over, with crosses for eyes and stars above it.
 const KO_HELMET = `<g transform="translate(-14,7) rotate(-20)"><path d="M-17,-6Q-19,-20 0,-21Q19,-20 17,2L11,-3Q8,-13 0,-13Q-9,-13 -12,-4z" fill="#d5513f" stroke="#17375e" stroke-width="2" stroke-linejoin="round"/><path d="M-13,14V-1Q-13,-14 0,-14Q13,-14 13,-1V14L4,17L2,6H-2L-4,17z" fill="#ffc93c" stroke="#17375e" stroke-width="2" stroke-linejoin="round"/><path d="M-9,-4l5,5m0,-5l-5,5M4,-4l5,5m0,-5l-5,5" stroke="#17375e" stroke-width="2.200" stroke-linecap="round"/></g>`;
-const KO_LAUREL = [-1, 1].map((way) => `<g transform="scale(${way},1)"><path d="M3,23Q27,20 27,-12" fill="none" stroke="#4c7a34" stroke-width="2.6" stroke-linecap="round"/>${[[11, 21, 65], [19, 15, 45], [24.500, 7, 25], [27, -2, 10], [26.500, -11, -8]].map(([x, y, turn]) => `<ellipse cx="${x}" cy="${y}" rx="3.600" ry="7" transform="rotate(${turn},${x},${y})" fill="#7fa650" stroke="#35571f" stroke-width="1.300"/>`).join("")}</g>`).join("");
-const KO_LOOKS = {
-  A: KO_BURST + KO_WORD(0, 8.5, 24),
-  B: `${KO_HELMET}${KO_STAR(-1, -20, 5)}${KO_STAR(12, -17, 6)}${KO_STAR(25, -15, 5)}${KO_WORD(16, 15, 21)}`,
-  C: `${KO_LAUREL}${KO_WORD(0, 8, 24)}`,
-};
-const KO = { box: "-34 -26 68 52", picture: KO_LOOKS.A };
+const KO = { box: "-34 -26 68 52", picture: `${KO_HELMET}${KO_STAR(-1, -20, 5)}${KO_STAR(12, -17, 6)}${KO_STAR(25, -15, 5)}${KO_WORD(16, 15, 21)}` };
 const SHIELD = `<circle r="8.500" fill="#b8722c" stroke="#5b2a18" stroke-width="1.400"/><circle r="4.200" fill="none" stroke="#ffd98a" stroke-width="1.300"/><circle r="1.200" fill="#ffd98a"/>`;
 // "walks": he marches. "up": how far he has climbed out of the earth. "falls": from 0, whole, to 1, a heap of bones. "strikes": his sword comes down.
 function skeletonPicture(n, { who = 0, walks = false, up = 1, falls = 0, strikes = false, facing = 1, isMixed = false } = {}) {
@@ -14489,7 +14583,7 @@ class Strangers {
       if (this.all.has(key)) continue;
       const isNew = isSameSquare(newest, { row, column });
       const count = card.holds === "teeth" ? (tricks.get(key)?.points ?? 5) : 1;
-      if (isNew && card.holds !== HADES) this.page.sounds.play(card.holds, 1.5); // after the tile itself and its goods. Cerberus waits until the underworld opens
+      if (isNew && card.holds !== HADES && card.holds !== OLYMPUS) this.page.sounds.play(card.holds, 1.5); // after the tile itself and its goods. Cerberus waits until the underworld opens
       this.all.set(key, this.creature(card.holds, count, { row, column }, isNew ? this.time : -99));
     }
     for (const [key, { home }] of this.all) if (!here.some((placed) => isSameSquare(placed, home))) this.all.delete(key);
@@ -14638,7 +14732,7 @@ class Strangers {
     const { kind, at: from, to, since } = creature;
     const part = to ? limit((Strangers.numberAt(creature, this.time) / STOP_MOTION - since) / ROAMS.walks) : 0;
     const [one, other] = [middleOf(from), middleOf(to ?? from)];
-    const low = { hydra: 13, teeth: 4, harpies: 0, fleece: 23, hades: 21 }[kind];
+    const low = { hydra: 13, teeth: 4, harpies: 0, fleece: 23, hades: 21, olympus: 10 }[kind];
     return { x: blend(one.x, other.x, part), y: blend(one.y, other.y, part) + low };
   }
   // The number of the picture, and how far the answer to a poke is, from 0 to 1, or 0 when nobody pokes.
@@ -14649,7 +14743,7 @@ class Strangers {
     const rose = this.page.canMove ? this.time - one.rose - 1.4 : 99;
     const walks = one.to !== null || !isSameSquare(one.at, one.home);
     const still = one.to || !walks || one.kind === "harpies" ? n : n - (n % 3); // away from home they rest in slower pictures, but whoever flies never rests
-    const picture = { hydra: this.hydra, teeth: this.skeletons, harpies: this.harpies, fleece: this.dragon, hades: this.cerberus }[one.kind].call(this, one, { n: still, poke, rose, walks });
+    const picture = { hydra: this.hydra, teeth: this.skeletons, harpies: this.harpies, fleece: this.dragon, hades: this.cerberus, olympus: this.eagle }[one.kind].call(this, one, { n: still, poke, rose, walks });
     return picture && `<g transform="scale(${HABITS[one.kind].size})">${picture}</g>`;
   }
   // Her heads come out of the water one after the other. A poke cuts one off, and two grow.
@@ -14691,6 +14785,10 @@ class Strangers {
     const wakes = Math.max(limit(4 * poke) * limit(4 * (1 - poke)), limit(3 * (rose - 0.8)) * limit(3.2 - rose));
     const awake = Math.round(wakes * 5) / 5;
     return rose > 0 ? (one.hurt === "robbed" ? bareOak : "") + dragonPicture(n, { wakes: awake, up: limit(rose * 1.6) }) + (one.hurt === "nose" ? soreNose(n, awake) : one.hurt === "asleep" && awake === 0 ? snores(n, -30, -16) : "") : "";
+  }
+  // The eagle of Zeus. A poke makes it spread its wings and scream.
+  eagle(one, { n, poke }) {
+    return eaglePicture(n, { spreads: Math.round(Math.sin(Math.PI * poke) * 5) / 5 });
   }
   // He never leaves the gate. A poke makes his heads bark, one after the other.
   cerberus(one, { n, poke }) {
@@ -15862,7 +15960,23 @@ class MapTurn {
     page.sounds.before = Sounds.snapshot(game);
   }
   go() {
+    if (!this.page.game.isUnderworld && this.page.game.isAtOlympus) return this.goToOlympus();
     return this.page.game.isUnderworld ? this.goUp() : this.goDown();
+  }
+  // The gate of Olympus was laid: up to Zeus, and back to the same map.
+  async goToOlympus() {
+    const { page } = this, { game } = page;
+    this.isOn = true;
+    page.explainer.hide();
+    page.sounds.listen(game);
+    page.drawStill();
+    await Promise.all([page.bannerFollows(), after(TURN.lands)]);
+    if (page.game !== game || !(await page.mountain.play(game))) return;
+    this.isOn = false;
+    const { prizes } = page.mountain;
+    page.signs.coming.push(...prizes);
+    page.controls.showMove(game);
+    page.flights.flyPrizes(prizes);
   }
   // The gate was laid.
   async goDown() {
@@ -16092,6 +16206,7 @@ class Page {
     this.update = new Update();
     this.finale = new Finale(this);
     this.crown = new Crown(this);
+    this.mountain = new Mountain(this);
     this.poke = new Poke(this);
   }
   start(game) {
@@ -16118,6 +16233,7 @@ class Page {
     this.statue.begin();
     this.welcome.forget();
     this.finale.stop();
+    this.mountain.stop();
     this.crown.begin();
     byId("civRules").hidden = !game.civilisation;
     byId("mayhemRules").hidden = !game.wrath;
@@ -18109,59 +18225,914 @@ class Controls {
   }
 }
 
+// ---------- How Mount Olympus looks. Everything is drawn once and then only moved.
+const ZEUS_SKIN = "#e8b98f", ZEUS_LINE = "#7d4d33", HAIR = "#f4f6fb", HAIR_DARK = "#d3dbeb", HAIR_LINE = "#8391b3", MARBLE = "#f6efdf", MARBLE_LINE = "#a8977c";
+const hairCurl = ([x, y, size], i = 0) => `<circle cx="${x}" cy="${y}" r="${size}" fill="${i % 2 ? HAIR_DARK : HAIR}" stroke="${HAIR_LINE}" stroke-width="1.600"/><path d="M${x - size * 0.5},${y + size * 0.15}a${size * 0.5},${size * 0.5} 0 1 1 ${size * 0.6},${size * 0.4}" fill="none" stroke="${HAIR_LINE}" stroke-width="1.400" stroke-linecap="round"/>`;
+const bothSides = (list) => list.flatMap(([x, y, size]) => (x === 0 ? [[x, y, size]] : [[-x, y, size], [x, y, size]]));
+const ZEUS_MANE = bothSides([[44, 6, 12], [46, -12, 13], [40, -30, 13], [27, -44, 13], [10, -51, 13], [42, 22, 11], [36, 36, 10]]).map(hairCurl).join("");
+const ZEUS_WREATH = `<path d="M-36,-24Q0,-46 36,-24" fill="none" stroke="#a8741a" stroke-width="4"/>${[-1, 1].map((way) => times(6, (i) => { const x = way * (34 - i * 6), y = -26 - 7.5 * Math.sin((i / 6) * 1.6); return `<ellipse transform="translate(${x},${y}) rotate(${way * (62 - i * 8)})" cy="-8" rx="4.600" ry="10" fill="${i % 2 ? GOLD : "#ffe08a"}" stroke="#a8741a" stroke-width="1.400"/>`; }).join("")).join("")}<circle cy="-36" r="5.500" fill="#ff9a4d" stroke="#a8741a" stroke-width="1.600"/>`;
+const ZEUS_BEARD = bothSides([[31, 12, 9], [30, 27, 11], [24, 42, 12], [10, 33, 12], [13, 54, 12], [0, 46, 12], [6, 68, 10], [0, 80, 8]]).map(hairCurl).join("");
+const ZEUS_TACHE = `<path d="M0,13C-8,7 -22,8 -30,20C-22,25 -8,24 0,17C8,24 22,25 30,20C22,8 8,7 0,13z" fill="${HAIR}" stroke="${HAIR_LINE}" stroke-width="1.600"/>`;
+const zeusEye = (x, look = 0) => `<ellipse cx="${x}" cy="-8" rx="7.500" ry="6.500" fill="#fff" stroke="${ZEUS_LINE}" stroke-width="1.600"/><circle cx="${x + look}" cy="-6" r="3.600" fill="#1f5fd0"/><circle cx="${x + look}" cy="-6" r="1.800" fill="${INK}"/>`;
+const zeusBrows = (inner, outer) => `<path d="M-26,${outer}Q-16,${outer - 6} -4,${inner}M26,${outer}Q16,${outer - 6} 4,${inner}" fill="none" stroke="${HAIR_LINE}" stroke-width="9.500" stroke-linecap="round"/><path d="M-26,${outer}Q-16,${outer - 6} -4,${inner}M26,${outer}Q16,${outer - 6} 4,${inner}" fill="none" stroke="${HAIR}" stroke-width="7" stroke-linecap="round"/>`;
+const ZEUS_FACES = {
+  calm: { eyes: zeusEye(-14) + zeusEye(14) + zeusBrows(-18, -19), mouth: `<path d="M-9,24Q2,31 11,22" fill="none" stroke="#8a3b2a" stroke-width="3" stroke-linecap="round"/>` },
+  angry: { eyes: zeusEye(-14, 1.5) + zeusEye(14, -1.5) + zeusBrows(-12, -22), mouth: `<path d="M-13,23Q0,19 13,23L11,31Q0,28 -11,31z" fill="#fff" stroke="#8a3b2a" stroke-width="2"/><path d="M-6,22V30M0,21V29M6,22V30" stroke="#8a3b2a" stroke-width="1.200"/>` },
+  laughs: { eyes: `<path d="M-22,-5Q-14,-15 -6,-5M22,-5Q14,-15 6,-5" fill="none" stroke="${INK}" stroke-width="3.600" stroke-linecap="round"/>${zeusBrows(-22, -23)}`, mouth: `<path d="M-15,21Q0,26 15,21Q13,42 0,42Q-13,42 -15,21z" fill="#6b1d14" stroke="#8a3b2a" stroke-width="2"/><path d="M-8,37Q0,31 8,37Q0,43 -8,37z" fill="#e0705a"/><path d="M-12,23Q0,27 12,23L11,27Q0,31 -11,27z" fill="#fff"/>` },
+  ouch: { eyes: `<path d="M-22,-13L-8,-7L-22,-1M22,-13L8,-7L22,-1" fill="none" stroke="${INK}" stroke-width="3.600" stroke-linecap="round" stroke-linejoin="round"/>${zeusBrows(-24, -18)}`, mouth: `<ellipse cy="29" rx="8" ry="9" fill="#6b1d14" stroke="#8a3b2a" stroke-width="2"/>` },
+  dizzy: { eyes: [-14, 14].map((x) => `<circle cx="${x}" cy="-7" r="8" fill="#fff" stroke="${ZEUS_LINE}" stroke-width="1.600"/><path transform="translate(${x},-7)" d="M0,0a2,2 0 0 1 3,2a4,4 0 0 1 -7,-1a6,6 0 0 1 10,-3" fill="none" stroke="${INK}" stroke-width="1.800" stroke-linecap="round"/>`).join("") + zeusBrows(-23, -20), mouth: `<path d="M-12,27Q-6,20 0,27T12,27" fill="none" stroke="#8a3b2a" stroke-width="3" stroke-linecap="round"/>` },
+};
+const zeusHead = ({ eyes, mouth }) => `${ZEUS_MANE}<path d="M-34,-12C-35,-50 35,-50 34,-12C35,20 20,40 0,42C-20,40 -35,20 -34,-12z" fill="${ZEUS_SKIN}" stroke="${ZEUS_LINE}" stroke-width="2.200"/><circle cx="-22" cy="7" r="6" fill="#e58f6d" opacity=".55"/><circle cx="22" cy="7" r="6" fill="#e58f6d" opacity=".55"/>${ZEUS_BEARD}${mouth}${eyes}<path d="M-3,-9Q-8,4 -7,8Q0,13 7,8Q8,4 3,-9" fill="#f0c7a0" stroke="${ZEUS_LINE}" stroke-width="1.800" stroke-linejoin="round"/>${mouth.includes("ellipse cy") ? "" : ZEUS_TACHE.replace("<path", `<path transform="translate(0,-3)"`)}${ZEUS_WREATH}`;
+// His chest, the white cloth over one shoulder, and the arm that rests on his hip. The arm that throws is apart.
+const ZEUS_BODY = `<path d="M-96,22C-150,40 -162,92 -128,118C-112,130 -92,124 -84,112" fill="none" stroke="${ZEUS_LINE}" stroke-width="46" stroke-linecap="round"/><path d="M-96,22C-150,40 -162,92 -128,118C-112,130 -92,124 -84,112" fill="none" stroke="${ZEUS_SKIN}" stroke-width="41" stroke-linecap="round"/>
+  <path d="M-34,-22C-60,-12 -112,-14 -116,28C-112,74 -92,110 -88,190H88C92,110 112,74 116,28C112,-14 60,-12 34,-22z" fill="${ZEUS_SKIN}" stroke="${ZEUS_LINE}" stroke-width="2.600"/>
+  <path d="M8,44Q46,66 86,40M8,44V70M22,86Q40,92 58,84M24,108Q40,114 54,106M-72,6Q-30,6 -8,12M20,12Q50,4 78,8" fill="none" stroke="#c48e63" stroke-width="3.200" stroke-linecap="round"/>
+  <path d="M-112,8C-108,-16 -66,-14 -40,-20C-16,30 40,84 94,112L88,196H-92C-96,120 -122,70 -112,8z" fill="#fdfaf2" stroke="${MARBLE_LINE}" stroke-width="2.400" stroke-linejoin="round"/>
+  <path d="M-92,0C-78,60 -30,120 40,190M-74,-8C-56,50 0,110 66,170M-100,40C-92,90 -70,140 -40,192" fill="none" stroke="#d9ceb8" stroke-width="3" stroke-linecap="round"/>
+  <path d="M-40,-20C-16,30 40,84 94,112" fill="none" stroke="#a8741a" stroke-width="10" stroke-linecap="round"/><path d="M-40,-20C-16,30 40,84 94,112" fill="none" stroke="${GOLD}" stroke-width="6.500" stroke-linecap="round"/><circle cx="-62" cy="-8" r="11" fill="${GOLD}" stroke="#a8741a" stroke-width="2.400"/>`;
+// Both parts of the arm hang down from the joint.
+const ARM_LONG = 74;
+const ZEUS_UPPER = `<path d="M-23,-6C-28,30 -22,58 -17,78H17C24,56 29,26 23,-6C14,-22 -14,-22 -23,-6z" fill="${ZEUS_SKIN}" stroke="${ZEUS_LINE}" stroke-width="2.600"/><path d="M-12,14Q-16,34 -10,50" fill="none" stroke="#c48e63" stroke-width="3" stroke-linecap="round"/>`;
+const ZEUS_LOWER = `<path d="M-18,-6C-24,22 -16,48 -13,66H13C17,46 23,20 18,-6C10,-18 -10,-18 -18,-6z" fill="${ZEUS_SKIN}" stroke="${ZEUS_LINE}" stroke-width="2.600"/><path d="M-17,48L-15,62H15L17,48z" fill="${GOLD}" stroke="#a8741a" stroke-width="2.200"/><path d="M-19,74Q-22,62 -8,62H10Q22,64 21,78Q20,96 0,96Q-18,94 -19,74z" fill="${ZEUS_SKIN}" stroke="${ZEUS_LINE}" stroke-width="2.600"/><path d="M-9,82V94M1,82V95M11,82V93" stroke="${ZEUS_LINE}" stroke-width="2" stroke-linecap="round"/>`;
+// A bolt, with its point at 0,0.
+const BOLT_LOOK = `<path d="M0,0L-12,-44L-2,-41L-19,-84L-4,-80L-14,-128L20,-74L6,-77L17,-36L7,-39z" fill="${GLOW}" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M0,0L-12,-44L-2,-41L-19,-84L-4,-80L-14,-128L20,-74L6,-77L17,-36L7,-39z" fill="${GLOW}" stroke="#d9760f" stroke-width="2" stroke-linejoin="round"/>`;
+const SKY_CLOUDS = [
+  `<path d="M-120,30C-160,28 -160,-18 -118,-18C-120,-58 -62,-74 -40,-44C-22,-90 50,-86 58,-40C92,-62 134,-34 118,-6C158,-4 154,32 122,32z"`,
+  `<path d="M-140,26C-168,18 -156,-20 -122,-16C-112,-50 -66,-48 -56,-24C-36,-66 28,-62 34,-26C58,-46 100,-34 96,-8C134,-18 156,22 128,28z"`,
+].map((one) => `${one} fill="#fffdf6"/><g>${one.replace("<path", `<path transform="translate(0,16) scale(.93,.62)"`)} fill="#dfe8f5"/></g>${one.replace("<path", `<path transform="translate(-6,-7) scale(.86,.78)"`)} fill="#fff"/>`);
+const COLUMN = `<rect x="-26" y="-300" width="52" height="600" fill="${MARBLE}" stroke="${MARBLE_LINE}" stroke-width="2.400"/>${[-15, -5, 5, 15].map((x) => `<path d="M${x},-298V300" stroke="#d6c8ab" stroke-width="4"/>`).join("")}<path d="M-32,-300H32L42,-322H-42z" fill="${GOLD}" stroke="#a8741a" stroke-width="2.400"/><rect x="-48" y="-346" width="96" height="24" rx="3" fill="${MARBLE}" stroke="${MARBLE_LINE}" stroke-width="2.400"/>`;
+// The roof of the temple behind him, with a golden sun in its gable.
+const ROOF = `<path d="M-330,0L0,-112L330,0z" fill="${MARBLE}" stroke="${MARBLE_LINE}" stroke-width="3" stroke-linejoin="round"/><path d="M-252,-12L0,-96L252,-12z" fill="#2f6db4" stroke="${MARBLE_LINE}" stroke-width="2.400" stroke-linejoin="round"/><g transform="translate(0,-40)">${times(12, (i) => `<path transform="rotate(${i * 30})" d="M-4,-20L0,-34L4,-20z" fill="${GOLD}"/>`).join("")}<circle r="17" fill="${GOLD}" stroke="#a8741a" stroke-width="2"/></g><rect x="-340" y="0" width="680" height="34" rx="4" fill="${MARBLE}" stroke="${MARBLE_LINE}" stroke-width="3"/><path d="M${times(22, (i) => `${-318 + i * 30},8v12h13v-7h-7`).join("M")}" fill="none" stroke="#1d4f91" stroke-width="3"/>`;
+// The one who stands before him, with the feet at 0,0. "rival" is the Owl or the Fox.
+const heroPicture = (player, rival, isBurnt) => {
+  const color = isBurnt ? "#4a4038" : PLAYER_COLOR[player], skin = isBurnt ? "#5b4a40" : "#f2c79c", cloth = isBurnt ? "#8b8175" : "#fffaf0", line = "#3a2a22";
+  const eyes = isBurnt ? [-9, 9].map((x) => `<circle cx="${x}" cy="-83" r="6.500" fill="#fff" stroke="${line}"/><circle cx="${x}" cy="-83" r="2" fill="${INK}"/>`).join("") : [-9, 9].map((x) => `<ellipse cx="${x}" cy="-84" rx="4" ry="5.500" fill="${INK}"/><circle cx="${x + 1.2}" cy="-87" r="1.700" fill="#fff"/>`).join("");
+  const mouth = isBurnt ? `<path d="M-7,-69Q0,-75 7,-69" fill="none" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/>` : `<path d="M-6,-73Q0,-67 6,-73" fill="none" stroke="#8a3b2a" stroke-width="2.600" stroke-linecap="round"/>`;
+  const helmet = isBurnt ? `<path d="M-26,-92L-32,-116L-18,-104L-14,-128L-3,-106L6,-130L12,-105L28,-118L26,-92Q0,-108 -26,-92z" fill="#2b2320" stroke="${line}" stroke-width="2" stroke-linejoin="round"/>`
+    : `<path d="M-34,-104Q-32,-142 2,-142Q36,-140 36,-100L24,-108Q20,-124 0,-124Q-20,-124 -22,-106z" fill="${color}" stroke="${line}" stroke-width="2.200" stroke-linejoin="round"/><path d="M-28,-66V-92Q-28,-122 0,-122Q28,-122 28,-92V-66L18,-74V-94H4V-84H-4V-94H-18V-74z" fill="${GOLD}" stroke="#8f6212" stroke-width="2.200" stroke-linejoin="round"/>`;
+  const { shape, calm, front } = HEADS[rival] ?? {};
+  const head = shape ? `<g transform="translate(-38,-134) scale(1.900)" ${isBurnt ? `style="filter:brightness(.4)"` : ""}>${shape}${calm}${front}</g>` : `<ellipse cy="-84" rx="25" ry="25" fill="${skin}" stroke="${line}" stroke-width="2.200"/>${eyes}${mouth}${helmet}`;
+  return `<path d="M-20,-56Q-44,-24 -36,-4Q-18,-12 0,-8Q18,-12 36,-4Q44,-24 20,-56z" fill="${color}" stroke="${line}" stroke-width="2.200" stroke-linejoin="round"/><path d="M-10,-22V-3M10,-22V-3" stroke="${line}" stroke-width="13" stroke-linecap="round"/><path d="M-10,-22V-3M10,-22V-3" stroke="${skin}" stroke-width="9" stroke-linecap="round"/><path d="M-17,-2h13M4,-2h13" stroke="#8a4f2c" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-17,-60H17L24,-18Q0,-10 -24,-18z" fill="${cloth}" stroke="${line}" stroke-width="2.200" stroke-linejoin="round"/><path d="M-20,-38H20" stroke="#8a4f2c" stroke-width="5"/><path d="M-22,-20Q0,-12 22,-20" fill="none" stroke="${color}" stroke-width="4"/>${head}`;
+};
+const heroShield = (player) => `<circle r="50" fill="#8f6212"/><circle r="47.500" fill="${GOLD}"/><circle r="39" fill="#fff8e2" stroke="#8f6212" stroke-width="2"/><g transform="scale(3.700) translate(-10,-10)">${emblem(player)}</g>`;
+const tapSign = `<circle cx="-16" cy="-22" r="15" fill="none" stroke="${GOLD}" stroke-width="5"/><path d="M-20,-22a5,5 0 0 1 10,0V-2l16,3q9,2 8,11l-3,17h-24l-14,-16q-3,-6 3,-8l4,3z" fill="#fff8e2" stroke="${INK}" stroke-width="2.600" stroke-linejoin="round"/>`;
+// ---------- His eagle at the gate, a clay figure like the other creatures.
+function eaglePicture(n, { spreads = 0 } = {}) {
+  const line = "#3a2418", nods = [0, 0, 1, 1, 0, 0, -1, 0][n % 8], blinks = n % 23 === 0;
+  const wing = (way) => `<g transform="scale(${way},1) translate(9,-22) rotate(${-105 * spreads - (n % 6 < 3 ? 0 : 2)})"><path d="M-3,-4Q9,-2 11,12Q12,28 4,38L2,30L-1,36L-3,26L-6,30Q-8,10 -3,-4z" fill="#8a5a34" stroke="${line}" stroke-width="1.500" stroke-linejoin="round"/><path d="M2,6Q5,16 2,26M7,10Q8,18 6,25" fill="none" stroke="#c99a5e" stroke-width="1.400" stroke-linecap="round"/></g>`;
+  return `<ellipse cy="20" rx="17" ry="4" fill="#2b1d12" opacity=".3"/><path d="M-6,10L-9,24H9L6,10z" fill="#6b452b" stroke="${line}" stroke-width="1.400"/><path d="M-12,-14Q-14,8 0,14Q14,8 12,-14Q0,-30 -12,-14z" fill="#75492a" stroke="${line}" stroke-width="1.600"/><path d="M-5,-8q2.500,3 5,0t5,0M-6,-1q3,3 6,0t6,0M-4,6q2,3 4,0t4,0" fill="none" stroke="#c99a5e" stroke-width="1.400" stroke-linecap="round"/>${wing(1)}${wing(-1)}<path d="M-5,15v4M5,15v4M-8,20h6M2,20h6" stroke="#f0b429" stroke-width="2.600" stroke-linecap="round"/>
+    <g transform="translate(${nods},0)"><path d="M-10,-20Q-13,-40 0,-41Q13,-40 10,-20L5,-15L0,-19L-5,-15z" fill="#fff8e8" stroke="${line}" stroke-width="1.600" stroke-linejoin="round"/>${blinks ? `<path d="M-7,-30h5M2,-30h5" stroke="${line}" stroke-width="1.600"/>` : [-4.6, 4.6].map((x) => `<circle cx="${x}" cy="-30" r="2.700" fill="#ffb52e" stroke="${line}"/><circle cx="${x}" cy="-30" r="1.200" fill="${line}"/>`).join("")}<path d="M-9,-34L-2,-31M9,-34L2,-31" stroke="${line}" stroke-width="2" stroke-linecap="round"/><path d="M-4,-28Q0,-31 4,-28L1.500,${-19 + 3 * spreads}Q0,-16 -1,-20z" fill="#f0b429" stroke="${line}" stroke-width="1.300" stroke-linejoin="round"/></g>`;
+}
+STRANGE_TILES.olympus = () => `${groundOf(57, "#cfe0f0", "#7f9cc0")}<g transform="translate(24,80) scale(.17)">${SKY_CLOUDS[0]}</g><g transform="translate(77,82) scale(.16)">${SKY_CLOUDS[1]}</g>
+  ${[[74, 18, 64], [68, 23, 54], [62, 28, 44], [56, 32, 36]].map(([y, x, wide], i) => `<rect x="${x}" y="${y}" width="${wide}" height="7" fill="${["#d8cbae", "#e4d9c0", "#efe6d2", "#fbf5e6"][i]}" stroke="${MARBLE_LINE}" stroke-width="1"/>`).join("")}
+  <path d="M34,57V28H66V57z" fill="#ffe9a8"/><path d="M50,57L36,30H64z" fill="#fff8dc"/>${[26, 66].map((x) => `<path d="M${x},60V28H${x + 8}V60z" fill="${MARBLE}" stroke="${MARBLE_LINE}" stroke-width="1.200"/>${stroke("#d6c8ab", 1, `M${x + 2.6},30V59M${x + 5.4},30V59`)}<path d="M${x - 2},28H${x + 10}V24H${x - 2}z" fill="${GOLD}" stroke="#a8741a" stroke-width="1"/>`).join("")}<path d="M18,24L50,6L82,24z" fill="${MARBLE}" stroke="${MARBLE_LINE}" stroke-width="1.400" stroke-linejoin="round"/><path d="M50,9.500L46,17H49L47,23L55,15H51.500L54,9.500z" fill="${GOLD}" stroke="#a8741a" stroke-width=".8"/>`;
+STRANGERS.olympus = { name: "The eagle of Zeus", land: "The gate of Olympus", box: "-30 -46 60 72", face: eaglePicture, still: (n = 4) => at(50, 60, 0.9, eaglePicture(n)) };
+HABITS.olympus = { size: 0.9, roams: false, pokes: 1.6 };
+SOUND.olympus = { tape: "harpies", level: 0.3 }; // until there is a recording of an eagle
+// ---------- The scene on Mount Olympus. It covers the whole screen like the finale, and everything is drawn on one canvas. The class Olympus has the rules.
+// The picture always stands upright for whoever has the turn: between two players the whole mountain turns round.
+const BOLT = {
+  draws: [1.25, 1.2, 1.1, 1.05, 1], // seconds until he throws each bolt, a little more or less
+  varies: [0.8, 1.35],
+  flies: [0.95, 0.82, 0.7, 0.6, 0.52],
+  rests: 0.55, // after a bolt was caught: time to decide
+  feints: [0, 0, 0.25, 0.35, 0.35], // how often he only pretends
+};
+// Seconds: how long it stays up, how long it is down then, and how much too late still counts. Whoever waits until he throws is always in time, but tapping all the time does not help:
+// after the first "easy" bolts a shield that went up too early is tired.
+const GUARDS = { stays: 0.85, tired: 0.45, easy: 2, late: 0.09 };
+const CLIMB = { up: 3.4, down: 3, small: 0.3 }; // seconds, and how small the island gets
+const ARM_POSES = { rests: [24, 6], raised: [128, 186], thrown: [38, -32], pretends: [112, 120] }; // degrees of both parts of his arm: 0 hangs down, 90 points to the right
+const SKY_COLORS = ["#1d5fae", "#5ea6dc", "#ffe2ae", "#ffbf7d"];
+class Mountain {
+  constructor(page) {
+    this.page = page;
+    this.box = null;
+    this.moves = [];
+  }
+  get isCalm() {
+    return !this.page.moving || wantsLessMotion();
+  }
+  stop() {
+    this.rules = null;
+    cancelAnimationFrame(this.next);
+    this.watcher?.disconnect();
+    this.lifted?.forEach((one) => one.cancel());
+    this.lifted = null;
+    if (this.box) this.page.sounds.musician.comeBack();
+    this.box?.remove();
+    this.box = null;
+    this.moves.splice(0).forEach(({ done }) => done(false));
+    this.answer?.(null);
+    document.querySelector("main").inert = false;
+  }
+  hear(name, wait = 0) {
+    this.page.sounds.play(name, wait);
+  }
+  // From the gate up and back again. Gives whether the same game goes on.
+  async play(game) {
+    this.stop();
+    const rules = (this.rules = new Olympus(game));
+    const goesOn = () => this.rules === rules && this.page.game === game;
+    this.open(game);
+    this.hear("age");
+    await this.prepare();
+    if (!goesOn()) return false;
+    await this.climb();
+    if (!goesOn()) return false;
+    this.page.sounds.musician.scare(() => limit(0.15 + (rules.now?.held ?? 0) / 14));
+    await this.explain();
+    while (goesOn() && !rules.isOver) await this.standBefore(goesOn);
+    if (!goesOn()) return false;
+    await (rules.hasFallen ? this.zeusFalls(goesOn) : this.zeusLaughs(goesOn));
+    if (!goesOn()) return false;
+    this.prizes = rules.pay();
+    this.page.sounds.musician.comeBack();
+    await this.comeDown();
+    if (!goesOn()) return false;
+    this.stop();
+    return true;
+  }
+  // ---------- Before it begins
+  open(game) {
+    this.box = document.createElement("div");
+    this.box.id = "olympus";
+    this.box.tabIndex = -1;
+    this.box.innerHTML = `<canvas role="img" aria-label="Zeus on Mount Olympus"></canvas><div class="hidden" aria-live="polite"></div><div class="card" hidden></div>`;
+    document.body.append(this.box);
+    document.querySelector("main").inert = true;
+    this.canvas = this.box.querySelector("canvas");
+    this.pen = this.canvas.getContext("2d");
+    Object.assign(this, {
+      clock: 0, turned: (this.page.view.turnOf(game.mover) * Math.PI) / 180, cover: 0, scene: 0, lift: 0, // "cover": how much the clouds hide, "scene": is the mountain there
+      face: "calm", arm: [...ARM_POSES.rests], pose: "rests", glow: 0, zeus: { x: 0, y: 0, turn: 0, jolt: 0 }, flying: [], sparks: [], caught: [], heroes: [], shieldAt: -9, thrownAt: null, isWaiting: false, canThrow: false,
+      wantsBack: false, shake: 0, flash: 0, shownLeft: this.rules.strength, crown: 0, results: null, blinks: false, hint: false,
+    });
+    this.box.dataset.turn = this.page.view.turnOf(game.mover);
+    this.box.focus();
+    this.canvas.addEventListener("pointerdown", (event) => this.touch(event));
+    this.box.addEventListener("keydown", (event) => this.key(event));
+    this.watcher = new ResizeObserver(() => this.fit());
+    this.watcher.observe(this.box);
+    this.fit();
+    this.last = performance.now();
+  }
+  async prepare() {
+    const { rules } = this, { game } = rules, sprite = Finale.sprite, all = (this.pictures = {});
+    const make = async (name, drawing, box, scale) => { all[name] = await sprite(drawing, box, scale); };
+    const rivalOf = (player) => (player === COMPUTER ? game.rival?.name : null);
+    await Promise.all([
+      make("body", ZEUS_BODY, [-180, -40, 320, 250], 2),
+      make("upper", ZEUS_UPPER, [-40, -30, 80, 120], 2),
+      make("lower", ZEUS_LOWER, [-40, -30, 80, 140], 2),
+      ...Object.entries(ZEUS_FACES).map(([name, face]) => make(name, zeusHead(face), [-66, -72, 132, 166], 3)),
+      make("bolt", BOLT_LOOK, [-26, -134, 54, 140], 2),
+      make("cloud0", SKY_CLOUDS[0], [-160, -90, 330, 140], 3),
+      make("cloud1", SKY_CLOUDS[1], [-165, -80, 330, 130], 3),
+      make("column", COLUMN, [-52, -350, 104, 660], 1.6),
+      make("roof", ROOF, [-345, -116, 690, 156], 1.6),
+      make("tap", tapSign, [-40, -44, 80, 80], 2),
+      make("bronze", GOOD_PICTURE.B, [-19, -19, 38, 38], 3),
+      ...rules.crew.flatMap(({ player }) => [
+        make(`hero${player}`, heroPicture(player, rivalOf(player), false), [-60, -150, 120, 160], 2.4),
+        make(`burnt${player}`, heroPicture(player, rivalOf(player), true), [-60, -150, 120, 160], 2.4),
+        make(`shield${player}`, heroShield(player), [-52, -52, 104, 104], 2.4),
+        make(`emblem${player}`, emblem(player), [-1, -1, 22, 22], 5),
+      ]),
+    ]);
+    if (!this.box) return;
+    this.last = performance.now();
+    this.next = requestAnimationFrame((time) => this.frame(time));
+  }
+  // The words are only for a screen reader.
+  say(words) {
+    this.box.querySelector("[aria-live]").textContent = words;
+  }
+  nameOf(player) {
+    return Banner.nameOf(player, this.page.banner.rivalName);
+  }
+  // Short: what a tap does, in two pictures, and what everybody wins together.
+  explain() {
+    const card = this.box.querySelector(".card");
+    const shield = `<svg viewBox="-60 -118 120 172">${at(0, 0, 1, heroShield(this.rules.now.player))}<g transform="translate(6,-34) rotate(14) scale(.62)">${BOLT_LOOK}</g></svg>`;
+    const head = `<svg viewBox="-70 -76 140 172">${zeusHead(ZEUS_FACES.ouch)}<g transform="translate(-30,66) rotate(205) scale(.6)">${BOLT_LOOK}</g><g transform="translate(34,70) rotate(155) scale(.6)">${BOLT_LOOK}</g></svg>`;
+    const fallen = `<svg viewBox="-70 -76 140 172" aria-hidden="true">${zeusHead(ZEUS_FACES.dizzy)}</svg>`;
+    card.innerHTML = `<div><h2>Zeus!</h2><div class="new">${shield}<p>He throws? <b>Tap your shield!</b> Each bolt is stronger.</p></div><div class="new">${head}<p><b>Tap Zeus</b>, and all your bolts fly back. Or wait for one more!</p></div>
+      <div class="can"><span class="news">${fallen}<span class="hidden">If Zeus falls: </span><b>+${ZEUS.falls}</b>${this.rules.crew.map(({ player }) => Banner.flag(player)).join("")}</span></div><button>Fight!</button></div>`;
+    card.hidden = false;
+    card.querySelector("button").focus();
+    return new Promise((done) => {
+      this.answer = done;
+      card.querySelector("button").onclick = () => done();
+    }).then(() => { this.answer = null; card.hidden = true; this.box?.focus(); });
+  }
+  // ---------- What one touches. The upper part is Zeus, everything else is the shield.
+  touch(event) {
+    event.preventDefault();
+    const { x, y } = this.inScene(event.offsetX, event.offsetY);
+    const { zeus } = this.places;
+    const isZeus = y < zeus.y + 175 * zeus.size && Math.abs(x) < 230 * zeus.size;
+    this.act(isZeus && this.canThrow ? "throw" : "shield");
+  }
+  key(event) {
+    if (event.target !== this.box) return;
+    if (["ArrowUp", "Enter"].includes(event.key) && this.canThrow) this.act("throw");
+    else if ([" ", "ArrowDown", "Enter", "ArrowUp"].includes(event.key)) this.act("shield");
+    else return;
+    event.preventDefault();
+  }
+  act(what) {
+    if (this.answer && this.isWaiting) return this.answer();
+    if (this.isRival || !this.hero) return;
+    if (what === "throw") this.wantsBack = true;
+    else this.raise();
+  }
+  raise() {
+    const isEasy = this.thrownAt !== null && this.shieldAt < this.thrownAt && this.rules.now?.caught < GUARDS.easy;
+    if (!isEasy && this.clock < this.shieldAt + GUARDS.stays + GUARDS.tired) return; // still up, or tired
+    this.shieldAt = this.clock;
+  }
+  get isUp() {
+    return this.clock - this.shieldAt < GUARDS.stays || (this.thrownAt !== null && this.shieldAt >= this.thrownAt); // until this bolt has landed
+  }
+  // ---------- One player stands before him
+  async standBefore(goesOn) {
+    const { rules } = this, me = rules.now;
+    this.isRival = me.player === COMPUTER && rules.game.rival !== null;
+    this.pose = "rests";
+    this.face = "calm";
+    this.caught = [];
+    this.hero = null;
+    await this.turnTo(this.page.view.turnOf(me.player));
+    if (!goesOn()) return;
+    this.hero = { player: me.player, look: "hero", x: 0, y: 220, turn: 0, push: 0 };
+    this.say(`${this.nameOf(me.player)}: ready?`);
+    await this.move(0.45, (part) => { this.hero.y = 220 * (1 - softly(part)) - 60 * Math.sin(Math.PI * part); });
+    if (!goesOn()) return;
+    if (!this.isRival) await this.askReady();
+    let isPardoned = this.isRival; // nobody is hit by the very first bolt
+    while (goesOn()) {
+      if (await this.drawArm(me)) break; // the bolts fly back
+      if (!goesOn()) return;
+      const isCaught = await this.throwBolt(me);
+      if (!goesOn()) return;
+      if (isCaught) {
+        this.hint = false;
+        if (rules.catchBolt()) { await this.move(0.6); break; }
+      } else if (me.caught === 0 && !isPardoned) {
+        isPardoned = true;
+        this.hint = true;
+      } else return this.isHit(me);
+    }
+    if (goesOn()) await this.throwBack(me);
+  }
+  askReady() {
+    this.isWaiting = true;
+    return new Promise((done) => { this.answer = done; }).then(() => { this.answer = null; this.isWaiting = false; this.shieldAt = -9; });
+  }
+  // He draws back his arm, and nobody knows for how long. Gives whether the player has thrown everything back meanwhile.
+  async drawArm(me) {
+    const { rules } = this, n = me.caught;
+    this.wantsBack = false;
+    this.canThrow = me.held > 0;
+    const wants = () => this.wantsBack && me.held > 0;
+    const rivalWants = this.isRival && rules.rivalThrows(rules.game.rival.name);
+    const from = this.clock;
+    const ends = () => { if (rivalWants && this.clock - from > 0.7) this.wantsBack = true; return wants(); };
+    if (n > 0) await this.move(BOLT.rests, undefined, ends);
+    this.face = "angry";
+    for (let pretends = n > 0 && Math.random() < BOLT.feints[n]; ; pretends = false) {
+      this.pose = "raised";
+      if (!wants()) await this.move(BOLT.draws[n] * blend(...BOLT.varies, Math.random()) * (pretends ? 0.7 : 1), (part) => { this.glow = part; }, ends);
+      if (!pretends || wants()) break;
+      this.pose = "pretends";
+      this.hear("wings");
+      await this.move(0.3, undefined, ends);
+    }
+    this.canThrow = false;
+    if (wants()) this.glow = 0;
+    return wants();
+  }
+  // Gives whether the shield was up in time.
+  async throwBolt(me) {
+    const n = me.caught, lasts = BOLT.flies[n] * (this.isCalm ? 1.6 : 1);
+    const start = this.handPlace, end = this.shieldPlace(1);
+    this.pose = "thrown";
+    this.thrownAt = this.clock;
+    this.glow = 0;
+    this.hear("wings");
+    const bolt = { from: start, to: end, part: 0, size: 0.85 + 0.09 * n };
+    this.flying.push(bolt);
+    const catches = this.isRival && this.rules.rivalCatches();
+    const raisesAt = catches ? 0.35 + 0.35 * Math.random() : 0.97;
+    await this.move(lasts, (part) => {
+      bolt.part = part;
+      if (this.isRival && part > raisesAt && (catches || n % 2)) this.raise();
+    });
+    if (!this.rules) return false;
+    if (!this.isUp) await this.move(GUARDS.late, undefined, () => this.isUp);
+    this.flying = this.flying.filter((one) => one !== bolt);
+    if (!this.hero) return false;
+    const { isUp } = this;
+    this.thrownAt = null;
+    if (isUp) {
+      this.hear("cling");
+      this.hear("hit");
+      this.burst(end, 22, GLOW);
+      this.caught.push({ n: n + 1, at: this.clock });
+      this.hero.push = 1;
+      this.shake = 0.35 + 0.12 * n;
+      this.shieldAt = this.clock - GUARDS.stays + 0.25;
+      return true;
+    }
+    this.hear("bolt");
+    this.flash = 1;
+    this.shake = 1;
+    return false;
+  }
+  // The first bolt that somebody misses only hits the ground beside them.
+  async isHit(me) {
+    this.rules.miss();
+    this.say(`${this.nameOf(me.player)} was hit.`);
+    this.hero.look = "burnt";
+    this.pose = "rests";
+    this.face = "laughs";
+    const spot = this.shieldPlace(0);
+    this.burst(spot, 34, "#4a4038");
+    this.lost = { bolts: this.caught.splice(0), at: this.clock, spot };
+    await this.move(1.9, (part) => { this.hero.y = part < 0.25 ? -110 * Math.sin((Math.PI * part) / 0.25) : 0; this.zeus.y = -8 * Math.abs(Math.sin(part * 16)); });
+    this.lost = null;
+    this.zeus.y = 0;
+    await this.leaveStage();
+  }
+  async throwBack(me) {
+    const { rules } = this;
+    const { held } = me;
+    const bolts = this.caught.splice(0);
+    this.pose = "rests";
+    this.face = "calm";
+    this.hear("cannon");
+    this.hero.push = -1;
+    const before = rules.left;
+    let done = 0;
+    const from = this.shieldPlace(1), { zeus } = this.places;
+    this.shieldAt = this.clock;
+    await Promise.all(bolts.map(async ({ n }, i) => {
+      await this.move(0.13 * i);
+      if (!this.box) return;
+      const goal = { x: zeus.x + (i % 2 ? 24 : -24) * zeus.size, y: zeus.y + (10 + 14 * i) * zeus.size };
+      const bolt = { from, to: goal, part: 0, size: 0.6 + 0.1 * n };
+      this.flying.push(bolt);
+      await this.move(0.4, (part) => { bolt.part = part; });
+      if (!this.box) return;
+      this.flying = this.flying.filter((one) => one !== bolt);
+      done += n;
+      this.shownLeft = Math.max(0, before - done);
+      this.face = "ouch";
+      this.zeus.jolt = 1;
+      this.shake = Math.min(1, 0.25 + n * 0.14);
+      this.burst(goal, 12 + 4 * n, GLOW);
+      this.hear(i === bolts.length - 1 ? "crash" : "hit");
+    }));
+    if (!this.box) return;
+    rules.throwBack();
+    this.say(`${this.nameOf(me.player)} hits Zeus with ${held}. ${rules.left} left.`);
+    await this.move(1);
+    if (!this.box) return;
+    this.face = rules.hasFallen ? "dizzy" : "calm";
+    await this.move(0.35);
+    await this.leaveStage();
+  }
+  async leaveStage() {
+    if (!this.hero || this.rules.isOver) return;
+    await this.move(0.4, (part) => { this.hero.y = 240 * part * part; });
+    this.hero = null;
+  }
+  // The whole mountain turns to the next player.
+  async turnTo(degrees) {
+    const to = (degrees * Math.PI) / 180, from = this.turned;
+    this.box.dataset.turn = degrees;
+    const way = Math.atan2(Math.sin(to - from), Math.cos(to - from));
+    if (Math.abs(way) > 0.01) await this.move(0.95, (part) => { this.turned = from + way * softly(part); });
+    this.turned = to;
+  }
+  // ---------- How it ends
+  async zeusFalls(goesOn) {
+    this.face = "dizzy";
+    this.pose = "rests";
+    this.hero = null;
+    this.hear("glory", 0.8);
+    this.hear("avalanche");
+    this.say("Zeus falls!");
+    await this.move(1.5, (part) => { this.zeus.turn = 0.09 * Math.sin(part * 14) * (0.4 + part); this.shake = 0.4 * part; });
+    if (!goesOn()) return;
+    this.gather();
+    await this.move(1.2, (part) => { this.zeus.y = 1300 * part * part * part - 40 * Math.sin(Math.PI * part); this.zeus.turn = 0.5 * part * part; this.crown = part; });
+    if (!goesOn()) return;
+    this.shake = 1;
+    this.hear("quake");
+    await this.showResults();
+  }
+  async zeusLaughs(goesOn) {
+    this.hero = null;
+    this.gather();
+    this.face = "laughs";
+    this.hear("bolts");
+    this.say("Zeus laughs and throws everybody off the mountain.");
+    await this.move(1.7, (part) => { this.zeus.y = -10 * Math.abs(Math.sin(part * 17)); });
+    if (!goesOn()) return;
+    if (this.rules.best.length > 0) await this.showResults();
+    if (!goesOn()) return;
+    this.pose = "thrown";
+    this.hear("falling");
+    await this.move(1.1, (part) => this.heroes.forEach((one, i) => { const p = limit(part * 1.4 - i * 0.1); Object.assign(one, { y: 700 * p * p - 130 * Math.sin(Math.PI * Math.min(1, p * 1.5)), turn: (i % 2 ? 5 : -5) * p }); }));
+  }
+  gather() {
+    const { crew } = this.rules;
+    const wide = Math.min(150, (this.places.wide - 40) / crew.length);
+    this.heroes = crew.map(({ player, thrown }, i) => ({ player, x: (i - (crew.length - 1) / 2) * wide, y: 0, turn: 0, look: thrown > 0 ? "hero" : "burnt", joy: i * 0.7 }));
+  }
+  // Each player's points above their head. A tap goes on.
+  async showResults() {
+    const { rules } = this;
+    this.results = { at: this.clock, best: rules.hasFallen ? rules.best : [], points: new Map(rules.prizes.map(({ player, points }) => [player, points])) };
+    this.say(rules.prizes.map(({ player, points }) => `${this.nameOf(player)}: ${points} points`).join(". "));
+    this.isWaiting = true;
+    let tapped = false;
+    this.answer = () => { tapped = this.clock - this.results.at > 0.7; };
+    await this.move(rules.hasFallen ? 4.6 : 2.6, undefined, () => tapped);
+    this.answer = null;
+    this.isWaiting = false;
+  }
+  // ---------- Up through the clouds, and down again. The map only moves as finished pictures.
+  sheets() {
+    return [...document.querySelectorAll("main > .sheet:not(.away)")].filter(({ id }) => id !== "underside");
+  }
+  async climb() {
+    const { page } = this;
+    this.hear("burner");
+    page.turn.freeze();
+    this.lifted = this.sheets().map((sheet) => sheet.animate([{ transform: "scale(1)" }, { transform: `translateY(12%) scale(${CLIMB.small})` }], { duration: this.isCalm ? 1 : CLIMB.up * 550, easing: "ease-in", fill: "forwards" }));
+    await this.move(CLIMB.up * 0.55, (part) => { this.cover = limit((part - 0.3) * 1.6); this.lift = part * 0.55; });
+    this.scene = 1;
+    this.hear("wings");
+    await this.move(CLIMB.up * 0.45, (part) => { this.cover = 1 - part; this.lift = 0.55 + 0.45 * part; });
+    this.cover = 0;
+  }
+  async comeDown() {
+    const { page } = this;
+    this.hear("falling");
+    this.results = null;
+    await this.move(CLIMB.down * 0.45, (part) => { this.cover = limit(part * 1.2); this.lift = 1 - 0.45 * part; });
+    if (!this.box) return;
+    this.scene = 0;
+    page.drawStill();
+    page.banner.draw();
+    this.lifted?.forEach((one) => one.cancel());
+    this.lifted = this.sheets().map((sheet) => sheet.animate([{ transform: `translateY(12%) scale(${CLIMB.small})` }, { transform: "scale(1)" }], { duration: this.isCalm ? 1 : CLIMB.down * 550, easing: "ease-out" }));
+    await this.move(CLIMB.down * 0.55, (part) => { this.cover = 1 - part; this.lift = 0.55 * (1 - part); });
+    page.turn.goOn();
+  }
+  // Something that lasts for so many seconds, or until "ends" says so. "draw" gets the part of it that is over.
+  move(lasts, draw = () => {}, ends = () => false) {
+    if (!this.box) return Promise.resolve();
+    return new Promise((done) => this.moves.push({ from: this.clock, lasts: Math.max(0.001, lasts), draw, ends, done }));
+  }
+  // ---------- Where everything is
+  fit() {
+    if (!this.box) return;
+    const ratio = Math.min(2, devicePixelRatio || 1), { clientWidth: width, clientHeight: height } = this.box;
+    [this.canvas.width, this.canvas.height] = [Math.round(width * ratio), Math.round(height * ratio)];
+    this.view = { ratio, width, height };
+    this.setPlaces();
+  }
+  // The mountain has its own measure, with 0,0 in the middle of the screen. It depends on how it is turned.
+  setPlaces() {
+    const { width, height } = this.view, [cos, sin] = [Math.cos(this.turned) ** 2, Math.sin(this.turned) ** 2];
+    const across = width * cos + height * sin, down = height * cos + width * sin;
+    const scale = Math.min(across / 520, down / 900, 1.5);
+    const wide = across / scale, high = down / scale, more = high - 900;
+    this.places = { scale, wide, high, zeus: { x: 0, y: -high / 2 + 318 + more * 0.3, size: 1.12 }, feet: high / 2 - 92 - more * 0.2, pips: -high / 2 + 52 + more * 0.12, crew: high / 2 - 36 };
+  }
+  inScene(x, y) {
+    const { width, height } = this.view, { scale } = this.places, [dx, dy] = [x - width / 2, y - height / 2], [cos, sin] = [Math.cos(this.turned), Math.sin(this.turned)];
+    return { x: (dx * cos + dy * sin) / scale, y: (dy * cos - dx * sin) / scale };
+  }
+  get shoulder() {
+    const { zeus } = this.places;
+    return { x: zeus.x + this.zeus.x + 94 * zeus.size, y: zeus.y + this.zeus.y + 14 * zeus.size };
+  }
+  get handPlace() {
+    const { size } = this.places.zeus, [upper, lower] = this.arm.map((one) => (one * Math.PI) / 180), { x, y } = this.shoulder;
+    return { x: x + size * (ARM_LONG * Math.sin(upper) + 80 * Math.sin(lower)), y: y + size * (ARM_LONG * Math.cos(upper) + 80 * Math.cos(lower)) };
+  }
+  // 0: at the side, 1: above the head
+  shieldPlace(part) {
+    const { feet } = this.places, { x = 0, y = 0 } = this.hero ?? {};
+    return { x: x + blend(46, 0, part), y: feet + Math.min(0, y) + blend(-44, -172, part) };
+  }
+  // ---------- The picture
+  frame(time) {
+    if (!this.box) return;
+    const step = limit((time - this.last) / 1000, 0, 0.1);
+    this.last = time;
+    this.clock += step;
+    this.moveOn();
+    if (!this.box) return;
+    const goal = ARM_POSES[this.pose], quick = Math.min(1, step * (this.pose === "raised" || this.pose === "rests" ? 7 : 26));
+    this.arm = this.arm.map((one, i) => blend(one, goal[i], quick));
+    this.shake = Math.max(0, this.shake - step * 2.2);
+    this.flash = Math.max(0, this.flash - step * 3.5);
+    this.zeus.jolt = Math.max(0, this.zeus.jolt - step * 4);
+    if (this.hero) this.hero.push *= Math.max(0, 1 - step * 7);
+    for (const one of this.sparks) Object.assign(one, { x: one.x + one.dx * step, y: one.y + one.dy * step, dy: one.dy + 700 * step, age: one.age + step });
+    this.sparks = this.sparks.filter(({ age, lasts }) => age < lasts);
+    this.draw();
+    this.next = requestAnimationFrame((later) => this.frame(later));
+  }
+  moveOn() {
+    for (const one of [...this.moves]) {
+      const part = limit((this.clock - one.from) / one.lasts);
+      if (!this.moves.includes(one)) continue;
+      one.draw(part);
+      if (part < 1 && !one.ends()) continue;
+      this.moves.splice(this.moves.indexOf(one), 1);
+      one.done();
+    }
+  }
+  burst({ x, y }, count, color) {
+    if (this.isCalm) return;
+    times(count, (i) => { const way = Math.random() * 7, fast = 120 + 380 * Math.random(); this.sparks.push({ x, y, dx: fast * Math.cos(way), dy: fast * Math.sin(way) - 160, age: 0, lasts: 0.35 + 0.4 * Math.random(), size: 3 + 6 * Math.random(), color: i % 3 ? color : "#fff" }); });
+  }
+  put(name, x, y, size = 1, turn = 0, seen = 1, high = 1) {
+    const { pen } = this, picture = this.pictures[name];
+    if (!picture || seen <= 0) return;
+    pen.save();
+    pen.globalAlpha *= seen;
+    pen.translate(x, y);
+    pen.rotate(turn);
+    pen.scale(size, size * high);
+    pen.drawImage(picture.copy, picture.x, picture.y, picture.wide, picture.high);
+    pen.restore();
+  }
+  draw() {
+    const { pen, view: { ratio, width, height } } = this;
+    pen.setTransform(ratio, 0, 0, ratio, 0, 0);
+    pen.clearRect(0, 0, width, height);
+    if (this.scene) this.drawScene();
+    if (this.cover > 0 || (this.lift > 0 && this.lift < 1)) this.drawClimb();
+  }
+  drawScene() {
+    const { pen, view: { width, height }, clock } = this;
+    this.setPlaces();
+    const { scale, wide, high, zeus, feet } = this.places;
+    const reach = Math.hypot(width, height) / scale;
+    pen.save();
+    pen.translate(width / 2, height / 2);
+    pen.rotate(this.turned);
+    pen.scale(scale, scale);
+    const sky = pen.createLinearGradient(0, -high / 2, 0, high / 2);
+    SKY_COLORS.forEach((color, i) => sky.addColorStop([0, 0.42, 0.78, 1][i], color));
+    pen.fillStyle = sky;
+    pen.fillRect(-reach / 2, -reach / 2, reach, reach);
+    const trembles = this.isCalm ? 0 : this.shake * 9;
+    pen.translate(trembles * Math.sin(clock * 71), trembles * Math.cos(clock * 57));
+    this.drawRays(zeus, reach);
+    this.drawTemple(zeus, wide);
+    this.drawZeus(zeus);
+    // He stands in the clouds.
+    const drift = (i) => (this.isCalm ? 0 : 14 * Math.sin(clock * 0.5 + i * 1.7));
+    [[-1, 0, 1.25, 0], [1, 6, 1.3, 1], [0, 30, 1.35, 0]].forEach(([way, low, size, kind], i) => this.put(`cloud${kind}`, way * 150 + drift(i), zeus.y + 215 + low, size, 0));
+    for (const way of [-1, 1]) for (let i = 0; i < 3; i++) this.put(`cloud${i % 2}`, way * (330 + i * 230) + drift(i + 3), zeus.y + 226 + 16 * i, 1.5);
+    this.drawPips();
+    this.drawGround(feet, wide, high, reach);
+    for (const one of this.heroes) this.drawHero(one, true);
+    if (this.hero) this.drawHero(this.hero, false);
+    this.drawBolts();
+    this.drawCrew();
+    if (this.results) this.drawResults();
+    pen.restore();
+    if (this.flash > 0 && !this.isCalm) {
+      pen.fillStyle = `rgba(255,250,225,${0.45 * this.flash})`;
+      pen.fillRect(0, 0, width, height);
+    }
+  }
+  drawRays({ x, y }, reach) {
+    const { pen, clock } = this, turn = this.isCalm ? 0 : clock * 0.05;
+    pen.save();
+    pen.translate(x, y - 40);
+    pen.fillStyle = `rgba(255,240,190,${0.2 + 0.25 * this.crown})`;
+    times(12, (i) => { const way = turn + (i * Math.PI) / 6; pen.beginPath(); pen.moveTo(0, 0); pen.lineTo(reach * Math.cos(way - 0.11), reach * Math.sin(way - 0.11)); pen.lineTo(reach * Math.cos(way + 0.11), reach * Math.sin(way + 0.11)); pen.fill(); });
+    pen.restore();
+  }
+  drawTemple({ y }, wide) {
+    const apart = Math.min(250, Math.max(214, wide * 0.3));
+    this.put("roof", 0, y - 262, (apart * 2 + 110) / 690);
+    for (const way of [-1, 1]) this.put("column", way * apart, y + 9, 0.98, 0, 1, 0.72); // they end in the clouds
+    if (wide > 900) for (const way of [-1, 1]) this.put("column", way * (apart + 165), y + 34, 0.86, 0, 1, 0.72);
+  }
+  drawZeus({ x, y, size }) {
+    const { pen, zeus, clock, arm } = this;
+    const jolt = this.isCalm ? 0 : zeus.jolt;
+    const breathes = this.isCalm ? 0 : 3 * Math.sin(clock * 2);
+    pen.save();
+    pen.translate(x + zeus.x + jolt * 12 * Math.sin(clock * 60), y + zeus.y);
+    pen.rotate(zeus.turn - jolt * 0.06);
+    pen.scale(size, size);
+    const [upper, lower] = arm.map((one) => (one * Math.PI) / 180);
+    const elbow = { x: 94 + ARM_LONG * Math.sin(upper), y: 14 + ARM_LONG * Math.cos(upper) };
+    const isBehind = arm[0] > 75;
+    const drawArm = () => {
+      this.put("upper", 94, 14, 1, -upper);
+      this.put("lower", elbow.x, elbow.y, 1, -lower);
+      if (this.pose === "raised" || this.pose === "pretends") {
+        const hand = { x: elbow.x + 80 * Math.sin(lower), y: elbow.y + 80 * Math.cos(lower) };
+        const grown = 0.45 + 0.55 * limit(this.glow * 1.6) + 0.05 * Math.sin(clock * 40);
+        this.disc(hand.x, hand.y, 62 * grown, "rgba(255,226,120,", 0.75);
+        this.put("bolt", hand.x + 30 * grown, hand.y + 50 * grown, 0.9 * grown, -0.5);
+      }
+    };
+    if (isBehind) drawArm();
+    this.put("body", 0, 0);
+    if (!isBehind) drawArm();
+    this.put(this.face, 0, -78 + breathes - 6 * jolt, 1.42, 0.05 * Math.sin(clock * 1.3) + 0.2 * jolt);
+    if (this.face === "dizzy") times(5, (i) => { const way = clock * 3 + (i * Math.PI * 2) / 5; this.star(78 * Math.cos(way), -168 + 16 * Math.sin(way), 9); });
+    pen.restore();
+    if (this.canThrow && this.hero && !this.isRival) this.drawRing(x, y - 20, 150 * size);
+  }
+  star(x, y, size) {
+    const { pen } = this;
+    pen.beginPath();
+    times(10, (i) => { const far = i % 2 ? size * 0.45 : size, way = (i * Math.PI) / 5 - Math.PI / 2; pen.lineTo(x + far * Math.cos(way), y + far * Math.sin(way)); });
+    pen.closePath();
+    pen.fillStyle = GOLD;
+    pen.strokeStyle = "#a8741a";
+    pen.lineWidth = 2;
+    pen.fill();
+    pen.stroke();
+  }
+  disc(x, y, reach, color, seen) {
+    const { pen } = this, shine = pen.createRadialGradient(x, y, 0, x, y, reach);
+    shine.addColorStop(0, `${color}${seen})`);
+    shine.addColorStop(1, `${color}0)`);
+    pen.fillStyle = shine;
+    pen.fillRect(x - reach, y - reach, 2 * reach, 2 * reach);
+  }
+  // Gold means: one can tap here.
+  drawRing(x, y, reach) {
+    const { pen, clock } = this, beat = this.isCalm ? 0.5 : (clock * 1.3) % 1;
+    pen.lineWidth = 9 * (1 - beat) + 2;
+    pen.strokeStyle = `rgba(255,201,60,${1 - beat * 0.8})`;
+    pen.beginPath();
+    pen.arc(x, y, reach * (0.86 + 0.2 * beat), 0, 7);
+    pen.stroke();
+  }
+  // How strong he still is: one small bolt for each point. Those that the player could take now blink.
+  drawPips() {
+    const { rules, shownLeft, places: { pips, wide }, pen, clock } = this;
+    if (this.crown > 0.5) return;
+    const apart = Math.min(27, (wide - 60) / rules.strength), long = apart * rules.strength + 26;
+    const held = this.hero ? (rules.now?.held ?? 0) : 0;
+    pen.fillStyle = "#123f7be6";
+    pen.strokeStyle = GOLD;
+    pen.lineWidth = 3;
+    pen.beginPath();
+    pen.roundRect(-long / 2, pips - 26, long, 52, 26);
+    pen.fill();
+    pen.stroke();
+    times(rules.strength, (i) => {
+      const isThere = i < shownLeft, isMeant = isThere && i >= shownLeft - held;
+      const x = (i - (rules.strength - 1) / 2) * apart;
+      this.put("bolt", x, pips + 18, isMeant ? 0.29 + 0.04 * Math.sin(clock * 9) : 0.27, 0, isThere ? (isMeant ? 0.55 + 0.45 * Math.sin(clock * 9) : 1) : 0.16);
+    });
+  }
+  // The top of the mountain: marble, and clouds around it.
+  drawGround(feet, wide, high, reach) {
+    const { pen, clock } = this;
+    const drift = (i) => (this.isCalm ? 0 : 18 * Math.sin(clock * 0.4 + i * 2.1));
+    pen.fillStyle = "#eef3fb";
+    pen.fillRect(-reach / 2, feet + 42, reach, reach);
+    const count = Math.ceil(wide / 260) + 1;
+    times(count, (i) => this.put(`cloud${i % 2}`, (i - (count - 1) / 2) * 260 + drift(i), feet + 38, 1.25));
+    [[210, 24, 26, "#d9cdb3"], [180, 16, 14, "#efe6d2"], [150, 10, 2, "#fbf5e6"]].forEach(([reach2, tall, low, color]) => {
+      pen.fillStyle = color;
+      pen.strokeStyle = MARBLE_LINE;
+      pen.lineWidth = 2.4;
+      const half = this.heroes.length > 2 ? reach2 + 90 : reach2;
+      pen.beginPath();
+      pen.ellipse(0, feet + low + tall * 0.5, half, tall + 12, 0, 0, 7);
+      pen.fill();
+      pen.stroke();
+    });
+  }
+  drawHero(one, isInRow) {
+    const { feet } = this.places, { clock } = this;
+    const up = isInRow ? 0 : limit((clock - this.shieldAt) / 0.07) * (this.isUp ? 1 : limit((this.shieldAt + GUARDS.stays + 0.1 - clock) / 0.1));
+    const jumps = isInRow && this.results && this.rules.hasFallen && !this.isCalm ? 34 * Math.abs(Math.sin(clock * 5 + one.joy)) : 0;
+    const push = one.push ?? 0;
+    this.pen.fillStyle = "rgba(60,45,30,.22)";
+    if (one.y < 60) { this.pen.beginPath(); this.pen.ellipse(one.x, feet + 6, 36, 9, 0, 0, 7); this.pen.fill(); }
+    const size = isInRow ? 0.95 : 1.12;
+    this.put(`${one.look}${one.player}`, one.x, feet + one.y - jumps + 6 * Math.max(0, push), size, one.turn, 1, 1 - 0.13 * Math.max(0, push));
+    if (one.look === "burnt" && !isInRow && !this.isCalm) this.drawSmoke(one.x, feet + one.y - 140);
+    if (isInRow) return void (one.look === "hero" && this.put(`shield${one.player}`, one.x + 38, feet + one.y - jumps - 36, 0.5, one.turn));
+    if (one.look === "burnt") return;
+    const place = this.shieldPlace(up);
+    const spot = { x: place.x, y: place.y + Math.max(0, one.y) + 16 * push };
+    if (this.caught.length > 0) this.disc(spot.x, spot.y, blend(90, 130, this.caught.length / 5), "rgba(255,226,120,", 0.8);
+    this.put(`shield${one.player}`, spot.x, spot.y, blend(0.72, 1.12, up));
+    this.drawHeld(spot, blend(0.72, 1.12, up));
+    if (this.isWaiting || this.hint) {
+      this.drawRing(spot.x, spot.y, this.isWaiting ? 66 : 60);
+      const beat = this.isCalm ? 0 : 8 * Math.abs(Math.sin(clock * 4));
+      if (this.isWaiting || this.flying.length > 0) this.put("tap", spot.x + 46, spot.y + 50 - beat, 1);
+    }
+  }
+  // The bolts that somebody has caught circle around the shield, and a plate counts what they are worth.
+  drawHeld({ x, y }, size) {
+    const { caught, clock, pen } = this, { held } = this.rules.now ?? { held: 0 };
+    if (caught.length === 0) return;
+    caught.forEach((one, i) => {
+      const way = (this.isCalm ? 0 : clock * 1.6) + (i * Math.PI * 2) / caught.length, far = 58 * size;
+      this.put("bolt", x + far * Math.cos(way), y + far * Math.sin(way), 0.3 + 0.05 * one.n, way - Math.PI / 2);
+    });
+    const pops = 1 + 0.6 * limit(1 - (clock - caught.at(-1).at) * 4);
+    pen.save();
+    pen.translate(x > 20 ? -92 : 108, this.places.feet - 84);
+    pen.scale(pops, pops);
+    this.pill(0, 0, `${held}`, 40, true);
+    pen.restore();
+  }
+  pill(x, y, words, letters, hasBolt = false) {
+    const { pen } = this;
+    pen.font = `700 ${letters}px Commissioner, system-ui, sans-serif`;
+    pen.textAlign = "center";
+    pen.textBaseline = "middle";
+    const long = pen.measureText(words).width + letters * (hasBolt ? 1.5 : 0.9), tall = letters * 1.4;
+    pen.fillStyle = "#fff8e2";
+    pen.strokeStyle = GOLD;
+    pen.lineWidth = letters * 0.12;
+    pen.beginPath();
+    pen.roundRect(x - long / 2, y - tall / 2, long, tall, tall / 2);
+    pen.fill();
+    pen.stroke();
+    pen.fillStyle = INK;
+    pen.fillText(words, x + (hasBolt ? letters * 0.3 : 0), y + letters * 0.05);
+    if (hasBolt) this.put("bolt", x - long / 2 + letters * 0.52, y + tall * 0.36, letters / 170, 0.1);
+  }
+  drawSmoke(x, y) {
+    const { pen, clock } = this;
+    times(4, (i) => { const part = (clock * 0.8 + i / 4) % 1; pen.fillStyle = `rgba(70,64,60,${0.5 * (1 - part)})`; pen.beginPath(); pen.arc(x + 12 * Math.sin(i * 2 + part * 5), y - 70 * part, 7 + 13 * part, 0, 7); pen.fill(); });
+  }
+  drawBolts() {
+    const { pen } = this;
+    for (const { from, to, part, size } of this.flying) {
+      const p = part * (0.55 + 0.45 * part), way = Math.atan2(to.y - from.y, to.x - from.x);
+      const spot = { x: blend(from.x, to.x, p), y: blend(from.y, to.y, p) };
+      this.disc(spot.x, spot.y, 80 * size, "rgba(255,232,140,", 0.8);
+      this.put("bolt", spot.x, spot.y, size, way - Math.PI / 2);
+    }
+    if (this.lost) this.lost.bolts.forEach((one, i) => { const part = limit((this.clock - this.lost.at) / 0.9); this.put("bolt", this.lost.spot.x + (i % 2 ? 1 : -1) * (120 + 60 * i) * part, this.lost.spot.y - 260 * Math.sin(Math.PI * part * 0.7) + 200 * part, 0.4, 6 * part, 1 - part); });
+    for (const { x, y, size, color, age, lasts } of this.sparks) {
+      pen.fillStyle = color;
+      pen.globalAlpha = 1 - age / lasts;
+      pen.beginPath();
+      pen.arc(x, y, size, 0, 7);
+      pen.fill();
+      pen.globalAlpha = 1;
+    }
+  }
+  // Everybody, and how hard they have hit him.
+  drawCrew() {
+    if (this.heroes.length > 0) return;
+    const { rules: { crew, now }, places: { crew: y, wide }, pen } = this;
+    const apart = Math.min(128, (wide - 20) / crew.length);
+    crew.forEach((one, i) => {
+      const x = (i - (crew.length - 1) / 2) * apart;
+      pen.fillStyle = "#123f7be6";
+      pen.strokeStyle = one === now ? GOLD : "#ffffff55";
+      pen.lineWidth = one === now ? 4 : 1.5;
+      pen.beginPath();
+      pen.roundRect(x - 52, y - 22, 104, 44, 22);
+      pen.fill();
+      pen.stroke();
+      this.put(`emblem${one.player}`, x - 46, y - 17, 1.7);
+      pen.font = "700 27px Commissioner, system-ui, sans-serif";
+      pen.textAlign = "center";
+      pen.textBaseline = "middle";
+      pen.fillStyle = "#fff8e2";
+      pen.fillText(one.isDone ? one.thrown : "…", x + 21, y + 1);
+    });
+  }
+  drawResults() {
+    const { results, places: { feet }, clock } = this;
+    this.heroes.forEach(({ player, x, y }, i) => {
+      const pops = limit((clock - results.at - 0.25 * i) * 4);
+      if (pops === 0 || y > 40) return;
+      const { pen } = this;
+      pen.save();
+      pen.translate(x, feet - 218);
+      pen.scale(pops, pops);
+      this.pill(0, 0, results.points.has(player) ? `+${results.points.get(player)}` : "0", 38);
+      if (results.best.includes(player)) {
+        if (this.rules.game.civilisation) [-19, 19].forEach((aside) => this.put("bronze", aside, -52, 1.15));
+        else this.star(0, -50, 20);
+      }
+      pen.restore();
+    });
+  }
+  // The clouds come from above while one rises. They hide the change between the island and the mountain.
+  drawClimb() {
+    const { pen, view: { width, height }, cover, lift } = this;
+    const size = Math.max(width, height) / 420;
+    pen.fillStyle = `rgba(238,244,252,${limit((cover - 0.45) * 2.4)})`;
+    pen.fillRect(0, 0, width, height);
+    times(22, (i) => {
+      const deep = 0.6 + 0.8 * luck(i * 1.7);
+      const y = (((luck(i * 3.1) + lift * 2.6 * deep) % 1.5) - 0.25) * height;
+      this.put(`cloud${i % 2}`, luck(i * 2.3) * width, y, size * deep * 1.15, 0, limit(cover * 2.6 - luck(i * 5.3) * 0.8));
+    });
+  }
+}
 const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
 page.controls = new Controls(page);
-// ---------- Only in this mock-up: small maps where one tile is missing, and the three KO icons.
-// The owner of each tile from the top, and who lays the missing one, which is the first.
-const RANGES = { shared: { land: "M", owners: [2, 1, 1, 2] }, big: { land: "M", owners: [2, 1, 1, 1, 1, 1, 1, 1] }, grove: { land: "O", owners: [1, 1, 1, 1, 2, 1] } };
-const demoCards = (land, many) => times(many, (i) => (i === 0 ? `PP${land}P` : i === many - 1 ? `${land}PPP` : `${land}P${land}P`));
-function showRange(name) {
-  const { land, owners } = RANGES[name], game = Game.for(2, null, true);
-  game.pile.gateAt = null;
-  game.board.squares.clear();
-  demoCards(land, owners.length).forEach((edges, i) => { if (i > 0) game.board.put(new Card(edges), i, 0, owners[i]); });
-  game.board.put(new Card("PPPP"), 1, 1, 2);
-  game.board.put(new Card("PPPP"), 1, -1, 1);
-  game.player = owners[0];
-  game.pile.cards.push(`PP${land}P`);
-  game.newest = { row: 1, column: 1 };
-  game.reveal();
-  Object.defineProperty(game.hand, "hasTreasury", { value: false }); // only the goods of the land
-  page.view.wishes.two = false;
-  page.start(game);
-  page.settle();
-  page.view.showWholeMap(0);
+// ---------- Only in this mock-up: Owls play the first part of a game at once, and the next tile is the gate of Olympus.
+function playBefore(seed, players, rivalName) {
+  const usual = Math.random;
+  const chance = (one) => { for (let i = 0; i < 5; i++) one = (one * 16807) % 2147483647; return () => (one = (one * 16807) % 2147483647) / 2147483647; };
+  Math.random = chance(seed * 131 + 9001);
+  try {
+    const game = Game.for(players, null, true);
+    game.pile.gateAt = null;
+    const owls = times(players, (i) => new Rival("Owl", chance(seed * 7 + i * 5000 + 31)));
+    while (!game.over && !(game.laid >= 48 && game.player === 1)) {
+      const owl = owls[game.player - 1];
+      game.rival = owl;
+      for (let deed = game.rivalsDeed, i = 0; deed && i < 9; deed = game.rivalsDeed, i++) game.act(deed);
+      game.reveal();
+      if (!game.hand) break;
+      const move = owl.chooseMove(game.viewForRival);
+      game.prepare(move);
+      game.choose(move.row, move.column);
+      game.choose(move.row, move.column);
+    }
+    game.rival = rivalName ? new Rival(rivalName) : null;
+    game.pile.cards.shift(); // the gate takes the place of the last tile
+    game.pile.next = () => { delete game.pile.next; return new Card(STRANGE, OLYMPUS); };
+    return game;
+  } finally {
+    Math.random = usual;
+  }
 }
-function showKo(look) {
-  KO.picture = KO_LOOKS[look];
-  const game = Game.for(2, null, true);
-  game.pile.gateAt = null;
-  game.board.squares.clear();
-  ["hydra", "teeth", "harpies", "fleece"].forEach((holds, i) => { game.board.put(new Card(STRANGE, holds), Math.floor(i / 2) * 2, (i % 2) * 2, 1 + (i % 2)); game.tricks.set(squareKey(Math.floor(i / 2) * 2, (i % 2) * 2), holds === "fleece" ? { points: 5, player: 2 } : { goods: "MM", player: 1 + (i % 2) }); });
-  for (const [row, column] of [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]]) game.board.put(new Card("PPPP"), row, column, 1);
-  game.newest = { row: 1, column: 1 };
-  page.view.wishes.two = false;
+const DEMO = { seed: 17, players: 2, rival: null };
+function showDemo({ seed, players, rival } = DEMO) {
+  const game = playBefore(seed, players, rival);
+  game.board.minotaur.story = {};
+  if (game.scourges) game.scourges.story = {};
+  game.score.lastReward = null;
+  game.civilisation.ages.opening = null;
   page.start(game);
+  page.sky.hour = page.sky.hourOfGame();
   page.settle();
   page.view.showWholeMap(0);
-  page.strangers.tell(game.board.at(0, 0));
+  drawCalls();
+}
+// The gate on a good square at once, for whoever only wants to see Zeus.
+function goUpNow() {
+  if (page.turn.isOn) return;
+  if (!page.game.pile.next.toString().includes("OLYMPUS") && page.game.hand?.holds !== OLYMPUS) showDemo();
+  const { game } = page;
+  if (!game.hand) game.reveal();
+  const move = Rival.placeForGate(game.board, Math.random);
+  game.choose(move.row, move.column);
+  game.choose(move.row, move.column);
+  page.draw();
+  setTimeout(() => page.turn.go(), 500);
 }
 const calls = document.createElement("div");
 calls.id = "calls";
-calls.innerHTML = `<style>#calls{position:absolute;z-index:4;left:12px;top:180px;display:flex;flex-direction:column;gap:6px}#calls button{display:grid;place-items:center;width:62px;min-height:52px;margin:0;padding:2px;border:2px solid #d9a92e;border-radius:16px;background:#fff8e2;box-shadow:0 3px 10px #0004;color:#17375e;font-size:13px;font-weight:700;line-height:1.1}#calls svg{position:static;width:54px;height:42px}@media(max-width:560px){#calls{top:auto;bottom:150px;left:4px;right:4px;flex-direction:row;justify-content:center;gap:4px}#calls button{width:50px;min-height:44px;font-size:11px}#calls svg{width:46px;height:34px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>`
-  + [["shared", "2 + 2 tiles"], ["big", "7 + 1 tiles"], ["grove", "5 + 1 grove"]].map(([name, words]) => `<button data-range="${name}">${words}</button>`).join("")
-  + Object.entries(KO_LOOKS).map(([name, picture]) => `<button data-ko="${name}" aria-label="KO ${name}"><svg viewBox="${KO.box}" aria-hidden="true">${picture}</svg>${name}</button>`).join("") + `<button data-rules>?</button>`;
+calls.innerHTML = `<style>#calls{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:6px}#calls>div{display:flex;gap:4px}#calls button{display:flex;align-items:center;justify-content:center;gap:6px;min-width:46px;min-height:46px;margin:0;padding:2px 10px;border:2px solid #d9a92e;border-radius:24px;background:#fff8e2;color:#14233f;font:650 14px/1.2 Commissioner,system-ui,sans-serif;box-shadow:0 3px 10px #0004}#calls button.on{background:#ffd36b}#calls svg{width:30px;height:34px}body:has(dialog[open]) #calls{opacity:0;pointer-events:none}</style><div class="who4"></div><div><button data-up aria-label="Up to Zeus at once"><svg viewBox="-70 -76 140 172" aria-hidden="true">${zeusHead(ZEUS_FACES.calm)}</svg>Up to Zeus</button></div>`;
 document.querySelector("main").append(calls);
-calls.addEventListener("click", (event) => {
-  const { range, ko, rules } = event.target.closest("button")?.dataset ?? {};
-  event.stopPropagation();
-  if (range) showRange(range);
-  if (ko) showKo(ko);
-  if (rules !== undefined) { byId("help").click(); byId("civRules").scrollIntoView(); }
+function drawCalls() {
+  const who = [["2", 2, null], ["3", 3, null], ["4", 4, null], ["Owl", 2, "Owl"], ["Fox", 2, "Fox"]];
+  calls.querySelector(".who4").innerHTML = who.map(([name, players, rival]) => `<button data-players="${players}" data-rival="${rival ?? ""}" class="${DEMO.players === players && DEMO.rival === rival ? "on" : ""}" aria-label="${rival ? `Alone against the ${rival}` : `${players} players`}">${name}</button>`).join("");
+  placeCalls();
+}
+function placeCalls() {
+  const { left, top, width } = page.view.freePart(), all = byId("map").getBoundingClientRect().width;
+  Object.assign(calls.style, { right: `${Math.max(8, all - left - width + 8)}px`, top: `${top + 8}px` });
+}
+calls.addEventListener("click", ({ target }) => {
+  const button = target.closest("button");
+  if (!button) return;
+  if (button.dataset.players) showDemo(Object.assign(DEMO, { players: Number(button.dataset.players), rival: button.dataset.rival || null }));
+  else goUpNow();
 });
-Controls.prototype.askWhoPlays = () => showRange("shared");
+Controls.prototype.askWhoPlays = () => showDemo();
+addEventListener("resize", () => setTimeout(placeCalls, 60));
 page.controls.askWhoPlays();
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));
