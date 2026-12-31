@@ -4166,6 +4166,7 @@ const GOLD = "#ffc93c";
 const TEAL = "#1f5f73";
 const RED = "#d5513f";
 const SAND = "#efe2a6";
+const MEADOW_GROUND = "var(--meadow, #efe2a6)";
 const WOOD = "#7a4a2c";
 const byId = (id) => document.getElementById(id);
 const after = (time) =>
@@ -6530,7 +6531,7 @@ class Painter {
       : this.landPictures(card, lands, cornersOf);
     const roadBelow = lands.includes(card.roadEnd);
     return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})">
-      <rect width="100" height="100" fill="${SAND}"/>${this.meadowPicture(card)}${roadBelow ? road + ground : ground + road}${card.hasBridge ? Painter.bridgePicture(card) : ""}${card.hasShip && isOnMap ? "" : Painter.newThingPicture(card)}</g>
+      <rect width="100" height="100" fill="${MEADOW_GROUND}"/>${this.meadowPicture(card)}${roadBelow ? road + ground : ground + road}${card.hasBridge ? Painter.bridgePicture(card) : ""}${card.hasShip && isOnMap ? "" : Painter.newThingPicture(card)}</g>
       <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
   }
   // Bare rock: a few cracks and stones, and small stalagmites where nothing else grows.
@@ -6552,7 +6553,7 @@ class Painter {
   // On the map its creature is not in the picture, because it moves: see Strangers.
   strangePicture(kind, isOnMap) {
     const id = this.newId();
-    return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${this.game?.isUnderworld ? SLATE.ground : SAND}"/>${STRANGE_TILES[kind]()}${isOnMap ? "" : STRANGERS[kind].still()}</g>
+    return `<clipPath id="${id}"><rect width="100" height="100"/></clipPath><g clip-path="url(#${id})"><rect width="100" height="100" fill="${this.game?.isUnderworld ? SLATE.ground : MEADOW_GROUND}"/>${STRANGE_TILES[kind]()}${isOnMap ? "" : STRANGERS[kind].still()}</g>
       <rect width="100" height="100" fill="none" stroke="${INK}" stroke-opacity=".16" stroke-width=".7"/>`;
   }
   // The lands of a card that the ferryman or the balloon crosses. Beside a lake his water runs into it.
@@ -9282,7 +9283,7 @@ class Maze {
     const { x, y } = Rooms.middleOf(room);
     const { gate } = this;
     return (
-      stroke(SAND, 8.5, `M${x + 5 * out.column},${y + 5 * out.row}L${gate.x},${gate.y}`, FLAT_ENDS) +
+      stroke(MEADOW_GROUND, 8.5, `M${x + 5 * out.column},${y + 5 * out.row}L${gate.x},${gate.y}`, FLAT_ENDS) +
       `<circle cx="${gate.x}" cy="${gate.y}" r="1.900" fill="${THREAD}" stroke="#8a1218" stroke-width=".5"/>`
     );
   }
@@ -18276,6 +18277,18 @@ calls.addEventListener("click", ({ target }) => {
   if (kind === "rules") { byId("help").click(); byId("strangeRules").scrollIntoView(); }
   else if (kind) showPopup(kind);
 });
+// Four colours for the meadows: today's, and three lighter ones between yellow and green.
+const MEADOWS = { "87": "#efe2a6", A: "#f1efc0", B: "#e7eebb", C: "#f3f3d6" };
+const swatches = document.createElement("div");
+swatches.id = "swatches";
+swatches.innerHTML = `<style>#swatches{position:absolute;z-index:3;left:12px;top:185px;display:flex;flex-direction:column;gap:8px}#swatches button{width:56px;height:52px;min-height:0;margin:0;padding:0;border:2px solid #17375e;border-radius:14px;color:#17375e;font-size:19px;font-weight:700;box-shadow:0 3px 10px #0004}#swatches [aria-pressed=true]{outline:4px solid #d9a92e}@media(max-width:560px),(max-height:560px){#swatches{left:6px;top:125px;gap:5px}#swatches button{width:46px;height:44px;font-size:16px}}body:is(.turning,:has(dialog[open])) #swatches{display:none}</style>` + Object.entries(MEADOWS).map(([name, color]) => `<button data-meadow="${name}" aria-label="Meadow ${name}" style="background:${color}">${name}</button>`).join("");
+document.querySelector("main").append(swatches);
+function paintMeadows(name) {
+  document.documentElement.style.setProperty("--meadow", MEADOWS[name]);
+  for (const one of swatches.querySelectorAll("button")) one.setAttribute("aria-pressed", one.dataset.meadow === name);
+}
+swatches.addEventListener("click", ({ target }) => { const name = target.closest("button")?.dataset.meadow; if (name) paintMeadows(name); });
+paintMeadows("A");
 Controls.prototype.askWhoPlays = () => showDemo();
 page.controls.askWhoPlays();
 const watcher = new ResizeObserver(() => page.resized());
