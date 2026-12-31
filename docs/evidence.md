@@ -681,5 +681,7 @@ Not checked: Safari itself, a real Mac or iPad, the sounds by ear. No code revie
 | R606, R607 | Four whole games of the computers in Chromium, on a tablet, upright and on a phone: no sign lies on another one. In crowded places a sign is partly below a building, and it was still visible in the four cases that were looked at. A tap on each sun finds that sun, or what stands in front of it. The Hydra and the skeletons were seen in front of a sun |
 | N249 | In 75 simulated games (Owl against Fox) nothing that Talos hit stayed in the list. Most wonders that fell were built again, usually within two tiles. In the replayed game the Owl built a new lighthouse while the old one still crumbled. That this happened in the student's game is likely, not proven |
 | R608 | Replayed in Chromium with 0.2, 4 and 7 seconds between building and hit. Before: an error in two of three, and once the Owl's turn never ended. Now: no error, and the Owl builds after the rubble is gone |
+| R609 | A game against the Owl to its end in Chromium, on a tablet, a phone and a phone held sideways, with an island that did not break: medals, pills and buttons, and no sentence |
+| Broken on purpose | The emblems put above the walkers again: the test of D1131 fails. Repaired. (Chosen by Claude, not by the student) |
 
 Not checked: Safari, a real iPad, no code review.

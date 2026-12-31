@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="86">
+<meta name="version" content="87">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -749,7 +749,6 @@
   #crown .medal .flag { display: none; } #crown h2 .head svg, #crown h3 .head svg { display: block; width: 34px; height: 34px; } #crown h3 .head svg { width: 26px; height: 26px; }
   #crown .pill { margin-top: 7px; } #crown .safe { color: #0b6b45; } #crown .lost .number { text-decoration: line-through; opacity: .75; }
   #crown .rest { display: flex; justify-content: center; gap: 18px; margin-top: 14px; } #crown .rest h3 { font-size: 17px; min-height: 32px; padding: 2px 13px; margin-top: -18px; }
-  #crown p { box-sizing: border-box; max-width: 340px; margin: 14px 0 0; padding: 7px 18px; border-radius: 20px; background: #14233fcc; color: #fff; text-wrap: balance; }
   #crown > button:not(.turnIt) { min-height: 50px; margin: 16px 5px 0; padding: 6px 26px; font-size: 19px; } #crown #lookBack { border: 2px solid #fff9; border-radius: 25px; background: #14233fcc; }
   #crown .turnIt { position: absolute; z-index: 2; right: calc(50% - 142px); top: 8px; width: 48px; height: 48px; min-height: 0; padding: 0; border: 2px solid var(--dark); border-radius: 50%; background: var(--paper); color: var(--dark); font-size: 26px; line-height: 1; } #crown .turnIt[hidden] { display: none; }
   #crown:focus, #crown button:focus:not(:focus-visible) { outline: none; }
@@ -758,7 +757,7 @@
   /* A phone held sideways: the winner on the left, all else beside it. */
   @media (max-height: 560px) and (orientation: landscape) {
     #crown { max-width: 96vw; } #crown[open] { display: grid; grid-template-columns: auto auto; align-content: center; column-gap: 18px; }
-    #crown > div { display: contents; } #crown .won { grid-area: 1 / 1 / 5 / 2; align-self: center; } #crown .won .disc { width: 200px; height: 200px; } #crown :is(.rest, p) { grid-column: 2; align-self: center; justify-self: center; margin-top: 4px; }
+    #crown > div { display: contents; } #crown .won { grid-area: 1 / 1 / 5 / 2; align-self: center; } #crown .won .disc { width: 200px; height: 200px; } #crown .rest { grid-column: 2; align-self: center; justify-self: center; margin-top: 4px; }
     #crown > button:not(.turnIt) { grid-column: 2; min-height: 44px; margin-top: 8px; } #crown .turnIt { right: auto; left: 8px; } #crown .small .disc { width: 84px; height: 84px; }
   }
 </style>
@@ -4024,7 +4023,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 86, made: "29 Dec 2026, 22:33" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 87, made: "31 Dec 2026, 01:21" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -17166,7 +17165,7 @@ class Finale {
     else return;
     event.preventDefault();
   }
-  // For the popup at the end: what this player saved or lost, and how near the end was.
+  // For the popup at the end: what this player saved or lost.
   static storyOf(sinking, player) {
     if (!sinking) return "";
     const one = sinking.crew[player - 1];
@@ -17176,14 +17175,6 @@ class Finale {
     const ship = `<svg viewBox="-20 -22 40 36" aria-hidden="true">${SHIP_PICTURE}</svg>`;
     const lost = `<svg viewBox="-50 -50 100 100" aria-hidden="true">${SPIRAL}<g style="filter:grayscale(1)">${at(0, 6, 1.7, SHIP_PICTURE)}</g></svg>`;
     return `<b class="pill ${isSafe ? "safe" : "lost"}">${isSafe ? ship : lost}<span class="hidden">${isSafe ? "saved" : "lost"} </span><span class="number">${isSafe ? "+" : ""}${worth}</span></b>`;
-  }
-  static endOf(sinking) {
-    if (!sinking) return "";
-    if (sinking.isBroken) return ""; // one sees it at the ships
-    const spare = sinking.holds - sinking.taken;
-    if (spare < pointsOf("theatre")) return "One more building, and the island would have gone down!";
-    if (spare < pointsOf("library")) return "One more wonder, and the island would have gone down!";
-    return `The island would have held ${Math.floor(spare / pointsOf("theatre"))} more buildings.`;
   }
 }
 
@@ -17237,8 +17228,7 @@ class Crown {
       return `<div class="medal small player${player}"><div class="disc">${picture}</div><h3>${this.nameOf(player)}${this.headOf(player)}<span class="hidden">, <b>${totals[player - 1]}</b> points</span></h3>${Finale.storyOf(sinking, player)}</div>`;
     });
     const whose = winners.length === 1 ? ` player${winners[0]}` : "";
-    const end = Finale.endOf(sinking);
-    return `<div class="medal won${whose}"><div class="disc">${Crown.sunPicture(winners, Math.max(...totals))}</div><h2>${names} ${isMany ? "win" : "wins"}!${winners.map((player) => this.headOf(player)).join("")}<span class="hidden"> <b>${Math.max(...totals)}</b> points</span></h2><span>${stories}</span></div>${small.length > 0 ? `<div class="rest">${small.join("")}</div>` : ""}${end ? `<p>${end}</p>` : ""}`;
+    return `<div class="medal won${whose}"><div class="disc">${Crown.sunPicture(winners, Math.max(...totals))}</div><h2>${names} ${isMany ? "win" : "wins"}!${winners.map((player) => this.headOf(player)).join("")}<span class="hidden"> <b>${Math.max(...totals)}</b> points</span></h2><span>${stories}</span></div>${small.length > 0 ? `<div class="rest">${small.join("")}</div>` : ""}`;
   }
   nameOf(player) {
     return Banner.nameOf(player, this.page.banner.rivalName);

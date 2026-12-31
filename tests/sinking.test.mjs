@@ -111,7 +111,7 @@ test("D953: the first round never breaks the island, whatever everybody takes", 
 test("D953: when it breaks is a secret of the rules, somewhere between the sure part and the last moment", () => {
   const limits = [0, 0.5, 0.99].map((luck) => islandOf({ luck }).sinking);
   assert.ok(limits[0].holds === limits[0].sure && limits[1].holds > limits[0].holds && limits[2].holds < limits[2].most);
-  assert.doesNotMatch(read("Finale").toString().replace(/static endOf[\s\S]*/, ""), /\.holds\b/, "the page tells it only when all is over");
+  assert.doesNotMatch(read("Finale").toString(), /\.holds\b/, "the page never tells it");
   assert.doesNotMatch(Sinking.prototype.choiceOf.toString() + Sinking.prototype.riskOf.toString(), /\.holds\b/, "the computers do not know it");
 });
 
@@ -175,7 +175,11 @@ test("D957: the crown waits for the finale, and tells afterwards what each one s
   const aloud = (player) => Finale.storyOf(sinking, player).replace(/<[^>]*>/g, "");
   assert.equal(aloud(2), "saved +2");
   assert.equal(aloud(1), "lost 6", "the points of the own building");
-  assert.equal(Finale.endOf(sinking), "", "the ship in the maelstrom says it");
+});
+
+test("D1135: no sentence at the end tells how much the island would still have held", () => {
+  assert.doesNotMatch(read("Crown").prototype.words.toString(), /<p>|\.holds\b|endOf/);
+  assert.doesNotMatch(read("Finale").toString(), /would have (held|gone down)/);
 });
 
 test("D969: until the finale is over nobody has won yet, and a map with too few things has none", () => {

@@ -260,6 +260,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N247 | "can we place them next to the emblem on the type, and make them the same size as emblems? And can we make sure that monsters et al pass in front of them?" (the setting suns, on the tile) "the sun is so pretty.. I hope it stays like that when smaller" | (not asked) |
 | N248 | "can we also move the medallion of the owner of building at the 2nd position in the top left. … so everything is on top of the tile" | (not asked) |
 | N249 | "Talos really destroys structures.. it looked like he destroyed my lighthouse (-12p) but it is still there" "I just build it… and then he hit it" | (not asked) |
+| N250 | "“The island would have.. “ at the end is not necessary" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -845,5 +846,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R606 | 74 | One row stands at the top of a tile: the emblem of whoever laid it, the emblem of whoever owns the building there, and then the small setting sun of what pays every evening. All are as large as an emblem, and the sun keeps its picture. No building and no ship hides them. This replaces the place and the smallest size of R318, and the emblem at the foot of a building. | N247, N248, N117 | A sun or the emblem of a building stands elsewhere, is larger or smaller than the emblem of the tile, or cannot be found below a building. |
 | R607 | 74 | Whoever walks, swims, sails or flies over the map passes in front of the suns and the emblems. One can still tap a sun. | N247 | A sun or an emblem covers a monster, an animal or a person, or a tap on a sun does nothing. |
 | R608 | 74 | What Talos hits falls before the eyes of all, and only then the Owl or the Fox has its turn. A wonder that he hits right after it was built stops nothing. (It adds to R548.) | N249 | Something new stands there while the old one still crumbles, or the game does not go on. |
+| R609 | 74 | The end of a game no longer says how much more the sinking island would have held. (It adds to R528.) | N250 | A sentence about what the island would have held stands below the medals. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".

@@ -1789,6 +1789,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1132 | Page | The emblem of the owner of a building stands right before its sun, also when the same player laid the tile, and stays after the last evening. None stands at the foot of a building any more, except while a catapult aims, because then the map is dark. | R606 | Test |
 | D1133 | Page | A building that is gone shows no points and no scaffold any more. (Before, a wonder that was hit within seconds of being built stopped the drawing, and the computer never finished its turn.) | R608 | Test |
 | D1134 | Page | The computer begins its turn when the rubble or the sinking ship is gone. | R608 | Test |
+| D1135 | Page | Below the medals come the two buttons at once. The line about what the island would still have held is gone, in all three wordings. (It changes D957 and D1024.) | R609 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 
