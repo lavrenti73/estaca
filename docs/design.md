@@ -1791,8 +1791,8 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1134 | Page | The computer begins its turn when the rubble or the sinking ship is gone. | R608 | Test |
 | D1135 | Page | Below the medals come the two buttons at once. The line about what the island would still have held is gone, in all three wordings. (It changes D957 and D1024.) | R609 | Test |
 | D1136 | Page | The popup of each of the four monsters ends with the row "Daily fight won": the pictures of the three others, "=", +5 (`FIGHT.points`). Cerberus never fights and has no such row. | R610 | Test |
-| D1137 | Page | The row of the skeletons is called "While they are out", and shows a skeleton on one tile and water on the next, "=", +4. It goes away when one has fallen in, as before. (It changes the row "Water beside them".) | R611 | Test |
-| D1138 | Page | "How to play" shows crossed swords beside the paragraph on the daily fight, and says that water beside the field of the skeletons does nothing. | R612 | Test |
+| D1137 | Game | Water beside the skeletons does nothing: no points, no scene, no row in their popup. All code of the quest goes. (It ends D1112 and D1113.) | R611 | Test |
+| D1138 | Page | "How to play" shows crossed swords beside the paragraph on the daily fight, and says nothing about water beside the skeletons. | R612, R611 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

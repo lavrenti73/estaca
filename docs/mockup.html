@@ -506,7 +506,7 @@
   .rows .pale svg { opacity: .3; } .rows .any { display: inline-flex; gap: 2px; } .rows .any .sign svg { width: 24px; height: 24px; }
   .rows .or { display: inline-flex; align-items: center; gap: 7px; } .rows .or + .or { margin-left: 8px; }
   .rows .evening { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; } .rows .evening .flag { width: 24px; height: 24px; margin: 0; }
-  .rows .foes { display: inline-flex; gap: 2px; margin-left: 9px; } .rows .foes .sign svg { width: 32px; height: 32px; } .rows .wide { margin-left: 9px; } .rows .wide .sign svg { width: 60px; height: 42px; }
+  .rows .foes { display: inline-flex; gap: 2px; margin-left: 9px; } .rows .foes .sign svg { width: 32px; height: 32px; }
   .rows .done { opacity: .45; } .rows .none { filter: grayscale(1); text-decoration: line-through; } .rows .none .pill { text-decoration: line-through; }
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
   .good { white-space: nowrap; font-weight: 700; }
@@ -894,7 +894,7 @@
   <p>Four lands come from the old stories. A strange land fits into <b>any hole</b>: an empty square with tiles on <b>3 or 4 sides</b>. It does not matter which lands are there. You cannot lay it anywhere else. Every land and every road that touches it <b>ends</b> there. So one tile can close many lands!</p>
   <p>Each strange land does <b>one thing</b>, <b>once</b>, for the player who lays it:</p>
   <p><svg viewBox="-52 -68 104 96" data-strange="hydra"></svg><span>The <b>Hydra</b> gives you <span class="withGoods"><b>2</b> of the good that you have most of</span><span class="noGoods"><b>3 points</b></span>. Tap her: for each head that falls, two grow.</span></p>
-  <p><svg viewBox="-24 -34 46 58" data-strange="teeth"></svg><span>Out of the dragon's teeth climb the <b>skeletons</b>: one for <b>each tile around</b>, corners too, and <b>1 point</b> for each. Then they march over the map. <b>While they are out</b>, lay a tile with <b>water</b> right beside the tile where they stand. One falls in: <b>4 points</b> for you! Water beside their own field does nothing. Each band falls for it <b>once</b>.</span></p>
+  <p><svg viewBox="-24 -34 46 58" data-strange="teeth"></svg><span>Out of the dragon's teeth climb the <b>skeletons</b>: one for <b>each tile around</b>, corners too, and <b>1 point</b> for each. Then they march over the map.</span></p>
   <p><svg viewBox="-38 -36 76 64" data-strange="harpies"></svg><span>The <b>Harpies</b> <span class="withGoods"><b>steal 1 good</b> for you. They take it from the other player with the <b>most points</b> who has any. They never take bronze</span><span class="noGoods">bring you <b>2 points</b></span>.</span></p>
   <p><svg viewBox="-46 -40 98 66" data-strange="fleece"></svg><span>The <b>Golden Fleece</b> gives you <b>5 points</b>. Its dragon never leaves it. Let him sleep, or tap him!</span></p>
   <p><svg viewBox="-13 -13 26 26" data-fight></svg><span><b>The daily fight:</b> once a day, when nobody expects it, <b>two monsters of different players fight</b>. The Hydra, the skeletons, the Harpies and the dragon can all meet. The dragon never leaves home, so the others go to him. The players' emblems hang above the two. <b>Chance</b> decides who wins. The player who laid the winner gets <b>5 points</b>. Then both go home, and in the morning they are well again.</span></p>
@@ -12020,15 +12020,8 @@ class Explainer {
   strange({ card: { holds }, row, column, player: owner }) {
     const { name, box, face } = STRANGERS[holds];
     if (holds === HADES) return Explainer.plate({ picture: face(4), box, name, owner }, []);
-    const canSplash = holds === "teeth" && !this.game.splashed.has(squareKey(row, column));
     const { player, victim, ...brought } = this.game.tricks.get(squareKey(row, column)) ?? { goods: "" };
-    return Explainer.plate({ picture: face(4), box, name, owner: player }, [[victim ? "Stole, from" : "Gave", Explainer.trickIn({ ...brought, victim }), true], ...(canSplash ? [["While they are out", Explainer.besideWater() + EQUALS + Explainer.points(SPLASH), false]] : []), Explainer.dailyFight(holds)]);
-  }
-  // The skeletons on one tile, and water on the next one.
-  static besideWater() {
-    const tile = (x, land) => `<rect x="${x}" y="-14" width="28" height="28" rx="3" fill="${GROUND_OF[land]}" stroke="${INK}" stroke-width="1.6"/>`;
-    const waves = stroke("#fff8e2", 1.8, "M6,-4q4,-4 8,0t8,0M6,5q4,-4 8,0t8,0");
-    return `<span class="wide">${Explainer.icon("-31 -26 62 44", `${tile(-29, MEADOW)}${tile(1, LAKE)}${waves}${at(-15, 5, 0.8, skeletonPicture(4))}`, { says: "a tile with water beside the skeletons" })}</span>`;
+    return Explainer.plate({ picture: face(4), box, name, owner: player }, [[victim ? "Stole, from" : "Gave", Explainer.trickIn({ ...brought, victim }), true], Explainer.dailyFight(holds)]);
   }
   // Against whom this monster can fight, and what the player of the winner gets.
   static dailyFight(kind) {
@@ -14519,7 +14512,6 @@ class Strangers {
     }
     this.heal();
     this.meetings.look();
-    this.lookForWater();
   }
   // Whoever has fought stays at home until the next morning.
   heal() {
@@ -18248,12 +18240,37 @@ function showPopup(kind) {
   view.look();
   strangers.tell(placed);
 }
+// Calls two rivals together at once: each stands one tile from its place, so that one sees them come. The endings take turns, and chance says which one is first.
+const nextEnding = Object.fromEntries(Object.keys(FIGHTS).map((kind) => [kind, Math.random() < 0.5 ? 0 : 1]));
+function callFight(kind) {
+  const { strangers, view, game } = page, { meetings } = strangers;
+  if (!page.moving) page.setMoving(true);
+  if (meetings.scene || meetings.date) meetings.part();
+  for (const one of strangers.all.values()) Object.assign(one, { tired: 0, hurt: false, regrows: 0, extra: 0, rose: Math.min(one.rose, strangers.time - 60), poked: Math.min(one.poked, strangers.time - 10), to: null, path: [], goal: null, since: strangers.time });
+  const { who } = FIGHTS[kind], all = [...strangers.all.values()];
+  const rivals = all.filter((one) => one.kind === who[0]).flatMap((guest) => all.filter((one) => one.kind === who[1] && meetings.areRivals(guest, one)).map((other) => [guest, other]));
+  const dates = rivals.map((cast) => meetings.stageFor(kind, cast, 99)).filter(Boolean);
+  const date = dates.length > 0 ? leastBy(dates, ({ far }) => far) : null;
+  if (!date) return;
+  date.cast.forEach((one, i) => { if (date.places[i].before) one.at = date.places[i].before.square; });
+  const wins = nextEnding[kind];
+  nextEnding[kind] = 1 - wins;
+  game.decideFight = (players) => { delete game.decideFight; return game.decideFight(players, () => (wins === 0 ? 0 : 0.9)); };
+  meetings.call({ ...date, fight: { kind } });
+  const middle = date.kind === "hack" ? onWay(middleOf(date.places[0].square), middleOf(date.places[1].square), 0.5) : middleOf(date.places[1].square);
+  const { width, height } = view.freePart();
+  view.stopGlide();
+  view.glideTo({ middle: { x: middle.x, y: middle.y - 25 }, cardSize: Math.min(width / 3.2, height / 2.9, 210) });
+}
+const pairPicture = (one, other) => `<svg viewBox="-50 -44 150 72" aria-hidden="true">${one}${other}</svg>`;
+const FIGHTERS = { hydraTeeth: pairPicture(at(-8, 6, 0.8, hydraPicture(4, { walks: true, facing: -1 })), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 }))), harpiesTeeth: pairPicture(at(-8, 0, 1.05, harpyPicture(5)), at(72, 4, 1.15, skeletonPicture(4, { facing: -1 }))), harpiesDragon: pairPicture(at(-16, 0, 1.05, harpyPicture(5)), at(66, 6, 0.95, dragonPicture(4, { wakes: 1 }))) };
 const calls = document.createElement("div");
 calls.id = "calls";
-calls.innerHTML = `<style>#calls{position:absolute;z-index:3;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}#calls button{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:2px 10px;border:2px solid #d9a92e;border-radius:28px;background:#fff8e2;box-shadow:0 3px 10px #0004;color:#17375e}#calls svg{position:static;width:60px;height:48px;overflow:visible;color:#17375e;font-weight:700}#calls button{font-size:22px}@media(min-width:561px){#calls{flex-direction:row;right:230px}}@media(max-width:560px),(max-height:560px){#calls{gap:5px;right:6px;top:6px}#calls button{min-height:44px;padding:2px 8px}#calls svg{width:46px;height:36px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>` + ["hydra", "teeth", "harpies", "fleece"].map((kind) => `<button data-call="${kind}" aria-label="${STRANGERS[kind].name}"><svg viewBox="${STRANGERS[kind].box}" aria-hidden="true">${STRANGERS[kind].face(4)}</svg></button>`).join("") + `<button data-call="rules" aria-label="How to play">?</button>`;
+calls.innerHTML = `<style>#calls{position:absolute;z-index:3;right:10px;top:10px;display:flex;flex-direction:column;gap:8px}#calls button{display:flex;align-items:center;justify-content:center;min-height:56px;margin:0;padding:2px 10px;border:2px solid #d9a92e;border-radius:28px;background:#fff8e2;box-shadow:0 3px 10px #0004;color:#17375e}#calls svg{position:static;width:60px;height:48px;overflow:visible;color:#17375e;font-weight:700}#calls button{font-size:22px}@media(min-width:561px){#calls{flex-direction:row;right:230px}}@media(max-width:560px),(max-height:560px){#calls{gap:5px;right:6px;top:6px}#calls button{min-height:44px;padding:2px 8px}#calls svg{width:46px;height:36px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>` + ["hydra", "teeth", "harpies", "fleece"].map((kind) => `<button data-call="${kind}" aria-label="${STRANGERS[kind].name}"><svg viewBox="${STRANGERS[kind].box}" aria-hidden="true">${STRANGERS[kind].face(4)}</svg></button>`).join("") + Object.entries(FIGHTERS).map(([kind, picture]) => `<button data-fight="${kind}" aria-label="A fight">${picture}</button>`).join("") + `<button data-call="rules" aria-label="How to play">?</button>`;
 document.querySelector("main").append(calls);
 calls.addEventListener("click", ({ target }) => {
-  const kind = target.closest("button")?.dataset.call;
+  const { call: kind, fight } = target.closest("button")?.dataset ?? {};
+  if (fight) callFight(fight);
   if (kind === "rules") { byId("help").click(); byId("strangeRules").scrollIntoView(); }
   else if (kind) showPopup(kind);
 });
