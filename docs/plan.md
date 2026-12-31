@@ -1,6 +1,6 @@
 # Plan
 
-**Now:** Step 77 is accepted as version 90. No step is open. Each merge into `main` that changes `index.html` puts the new game there: see "On the website".
+**Now:** Step 78, Mount Olympus and Zeus. The mock-up waits for the student: Requirements. Version 90 is the game on `main`. Each merge into `main` that changes `index.html` puts the new game there: see "On the website".
 
 There is no step 52. The number 52 belongs to a version that the student made outside this project, with a switch "Low power" (15 pictures a second). It may be on the website already, and the game only offers a higher number, so a changed game had to be 53.
 
@@ -82,6 +82,7 @@ There is no step 52. The number 52 belongs to a version that the student made ou
 | 75 | Read in the popup of each small monster what its daily fight brings and against whom; play without the quest of the water and the skeletons; see smaller emblems and suns, and lighter meadows | accepted |
 | 76 | Be offered a new version by a quiet button, like the others in "Who plays?" | accepted |
 | 77 | Get goods for every tile of yours in a closed land, whoever closes it, and see a KO icon for the daily fight | accepted |
+| 78 | Lay the gate of Olympus, rise through the clouds and stand before Zeus: catch his bolts with a tap, and throw them back in time | in requirements |
 | 2 | See named Greek cities and how much each open one is worth | next |
 
 State: next, in requirements, in architecture, in design, in implementation, in validation, accepted or undone.
