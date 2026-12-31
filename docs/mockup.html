@@ -18277,8 +18277,8 @@ calls.addEventListener("click", ({ target }) => {
   if (kind === "rules") { byId("help").click(); byId("strangeRules").scrollIntoView(); }
   else if (kind) showPopup(kind);
 });
-// Four colours for the meadows: today's, and three lighter ones between yellow and green.
-const MEADOWS = { "87": "#efe2a6", A: "#f1efc0", B: "#e7eebb", C: "#f3f3d6" };
+// Three colours for the meadows: today's, and the same yellow a bit lighter and lighter still.
+const MEADOWS = { "87": "#efe2a6", A: "#f2e8b8", B: "#f5eec9" };
 const swatches = document.createElement("div");
 swatches.id = "swatches";
 swatches.innerHTML = `<style>#swatches{position:absolute;z-index:3;left:12px;top:185px;display:flex;flex-direction:column;gap:8px}#swatches button{width:56px;height:52px;min-height:0;margin:0;padding:0;border:2px solid #17375e;border-radius:14px;color:#17375e;font-size:19px;font-weight:700;box-shadow:0 3px 10px #0004}#swatches [aria-pressed=true]{outline:4px solid #d9a92e}@media(max-width:560px),(max-height:560px){#swatches{left:6px;top:125px;gap:5px}#swatches button{width:46px;height:44px;font-size:16px}}body:is(.turning,:has(dialog[open])) #swatches{display:none}</style>` + Object.entries(MEADOWS).map(([name, color]) => `<button data-meadow="${name}" aria-label="Meadow ${name}" style="background:${color}">${name}</button>`).join("");

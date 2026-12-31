@@ -1794,7 +1794,7 @@ The rows for War with three and four were played before gifts to the finished Co
 | D1137 | Game | Water beside the skeletons does nothing: no points, no scene, no row in their popup. All code of the quest goes. (It ends D1112 and D1113.) | R611 | Test |
 | D1138 | Page | "How to play" shows crossed swords beside the paragraph on the daily fight, and says nothing about water beside the skeletons. | R612, R611 | Test |
 | D1139 | Page | Emblems and suns in the row of a tile are 0.93 of their size before (`SIGN_SIZE`): 28 instead of 30 pixels on a tile of 150. Their middles, and the part of a sun that a finger can tap, stay. | R613 | Test |
-| D1140 | Page | The ground of every meadow has one colour of its own (`MEADOW_GROUND`), and islets and the shore keep the sand. The mock-up shows three: A `#f1efc0`, B `#e7eebb`, C `#f3f3d6`. The student chooses. | R614 | Test |
+| D1140 | Page | The ground of every meadow has one colour of its own (`MEADOW_GROUND`), and islets and the shore keep the sand. The student refused three mixes of yellow and green: "now is still better". The mock-up shows the yellow of version 87 (`#efe2a6`) a bit lighter: A `#f2e8b8`, B `#f5eec9`. | R614 | Test |
 
 **How far the coin is from the points**, in pixels, measured in Chromium with 13 sizes of screen. Below 0 they overlap.
 

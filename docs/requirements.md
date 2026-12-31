@@ -264,7 +264,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N251 | "The skeletons: " water besides them" - that's no longer true, correct?" "We should say something about the fights, for all of the mini-monsters." | (not asked) |
 | N252 | "the rule about the water for the skeletons should be removed" | (not asked) |
 | N253 | "the medallions in the tiles, can we make the a little bit smaller? 1 or 2 px?" | (not asked) |
-| N254 | "the yellow of the meadows is a bit.. yellow 🙂 we need a lighter colour and maybe a mix of green an yellow?" | (not asked) |
+| N254 | "the yellow of the meadows is a bit.. yellow 🙂 we need a lighter colour and maybe a mix of green an yellow?" Then, with three such colours before the eyes: "now is still better :) can we make now just a bit lighter?" | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -855,6 +855,6 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R611 | 75 | The quest with the water is gone: no skeleton falls into it, it brings no points, and no text speaks of it. (It ends R592 and R593.) | N252 | Water beside the skeletons does something, or a text still promises it. |
 | R612 | 75 | "How to play" has a paragraph on the daily fight with a picture: who can fight, that chance decides, and what the winner brings. | N251 | One cannot find there why two monsters fight. |
 | R613 | 75 | The emblems and the suns on the tiles are about 2 pixels smaller than in version 87, all by the same measure. | N253 | They look as large as before, or a sun is larger than an emblem. |
-| R614 | 75 | The meadows are lighter than in version 87 and stand between yellow and green, and one still tells them from an olive grove at a glance. | N254 | They look as yellow as before, or like a grove. |
+| R614 | 75 | The meadows have the yellow of version 87, a bit lighter, and one still tells them from an olive grove at a glance. | N254 | They look as yellow as before, green, or like a road. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
