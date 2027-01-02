@@ -27,21 +27,6 @@ const wordsAt = (game, x, y, { land, inFront } = {}) => {
   return words && plain(words);
 };
 
-test("D995: an open land says what each tile gives, small and big, and what one can build on it", () => {
-  const words = wordsAt(gameWith([["PCCP", 0, 1], ["PPPC", 0, 2, 2]]), 150, 50, { land: "C" });
-  assert.match(words, /City Points: each tile = \+2 each tile, from 4 tiles = \+6 Build: build = theatre library $/);
-});
-
-test("D995: a closed land stands in a golden ring, and says no points any more", () => {
-  const game = gameWith([["PLPP", 0, 1], ["PPPL", 0, 2]]), says = explainerOf(game).land(game.board.at(0, 1), "L", [50, 50]);
-  assert.match(says, /class="disc whole closed"/);
-  assert.doesNotMatch(plain(says), /each tile/);
-  const row = [["PLPP", 0, 1], ["PLPL", 0, 2], ["PLPL", 0, 3], ["PLPL", 0, 4]];
-  const open = wordsAt(gameWith(row), 350, 50, { land: "L" });
-  assert.match(open, /each tile, from 4 tiles = \+6/);
-  assert.doesNotMatch(open, /each tile =/, "it is big already");
-});
-
 test("D518: without the extension it says nothing of goods and buildings", () => {
   for (const land of ["C", "L", "O", "M", "R"])
     assert.doesNotMatch(wordsAt(gameWith([[`P${land}PP`, 0, 1]], { isCivilisation: false }), 150, 50, { land }), /theatre|harbour|fish|wood|stone|trade|taverna|oracle/);
@@ -50,7 +35,7 @@ test("D518: without the extension it says nothing of goods and buildings", () =>
 test("D518: two roads on one card: it speaks of the one that is nearer", () => {
   const game = gameWith([["RRRP", 0, 1], ["PPPR", 0, 2]]);
   assert.match(wordsAt(game, 195, 50, { land: "R" }), /Road $/);
-  assert.match(wordsAt(game, 150, 4, { land: "R" }), /Road Points/);
+  assert.match(wordsAt(game, 150, 4, { land: "R" }), /Road Now: player 1 \+1/);
 });
 
 test("D518: a meadow, and nothing where no card lies", () => {

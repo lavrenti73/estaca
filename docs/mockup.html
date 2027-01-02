@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="89">
+<meta name="version" content="90">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -513,6 +513,15 @@
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
   .good { white-space: nowrap; font-weight: 700; }
   .medal .now { display: grid; align-content: center; margin-top: 6px; text-align: center; text-wrap: balance; } .medal .now:has(button) { display: flex; justify-content: center; gap: 8px; }
+  .medal .face { position: relative; order: -1; }
+  .medal .onTop { position: absolute; left: 50%; bottom: 62px; margin-left: 30px; display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; height: 40px; padding: 0 9px; border: 2px solid var(--dark); border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 4px var(--gold); font-size: 18px; line-height: 1; white-space: nowrap; }
+  .medal .onTop .sign svg { width: 28px; height: 28px; display: block; } .medal .onTop > .bonus { display: inline-flex; align-items: center; gap: 2px; } .medal .onTop > * + * { margin-left: 2px; }
+  .medal.joined h3 { margin-inline: 16px; }
+  .rows.oneShape { justify-items: stretch; gap: 0; box-sizing: border-box; min-width: 100%; margin-top: -18px; padding: 22px 18px 6px; border: 2px solid var(--aegean); border-radius: 30px; background: var(--paper); }
+  .rows.oneShape > div { min-height: 46px; padding: 5px 0; border: 0; border-radius: 0; background: none; }
+  .rows.oneShape > div + div { border-top: 2px solid #14233f1f; }
+  .rows.oneShape .owners { display: grid; grid-template-columns: repeat(var(--columns), auto); align-items: center; justify-content: center; gap: 8px 12px; }
+  .rows.oneShape .owners .bonus + .bonus { margin-left: 10px; } .rows.oneShape .owners .pill { justify-content: center; }
   .offered { cursor: pointer; pointer-events: auto; }
   .offered:focus { outline: none; }
   .offered:focus-visible .reach { stroke: var(--dark); stroke-width: 3; }
@@ -907,7 +916,7 @@
   </div>
   <div id="civRules" hidden>
     <h2>Civilisation</h2>
-  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>When a land is closed, <b>every tile pays its owner 1 good</b>, whoever closes it. A <b>lake</b> pays <b>{1 fish, named}</b> for each tile. An <b>olive grove</b> pays <b>{1 wood, named}</b>, but every third tile of yours pays <b>{1 oil, named}</b>. <b>Mountains</b> pay <b>{1 stone, named}</b>, but every third tile of yours pays <b>{1 bronze, named}</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
+  <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="W"></svg><span>When a land is closed, <b>every tile pays its owner 1 good</b>. It does not matter who closes it. A <b>lake</b> pays <b>{1 fish, named}</b> for each tile. An <b>olive grove</b> pays <b>{1 wood, named}</b>, but every third tile of yours pays <b>{1 oil, named}</b>. <b>Mountains</b> pay <b>{1 stone, named}</b>, but every third tile of yours pays <b>{1 bronze, named}</b>. Your chest shows how many you have. Everybody begins with <b>{1 wood} and {1 stone}</b>.</span></p>
   <p><b>You</b> close the land? Then you get <b>1 good more</b>: {1 fish}, {1 oil} or {1 bronze}. So a land with many of your tiles pays a lot, and nobody can take that from you.</p>
   <p class="civRule"><svg viewBox="-16 -16 32 32" data-picture="B"></svg><span>A <b>labyrinth</b> pays <b>{1 bronze}</b> for each tile, and {1 bronze} more to the player who closes it. But the <b>Minotaur</b> gets out too! Nothing else gives {bronze}, only mountains and labyrinths. Is it in your gift or in your wonder? Then you get <b>5 points more</b>, every time.</span></p>
   <p class="civRule"><svg viewBox="-40 -34 80 62" data-picture="agora"></svg><span>You can <b>build</b> before you take a tile. Tap a hammer on the map. You can build on a closed land with one of your tiles, and in your own village. <b>One place, one building!</b> You can build more than once in a turn. Tap your chest to see all prices.</span></p>
@@ -4020,7 +4029,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 89, made: "31 Dec 2026, 12:59" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 90, made: "31 Dec 2026, 13:34" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -5942,6 +5951,7 @@ const SETTING_SUN =
   `<circle r="10" fill="none" stroke="#8a3a2a" stroke-width=".9"/>`;
 // A small tile with a road that goes over another one: what a coin pays for.
 const CROSSING = `<rect x="-14" y="-14" width="28" height="28" rx="3" fill="#ece0a2"/>${stroke(INK, 8, "M0,-14V14")}${stroke("#fff", 5, "M0,-14V14")}${stroke(INK, 11, "M-14,0H14")}${stroke("#fff", 7, "M-14,0H14")}<rect x="-14" y="-14" width="28" height="28" rx="3" fill="none" stroke="${INK}" stroke-width="2"/>`;
+let LOOK = "A"; // only in the mock-up
 const PLUS = `<span class="mark">+</span>`;
 const EQUALS = `<span class="mark">=</span>`; // in a popup
 const GROUND_OF = { [CITY]: "#f6d9c2", [LAKE]: "#7fcdc9", [GROVE]: "#a9b663", [MOUNTAINS]: "#d99a63", [ROAD]: "#fdf3da", [LABYRINTH]: "#b0713f", [ASPHODEL]: "#c4d0bc", [MEADOW]: "#cfd49a" };
@@ -11729,17 +11739,18 @@ class Explainer {
   // Every plate has the same form: a medallion with the name, a few rows of symbols, and at most one answer to the question why something does not work now.
   // A row is a word and its symbols. In a "silent" one the symbols say it all, and only a screen reader says the word.
   // A row without symbols is left out. The rules themselves stand in "How to play".
-  static plate({ picture, box, name, owner = 0, isClosed = false, isLine = false }, rows, answer = "") {
+  // "extra" is what whoever closes a land gets on top: a badge with a golden ring at the edge of the picture.
+  static plate({ picture, box, name, owner = 0, isClosed = false, isLine = false, extra = "" }, rows, answer = "") {
     const whose = owner ? Banner.flag(owner) : "";
     const isWhole = box === "0 0 100 100"; // a tile fills the whole circle
     const looks = `${isWhole ? " whole" : ""}${isClosed ? " closed" : ""}`;
     const words = [
       `<h3>${name}${whose}</h3>`,
-      `<div class="disc${looks}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg></div>`,
+      `<div class="face"><div class="disc${looks}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg></div>${extra ? `<span class="onTop"><span class="hidden">Closed: </span>${extra}</span>` : ""}</div>`,
       isLine ? Explainer.line(rows) : Explainer.rows(rows),
       answer ? `<div class="now">${answer}</div>` : "",
     ];
-    return `<div class="medal${owner ? ` player${owner}` : ""}">${words.join("")}</div>`;
+    return `<div class="medal${LOOK === "old" ? "" : " joined"}${owner ? ` player${owner}` : ""}">${words.join("")}</div>`;
   }
   // Pills need no capsule around them.
   static isBare([word, symbols]) {
@@ -11747,6 +11758,10 @@ class Explainer {
   }
   static rows(rows) {
     const seen = rows.filter((row) => row && row[1]);
+    if (LOOK !== "old" && !seen.every(Explainer.isBare)) {
+      const all = seen.map(([word, symbols, isSilent]) => `<div><dt${isSilent ? ` class="hidden"` : ""}>${word}<span class="hidden">:</span></dt><dd>${symbols}</dd></div>`);
+      return all.length > 0 ? `<dl class="rows oneShape">${all.join("")}</dl>` : "";
+    }
     const lines = seen.map(([word, symbols, isSilent]) => `<div${Explainer.isBare([word, symbols]) ? ` class="bare"` : ""}><dt${isSilent ? ` class="hidden"` : ""}>${word}<span class="hidden">:</span></dt><dd>${symbols}</dd></div>`);
     return lines.length > 0 ? `<dl class="rows">${lines.join("")}</dl>` : "";
   }
@@ -12073,6 +12088,16 @@ class Explainer {
     const hammer = Explainer.icon("-20 -22 42 42", HAMMER, { says: "build" });
     const steps = Score.isBig(size) ? [BIG_LANDSCAPE] : [1, BIG_LANDSCAPE];
     const perTile = steps.map((many) => `<span class="or">${Explainer.landIcon(land, many)}${EQUALS}${Explainer.points(Score.eachCard(land, many))}</span>`);
+    if (LOOK === "A") {
+      const site = finished && civilisation?.sites.find((one) => one.land === land && Civilisation.touches(one, found.cards));
+      const isFree = site && Civilisation.isFree(site);
+      return Explainer.plate({ picture: example, box: "0 0 100 100", name: LAND_NAMES[land], isClosed: finished, extra: finished ? "" : whenClosed }, [
+        !finished && ["Now", this.shares(found), true],
+        civilisation && land === ROAD && Civilisation.isTradeRoad(found) && Explainer.everyEvening(TRADE.alone),
+        isFree && Explainer.buildingsOn(land) && ["Build", hammer + Explainer.buildingsOn(land), true],
+        ["Near", near.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { says: CREATURES[name].title })).join(""), true],
+      ]);
+    }
     return Explainer.plate({ picture: example, box: "0 0 100 100", name: LAND_NAMES[land], isClosed: finished }, [
       !finished && ["Points", perTile.join(""), true],
       !finished && civilisation && BRINGS[land] && ["Tiles", Explainer.goodsOfOwners(found), true],
@@ -12088,12 +12113,24 @@ class Explainer {
     const good = bonus ? `<span class="bonus"><b>+1</b>${Explainer.good(bonus)}</span>` : "";
     return good + (land === LABYRINTH ? Explainer.icon(CREATURES.beast.box, MINOTAUR, { says: "Minotaur" }) : "");
   }
+  // One line for each player who has tiles here: the emblem, the points and the goods of these tiles.
+  shares(found) {
+    const { land, newOwners } = found;
+    const points = this.game.score.ownPoints(found), hasGoods = this.game.civilisation && BRINGS[land];
+    const lines = Civilisation.ownersOf({ owners: newOwners }).map((player) => `<span class="payee">${Banner.flag(player)}<span class="hidden">player ${player} </span></span>${Explainer.points(points[player - 1])}${hasGoods ? `<span>${Explainer.countedGoods(found, player)}</span>` : ""}`);
+    return lines.length > 0 ? `<span class="owners" style="--columns:${hasGoods ? 3 : 2}">${lines.join("")}</span>` : "";
+  }
+  static countedGoods({ land, newOwners }, player) {
+    const goods = Civilisation.goodsOf(land, newOwners.filter((owner) => owner === player).length);
+    return [...new Set(goods)].map((good) => `<span class="bonus"><b>${goods.filter((one) => one === good).length}</b>${Explainer.good(good)}</span>`).join("");
+  }
   // What the tiles of each player bring when this land is closed.
   static goodsOfOwners({ land, newOwners }) {
+    if (LOOK === "B") return `<span class="owners" style="--columns:2">${Civilisation.ownersOf({ owners: newOwners }).map((player) => `<span class="payee">${Banner.flag(player)}</span><span>${Explainer.countedGoods({ land, newOwners }, player)}</span>`).join("")}</span>`;
     const each = Civilisation.ownersOf({ owners: newOwners }).map((player) => {
       const goods = Civilisation.goodsOf(land, newOwners.filter((owner) => owner === player).length);
       const counted = [...new Set(goods)].map((good) => `<span class="bonus"><b>${goods.filter((one) => one === good).length}</b>${Explainer.good(good)}</span>`);
-      return `<span class="or"><span class="payee">${Banner.flag(player)}</span>${EQUALS}${counted.join("")}</span>`;
+      return `<span class="or"><span class="payee">${Banner.flag(player)}<span class="hidden">player ${player} </span></span>${EQUALS}${counted.join("")}</span>`;
     });
     return each.join("");
   }
@@ -13853,20 +13890,12 @@ const BONE = { light: "#fff6dc", dark: "#5b4630" };
 const bones = (way, wide = 2.6) => `${stroke(BONE.dark, wide + 1.8, way)}${stroke(BONE.light, wide, way)}`;
 const SKULL = `<path d="M-6,-3Q-7,-11 0,-11Q7,-11 6,-3L3,2H-3z" fill="${BONE.light}" stroke="${BONE.dark}" stroke-width="1.100"/><circle cx="-2.500" cy="-4.500" r="1.800" fill="#2f140c"/><circle cx="2.700" cy="-4.500" r="1.800" fill="#2f140c"/><path d="M-2,.3v1.500M0,.3v1.500M2,.3v1.500" stroke="${BONE.dark}" stroke-width=".8"/>`;
 const SWORD = `<path d="M-1.600,0L0,-21L2.200,0z" fill="#c4d0d8" stroke="#3c4650" stroke-width="1"/>${stroke("#6b4a1e", 2.200, "M-4,0H4")}`;
-const CROSSED_SWORDS = [-1, 1].map((way) => `<g transform="scale(${way},1) translate(-7,8) rotate(42)">${SWORD}</g>`).join("");
 // "KO": whoever wins the daily fight.
 const KO_WORD = (x, y, size, fill = "#fff6dc") => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="900" font-family="system-ui, sans-serif" fill="${fill}" stroke="#17375e" stroke-width="5" stroke-linejoin="round" paint-order="stroke">KO</text>`;
 const KO_STAR = (x, y, r) => `<path transform="translate(${x},${y})" d="${times(10, (i) => { const a = (i * Math.PI) / 5 - Math.PI / 2, far = i % 2 ? r * 0.45 : r; return `${i ? "L" : "M"}${(far * Math.cos(a)).toFixed(1)},${(far * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#ffc93c" stroke="#17375e" stroke-width="1.6" stroke-linejoin="round"/>`;
-const KO_BURST = `<path d="${times(22, (i) => { const a = (i * Math.PI) / 11 - Math.PI / 2, far = i % 2 ? 0.7 : i % 4 ? 0.9 : 1; return `${i ? "L" : "M"}${(33 * far * Math.cos(a)).toFixed(1)},${(25 * far * Math.sin(a)).toFixed(1)}`; }).join("")}z" fill="#e2572b" stroke="#17375e" stroke-width="2.4" stroke-linejoin="round"/>`;
 // A helmet that has fallen over, with crosses for eyes and stars above it.
 const KO_HELMET = `<g transform="translate(-14,7) rotate(-20)"><path d="M-17,-6Q-19,-20 0,-21Q19,-20 17,2L11,-3Q8,-13 0,-13Q-9,-13 -12,-4z" fill="#d5513f" stroke="#17375e" stroke-width="2" stroke-linejoin="round"/><path d="M-13,14V-1Q-13,-14 0,-14Q13,-14 13,-1V14L4,17L2,6H-2L-4,17z" fill="#ffc93c" stroke="#17375e" stroke-width="2" stroke-linejoin="round"/><path d="M-9,-4l5,5m0,-5l-5,5M4,-4l5,5m0,-5l-5,5" stroke="#17375e" stroke-width="2.200" stroke-linecap="round"/></g>`;
-const KO_LAUREL = [-1, 1].map((way) => `<g transform="scale(${way},1)"><path d="M3,23Q27,20 27,-12" fill="none" stroke="#4c7a34" stroke-width="2.6" stroke-linecap="round"/>${[[11, 21, 65], [19, 15, 45], [24.500, 7, 25], [27, -2, 10], [26.500, -11, -8]].map(([x, y, turn]) => `<ellipse cx="${x}" cy="${y}" rx="3.600" ry="7" transform="rotate(${turn},${x},${y})" fill="#7fa650" stroke="#35571f" stroke-width="1.300"/>`).join("")}</g>`).join("");
-const KO_LOOKS = {
-  A: KO_BURST + KO_WORD(0, 8.5, 24),
-  B: `${KO_HELMET}${KO_STAR(-1, -20, 5)}${KO_STAR(12, -17, 6)}${KO_STAR(25, -15, 5)}${KO_WORD(16, 15, 21)}`,
-  C: `${KO_LAUREL}${KO_WORD(0, 8, 24)}`,
-};
-const KO = { box: "-34 -26 68 52", picture: KO_LOOKS.A };
+const KO = { box: "-34 -26 68 52", picture: `${KO_HELMET}${KO_STAR(-1, -20, 5)}${KO_STAR(12, -17, 6)}${KO_STAR(25, -15, 5)}${KO_WORD(16, 15, 21)}` };
 const SHIELD = `<circle r="8.500" fill="#b8722c" stroke="#5b2a18" stroke-width="1.400"/><circle r="4.200" fill="none" stroke="#ffd98a" stroke-width="1.300"/><circle r="1.200" fill="#ffd98a"/>`;
 // "walks": he marches. "up": how far he has climbed out of the earth. "falls": from 0, whole, to 1, a heap of bones. "strikes": his sword comes down.
 function skeletonPicture(n, { who = 0, walks = false, up = 1, falls = 0, strikes = false, facing = 1, isMixed = false } = {}) {
@@ -18113,55 +18142,65 @@ const page = new Page();
 page.sky.hangUp();
 page.start(new Game());
 page.controls = new Controls(page);
-// ---------- Only in this mock-up: small maps where one tile is missing, and the three KO icons.
-// The owner of each tile from the top, and who lays the missing one, which is the first.
-const RANGES = { shared: { land: "M", owners: [2, 1, 1, 2] }, big: { land: "M", owners: [2, 1, 1, 1, 1, 1, 1, 1] }, grove: { land: "O", owners: [1, 1, 1, 1, 2, 1] } };
-const demoCards = (land, many) => times(many, (i) => (i === 0 ? `PP${land}P` : i === many - 1 ? `${land}PPP` : `${land}P${land}P`));
-function showRange(name) {
-  const { land, owners } = RANGES[name], game = Game.for(2, null, true);
-  game.pile.gateAt = null;
-  game.board.squares.clear();
-  demoCards(land, owners.length).forEach((edges, i) => { if (i > 0) game.board.put(new Card(edges), i, 0, owners[i]); });
-  game.board.put(new Card("PPPP"), 1, 1, 2);
-  game.board.put(new Card("PPPP"), 1, -1, 1);
-  game.player = owners[0];
-  game.pile.cards.push(`PP${land}P`);
-  game.newest = { row: 1, column: 1 };
-  game.reveal();
-  Object.defineProperty(game.hand, "hasTreasury", { value: false }); // only the goods of the land
+// ---------- Only in this mock-up: one map with many lands, buttons for the three looks and for the popups.
+function demoGame(players = 2) {
+  const g = Game.for(players, null, true, LENGTHS.normal), { board, civilisation: c } = g;
+  g.pile.gateAt = null;
+  board.squares.clear();
+  const lay = (e, r, k, pl) => { board.put(new Card(e), r, k, ((pl - 1) % players) + 1); c.cardLaid(Landscape.finishedAt(board, r, k), board.at(r, k), ((pl - 1) % players) + 1); };
+  [["PPCP", 0, 0, 1], ["CPPP", 1, 0, 1], ["PCPP", 0, 2, 2], ["PCPC", 0, 3, 1], ["PPPC", 0, 4, 2], ["PLPP", 1, 1, 2], ["PPPL", 1, 2, 2], ["POPP", 1, 3, 2], ["PPPO", 1, 4, 1],
+   ["PMPP", 3, 0, 1], ["PMPM", 3, 1, 2], ["PMPM", 3, 2, 1], ["PMPM", 3, 3, 1], ["PMPP", -1, 0, 1], ["PPPM", -1, 1, 2], ["POPP", 2, 0, 1], ["POPO", 2, 1, 1],
+   ["PPPP", 2, 3, 1], ["PPPP", 2, 4, 2], ["PHPP", -1, 3, 2], ["PPPP", -1, 2, 1], ["LPPP", 4, 1, 2], ["PPPP", 4, 0, 1], ["PRPR", 4, 2, 2], ["PPPR", 4, 3, 1], ["PPPP", 0, 1, 2]].forEach((one) => lay(...one));
+  c.goods.forEach((own) => Object.assign(own, { W: 9, O: 9, L: 9, M: 9, B: 9 }));
+  const at = (land, r, k) => c.sites.find((one) => one.land === land && [...one.cards].some((z) => z.row === r && z.column === k));
+  g.player = 2;
+  g.build(at("C", 0, 3), "theatre");
+  c.ages.age = 3;
+  c.ages.stones = [];
+  c.goods.forEach((own) => Object.assign(own, { W: 3, O: 1, L: 2, M: 2, B: 1 }));
+  Object.assign(c.scourges, { awaited: [] });
+  g.score.totals = [84, 71, 66, 90].slice(0, players);
+  g.player = g.mover = 1;
+  g.newest = { row: 2, column: 3 };
   page.view.wishes.two = false;
-  page.start(game);
+  page.start(g);
   page.settle();
   page.view.showWholeMap(0);
+  return { g, at };
 }
-function showKo(look) {
-  KO.picture = KO_LOOKS[look];
-  const game = Game.for(2, null, true);
-  game.pile.gateAt = null;
-  game.board.squares.clear();
-  ["hydra", "teeth", "harpies", "fleece"].forEach((holds, i) => { game.board.put(new Card(STRANGE, holds), Math.floor(i / 2) * 2, (i % 2) * 2, 1 + (i % 2)); game.tricks.set(squareKey(Math.floor(i / 2) * 2, (i % 2) * 2), holds === "fleece" ? { points: 5, player: 2 } : { goods: "MM", player: 1 + (i % 2) }); });
-  for (const [row, column] of [[0, 1], [1, 0], [1, 1], [1, 2], [2, 1]]) game.board.put(new Card("PPPP"), row, column, 1);
-  game.newest = { row: 1, column: 1 };
-  page.view.wishes.two = false;
-  page.start(game);
-  page.settle();
-  page.view.showWholeMap(0);
-  page.strangers.tell(game.board.at(0, 0));
+let demo = null, shown = "range";
+const POPUPS = {
+  range: ["Mountains", ({ g }) => [g.board.at(3, 2), "M", [50, 50]]],
+  grove: ["Grove", ({ g }) => [g.board.at(2, 1), "O", [50, 50]]],
+  maze: ["Labyrinth", ({ g }) => [g.board.at(-1, 3), "H", [90, 50]]],
+  closed: ["Closed", ({ g }) => [g.board.at(-1, 0), "M", [90, 50]]],
+  build: ["Theatre", null], choose: ["Hydra", null],
+};
+function demoShow(name) {
+  shown = name;
+  const e = page.explainer, { g, at } = demo;
+  let words, row, column;
+  if (name === "build") { const site = at("C", 0, 3); words = e.house(site, site.building); [row, column] = [0, 3]; }
+  else if (name === "choose") { g.tricks.set(squareKey(2, 4), { goods: "MM", player: 2 }); words = Explainer.plate({ picture: STRANGERS.hydra.face(4), box: STRANGERS.hydra.box, name: "Hydra", owner: 2 }, [["Gave", Explainer.trickIn({ goods: "MM" }), true], Explainer.dailyFight("hydra")]); [row, column] = [2, 4]; }
+  else { const args = POPUPS[name][1](demo); words = e.land(...args); ({ row, column } = args[0]); }
+  const { x, y } = page.view.onScreen(column * 100 + 50, row * 100 + 50);
+  e.show(words, x, y);
+  clearTimeout(e.goes);
+  for (const one of document.querySelectorAll("#calls button")) one.classList.toggle("on", one.dataset.look === LOOK || one.dataset.popup === name);
 }
 const calls = document.createElement("div");
 calls.id = "calls";
-calls.innerHTML = `<style>#calls{position:absolute;z-index:4;left:12px;top:180px;display:flex;flex-direction:column;gap:6px}#calls button{display:grid;place-items:center;width:62px;min-height:52px;margin:0;padding:2px;border:2px solid #d9a92e;border-radius:16px;background:#fff8e2;box-shadow:0 3px 10px #0004;color:#17375e;font-size:13px;font-weight:700;line-height:1.1}#calls svg{position:static;width:54px;height:42px}@media(max-width:560px){#calls{top:auto;bottom:150px;left:4px;right:4px;flex-direction:row;justify-content:center;gap:4px}#calls button{width:50px;min-height:44px;font-size:11px}#calls svg{width:46px;height:34px}}body:is(.turning,:has(dialog[open])) #calls{display:none}</style>`
-  + [["shared", "2 + 2 tiles"], ["big", "7 + 1 tiles"], ["grove", "5 + 1 grove"]].map(([name, words]) => `<button data-range="${name}">${words}</button>`).join("")
-  + Object.entries(KO_LOOKS).map(([name, picture]) => `<button data-ko="${name}" aria-label="KO ${name}"><svg viewBox="${KO.box}" aria-hidden="true">${picture}</svg>${name}</button>`).join("") + `<button data-rules>?</button>`;
+calls.innerHTML = `<style>#calls{position:fixed;z-index:6;left:8px;top:50%;translate:0 -50%;display:flex;flex-direction:column;gap:5px}#calls button{min-width:84px;min-height:40px;margin:0;padding:2px 8px;border:2px solid #17375e;border-radius:20px;background:#fff8e2;color:#17375e;font-size:14px;font-weight:650}#calls button.on{background:#ffc93c}#calls hr{width:60%;border:1px solid #fff8}@media(max-width:560px){#calls{top:auto;bottom:156px;left:4px;right:4px;translate:none;flex-flow:row wrap;justify-content:center;gap:4px}#calls button{min-width:0;min-height:38px;font-size:13px}#calls hr{width:100%;height:0;margin:0;border:0}}body:has(dialog[open]) #calls{display:none}</style>`
+  + [["A", "A"], ["B", "B"], ["old", "Today"]].map(([look, words]) => `<button data-look="${look}">${words}</button>`).join("") + "<hr>"
+  + Object.entries(POPUPS).map(([name, [words]]) => `<button data-popup="${name}">${words}</button>`).join("");
 document.querySelector("main").append(calls);
 calls.addEventListener("click", (event) => {
-  const { range, ko, rules } = event.target.closest("button")?.dataset ?? {};
   event.stopPropagation();
-  if (range) showRange(range);
-  if (ko) showKo(ko);
-  if (rules !== undefined) { byId("help").click(); byId("civRules").scrollIntoView(); }
+  const { look, popup } = event.target.closest("button")?.dataset ?? {};
+  if (look) LOOK = look;
+  if (look || popup) demoShow(popup ?? shown);
 });
-Controls.prototype.askWhoPlays = () => showRange("shared");
+Controls.prototype.askWhoPlays = () => { demo = demoGame(); demoShow("range"); };
 page.controls.askWhoPlays();
 const watcher = new ResizeObserver(() => page.resized());
 watcher.observe(byId("map"));

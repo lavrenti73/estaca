@@ -98,18 +98,7 @@ test("D827: the goods of all owners fly at the same time, each to the chest of i
   same(flown, ["L of 1", "L of 2", "L of 2"].toSorted((one, other) => flown.indexOf(one) - flown.indexOf(other)));
 });
 
-test("D1147: the popup of an open land says what each player has in it and what closing it adds", () => {
-  const words = (text) => text.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
-  const row = Explainer.goodsOfOwners({ land: "M", newOwners: [1, 1, 1, 2, 0] });
-  assert.match(words(row), /2 stone\s*1 bronze.*1 stone/);
-  assert.equal(row.match(/class="payee"/g).length, 2);
-  assert.match(words(Explainer.whenClosed("M", true)), /^\+1 bronze$/);
-  assert.match(words(Explainer.whenClosed("H", true)), /^\+1 bronze Minotaur$/);
-  assert.equal(Explainer.whenClosed("M", false), "", "no goods without Civilisation");
-  assert.equal(Explainer.whenClosed("C", true), "");
-});
-
-test("D1147: How to play says the new rule, and nothing speaks of double goods or of the most tiles", () => {
+test("D1143: How to play says the new rule, and nothing speaks of double goods or of the most tiles", () => {
   const rules = readAloud(html.slice(html.indexOf('id="civRules"'), html.indexOf('id="warRules"'))).replace(/<[^>]*>/g, "");
   assert.match(rules, /every tile pays its owner 1 good/);
   assert.match(rules, /1 good more/);

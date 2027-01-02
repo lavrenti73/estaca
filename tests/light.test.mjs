@@ -160,7 +160,7 @@ test("D803: at most a quarter of the tiles have a city, in every length of the g
 
 test("D804: the plate of a land shows the goods as pictures", () => {
   const page = pageOf([["PPOP", 0, 1]]), says = page.explainer.land(page.game.board.at(0, 1), "O", [50, 90]);
-  assert.match(words(says), /= ?1 ?wood[\s\S]*closed= ?\+1 ?oil/);
+  assert.match(words(says), /Closed: ?\+1 ?oil[\s\S]*\+3 ?1 ?wood/);
   assert.ok(says.includes(read("GOOD_PICTURE").W) && says.includes(read("GOOD_PICTURE").O));
 });
 

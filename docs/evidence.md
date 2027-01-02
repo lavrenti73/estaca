@@ -733,3 +733,22 @@ Verification: architecture, design and implementation have no gap. All tests of 
 Not checked: Safari, a real iPad, people instead of programs. No code review.
 
 **The student's verdict on step 77:** "Accept version 90 and put it online", by card, 31 December, 13:44. Which "Fails if" and "Not met if" the student looked at was not said, and neither whether they now want to build large.
+
+## Step 79: calmer popups
+
+Verification: architecture, design and implementation have no gap. 6 of the first 8 tests of `tests/popups.test.mjs` failed before the code was written. Seven old tests named the old rows: four now say the new ones, and three were replaced by tests in `tests/popups.test.mjs`.
+
+| What | Seen |
+|---|---|
+| R628 | 13 kinds of popups side by side in Chromium: one shape each. The big creatures have their one capsule as before |
+| R629 | The student's mountains: lion +9, 2 stones, 1 bronze; dragon +3, 1 stone. Also with four players in the mock-up |
+| R630 | "+1" bronze with a golden ring at the picture, also in Safari's engine (WebKitGTK), not cut off |
+| R631 | Closed mountains show the hammer, oracle and altar; open ones do not |
+| Sizes | 1180 by 820 and 390 by 844, no error |
+| Broken on purpose | Every line gets the points of player 1: the test of D1150 fails. Repaired. (Chosen by Claude, not by the student) |
+
+All 1547 tests ran: 1546 passed. D659 failed by chance: it fails in about 1 of 6 runs, also on version 90. D694 failed once in an earlier run, and 1 of 40 times on version 90. Both play with a random pile and have nothing to do with popups.
+
+Not checked: a real iPad, a whole game with the new popups. No code review.
+
+**The student's verdict on step 79:** "Accept and put it online", by card, 2 January, 10:30. Which "Fails if" and "Not met if" the student looked at was not said.

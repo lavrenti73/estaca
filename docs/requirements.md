@@ -268,6 +268,7 @@ What you want, in your own words. Validation (phase 5) comes back to this table.
 | N255 | "ugly 🙂 why the bold?" to the button "New version 88, Tap to load it" | (not asked) |
 | N256 | "there is again some unfairness.. the last one closing the mountain gets all the resources", "no desire to build something large", "every tile pays its owner. <- yes.. like money... + bonus to finish" | (not asked) |
 | N257 | "and "daily fight won"... can we make a KO icon?  :)" | (not asked) |
+| N259 | "that's a mess 🙂 all of those multi line/boxes", to the popup of the mountains with its four boxes | (not asked) |
 
 Example of a row: N1, "A round is short enough to play between two classes", not met if "I have to stop before the end".
 
@@ -863,5 +864,9 @@ What the app must do so that the needs are met. The architecture is verified aga
 | R618 | 77 | More own tiles always bring more goods, without an upper limit, and a large grove or range also brings more of the rare good. | N256 | A range of 8 own tiles brings as much as one of 4. |
 | R619 | 77 | One sees who gets what: the goods rise from the tiles that pay, and the popup of an open land says what each player has in it now and what closing it adds. | N256 | Somebody asks why the other player got goods. |
 | R620 | 77 | In the popups of the small monsters a KO icon stands in place of the words "Daily fight won", and "How to play" shows the same icon with its explanation. | N257 | The words still stand there, or one cannot find out what KO means. |
+| R628 | 79 | Below the name of a popup there is at most one shape, and all its lines are in it. (It changes R496. The popups of the big creatures keep their one capsule, see R531.) | N259 | Two or more boxes of different widths stand below a name. |
+| R629 | 79 | The popup of an open land says only what counts now: one line for each player who has tiles there, with the points and goods of these tiles so far. Points, goods and emblems stand below each other. (It changes R619.) | N259 | One has to search which number belongs to whom, or a general rule stands between the numbers. |
+| R630 | 79 | What closing the land brings on top is a badge with a golden ring at the picture. | N259 | One does not see that closing brings something more, or it takes a line of its own. |
+| R631 | 79 | What one can build on a land stands only in the popup of a closed land where nothing is built yet. What each tile gives, and that 4 tiles count three times, stands in "How to play". | N259 | An open land shows buildings that nobody can build there yet, or one finds the rule nowhere. |
 
 Example of a row: R1, step 1, "The player loses when the snake hits the wall", N1, fails if "the snake goes through the wall".
