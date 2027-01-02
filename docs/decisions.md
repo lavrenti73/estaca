@@ -500,3 +500,4 @@ When you go back to an earlier phase, the first cell says so: "Requirements, ste
 | Implementation and Validation, step 77 | Accept version 90 and put it online | Change something first; a code review first | Student, 31 Dec, 13:44 | (by card, no reason given) |
 | Requirements, step 79 | In the mock-up, not confirmed: the whole game gets one shape below the name of a popup (N259, R628 to R631). Look A shows only what counts now, look B keeps all four kinds of information | Only the popup of the mountains; fewer boxes, but still several | Claude | (open to change) |
 | Requirements and Design, step 79 | Build look A for all popups with several boxes: only what counts now (R628 to R631, D1149 to D1152) | B: everything, in one shape; change something first | Student, by card, 2 Jan, 10:25 | (none given) |
+| Implementation and Validation, step 79 | Accept version 91 and put it online | Change something first | Student, by card, 2 Jan, 10:30 | (none given) |

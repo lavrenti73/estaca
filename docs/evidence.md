@@ -750,3 +750,5 @@ Verification: architecture, design and implementation have no gap. 6 of the firs
 All 1547 tests ran: 1546 passed. D659 failed by chance: it fails in about 1 of 6 runs, also on version 90. D694 failed once in an earlier run, and 1 of 40 times on version 90. Both play with a random pile and have nothing to do with popups.
 
 Not checked: a real iPad, a whole game with the new popups. No code review.
+
+**The student's verdict on step 79:** "Accept and put it online", by card, 2 January, 10:30. Which "Fails if" and "Not met if" the student looked at was not said.
