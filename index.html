@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- The number of this version, the same as in VERSION. It stands in the first lines, because an older version of the game reads only these: see Update. -->
-<meta name="version" content="90">
+<meta name="version" content="91">
 <title>Estaca</title>
 <meta name="claude:search" content="A tile-laying game for two, three or four players set in Greece, played on one shared screen. Around a tablet each player has a bar at their own edge. One person can also play alone against the computer, a relaxed owl or a sly fox. Every game has three days in the sky, with crimson dawns and dusks. At night a tap on the sleeping moon sends a shell into its eye, and by day a tap on the sun calls Icarus, who falls into the sea and swims home. Players take turns to reveal a card, turn it and place it on a growing map of cities, lakes, olive groves, mountains and roads, and score their own cards in every landscape that is finished. Each player has three coins, for a ferryman, a guarded bridge or a hot-air balloon that carries a road across a card. Three roads can end at a market. An option turns the controls towards the player whose turn it is, for two people who sit face to face. The illustrated map lies as a flat earth in a night sky, with rock and waterfalls at its edge, animals that move, and people who can fall off. Some cards carry a labyrinth. The first one that is finished lets the Minotaur out, and nobody builds beside him until a temple brings the enchantress Circe, who turns him into a princess. Similar to other tile-laying board games.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -513,6 +513,16 @@
   .good .given { width: 26px; height: 26px; margin: -4px -1px -4px 0; vertical-align: middle; }
   .good { white-space: nowrap; font-weight: 700; }
   .medal .now { display: grid; align-content: center; margin-top: 6px; text-align: center; text-wrap: balance; } .medal .now:has(button) { display: flex; justify-content: center; gap: 8px; }
+  /* All lines of a popup stand in one shape, which hangs at the name. */
+  .medal .face { position: relative; order: -1; }
+  .medal .onTop { position: absolute; left: 50%; bottom: 62px; margin-left: 30px; display: inline-flex; align-items: center; gap: 4px; box-sizing: border-box; height: 40px; padding: 0 9px; border: 2px solid var(--dark); border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 4px var(--gold); font-size: 18px; line-height: 1; white-space: nowrap; }
+  .medal .onTop .sign svg { width: 28px; height: 28px; display: block; } .medal .onTop > .bonus { display: inline-flex; align-items: center; gap: 2px; } .medal .onTop > * + * { margin-left: 2px; }
+  .medal:has(.oneShape) h3 { margin-inline: 16px; }
+  .rows.oneShape { justify-items: stretch; gap: 0; box-sizing: border-box; min-width: 100%; margin-top: -18px; padding: 22px 18px 6px; border: 2px solid var(--aegean); border-radius: 30px; background: var(--paper); }
+  .rows.oneShape > div { min-height: 46px; padding: 5px 0; border: 0; border-radius: 0; background: none; }
+  .rows.oneShape > div + div { border-top: 2px solid #14233f1f; }
+  .rows.oneShape .owners { display: grid; grid-template-columns: repeat(var(--columns), auto); align-items: center; justify-content: center; gap: 8px 12px; }
+  .rows.oneShape .owners .bonus + .bonus { margin-left: 10px; } .rows.oneShape .owners .pill { justify-content: center; }
   .offered { cursor: pointer; pointer-events: auto; }
   .offered:focus { outline: none; }
   .offered:focus-visible .reach { stroke: var(--dark); stroke-width: 3; }
@@ -4020,7 +4030,7 @@ const BROUGHT_BY = { W: GROVE, O: GROVE, L: LAKE, M: MOUNTAINS, B: LABYRINTH + M
 const SCAFFOLD_STANDS = 3000;
 const SCAFFOLD_GONE = 3600;
 // What this file is. Each step has its number, and "made" is the time in Warsaw when the file is made for the website.
-const VERSION = { number: 90, made: "31 Dec 2026, 13:34" }; // the number stands also at the top of the file, and every file for the website gets a new one
+const VERSION = { number: 91, made: "2 Jan 2027, 10:27" }; // the number stands also at the top of the file, and every file for the website gets a new one
 // How the game looks for a newer version: at most so often, how long it waits for an answer and for the whole file (milliseconds), and in how many letters the number must stand.
 const UPDATE = { every: 60000, answers: 5000, loads: 90000, letters: 4000 };
 const STATUE_PLACE = { away: 12, besideButtons: 66, small: 480 }; // pixels: from the corner, on a small screen beside the zoom buttons, and what counts as small
@@ -11729,26 +11739,30 @@ class Explainer {
   // Every plate has the same form: a medallion with the name, a few rows of symbols, and at most one answer to the question why something does not work now.
   // A row is a word and its symbols. In a "silent" one the symbols say it all, and only a screen reader says the word.
   // A row without symbols is left out. The rules themselves stand in "How to play".
-  static plate({ picture, box, name, owner = 0, isClosed = false, isLine = false }, rows, answer = "") {
+  // "onTop" is what closing a land brings on top: a badge with a golden ring at the edge of the picture.
+  static plate({ picture, box, name, owner = 0, isClosed = false, isLine = false, onTop = "" }, rows, answer = "") {
     const whose = owner ? Banner.flag(owner) : "";
     const isWhole = box === "0 0 100 100"; // a tile fills the whole circle
     const looks = `${isWhole ? " whole" : ""}${isClosed ? " closed" : ""}`;
     const words = [
       `<h3>${name}${whose}</h3>`,
-      `<div class="disc${looks}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg></div>`,
+      `<div class="face"><div class="disc${looks}"><svg viewBox="${box}" aria-hidden="true">${picture}</svg></div>${onTop ? `<span class="onTop"><span class="hidden">Closed: </span>${onTop}</span>` : ""}</div>`,
       isLine ? Explainer.line(rows) : Explainer.rows(rows),
       answer ? `<div class="now">${answer}</div>` : "",
     ];
     return `<div class="medal${owner ? ` player${owner}` : ""}">${words.join("")}</div>`;
   }
-  // Pills need no capsule around them.
+  // Pills need no shape around them.
   static isBare([word, symbols]) {
     return ["Every evening", "Brings"].includes(word) && !symbols.includes('class="sign');
   }
+  // All rows stand in one shape. Only pills alone stand without one.
   static rows(rows) {
     const seen = rows.filter((row) => row && row[1]);
-    const lines = seen.map(([word, symbols, isSilent]) => `<div${Explainer.isBare([word, symbols]) ? ` class="bare"` : ""}><dt${isSilent ? ` class="hidden"` : ""}>${word}<span class="hidden">:</span></dt><dd>${symbols}</dd></div>`);
-    return lines.length > 0 ? `<dl class="rows">${lines.join("")}</dl>` : "";
+    if (seen.length === 0) return "";
+    const isBare = seen.every(Explainer.isBare);
+    const lines = seen.map(([word, symbols, isSilent]) => `<div${isBare ? ` class="bare"` : ""}><dt${isSilent ? ` class="hidden"` : ""}>${word}<span class="hidden">:</span></dt><dd>${symbols}</dd></div>`);
+    return `<dl class="rows${isBare ? "" : " oneShape"}">${lines.join("")}</dl>`;
   }
   // What a creature does to you, a thin divider, and what helps: all in one capsule, which has the same form for every creature.
   static line(rows) {
@@ -11790,15 +11804,9 @@ class Explainer {
     const why = stops.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { says: CREATURES[name].title }));
     return ["Every evening", `<span class="${stops.length > 0 ? "evening none" : "evening"}">${Explainer.evening(number)}</span>${why.join("")}`, true];
   }
-  // One small square of this land, or as many as make it big.
-  static landIcon(land, many) {
-    const square = (x, y, size) => `<rect x="${x}" y="${y}" width="${size}" height="${size}" rx="2" fill="${GROUND_OF[land]}" stroke="${INK}" stroke-width="1.6"/>`;
-    const squares = many === 1 ? square(-8, -8, 16) : times(many, (i) => square(-14 + 15 * (i % 2), -14 + 15 * Math.floor(i / 2), 13)).join("");
-    return Explainer.icon("-16 -16 32 32", squares, { says: many === 1 ? "each tile" : `each tile, from ${many} tiles` });
-  }
-  // A golden ring means "closed", around every land. "name" keeps two rings in one popup apart.
-  static ringOf(picture, name) {
-    return `<clipPath id="ring-${name}"><circle cx="50" cy="50" r="41"/></clipPath><g clip-path="url(#ring-${name})">${picture}</g><circle cx="50" cy="50" r="43" fill="none" stroke="${INK}" stroke-width="13"/><circle cx="50" cy="50" r="43" fill="none" stroke="${GOLD}" stroke-width="8"/>`;
+  // One small square of this land.
+  static landIcon(land) {
+    return Explainer.icon("-16 -16 32 32", `<rect x="-8" y="-8" width="16" height="16" rx="2" fill="${GROUND_OF[land]}" stroke="${INK}" stroke-width="1.6"/>`, { says: "each tile" });
   }
   // The parts of a price.
   priceOf(kind) {
@@ -12060,25 +12068,22 @@ class Explainer {
   static circeSays(words) {
     return ["Circe", `${Explainer.icon(CREATURES.circe.box, CREATURES.circe.picture)}<small>${words}</small>`, true];
   }
-  // A land: what each tile gives, small and big, what comes when it is closed, and what one can build on it. A closed one stands in a golden ring.
+  // A land, and only what counts now. An open one: what the tiles of each player bring, and what closing it brings on top.
+  // A closed one stands in a golden ring, and says what one can build there as long as nothing stands on it.
   land(placed, land, spot) {
     const found = this.landscapeAt(placed, land, spot);
     if (!found) return this.meadow();
-    const { finished, size } = found;
+    const { finished } = found;
     const { board, scourges, civilisation } = this.game;
     const near = [scourges?.turnsToStone(found) && "medusa", board.minotaur.forbids(found) && "beast"].filter(Boolean);
     const example = this.painter.cardPicture(this.page.priceList.cardFor(land === ROAD ? "RPRP" : land.repeat(4)));
     const whenClosed = this.game.isUnderworld ? Explainer.shade("the shades inside are caught") : Explainer.whenClosed(land, Boolean(civilisation));
-    const ring = Explainer.icon("0 0 100 100", Explainer.ringOf(example, "row"), { says: "closed" });
-    const hammer = Explainer.icon("-20 -22 42 42", HAMMER, { says: "build" });
-    const steps = Score.isBig(size) ? [BIG_LANDSCAPE] : [1, BIG_LANDSCAPE];
-    const perTile = steps.map((many) => `<span class="or">${Explainer.landIcon(land, many)}${EQUALS}${Explainer.points(Score.eachCard(land, many))}</span>`);
-    return Explainer.plate({ picture: example, box: "0 0 100 100", name: LAND_NAMES[land], isClosed: finished }, [
-      !finished && ["Points", perTile.join(""), true],
-      !finished && civilisation && BRINGS[land] && ["Tiles", Explainer.goodsOfOwners(found), true],
-      !finished && whenClosed && ["Closed", ring + EQUALS + whenClosed, true],
+    const site = finished && civilisation?.sites.find((one) => one.land === land && Civilisation.touches(one, found.cards));
+    const kinds = site && Civilisation.isFree(site) ? Explainer.buildingsOn(land) : "";
+    return Explainer.plate({ picture: example, box: "0 0 100 100", name: LAND_NAMES[land], isClosed: finished, onTop: finished ? "" : whenClosed }, [
+      !finished && ["Now", this.shares(found), true],
       civilisation && land === ROAD && Civilisation.isTradeRoad(found) && Explainer.everyEvening(TRADE.alone),
-      civilisation && Explainer.buildingsOn(land) && ["Build", hammer + EQUALS + Explainer.buildingsOn(land), true],
+      kinds && ["Build", Explainer.icon("-20 -22 42 42", HAMMER, { says: "build" }) + kinds, true],
       ["Near", near.map((name) => Explainer.icon(CREATURES[name].box, CREATURES[name].picture, { says: CREATURES[name].title })).join(""), true],
     ]);
   }
@@ -12088,14 +12093,21 @@ class Explainer {
     const good = bonus ? `<span class="bonus"><b>+1</b>${Explainer.good(bonus)}</span>` : "";
     return good + (land === LABYRINTH ? Explainer.icon(CREATURES.beast.box, MINOTAUR, { says: "Minotaur" }) : "");
   }
-  // What the tiles of each player bring when this land is closed.
-  static goodsOfOwners({ land, newOwners }) {
-    const each = Civilisation.ownersOf({ owners: newOwners }).map((player) => {
-      const goods = Civilisation.goodsOf(land, newOwners.filter((owner) => owner === player).length);
-      const counted = [...new Set(goods)].map((good) => `<span class="bonus"><b>${goods.filter((one) => one === good).length}</b>${Explainer.good(good)}</span>`);
-      return `<span class="or"><span class="payee">${Banner.flag(player)}<span class="hidden">player ${player} </span></span>${EQUALS}${counted.join("")}</span>`;
+  // One line for each player who has tiles here: the emblem, and the points and the goods of these tiles until now.
+  shares(found) {
+    const { land, newOwners } = found;
+    const points = this.game.score.ownPoints(found);
+    const hasGoods = Boolean(this.game.civilisation && BRINGS[land]);
+    const lines = Civilisation.ownersOf({ owners: newOwners }).map((player) => {
+      const emblem = `<span class="payee">${Banner.flag(player)}<span class="hidden">player ${player} </span></span>`;
+      const tiles = newOwners.filter((owner) => owner === player).length;
+      return emblem + Explainer.points(points[player - 1]) + (hasGoods ? `<span>${Explainer.counted(Civilisation.goodsOf(land, tiles))}</span>` : "");
     });
-    return each.join("");
+    return lines.length > 0 ? `<span class="owners" style="--columns:${hasGoods ? 3 : 2}">${lines.join("")}</span>` : "";
+  }
+  // Each kind of these goods once, with its number.
+  static counted(goods) {
+    return [...new Set(goods)].map((good) => `<span class="bonus"><b>${goods.filter((one) => one === good).length}</b>${Explainer.good(good)}</span>`).join("");
   }
   // Every building and wonder that can stand on this land.
   static buildingsOn(land) {
@@ -12149,14 +12161,14 @@ class Explainer {
     const { hand } = this.game;
     if (hand.isStrange) return this.ownStrange(hand);
     const lands = [...new Set(hand.edges)].filter((land) => land !== MEADOW);
-    const rows = lands.length > 0 ? lands.map((land) => [LAND_NAMES[land], Explainer.landIcon(land, 1) + EQUALS + Explainer.points(POINTS_PER_CARD[land]), true]) : [["Meadow", Explainer.landIcon(MEADOW, 1) + EQUALS + Explainer.pill("0"), true]];
+    const rows = lands.length > 0 ? lands.map((land) => [LAND_NAMES[land], Explainer.landIcon(land) + EQUALS + Explainer.points(POINTS_PER_CARD[land]), true]) : [["Meadow", Explainer.landIcon(MEADOW) + EQUALS + Explainer.pill("0"), true]];
     return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: "Your tile" }, rows);
   }
   // The skeletons bring a point for each tile around their field.
   ownStrange(hand) {
     const { holds } = hand;
     if (holds === HADES) return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: STRANGERS[holds].land }, [["Brings", Explainer.turnsOver(), true]]);
-    const brings = holds === "teeth" ? Explainer.landIcon(MEADOW, 1) + EQUALS + Explainer.points(1) : Explainer.trickIn(this.game.trickOf(holds, this.game.player));
+    const brings = holds === "teeth" ? Explainer.landIcon(MEADOW) + EQUALS + Explainer.points(1) : Explainer.trickIn(this.game.trickOf(holds, this.game.player));
     return Explainer.plate({ picture: this.painter.cardPicture(hand), box: "0 0 100 100", name: STRANGERS[holds].land }, [["Brings", brings, false]]);
   }
 }

@@ -180,7 +180,7 @@ test("D740: a labyrinth that one holds, the price list and \"How to play\" speak
   game.board.put(new Card("HPPP"), 0, 1, 1);
   page.view.cardSize = 100;
   const says = () => page.explainer.land(game.board.at(0, 1), "H", [50, 10]).replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]*>/g, " ");
-  assert.match(says(), /closed\W+1\s+bronze/);
+  assert.match(says(), /Closed\W+1\s+bronze/);
   assert.match(says(), /bronze\s+Minotaur/);
   game.civilisation = null;
   assert.doesNotMatch(says(), /bronze/);

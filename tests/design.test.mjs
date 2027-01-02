@@ -181,7 +181,7 @@ test("D1005: the last window names the winner once, and its list has only the ot
 
 test("D1007: a popup is a medallion and only as large as what is in it: the picture in a circle, the name on its edge, and below it pills and sums", () => {
   const { page } = pageOf(), popup = page.explainer.meadow();
-  assert.match(popup, /^<div class="medal"><h3>Meadow<\/h3><div class="disc whole">/);
+  assert.match(popup, /^<div class="medal"><h3>Meadow<\/h3><div class="face"><div class="disc whole">/);
   assert.match(rule("#plate"), /width: max-content/);
   assert.doesNotMatch(rule("#plate"), /background|border:/, "no box around it");
   assert.match(rule(".medal .disc"), /border-radius: 50%/);
